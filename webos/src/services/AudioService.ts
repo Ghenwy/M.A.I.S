@@ -81,6 +81,14 @@ class AudioServiceImpl {
 
     const ctx = this.ctx!;
     const master = this.masterGain!;
+
+    // Respect autoplay policy: only play if context is running
+    // Suspended context will be resumed on first user interaction via resumeOnGesture()
+    if (ctx.state === 'suspended') {
+      // Silently skip - will play after user interaction
+      return;
+    }
+
     let offset = 0;
 
     for (const note of def) {
@@ -131,6 +139,16 @@ class AudioServiceImpl {
 
   getVolume(): number {
     return this.volume;
+  }
+
+  /**
+   * Resume AudioContext after user gesture (required by autoplay policy)
+   * Call this on first click/keydown interaction to enable audio
+   */
+  resumeOnGesture(): void {
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
   }
 
   destroy(): void {

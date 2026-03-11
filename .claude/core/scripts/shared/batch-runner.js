@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Batch Script Runner
@@ -11,6 +12,7 @@
 
 const { execSync, execFile } = require('child_process');
 const path = require('path');
+const { getProjectRoot } = require('./project-root');
 
 /**
  * @owner mais_tech_excell
@@ -67,7 +69,7 @@ function runScript(script, timeout = 30000) {
     const output = execSync(`node "${script}"`, {
       encoding: 'utf8',
       timeout,
-      cwd: process.cwd()
+      cwd: getProjectRoot()
     });
 
     return {
@@ -121,7 +123,7 @@ function runScriptAsync(script, timeout = 30000) {
     execFile('node', [script], {
       encoding: 'utf8',
       timeout,
-      cwd: process.cwd()
+      cwd: getProjectRoot()
     }, (err, stdout) => {
       if (err) {
         resolve({
@@ -249,7 +251,7 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`Running ${scripts.length} scripts (parallel: ${parallel})...`);
+
   const startTime = Date.now();
 
   const results = await batchRun(scripts, { parallel, timeout });
@@ -263,22 +265,22 @@ async function main() {
       totalElapsed
     }, null, 2));
   } else {
-    console.log('\n=== BATCH EXECUTION RESULTS ===');
-    console.log(`Total: ${summary.total}`);
-    console.log(`Successful: ${summary.successful}`);
-    console.log(`Failed: ${summary.failed}`);
-    console.log(`Success Rate: ${summary.successRate}%`);
-    console.log(`Total Duration: ${summary.totalDuration}ms`);
-    console.log(`Average Duration: ${summary.avgDuration}ms`);
-    console.log(`Wall Clock Time: ${totalElapsed}ms`);
+
+
+
+
+
+
+
+
 
     if (summary.failed > 0) {
-      console.log('\nFailed Scripts:');
+
       results
         .filter(r => !r.success)
         .forEach(r => {
-          console.log(`  - ${r.scriptName}`);
-          console.log(`    ${r.error}`);
+
+
         });
     }
   }

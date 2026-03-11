@@ -1,74 +1,140 @@
-# .claude/CORE/cleanCodeRules/cleanCode/rust.yaml
-version: "2025.12-Rust-v1"
-stack: { domain: "backend_rust", language: "Rust 2021+", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","rust"], gates_inherit: true }
-
+version: 2025.12-Rust-v1
+stack:
+  domain: backend_rust
+  language: Rust 2021+
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - rust
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     max_params_per_fn: 5
     forbid_unsafe_without_justification: true
     forbid_unwrap_expect_in_prod: true
     forbid_global_mutation: true
     clippy_clean_required: true
-
 scan:
-  include: ["**/*.rs"]
-  exclude: ["**/target/**","**/.git/**","**/dist/**","**/build/**","**/.cache/**","**/coverage/**"]
-
+  include:
+    - '**/*.rs'
+  exclude:
+    - '**/target/**'
+    - '**/.git/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.cache/**'
+    - '**/coverage/**'
 core_principles:
   - prefer_result_over_panic: true
   - error_types_explicit: true
   - ownership_and_borrowing_clear: true
   - no_unchecked_unsafe: true
-
 anti_patterns:
-  - { id: RS-UNWRAP-001, name: "unwrap/expect en prod", severity: high, detect: { heuristics: ["unwrap_in_non_test"] }, remediation: "Propagar Result/Option; usar ? y map_err." }
-  - { id: RS-UNSAFE-001, name: "unsafe sin justificacion", severity: high, detect: { heuristics: ["unsafe_block_without_comment"] }, remediation: "Documentar invariantes y limitar el bloque." }
-  - { id: RS-PANIC-001, name: "panic en libreria", severity: medium, detect: { patterns: ["panic!\\("] }, remediation: "Retornar Result; panics solo en pruebas o binarios controlados." }
-  - { id: RS-STAT-001, name: "static mut / global mutable", severity: critical, detect: { patterns: ["static\\s+mut"] }, remediation: "Eliminar; usar inyeccion o sincronizacion segura." }
-
+  - id: RS-UNWRAP-001
+    name: unwrap/expect en prod
+    severity: high
+    detect:
+      heuristics:
+        - unwrap_in_non_test
+    remediation: Propagar Result/Option; usar ? y map_err.
+  - id: RS-UNSAFE-001
+    name: unsafe sin justificacion
+    severity: high
+    detect:
+      heuristics:
+        - unsafe_block_without_comment
+    remediation: Documentar invariantes y limitar el bloque.
+  - id: RS-PANIC-001
+    name: panic en libreria
+    severity: medium
+    detect:
+      patterns:
+        - panic!\(
+    remediation: Retornar Result; panics solo en pruebas o binarios controlados.
+  - id: RS-STAT-001
+    name: static mut / global mutable
+    severity: critical
+    detect:
+      patterns:
+        - static\s+mut
+    remediation: Eliminar; usar inyeccion o sincronizacion segura.
 clean_patterns:
   - id: RS-CLEAN-ERR-001
     name: Errores tipados
-    implementation: ["Enums de error por dominio; usar thiserror/anyhow segun borde.", "Contexto adicional con .context() si aplica."]
+    implementation:
+      - Enums de error por dominio; usar thiserror/anyhow segun borde.
+      - Contexto adicional con .context() si aplica.
   - id: RS-CLEAN-API-001
     name: API segura por defecto
-    implementation: ["No exponer interiores mutables; preferir slices y refs.", "Evitar clones innecesarios; medir antes de optimizar."]
-
+    implementation:
+      - No exponer interiores mutables; preferir slices y refs.
+      - Evitar clones innecesarios; medir antes de optimizar.
 checks:
-  - { id: RS-FMT-001, desc: "cargo fmt limpio", validate: ["rustfmt_ok==true"], severity: medium }
-  - { id: RS-LINT-001, desc: "clippy sin warnings", validate: ["clippy_warnings==0"], severity: high }
-  - { id: RS-UNSAFE-001, desc: "unsafe controlado", validate: ["unsafe_blocks_justified==true"], severity: high }
-  - { id: RS-UNWRAP-001, desc: "no unwrap en prod", validate: ["unwrap_in_prod==0"], severity: high }
-
+  - id: RS-FMT-001
+    desc: cargo fmt limpio
+    validate:
+      - rustfmt_ok==true
+    severity: medium
+  - id: RS-LINT-001
+    desc: clippy sin warnings
+    validate:
+      - clippy_warnings==0
+    severity: high
+  - id: RS-UNSAFE-001
+    desc: unsafe controlado
+    validate:
+      - unsafe_blocks_justified==true
+    severity: high
+  - id: RS-UNWRAP-001
+    desc: no unwrap en prod
+    validate:
+      - unwrap_in_prod==0
+    severity: high
 metric_detectors:
   rustfmt:
-    rustfmt_ok: "cargo fmt --all && git diff --exit-code"
+    rustfmt_ok: cargo fmt --all && git diff --exit-code
   clippy:
-    clippy_warnings: "cargo clippy -D warnings && parse"
+    clippy_warnings: cargo clippy -D warnings && parse
   unsafe:
-    unsafe_blocks_justified: "scan_unsafe_blocks_for_comment()"
+    unsafe_blocks_justified: scan_unsafe_blocks_for_comment()
   unwraps:
-    unwrap_in_prod: "count_unwraps_in_non_test_modules()"
-
+    unwrap_in_prod: count_unwraps_in_non_test_modules()
 decision_policy:
   gates_eval:
-    lint: "FAIL si clippy_warnings>0"
-    unsafe: "FAIL si unsafe_blocks_justified==false"
-    unwraps: "FAIL si unwrap_in_prod>0"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    lint: FAIL si clippy_warnings>0
+    unsafe: FAIL si unsafe_blocks_justified==false
+    unwraps: FAIL si unwrap_in_prod>0
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/lib.rs: unwrap() en prod (RS-UNWRAP-001)"
-      - "src/ffi.rs: unsafe sin comentario (RS-UNSAFE-001)"
+      - 'src/lib.rs: unwrap() en prod (RS-UNWRAP-001)'
+      - 'src/ffi.rs: unsafe sin comentario (RS-UNSAFE-001)'
   autofix_guidance:
-    - "Reemplazar unwrap/expect por ? y manejo de error."
-    - "Documentar invariantes y reducir unsafe a lo minimo."
+    - Reemplazar unwrap/expect por ? y manejo de error.
+    - Documentar invariantes y reducir unsafe a lo minimo.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

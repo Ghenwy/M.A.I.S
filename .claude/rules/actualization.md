@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-008
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Actualization rules for context sync (framework-context-sync.md playbook after entity changes), framework health check (framework-health.js), release gate (release-gate.js), changelog generation, and memory updates (/mais-learn)
 ---
 # Actualization Rules -- MAIS+ v10.3.2
 
@@ -35,6 +31,7 @@ last_verified: 2026-03-05
 - After significant sessions or framework changes: run /mais-learn.
 - Findings persist to frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX).
 - Read existing patterns at session start before beginning new work.
+- For errors/corrections: save immediately to frameworkMemory.json (see behaviour.md Error Memory Protocol).
 
 ## Index Regeneration
 - After agent/skill/command changes: node .claude/core/scripts/build/agent-indexer.js

@@ -25,9 +25,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 // Resolve paths: handle both direct execution and runner execution
 // Go up from test/build until we find .claude directory
@@ -41,12 +41,12 @@ const SCRIPT_PATH = path.join(PROJECT_ROOT, '.claude/core/scripts/build/skills-i
 const OUTPUT_FILE = path.join(PROJECT_ROOT, '.claude/core/index/skills.json');
 const SKILLS_DIR = path.join(PROJECT_ROOT, '.claude/skills');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  SKILLS INDEXER - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Test 1: Script exists
-console.log('\n[TEST 1] Script exists');
+
 if (fs.existsSync(SCRIPT_PATH)) {
   pass('skills-indexer.js exists');
 } else {
@@ -55,7 +55,7 @@ if (fs.existsSync(SCRIPT_PATH)) {
 }
 
 // Test 2: Run the indexer
-console.log('\n[TEST 2] Run skills-indexer.js');
+
 try {
   const startTime = Date.now();
   execSync(`node "${SCRIPT_PATH}"`, {
@@ -70,7 +70,7 @@ try {
 }
 
 // Test 3: Output file exists
-console.log('\n[TEST 3] Output file exists');
+
 if (fs.existsSync(OUTPUT_FILE)) {
   pass('skills.json generated');
 } else {
@@ -79,7 +79,7 @@ if (fs.existsSync(OUTPUT_FILE)) {
 }
 
 // Test 4: Parse and validate JSON structure
-console.log('\n[TEST 4] JSON structure validation');
+
 let skillsData;
 try {
   const content = fs.readFileSync(OUTPUT_FILE, 'utf8');
@@ -91,7 +91,7 @@ try {
 }
 
 // Test 5: Required top-level fields
-console.log('\n[TEST 5] Required top-level fields');
+
 const requiredFields = ['generated', 'version', 'totalSkills', 'summary', 'categories', 'skills'];
 for (const field of requiredFields) {
   if (skillsData[field] !== undefined) {
@@ -102,7 +102,7 @@ for (const field of requiredFields) {
 }
 
 // Test 6: Version check
-console.log('\n[TEST 6] Version check');
+
 if (skillsData.version === '1.0.0') {
   pass(`Version is ${skillsData.version}`);
 } else {
@@ -110,7 +110,7 @@ if (skillsData.version === '1.0.0') {
 }
 
 // Test 7: Total skills count
-console.log('\n[TEST 7] Total skills count');
+
 if (skillsData.totalSkills >= 30) {
   pass(`Total skills: ${skillsData.totalSkills}`);
 } else {
@@ -118,19 +118,19 @@ if (skillsData.totalSkills >= 30) {
 }
 
 // Test 8: Summary byCategory exists
-console.log('\n[TEST 8] Summary byCategory');
+
 if (skillsData.summary && skillsData.summary.byCategory) {
   const categories = Object.keys(skillsData.summary.byCategory);
   pass(`Summary has ${categories.length} categories`);
   categories.forEach(cat => {
-    console.log(`  - ${cat}: ${skillsData.summary.byCategory[cat]}`);
+
   });
 } else {
   fail('Summary byCategory missing');
 }
 
 // Test 9: Categories array structure
-console.log('\n[TEST 9] Categories array structure');
+
 if (Array.isArray(skillsData.categories) && skillsData.categories.length > 0) {
   pass(`Categories array has ${skillsData.categories.length} items`);
   const firstCat = skillsData.categories[0];
@@ -147,7 +147,7 @@ if (Array.isArray(skillsData.categories) && skillsData.categories.length > 0) {
 }
 
 // Test 10: Skills array structure
-console.log('\n[TEST 10] Skills array structure');
+
 if (Array.isArray(skillsData.skills) && skillsData.skills.length > 0) {
   pass(`Skills array has ${skillsData.skills.length} items`);
 } else {
@@ -155,7 +155,7 @@ if (Array.isArray(skillsData.skills) && skillsData.skills.length > 0) {
 }
 
 // Test 11: Skill entry required fields
-console.log('\n[TEST 11] Skill entry required fields');
+
 const skillFields = ['name', 'category', 'description', 'purpose', 'invocation'];
 const sampleSkills = skillsData.skills.slice(0, 5); // Check first 5
 
@@ -170,7 +170,7 @@ for (const skill of sampleSkills) {
 }
 
 // Test 12: Invocation format
-console.log('\n[TEST 12] Invocation format');
+
 for (const skill of sampleSkills) {
   if (skill.invocation && skill.invocation.cli && skill.invocation.cli.startsWith('/')) {
     pass(`  ${skill.name} has valid CLI invocation`);
@@ -185,7 +185,7 @@ for (const skill of sampleSkills) {
 }
 
 // Test 13: Category distribution
-console.log('\n[TEST 13] Category distribution');
+
 const expectedCategories = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
 for (const cat of expectedCategories) {
   const count = skillsData.summary.byCategory[cat];
@@ -197,7 +197,7 @@ for (const cat of expectedCategories) {
 }
 
 // Test 14: UseCases array
-console.log('\n[TEST 14] UseCases array');
+
 let skillsWithUseCases = 0;
 for (const skill of skillsData.skills) {
   if (Array.isArray(skill.useCases) && skill.useCases.length > 0) {
@@ -212,7 +212,7 @@ if (useCaseRatio >= 50) {
 }
 
 // Test 15: Capabilities array
-console.log('\n[TEST 15] Capabilities array');
+
 let skillsWithCapabilities = 0;
 for (const skill of skillsData.skills) {
   if (Array.isArray(skill.capabilities) && skill.capabilities.length > 0) {
@@ -227,7 +227,7 @@ if (capRatio >= 30) {
 }
 
 // Test 16: Secondary categories
-console.log('\n[TEST 16] Secondary categories');
+
 let skillsWithSecondary = 0;
 for (const skill of skillsData.skills) {
   if (skill.secondaryCategory) {
@@ -241,7 +241,7 @@ if (skillsWithSecondary > 0) {
 }
 
 // Test 17: Verify specific core skills exist
-console.log('\n[TEST 17] Core skills present');
+
 const coreSkills = [
   'mais-frontend-design-patterns',
   'mais-backend-mastery',
@@ -260,7 +260,7 @@ for (const core of coreSkills) {
 }
 
 // Test 18: Data accuracy - verify against source files
-console.log('\n[TEST 18] Data accuracy validation');
+
 const verifyCount = Math.min(3, skillsData.skills.length);
 let accurateCount = 0;
 
@@ -295,7 +295,7 @@ if (accurateCount >= verifyCount * 0.8) {
 }
 
 // Test 19: Sorting order
-console.log('\n[TEST 19] Skills sorting order');
+
 const categoryOrder = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
 let isSorted = true;
 let prevCatIndex = -1;
@@ -316,7 +316,7 @@ if (isSorted) {
 }
 
 // Test 20: Generated timestamp
-console.log('\n[TEST 20] Generated timestamp');
+
 if (skillsData.generated) {
   const date = new Date(skillsData.generated);
   if (!isNaN(date.getTime())) {
@@ -341,7 +341,7 @@ if (skillsData.generated) {
 const indexer = require(SCRIPT_PATH);
 
 // Test 21: parseFrontmatter - valid frontmatter
-console.log('\n[TEST 21] parseFrontmatter - Valid YAML');
+
 const validFM = `---
 name: test-skill
 description: "A test skill with valid frontmatter"
@@ -356,7 +356,7 @@ if (parsed && parsed.name === 'test-skill' && parsed.description && parsed.tags)
 }
 
 // Test 22: parseFrontmatter - multiline strings
-console.log('\n[TEST 22] parseFrontmatter - Multiline strings');
+
 const multilineFM = `---
 name: test-multiline
 description: "This is a multiline description
@@ -372,7 +372,7 @@ if (parsedMulti && parsedMulti.description && !parsedMulti.description.includes(
 }
 
 // Test 23: parseFrontmatter - edge cases
-console.log('\n[TEST 23] parseFrontmatter - Edge cases');
+
 const edgeCases = [
   { input: 'No frontmatter here', expected: null, desc: 'no frontmatter' },
   { input: '---\nkey: value\n---', expected: 'object', desc: 'valid format' } // Valid YAML format
@@ -395,7 +395,7 @@ if (edgeCasesPassed === edgeCases.length) {
 }
 
 // Test 24: calculateCategoryScores
-console.log('\n[TEST 24] calculateCategoryScores');
+
 const frontendInput = { name: 'react-component', description: 'React and frontend component library' };
 const frontendScores = indexer.calculateCategoryScores(frontendInput.name, frontendInput.description);
 if (frontendScores.frontend > 0 && frontendScores.frontend > (frontendScores.backend || 0)) {
@@ -405,7 +405,7 @@ if (frontendScores.frontend > 0 && frontendScores.frontend > (frontendScores.bac
 }
 
 // Test 25: calculateCategoryScores - multiple keywords
-console.log('\n[TEST 25] calculateCategoryScores - Multiple keywords');
+
 const backendInput = { name: 'api-backend', description: 'Backend API with database and microservices' };
 const backendScores = indexer.calculateCategoryScores(backendInput.name, backendInput.description);
 if (backendScores.backend >= 2) { // Should match 'backend', 'api', 'database'
@@ -415,7 +415,7 @@ if (backendScores.backend >= 2) { // Should match 'backend', 'api', 'database'
 }
 
 // Test 26: getTopCategory
-console.log('\n[TEST 26] getTopCategory');
+
 const testScores = { frontend: 5, backend: 2, languages: 0, other: 0 };
 const topCat = indexer.getTopCategory(testScores);
 if (topCat.category === 'frontend' && topCat.score === 5) {
@@ -425,7 +425,7 @@ if (topCat.category === 'frontend' && topCat.score === 5) {
 }
 
 // Test 27: getTopCategory - all zeros (fallback)
-console.log('\n[TEST 27] getTopCategory - Fallback to other');
+
 const zeroScores = { frontend: 0, backend: 0, languages: 0 };
 const fallbackCat = indexer.getTopCategory(zeroScores);
 if (fallbackCat.category === 'other') {
@@ -435,7 +435,7 @@ if (fallbackCat.category === 'other') {
 }
 
 // Test 28: extractUseCases
-console.log('\n[TEST 28] extractUseCases');
+
 const descWithUseCases = 'Use when building components, refactoring code, and optimizing performance. IDEAL FOR react development.';
 const useCases = indexer.extractUseCases(descWithUseCases);
 if (Array.isArray(useCases) && useCases.length >= 2) {
@@ -445,7 +445,7 @@ if (Array.isArray(useCases) && useCases.length >= 2) {
 }
 
 // Test 29: extractUseCases - Spanish pattern
-console.log('\n[TEST 29] extractUseCases - Spanish pattern');
+
 const spanishDesc = 'Usar cuando necesitas investigar, analizar código y crear documentación.';
 const spanishUseCases = indexer.extractUseCases(spanishDesc);
 if (Array.isArray(spanishUseCases) && spanishUseCases.length >= 2) {
@@ -455,7 +455,7 @@ if (Array.isArray(spanishUseCases) && spanishUseCases.length >= 2) {
 }
 
 // Test 30: extractCapabilities
-console.log('\n[TEST 30] extractCapabilities');
+
 const descWithCaps = 'Capabilities include composition, memoization, state management. Provides hooks and context.';
 const capabilities = indexer.extractCapabilities(descWithCaps);
 if (Array.isArray(capabilities) && capabilities.length >= 3) {
@@ -465,7 +465,7 @@ if (Array.isArray(capabilities) && capabilities.length >= 3) {
 }
 
 // Test 31: extractPurpose - first sentence
-console.log('\n[TEST 31] extractPurpose - First sentence');
+
 const longDesc = 'This is the first sentence. This is the second sentence with more details. And a third one.';
 const purpose = indexer.extractPurpose(longDesc);
 if (purpose === 'This is the first sentence') {
@@ -475,7 +475,7 @@ if (purpose === 'This is the first sentence') {
 }
 
 // Test 32: extractPurpose - truncation
-console.log('\n[TEST 32] extractPurpose - Truncation fallback');
+
 const noPeriodDesc = 'This is a very long description without any periods so it should be truncated at a word boundary around one hundred characters';
 const truncPurpose = indexer.extractPurpose(noPeriodDesc);
 if (truncPurpose.length <= 100 && truncPurpose.endsWith('...')) {
@@ -485,7 +485,7 @@ if (truncPurpose.length <= 100 && truncPurpose.endsWith('...')) {
 }
 
 // Test 33: getInvocationPattern
-console.log('\n[TEST 33] getInvocationPattern');
+
 const invocation = indexer.getInvocationPattern('test-skill');
 if (invocation.cli === '/test-skill' &&
     invocation.tool === 'Skill' &&
@@ -496,7 +496,7 @@ if (invocation.cli === '/test-skill' &&
 }
 
 // Test 34: Manual overrides coverage
-console.log('\n[TEST 34] Manual overrides coverage');
+
 const overrideCount = Object.keys(indexer.MANUAL_OVERRIDES).length;
 if (overrideCount >= 32) {
   pass(`Manual overrides defined: ${overrideCount} (covers all 32 skills)`);
@@ -505,7 +505,7 @@ if (overrideCount >= 32) {
 }
 
 // Test 35: Categories defined
-console.log('\n[TEST 35] Category definitions');
+
 const categoryIds = Object.keys(indexer.CATEGORIES);
 const expectedCats = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
 let allDefined = true;
@@ -520,7 +520,7 @@ if (allDefined) {
 }
 
 // Test 36: Skill without frontmatter handling
-console.log('\n[TEST 36] Edge case - Empty/invalid frontmatter');
+
 const invalidFM = indexer.parseFrontmatter('No frontmatter here');
 if (invalidFM === null) {
   pass('parseFrontmatter returns null for invalid input');
@@ -529,7 +529,7 @@ if (invalidFM === null) {
 }
 
 // Test 37: Array parsing in frontmatter
-console.log('\n[TEST 37] parseFrontmatter - Array parsing');
+
 const arrayFM = `---
 name: test-arrays
 tags: [react, vue, angular]
@@ -544,7 +544,7 @@ if (parsedArray && Array.isArray(parsedArray.tags) && parsedArray.tags.length ==
 }
 
 // Test 38: Category weight application
-console.log('\n[TEST 38] Category weights');
+
 // All categories have weight 1.0, so scores should be integers
 const scores = indexer.calculateCategoryScores('test', 'backend api test');
 const allIntegers = Object.values(scores).every(s => Number.isInteger(s) || s === 0);
@@ -555,7 +555,7 @@ if (allIntegers) {
 }
 
 // Test 39: extractUseCases limit
-console.log('\n[TEST 39] extractUseCases - Max 8 limit');
+
 const manyCases = 'Use when building components, refactoring code, optimizing performance, testing applications, debugging issues, deploying to production, monitoring systems, analyzing metrics, creating documentation, reviewing pull requests, implementing features.';
 const limitedCases = indexer.extractUseCases(manyCases);
 if (limitedCases.length <= 8) {
@@ -565,7 +565,7 @@ if (limitedCases.length <= 8) {
 }
 
 // Test 40: extractCapabilities limit
-console.log('\n[TEST 40] extractCapabilities - Max 6 limit');
+
 const manyCaps = 'Capabilities include composition, memoization, state management, error handling, data fetching, caching, validation, routing, authentication, authorization.';
 const limitedCaps = indexer.extractCapabilities(manyCaps);
 if (limitedCaps.length <= 6) {
@@ -575,18 +575,18 @@ if (limitedCaps.length <= 6) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  SKILLS INDEXER TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log(`  Total Skills Indexed: ${skillsData.totalSkills}`);
+
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All indexer tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

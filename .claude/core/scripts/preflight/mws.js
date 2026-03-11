@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Memory Warmup Service (MWS) - MAIS+ Framework
@@ -475,7 +476,7 @@ function main() {
     const typeArg = args.find(a => a.startsWith('--type='));
     const type = typeArg ? typeArg.split('=')[1] : null;
     const result = runSearch(query, type);
-    console.log(result.success ? result.output : `Search error: ${result.error}`);
+
     process.exit(result.success ? 0 : 1);
     return;
   }
@@ -483,7 +484,7 @@ function main() {
   // Build search index if requested
   if (doIndex) {
     const result = buildSearchIndex();
-    console.log(result.output || `Index build error: ${result.error}`);
+
     process.exit(result.success ? 0 : 1);
     return;
   }
@@ -520,7 +521,7 @@ function main() {
     results.search_index = searchStatus;
   }
 
-  console.log(formatOutput(results, format));
+
 
   // Exit code based on status
   process.exit(results.status === 'ok' ? 0 : results.status === 'degraded' ? 1 : 2);

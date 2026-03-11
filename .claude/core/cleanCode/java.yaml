@@ -1,172 +1,322 @@
-# .claude/CORE/cleanCodeRules/cleanCode/java.yaml
-version: "2025.12-Java-v4"
-stack: { domain: "backend_java", language: "Java 21 (LTS)", philosophy: "clean_code_with_industry_limits" }
-relation_to_general: { load_order: ["general","java"], gates_inherit: true }
-
+version: 2025.12-Java-v4
+stack:
+  domain: backend_java
+  language: Java 21 (LTS)
+  philosophy: clean_code_with_industry_limits
+relation_to_general:
+  load_order:
+    - general
+    - java
+  gates_inherit: true
 policy:
-
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high: ["warn","require_review","show_metrics"]
-    medium: ["warn","show_metrics","autofix"]
-    low: ["info","show_metrics","autofix"]
-  gates: # + General: CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5
-    max_params_per_method: 8           # Aumentado de 6 a 8 para mejor flexibilidad enterprise
-    max_methods_per_class: 35          # Aumentado de 25 a 35 para clases mas robustas
-    max_class_lines: 1200              # Nuevo: Limite de lineas por clase para mantener modularidad
-    max_class_complexity: 75           # Nuevo: CCN total por clase para complejidad de diseno
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
+    max_params_per_method: 8
+    max_methods_per_class: 35
+    max_class_lines: 1200
+    max_class_complexity: 75
     forbid_raw_types: true
     forbid_field_injection: true
     forbid_system_out_err: true
     require_try_with_resources: true
     require_nullness_annotations: true
     immutable_by_default: true
-
 scan:
-
-  include: ["**/*.java"]
-  exclude: ["**/target/**","**/.git/**","**/build/**","**/out/**","**/*.generated.java","**/test/**"]
-
+  include:
+    - '**/*.java'
+  exclude:
+    - '**/target/**'
+    - '**/.git/**'
+    - '**/build/**'
+    - '**/out/**'
+    - '**/*.generated.java'
+    - '**/test/**'
 tooling_required:
-
-  formatter: "Spotless (google-java-format)"
-  static_analysis: ["ErrorProne","SpotBugs","PMD"]
-  style: "Checkstyle (google)"
-  sec_scanner: ["OWASP Dependency-Check","Semgrep(JAVA)"]
-  nullness: "NullAway (ErrorProne) o Checker Framework"
-  bytecode_quality: "Revapi/Revapi-diff opcional para API publica"
-
+  formatter: Spotless (google-java-format)
+  static_analysis:
+    - ErrorProne
+    - SpotBugs
+    - PMD
+  style: Checkstyle (google)
+  sec_scanner:
+    - OWASP Dependency-Check
+    - Semgrep(JAVA)
+  nullness: NullAway (ErrorProne) o Checker Framework
+  bytecode_quality: Revapi/Revapi-diff opcional para API publica
 core_principles:
-
   - records_for_immutable_dto: true
   - sealed_hierarchies_when_small: true
-  - optionals_only_at_edges: true          # no en campos; si en retornos publicos
-  - streams_bounded_and_readable: true     # sin streams anidados >2
+  - optionals_only_at_edges: true
+  - streams_bounded_and_readable: true
   - services_are_stateless: true
-  - constructors_inject_dependencies: true # no field/setter injection
-
+  - constructors_inject_dependencies: true
 anti_patterns:
-
-  - { id: JV-RAW-001, name: "Tipos genericos en bruto", severity: high, detect: { heuristics: ["raw_generic_types_present"] }, remediation: "Parametrizar generics; prohibido `List` sin `<T>`." }
-  - { id: JV-NULL-001, name: "Sin anotaciones de nullabilidad", severity: high, detect: { heuristics: ["public_api_without_nullness_annotations"] }, remediation: "Usar `@Nullable/@NonNull` (paquete consistente)." }
-  - { id: JV-LOG-001, name: "System.out/err en prod", severity: medium, detect: { patterns: ["System\\.out\\.print","System\\.err\\.print"] }, remediation: "SLF4J logger; niveles y MDC (correlation-id)." }
-  - { id: JV-DESER-001, name: "Deserializacion peligrosa", severity: critical, detect: { heuristics: ["java_serialization_usage","unsafe_deser_libs"] }, remediation: "Prohibir Java Serialization; JSON/XML con listas blancas." }
-  - { id: JV-RFL-001, name: "Reflexion insegura", severity: high, detect: { heuristics: ["Class\\.forName\\(","setAccessible\\("] }, remediation: "Evitar; inyeccion por fabrica/ServiceLoader/module-info." }
-  - { id: JV-LOCK-001, name: "Bloqueo fino sin timeouts", severity: high, detect: { heuristics: ["synchronized_heavy_blocks","ReentrantLock_no_timeout"] }, remediation: "Locks con timeout, `CompletableFuture` + timeouts; minimizar seccion critica." }
-  - { id: JV-EXC-001, name: "Captura excesiva/oculta errores", severity: medium, detect: { heuristics: ["catch(Exception)","empty_catch_block"] }, remediation: "Capturar especificas; mapear a errores de dominio." }
-  - { id: JV-RES-001, name: "Recursos sin `try-with-resources`", severity: high, detect: { heuristics: ["closeable_without_twr"] }, remediation: "Aplicar TWR; cerrar en finally si no aplica." }
-  - { id: JV-CLASS-001, name: "Clases excesivamente grandes", severity: medium, detect: { heuristics: ["class_over_1200_lines","class_over_35_methods","class_complexity_over_75"] }, remediation: "Extraer clases helper/composite; aplicar Single Responsibility Principle." }
-  - { id: JV-PARAM-001, name: "Demasiados parametros en metodo", severity: medium, detect: { heuristics: ["method_params_over_8"] }, remediation: "Usar parameter objects o builder pattern; agrupar parametros relacionados." }
-
+  - id: JV-RAW-001
+    name: Tipos genericos en bruto
+    severity: high
+    detect:
+      heuristics:
+        - raw_generic_types_present
+    remediation: Parametrizar generics; prohibido `List` sin `<T>`.
+  - id: JV-NULL-001
+    name: Sin anotaciones de nullabilidad
+    severity: high
+    detect:
+      heuristics:
+        - public_api_without_nullness_annotations
+    remediation: Usar `@Nullable/@NonNull` (paquete consistente).
+  - id: JV-LOG-001
+    name: System.out/err en prod
+    severity: medium
+    detect:
+      patterns:
+        - System\.out\.print
+        - System\.err\.print
+    remediation: SLF4J logger; niveles y MDC (correlation-id).
+  - id: JV-DESER-001
+    name: Deserializacion peligrosa
+    severity: critical
+    detect:
+      heuristics:
+        - java_serialization_usage
+        - unsafe_deser_libs
+    remediation: Prohibir Java Serialization; JSON/XML con listas blancas.
+  - id: JV-RFL-001
+    name: Reflexion insegura
+    severity: high
+    detect:
+      heuristics:
+        - Class\.forName\(
+        - setAccessible\(
+    remediation: Evitar; inyeccion por fabrica/ServiceLoader/module-info.
+  - id: JV-LOCK-001
+    name: Bloqueo fino sin timeouts
+    severity: high
+    detect:
+      heuristics:
+        - synchronized_heavy_blocks
+        - ReentrantLock_no_timeout
+    remediation: Locks con timeout, `CompletableFuture` + timeouts; minimizar seccion critica.
+  - id: JV-EXC-001
+    name: Captura excesiva/oculta errores
+    severity: medium
+    detect:
+      heuristics:
+        - catch(Exception)
+        - empty_catch_block
+    remediation: Capturar especificas; mapear a errores de dominio.
+  - id: JV-RES-001
+    name: Recursos sin `try-with-resources`
+    severity: high
+    detect:
+      heuristics:
+        - closeable_without_twr
+    remediation: Aplicar TWR; cerrar en finally si no aplica.
+  - id: JV-CLASS-001
+    name: Clases excesivamente grandes
+    severity: medium
+    detect:
+      heuristics:
+        - class_over_1200_lines
+        - class_over_35_methods
+        - class_complexity_over_75
+    remediation: Extraer clases helper/composite; aplicar Single Responsibility Principle.
+  - id: JV-PARAM-001
+    name: Demasiados parametros en metodo
+    severity: medium
+    detect:
+      heuristics:
+        - method_params_over_8
+    remediation: Usar parameter objects o builder pattern; agrupar parametros relacionados.
 clean_patterns:
-
   - id: JV-CLEAN-IMMU-001
     name: Inmutabilidad por defecto
     implementation:
-      - "Usar `record` para DTOs; campos `private final`; builders solo si necesarios."
+      - Usar `record` para DTOs; campos `private final`; builders solo si necesarios.
   - id: JV-CLEAN-API-001
     name: API publica clara y tipada
     implementation:
-      - "Retornos precisos, `Optional<T>` solo en bordes; no exponer colecciones mutables."
+      - Retornos precisos, `Optional<T>` solo en bordes; no exponer colecciones mutables.
   - id: JV-CLEAN-ARCH-001
     name: Puertos y adaptadores
     implementation:
-      - "Interfaces de puerto; adaptadores I/O; sin logica en constructores."
+      - Interfaces de puerto; adaptadores I/O; sin logica en constructores.
   - id: JV-CLEAN-CONC-001
     name: Concurrencia segura
     implementation:
-      - "Pools administrados; `CompletableFuture`/`VirtualThread` con timeout; no bloqueos innecesarios."
+      - Pools administrados; `CompletableFuture`/`VirtualThread` con timeout; no bloqueos innecesarios.
   - id: JV-CLEAN-ERR-001
     name: Manejo de errores
     implementation:
-      - "Excepciones checked para recuperables; runtime para programacion; mapping centralizado."
-
+      - Excepciones checked para recuperables; runtime para programacion; mapping centralizado.
 checks:
-
-  - { id: JV-FMT-001,  desc: "Formato/estilo correcto", validate: ["spotless_ok==true","checkstyle_errors==0"], severity: medium }
-  - { id: JV-SA-001,   desc: "ErrorProne/SpotBugs/PMD", validate: ["errorprone_errors==0","spotbugs_high==0","pmd_high==0"], severity: high }
-  - { id: JV-NN-001,   desc: "Nullabilidad en API publica", validate: ["nullaway_errors==0","public_api_nullness_coverage>=0.90"], severity: high }
-  - { id: JV-GEN-001,  desc: "Generics sanos", validate: ["raw_generic_types==0"], severity: high }
-  - { id: JV-RES-001,  desc: "TWR en recursos", validate: ["twr_violations==0"], severity: high }
-  - { id: JV-LOG-001,  desc: "Logging estructurado", validate: ["no_system_out_err==true","slf4j_present==true"], severity: medium }
-  - { id: JV-SEC-001,  desc: "Superficie insegura", validate: ["no_java_serialization==true","no_unsafe_deser==true","no_reflection_unsafe==true"], severity: critical }
-  - { id: JV-CONC-001,  desc: "Concurrencia con limites", validate: ["locks_with_timeouts==true","executor_managed==true"], severity: high }
-  - { id: JV-ARCH-001,  desc: "Arquitectura limpia", validate: ["no_field_injection==true","ports_defined==true"], severity: medium }
-  - { id: JV-CLASS-001, desc: "Limites de clase (enterprise)", validate: ["class_lines<=1200","class_methods<=35","class_complexity<=75"], severity: medium }
-  - { id: JV-PARAM-001, desc: "Parametros por metodo", validate: ["method_params_max<=8"], severity: medium }
-  - { id: JV-COMPLEX-001, desc: "Complejidad ciclomatica actualizada", validate: ["function_ccn_max<=15","function_loc_max<=125","module_loc_max<=650","nesting_depth_max<=5"], severity: high }
-
+  - id: JV-FMT-001
+    desc: Formato/estilo correcto
+    validate:
+      - spotless_ok==true
+      - checkstyle_errors==0
+    severity: medium
+  - id: JV-SA-001
+    desc: ErrorProne/SpotBugs/PMD
+    validate:
+      - errorprone_errors==0
+      - spotbugs_high==0
+      - pmd_high==0
+    severity: high
+  - id: JV-NN-001
+    desc: Nullabilidad en API publica
+    validate:
+      - nullaway_errors==0
+      - public_api_nullness_coverage>=0.90
+    severity: high
+  - id: JV-GEN-001
+    desc: Generics sanos
+    validate:
+      - raw_generic_types==0
+    severity: high
+  - id: JV-RES-001
+    desc: TWR en recursos
+    validate:
+      - twr_violations==0
+    severity: high
+  - id: JV-LOG-001
+    desc: Logging estructurado
+    validate:
+      - no_system_out_err==true
+      - slf4j_present==true
+    severity: medium
+  - id: JV-SEC-001
+    desc: Superficie insegura
+    validate:
+      - no_java_serialization==true
+      - no_unsafe_deser==true
+      - no_reflection_unsafe==true
+    severity: critical
+  - id: JV-CONC-001
+    desc: Concurrencia con limites
+    validate:
+      - locks_with_timeouts==true
+      - executor_managed==true
+    severity: high
+  - id: JV-ARCH-001
+    desc: Arquitectura limpia
+    validate:
+      - no_field_injection==true
+      - ports_defined==true
+    severity: medium
+  - id: JV-CLASS-001
+    desc: Limites de clase (enterprise)
+    validate:
+      - class_lines<=1200
+      - class_methods<=35
+      - class_complexity<=75
+    severity: medium
+  - id: JV-PARAM-001
+    desc: Parametros por metodo
+    validate:
+      - method_params_max<=8
+    severity: medium
+  - id: JV-COMPLEX-001
+    desc: Complejidad ciclomatica actualizada
+    validate:
+      - function_ccn_max<=15
+      - function_loc_max<=125
+      - module_loc_max<=650
+      - nesting_depth_max<=5
+    severity: high
 metric_detectors:
-
-  spotless: { spotless_ok: "run_spotless_check()" }
-  checkstyle: { checkstyle_errors: "run_checkstyle_google()" }
-  errorprone: { errorprone_errors: "mvn/test with ErrorProne && parse" }
-  spotbugs: { spotbugs_high: "run_spotbugs_high()" }
-  pmd: { pmd_high: "run_pmd_high_rules()" }
+  spotless:
+    spotless_ok: run_spotless_check()
+  checkstyle:
+    checkstyle_errors: run_checkstyle_google()
+  errorprone:
+    errorprone_errors: mvn/test with ErrorProne && parse
+  spotbugs:
+    spotbugs_high: run_spotbugs_high()
+  pmd:
+    pmd_high: run_pmd_high_rules()
   nullaway:
-    nullaway_errors: "compile_with_nullaway_and_parse()"
-    public_api_nullness_coverage: "count_annotated_public_api/total_public_api"
+    nullaway_errors: compile_with_nullaway_and_parse()
+    public_api_nullness_coverage: count_annotated_public_api/total_public_api
   generics:
-    raw_generic_types: "ast_count_raw_generics()"
+    raw_generic_types: ast_count_raw_generics()
   resources:
-    twr_violations: "detect_closeable_without_try_with_resources()"
+    twr_violations: detect_closeable_without_try_with_resources()
   logging:
-    no_system_out_err: "grep_absence('System.out|System.err')"
-    slf4j_present: "detect_logger_usage_slf4j()"
+    no_system_out_err: grep_absence('System.out|System.err')
+    slf4j_present: detect_logger_usage_slf4j()
   security:
-    no_java_serialization: "grep_absence('ObjectInputStream|ObjectOutputStream|readObject|writeObject')"
-    no_unsafe_deser: "semgrep_rules(unsafe_deserialization)==0"
-    no_reflection_unsafe: "ast_reflection_with_setAccessible_or_Class.forName==0"
+    no_java_serialization: grep_absence('ObjectInputStream|ObjectOutputStream|readObject|writeObject')
+    no_unsafe_deser: semgrep_rules(unsafe_deserialization)==0
+    no_reflection_unsafe: ast_reflection_with_setAccessible_or_Class.forName==0
   concurrency:
-    locks_with_timeouts: "detect_locks_without_timeout()==0"
-    executor_managed: "detect_newFixedThreadPool_scattered==0 && central_executor_config==true"
+    locks_with_timeouts: detect_locks_without_timeout()==0
+    executor_managed: detect_newFixedThreadPool_scattered==0 && central_executor_config==true
   architecture:
-    no_field_injection: "grep_absence('@Inject @(Autowired)? on fields')"
-    ports_defined: "detect_interfaces_in_domain_ports()>0"
+    no_field_injection: grep_absence('@Inject @(Autowired)? on fields')
+    ports_defined: detect_interfaces_in_domain_ports()>0
   class_limits:
-    class_lines: "count_class_nonblank_lines()"
-    class_methods: "count_class_methods()"
-    class_complexity: "sum_class_cyclomatic_complexity()"
+    class_lines: count_class_nonblank_lines()
+    class_methods: count_class_methods()
+    class_complexity: sum_class_cyclomatic_complexity()
   method_params:
-    method_params_max: "max_method_parameters()"
+    method_params_max: max_method_parameters()
   complexity_limits:
-    function_ccn_max: "max_function_cyclomatic_complexity()"
-    function_loc_max: "max_function_nonblank_lines()"
-    module_loc_max: "max_module_nonblank_lines()"
-    nesting_depth_max: "max_nesting_depth()"
-
+    function_ccn_max: max_function_cyclomatic_complexity()
+    function_loc_max: max_function_nonblank_lines()
+    module_loc_max: max_module_nonblank_lines()
+    nesting_depth_max: max_nesting_depth()
 decision_policy:
-
   gates_eval:
-    style: "FAIL si spotless_ok==false o checkstyle_errors>0"
-    static: "FAIL si errorprone_errors>0 o spotbugs_high>0 o pmd_high>0"
-    nulls: "FAIL si nullaway_errors>0 o coverage<0.90"
-    generics: "FAIL si raw_generic_types>0"
-    sec: "FAIL si any(security checks) == false"
-    res: "FAIL si twr_violations>0"
-    conc: "FAIL si locks_with_timeouts==false o executor_managed==false"
-    class: "FAIL si class_lines>1200 o class_methods>35 o class_complexity>75"
-    params: "FAIL si method_params_max>8"
-    complex: "FAIL si function_ccn_max>15 o function_loc_max>125 o module_loc_max>650 o nesting_depth_max>5"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    style: FAIL si spotless_ok==false o checkstyle_errors>0
+    static: FAIL si errorprone_errors>0 o spotbugs_high>0 o pmd_high>0
+    nulls: FAIL si nullaway_errors>0 o coverage<0.90
+    generics: FAIL si raw_generic_types>0
+    sec: FAIL si any(security checks) == false
+    res: FAIL si twr_violations>0
+    conc: FAIL si locks_with_timeouts==false o executor_managed==false
+    class: FAIL si class_lines>1200 o class_methods>35 o class_complexity>75
+    params: FAIL si method_params_max>8
+    complex: FAIL si function_ccn_max>15 o function_loc_max>125 o module_loc_max>650 o nesting_depth_max>5
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
-
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/App.java: List users; raw type (JV-RAW-001)"
-      - "src/Repo.java: FileInputStream sin TWR (JV-RES-001)"
-      - "src/Api.java: System.out.println en prod (JV-LOG-001)"
-      - "src/Service.java: 38 parametros en constructor (JV-PARAM-001)"
-      - "src/Controller.java: 1450 lineas, 42 metodos (JV-CLASS-001)"
-      - "src/Processor.java: CCN=18, LOC=140 (JV-COMPLEX-001)"
+      - 'src/App.java: List users; raw type (JV-RAW-001)'
+      - 'src/Repo.java: FileInputStream sin TWR (JV-RES-001)'
+      - 'src/Api.java: System.out.println en prod (JV-LOG-001)'
+      - 'src/Service.java: 38 parametros en constructor (JV-PARAM-001)'
+      - 'src/Controller.java: 1450 lineas, 42 metodos (JV-CLASS-001)'
+      - 'src/Processor.java: CCN=18, LOC=140 (JV-COMPLEX-001)'
   autofix_guidance:
-    - "Parametriza generics (`List<User>`)."
-    - "Envuelve recursos con try-with-resources."
-    - "Sustituye System.out/err por SLF4J; anade MDC."
-    - "Anota nullabilidad en API publica; activa NullAway."
-    - "Evita `readObject`/reflexion insegura; usa mapeos/serializadores seguros."
-    - "Agrupa parametros en objetos de configuracion o usar Builder pattern."
-    - "Extraer clases helper/composite para clases >1200 lineas o >35 metodos."
-    - "Dividir funciones complejas con CCN>15 o >125 LOC en funciones mas pequenas."
+    - Parametriza generics (`List<User>`).
+    - Envuelve recursos con try-with-resources.
+    - Sustituye System.out/err por SLF4J; anade MDC.
+    - Anota nullabilidad en API publica; activa NullAway.
+    - Evita `readObject`/reflexion insegura; usa mapeos/serializadores seguros.
+    - Agrupa parametros en objetos de configuracion o usar Builder pattern.
+    - Extraer clases helper/composite para clases >1200 lineas o >35 metodos.
+    - Dividir funciones complejas con CCN>15 o >125 LOC en funciones mas pequenas.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

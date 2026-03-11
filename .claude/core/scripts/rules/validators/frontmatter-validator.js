@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Frontmatter Validator
@@ -13,6 +14,7 @@
 const path = require('path');
 const fs = require('fs');
 const { readFile, fileExists } = require('../../shared/file-utils');
+const { parseFrontmatter: parseFrontmatterShared } = require('../../shared/frontmatter-parser');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../../');
 const RULES_DIR = path.join(PROJECT_ROOT, '.claude/rules');
@@ -43,27 +45,11 @@ Exit codes:
 }
 
 function parseFrontmatter(content) {
-  const lines = content.split('\n');
-  if (lines[0].trim() !== '---') {
+  const { frontmatter } = parseFrontmatterShared(content);
+  if (!frontmatter) {
     return { found: false, fields: {} };
   }
-
-  const endIdx = lines.slice(1).findIndex(l => l.trim() === '---');
-  if (endIdx === -1) {
-    return { found: false, fields: {} };
-  }
-
-  const frontmatterLines = lines.slice(1, endIdx + 1);
-  const fields = {};
-
-  for (const line of frontmatterLines) {
-    const match = line.match(/^([a-z_]+):\s*(.+)$/);
-    if (match) {
-      fields[match[1]] = match[2].trim();
-    }
-  }
-
-  return { found: true, fields };
+  return { found: true, fields: frontmatter };
 }
 
 function validateFile(filePath) {
@@ -162,23 +148,23 @@ function main() {
   };
 
   if (outputFormat === 'json') {
-    console.log(JSON.stringify(report, null, 2));
+
   } else {
-    console.log(`MAIS+ Frontmatter Validator`);
-    console.log(`Files checked: ${totalFiles} | Valid: ${validCount} | Invalid: ${invalidCount}`);
-    console.log('');
+
+
+
     for (const r of results) {
       if (r.valid) {
-        console.log(`  OK  ${r.file}`);
+
       } else {
-        console.log(`  FAIL ${r.file}`);
+
         for (const err of r.errors) {
-          console.log(`       - ${err}`);
+
         }
       }
     }
-    console.log('');
-    console.log(`Gate: ${allValid ? 'PASS' : 'FAIL'}`);
+
+
   }
 
   process.exit(allValid ? 0 : 1);

@@ -15,10 +15,18 @@
  * v2.14: Added analyst scripts test suite (target-resolver, analysis-id-generator, findings-aggregator, health-scorer)
  * v2.15: Added dev_team scripts test suite (pipeline-init, state, verify, convergence, resume, artifacts, finalize)
  * v2.16: Added hardening scripts test suite (framework-health, drift-detector, usage-audit, hook-health, release-gate)
+ * v2.17: Added githubActions test suite -- Phase 1 foundation hardening (34 suites)
+ * v2.18: Added githubFeatures test suite -- Phase 2 CLI expansion (35 suites)
+ * v2.19: Added githubIntelligence test suite -- Phase 4 agents + safety guards (36 suites)
+ * v2.20: Added githubAgentsCli test suite -- Phase 4 CLI wiring (37 suites)
+ * v2.21: Added planMode test suite -- Foundation G-6 + G-2 (38 suites)
+ * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
+ * v2.23: Added 4 agent-eval suites (static, contracts, quality, benchmark) (58 suites)
+ * v2.24: Added 6 RSI suites (domain, diagnostician, patcher, pruner, loop, eval-pipeline) + GROUP_PRESETS (64 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.16.0
+ * @version 2.24.0
  */
 
 const fs = require('fs');
@@ -58,7 +66,7 @@ function ensureMemoryFiles() {
         fs.copyFileSync(templatePath, targetPath);
         // Only log in verbose mode or CI
         if (process.env.CI || process.env.MAIS_VERBOSE) {
-          console.log(`[INIT] Created ${file.name} from template`);
+
         }
       } catch (e) {
         // Ignore errors - tests will handle missing files appropriately
@@ -108,7 +116,7 @@ function section(msg) { log(colors.cyan, '\n>>>', msg); }
 const MIN_COVERAGE_THRESHOLD = 90; // Minimum 90% tests must pass
 
 // Test suites configuration
-// v2.16: 27 suites
+// v2.22: 54 suites
 // - structure: Fusion of agents, skills, commands, operativa, setup, planning (low-quality tests)
 // - Removed: prompt-enhancer (useless single-assertion test)
 const TEST_SUITES = {
@@ -272,9 +280,169 @@ const TEST_SUITES = {
     path: 'notifications/notifications-contracts.test.js',
     critical: true
   },
+  notificationsTemplates: {
+    name: 'Notifications Templates',
+    path: 'notifications/templates.test.js',
+    critical: true
+  },
   maisStart: {
     name: 'MAIS Start (GH-020)',
     path: 'setup/mais-start.test.js',
+    critical: true
+  },
+  githubIntelligence: {
+    name: 'GitHub Intelligence (Phase 4)',
+    path: 'github/github-intelligence.test.js',
+    critical: true
+  },
+  githubFeatures: {
+    name: 'GitHub Features (Phase 2)',
+    path: 'github/github-features.test.js',
+    critical: true
+  },
+  githubActions: {
+    name: 'GitHub Actions (Phase 1)',
+    path: 'github/github-actions.test.js',
+    critical: true
+  },
+  githubAgentsCli: {
+    name: 'GitHub Agents CLI (Phase 4)',
+    path: 'github/github-agents-cli.test.js',
+    critical: true
+  },
+  planMode: {
+    name: 'Plan Mode (Foundation G-6 + G-2)',
+    path: 'plan-mode/plan-mode.test.js',
+    critical: true
+  },
+  hardening_audit_scheduler: {
+    name: 'Hardening: Audit Scheduler',
+    path: 'hardening/audit-scheduler.test.js',
+    critical: true
+  },
+  hardening_autonomous_audit: {
+    name: 'Hardening: Autonomous Audit',
+    path: 'hardening/autonomous-audit.test.js',
+    critical: true
+  },
+  hardening_claudeignore: {
+    name: 'Hardening: Claudeignore Generator',
+    path: 'hardening/claudeignore-generator.test.js',
+    critical: true
+  },
+  hardening_file_age: {
+    name: 'Hardening: File Age Analyzer',
+    path: 'hardening/file-age-analyzer.test.js',
+    critical: true
+  },
+  hardening_parallel_scanner: {
+    name: 'Hardening: Parallel Scanner',
+    path: 'hardening/parallel-scanner.test.js',
+    critical: true
+  },
+  hardening_session_archival: {
+    name: 'Hardening: Session Archival',
+    path: 'hardening/session-archival.test.js',
+    critical: true
+  },
+  hardening_token_audit: {
+    name: 'Hardening: Token Audit',
+    path: 'hardening/token-audit.test.js',
+    critical: true
+  },
+  hardening_trends_store: {
+    name: 'Hardening: Trends Store',
+    path: 'hardening/trends-store.test.js',
+    critical: true
+  },
+  plan_mode_scorecard: {
+    name: 'Plan Mode: Agent Scorecard',
+    path: 'plan-mode/agent-scorecard.test.js',
+    critical: true
+  },
+  plan_mode_automation: {
+    name: 'Plan Mode: Automation',
+    path: 'plan-mode/automation.test.js',
+    critical: true
+  },
+  plan_mode_confidence: {
+    name: 'Plan Mode: Confidence Scorer',
+    path: 'plan-mode/confidence-scorer.test.js',
+    critical: true
+  },
+  plan_mode_data_collection: {
+    name: 'Plan Mode: Data Collection',
+    path: 'plan-mode/data-collection.test.js',
+    critical: true
+  },
+  plan_mode_effort_tracker: {
+    name: 'Plan Mode: Effort Tracker',
+    path: 'plan-mode/effort-tracker.test.js',
+    critical: true
+  },
+  plan_mode_intent: {
+    name: 'Plan Mode: Intent Analyzer',
+    path: 'plan-mode/intent-analyzer.test.js',
+    critical: true
+  },
+  plan_mode_progress_emitter: {
+    name: 'Plan Mode: Progress Emitter',
+    path: 'plan-mode/progress-emitter.test.js',
+    critical: true
+  },
+  pipeline_verify_loop: {
+    name: 'Pipeline: Verify Loop',
+    path: 'pipeline/verify-loop.test.js',
+    critical: true
+  },
+  agentEvalStatic: {
+    name: 'Agent Eval: Static Analysis',
+    path: 'agents/agent-eval-static.test.js',
+    critical: true
+  },
+  agentEvalContracts: {
+    name: 'Agent Eval: Contract Compliance',
+    path: 'agents/agent-eval-contracts.test.js',
+    critical: true
+  },
+  agentEvalQuality: {
+    name: 'Agent Eval: Content Quality',
+    path: 'agents/agent-eval-quality.test.js',
+    critical: true
+  },
+  agentEvalBenchmark: {
+    name: 'Agent Eval: Benchmark',
+    path: 'agents/agent-eval-benchmark.test.js',
+    critical: true
+  },
+  rsiDomain: {
+    name: 'RSI Domain: Pure Logic',
+    path: 'agents/rsi-domain.test.js',
+    critical: true
+  },
+  rsiDiagnostician: {
+    name: 'RSI Diagnostician',
+    path: 'agents/rsi-diagnostician.test.js',
+    critical: true
+  },
+  rsiPatcher: {
+    name: 'RSI Patcher',
+    path: 'agents/rsi-patcher.test.js',
+    critical: true
+  },
+  rsiMemoryPruner: {
+    name: 'RSI Memory Pruner',
+    path: 'agents/rsi-memory-pruner.test.js',
+    critical: true
+  },
+  rsiLoop: {
+    name: 'RSI Loop Orchestrator',
+    path: 'agents/rsi-loop.test.js',
+    critical: true
+  },
+  rsiEvalPipeline: {
+    name: 'RSI Eval Pipeline',
+    path: 'agents/rsi-eval-pipeline.test.js',
     critical: true
   }
 };
@@ -298,7 +466,8 @@ function runTestFile(testPath) {
 
   try {
     const startTime = Date.now();
-    const output = execSync(`node "${fullPath}"`, {
+    const helpersPath = path.join(__dirname, 'test-helpers.js');
+    const output = execSync(`node --require "${helpersPath}" "${fullPath}"`, {
       encoding: 'utf8',
       timeout: 60000,
       cwd: path.dirname(fullPath)
@@ -355,13 +524,20 @@ function runTestFile(testPath) {
 /**
  * Run all test suites
  */
-function runAllTests(options = {}) {
-  const { suite: specificSuite, verbose = false, html = false } = options;
+const GROUP_PRESETS = {
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
+  'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
+  'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
+  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
+};
 
-  console.log(colors.cyan + '\n' + '='.repeat(60));
-  console.log('  MAIS+ FRAMEWORK - TEST SUITE RUNNER');
-  console.log('  Version: 2.16.0 | ' + new Date().toISOString().split('T')[0]);
-  console.log('='.repeat(60) + colors.reset);
+function runAllTests(options = {}) {
+  const { suite: specificSuite, suitesFilter = null, verbose = false, html = false } = options;
+
+
+
+
+
 
   const results = {
     total: 0,
@@ -374,9 +550,9 @@ function runAllTests(options = {}) {
   // Run each test suite
   for (const [key, config] of Object.entries(TEST_SUITES)) {
     // Skip if specific suite requested and this isn't it
-    if (specificSuite && specificSuite !== key) {
-      continue;
-    }
+    if (specificSuite && specificSuite !== key) continue;
+    // Skip if group filter active and this suite not in the group
+    if (suitesFilter && !suitesFilter.includes(key)) continue;
 
     section(`Running: ${config.name}`);
     info(`Path: ${config.path}`);
@@ -397,7 +573,7 @@ function runAllTests(options = {}) {
       results.failed++;
       fail(`${config.name} - ${result.message}`);
       if (verbose && result.message) {
-        console.log(colors.dim + result.message.slice(0, 500) + colors.reset);
+
       }
     }
   }
@@ -409,21 +585,21 @@ function runAllTests(options = {}) {
   const totalWarnings = Object.values(results.suites).reduce((sum, s) => sum + (s.warnings || 0), 0);
 
   // Summary
-  console.log('\n' + '='.repeat(60));
-  console.log('  TEST SUMMARY');
-  console.log('='.repeat(60));
 
-  console.log(`\n  Total Suites:  ${results.total}`);
-  console.log(`  ${colors.green}Passed:        ${results.passed}${colors.reset}`);
-  console.log(`  ${colors.red}Failed:        ${results.failed}${colors.reset}`);
-  console.log(`  ${colors.yellow}Skipped:       ${results.skipped}${colors.reset}`);
+
+
+
+
+
+
+
 
   if (totalTests > 0) {
-    console.log(`\n  Total Tests:   ${totalTests}`);
-    console.log(`  ${colors.green}Tests Passed:  ${totalPassed}${colors.reset}`);
-    console.log(`  ${colors.red}Tests Failed:  ${totalFailed}${colors.reset}`);
+
+
+
     if (totalWarnings > 0) {
-      console.log(`  ${colors.yellow}Warnings:      ${totalWarnings}${colors.reset}`);
+
     }
   }
 
@@ -433,8 +609,8 @@ function runAllTests(options = {}) {
     .map(([_, s]) => s.name);
 
   if (criticalFailed.length > 0) {
-    console.log(`\n${colors.red}[CRITICAL] Failed critical tests:${colors.reset}`);
-    criticalFailed.forEach(name => console.log(`  - ${name}`));
+
+
   }
 
   // Overall status
@@ -445,7 +621,7 @@ function runAllTests(options = {}) {
     ? Math.round((totalPassed / totalTests) * 100)
     : 0;
 
-  console.log('\n' + '-'.repeat(60));
+
 
   // Coverage threshold check
   const coveragePassed = testPercentage >= MIN_COVERAGE_THRESHOLD;
@@ -481,7 +657,7 @@ function runAllTests(options = {}) {
     }
   }
 
-  console.log('-'.repeat(60));
+
 
   return {
     success: results.failed === 0 && (totalTests === 0 || coveragePassed),
@@ -496,22 +672,22 @@ function runAllTests(options = {}) {
  * List available test suites
  */
 function listSuites() {
-  console.log(colors.cyan + '\nAvailable Test Suites:\n' + colors.reset);
+
 
   for (const [key, config] of Object.entries(TEST_SUITES)) {
     const criticalBadge = config.critical
       ? colors.red + '[CRITICAL]' + colors.reset
       : '';
-    console.log(`  ${colors.green}${key.padEnd(12)}${colors.reset} - ${config.name} ${criticalBadge}`);
+
   }
 
-  console.log('\nUsage:');
-  console.log('  node runner.js              # Run all tests');
-  console.log('  node runner.js --suite=name # Run specific suite');
-  console.log('  node runner.js --list       # List available suites');
-  console.log('  node runner.js --verbose    # Show detailed output');
-  console.log('  node runner.js --html       # Generate HTML report');
-  console.log('  node runner.js --all        # Run all + HTML report');
+
+
+
+
+
+
+
 }
 
 // CLI
@@ -528,8 +704,25 @@ if (require.main === module) {
   const verbose = args.includes('--verbose') || args.includes('-v');
   const html = args.includes('--html') || args.includes('--all') || args.includes('-a');
 
+  const groupIdx = args.findIndex(a => a.startsWith('--group='));
+  const groupFilter = groupIdx >= 0 ? args[groupIdx].split('=')[1] : null;
+  const groupPreset = groupFilter ? GROUP_PRESETS[groupFilter] : null;
+
+  // Handle external command groups (e.g. playwright)
+  if (groupPreset && typeof groupPreset === 'object' && !Array.isArray(groupPreset) && groupPreset.command) {
+    try {
+      execSync(groupPreset.command, { cwd: groupPreset.cwd, stdio: 'inherit', timeout: 120000 });
+      process.exit(0);
+    } catch (e) {
+      process.exit(e.status || 1);
+    }
+  }
+
+  const suitesFilter = groupPreset && Array.isArray(groupPreset) ? groupPreset : null;
+
   const { success, results } = runAllTests({
     suite: specificSuite,
+    suitesFilter,
     verbose,
     html
   });

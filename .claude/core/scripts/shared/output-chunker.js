@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Output Chunker v1.0
@@ -437,18 +438,18 @@ if (require.main === module) {
     
     const resumer = new ChunkResumer(sessionId);
     if (!resumer.canResume()) {
-      console.log(JSON.stringify({ error: 'Cannot resume', sessionId }));
+
       process.exit(1);
     }
     
-    console.log(JSON.stringify(resumer.getResumeInfo(), null, 2));
+
   } else if (command === '--consolidate') {
     const sessionId = args[1];
     const outputPath = args[2];
     
     const resumer = new ChunkResumer(sessionId);
     const result = resumer.consolidate(outputPath);
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     console.log(`
 MAIS+ Output Chunker v1.0

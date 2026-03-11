@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Analysis ID Generator v1.0
@@ -164,39 +165,21 @@ function main() {
     let output = { success: true };
 
     switch (args.mode) {
-      case 'generate': {
+      case 'generate':
         if (!args.projectPath) {
-          output = {
-            success: false,
-            error: 'MISSING-PATH',
-            message: '--project-path argument required for generate mode'
-          };
+          output = { success: false, error: 'MISSING-PATH', message: '--project-path argument required for generate mode' };
           break;
         }
-
         if (!fs.existsSync(args.projectPath)) {
-          output = {
-            success: false,
-            error: 'PATH-NOT-FOUND',
-            message: `Project path does not exist: ${args.projectPath}`
-          };
+          output = { success: false, error: 'PATH-NOT-FOUND', message: `Project path does not exist: ${args.projectPath}` };
           break;
         }
-
-        output = {
-          success: true,
-          ...generateId(args.projectPath)
-        };
+        output = { success: true, ...generateId(args.projectPath) };
         break;
-      }
 
-      case 'status': {
-        output = {
-          success: true,
-          ...getStatus()
-        };
+      case 'status':
+        output = { success: true, ...getStatus() };
         break;
-      }
 
       default:
         output = {
@@ -207,9 +190,13 @@ function main() {
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+      console.log(JSON.stringify(output));
     } else {
-      console.log(output);
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+      } else {
+        console.log(`[OK] ${JSON.stringify(output)}`);
+      }
     }
 
     process.exit(output.success ? 0 : 1);
@@ -220,7 +207,7 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+
     process.exit(1);
   }
 }

@@ -5,17 +5,17 @@
 
 ---
 
-## Scripts (138 archivos JS en .claude/core/scripts/)
+## Scripts (243 archivos JS en .claude/core/scripts/)
 
 **Resumen por categoria**:
 - a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 6
-- github: 1 | hardening: 6 | learning: 3 | legion: 1 | memory: 1
+- github: 28 | hardening: 6 | learning: 3 | legion: 1 | memory: 1
 - metrics: 2 | monitoring: 1 | **notifications: 14** | operativa: 9
 - plan-mode: 4 | planning: 2 | preflight: 6 | prompt-enhancer: 12
 - quality: 1 | research: 1 | scope: 1 | script_analyst: 4
 - script_council: 1 | script_dev_team: 7 | script_executor: 4
 - script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
-- script_prd_gen: 3 | setup: 2 | shared: 17 | snippets: 1 | toon: 2 | validation: 1
+- script_prd_gen: 3 | setup: 2 | shared: 35 | snippets: 1 | toon: 2 | validation: 1
 - root: 1 (remote-sync.js)
 
 **Total LOC (scripts/)**: ~46,482
@@ -181,7 +181,7 @@ bot-daemon.js (bidirectional)
 | hook-health.js | Health check de hooks |
 | script-usage-audit.js | Auditoria uso scripts |
 
-### shared/ (17 scripts - NUEVO v10.3.2)
+### shared/ (35 scripts - v10.3.2+)
 
 | Script | Proposito |
 |--------|-----------|
@@ -258,7 +258,34 @@ bot-daemon.js (bidirectional)
 |-----------|---------|-----------|
 | build/ | agent-indexer.js, skills-indexer.js | Indexacion |
 | context/ | compressor.js, tfidf-search.js | Context management |
-| github/ | github-actions.js | GitHub API helper |
+| github/ | board-sync.js | Board sync via GraphQL |
+| github/ | branch-awareness.js | Branch context detection |
+| github/ | ci-intelligence.js | CI failure pattern analysis |
+| github/ | ci-patterns.json | CI pattern data |
+| github/ | ci-patterns.toon | CI pattern data (TOON) |
+| github/ | github-actions.js | CLI router Phase 1+2 (26 cmds) |
+| github/ | github-agents.js | CLI router Phase 4 (9 cmds) |
+| github/ | github-branches.js | Branch domain module |
+| github/ | github-client.js | HTTP client + token mgmt |
+| github/ | github-issues.js | Issues domain module |
+| github/ | github-milestones.js | Milestones domain module |
+| github/ | github-prs.js | PRs domain module |
+| github/ | github-workflows.js | Workflows domain module |
+| github/ | health-score.js | Vitality score computation |
+| github/ | issue-graph.js | Issue dependency graph |
+| github/ | issue-triager.js | AI issue triage |
+| github/ | label-manager.js | Label CRUD |
+| github/ | memory-recovery.js | Memory recovery from GitHub |
+| github/ | playbook-verifier.js | Playbook link verification |
+| github/ | pr-reviewer.js | AI PR review |
+| github/ | README.md | GitHub module documentation |
+| github/ | release-utils.js | Release creation helpers |
+| github/ | safety-guard.js | Autonomous action kill switch |
+| github/ | test-reporter.js | Test result reporting |
+| github/ | velocity-calculator.js | DORA + issue + commit velocity |
+| github/ | webhook-router.js | Webhook event routing |
+| github/ | webhook-server.js | Webhook HTTP server (HMAC) |
+| github/ | workflow-generator.js | CI YAML template generator |
 | learning/ | evidence-collector.js, memory-sync.js, pattern-extractor.js | Aprendizaje |
 | legion/ | sync-legion-agents.js | Sync agentes legion |
 | memory/ | incremental-updater.js | Updates incrementales |
@@ -358,5 +385,5 @@ SessionEnd:
 
 ---
 
-*Generado por: mais_master_orchestrator*
+*Generado por: mais_cto*
 *Verificado contra settings.template.json - 2026-02-27*

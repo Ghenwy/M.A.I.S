@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Commit Quality Gate - MAIS+ Framework v3.0
@@ -40,7 +41,7 @@ function printError(errors) {
 }
 
 function printSuccess() {
-  console.log('[OK] Commit message validation passed');
+
 }
 
 function main() {

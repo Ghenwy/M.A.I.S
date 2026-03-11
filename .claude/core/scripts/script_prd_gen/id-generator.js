@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ ID Generator v1.0
@@ -267,9 +268,9 @@ FORMAT: PREFIX-SUBPREFIX-NNNN
   const result = generateId(stacks, feature, dryRun);
 
   if (output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log(formatText(result));
+
   }
 
   process.exit(0);

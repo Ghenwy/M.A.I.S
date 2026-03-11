@@ -1,5 +1,8 @@
 import type { EventBus } from '../ipc/types';
 import { SettingsService } from '../services/SettingsService';
+import { MetricsService } from '../services/MetricsService';
+import { applyGlobalTheme } from '../services/ThemeService';
+import { sanitizeSvg, sanitizeHtml } from '../services/SanitizerService';
 import { buildWifiPopover, buildVolumePopover, buildNotificationsPopover, buildUserPopover, wireVolumePopover } from './TopPanelPopovers';
 
 type ThemeMode = 'light' | 'dark';
@@ -27,6 +30,7 @@ export class TopPanel {
   private cpuProgressCircle: SVGCircleElement | null = null;
   private cpuTextEl: HTMLElement | null = null;
   private cpuPollTimer: ReturnType<typeof setInterval> | null = null;
+  private unsubMetrics: (() => void) | null = null;
   private lastFocusedElement: Element | null = null;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
@@ -85,7 +89,7 @@ export class TopPanel {
     left.style.cssText = 'display:flex;align-items:center;gap:var(--os-space-2);min-width:180px';
 
     const launcherBtn = document.createElement('button');
-    launcherBtn.innerHTML = this.getLauncherIcon();
+    launcherBtn.innerHTML = sanitizeSvg(this.getLauncherIcon());
     launcherBtn.style.cssText = [
       'background: transparent',
       'border: none',
@@ -227,10 +231,7 @@ export class TopPanel {
 
     themeBtn.addEventListener('click', () => {
       const newMode: ThemeMode = this.currentTheme === 'light' ? 'dark' : 'light';
-      this.applyTheme(newMode);
-      SettingsService.set('theme', newMode).catch((err) => {
-        console.warn('[TopPanel] Failed to persist theme:', err);
-      });
+      applyGlobalTheme(newMode);
     });
 
     right.appendChild(themeBtn);
@@ -239,7 +240,7 @@ export class TopPanel {
 
   private createIconButton(icon: string, label: string, onClick?: () => void): HTMLButtonElement {
     const btn = document.createElement('button');
-    btn.innerHTML = icon;
+    btn.innerHTML = sanitizeSvg(icon);
     btn.style.cssText = [
       'background: transparent',
       'border: none',
@@ -305,6 +306,13 @@ export class TopPanel {
         this.titleSpan.textContent = title || '';
       }
     });
+    this.bus.on('theme:change', ({ mode }) => {
+      this.currentTheme = mode;
+      const themeBtn = this.el.querySelector<HTMLButtonElement>('[aria-label="Toggle theme"]');
+      if (themeBtn) {
+        themeBtn.textContent = mode === 'dark' ? 'Light' : 'Dark';
+      }
+    });
   }
 
   private startClock(): void {
@@ -318,7 +326,7 @@ export class TopPanel {
 
     const pop = document.createElement('div');
     pop.className = 'os-glass-overlay';
-    pop.innerHTML = html;
+    pop.innerHTML = sanitizeHtml(html);
     pop.style.cssText = [
       'position: fixed',
       'top: calc(var(--os-height-top-panel) + 4px)',
@@ -493,18 +501,9 @@ export class TopPanel {
   }
 
   private startCpuPolling(): void {
-    const poll = async (): Promise<void> => {
-      try {
-        const res = await fetch('/api/system/metrics', { signal: AbortSignal.timeout(3000) });
-        const json = await res.json() as { ok: boolean; data?: { cpu: number } };
-        if (json.ok && json.data) {
-          this.updateCpuMini(Math.round(json.data.cpu));
-        }
-      } catch { /* server unavailable — keep last value */ }
-    };
-
-    void poll(); // immediate first poll
-    this.cpuPollTimer = setInterval(() => { void poll(); }, 3000);
+    this.unsubMetrics = MetricsService.subscribe((m) => {
+      this.updateCpuMini(Math.round(m.cpu));
+    });
   }
 
   destroy(): void {
@@ -516,6 +515,10 @@ export class TopPanel {
     if (this.cpuPollTimer !== null) {
       clearInterval(this.cpuPollTimer);
       this.cpuPollTimer = null;
+    }
+    if (this.unsubMetrics !== null) {
+      this.unsubMetrics();
+      this.unsubMetrics = null;
     }
     this.el.remove();
   }

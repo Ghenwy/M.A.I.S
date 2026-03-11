@@ -10,10 +10,27 @@
  *
  * Protocol (server -> client):
  *   raw string data from PTY stdout
+ *
+ * AP-SEC-010: Input validation via Zod schemas on WebSocket messages.
  */
 import type { Plugin } from 'vite';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { z } from 'zod';
+
+// AP-SEC-010: Zod validation schemas for WebSocket messages
+const inputMessageSchema = z.object({
+  type: z.literal('input'),
+  data: z.string().max(8192, 'input data too large'),
+});
+
+const resizeMessageSchema = z.object({
+  type: z.literal('resize'),
+  cols: z.number().int().min(1).max(1024),
+  rows: z.number().int().min(1).max(512),
+});
+
+const wsMessageSchema = z.discriminatedUnion('type', [inputMessageSchema, resizeMessageSchema]);
 
 export function vitePtyPlugin(): Plugin {
   return {
@@ -78,19 +95,26 @@ export function vitePtyPlugin(): Plugin {
 
           ws.on('message', (raw: Buffer | string) => {
             if (!pty) return;
+            const rawStr = raw.toString();
+
+            // AP-SEC-010: Validate WebSocket messages with Zod
             try {
-              const msg = JSON.parse(raw.toString());
-              if (msg.type === 'input' && typeof msg.data === 'string') {
-                pty.write(msg.data);
-              } else if (msg.type === 'resize' && msg.cols && msg.rows) {
-                pty.resize(
-                  Math.max(1, Math.floor(msg.cols)),
-                  Math.max(1, Math.floor(msg.rows)),
-                );
+              const msg = JSON.parse(rawStr);
+              const validated = wsMessageSchema.safeParse(msg);
+
+              if (validated.success) {
+                if (validated.data.type === 'input') {
+                  pty.write(validated.data.data);
+                } else if (validated.data.type === 'resize') {
+                  pty.resize(validated.data.cols, validated.data.rows);
+                }
+              } else {
+                // Invalid schema: send error but don't close connection
+                ws.send(`\r\n[PTY] Invalid message format: ${validated.error.errors.map(e => e.message).join(', ')}\r\n`);
               }
             } catch {
-              // Non-JSON: treat as raw input
-              pty.write(raw.toString());
+              // Non-JSON: legacy support - treat as raw input (backward compatibility)
+              pty.write(rawStr);
             }
           });
 

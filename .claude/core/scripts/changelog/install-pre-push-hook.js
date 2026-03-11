@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Install Changelog Auto-Commit Hook - MAIS+ Framework v3.1
@@ -82,7 +83,7 @@ echo [MAIS+] Changelog committed (auto)
 exit /b 0
 `;
       fs.writeFileSync(hookPath, batHookContent);
-      console.log('[OK] Changelog auto-commit hook installed! (Windows mode)');
+
     } else {
       // Unix/Linux/macOS: Create bash hook
       const hookContent = `#!/bin/bash
@@ -132,18 +133,18 @@ exit 0
 `;
       fs.writeFileSync(hookPath, hookContent, { mode: 0o755 });
       fs.chmodSync(hookPath, 0o755);
-      console.log('[OK] Changelog auto-commit hook installed! (Unix mode)');
+
     }
 
-    console.log(`   Hook: ${hookPath}`);
-    console.log('');
-    console.log('What it does:');
-    console.log('   1. Runs changelog generator before push');
-    console.log('   2. Shows changelog changes');
-    console.log('   3. Auto-commits (Windows) or prompts (Unix)');
-    console.log('');
-    console.log('[TIP] Try: git push (hook will auto-run)');
-    console.log('[TIP] Windows users: Use Git Bash for interactive prompts');
+
+
+
+
+
+
+
+
+
 
     return 0;
   } catch (error) {
@@ -162,10 +163,10 @@ function uninstallHook() {
       const backupPath = `${hookPath}.backup.${Date.now()}`;
       fs.copyFileSync(hookPath, backupPath);
       fs.unlinkSync(hookPath);
-      console.log('[OK] Changelog auto-commit hook uninstalled!');
-      console.log(`     Backup: ${backupPath}`);
+
+
     } else {
-      console.log('[WARN] Hook not installed (nothing to remove)');
+
     }
 
     return 0;
@@ -180,20 +181,20 @@ function testHook() {
     const changelogPath = getChangelogPath();
     const generateScriptPath = getGenerateScriptPath();
 
-    console.log('[TEST] Running changelog generator...');
+
     execSync(`node "${generateScriptPath}"`, { stdio: 'inherit' });
 
-    console.log('');
-    console.log('[TEST] Checking if changelog was modified...');
+
+
     const hasChanges = execSync('git diff --quiet CHANGELOG.md 2>/dev/null; echo $?')
       .toString()
       .trim() !== '0';
 
     if (hasChanges) {
-      console.log('[TEST] Changelog has changes!');
+
       execSync('git diff --stat CHANGELOG.md', { stdio: 'inherit' });
     } else {
-      console.log('[TEST] No changelog changes (try making a commit first)');
+
     }
 
     return 0;
@@ -215,18 +216,18 @@ function main() {
   }
 
   if (args.includes('--help') || args.includes('-h')) {
-    console.log('Changelog Auto-Commit Hook Installer - MAIS+ Framework');
-    console.log('');
-    console.log('Usage:');
-    console.log('  node install-pre-push-hook.js         Install the hook');
-    console.log('  node install-pre-push-hook.js -u      Uninstall the hook');
-    console.log('  node install-pre-push-hook.js -t      Test the generator');
-    console.log('  node install-pre-push-hook.js -h      Show this help');
-    console.log('');
-    console.log('After installation, the hook will:');
-    console.log('  1. Generate changelog before every push');
-    console.log('  2. Show changes and prompt to commit');
-    console.log('  3. Auto-commit with default Y (30s timeout)');
+
+
+
+
+
+
+
+
+
+
+
+
     return 0;
   }
 

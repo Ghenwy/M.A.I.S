@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * Mode Detector for MAIS+ Prompt Enhancer

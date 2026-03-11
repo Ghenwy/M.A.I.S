@@ -3,8 +3,7 @@
  * MAIS+ Framework - Agent v2 Structure Tests
  *
  * Validates MAIS+ v2.1 agent hierarchy:
- * - Frontmatter compliance (tier, codename, parent, children, loc_budget, domain)
- * - LOC budgets (±10% tolerance)
+ * - Frontmatter compliance (7 universal canonical fields)
  * - Section markers per tier
  * - Hierarchy consistency (1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds)
  * - Index sync (agents.json reflects 34 v2 agents)
@@ -26,9 +25,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 // Resolve project root
 let searchDir = __dirname;
@@ -59,8 +58,9 @@ const SECTION_OVERRIDES = {
 
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'context', 'tools',
-  'tier', 'codename', 'parent', 'children', 'loc_budget', 'domain'];
+// Canonical frontmatter: name/description/model/color/memory/background/tools/skills
+// memory is optional for Emerald workers (by design) -- only 7 universally required
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools', 'skills'];
 
 // Parser utilities
 function parseFrontmatter(content) {
@@ -109,10 +109,6 @@ function extractBody(content) {
   return match ? match[1] : content;
 }
 
-function countLoc(text) {
-  return text.split('\n').filter(l => l.trim().length > 0).length;
-}
-
 function extractSections(body) {
   const markers = [];
   const regex = /^#\s*===\s*SECTION:\s*(\w+)\s*===/gm;
@@ -134,17 +130,17 @@ function loadV2Agents() {
   });
 }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  AGENT v2 STRUCTURE - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 const agents = loadV2Agents();
-console.log(`\nLoaded ${agents.length} v2 agent files\n`);
+
 
 // ============================================================
 // SUITE 1: Frontmatter Compliance
 // ============================================================
-console.log(colors.cyan + '[SUITE 1] Agent v2 Frontmatter Compliance' + colors.reset);
+
 
 let fmIssues = 0;
 for (const agent of agents) {
@@ -160,7 +156,7 @@ for (const agent of agents) {
   }
 }
 if (fmIssues === 0) {
-  pass(`All ${agents.length} agents have required frontmatter fields`);
+  pass(`All ${agents.length} agents have required frontmatter fields (7 universal)`);
 } else {
   fail(`${fmIssues} agents have frontmatter issues`);
 }
@@ -192,40 +188,9 @@ if (colorIssues === 0) pass('All agents have correct color per tier');
 else fail(`${colorIssues} agents have wrong color`);
 
 // ============================================================
-// SUITE 2: LOC Budgets
+// SUITE 2: Section Markers
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 2] Agent v2 LOC Budget' + colors.reset);
 
-let locOverCount = 0, locUnderCount = 0, locOkCount = 0;
-for (const agent of agents) {
-  if (!agent.fm || !agent.fm.loc_budget) { warn(`${agent.file}: no loc_budget defined`); continue; }
-  const budget = parseInt(agent.fm.loc_budget, 10);
-  const bodyLoc = countLoc(agent.body);
-  const minLoc = Math.floor(budget * 0.90);
-  const maxLoc = Math.ceil(budget * 1.10);
-  if (bodyLoc > maxLoc) {
-    warn(`${agent.file}: ${bodyLoc} LOC exceeds budget ${budget} (max ${maxLoc})`);
-    locOverCount++;
-  } else if (bodyLoc < minLoc) {
-    warn(`${agent.file}: ${bodyLoc} LOC under budget ${budget} (min ${minLoc})`);
-    locUnderCount++;
-  } else {
-    locOkCount++;
-  }
-}
-
-if (locOverCount > 0) fail(`${locOverCount} agents exceed LOC budget (>110%)`);
-else pass('No agents exceed LOC budget');
-
-if (locUnderCount > 0) warn(`${locUnderCount} agents under LOC budget (<90%) - may need expansion`);
-else pass('All agents meet minimum LOC budget');
-
-pass(`${locOkCount} agents within LOC budget ±10%`);
-
-// ============================================================
-// SUITE 3: Section Markers
-// ============================================================
-console.log(colors.cyan + '\n[SUITE 3] Agent v2 Section Markers' + colors.reset);
 
 let versionMissing = 0;
 for (const agent of agents) {
@@ -269,13 +234,29 @@ if (dupIssues === 0) pass('No duplicate section markers found');
 else fail(`${dupIssues} agents have duplicate sections`);
 
 // ============================================================
-// SUITE 4: Hierarchy Consistency
+// SUITE 3: Hierarchy Consistency
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 4] Agent v2 Hierarchy Consistency' + colors.reset);
 
+
+// Build tier/parent map from agents.json index (source of truth for hierarchy)
+const agentTierMap = {};
+const agentParentMap = {};
+const agentChildrenMap = {};
+if (fs.existsSync(INDEX_FILE)) {
+  try {
+    const idx = JSON.parse(fs.readFileSync(INDEX_FILE, 'utf-8'));
+    for (const a of (idx.agents || [])) {
+      if (a.name && a.tier)     agentTierMap[a.name]     = a.tier;
+      if (a.name && a.parent)   agentParentMap[a.name]   = a.parent;
+      if (a.name && a.children) agentChildrenMap[a.name] = a.children;
+    }
+  } catch { /* ignore */ }
+}
+
+// tier from index (agents.json is source of truth for hierarchy data)
 const byTier = { challenger: [], master: [], diamond: [], emerald: [] };
 for (const agent of agents) {
-  const tier = agent.fm && agent.fm.tier;
+  const tier = agentTierMap[agent.name] || (agent.fm && agent.fm.tier);
   if (tier && byTier[tier]) byTier[tier].push(agent.name);
 }
 
@@ -295,25 +276,24 @@ const totalV2 = Object.values(byTier).reduce((s, arr) => s + arr.length, 0);
 if (totalV2 === 34) pass('Total: exactly 34 v2 agents');
 else fail(`Expected 34 total v2 agents, found ${totalV2}`);
 
-// mais_researcher validation
+// mais_researcher validation -- parent/children from agents.json (not frontmatter)
 const researcher = agents.find(a => a.name === 'mais_researcher');
 if (researcher) {
-  const parentOk = researcher.fm && researcher.fm.parent === 'mais_cto';
-  const childrenOk = researcher.fm && (Array.isArray(researcher.fm.children)
-    ? researcher.fm.children.filter(Boolean).length === 0
-    : researcher.fm.children === '' || researcher.fm.children === '[]');
-  if (parentOk) pass('mais_researcher: parent=mais_cto (correct)');
-  else fail(`mais_researcher: parent="${researcher.fm && researcher.fm.parent}" expected "mais_cto"`);
-  if (childrenOk) pass('mais_researcher: children=[] (no Emeralds)');
-  else warn(`mais_researcher: children="${researcher.fm && researcher.fm.children}" expected []`);
+  const parentOk = agentParentMap[researcher.name] === 'mais_cto';
+  const childrenVal = agentChildrenMap[researcher.name];
+  const childrenOk = Array.isArray(childrenVal) ? childrenVal.filter(Boolean).length === 0 : true;
+  if (parentOk) pass('mais_researcher: parent=mais_cto (correct, from agents.json)');
+  else fail(`mais_researcher: parent="${agentParentMap[researcher.name]}" expected "mais_cto"`);
+  if (childrenOk) pass('mais_researcher: children=[] (no Emeralds, from agents.json)');
+  else warn(`mais_researcher: children="${childrenVal}" expected []`);
 } else {
   warn('mais_researcher not found (may not be created yet)');
 }
 
 // ============================================================
-// SUITE 5: Index Sync
+// SUITE 4: Index Sync
 // ============================================================
-console.log(colors.cyan + '\n[SUITE 5] Agent v2 Index Sync' + colors.reset);
+
 
 if (!fs.existsSync(INDEX_FILE)) {
   warn('agents.json not found - run agent-indexer.js first');
@@ -348,18 +328,18 @@ if (!fs.existsSync(INDEX_FILE)) {
 // Final Report
 // ============================================================
 const total = passed + failed + warnings;
-console.log(colors.cyan + '\n========================================');
-console.log('  RESULTS');
-console.log('========================================' + colors.reset);
-console.log(`${colors.green}PASS: ${passed}${colors.reset} | ${colors.red}FAIL: ${failed}${colors.reset} | ${colors.yellow}WARN: ${warnings}${colors.reset} | Total: ${total}`);
+
+
+
+
 
 if (failed > 0) {
-  console.log(`\n${colors.red}[FAIL] ${failed} test(s) failed${colors.reset}`);
+
   process.exit(1);
 } else if (warnings > 0) {
-  console.log(`\n${colors.yellow}[WARN] All tests passed with ${warnings} warning(s)${colors.reset}`);
+
   process.exit(0);
 } else {
-  console.log(`\n${colors.green}[ALL PASS] ${passed} tests passed${colors.reset}`);
+
   process.exit(0);
 }

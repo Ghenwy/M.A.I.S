@@ -1,0 +1,18 @@
+{
+  "id": "SCENARIO-CUSTOM-valid-test-name",
+  "domain": "custom",
+  "name": "valid test name",
+  "description": "TODO: describe what this scenario evaluates",
+  "expected_patterns": [
+    "TODO: add expected patterns"
+  ],
+  "anti_patterns": [
+    "TODO: add anti-patterns"
+  ],
+  "scoring": {
+    "weight": 1,
+    "pass_threshold": 0.7
+  },
+  "created_at": "2026-03-10T12:37:24.211Z",
+  "version": "1.0"
+}

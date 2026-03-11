@@ -1,0 +1,6 @@
+/* Pixel font fallback */
+@font-face {
+  font-family: 'Pixel';
+  src: local('Courier New');
+  font-display: swap;
+}

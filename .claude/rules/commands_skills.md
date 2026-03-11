@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-005
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Commands and skills rules for contracts (inputs/outputs/error_codes), invocation (Skill tool mandatory), output routing (<10K tokens Skill, >=10K Agent tool), evidence storage (.claude/Framework/), and simulation prohibition
 ---
 # Commands and Skills Rules -- MAIS+ v10.3.2
 
@@ -36,6 +32,7 @@ last_verified: 2026-03-05
 - After significant sessions: run /mais-learn to persist findings.
 - Findings written to frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX).
 - Apply stored patterns before executing new sessions.
+- For errors/corrections: save immediately per behaviour.md Error Memory Protocol.
 
 ## Simulation Prohibition
 - NEVER simulate command execution output (HR-003, absolute rule).

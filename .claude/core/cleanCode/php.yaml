@@ -1,14 +1,31 @@
-# .claude/CORE/cleanCodeRules/cleanCode/php.yaml
-version: "2025.12-PHP-v1"
-stack: { domain: "backend_php", language: "PHP 8.2+", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","php"], gates_inherit: true }
-
+version: 2025.12-PHP-v1
+stack:
+  domain: backend_php
+  language: PHP 8.2+
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - php
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     max_params_per_fn: 6
     max_methods_per_class: 25
@@ -19,73 +36,147 @@ policy:
     require_psr12: true
     db_queries_parameterized: true
     http_timeouts_required: true
-
 scan:
-  include: ["**/*.php"]
-  exclude: ["**/vendor/**","**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/coverage/**","**/storage/**","**/runtime/**","**/*.generated.php"]
-
+  include:
+    - '**/*.php'
+  exclude:
+    - '**/vendor/**'
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/coverage/**'
+    - '**/storage/**'
+    - '**/runtime/**'
+    - '**/*.generated.php'
 core_principles:
   - strict_types_everywhere: true
   - typed_properties_and_returns: true
   - controllers_are_thin: true
   - domain_services_pure: true
   - config_validated_on_boot: true
-
 anti_patterns:
-  - { id: PHP-EVAL-001, name: "eval/exec en runtime", severity: critical, detect: { patterns: ["\\beval\\(","\\bexec\\(","shell_exec\\("] }, remediation: "Eliminar; usar estrategias/dispatch seguro y APIs controladas." }
-  - { id: PHP-GLB-001, name: "Estado global mutable", severity: high, detect: { patterns: ["\\$GLOBALS","global\\s+\\$"] }, remediation: "Inyectar dependencias; evitar estado compartido mutable." }
-  - { id: PHP-SQL-001, name: "SQL con concatenacion", severity: high, detect: { patterns: ["SELECT.*\\$","INSERT.*\\$","UPDATE.*\\$","DELETE.*\\$"] }, remediation: "Usar consultas parametrizadas (PDO/DBAL/ORM)." }
-  - { id: PHP-INC-001, name: "include/require dinamico", severity: high, detect: { patterns: ["include\\s+\\$","require\\s+\\$"] }, remediation: "Prohibido con input externo; usar autoload PSR-4." }
-  - { id: PHP-ERR-001, name: "catch silencioso", severity: medium, detect: { patterns: ["catch\\s*\\([^)]*\\)\\s*\\{\\s*\\}"] }, remediation: "Registrar y mapear error a dominio/API." }
-  - { id: PHP-DBG-001, name: "var_dump/print_r en prod", severity: low, detect: { patterns: ["var_dump\\(","print_r\\("] }, remediation: "Eliminar; usar logger estructurado." }
-
+  - id: PHP-EVAL-001
+    name: eval/exec en runtime
+    severity: critical
+    detect:
+      patterns:
+        - \beval\(
+        - \bexec\(
+        - shell_exec\(
+    remediation: Eliminar; usar estrategias/dispatch seguro y APIs controladas.
+  - id: PHP-GLB-001
+    name: Estado global mutable
+    severity: high
+    detect:
+      patterns:
+        - \$GLOBALS
+        - global\s+\$
+    remediation: Inyectar dependencias; evitar estado compartido mutable.
+  - id: PHP-SQL-001
+    name: SQL con concatenacion
+    severity: high
+    detect:
+      patterns:
+        - SELECT.*\$
+        - INSERT.*\$
+        - UPDATE.*\$
+        - DELETE.*\$
+    remediation: Usar consultas parametrizadas (PDO/DBAL/ORM).
+  - id: PHP-INC-001
+    name: include/require dinamico
+    severity: high
+    detect:
+      patterns:
+        - include\s+\$
+        - require\s+\$
+    remediation: Prohibido con input externo; usar autoload PSR-4.
+  - id: PHP-ERR-001
+    name: catch silencioso
+    severity: medium
+    detect:
+      patterns:
+        - catch\s*\([^)]*\)\s*\{\s*\}
+    remediation: Registrar y mapear error a dominio/API.
+  - id: PHP-DBG-001
+    name: var_dump/print_r en prod
+    severity: low
+    detect:
+      patterns:
+        - var_dump\(
+        - print_r\(
+    remediation: Eliminar; usar logger estructurado.
 clean_patterns:
   - id: PHP-CLEAN-DI-001
     name: DI explicita
-    implementation: ["Constructor injection; sin service locator.", "Dependencias solo en borde; core sin I/O."]
+    implementation:
+      - Constructor injection; sin service locator.
+      - Dependencias solo en borde; core sin I/O.
   - id: PHP-CLEAN-DTO-001
     name: DTOs tipados
     implementation:
-      - "Props tipadas y readonly cuando aplique."
-      - "Validacion en borde; core con invariantes claras."
+      - Props tipadas y readonly cuando aplique.
+      - Validacion en borde; core con invariantes claras.
   - id: PHP-CLEAN-ERR-001
     name: Errores mapeados
     implementation:
-      - "Excepciones de dominio con codigo; mapping centralizado."
-
+      - Excepciones de dominio con codigo; mapping centralizado.
 checks:
-  - { id: PHP-FMT-001, desc: "PSR-12 sin errores", validate: ["phpcs_psr12_ok==true"], severity: medium }
-  - { id: PHP-SA-001, desc: "Analisis estatico estricto", validate: ["phpstan_errors==0"], severity: high }
-  - { id: PHP-SEC-001, desc: "Superficie insegura", validate: ["no_eval_exec==true","no_dynamic_include==true","sql_parameterized==true"], severity: critical }
-  - { id: PHP-STR-001, desc: "Strict types habilitado", validate: ["strict_types_present==true","typed_properties_ratio>=0.9"], severity: high }
-
+  - id: PHP-FMT-001
+    desc: PSR-12 sin errores
+    validate:
+      - phpcs_psr12_ok==true
+    severity: medium
+  - id: PHP-SA-001
+    desc: Analisis estatico estricto
+    validate:
+      - phpstan_errors==0
+    severity: high
+  - id: PHP-SEC-001
+    desc: Superficie insegura
+    validate:
+      - no_eval_exec==true
+      - no_dynamic_include==true
+      - sql_parameterized==true
+    severity: critical
+  - id: PHP-STR-001
+    desc: Strict types habilitado
+    validate:
+      - strict_types_present==true
+      - typed_properties_ratio>=0.9
+    severity: high
 metric_detectors:
   phpcs:
-    phpcs_psr12_ok: "phpcs --standard=PSR12 && parse"
+    phpcs_psr12_ok: phpcs --standard=PSR12 && parse
   phpstan:
-    phpstan_errors: "phpstan analyse --level=max && parse"
+    phpstan_errors: phpstan analyse --level=max && parse
   strict_types:
-    strict_types_present: "grep('declare\\(strict_types=1\\)') in all entrypoints"
-    typed_properties_ratio: "count_typed_properties/total_properties"
+    strict_types_present: grep('declare\(strict_types=1\)') in all entrypoints
+    typed_properties_ratio: count_typed_properties/total_properties
   security:
-    no_eval_exec: "grep_absence('\\beval\\(|\\bexec\\(|shell_exec\\(')"
-    no_dynamic_include: "grep_absence('include\\s+\\$|require\\s+\\$')"
-    sql_parameterized: "detect_prepared_statements_or_orm_usage()"
-
+    no_eval_exec: grep_absence('\beval\(|\bexec\(|shell_exec\(')
+    no_dynamic_include: grep_absence('include\s+\$|require\s+\$')
+    sql_parameterized: detect_prepared_statements_or_orm_usage()
 decision_policy:
   gates_eval:
-    typing: "FAIL si strict_types_present==false o typed_properties_ratio<0.9"
-    security: "FAIL si no_eval_exec==false o no_dynamic_include==false o sql_parameterized==false"
-    static: "FAIL si phpstan_errors>0"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    typing: FAIL si strict_types_present==false o typed_properties_ratio<0.9
+    security: FAIL si no_eval_exec==false o no_dynamic_include==false o sql_parameterized==false
+    static: FAIL si phpstan_errors>0
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/UserRepo.php: SQL concat (PHP-SQL-001)"
-      - "src/Legacy.php: eval() (PHP-EVAL-001)"
+      - 'src/UserRepo.php: SQL concat (PHP-SQL-001)'
+      - 'src/Legacy.php: eval() (PHP-EVAL-001)'
   autofix_guidance:
-    - "Reemplazar SQL concat por prepared statements."
-    - "Eliminar eval/exec y usar dispatch seguro."
-    - "Activar strict_types y tipar propiedades."
+    - Reemplazar SQL concat por prepared statements.
+    - Eliminar eval/exec y usar dispatch seguro.
+    - Activar strict_types y tipar propiedades.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

@@ -1,0 +1,19 @@
+{
+  "sessions": 3,
+  "agents": {
+    "mais_back_one": [
+      { "ts": "2026-03-08T10:00:00.000Z", "sc": 17, "cq": 16, "td": 17, "total": 68 },
+      { "ts": "2026-03-09T10:00:00.000Z", "sc": 18, "cq": 17, "td": 18, "total": 71 },
+      { "ts": "2026-03-10T10:00:00.000Z", "sc": 19, "cq": 18, "td": 19, "total": 74 }
+    ],
+    "mais_front_master": [
+      { "ts": "2026-03-08T10:00:00.000Z", "sc": 21, "cq": 22, "td": 21, "total": 85 },
+      { "ts": "2026-03-09T10:00:00.000Z", "sc": 21, "cq": 22, "td": 21, "total": 85 },
+      { "ts": "2026-03-10T10:00:00.000Z", "sc": 21, "cq": 22, "td": 21, "total": 85 }
+    ]
+  },
+  "improvements": {
+    "mais_back_one": { "sc": true, "cq": true, "td": true, "total": true },
+    "mais_front_master": { "sc": false, "cq": false, "td": false, "total": false }
+  }
+}

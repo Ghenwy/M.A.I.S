@@ -1,124 +1,243 @@
-# .claude/CORE/cleanCodeRules/cleanCode/react.yaml
-version: "2025.12-React-v4"
-stack: { domain: "frontend_react", language: "TypeScript/JavaScript + JSX/TSX", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","javascript","typescript","styles","html5","react"], gates_inherit: true }
-
+version: 2025.12-React-v4
+stack:
+  domain: frontend_react
+  language: TypeScript/JavaScript + JSX/TSX
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - javascript
+    - typescript
+    - styles
+    - html5
+    - react
+  gates_inherit: true
 policy:
-
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high: ["warn","require_review","show_metrics"]
-    medium: ["warn","show_metrics","autofix"]
-    low: ["info","show_metrics","autofix"]
-  gates: # ademas de CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5
-    max_component_loc: 300    # LOC por componente (enterprise viable)
-    max_props_per_component: 18  # industry standard para formularios complejos
-    max_children_levels: 6    # profundidad JSX (arbol) - layouts modernos
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
+    max_component_loc: 300
+    max_props_per_component: 18
+    max_children_levels: 6
     prop_drilling_depth_max: 4
     max_hooks_per_component: 12
     rerenders_per_interaction_p95_max: 3
-    bundle_js_kb_route_max: 700   # apps enterprise mas complejas
+    bundle_js_kb_route_max: 700
     css_in_js_kb_max: 200
+  security_critical_rules:
+    - RCT-XSS-001
+  quick_check:
+    - RCT-HOOK-001
 scan:
-
-  include: ["**/*.{tsx,jsx,ts,js}","src/**/*.{tsx,jsx}"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/.vite/**","**/.storybook/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/*.test.*","**/*.spec.*","**/*.stories.*"]
-
+  include:
+    - '**/*.{tsx,jsx,ts,js}'
+    - src/**/*.{tsx,jsx}
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/.next/**'
+    - '**/.nuxt/**'
+    - '**/.svelte-kit/**'
+    - '**/.vite/**'
+    - '**/.storybook/**'
+    - '**/.turbo/**'
+    - '**/.parcel-cache/**'
+    - '**/.output/**'
+    - '**/.vercel/**'
+    - '**/*.test.*'
+    - '**/*.spec.*'
+    - '**/*.stories.*'
 core_principles:
-
   - components_are_small_and_pure: true
   - hooks_rules_respected: true
   - state_lifting_minimal: true
   - rendering_is_memoized_when_necessary: true
   - side_effects_outside_render: true
-
 anti_patterns:
-
-  - { id: RCT-HOOKS-001, name: "Reglas de hooks violadas", severity: critical, detect: { eslint: ["react-hooks/rules-of-hooks:error"] }, remediation: "Llamar hooks en top-level de componentes/propios." }
-  - { id: RCT-EFFECT-001, name: "useEffect dependencias invalidas", severity: high, detect: { eslint: ["react-hooks/exhaustive-deps:error"] }, remediation: "Listar todas las dependencias o refactor a efecto derivado." }
-  - { id: RCT-DRILL-001, name: "Prop drilling profundo (>4)", severity: medium, detect: { heuristics: ["prop_drilling_depth_gt_4"] }, remediation: "Context/Provider local, composicion de slots o state colocation." }
-  - { id: RCT-RENDER-001, name: "Re-render excesivo", severity: high, detect: { heuristics: ["rerenders_p95_gt_threshold"] }, remediation: "`memo`, `useMemo`, `useCallback`, particionar componentes." }
-  - { id: RCT-BIG-001, name: "Componentes gigantes (>300 LOC)", severity: medium, detect: { heuristics: ["component_loc_gt_300"] }, remediation: "Extraer subcomponentes/handlers; dividir responsabilidad." }
-  - { id: RCT-DOMXSS-001, name: "`dangerouslySetInnerHTML` sin sanitizar", severity: critical, detect: { patterns: ["dangerouslySetInnerHTML"] }, remediation: "Evitar; o sanitizar con libreria confiable." }
-  - { id: RCT-BUNDLE-001, name: "Bundle por ruta >700 KB", severity: high, detect: { heuristics: ["route_bundle_kb_gt_700"] }, remediation: "Code splitting (`lazy`/`Suspense`), deps mas ligeras." }
-
+  - id: RCT-HOOKS-001
+    name: Reglas de hooks violadas
+    severity: critical
+    detect:
+      eslint:
+        - react-hooks/rules-of-hooks:error
+    remediation: Llamar hooks en top-level de componentes/propios.
+  - id: RCT-EFFECT-001
+    name: useEffect dependencias invalidas
+    severity: high
+    detect:
+      eslint:
+        - react-hooks/exhaustive-deps:error
+    remediation: Listar todas las dependencias o refactor a efecto derivado.
+  - id: RCT-DRILL-001
+    name: Prop drilling profundo (>4)
+    severity: medium
+    detect:
+      heuristics:
+        - prop_drilling_depth_gt_4
+    remediation: Context/Provider local, composicion de slots o state colocation.
+  - id: RCT-RENDER-001
+    name: Re-render excesivo
+    severity: high
+    detect:
+      heuristics:
+        - rerenders_p95_gt_threshold
+    remediation: '`memo`, `useMemo`, `useCallback`, particionar componentes.'
+  - id: RCT-BIG-001
+    name: Componentes gigantes (>300 LOC)
+    severity: medium
+    detect:
+      heuristics:
+        - component_loc_gt_300
+    remediation: Extraer subcomponentes/handlers; dividir responsabilidad.
+  - id: RCT-DOMXSS-001
+    name: '`dangerouslySetInnerHTML` sin sanitizar'
+    severity: critical
+    detect:
+      patterns:
+        - dangerouslySetInnerHTML
+    remediation: Evitar; o sanitizar con libreria confiable.
+  - id: RCT-BUNDLE-001
+    name: Bundle por ruta >700 KB
+    severity: high
+    detect:
+      heuristics:
+        - route_bundle_kb_gt_700
+    remediation: Code splitting (`lazy`/`Suspense`), deps mas ligeras.
 clean_patterns:
-
   - id: RCT-CLEAN-COMP-001
     name: Componente pequeno y declarativo
-    implementation: ["<=300 LOC, <=18 props; logica en hooks; UI en JSX claro.", "Evitar objetos/funciones inline calientes (memoizacion selectiva)."]
+    implementation:
+      - <=300 LOC, <=18 props; logica en hooks; UI en JSX claro.
+      - Evitar objetos/funciones inline calientes (memoizacion selectiva).
   - id: RCT-CLEAN-STATE-001
     name: Estado cerca de quien lo usa
-    implementation: ["Colocar estado en el nivel mas bajo que lo necesita.", "Derivar estado; evitar duplicados/derivados almacenados."]
+    implementation:
+      - Colocar estado en el nivel mas bajo que lo necesita.
+      - Derivar estado; evitar duplicados/derivados almacenados.
   - id: RCT-CLEAN-PERF-001
     name: Performance por defecto
     implementation:
-      - "Split por ruta con `lazy`; `Suspense` con fallback ligero."
-      - "Memoizar listas grandes y handlers pasados en props frecuentes."
+      - Split por ruta con `lazy`; `Suspense` con fallback ligero.
+      - Memoizar listas grandes y handlers pasados en props frecuentes.
   - id: RCT-CLEAN-DATA-001
     name: Datos y efectos robustos
     implementation:
-      - "Fetch en hooks (`useQuery`/custom) con cancelacion y retry."
-      - "Efectos idempotentes; deps correctas; cleanup siempre."
+      - Fetch en hooks (`useQuery`/custom) con cancelacion y retry.
+      - Efectos idempotentes; deps correctas; cleanup siempre.
   - id: RCT-CLEAN-ACCESS-001
     name: A11y/semantica en JSX
     implementation:
-      - "Roles/labels correctos; foco gestionado; sin `tabIndex` magico."
-      - "Imagenes con `alt`; controles con `aria-*`."
-
+      - Roles/labels correctos; foco gestionado; sin `tabIndex` magico.
+      - Imagenes con `alt`; controles con `aria-*`.
 checks:
-
-  - { id: RCT-LINT-001,  desc: "ESLint React estricto sin errores", validate: ["eslint_react_errors==0"], severity: high }
-  - { id: RCT-HOOKS-001, desc: "Reglas de hooks", validate: ["eslint_rule_react_hooks_rules_of_hooks==pass","eslint_rule_react_hooks_exhaustive_deps==pass"], severity: critical }
-  - { id: RCT-COMP-001,  desc: "Tamano/estructura de componente", validate: ["max_component_loc<=300","max_props_per_component<=18","jsx_tree_depth<=6"], severity: medium }
-  - { id: RCT-DRILL-001, desc: "Prop drilling controlado", validate: ["prop_drilling_depth<=4"], severity: medium }
-  - { id: RCT-RENDER-001, desc: "Re-render p95 <= 3 por interaccion", validate: ["rerenders_per_interaction_p95<=3"], severity: high }
-  - { id: RCT-BUNDLE-001, desc: "Presupuesto de bundle por ruta", validate: ["route_bundle_js_kb<=700","css_in_js_kb<=200"], severity: high }
-  - { id: RCT-SEC-001,   desc: "Sin sinks inseguros", validate: ["no_dangerouslySetInnerHTML_without_sanitize==true"], severity: critical }
-
+  - id: RCT-LINT-001
+    desc: ESLint React estricto sin errores
+    validate:
+      - eslint_react_errors==0
+    severity: high
+  - id: RCT-HOOKS-001
+    desc: Reglas de hooks
+    validate:
+      - eslint_rule_react_hooks_rules_of_hooks==pass
+      - eslint_rule_react_hooks_exhaustive_deps==pass
+    severity: critical
+  - id: RCT-COMP-001
+    desc: Tamano/estructura de componente
+    validate:
+      - max_component_loc<=300
+      - max_props_per_component<=18
+      - jsx_tree_depth<=6
+    severity: medium
+  - id: RCT-DRILL-001
+    desc: Prop drilling controlado
+    validate:
+      - prop_drilling_depth<=4
+    severity: medium
+  - id: RCT-RENDER-001
+    desc: Re-render p95 <= 3 por interaccion
+    validate:
+      - rerenders_per_interaction_p95<=3
+    severity: high
+  - id: RCT-BUNDLE-001
+    desc: Presupuesto de bundle por ruta
+    validate:
+      - route_bundle_js_kb<=700
+      - css_in_js_kb<=200
+    severity: high
+  - id: RCT-SEC-001
+    desc: Sin sinks inseguros
+    validate:
+      - no_dangerouslySetInnerHTML_without_sanitize==true
+    severity: critical
 metric_detectors:
-
   eslint_react:
-    config: "strict"
-    plugins: ["react","react-hooks","jsx-a11y"]
+    config: strict
+    plugins:
+      - react
+      - react-hooks
+      - jsx-a11y
     rules:
-      "react-hooks/rules-of-hooks": "error"
-      "react-hooks/exhaustive-deps": "error"
-      "react/jsx-no-useless-fragment": "error"
-      "react/jsx-no-bind": ["error", { "ignoreDOMComponents": true, "allowArrowFunctions": false, "allowFunctions": false }]
-      "jsx-a11y/alt-text": "error"
+      react-hooks/rules-of-hooks: error
+      react-hooks/exhaustive-deps: error
+      react/jsx-no-useless-fragment: error
+      react/jsx-no-bind:
+        - error
+        - ignoreDOMComponents: true
+          allowArrowFunctions: false
+          allowFunctions: false
+      jsx-a11y/alt-text: error
   code_metrics:
-    component_loc: "count_nonblank_lines_of_function_components_and_forwardRef"
-    jsx_tree_depth: "max_depth_of_jsx_ast"
-    props_per_component: "count_props_in_component_signature"
-    hooks_per_component: "count_calls_of_use*()"
+    component_loc: count_nonblank_lines_of_function_components_and_forwardRef
+    jsx_tree_depth: max_depth_of_jsx_ast
+    props_per_component: count_props_in_component_signature
+    hooks_per_component: count_calls_of_use*()
   perf_runtime:
-    rerenders_p95: "instrument React Profiler (p95 re-render per interaction)"
-    bundle_kb_by_route: "analyze webpack/vite split chunks per route"
-    css_in_js_kb: "sum(css-in-js extracted or runtime size)"
+    rerenders_p95: instrument React Profiler (p95 re-render per interaction)
+    bundle_kb_by_route: analyze webpack/vite split chunks per route
+    css_in_js_kb: sum(css-in-js extracted or runtime size)
   security_dom:
-    dangerously_used: "search(dangerouslySetInnerHTML)"
-    sanitizer_present: "detect_import(DOMPurify|sanitize-html)"
-
+    dangerously_used: search(dangerouslySetInnerHTML)
+    sanitizer_present: detect_import(DOMPurify|sanitize-html)
 decision_policy:
-
   gates_eval:
-    hooks: "FAIL si cualquier regla de hooks falla"
-    size: "FAIL si max_component_loc>300 o props>18"
-    perf: "FAIL si route_bundle_js_kb>700 o rerenders_p95>3"
-    security: "FAIL si dangerouslySetInnerHTML sin sanitizar"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    hooks: FAIL si cualquier regla de hooks falla
+    size: FAIL si max_component_loc>300 o props>18
+    perf: FAIL si route_bundle_js_kb>700 o rerenders_p95>3
+    security: FAIL si dangerouslySetInnerHTML sin sanitizar
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
-
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "components/Table.tsx: exhaust-deps falla (RCT-HOOKS-001)"
-      - "pages/Home.tsx: bundle 820 KB (RCT-BUNDLE-001)"
-      - "components/Hero.tsx: dangerouslySetInnerHTML sin sanitizar (RCT-SEC-001)"
+      - 'components/Table.tsx: exhaust-deps falla (RCT-HOOKS-001)'
+      - 'pages/Home.tsx: bundle 820 KB (RCT-BUNDLE-001)'
+      - 'components/Hero.tsx: dangerouslySetInnerHTML sin sanitizar (RCT-SEC-001)'
   autofix_guidance:
-    - "Mover logica a hooks; ajustar deps de `useEffect`."
-    - "Dividir componente; limitar props o agrupar en `options` typed."
-    - "Activar `lazy()`/`Suspense`, partir deps pesadas."
-    - "Sustituir `dangerouslySetInnerHTML`; o sanitizar (DOMPurify)."
+    - Mover logica a hooks; ajustar deps de `useEffect`.
+    - Dividir componente; limitar props o agrupar en `options` typed.
+    - Activar `lazy()`/`Suspense`, partir deps pesadas.
+    - Sustituir `dangerouslySetInnerHTML`; o sanitizar (DOMPurify).
+metadata:
+  confidence_score: 0.88
+  related_rules:
+    - rules.md#frontend
+  false_positive_guidance: HOCs may trigger size rules
+  last_verified: '2026-03-09'

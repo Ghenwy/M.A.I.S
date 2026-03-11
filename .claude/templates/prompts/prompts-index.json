@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "schema_version": "2.0.0",
   "generated": "2026-03-03",
-  "total_prompts": 184,
+  "total_prompts": 185,
   "domains": [
     {
       "id": "generation",
@@ -15,7 +15,7 @@
       "id": "operational",
       "name": "Operational Prompts (MAIS-PROMPTS)",
       "path": "operational/",
-      "count": 37,
+      "count": 38,
       "description": "Framework operations: audits, planning, security, orchestration, documentation, database"
     }
   ],
@@ -34,7 +34,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -51,7 +51,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -68,7 +68,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -85,7 +85,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -102,7 +102,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -119,7 +119,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -136,7 +136,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -153,7 +153,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -170,7 +170,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -187,7 +187,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -204,7 +204,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -221,7 +221,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -238,7 +238,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -255,7 +255,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -272,7 +272,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -289,7 +289,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -306,7 +306,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -323,7 +323,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -340,7 +340,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -357,7 +357,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -374,7 +374,7 @@
       ],
       "quality_score": 90,
       "loc": 40,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -391,7 +391,7 @@
       ],
       "quality_score": 90,
       "loc": 39,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -409,7 +409,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -427,7 +427,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -445,7 +445,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -463,7 +463,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -481,7 +481,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -499,7 +499,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -517,7 +517,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -535,7 +535,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -553,7 +553,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -571,7 +571,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -589,7 +589,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -607,7 +607,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -626,7 +626,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -644,7 +644,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -662,7 +662,7 @@
       ],
       "quality_score": 90,
       "loc": 45,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -680,7 +680,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -698,7 +698,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -716,7 +716,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -734,7 +734,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -752,7 +752,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -770,7 +770,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -788,7 +788,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -806,7 +806,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -824,7 +824,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -842,7 +842,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -860,7 +860,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -878,7 +878,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -896,7 +896,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -914,7 +914,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -932,7 +932,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -950,7 +950,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -968,7 +968,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -986,7 +986,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1004,7 +1004,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1022,7 +1022,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1040,7 +1040,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1058,7 +1058,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1076,7 +1076,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1094,7 +1094,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1112,7 +1112,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1130,7 +1130,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -1147,7 +1147,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1164,7 +1164,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1181,7 +1181,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1198,7 +1198,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1215,7 +1215,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1232,7 +1232,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1249,7 +1249,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1266,7 +1266,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1283,7 +1283,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1300,7 +1300,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1317,7 +1317,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1334,7 +1334,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1351,7 +1351,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1368,7 +1368,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1385,7 +1385,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1402,7 +1402,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1419,7 +1419,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1436,7 +1436,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1453,7 +1453,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1470,7 +1470,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1487,7 +1487,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1504,7 +1504,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1521,7 +1521,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1538,7 +1538,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1555,7 +1555,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1572,7 +1572,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1589,7 +1589,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1606,7 +1606,7 @@
       ],
       "quality_score": 90,
       "loc": 38,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1624,7 +1624,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1642,7 +1642,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1660,7 +1660,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1678,7 +1678,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1696,7 +1696,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1714,7 +1714,7 @@
       ],
       "quality_score": 90,
       "loc": 44,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1732,7 +1732,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1750,7 +1750,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1768,7 +1768,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1786,7 +1786,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1804,7 +1804,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1822,7 +1822,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1840,7 +1840,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1858,7 +1858,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1876,7 +1876,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1894,7 +1894,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1912,7 +1912,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1930,7 +1930,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1948,7 +1948,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1966,7 +1966,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -1984,7 +1984,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2002,7 +2002,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2020,7 +2020,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2038,7 +2038,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2056,7 +2056,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2074,7 +2074,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2092,7 +2092,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2110,7 +2110,7 @@
       ],
       "quality_score": 90,
       "loc": 41,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2128,7 +2128,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2146,7 +2146,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2164,7 +2164,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2182,7 +2182,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2200,7 +2200,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2218,7 +2218,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2236,7 +2236,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2254,7 +2254,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2272,7 +2272,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2290,7 +2290,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2308,7 +2308,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2326,7 +2326,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2344,7 +2344,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2362,7 +2362,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2380,7 +2380,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2398,7 +2398,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2416,7 +2416,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2434,7 +2434,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2452,7 +2452,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2470,7 +2470,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2488,7 +2488,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2506,7 +2506,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2524,7 +2524,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2542,7 +2542,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2560,7 +2560,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2578,7 +2578,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2596,7 +2596,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2614,7 +2614,7 @@
       ],
       "quality_score": 100,
       "loc": 76,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2631,7 +2631,7 @@
       ],
       "quality_score": 100,
       "loc": 82,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2648,7 +2648,7 @@
       ],
       "quality_score": 100,
       "loc": 83,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2664,7 +2664,7 @@
       ],
       "quality_score": 100,
       "loc": 106,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2681,7 +2681,7 @@
       ],
       "quality_score": 100,
       "loc": 138,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2699,7 +2699,7 @@
       ],
       "quality_score": 100,
       "loc": 122,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2716,7 +2716,7 @@
       ],
       "quality_score": 100,
       "loc": 114,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2733,7 +2733,7 @@
       ],
       "quality_score": 100,
       "loc": 100,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2750,7 +2750,7 @@
       ],
       "quality_score": 100,
       "loc": 118,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2767,7 +2767,7 @@
       ],
       "quality_score": 100,
       "loc": 115,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2784,7 +2784,7 @@
       ],
       "quality_score": 100,
       "loc": 127,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2801,8 +2801,47 @@
       ],
       "quality_score": 100,
       "loc": 234,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
+    },
+    {
+      "id": "op-arch-35",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Project Polishing & Hardening DEEP",
+      "file": "operational/architecture/35-project-polishing-hardening-deep/prompt.md",
+      "format": "folder",
+      "tags": [
+        "polishing",
+        "hardening",
+        "enterprise-grade",
+        "security",
+        "performance"
+      ],
+      "quality_score": 100,
+      "loc": 379,
+      "last_updated": "2026-03-09",
+      "complexity": "enterprise"
+    },
+    {
+      "id": "op-arch-37",
+      "domain": "operational",
+      "category": "architecture",
+      "name": "Scripts Forensic Audit (Ultra)",
+      "file": "operational/architecture/37-scripts-forensic-audit/prompt.md",
+      "format": "folder",
+      "tags": [
+        "scripts",
+        "audit",
+        "forensic",
+        "atomic",
+        "granular",
+        "mais+"
+      ],
+      "quality_score": 95,
+      "loc": 450,
+      "last_updated": "2026-03-09",
+      "complexity": "enterprise"
     },
     {
       "id": "op-sec-05",
@@ -2818,7 +2857,7 @@
       ],
       "quality_score": 100,
       "loc": 106,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2835,7 +2874,7 @@
       ],
       "quality_score": 100,
       "loc": 120,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2852,7 +2891,7 @@
       ],
       "quality_score": 35,
       "loc": 25,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "simple"
     },
     {
@@ -2871,7 +2910,7 @@
       ],
       "quality_score": 100,
       "loc": 154,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -2888,7 +2927,7 @@
       ],
       "quality_score": 100,
       "loc": 189,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -2905,7 +2944,7 @@
       ],
       "quality_score": 100,
       "loc": 134,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2921,7 +2960,7 @@
       ],
       "quality_score": 100,
       "loc": 136,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2938,7 +2977,7 @@
       ],
       "quality_score": 100,
       "loc": 175,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -2955,7 +2994,7 @@
       ],
       "quality_score": 100,
       "loc": 194,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -2971,7 +3010,7 @@
       ],
       "quality_score": 100,
       "loc": 112,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -2988,7 +3027,7 @@
       ],
       "quality_score": 100,
       "loc": 110,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -3004,7 +3043,7 @@
       ],
       "quality_score": 100,
       "loc": 188,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3021,7 +3060,7 @@
       ],
       "quality_score": 100,
       "loc": 176,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3038,7 +3077,7 @@
       ],
       "quality_score": 100,
       "loc": 191,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3055,7 +3094,7 @@
       ],
       "quality_score": 100,
       "loc": 177,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3072,7 +3111,7 @@
       ],
       "quality_score": 100,
       "loc": 294,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3089,7 +3128,7 @@
       ],
       "quality_score": 100,
       "loc": 421,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "enterprise"
     },
     {
@@ -3108,8 +3147,8 @@
         "cascade-infra"
       ],
       "quality_score": 100,
-      "loc": 474,
-      "last_updated": "2026-03-03",
+      "loc": 476,
+      "last_updated": "2026-03-09",
       "complexity": "enterprise"
     },
     {
@@ -3130,7 +3169,7 @@
       ],
       "quality_score": 100,
       "loc": 493,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "enterprise"
     },
     {
@@ -3147,7 +3186,7 @@
       ],
       "quality_score": 100,
       "loc": 105,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -3164,7 +3203,7 @@
       ],
       "quality_score": 100,
       "loc": 245,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "complex"
     },
     {
@@ -3180,9 +3219,9 @@
         "audit",
         "generation"
       ],
-      "quality_score": 100,
-      "loc": 347,
-      "last_updated": "2026-03-03",
+      "quality_score": 85,
+      "loc": 763,
+      "last_updated": "2026-03-09",
       "complexity": "enterprise"
     },
     {
@@ -3200,7 +3239,7 @@
       ],
       "quality_score": 100,
       "loc": 713,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "enterprise"
     },
     {
@@ -3219,7 +3258,7 @@
       ],
       "quality_score": 100,
       "loc": 121,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -3238,7 +3277,7 @@
       ],
       "quality_score": 100,
       "loc": 119,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     },
     {
@@ -3257,7 +3296,7 @@
       ],
       "quality_score": 100,
       "loc": 122,
-      "last_updated": "2026-03-03",
+      "last_updated": "2026-03-09",
       "complexity": "standard"
     }
   ],

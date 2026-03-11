@@ -41,7 +41,7 @@ function exportCss(tokens, outputDir) {
   const css = generateCss(tokens);
   const outPath = path.join(outputDir, 'mais-tokens.css');
   writeFile(outPath, css);
-  console.log(`[OK] CSS -> ${outPath}`);
+
 }
 
 /**
@@ -55,9 +55,9 @@ function exportTailwind(tokens, outputDir) {
   const v3Path = path.join(outputDir, 'mais-tailwind-theme.js');
   const v4Path = path.join(outputDir, 'mais-tailwind-v4.css');
   writeFile(v3Path, v3Config);
-  console.log(`[OK] Tailwind v3 -> ${v3Path}`);
+
   writeFile(v4Path, v4Css);
-  console.log(`[OK] Tailwind v4 -> ${v4Path}`);
+
 }
 
 /**
@@ -74,12 +74,12 @@ function main() {
     process.exit(1);
   }
 
-  console.log(`[INFO] Exporting tokens v${tokens.meta.version} to ${opts.output}`);
+
 
   exportCss(tokens, opts.output);
   exportTailwind(tokens, opts.output);
 
-  console.log('[OK] Export complete');
+
 }
 
 main();

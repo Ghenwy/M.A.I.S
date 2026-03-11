@@ -18,9 +18,9 @@ const ENRICH = process.argv.includes('--enrich');
 let failures = 0;
 let warnings = 0;
 
-function pass(msg) { console.log(`  [PASS] ${msg}`); }
+
 function fail(msg) { failures++; console.error(`  [FAIL] ${msg}`); }
-function warn(msg) { warnings++; console.log(`  [WARN] ${msg}`); }
+
 
 // --- Load index ---
 let index;
@@ -147,7 +147,7 @@ try {
 
 // --- Enrich mode: calculate quality_score, loc, complexity ---
 if (ENRICH) {
-  console.log('\n--- ENRICH MODE ---');
+
   let enriched = 0;
   const today = new Date().toISOString().slice(0, 10);
 
@@ -201,13 +201,13 @@ if (ENRICH) {
 }
 
 // --- Summary ---
-console.log(`\n=== SUMMARY ===`);
-console.log(`Total prompts: ${index.total_prompts}`);
-console.log(`Failures: ${failures} | Warnings: ${warnings}`);
+
+
+
 if (failures > 0) {
   console.error('VALIDATION FAILED');
   process.exit(1);
 } else {
-  console.log('ALL CHECKS PASSED');
+
   process.exit(0);
 }

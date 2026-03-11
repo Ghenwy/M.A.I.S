@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard State Manager
@@ -11,6 +12,57 @@
  * @author Montse MAIS+ Agent
  * @version 1.0.0
  */
+
+/**
+ * Apply function updater or pass through partial state
+ */
+function applyFunctionUpdater(partial, prevState) {
+  return typeof partial === 'function' ? partial(prevState) : partial;
+}
+
+/**
+ * Apply middleware chain to state
+ */
+function applyMiddleware(state, prevState, name, middleware) {
+  let processedState = state;
+  for (const mw of middleware) {
+    try {
+      processedState = mw(processedState, prevState, name);
+      if (processedState === null) {
+        return null; // Cancelled
+      }
+    } catch (e) {
+      console.error(`[DashboardState] Middleware error: ${e.message}`);
+    }
+  }
+  return processedState;
+}
+
+/**
+ * Persist state to localStorage
+ */
+function persistState(persist, persistKey, state) {
+  if (persist && typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(persistKey, JSON.stringify(state));
+    } catch (e) {
+      // Ignore persistence errors
+    }
+  }
+}
+
+/**
+ * Notify all listeners of state change
+ */
+function notifyListeners(listeners, state, prevState) {
+  for (const listener of listeners) {
+    try {
+      listener(state, prevState);
+    } catch (e) {
+      console.error(`[DashboardState] Listener error: ${e.message}`);
+    }
+  }
+}
 
 /**
  * @owner mais_ops_docs_one
@@ -54,53 +106,16 @@ function createStore(name, initialState = {}, options = {}) {
    */
   function setState(partial, replace = {}) {
     const prevState = { ...state };
+    const newState = applyFunctionUpdater(partial, prevState);
+    const processedState = applyMiddleware(newState, prevState, name, middleware);
 
-    // Handle function updater
-    let newState;
-    if (typeof partial === 'function') {
-      newState = partial(prevState);
-    } else {
-      newState = partial;
+    if (processedState === null) {
+      return; // Middleware cancelled update
     }
 
-    // Apply middleware
-    let processedState = newState;
-    for (const mw of middleware) {
-      try {
-        processedState = mw(processedState, prevState, name);
-        if (processedState === null) {
-          // Middleware cancelled update
-          return;
-        }
-      } catch (e) {
-        console.error(`[DashboardState] Middleware error: ${e.message}`);
-      }
-    }
-
-    // Apply state update
-    if (replace.replace) {
-      state = processedState;
-    } else {
-      state = { ...state, ...processedState };
-    }
-
-    // Persist if enabled
-    if (persist && typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem(persistKey, JSON.stringify(state));
-      } catch (e) {
-        // Ignore persistence errors
-      }
-    }
-
-    // Notify listeners
-    for (const listener of listeners) {
-      try {
-        listener(state, prevState);
-      } catch (e) {
-        console.error(`[DashboardState] Listener error: ${e.message}`);
-      }
-    }
+    state = replace.replace ? processedState : { ...state, ...processedState };
+    persistState(persist, persistKey, state);
+    notifyListeners(listeners, state, prevState);
   }
 
   /**

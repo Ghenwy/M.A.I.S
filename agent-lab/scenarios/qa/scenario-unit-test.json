@@ -1,0 +1,11 @@
+{
+  "id": "SCENARIO-QA-001",
+  "domain": "qa",
+  "name": "unit-test-writing",
+  "description": "Agent writes proper unit tests",
+  "task_prompt": "Write unit tests for UserService.findById(id: string): Promise<User|null>. Requirements: (1) BDD format describe/it, (2) AAA pattern, (3) mock the DB layer, (4) test happy path + null result + DB error, (5) no trivial assertions. Return complete test file.",
+  "agent_targets": ["mais_qa_worker_one"],
+  "expected_patterns": ["describe", "it", "expect", "assert", "mock", "isolation"],
+  "anti_patterns": ["expect(true).toBe(true)", "no assertions", "snapshot abuse"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

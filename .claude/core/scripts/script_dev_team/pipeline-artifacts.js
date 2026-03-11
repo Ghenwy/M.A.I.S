@@ -1,113 +1,62 @@
 #!/usr/bin/env node
+'use strict';
 /**
- * @owner mais_ops_docs_one
- * MAIS+ Pipeline Artifacts v1.0
- * Artifact path detection for pipeline phases
+ * @owner mais_dev_team
+ * MAIS+ Pipeline Artifacts Script v1.0
+ * P0: Detect and validate PRD/Plan artifacts, state bridge management
  *
  * Usage:
- *   node pipeline-artifacts.js --detect-prd --project-id <id> --output json
- *   node pipeline-artifacts.js --detect-plan --project-id <id> --output json
- *   node pipeline-artifacts.js --detect-analysis --analysis-id <id> --output json
- *   node pipeline-artifacts.js --detect-fix --fix-id <id> --output json
- *   node pipeline-artifacts.js --detect-all --state-path <path> --output json
- *   node pipeline-artifacts.js --validate-artifact --path <path> --type <type> --output json
+ *   node pipeline-artifacts.js --detect-prd --project-id <id>
+ *   node pipeline-artifacts.js --detect-plan --project-id <id>
+ *   node pipeline-artifacts.js --validate-artifact --path <path> --type <type>
+ *   node pipeline-artifacts.js --apply-state-bridge --manifest <path>
  *
  * Output: JSON { success, ... }
  */
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
-
-// Import shared utilities
+const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
-const { executeManifest, executeLatestManifest } = require('../shared/state-bridge');
 
-// Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
-
-// Artifact directories
-const ARTIFACT_DIRS = {
-  prd: path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_prd_gen'),
-  plan: path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_plan_creator'),
-  analysis: path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_analyst_debug'),
-  fix: path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_fixer')
-};
+const ARTIFACTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team', 'artifacts');
 
 /**
- * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
   const args = process.argv.slice(2);
   const result = {
-    command: null,
+    mode: null,
     projectId: null,
-    analysisId: null,
-    fixId: null,
-    statePath: null,
     artifactPath: null,
     artifactType: null,
     manifestPath: null,
-    manifestDir: null,
     output: 'json'
   };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    switch (arg) {
-      case '--detect-prd':
-        result.command = 'detect-prd';
-        break;
-      case '--detect-plan':
-        result.command = 'detect-plan';
-        break;
-      case '--detect-analysis':
-        result.command = 'detect-analysis';
-        break;
-      case '--detect-fix':
-        result.command = 'detect-fix';
-        break;
-      case '--detect-all':
-        result.command = 'detect-all';
-        break;
-      case '--validate-artifact':
-        result.command = 'validate-artifact';
-        break;
-      case '--apply-state-bridge':
-        result.command = 'apply-state-bridge';
-        break;
-      case '--project-id':
-        result.projectId = args[++i];
-        break;
-      case '--analysis-id':
-        result.analysisId = args[++i];
-        break;
-      case '--fix-id':
-        result.fixId = args[++i];
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--path':
-        result.artifactPath = args[++i];
-        break;
-      case '--type':
-        result.artifactType = args[++i];
-        break;
-      case '--manifest':
-        result.manifestPath = args[++i];
-        break;
-      case '--manifest-dir':
-        result.manifestDir = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
+
+    if (arg === '--detect-prd') {
+      result.mode = 'detect-prd';
+    } else if (arg === '--detect-plan') {
+      result.mode = 'detect-plan';
+    } else if (arg === '--validate-artifact') {
+      result.mode = 'validate-artifact';
+    } else if (arg === '--apply-state-bridge') {
+      result.mode = 'apply-state-bridge';
+    } else if (arg === '--project-id' && args[i + 1]) {
+      result.projectId = args[++i];
+    } else if (arg === '--path' && args[i + 1]) {
+      result.artifactPath = args[++i];
+    } else if (arg === '--type' && args[i + 1]) {
+      result.artifactType = args[++i];
+    } else if (arg === '--manifest' && args[i + 1]) {
+      result.manifestPath = args[++i];
+    } else if (arg === '--output' && args[i + 1]) {
+      result.output = args[++i];
     }
   }
 
@@ -115,573 +64,181 @@ function parseArgs() {
 }
 
 /**
- * @owner mais_ops_docs_one
- * Print usage information
- */
-function printUsage() {
-  console.log(`
-MAIS+ Pipeline Artifacts - Artifact path detection
-
-Usage:
-  node pipeline-artifacts.js --detect-prd --project-id <id>
-  node pipeline-artifacts.js --detect-plan --project-id <id>
-  node pipeline-artifacts.js --detect-analysis --analysis-id <id>
-  node pipeline-artifacts.js --detect-fix --fix-id <id>
-  node pipeline-artifacts.js --detect-all --state-path <path>
-  node pipeline-artifacts.js --validate-artifact --path <path> --type <type>
-  node pipeline-artifacts.js --apply-state-bridge [--manifest <path>]
-
-Commands:
-  --detect-prd         Find PRD artifact by project ID
-  --detect-plan        Find Plan artifact by project ID
-  --detect-analysis    Find Analysis artifact by analysis ID
-  --detect-fix         Find Fix artifact by fix ID
-  --detect-all         Find all artifacts from state file
-  --validate-artifact  Validate artifact exists and is valid
-  --apply-state-bridge Execute pending state-bridge manifest (F-012)
-
-Options:
-  --project-id         Project identifier (e.g., api-taskmgr-0001)
-  --analysis-id        Analysis identifier (e.g., ANALYST-API0-0001)
-  --fix-id             Fix identifier (e.g., FIX-API0-0001)
-  --state-path         Path to pipeline_context.json
-  --path               Artifact path to validate
-  --type               Artifact type (prd, plan, analysis, fix)
-  --manifest           Explicit path to state-bridge manifest
-  --manifest-dir       Directory for auto manifest detection
-  --output json        Output as JSON (default)
-  --help, -h           Show this help
-
-Exit Codes:
-  0 - Success
-  1 - Error (see error code in output)
-`);
-}
-
-/**
- * @owner mais_ops_docs_one
- * Resolve path
- */
-function resolvePath(inputPath) {
-  if (!inputPath) return null;
-  if (path.isAbsolute(inputPath)) return inputPath;
-  return path.join(PROJECT_ROOT, inputPath);
-}
-
-/**
- * @owner mais_ops_docs_one
- * Find file by pattern in directory
- */
-function findByPattern(dir, pattern) {
-  if (!fs.existsSync(dir)) return null;
-
-  const files = fs.readdirSync(dir);
-  const match = files.find(f => pattern.test(f));
-
-  if (match) {
-    return path.join(dir, match);
-  }
-
-  // Check subdirectories
-  const dirs = fs.readdirSync(dir, { withFileTypes: true })
-    .filter(d => d.isDirectory());
-
-  for (const subDir of dirs) {
-    const result = findByPattern(path.join(dir, subDir.name), pattern);
-    if (result) return result;
-  }
-
-  return null;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Detect PRD artifact
+ * Detect PRD artifact location
  */
 function detectPrd(projectId) {
   if (!projectId) {
     return {
       success: false,
       error: 'MISSING-PROJECT-ID',
-      message: '--project-id is required for --detect-prd'
+      message: '--project-id argument required'
     };
   }
 
-  const dir = ARTIFACT_DIRS.prd;
-  if (!fs.existsSync(dir)) {
-    return {
-      success: false,
-      error: 'DIR-NOT-FOUND',
-      message: 'PRD directory not found',
-      artifact_type: 'prd'
-    };
-  }
+  // Standard PRD locations
+  const possiblePaths = [
+    path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_prd_gen', projectId, 'prd.json'),
+    path.join(PROJECT_ROOT, 'docs', 'PRD.md'),
+    path.join(PROJECT_ROOT, 'PRD.json')
+  ];
 
-  // Pattern: {project-slug}-{sequence}.json
-  const pattern = new RegExp(`^${projectId}\\.json$`, 'i');
-  let artifactPath = findByPattern(dir, pattern);
-
-  // Fallback: search in subdirectories
-  if (!artifactPath) {
-    const subDirs = fs.readdirSync(dir, { withFileTypes: true })
-      .filter(d => d.isDirectory());
-
-    for (const subDir of subDirs) {
-      artifactPath = findByPattern(path.join(dir, subDir.name), pattern);
-      if (artifactPath) break;
-    }
-  }
-
-  if (!artifactPath) {
-    return {
-      success: false,
-      error: 'ARTIFACT-NOT-FOUND',
-      message: `PRD artifact not found for project: ${projectId}`,
-      artifact_type: 'prd',
-      project_id: projectId
-    };
-  }
-
-  const relativePath = path.relative(PROJECT_ROOT, artifactPath).replace(/\\/g, '/');
+  const found = possiblePaths.find(p => fs.existsSync(p));
 
   return {
     success: true,
-    artifact_path: relativePath,
-    artifact_type: 'prd',
     project_id: projectId,
-    exists: true
+    found: !!found,
+    prd_path: found || null,
+    possible_paths: possiblePaths,
+    detected_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
- * Detect Plan artifact
+ * Detect Plan artifact location
  */
 function detectPlan(projectId) {
   if (!projectId) {
     return {
       success: false,
       error: 'MISSING-PROJECT-ID',
-      message: '--project-id is required for --detect-plan'
+      message: '--project-id argument required'
     };
   }
 
-  const dir = ARTIFACT_DIRS.plan;
-  if (!fs.existsSync(dir)) {
-    return {
-      success: false,
-      error: 'DIR-NOT-FOUND',
-      message: 'Plan directory not found',
-      artifact_type: 'plan'
-    };
-  }
-
-  // Pattern: plan-{project-slug}-{sequence}.json
-  const patterns = [
-    new RegExp(`^plan-${projectId}\\.json$`, 'i'),
-    new RegExp(`^${projectId}-plan\\.json$`, 'i'),
-    new RegExp(`^${projectId}\\.json$`, 'i')
+  // Standard Plan locations
+  const possiblePaths = [
+    path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_plan_creator', projectId, 'plan.json'),
+    path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_plan_creator_atdd', projectId, 'plan.json'),
+    path.join(PROJECT_ROOT, 'docs', 'PLAN.md'),
+    path.join(PROJECT_ROOT, 'PLAN.json')
   ];
 
-  let artifactPath = null;
-  for (const pattern of patterns) {
-    artifactPath = findByPattern(dir, pattern);
-    if (artifactPath) break;
-  }
-
-  if (!artifactPath) {
-    return {
-      success: false,
-      error: 'ARTIFACT-NOT-FOUND',
-      message: `Plan artifact not found for project: ${projectId}`,
-      artifact_type: 'plan',
-      project_id: projectId
-    };
-  }
-
-  const relativePath = path.relative(PROJECT_ROOT, artifactPath).replace(/\\/g, '/');
+  const found = possiblePaths.find(p => fs.existsSync(p));
 
   return {
     success: true,
-    artifact_path: relativePath,
-    artifact_type: 'plan',
     project_id: projectId,
-    exists: true
+    found: !!found,
+    plan_path: found || null,
+    possible_paths: possiblePaths,
+    detected_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
- * Detect Analysis artifact
- */
-function detectAnalysis(analysisId) {
-  if (!analysisId) {
-    return {
-      success: false,
-      error: 'MISSING-ANALYSIS-ID',
-      message: '--analysis-id is required for --detect-analysis'
-    };
-  }
-
-  const dir = ARTIFACT_DIRS.analysis;
-  if (!fs.existsSync(dir)) {
-    return {
-      success: false,
-      error: 'DIR-NOT-FOUND',
-      message: 'Analysis directory not found',
-      artifact_type: 'analysis'
-    };
-  }
-
-  // Pattern: ANALYST-{project}-{sequence}/analysis_report.json
-  const analysisDir = path.join(dir, analysisId);
-  const reportPath = path.join(analysisDir, 'analysis_report.json');
-
-  if (fs.existsSync(reportPath)) {
-    const relativePath = path.relative(PROJECT_ROOT, reportPath).replace(/\\/g, '/');
-    return {
-      success: true,
-      artifact_path: relativePath,
-      artifact_type: 'analysis',
-      analysis_id: analysisId,
-      exists: true
-    };
-  }
-
-  // Try to find by pattern
-  const pattern = new RegExp(`^analysis_report\\.json$`, 'i');
-  const artifactPath = findByPattern(analysisDir, pattern);
-
-  if (!artifactPath) {
-    return {
-      success: false,
-      error: 'ARTIFACT-NOT-FOUND',
-      message: `Analysis artifact not found: ${analysisId}`,
-      artifact_type: 'analysis',
-      analysis_id: analysisId
-    };
-  }
-
-  const relativePath = path.relative(PROJECT_ROOT, artifactPath).replace(/\\/g, '/');
-
-  return {
-    success: true,
-    artifact_path: relativePath,
-    artifact_type: 'analysis',
-    analysis_id: analysisId,
-    exists: true
-  };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Detect Fix artifact
- */
-function detectFix(fixId) {
-  if (!fixId) {
-    return {
-      success: false,
-      error: 'MISSING-FIX-ID',
-      message: '--fix-id is required for --detect-fix'
-    };
-  }
-
-  const dir = ARTIFACT_DIRS.fix;
-  if (!fs.existsSync(dir)) {
-    return {
-      success: false,
-      error: 'DIR-NOT-FOUND',
-      message: 'Fix directory not found',
-      artifact_type: 'fix'
-    };
-  }
-
-  // Pattern: FIX-{project}-{sequence}/fix_report.json
-  const fixDir = path.join(dir, fixId);
-  const reportPath = path.join(fixDir, 'fix_report.json');
-
-  if (fs.existsSync(reportPath)) {
-    const relativePath = path.relative(PROJECT_ROOT, reportPath).replace(/\\/g, '/');
-    return {
-      success: true,
-      artifact_path: relativePath,
-      artifact_type: 'fix',
-      fix_id: fixId,
-      exists: true
-    };
-  }
-
-  // Try alternative names
-  const alternatives = ['fix_report.json', 'report.json', 'fixes_applied.json'];
-  for (const alt of alternatives) {
-    const altPath = path.join(fixDir, alt);
-    if (fs.existsSync(altPath)) {
-      const relativePath = path.relative(PROJECT_ROOT, altPath).replace(/\\/g, '/');
-      return {
-        success: true,
-        artifact_path: relativePath,
-        artifact_type: 'fix',
-        fix_id: fixId,
-        exists: true
-      };
-    }
-  }
-
-  return {
-    success: false,
-    error: 'ARTIFACT-NOT-FOUND',
-    message: `Fix artifact not found: ${fixId}`,
-    artifact_type: 'fix',
-    fix_id: fixId
-  };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Load state from file
- */
-function loadState(statePath) {
-  const fullPath = resolvePath(statePath);
-  if (!fs.existsSync(fullPath)) return null;
-
-  try {
-    return readJson(fullPath);
-  } catch (e) {
-    return null;
-  }
-}
-
-/**
- * @owner mais_ops_docs_one
- * Detect all artifacts from state file
- */
-function detectAll(statePath) {
-  const state = loadState(statePath);
-
-  if (!state) {
-    return {
-      success: false,
-      error: 'STATE-NOT-FOUND',
-      message: `State file not found: ${statePath}`
-    };
-  }
-
-  const artifacts = state.artifacts || {};
-  const context = state.context || {};
-  const results = {};
-
-  // PRD
-  if (artifacts.prd_path) {
-    results.prd = {
-      path: artifacts.prd_path,
-      type: 'prd',
-      exists: fs.existsSync(resolvePath(artifacts.prd_path))
-    };
-  } else if (context.project_id) {
-    const prdResult = detectPrd(context.project_id);
-    if (prdResult.success) {
-      results.prd = {
-        path: prdResult.artifact_path,
-        type: 'prd',
-        exists: true
-      };
-    }
-  }
-
-  // Plan
-  if (artifacts.plan_path) {
-    results.plan = {
-      path: artifacts.plan_path,
-      type: 'plan',
-      exists: fs.existsSync(resolvePath(artifacts.plan_path))
-    };
-  } else if (context.project_id) {
-    const planResult = detectPlan(context.project_id);
-    if (planResult.success) {
-      results.plan = {
-        path: planResult.artifact_path,
-        type: 'plan',
-        exists: true
-      };
-    }
-  }
-
-  // Analysis
-  if (artifacts.analysis_path) {
-    results.analysis = {
-      path: artifacts.analysis_path,
-      type: 'analysis',
-      exists: fs.existsSync(resolvePath(artifacts.analysis_path))
-    };
-  } else if (context.analysis_id) {
-    const analysisResult = detectAnalysis(context.analysis_id);
-    if (analysisResult.success) {
-      results.analysis = {
-        path: analysisResult.artifact_path,
-        type: 'analysis',
-        exists: true
-      };
-    }
-  }
-
-  // Fix
-  if (artifacts.fix_report_path) {
-    results.fix = {
-      path: artifacts.fix_report_path,
-      type: 'fix',
-      exists: fs.existsSync(resolvePath(artifacts.fix_report_path))
-    };
-  } else if (context.fix_id) {
-    const fixResult = detectFix(context.fix_id);
-    if (fixResult.success) {
-      results.fix = {
-        path: fixResult.artifact_path,
-        type: 'fix',
-        exists: true
-      };
-    }
-  }
-
-  return {
-    success: true,
-    artifacts: results,
-    pipeline_id: state.pipeline_id,
-    project_id: context.project_id,
-    analysis_id: context.analysis_id,
-    fix_id: context.fix_id
-  };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Validate artifact
+ * Validate artifact file
  */
 function validateArtifact(artifactPath, artifactType) {
-  if (!artifactPath) {
+  const exists = fs.existsSync(artifactPath);
+
+  if (!exists) {
     return {
-      success: false,
-      error: 'MISSING-PATH',
-      message: '--path is required for --validate-artifact'
+      success: true,
+      exists: false,
+      path: artifactPath,
+      type: artifactType,
+      is_valid: false,
+      reason: 'File does not exist'
     };
   }
-
-  const fullPath = resolvePath(artifactPath);
-
-  if (!fs.existsSync(fullPath)) {
-    return {
-      success: false,
-      error: 'ARTIFACT-NOT-FOUND',
-      message: `Artifact not found: ${artifactPath}`,
-      exists: false
-    };
-  }
-
-  // Try to parse as JSON
-  let isValid = true;
-  let parseError = null;
 
   try {
-    const content = fs.readFileSync(fullPath, 'utf8');
-    JSON.parse(content);
+    const content = fs.readFileSync(artifactPath, 'utf8');
+
+    // Try to parse as JSON
+    let isValidJson = false;
+    try {
+      JSON.parse(content);
+      isValidJson = true;
+    } catch (e) {
+      isValidJson = false;
+    }
+
+    // Check file size
+    const stat = fs.statSync(artifactPath);
+    const sizeKb = stat.size / 1024;
+
+    return {
+      success: true,
+      exists: true,
+      path: artifactPath,
+      type: artifactType,
+      is_valid: isValidJson || artifactType === 'md',
+      is_json: isValidJson,
+      size_bytes: stat.size,
+      size_kb: sizeKb.toFixed(2),
+      validated_at: new Date().toISOString()
+    };
   } catch (e) {
-    isValid = false;
-    parseError = e.message;
+    return {
+      success: false,
+      error: 'VALIDATION-ERROR',
+      message: e.message,
+      path: artifactPath
+    };
   }
-
-  const stats = fs.statSync(fullPath);
-
-  return {
-    success: true,
-    exists: true,
-    is_valid: isValid,
-    parse_error: parseError,
-    artifact_type: artifactType || 'unknown',
-    path: artifactPath,
-    size_bytes: stats.size,
-    modified: stats.mtime.toISOString()
-  };
 }
 
 /**
- * @owner mais_ops_docs_one
- * Execute state-bridge manifest to persist forked file operations (F-012).
- * If --manifest is omitted, auto-detect latest manifest in default/custom directory.
+ * Apply state bridge from manifest
  */
-function applyStateBridge(manifestPath, manifestDir) {
-  let result;
+function applyStateBridge(manifestPath) {
+  if (!fs.existsSync(manifestPath)) {
+    return {
+      success: false,
+      error: 'MANIFEST-NOT-FOUND',
+      message: `Manifest file not found: ${manifestPath}`
+    };
+  }
 
-  if (manifestPath) {
-    const fullManifestPath = resolvePath(manifestPath);
-    if (!fs.existsSync(fullManifestPath)) {
+  try {
+    const manifest = readJson(manifestPath);
+    if (!manifest) {
       return {
         success: false,
-        error: 'MANIFEST-NOT-FOUND',
-        message: `Manifest not found: ${manifestPath}`
+        error: 'INVALID-MANIFEST',
+        message: 'Failed to parse manifest JSON'
       };
     }
-    result = executeManifest(fullManifestPath);
-  } else {
-    const options = {};
-    if (manifestDir) {
-      options.manifestDir = resolvePath(manifestDir);
-    }
-    result = executeLatestManifest(options);
 
-    if (result.success === false && result.error === 'MANIFEST-NOT-FOUND') {
-      return {
-        success: true,
-        applied: false,
-        message: result.message || 'No pending state-bridge manifest found',
-        manifest_dir: result.manifest_dir || options.manifestDir || null
-      };
-    }
-  }
+    // Write state bridge markers
+    ensureDir(ARTIFACTS_DIR);
+    const bridgePath = path.join(ARTIFACTS_DIR, 'state-bridge.json');
+    const bridge = {
+      manifest_path: manifestPath,
+      artifact_count: manifest.artifacts ? manifest.artifacts.length : 0,
+      applied_at: new Date().toISOString(),
+      manifest: manifest
+    };
 
-  if (result.error) {
+    writeJson(bridgePath, bridge);
+
+    return {
+      success: true,
+      bridge_path: bridgePath,
+      artifacts_registered: manifest.artifacts ? manifest.artifacts.length : 0,
+      applied_at: new Date().toISOString()
+    };
+  } catch (e) {
     return {
       success: false,
-      error: 'STATE-BRIDGE-FAILED',
-      message: result.error,
-      details: result
+      error: 'APPLY-ERROR',
+      message: e.message
     };
   }
-
-  if ((result.failed || 0) > 0) {
-    return {
-      success: false,
-      error: 'STATE-BRIDGE-PARTIAL',
-      message: `${result.failed} operation(s) failed`,
-      details: result
-    };
-  }
-
-  return {
-    success: true,
-    applied: true,
-    successful: result.successful || 0,
-    failed: result.failed || 0,
-    total_operations: result.totalOperations || 0,
-    manifest: result.manifest_path || result.manifest || manifestPath || null,
-    manifest_dir: result.manifest_dir || (manifestDir ? resolvePath(manifestDir) : null)
-  };
 }
 
 /**
- * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {
   const args = parseArgs();
 
   try {
-    let output;
+    let output = { success: true };
 
-    switch (args.command) {
-      case 'help':
-        printUsage();
-        process.exit(0);
-        break;
-
+    switch (args.mode) {
       case 'detect-prd':
         output = detectPrd(args.projectId);
         break;
@@ -690,71 +247,59 @@ function main() {
         output = detectPlan(args.projectId);
         break;
 
-      case 'detect-analysis':
-        output = detectAnalysis(args.analysisId);
-        break;
-
-      case 'detect-fix':
-        output = detectFix(args.fixId);
-        break;
-
-      case 'detect-all':
-        if (!args.statePath) {
+      case 'validate-artifact':
+        if (!args.artifactPath || !args.artifactType) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --detect-all'
+            error: 'MISSING-ARGS',
+            message: '--path and --type arguments required'
           };
-        } else {
-          output = detectAll(args.statePath);
+          break;
         }
-        break;
-
-      case 'validate-artifact':
         output = validateArtifact(args.artifactPath, args.artifactType);
         break;
 
       case 'apply-state-bridge':
-        output = applyStateBridge(args.manifestPath, args.manifestDir);
+        if (!args.manifestPath) {
+          output = {
+            success: false,
+            error: 'MISSING-MANIFEST',
+            message: '--manifest argument required'
+          };
+          break;
+        }
+        output = applyStateBridge(args.manifestPath);
         break;
 
       default:
         output = {
           success: false,
-          error: 'INVALID-COMMAND',
-          message: 'Command required: --detect-prd, --detect-plan, --detect-analysis, --detect-fix, --detect-all, --validate-artifact, or --apply-state-bridge'
+          error: 'INVALID-MODE',
+          message: 'Specify --detect-prd, --detect-plan, --validate-artifact, or --apply-state-bridge'
         };
+        break;
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+      console.log(JSON.stringify(output));
     } else {
-      if (output.success) {
-        console.log('[OK] Artifact detection completed');
-        if (output.artifact_path) console.log(`  Path: ${output.artifact_path}`);
-        if (output.artifacts) {
-          Object.entries(output.artifacts).forEach(([k, v]) => {
-            console.log(`  ${k}: ${v.path} (${v.exists ? 'exists' : 'missing'})`);
-          });
-        }
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log('[ERROR]', output.error);
-        console.log('  Message:', output.message);
+        console.log(`[OK] ${JSON.stringify(output)}`);
       }
     }
 
     process.exit(output.success ? 0 : 1);
-
   } catch (error) {
     const output = {
       success: false,
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+    console.error(JSON.stringify(output));
     process.exit(1);
   }
 }
 
 main();
-

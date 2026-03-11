@@ -1,140 +1,243 @@
-version: "2025.12-Testing-v2"
-stack: { domain: "cross_testing", language: "polyglot", philosophy: "test_first_deterministic" }
-relation_to_general: { load_order: ["general","testing"], gates_inherit: true }
-# Objetivo: tests REALES que encuentren fallos y protejan regresiones. | Nada de "tests de paja": sin asserts vacios, sin snapshots inutiles, sin cubrir por cubrir.
-
----
-
+version: 2025.12-Testing-v2
+stack:
+  domain: cross_testing
+  language: polyglot
+  philosophy: test_first_deterministic
+relation_to_general:
+  load_order:
+    - general
+    - testing
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
-    coverage_min_lines: 0.40
-    coverage_target_lines: 0.60
+    coverage_min_lines: 0.4
+    coverage_target_lines: 0.6
     coverage_branches_min: 0.25
-    mutation_score_min: 0.10
+    mutation_score_min: 0.1
     max_suite_minutes: 12
     flaky_allowed: 0
     contract_tests_required: true
     ui_e2e_critical_paths_required: true
-# Suites que DEBEN existir (alineado con Planificadores/Executor)
-    unit_suites_required: true          # tests unitarios minimos
-    integration_suites_required: true   # tests funcionales / integracion
-    e2e_suites_required: true           # E2E reales, no "happy path de mentira"
-    smoke_suite_required: true          # smoke test rapido de arranque/flujo P0
-    a11y_tests_required: true           # al menos un set basico de accesibilidad
-    visual_regression_recommended: true # visual/CSS/UX (solo WARN si falta)
+    unit_suites_required: true
+    integration_suites_required: true
+    e2e_suites_required: true
+    smoke_suite_required: true
+    a11y_tests_required: true
+    visual_regression_recommended: true
     min_asserts_per_test: 1
     forbid_trivial_asserts: true
     forbid_snapshot_on_core_logic: true
     require_error_paths_tests: true
-    logs_dir: ".claude/Framework/logs"
-
----
-
-# Guia determinista para IA/Agentes (obligatoria)
+    logs_dir: .claude/Framework/logs
 guidance:
   meaningful_tests:
-    - "Cada test valida comportamiento observable (salida, efectos, estado persistente/logs/HTTP)."
-    - "Usa datos de borde (vacio, nulo, maximo, invalido) y casos felices."
-    - "Incluye al menos un test de error/timeout/reintento por caso de uso critico."
-    - "Aisla I/O con dobles (mocks/stubs/spies) y verifica interacciones relevantes (numero/orden/args)."
-    - "No uses snapshots en logica de negocio (solo para UI estable y acotada)."
+    - Cada test valida comportamiento observable (salida, efectos, estado persistente/logs/HTTP).
+    - Usa datos de borde (vacio, nulo, maximo, invalido) y casos felices.
+    - Incluye al menos un test de error/timeout/reintento por caso de uso critico.
+    - Aisla I/O con dobles (mocks/stubs/spies) y verifica interacciones relevantes (numero/orden/args).
+    - No uses snapshots en logica de negocio (solo para UI estable y acotada).
   architecture:
-    - "Piramide: unit>integration>>e2e (aprox. 60/30/10 por contaje)."
-    - "Los tests unit no golpean red/DB/FS; integration ejercita borde/infra real o simulada; e2e por recorridos criticos."
+    - 'Piramide: unit>integration>>e2e (aprox. 60/30/10 por contaje).'
+    - Los tests unit no golpean red/DB/FS; integration ejercita borde/infra real o simulada; e2e por recorridos criticos.
   coverage_vs_quality:
-    - "La cobertura no es objetivo; es senal. La calidad se mide con `mutation_score` y defectos detectados."
-    - "Si `mutation_score` < umbral, prioriza mejorar aserciones y casos de borde antes que anadir tests triviales."
+    - La cobertura no es objetivo; es senal. La calidad se mide con `mutation_score` y defectos detectados.
+    - Si `mutation_score` < umbral, prioriza mejorar aserciones y casos de borde antes que anadir tests triviales.
   suites_minimas:
-    - "Disena siempre al menos: unit (logica pura), integration/funcionales (modulos/core), e2e (flujos P0) y smoke (arranque+ruta principal)."
-    - "Incluye tests de accesibilidad (a11y) al menos en pantallas criticas (formularios, flujos de alta/checkout)."
-    - "Para frontends visualmente sensibles, anade al menos una suite de regresion visual (snapshots de UI o herramienta visual dedicada)."
-    - "Documenta en 01/02 que comandos ejecutan cada suite (test:unit, test:int, test:e2e, test:smoke, test:a11y, test:visual...)."
-
----
-
+    - 'Disena siempre al menos: unit (logica pura), integration/funcionales (modulos/core), e2e (flujos P0) y smoke (arranque+ruta principal).'
+    - Incluye tests de accesibilidad (a11y) al menos en pantallas criticas (formularios, flujos de alta/checkout).
+    - Para frontends visualmente sensibles, anade al menos una suite de regresion visual (snapshots de UI o herramienta visual dedicada).
+    - Documenta en 01/02 que comandos ejecutan cada suite (test:unit, test:int, test:e2e, test:smoke, test:a11y, test:visual...).
 anti_patterns:
-  - { id: TST-TRIV-001, name:"Asserts triviales o vacios", severity: high, detect:{ heuristics:["assert_true_literal","no_assertions"] }, remediation:"Asegura al menos 1 asercion significativa por test." }
-  - { id: TST-SNAP-001, name:"Snapshots en core logic", severity: medium, detect:{ heuristics:["snapshot_on_core"] }, remediation:"Sustituye por aserciones especificas de campo/valor." }
-  - { id: TST-MOCK-001, name:"Mocks que no validan comportamiento", severity: medium, detect:{ heuristics:["mock_without_verification"] }, remediation:"Verifica llamadas/args/orden o usa integracion ligera." }
-  - { id: TST-FLK-001, name:"Tests flaky", severity: high, detect:{ heuristics:["nondeterministic_timing","random_seed_missing"] }, remediation:"Fija semillas, controla tiempos, estabiliza dependencias." }
-
----
-
+  - id: TST-TRIV-001
+    name:"Asserts triviales o vacios": null
+    severity: high
+    detect:
+      heuristics:
+        - assert_true_literal
+        - no_assertions
+    remediation:"Asegura al menos 1 asercion significativa por test.": null
+  - id: TST-SNAP-001
+    name:"Snapshots en core logic": null
+    severity: medium
+    detect:
+      heuristics:
+        - snapshot_on_core
+    remediation:"Sustituye por aserciones especificas de campo/valor.": null
+  - id: TST-MOCK-001
+    name:"Mocks que no validan comportamiento": null
+    severity: medium
+    detect:
+      heuristics:
+        - mock_without_verification
+    remediation:"Verifica llamadas/args/orden o usa integracion ligera.": null
+  - id: TST-FLK-001
+    name:"Tests flaky": null
+    severity: high
+    detect:
+      heuristics:
+        - nondeterministic_timing
+        - random_seed_missing
+    remediation:"Fija semillas: null
+    controla tiempos: null
+    estabiliza dependencias.": null
 checks:
-# --- checks de metricas de calidad (los antiguos, que NO deben perderse) ---
-  - { id: TST-COV-001, desc:"Cobertura lineas", validate:["coverage_lines>=0.40"], severity: high }
-  - { id: TST-COVT-001, desc:"Objetivo cobertura", validate:["coverage_lines>=0.60 || warn_if_between(0.40,0.60)"], severity: low }
-  - { id: TST-BRN-001, desc:"Cobertura ramas", validate:["coverage_branches>=0.25"], severity: medium }
-  - { id: TST-MUT-001, desc:"Calidad (mutacion)", validate:["mutation_score>=0.10"], severity: high }
-  - { id: TST-FLK-001, desc:"Cero flaky tests", validate:["flaky_tests_count==0"], severity: high }
-  - { id: TST-DUR-001, desc:"Duracion total razonable", validate:["suite_duration_min<=12"], severity: medium }
-  - { id: TST-API-001, desc:"Contract tests en APIs", validate:["contract_suites_present==true"], severity: medium }
-  - { id: TST-E2E-001, desc:"Cobertura de rutas criticas", validate:["critical_paths_covered==true"], severity: medium }
-  - { id: TST-ERR-001, desc:"Pruebas de errores presentes", validate:["error_paths_covered==true"], severity: high }
-  - { id: TST-TRIV-001, desc:"Sin trivialidades", validate:["no_trivial_asserts==true","min_asserts_per_test>=1"], severity: high }
-  - { id: TST-SNAP-001, desc:"Snapshots limitados", validate:["no_core_logic_snapshots==true"], severity: medium }
-  - { id: TST-UNIT-001, desc:"Existen tests unitarios", validate:["unit_suites_present==true"], severity: high }
-  - { id: TST-INT-001, desc:"Existen tests de integracion/funcionales", validate:["integration_suites_present==true"], severity: high }
-  - { id: TST-SMK-001, desc:"Existe smoke test", validate:["smoke_suite_present==true"], severity: high }
-  - { id: TST-E2E-002, desc:"E2E en rutas criticas", validate:["e2e_suites_present==true","critical_paths_covered==true"], severity: high }
-  - { id: TST-A11Y-001, desc:"Tests de accesibilidad presentes", validate:["a11y_tests_present==true"], severity: medium }
-  - { id: TST-VIS-001, desc:"Tests visuales/CSS/UX (si procede)", validate:["visual_regression_present==true || warn_if_missing_visual()==true"], severity: low }
-
+  - id: TST-COV-001
+    desc:"Cobertura lineas": null
+    validate:
+      - coverage_lines>=0.40
+    severity: high
+  - id: TST-COVT-001
+    desc:"Objetivo cobertura": null
+    validate:
+      - coverage_lines>=0.60 || warn_if_between(0.40,0.60)
+    severity: low
+  - id: TST-BRN-001
+    desc:"Cobertura ramas": null
+    validate:
+      - coverage_branches>=0.25
+    severity: medium
+  - id: TST-MUT-001
+    desc:"Calidad (mutacion)": null
+    validate:
+      - mutation_score>=0.10
+    severity: high
+  - id: TST-FLK-001
+    desc:"Cero flaky tests": null
+    validate:
+      - flaky_tests_count==0
+    severity: high
+  - id: TST-DUR-001
+    desc:"Duracion total razonable": null
+    validate:
+      - suite_duration_min<=12
+    severity: medium
+  - id: TST-API-001
+    desc:"Contract tests en APIs": null
+    validate:
+      - contract_suites_present==true
+    severity: medium
+  - id: TST-E2E-001
+    desc:"Cobertura de rutas criticas": null
+    validate:
+      - critical_paths_covered==true
+    severity: medium
+  - id: TST-ERR-001
+    desc:"Pruebas de errores presentes": null
+    validate:
+      - error_paths_covered==true
+    severity: high
+  - id: TST-TRIV-001
+    desc:"Sin trivialidades": null
+    validate:
+      - no_trivial_asserts==true
+      - min_asserts_per_test>=1
+    severity: high
+  - id: TST-SNAP-001
+    desc:"Snapshots limitados": null
+    validate:
+      - no_core_logic_snapshots==true
+    severity: medium
+  - id: TST-UNIT-001
+    desc:"Existen tests unitarios": null
+    validate:
+      - unit_suites_present==true
+    severity: high
+  - id: TST-INT-001
+    desc:"Existen tests de integracion/funcionales": null
+    validate:
+      - integration_suites_present==true
+    severity: high
+  - id: TST-SMK-001
+    desc:"Existe smoke test": null
+    validate:
+      - smoke_suite_present==true
+    severity: high
+  - id: TST-E2E-002
+    desc:"E2E en rutas criticas": null
+    validate:
+      - e2e_suites_present==true
+      - critical_paths_covered==true
+    severity: high
+  - id: TST-A11Y-001
+    desc:"Tests de accesibilidad presentes": null
+    validate:
+      - a11y_tests_present==true
+    severity: medium
+  - id: TST-VIS-001
+    desc:"Tests visuales/CSS/UX (si procede)": null
+    validate:
+      - visual_regression_present==true || warn_if_missing_visual()==true
+    severity: low
 metric_detectors:
   coverage:
-    coverage_lines: "parse_coverage(lines)"
-    coverage_branches: "parse_coverage(branches)"
+    coverage_lines: parse_coverage(lines)
+    coverage_branches: parse_coverage(branches)
   mutation:
-    mutation_score: "run_mutation_tool_and_parse(score)" 
+    mutation_score: run_mutation_tool_and_parse(score)
   stability:
-    flaky_tests_count: "detect_flaky_runs(retries=3)"
-    suite_duration_min: "ci_suite_duration_minutes()"
+    flaky_tests_count: detect_flaky_runs(retries=3)
+    suite_duration_min: ci_suite_duration_minutes()
   contracts:
-    contract_suites_present: "detect_contract_tests(pact|schema|openapi-verify)"
-    critical_paths_covered: "map_routes_to_e2e(min_set=true)"
+    contract_suites_present: detect_contract_tests(pact|schema|openapi-verify)
+    critical_paths_covered: map_routes_to_e2e(min_set=true)
   errors:
-    error_paths_covered: "scan_tests_for_error_cases(requires_assert_on_msg_or_code)"
+    error_paths_covered: scan_tests_for_error_cases(requires_assert_on_msg_or_code)
   triviality:
-    no_trivial_asserts: "grep_absence('expect\\(true\\)\\.|assertTrue\\(true\\)|t\\.pass\\(\\)') && assert_count_per_test>=1"
-    min_asserts_per_test: "compute_assertions_per_test_min()"
+    no_trivial_asserts: grep_absence('expect\(true\)\.|assertTrue\(true\)|t\.pass\(\)') && assert_count_per_test>=1
+    min_asserts_per_test: compute_assertions_per_test_min()
   snapshots:
-    no_core_logic_snapshots: "detect_snapshots_in_core_logic()==0"
+    no_core_logic_snapshots: detect_snapshots_in_core_logic()==0
   suites:
-    unit_suites_present: "detect_test_suites(type='unit')"              
-    integration_suites_present: "detect_test_suites(type='integration')"
-    e2e_suites_present: "detect_test_suites(type='e2e')"                
-    smoke_suite_present: "detect_smoke_suite()"                        
-    a11y_tests_present: "detect_test_suites(type='a11y')"               
-    visual_regression_present: "detect_visual_regression_tests()"
-
----
-
+    unit_suites_present: detect_test_suites(type='unit')
+    integration_suites_present: detect_test_suites(type='integration')
+    e2e_suites_present: detect_test_suites(type='e2e')
+    smoke_suite_present: detect_smoke_suite()
+    a11y_tests_present: detect_test_suites(type='a11y')
+    visual_regression_present: detect_visual_regression_tests()
 decision_policy:
   gates_eval:
-    coverage:  "FAIL si coverage_lines<0.40; WARN si [0.40..0.60)"
-    quality:   "FAIL si mutation_score<0.10"
-    stability: "FAIL si flaky_tests_count>0 o suite_duration_min>12"
-    errors:    "FAIL si error_paths_covered==false"
-    suites:    "FAIL si falta unit_suites_present o integration_suites_present o e2e_suites_present; WARN si falta a11y_tests_present o visual_regression_present"
+    coverage: FAIL si coverage_lines<0.40; WARN si [0.40..0.60)
+    quality: FAIL si mutation_score<0.10
+    stability: FAIL si flaky_tests_count>0 o suite_duration_min>12
+    errors: FAIL si error_paths_covered==false
+    suites: FAIL si falta unit_suites_present o integration_suites_present o e2e_suites_present; WARN si falta a11y_tests_present o visual_regression_present
   blocking_issues:
-    - "Falta suite de tests unitarios (TST-UNIT-001)"
-    - "Falta suite de integracion/funcionales (TST-INT-001)"
-    - "No se ha definido smoke test critico (TST-SMK-001)"
-    - "No existe suite E2E para rutas criticas (TST-E2E-002)"
-    - "coverage/summary: lines=0.37 (<0.40) (TST-COV-001)"
-    - "tests/user_service.spec.ts: expect(true).toBe(true) (TST-TRIV-001)"
-    - "tests/api.contract.ts: falta verificacion OpenAPI (TST-API-001)"
+    - Falta suite de tests unitarios (TST-UNIT-001)
+    - Falta suite de integracion/funcionales (TST-INT-001)
+    - No se ha definido smoke test critico (TST-SMK-001)
+    - No existe suite E2E para rutas criticas (TST-E2E-002)
+    - 'coverage/summary: lines=0.37 (<0.40) (TST-COV-001)'
+    - 'tests/user_service.spec.ts: expect(true).toBe(true) (TST-TRIV-001)'
+    - 'tests/api.contract.ts: falta verificacion OpenAPI (TST-API-001)'
   autofix_guidance:
-    - "Anade al menos una suite de tests unitarios para modulos core antes de intentar aumentar cobertura."
-    - "Introduce tests de integracion para los flujos de negocio principales (login, checkout, alta, etc.)."
-    - "Disena un smoke test rapido que arranque la app/servicio y recorra la ruta principal."
-    - "Anade tests de accesibilidad y, cuando proceda, algun test de regresion visual simple."
-    - "Anade casos de borde y fallos esperados; valida codigos/mensajes de error."
-    - "Sustituye snapshots por asserts de campos criticos."
-    - "Introduce pruebas de mutacion y refuerza aserciones en ramas logicas."
-    - "Estabiliza tiempos/seeds; aisla dependencias con dobles bien verificados."
+    - Anade al menos una suite de tests unitarios para modulos core antes de intentar aumentar cobertura.
+    - Introduce tests de integracion para los flujos de negocio principales (login, checkout, alta, etc.).
+    - Disena un smoke test rapido que arranque la app/servicio y recorra la ruta principal.
+    - Anade tests de accesibilidad y, cuando proceda, algun test de regresion visual simple.
+    - Anade casos de borde y fallos esperados; valida codigos/mensajes de error.
+    - Sustituye snapshots por asserts de campos criticos.
+    - Introduce pruebas de mutacion y refuerza aserciones en ramas logicas.
+    - Estabiliza tiempos/seeds; aisla dependencias con dobles bien verificados.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

@@ -1,39 +1,21 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Findings Aggregator v1.0
- * P9: Aggregate, deduplicate and categorize analysis findings
+ * P0: Aggregate, dedupe, and categorize findings
  *
  * Usage:
- *   node findings-aggregator.js --aggregate --findings <json>
- *   node findings-aggregator.js --dedupe --findings <json>
- *   node findings-aggregator.js --categorize --findings <json>
+ *   node findings-aggregator.js --aggregate --findings '[...]'
+ *   node findings-aggregator.js --dedupe --findings '[...]'
+ *   node findings-aggregator.js --categorize --findings '[...]'
  *
- * Output: JSON { success, findings, counts, ... }
+ * Output: JSON { success, total, severity_counts, ... }
  */
 
 const fs = require('fs');
 const path = require('path');
-
-// Finding categories and their phases
-const CATEGORIES = {
-  bugs: { phases: ['P2'], severity_weight: 1.5 },
-  smells: { phases: ['P3'], severity_weight: 1.0 },
-  security: { phases: ['P4'], severity_weight: 2.0 },
-  performance: { phases: ['P5'], severity_weight: 1.2 },
-  architecture: { phases: ['P6'], severity_weight: 0.8 },
-  documentation: { phases: ['P7'], severity_weight: 0.5 },
-  config: { phases: ['P8'], severity_weight: 0.7 }
-};
-
-// Severity levels with numeric values
-const SEVERITY_LEVELS = {
-  critical: 5,
-  high: 4,
-  medium: 3,
-  low: 2,
-  info: 1
-};
+const crypto = require('crypto');
 
 /**
  * @owner mais_tech_one
@@ -43,7 +25,7 @@ function parseArgs() {
   const args = process.argv.slice(2);
   const result = {
     mode: null,
-    findingsInput: null,
+    findings: [],
     output: 'json'
   };
 
@@ -57,14 +39,14 @@ function parseArgs() {
     } else if (arg === '--categorize') {
       result.mode = 'categorize';
     } else if (arg === '--findings' && args[i + 1]) {
-      result.findingsInput = args[++i];
+      try {
+        result.findings = JSON.parse(args[++i]);
+      } catch (e) {
+        result.findings = [];
+      }
     } else if (arg === '--output' && args[i + 1]) {
       result.output = args[++i];
     }
-  }
-
-  if (!result.mode) {
-    result.mode = 'aggregate';
   }
 
   return result;
@@ -72,138 +54,10 @@ function parseArgs() {
 
 /**
  * @owner mais_tech_one
- * Parse findings input (JSON string or file path)
+ * Count findings by severity
  */
-function parseFindings(input) {
-  if (!input) {
-    return [];
-  }
-
-  // Try as JSON string first
-  try {
-    return JSON.parse(input);
-  } catch (e) {
-    // Not JSON, try as file path
-  }
-
-  // Try as file
-  try {
-    if (fs.existsSync(input)) {
-      const content = fs.readFileSync(input, 'utf8');
-      return JSON.parse(content);
-    }
-  } catch (e) {
-    // File read error
-  }
-
-  return [];
-}
-
-/**
- * @owner mais_tech_one
- * Normalize finding for comparison
- */
-function normalizeFinding(finding) {
-  return {
-    category: (finding.category || 'unknown').toLowerCase(),
-    severity: (finding.severity || 'info').toLowerCase(),
-    phase: finding.phase || 'unknown',
-    type: finding.type || finding.rule || '',
-    file: finding.location?.file || finding.file || '',
-    line: finding.location?.line || finding.line || 0,
-    message: (finding.message || finding.description || '').toLowerCase().trim()
-  };
-}
-
-/**
- * @owner mais_tech_one
- * Generate deduplication key
- */
-function dedupeKey(finding) {
-  const n = normalizeFinding(finding);
-  return `${n.category}:${n.type}:${n.file}:${n.line}:${n.message.substring(0, 50)}`;
-}
-
-/**
- * @owner mais_tech_one
- * Deduplicate findings
- */
-function deduplicate(findings) {
-  const seen = new Map();
-  const deduped = [];
-
-  // Sort by confidence descending
-  const sorted = [...findings].sort((a, b) => {
-    const confA = a.confidence || 0.5;
-    const confB = b.confidence || 0.5;
-    return confB - confA;
-  });
-
-  for (const finding of sorted) {
-    const key = dedupeKey(finding);
-    if (!seen.has(key)) {
-      seen.set(key, true);
-      deduped.push(finding);
-    }
-  }
-
-  return {
-    findings: deduped,
-    original_count: findings.length,
-    deduped_count: deduped.length,
-    duplicates_removed: findings.length - deduped.length
-  };
-}
-
-/**
- * @owner mais_tech_one
- * Categorize findings
- */
-function categorize(findings) {
-  const categories = {};
-  const phases = {};
-
-  for (const [cat] of Object.entries(CATEGORIES)) {
-    categories[cat] = [];
-  }
-
-  for (const finding of findings) {
-    const cat = (finding.category || 'unknown').toLowerCase();
-    const phase = finding.phase || 'unknown';
-
-    if (categories[cat]) {
-      categories[cat].push(finding);
-    } else {
-      if (!categories['uncategorized']) {
-        categories['uncategorized'] = [];
-      }
-      categories['uncategorized'].push(finding);
-    }
-
-    if (!phases[phase]) {
-      phases[phase] = [];
-    }
-    phases[phase].push(finding);
-  }
-
-  return {
-    categories,
-    phases,
-    counts: Object.fromEntries(
-      Object.entries(categories).map(([k, v]) => [k, v.length])
-    ),
-    phase_counts: Object.fromEntries(
-      Object.entries(phases).map(([k, v]) => [k, v.length])
-    )
-  };
-}
-
-/**
- * @owner mais_tech_one
- * Aggregate findings with counts and statistics
- */
-function aggregate(findings) {
-  const severityCounts = {
+function countBySeverity(findings) {
+  const counts = {
     critical: 0,
     high: 0,
     medium: 0,
@@ -211,54 +65,113 @@ function aggregate(findings) {
     info: 0
   };
 
-  const categoryCounts = {};
-  const phaseCounts = {};
-  const fileCounts = {};
-
-  let totalConfidence = 0;
-  let findingsWithConfidence = 0;
-
   for (const finding of findings) {
-    // Severity count
-    const sev = (finding.severity || 'info').toLowerCase();
-    if (severityCounts.hasOwnProperty(sev)) {
-      severityCounts[sev]++;
-    }
-
-    // Category count
-    const cat = finding.category || 'unknown';
-    categoryCounts[cat] = (categoryCounts[cat] || 0) + 1;
-
-    // Phase count
-    const phase = finding.phase || 'unknown';
-    phaseCounts[phase] = (phaseCounts[phase] || 0) + 1;
-
-    // File count
-    const file = finding.location?.file || finding.file || 'unknown';
-    fileCounts[file] = (fileCounts[file] || 0) + 1;
-
-    // Confidence average
-    if (finding.confidence !== undefined) {
-      totalConfidence += finding.confidence;
-      findingsWithConfidence++;
+    const severity = finding.severity || 'info';
+    if (counts.hasOwnProperty(severity)) {
+      counts[severity]++;
     }
   }
 
-  // Sort files by count (descending)
-  const sortedFiles = Object.entries(fileCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 20)
-    .map(([file, count]) => ({ file, count }));
+  return counts;
+}
+
+/**
+ * @owner mais_tech_one
+ * Generate finding fingerprint for deduplication
+ */
+function generateFingerprint(finding) {
+  const canonical = {
+    category: finding.category || '',
+    type: finding.type || '',
+    file: finding.file || '',
+    line: finding.line || '',
+    message: finding.message || ''
+  };
+  const str = JSON.stringify(canonical);
+  return crypto.createHash('sha256').update(str).digest('hex');
+}
+
+/**
+ * @owner mais_tech_one
+ * Aggregate findings by severity
+ */
+function aggregateFindings(findings) {
+  if (!Array.isArray(findings)) {
+    return {
+      success: false,
+      error: 'INVALID-INPUT',
+      message: 'Findings must be an array'
+    };
+  }
+
+  const severityCounts = countBySeverity(findings);
 
   return {
+    success: true,
     total: findings.length,
-    severity_counts: severityCounts,
-    category_counts: categoryCounts,
-    phase_counts: phaseCounts,
-    high_risk_files: sortedFiles,
-    avg_confidence: findingsWithConfidence > 0
-      ? Number((totalConfidence / findingsWithConfidence).toFixed(2))
-      : null
+    severity_counts: severityCounts
+  };
+}
+
+/**
+ * @owner mais_tech_one
+ * Deduplicate findings by fingerprint
+ */
+function dedupeFindings(findings) {
+  if (!Array.isArray(findings)) {
+    return {
+      success: false,
+      error: 'INVALID-INPUT',
+      message: 'Findings must be an array'
+    };
+  }
+
+  const seen = {};
+  const deduped = [];
+
+  for (const finding of findings) {
+    const fp = generateFingerprint(finding);
+    if (!seen[fp]) {
+      seen[fp] = true;
+      deduped.push(finding);
+    }
+  }
+
+  return {
+    success: true,
+    original_count: findings.length,
+    deduped_count: deduped.length,
+    duplicates_removed: findings.length - deduped.length,
+    findings: deduped
+  };
+}
+
+/**
+ * @owner mais_tech_one
+ * Categorize findings by category field
+ */
+function categorizeFindings(findings) {
+  if (!Array.isArray(findings)) {
+    return {
+      success: false,
+      error: 'INVALID-INPUT',
+      message: 'Findings must be an array'
+    };
+  }
+
+  const categories = {};
+
+  for (const finding of findings) {
+    const category = finding.category || 'uncategorized';
+    if (!categories[category]) {
+      categories[category] = [];
+    }
+    categories[category].push(finding);
+  }
+
+  return {
+    success: true,
+    categories
   };
 }
 
@@ -272,54 +185,35 @@ function main() {
   try {
     let output = { success: true };
 
-    const findings = parseFindings(args.findingsInput);
+    switch (args.mode) {
+      case 'aggregate':
+        output = aggregateFindings(args.findings);
+        break;
 
-    if (!Array.isArray(findings)) {
-      output = {
-        success: false,
-        error: 'INVALID-FINDINGS',
-        message: 'Findings must be a JSON array'
-      };
-    } else {
-      switch (args.mode) {
-        case 'aggregate': {
-          output = {
-            success: true,
-            ...aggregate(findings)
-          };
-          break;
-        }
+      case 'dedupe':
+        output = dedupeFindings(args.findings);
+        break;
 
-        case 'dedupe': {
-          output = {
-            success: true,
-            ...deduplicate(findings)
-          };
-          break;
-        }
+      case 'categorize':
+        output = categorizeFindings(args.findings);
+        break;
 
-        case 'categorize': {
-          output = {
-            success: true,
-            total: findings.length,
-            ...categorize(findings)
-          };
-          break;
-        }
-
-        default:
-          output = {
-            success: false,
-            error: 'INVALID-MODE',
-            message: 'Mode must be: aggregate, dedupe, or categorize'
-          };
-      }
+      default:
+        output = {
+          success: false,
+          error: 'INVALID-MODE',
+          message: 'Mode must be: aggregate, dedupe, or categorize'
+        };
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+      console.log(JSON.stringify(output));
     } else {
-      console.log(output);
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+      } else {
+        console.log(`[OK] ${JSON.stringify(output)}`);
+      }
     }
 
     process.exit(output.success ? 0 : 1);
@@ -330,7 +224,8 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+
+    console.log(JSON.stringify(output));
     process.exit(1);
   }
 }

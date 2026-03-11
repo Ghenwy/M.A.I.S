@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Framework - Plan Marker Script
@@ -332,13 +333,8 @@ function getCompletionStats(planPath) {
           stats.by_phase[phaseName].total++;
 
           const status = (subphase.status || 'PENDING').toLowerCase();
-          if (stats[status] !== undefined) {
-            stats[status]++;
-          }
-
-          if (status === 'completed') {
-            stats.by_phase[phaseName].completed++;
-          }
+          if (stats[status] !== undefined) stats[status]++;
+          if (status === 'completed') stats.by_phase[phaseName].completed++;
         }
       }
     }
@@ -386,62 +382,42 @@ Exit Codes:
 }
 
 function parseArgs(args) {
-  const result = {
-    command: null,
-    planPath: null,
-    subphaseId: null,
-    status: null,
-    completedBy: null,
-    notes: '',
-    actualTimeMinutes: null,
-    result: null,
-    output: 'json'
+  const { parseCliArgs } = require('../shared/arg-parser');
+
+  const ARG_DEFS = [
+    { flag: '--mark', type: 'boolean', default: false },
+    { flag: '--status', type: 'boolean', default: false },
+    { flag: '--stats', type: 'boolean', default: false },
+    { flag: '--help', aliases: ['-h'], type: 'boolean', default: false },
+    { flag: '--plan-path', type: 'string', default: null },
+    { flag: '--subphase-id', type: 'string', default: null },
+    { flag: '--status-val', type: 'string', default: null },
+    { flag: '--completed-by', type: 'string', default: null },
+    { flag: '--notes', type: 'string', default: '' },
+    { flag: '--actual-time', type: 'number', default: null },
+    { flag: '--result', type: 'string', default: null },
+    { flag: '--output', type: 'string', default: 'json' }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, args);
+
+  let command = null;
+  if (parsed.mark) command = 'mark';
+  else if (parsed.status) command = 'status';
+  else if (parsed.stats) command = 'stats';
+  else if (parsed.help) command = 'help';
+
+  return {
+    command,
+    planPath: parsed['plan-path'],
+    subphaseId: parsed['subphase-id'],
+    status: parsed['status-val'],
+    completedBy: parsed['completed-by'],
+    notes: parsed.notes || '',
+    actualTimeMinutes: parsed['actual-time'],
+    result: parsed.result,
+    output: parsed.output
   };
-
-  for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
-    switch (arg) {
-      case '--mark':
-        result.command = 'mark';
-        break;
-      case '--status':
-        result.command = 'status';
-        break;
-      case '--stats':
-        result.command = 'stats';
-        break;
-      case '--plan-path':
-        result.planPath = args[++i];
-        break;
-      case '--subphase-id':
-        result.subphaseId = args[++i];
-        break;
-      case '--status-val':
-        result.status = args[++i];
-        break;
-      case '--completed-by':
-        result.completedBy = args[++i];
-        break;
-      case '--notes':
-        result.notes = args[++i] || '';
-        break;
-      case '--actual-time':
-        result.actualTimeMinutes = parseFloat(args[++i]) || null;
-        break;
-      case '--result':
-        result.result = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
-    }
-  }
-
-  return result;
 }
 
 // Main CLI
@@ -505,19 +481,27 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+      console.log(`Error: ${result.error} - ${result.message}`);
     } else if (args.command === 'stats') {
-      console.log(`[OK] Completion: ${result.stats.completion_percentage}%`);
-      console.log(`  Total: ${result.stats.total}`);
-      console.log(`  Completed: ${result.stats.completed}`);
-      console.log(`  Pending: ${result.stats.pending}`);
-      console.log(`  Failed: ${result.stats.failed}`);
+      console.log(`
+Plan Completion Statistics
+===========================
+Total Subphases: ${result.stats.total}
+Completed: ${result.stats.completed}
+Pending: ${result.stats.pending}
+In Progress: ${result.stats.in_progress}
+Failed: ${result.stats.failed}
+Skipped: ${result.stats.skipped}
+Blocked: ${result.stats.blocked}
+Overall Completion: ${result.stats.completion_percentage}%
+
+Plan: ${result.plan_path}
+`);
     } else {
-      console.log(`[OK] Marked: ${result.subphase_id} -> ${result.status}`);
+      console.log(`Subphase: ${result.subphase_id} - Status: ${result.status}`);
     }
   }
 
@@ -530,4 +514,3 @@ module.exports = {
   getCompletionStats,
   findSubphase
 };
-

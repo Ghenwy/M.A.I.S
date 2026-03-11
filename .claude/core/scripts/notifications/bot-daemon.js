@@ -1,3 +1,4 @@
+'use strict';
 /** @owner mais_ops_docs_one */
 /**
  * MAIS+ Bot Daemon - Telegram bot for bidirectional CLI control
@@ -97,7 +98,9 @@ function readHeartbeatStatus(state) {
  * @returns {Bot}
  */
 function createBot(cfg, ctrlCfg) {
-  const bot = new Bot(cfg.bot_token);
+  const bot = new Bot(cfg.bot_token, {
+    client: { timeoutSeconds: 30 }
+  });
 
   // Auth middleware FIRST (SC-001): unauthorized users are silently dropped here.
   const authMiddleware = createAuthMiddleware(ctrlCfg.authorized_users);

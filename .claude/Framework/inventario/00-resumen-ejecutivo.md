@@ -2,7 +2,7 @@
 
 **Fecha**: 2026-03-03
 **Version Framework**: v10.3.2
-**Agente**: mais_master_orchestrator (context sync)
+**Agente**: mais_cto (context sync)
 
 ---
 
@@ -33,7 +33,7 @@
 - 8 dominios: frontend, backend, qa, security, ops_docs, styles, tech_excell, research
 - Escalation matrix: 56 entries (.claude/agents/escalation-matrix.json v2.1)
 
-### Skills (38)
+### Skills (37)
 - 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
 - 5 Languages (typescript, python, java, js, mais-telegram)
@@ -41,9 +41,9 @@
 - 3 Ops (reliability, ops-tools, playwright)
 - 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
 - 13 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync)
-- 3 Other (astro, remote-monitor, senior-frontend)
+- 2 Other (astro, senior-frontend)
 
-### Commands (12)
+### Commands (14)
 - /mais_start - Init framework
 - /mais_prd_gen - PRD/Specs
 - /mais_plan_creator - Implementation plan
@@ -57,7 +57,7 @@
 - /mais_webOS - Launch WebOS dev environment
 - /tui - Dashboard monitoring
 
-### Core Scripts (138 en scripts/ + 14 en context/)
+### Core Scripts (243 en scripts/ + 14 en context/)
 - a11y: 1 | build: 2 | changelog: 10 | context: 2 | executor: 6
 - github: 1 | hardening: 6 | learning: 3 | legion: 1 | memory: 1
 - metrics: 2 | monitoring: 1 | **notifications: 14** | operativa: 9
@@ -65,7 +65,7 @@
 - quality: 1 | research: 1 | scope: 1 | script_analyst: 4
 - script_council: 1 | script_dev_team: 7 | script_executor: 4
 - script_fixer: 4 | script_plan_creator: 4 | script_plan_creator_atdd: 1
-- script_prd_gen: 3 | setup: 2 | **shared: 17** | snippets: 1 | toon: 2 | validation: 1
+- script_prd_gen: 3 | setup: 2 | **shared: 35** | snippets: 1 | toon: 2 | validation: 1
 
 ### CleanCode Profiles (26)
 angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, styles, testing, typescript, vue
@@ -118,7 +118,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 | **HTTP API Gateway** | REST API en localhost:3334 para queries externas |
 | **mais-telegram skill** | Skill para gestion del bot daemon |
 | **Shared Utilities** | 16 modulos compartidos eliminando ~1,376 LOC duplicadas |
-| **Hardening Suite** | 6 scripts: framework-health, release-gate, drift-detector, etc. |
+| **Hardening Suite** | 8 scripts: framework-health, release-gate, drift-detector, hook-health, script-usage-audit + 3 more |
 | **Plan Mode** | 4 utilities: exit-plan-mode, reentry-detector, hash-validator, executor-bridge |
 | **Memory Maintenance** | Auto-fix garbage y health check hooks |
 
@@ -156,11 +156,11 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 |---------|--------|------|
 | Documentacion | EXCELENTE | 352 archivos MD |
 | Estructura | EXCELENTE | Modular, jerarquica, Cascade v2 |
-| Scripts | EXCELENTE | 138 scripts en core, 17 shared utils |
+| Scripts | EXCELENTE | 243 scripts en core, 35 shared utils |
 | Memoria | OPERATIVO | Three-tier activo con 42 entradas |
 | CleanCode | COMPLETO | 26 perfiles lenguaje |
 | Telegram | OPERATIVO | 14 scripts, 6 hooks, bidirectional control |
-| Testing | BUENO | 42 test scripts, 22+ suites |
+| Testing | BUENO | 54 test files, 38 suites |
 
 ---
 
@@ -173,7 +173,7 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 
 ---
 
-*Generado por: mais_master_orchestrator*
+*Generado por: mais_cto*
 *Metodo: Analisis directo con evidencia del filesystem*
 *Ubicacion: .claude/Framework/inventario/*
 *Actualizado: 2026-03-03*

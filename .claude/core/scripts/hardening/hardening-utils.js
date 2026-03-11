@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Hardening Utilities
@@ -81,7 +82,9 @@ function runNodeScript(scriptRelPath, args = []) {
   const scriptPath = resolveRepoPath(scriptRelPath);
   const result = spawnSync(process.execPath, [scriptPath, ...args], {
     cwd: PROJECT_ROOT,
-    encoding: 'utf8'
+    encoding: 'utf8',
+    timeout: 30000,
+    maxBuffer: 10 * 1024 * 1024
   });
 
   return {
@@ -95,7 +98,9 @@ function runCommand(command, args = []) {
   const result = spawnSync(command, args, {
     cwd: PROJECT_ROOT,
     encoding: 'utf8',
-    shell: false
+    shell: false,
+    timeout: 30000,
+    maxBuffer: 10 * 1024 * 1024
   });
 
   return {

@@ -1,0 +1,104 @@
+{
+  "skill_name": "mais-council",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "ws-sse-debate",
+      "prompt": "invoca el concilio — necesito consenso tecnico sobre si usar WebSockets o Server-Sent Events para el sistema de notificaciones en tiempo real del dashboard de MAIS+. El dashboard ya tiene un polling cada 3s para CPU metrics. Debate la decision, analiza trade-offs y dame un plan claro antes de implementar.",
+      "expected_output": "discussion.md with ## Frontend Position, ## Backend Position, ## Tech Excellence Position, ## [CONSENSO], ## [DIVERGENCIA], ## [DECISION]. plan.md with ## Decisiones Tecnicas, ## Arquitectura, ## Asignacion de Agentes, ## Riesgos.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "discussion.md exists with content",
+          "check": "file discussion.md exists and has >100 chars"
+        },
+        {
+          "name": "discussion.md has all 3 position sections",
+          "check": "discussion.md contains '## Frontend Position' AND '## Backend Position' AND '## Tech Excellence Position'"
+        },
+        {
+          "name": "discussion.md has synthesis sections",
+          "check": "discussion.md contains '[CONSENSO]' AND '[DIVERGENCIA]' AND '[DECISION]'"
+        },
+        {
+          "name": "plan.md exists with mandatory sections",
+          "check": "plan.md contains 'Decisiones' AND 'Arquitectura' AND 'Asignacion' AND 'Riesgos'"
+        },
+        {
+          "name": "DECISION includes rationale not just conclusion",
+          "check": "discussion.md [DECISION] section has >3 sentences explaining why"
+        },
+        {
+          "name": "chain-of-thought evidence in positions",
+          "check": "each position paper has numbered reasoning steps, not just a conclusion"
+        },
+        {
+          "name": "council_id directory created",
+          "check": "output directory .claude/Framework/commands/mais_council/council-* was created before agent dispatch"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "eval_name": "error-handling-debate",
+      "prompt": "council de agentes — debatamos la estrategia de manejo de errores en WebOS: React ErrorBoundary global vs manejo local por componente vs un ErrorService centralizado con event bus. El proyecto usa Svelte + TypeScript. Que los agentes opinen con sus perspectivas de dominio y lleguen a consenso tecnico.",
+      "expected_output": "Three distinct domain perspectives with chain-of-thought reasoning. Synthesis identifies real trade-offs (not just lists). [DECISION] names a specific approach with rejected alternatives documented.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "discussion.md produced",
+          "check": "file discussion.md exists"
+        },
+        {
+          "name": "positions show domain-specific reasoning",
+          "check": "each position paper references domain-specific concerns (frontend: component lifecycle; backend: error propagation; tech: maintainability)"
+        },
+        {
+          "name": "[DIVERGENCIA] documents real conflict",
+          "check": "[DIVERGENCIA] section lists at least 2 conflicting approaches with their trade-offs"
+        },
+        {
+          "name": "[DECISION] rejects alternatives explicitly",
+          "check": "[DECISION] mentions what was NOT chosen and why"
+        },
+        {
+          "name": "plan.md has observable DoD",
+          "check": "plan.md Asignacion section has DoD criteria per agent, not just task names"
+        },
+        {
+          "name": "council_id directory created",
+          "check": "output directory .claude/Framework/commands/mais_council/council-* was created before agent dispatch"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "eval_name": "caching-strategy",
+      "prompt": "necesitamos consenso tecnico — que los agentes debatan: Redis vs in-memory Map vs localStorage para cachear las metricas del sistema (CPU, RAM, disk) en el dashboard de MAIS+. Las metricas se polling cada 3s. El server es Node.js. Necesito trade-offs claros y una decision fundamentada.",
+      "expected_output": "Council produces structured debate comparing 3 options. [DECISION] is specific (not 'it depends'). plan.md includes Arquitectura section with ASCII diagram of chosen caching layer.",
+      "files": [],
+      "assertions": [
+        {
+          "name": "all 3 options evaluated",
+          "check": "discussion.md mentions Redis AND in-memory AND localStorage with pros/cons for each"
+        },
+        {
+          "name": "[DECISION] is specific not vague",
+          "check": "[DECISION] names exactly one approach (not 'hybrid' or 'it depends') with reasoning"
+        },
+        {
+          "name": "architecture diagram present",
+          "check": "plan.md contains ASCII diagram characters (|, -, +, >, <, v, ^) showing the chosen architecture"
+        },
+        {
+          "name": "risks section addresses the decision",
+          "check": "plan.md Riesgos section mentions risks specific to the chosen approach, not generic risks"
+        },
+        {
+          "name": "council_id directory created",
+          "check": "output directory .claude/Framework/commands/mais_council/council-* was created"
+        }
+      ]
+    }
+  ]
+}

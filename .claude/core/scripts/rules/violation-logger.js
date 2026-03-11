@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Violation Logger (GC3)
@@ -11,6 +12,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson, writeJson, fileExists } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
@@ -75,29 +77,52 @@ function isDuplicate(existingNegatives, finding, windowMs) {
   });
 }
 
-function main() {
-  const argv = process.argv.slice(2);
+/**
+ * Filter violations from findings
+ */
+function filterViolations(findings) {
+  return findings.filter(f =>
+    VIOLATION_SOURCES.some(src => (f.source || '').includes(src))
+  );
+}
 
-  if (argv.includes('--help') || argv.includes('-h')) {
+/**
+ * Format output for violations logged
+ */
+function renderViolationOutput(outputFormat, result, logged, skipped, dryRun) {
+  if (outputFormat === 'json') {
+    console.log(JSON.stringify(result, null, 2));
+  } else {
+    console.log(`Violation Logger | Found: ${result.violations_found} | Logged: ${result.violations_logged} | Skipped: ${result.skipped}`);
+    for (const e of logged) {
+      console.log(`  ${dryRun ? '[DRY]' : '[OK]'} ${e.id}: ${e.code} (${e.source})`);
+    }
+    for (const s of skipped) {
+      console.log(`  [SKIP] ${s.code}: ${s.reason}`);
+    }
+  }
+}
+
+function main() {
+  const ARG_DEFS = [
+    { flag: '--input', type: 'string', default: null },
+    { flag: '--dry-run', type: 'boolean', default: false },
+    { flag: '--output', type: 'string', default: 'text' },
+    { flag: '--help', type: 'boolean', default: false }
+  ];
+
+  const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+
+  if (parsed.help) {
     printUsage();
     process.exit(0);
   }
 
-  let inputPath = null;
-  let dryRun = false;
-  let outputFormat = 'text';
-
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--input') inputPath = argv[++i];
-    else if (argv[i] === '--dry-run') dryRun = true;
-    else if (argv[i] === '--output') outputFormat = argv[++i] || 'text';
-  }
-
-  const reportPath = inputPath || DEFAULT_REPORT_PATH;
+  const reportPath = parsed.input || DEFAULT_REPORT_PATH;
 
   if (!fileExists(reportPath)) {
     const msg = `Health report not found: ${reportPath}\nRun: node framework-health.js --check all first`;
-    if (outputFormat === 'json') {
+    if (parsed.output === 'json') {
       console.log(JSON.stringify({ error: msg, violations_logged: 0 }));
     } else {
       console.error(msg);
@@ -107,15 +132,11 @@ function main() {
 
   const report = readJson(reportPath, {});
   const allFindings = report.findings || [];
-
-  // Filter to violation sources
-  const violations = allFindings.filter(f =>
-    VIOLATION_SOURCES.some(src => (f.source || '').includes(src))
-  );
+  const violations = filterViolations(allFindings);
 
   if (violations.length === 0) {
     const msg = 'No rule/cleancode violations found in health report.';
-    if (outputFormat === 'json') {
+    if (parsed.output === 'json') {
       console.log(JSON.stringify({ violations_found: 0, violations_logged: 0 }));
     } else {
       console.log(msg);
@@ -144,7 +165,7 @@ function main() {
       continue;
     }
 
-    const id = dryRun ? `N-RULE-DRY` : nextNId();
+    const id = parsed.dryRun ? `N-RULE-DRY` : nextNId();
 
     const entry = {
       id,
@@ -159,14 +180,14 @@ function main() {
       ttl_days: 30
     };
 
-    if (!dryRun) {
+    if (!parsed.dryRun) {
       memory.behaviors.negative.push(entry);
     }
 
     logged.push(entry);
   }
 
-  if (!dryRun && logged.length > 0) {
+  if (!parsed.dryRun && logged.length > 0) {
     writeJson(MAIS_MEMORY_PATH, memory);
   }
 
@@ -174,22 +195,11 @@ function main() {
     violations_found: violations.length,
     violations_logged: logged.length,
     skipped: skipped.length,
-    dry_run: dryRun,
+    dry_run: parsed.dryRun,
     entries: logged.map(e => ({ id: e.id, code: e.code, source: e.source }))
   };
 
-  if (outputFormat === 'json') {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    console.log(`Violation Logger | Found: ${violations.length} | Logged: ${logged.length} | Skipped: ${skipped.length}`);
-    for (const e of logged) {
-      console.log(`  ${dryRun ? '[DRY]' : '[OK]'} ${e.id}: ${e.code} (${e.source})`);
-    }
-    for (const s of skipped) {
-      console.log(`  [SKIP] ${s.code}: ${s.reason}`);
-    }
-  }
-
+  renderViolationOutput(parsed.output, result, logged, skipped, parsed.dryRun);
   process.exit(0);
 }
 

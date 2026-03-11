@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Phase Checkpoint Loop - F-010 Fix
@@ -27,6 +28,8 @@ const fs = require('fs');
 const path = require('path');
 const { readJson, writeJson, ensureDir } = require('./file-utils');
 const { getProjectRoot } = require('./project-root');
+const { parseCliArgs } = require('./arg-parser');
+const pcs = require('./pipeline-context-sync');
 
 const PROJECT_ROOT = getProjectRoot();
 
@@ -325,72 +328,8 @@ function getStatus(checkpoint) {
     return summary;
 }
 
-/**
- * @owner mais_tech_excell
- * CLI entry point
- */
-function main() {
-    const args = process.argv.slice(2);
-
-    let command = null;
-    let pipelineId = null;
-    let scope = 'MVP';
-    let contextPath = null;
-    let phase = null;
-    let outputPath = null;
-    let error = null;
-
-    for (let i = 0; i < args.length; i++) {
-        switch (args[i]) {
-            case '--init':
-                command = 'init';
-                break;
-            case '--next':
-                command = 'next';
-                break;
-            case '--checkpoint':
-                command = 'checkpoint';
-                break;
-            case '--status':
-                command = 'status';
-                break;
-            case '--generate-command':
-                command = 'generate-command';
-                break;
-            case '--sync':
-                command = 'sync';
-                break;
-            case '--get-current-phase':
-                command = 'get-current-phase';
-                break;
-            case '--pipeline-id':
-            case '--project-id':  // Alias for backwards compatibility (S-002 fix)
-                pipelineId = args[++i];
-                break;
-            case '--scope':
-                scope = args[++i];
-                break;
-            case '--context':
-                contextPath = args[++i];
-                break;
-            case '--phase':
-                phase = args[++i];
-                break;
-            case '--output':
-                outputPath = args[++i];
-                break;
-            case '--error':
-                error = args[++i];
-                break;
-            case '--help':
-            case '-h':
-                command = 'help';
-                break;
-        }
-    }
-
-    if (command === 'help' || !command) {
-        console.log(`
+// Help text constant (extracted for reduction)
+const HELP_TEXT = `
 MAIS+ Phase Checkpoint Loop - F-010 Fix
 
 Usage:
@@ -423,417 +362,133 @@ Options:
 Exit Codes:
   0 - Success
   1 - Error
-`);
+`;
+
+/**
+ * @owner mais_tech_excell
+ * Argument definitions for CLI parsing
+ */
+const ARG_DEFS = [
+  { flag: '--init',             type: 'boolean', default: false },
+  { flag: '--next',             type: 'boolean', default: false },
+  { flag: '--checkpoint',       type: 'boolean', default: false },
+  { flag: '--status',           type: 'boolean', default: false },
+  { flag: '--generate-command', type: 'boolean', default: false },
+  { flag: '--sync',             type: 'boolean', default: false },
+  { flag: '--get-current-phase',type: 'boolean', default: false },
+  { flag: '--fail',             type: 'boolean', default: false },
+  { flag: '--help',             type: 'boolean', default: false, aliases: ['-h'] },
+  { flag: '--pipeline-id',      type: 'string',  default: null,  aliases: ['--project-id'] },
+  { flag: '--scope',            type: 'string',  default: 'MVP' },
+  { flag: '--context',          type: 'string',  default: null },
+  { flag: '--phase',            type: 'string',  default: null },
+  { flag: '--output',           type: 'string',  default: null },
+  { flag: '--error',            type: 'string',  default: null },
+];
+
+/**
+ * @owner mais_tech_excell
+ * Per-command handlers (extracted for CCN reduction)
+ */
+function execInit(pipelineId, scope) {
+    if (!pipelineId) return { error: 'MISSING-PIPELINE-ID', message: '--pipeline-id is required for --init' };
+    const checkpoint = initCheckpoint(pipelineId, scope);
+    const savedPath = saveCheckpoint(checkpoint);
+    return { success: true, checkpoint_path: savedPath, checkpoint };
+}
+
+function execNext(contextPath) {
+    if (!contextPath) return { error: 'MISSING-CONTEXT', message: '--context is required for --next' };
+    const checkpoint = loadCheckpoint(contextPath);
+    if (checkpoint.error) return checkpoint;
+    return { success: true, ...getNextPhase(checkpoint) };
+}
+
+function execCheckpoint(contextPath, phase, outputPath) {
+    if (!contextPath || !phase) return { error: 'MISSING-ARGS', message: '--context and --phase are required for --checkpoint' };
+    const checkpoint = loadCheckpoint(contextPath);
+    if (checkpoint.error) return checkpoint;
+    const updated = completePhase(checkpoint, phase, outputPath);
+    saveCheckpoint(updated);
+    return { success: true, checkpoint_path: getCheckpointPath(checkpoint.pipeline_id), phase, status: 'complete' };
+}
+
+function execFail(contextPath, phase, error) {
+    if (!contextPath || !phase || !error) return { error: 'MISSING-ARGS', message: '--context, --phase, and --error are required for --fail' };
+    const checkpoint = loadCheckpoint(contextPath);
+    if (checkpoint.error) return checkpoint;
+    const updated = failPhase(checkpoint, phase, error);
+    saveCheckpoint(updated);
+    return { success: true, checkpoint_path: getCheckpointPath(checkpoint.pipeline_id), phase, status: 'failed', error };
+}
+
+function execStatus(contextPath) {
+    if (!contextPath) return { error: 'MISSING-CONTEXT', message: '--context is required for --status' };
+    const checkpoint = loadCheckpoint(contextPath);
+    if (checkpoint.error) return checkpoint;
+    return { success: true, ...getStatus(checkpoint) };
+}
+
+function execGenerateCommand(contextPath) {
+    if (!contextPath) return { error: 'MISSING-CONTEXT', message: '--context is required for --generate-command' };
+    const checkpoint = loadCheckpoint(contextPath);
+    if (checkpoint.error) return checkpoint;
+    return { success: true, ...generateReentryCommand(checkpoint) };
+}
+
+/**
+ * @owner mais_tech_excell
+ * Execute command dispatcher (extracted for CCN reduction)
+ */
+function executeCommand(command, opts) {
+    const { pipelineId, scope, contextPath, phase, outputPath, error } = opts;
+    const handlers = {
+        'init':             () => execInit(pipelineId, scope),
+        'next':             () => execNext(contextPath),
+        'checkpoint':       () => execCheckpoint(contextPath, phase, outputPath),
+        'fail':             () => execFail(contextPath, phase, error),
+        'status':           () => execStatus(contextPath),
+        'generate-command': () => execGenerateCommand(contextPath),
+        'sync':             () => pcs.handleSyncCommand(process.argv.slice(2)),
+        'get-current-phase':() => pcs.handleGetCurrentPhase(process.argv.slice(2)),
+    };
+    return handlers[command] ? handlers[command]() : {};
+}
+
+/**
+ * @owner mais_tech_excell
+ * CLI entry point
+ */
+function main() {
+    const args = process.argv.slice(2);
+    const parsed = parseCliArgs(ARG_DEFS, args);
+
+    const command = (() => {
+        const FLAGS = ['init', 'next', 'checkpoint', 'status', 'generate-command', 'sync', 'get-current-phase', 'fail', 'help'];
+        return FLAGS.find(f => parsed[f]) || null;
+    })();
+
+    if (command === 'help' || !command) {
+
         process.exit(0);
     }
 
-    let result = {};
+    const result = executeCommand(command, {
+        pipelineId: parsed['pipeline-id'],
+        scope: parsed['scope'],
+        contextPath: parsed['context'],
+        phase: parsed['phase'],
+        outputPath: parsed['output'],
+        error: parsed['error']
+    });
 
-    switch (command) {
-        case 'init':
-            if (!pipelineId) {
-                result = { error: 'MISSING-PIPELINE-ID', message: '--pipeline-id is required for --init' };
-            } else {
-                const checkpoint = initCheckpoint(pipelineId, scope);
-                const savedPath = saveCheckpoint(checkpoint);
-                result = { success: true, checkpoint_path: savedPath, checkpoint };
-            }
-            break;
 
-        case 'next':
-            if (!contextPath) {
-                result = { error: 'MISSING-CONTEXT', message: '--context is required for --next' };
-            } else {
-                const checkpoint = loadCheckpoint(contextPath);
-                if (checkpoint.error) {
-                    result = checkpoint;
-                } else {
-                    result = { success: true, ...getNextPhase(checkpoint) };
-                }
-            }
-            break;
-
-        case 'checkpoint':
-            if (!contextPath || !phase) {
-                result = { error: 'MISSING-ARGS', message: '--context and --phase are required for --checkpoint' };
-            } else {
-                const checkpoint = loadCheckpoint(contextPath);
-                if (checkpoint.error) {
-                    result = checkpoint;
-                } else {
-                    const updated = completePhase(checkpoint, phase, outputPath);
-                    const savedPath = saveCheckpoint(updated);
-                    result = { success: true, checkpoint_path: savedPath, phase, status: 'complete' };
-                }
-            }
-            break;
-
-        case 'fail':
-            if (!contextPath || !phase || !error) {
-                result = { error: 'MISSING-ARGS', message: '--context, --phase, and --error are required for --fail' };
-            } else {
-                const checkpoint = loadCheckpoint(contextPath);
-                if (checkpoint.error) {
-                    result = checkpoint;
-                } else {
-                    const updated = failPhase(checkpoint, phase, error);
-                    const savedPath = saveCheckpoint(updated);
-                    result = { success: true, checkpoint_path: savedPath, phase, status: 'failed', error };
-                }
-            }
-            break;
-
-        case 'status':
-            if (!contextPath) {
-                result = { error: 'MISSING-CONTEXT', message: '--context is required for --status' };
-            } else {
-                const checkpoint = loadCheckpoint(contextPath);
-                if (checkpoint.error) {
-                    result = checkpoint;
-                } else {
-                    result = { success: true, ...getStatus(checkpoint) };
-                }
-            }
-            break;
-
-        case 'generate-command':
-            if (!contextPath) {
-                result = { error: 'MISSING-CONTEXT', message: '--context is required for --generate-command' };
-            } else {
-                const checkpoint = loadCheckpoint(contextPath);
-                if (checkpoint.error) {
-                    result = checkpoint;
-                } else {
-                    result = { success: true, ...generateReentryCommand(checkpoint) };
-                }
-            }
-            break;
-
-        // F-010 Integration commands
-        case 'sync':
-            result = handleSyncCommand(process.argv.slice(2));
-            break;
-
-        case 'get-current-phase':
-            result = handleGetCurrentPhase(process.argv.slice(2));
-            break;
-    }
-
-    console.log(JSON.stringify(result, null, 2));
     process.exit(result.success ? 0 : 1);
 }
 
 // Run CLI if executed directly
 if (require.main === module) {
     main();
-}
-
-// ============================================================
-// F-010 INTEGRATION: Pipeline Context Sync Functions
-// These functions bridge phase-checkpoint with pipeline_context.json
-// ============================================================
-
-/**
- * @owner mais_tech_excell
- * Sync phase completion to pipeline_context.json (F-010 fix)
- * Updates both checkpoint.json and pipeline_context.json atomically
- * @param {string} pipelineId - Pipeline identifier
- * @param {string} phase - Phase that completed (D0-D6)
- * @param {Object} options - Additional options
- */
-function syncPhaseToPipelineContext(pipelineId, phase, options = {}) {
-    const { outputPath, error, context } = options;
-
-    // Load pipeline context
-    const contextPath = getPipelineContextPath(pipelineId);
-    const pipelineContext = loadPipelineContext(contextPath);
-
-    if (pipelineContext.error) {
-        return pipelineContext;
-    }
-
-    const now = new Date().toISOString();
-
-    // Map phase to step
-    const phaseToStep = {
-        'D0': null,  // Initialization - no step
-        'D1': 'prd',
-        'D2': 'plan',
-        'D3': 'exec',
-        'D4': 'analyst',
-        'D5': 'fixer',
-        'D5.5': 'verify',
-        'D6': null   // Terminal
-    };
-
-    const step = phaseToStep[phase];
-
-    // Update step status
-    if (step && pipelineContext.steps && pipelineContext.steps[step]) {
-        if (error) {
-            pipelineContext.steps[step].status = 'failed';
-            pipelineContext.steps[step].error = error;
-        } else {
-            pipelineContext.steps[step].status = 'complete';
-        }
-        pipelineContext.steps[step].completed_at = now;
-
-        if (outputPath) {
-            pipelineContext.steps[step].output_path = outputPath;
-        }
-    }
-
-    // Update artifacts based on phase
-    if (outputPath) {
-        switch (phase) {
-            case 'D1':
-                pipelineContext.artifacts.prd_path = outputPath;
-                break;
-            case 'D2':
-                pipelineContext.artifacts.plan_path = outputPath;
-                break;
-            case 'D4':
-                pipelineContext.artifacts.analysis_path = outputPath;
-                break;
-            case 'D5':
-                pipelineContext.artifacts.fix_report_path = outputPath;
-                break;
-        }
-    }
-
-    // Update state
-    const stepToState = {
-        'D1': 'PRD_COMPLETE',
-        'D2': 'PLAN_COMPLETE',
-        'D3': 'EXEC_COMPLETE',
-        'D4': 'ANALYST_COMPLETE',
-        'D5': 'FIXER_COMPLETE',
-        'D5.5': 'VERIFY_COMPLETE',
-        'D6': 'PIPELINE_COMPLETE'
-    };
-
-    if (error) {
-        pipelineContext.state.current_step = (step || 'UNKNOWN').toUpperCase() + '_FAILED';
-        pipelineContext.state.current_status = 'failed';
-    } else {
-        pipelineContext.state.current_step = stepToState[phase] || pipelineContext.state.current_step;
-        pipelineContext.state.current_status = phase === 'D6' ? 'complete' : 'running';
-    }
-
-    // Count completed steps
-    const completedCount = Object.values(pipelineContext.steps || {})
-        .filter(s => s.status === 'complete').length;
-    pipelineContext.state.completed_steps = completedCount;
-
-    // Update metadata
-    if (pipelineContext.metadata) {
-        pipelineContext.metadata.updated = now;
-    }
-
-    // Add history entry
-    if (!pipelineContext.history) pipelineContext.history = [];
-    pipelineContext.history.push({
-        timestamp: now,
-        event: error ? 'failed' : 'completed',
-        step: step,
-        phase: phase,
-        message: error || `Phase ${phase} completed`
-    });
-
-    // Limit history to 100 entries
-    if (pipelineContext.history.length > 100) {
-        pipelineContext.history = pipelineContext.history.slice(-100);
-    }
-
-    // Update context if provided
-    if (context) {
-        pipelineContext.context = { ...pipelineContext.context, ...context };
-    }
-
-    // Save pipeline context
-    savePipelineContext(contextPath, pipelineContext);
-
-    // Also update checkpoint.json for compatibility
-    const checkpoint = loadCheckpoint(pipelineId);
-    if (!checkpoint.error) {
-        if (error) {
-            failPhase(checkpoint, phase, error);
-        } else {
-            completePhase(checkpoint, phase, outputPath);
-        }
-        saveCheckpoint(checkpoint);
-    }
-
-    return {
-        success: true,
-        phase: phase,
-        step: step,
-        state: pipelineContext.state.current_step,
-        completed_steps: completedCount,
-        updated_at: now
-    };
-}
-
-/**
- * @owner mais_tech_excell
- * Get pipeline context path
- */
-function getPipelineContextPath(pipelineId) {
-    return path.join(
-        PROJECT_ROOT,
-        '.claude',
-        'Framework',
-        'commands',
-        'mais_dev_team',
-        pipelineId,
-        'pipeline_context.json'
-    );
-}
-
-/**
- * @owner mais_tech_excell
- * Load pipeline context from file
- */
-function loadPipelineContext(contextPath) {
-    const fullPath = path.isAbsolute(contextPath)
-        ? contextPath
-        : path.join(PROJECT_ROOT, contextPath);
-
-    if (!fs.existsSync(fullPath)) {
-        return { error: 'PIPELINE-CONTEXT-NOT-FOUND', message: `Pipeline context not found: ${contextPath}` };
-    }
-
-    try {
-        return readJson(fullPath);
-    } catch (e) {
-        return { error: 'PIPELINE-CONTEXT-INVALID', message: `Cannot parse pipeline context: ${e.message}` };
-    }
-}
-
-/**
- * @owner mais_tech_excell
- * Save pipeline context to file (atomic write)
- */
-function savePipelineContext(contextPath, context) {
-    const fullPath = path.isAbsolute(contextPath)
-        ? contextPath
-        : path.join(PROJECT_ROOT, contextPath);
-
-    ensureDir(path.dirname(fullPath));
-
-    // Atomic write: temp file + rename
-    const tempPath = fullPath + '.tmp';
-    fs.writeFileSync(tempPath, JSON.stringify(context, null, 2));
-    fs.renameSync(tempPath, fullPath);
-
-    return fullPath;
-}
-
-/**
- * @owner mais_tech_excell
- * Get current phase from pipeline context (F-010 fix)
- * Determines current phase based on pipeline state
- */
-function getCurrentPhaseFromContext(pipelineId) {
-    const contextPath = getPipelineContextPath(pipelineId);
-    const context = loadPipelineContext(contextPath);
-
-    if (context.error) {
-        return context;
-    }
-
-    const currentStep = context.state?.current_step || 'IDLE';
-
-    // Map state to phase
-    const stateToPhase = {
-        'IDLE': 'D0',
-        'PRD_RUNNING': 'D1', 'PRD_COMPLETE': 'D1',
-        'PLAN_RUNNING': 'D2', 'PLAN_COMPLETE': 'D2',
-        'EXEC_RUNNING': 'D3', 'EXEC_COMPLETE': 'D3',
-        'ANALYST_RUNNING': 'D4', 'ANALYST_COMPLETE': 'D4',
-        'FIXER_RUNNING': 'D5', 'FIXER_COMPLETE': 'D5',
-        'VERIFY_RUNNING': 'D5.5', 'VERIFY_FAILED': 'D5.5', 'VERIFY_COMPLETE': 'D5.5',
-        'PIPELINE_COMPLETE': 'D6',
-        'PIPELINE_FAILED': 'D8',
-        'ABORTED': 'D8'
-    };
-
-    const phase = stateToPhase[currentStep] || 'D0';
-
-    // Determine next phase
-    let nextPhase = null;
-    const phaseIndex = PHASES.indexOf(phase);
-    if (phaseIndex >= 0 && phaseIndex < PHASES.length - 1) {
-        nextPhase = PHASES[phaseIndex + 1];
-    }
-
-    return {
-        success: true,
-        pipeline_id: pipelineId,
-        current_step: currentStep,
-        current_phase: phase,
-        next_phase: nextPhase,
-        completed_steps: context.state?.completed_steps || 0,
-        loop_iteration: context.context?.pipeline_loop_control?.current_iteration || 0
-    };
-}
-
-/**
- * @owner mais_tech_excell
- * CLI command for sync (F-010 fix)
- */
-function handleSyncCommand(args) {
-    let pipelineId = null;
-    let phase = null;
-    let outputPath = null;
-    let error = null;
-
-    for (let i = 0; i < args.length; i++) {
-        switch (args[i]) {
-            case '--pipeline-id':
-            case '--project-id':
-                pipelineId = args[++i];
-                break;
-            case '--phase':
-                phase = args[++i];
-                break;
-            case '--output':
-                outputPath = args[++i];
-                break;
-            case '--error':
-                error = args[++i];
-                break;
-        }
-    }
-
-    if (!pipelineId || !phase) {
-        return { error: 'MISSING-ARGS', message: '--pipeline-id and --phase are required for --sync' };
-    }
-
-    return syncPhaseToPipelineContext(pipelineId, phase, { outputPath, error });
-}
-
-/**
- * @owner mais_tech_excell
- * CLI command for get-current-phase (F-010 fix)
- */
-function handleGetCurrentPhase(args) {
-    let pipelineId = null;
-
-    for (let i = 0; i < args.length; i++) {
-        switch (args[i]) {
-            case '--pipeline-id':
-            case '--project-id':
-                pipelineId = args[++i];
-                break;
-        }
-    }
-
-    if (!pipelineId) {
-        return { error: 'MISSING-PIPELINE-ID', message: '--pipeline-id is required for --get-current-phase' };
-    }
-
-    return getCurrentPhaseFromContext(pipelineId);
 }
 
 // Export for programmatic use
@@ -850,10 +505,10 @@ module.exports = {
     PHASES,
     PHASE_COMMANDS,
     PHASE_DESCRIPTIONS,
-    // F-010 Integration functions
-    syncPhaseToPipelineContext,
-    getCurrentPhaseFromContext,
-    getPipelineContextPath,
-    loadPipelineContext,
-    savePipelineContext
+    // F-010 Integration (delegated to pipeline-context-sync.js)
+    syncPhaseToPipelineContext: pcs.syncPhaseToPipelineContext,
+    getCurrentPhaseFromContext: pcs.getCurrentPhaseFromContext,
+    getPipelineContextPath: pcs.getPipelineContextPath,
+    loadPipelineContext: pcs.loadPipelineContext,
+    savePipelineContext: pcs.savePipelineContext
 };

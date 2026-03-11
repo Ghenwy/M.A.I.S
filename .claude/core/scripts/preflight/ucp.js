@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Universal Context Provider (UCP) - MAIS+ Framework
@@ -16,6 +17,17 @@ const fs = require('fs');
 const path = require('path');
 
 const PROJECT_ROOT = process.cwd();
+
+// Dynamic version reading from CLAUDE.md
+function getFrameworkVersion() {
+  try {
+    const claudeMd = fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'CLAUDE.md'), 'utf8');
+    const versionMatch = claudeMd.match(/v(\d+\.\d+\.\d+)/);
+    return versionMatch ? versionMatch[1] : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
 
 // Detector registry: file -> extractor
 const DETECTORS = [
@@ -196,7 +208,7 @@ MAIS_CONFIG_FILE=${context.config_file || ''}`;
   return JSON.stringify({
     project_context: context,
     framework: 'MAIS+',
-    version: '9.9.1',
+    version: getFrameworkVersion(),
     sot_path: '.claude/CLAUDE.md',
     timestamp: new Date().toISOString()
   }, null, 2);
@@ -208,7 +220,7 @@ function main() {
                  args.includes('--env') ? 'env' : 'json';
 
   const context = detectProject();
-  console.log(formatOutput(context, format));
+
 }
 
 if (require.main === module) {

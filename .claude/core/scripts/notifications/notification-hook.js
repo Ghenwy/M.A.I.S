@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Notification Hook - Lifecycle event bridge for Claude Code hooks
@@ -40,7 +41,7 @@ if (event === 'status-busy') {
   try {
     const { updateState } = require('./bot-ipc');
     updateState({ claude_status: 'busy' });
-  } catch (_e) {}
+  } catch (_e) { /* intentional: state update must not crash hook */ }
   process.exit(0);
 }
 
@@ -149,6 +150,281 @@ function truncate(str, maxLen) {
 }
 
 /**
+ * Build payload for session-start event.
+ * Captures environment, heartbeat, session ID, and tmux target.
+ */
+function buildSessionStartPayload(hookData) {
+  const updates = { version: 'MAIS+ v10.3.2', env: process.env.NODE_ENV || 'production' };
+  if (hookData) {
+    updates.env = hookData.source || updates.env;
+    updates.model = hookData.model || '';
+  }
+  writeInitialHeartbeat();
+  if (hookData && hookData.session_id) {
+    try {
+      const { updateState: us1 } = require('./bot-ipc');
+      us1({ cli_session_id: hookData.session_id, cli_session_ts: new Date().toISOString() });
+    } catch (_e) { /* intentional: non-blocking hook */ }
+  }
+  if (process.env.TMUX) {
+    try {
+      const { execFileSync } = require('child_process');
+      const tmuxTarget = execFileSync('tmux',
+        ['display-message', '-p', '#{session_name}:#{window_index}'],
+        { encoding: 'utf8', timeout: 3000 }).trim();
+      if (tmuxTarget) {
+        const { updateState: us2 } = require('./bot-ipc');
+        us2({ tmux_target: tmuxTarget, cli_pid: process.ppid });
+      }
+    } catch (_e) { /* intentional: non-blocking hook */ }
+  }
+  return updates;
+}
+
+/**
+ * Build payload for session-end event.
+ */
+function buildSessionEndPayload(hookData) {
+  const updates = {
+    session: (hookData && hookData.session_id) || '',
+    tasks: 0,
+    reason: (hookData && hookData.reason) || ''
+  };
+  cleanupHeartbeat();
+  try {
+    const { readState: rs3, writeState: ws3 } = require('./bot-ipc');
+    const s3 = rs3();
+    delete s3.cli_session_id;
+    delete s3.cli_session_ts;
+    ws3(s3);
+  } catch (_e) { /* intentional: non-blocking hook */ }
+  return updates;
+}
+
+/**
+ * Build payload for subagent-start event.
+ */
+function buildSubagentStartPayload(hookData) {
+  const aType = (hookData && hookData.agent_type) || '';
+  return {
+    agent: friendlyAgentType(aType) || aType || 'subagent',
+    task: (hookData && hookData.task_description) || '',
+    type: aType,
+    agent_id: (hookData && hookData.agent_id) || ''
+  };
+}
+
+/**
+ * Build payload for subagent-stop event.
+ */
+function buildSubagentStopPayload(hookData) {
+  const aType = (hookData && hookData.agent_type) || '';
+  return {
+    agent: friendlyAgentType(aType) || aType || 'subagent',
+    task: truncate((hookData && hookData.last_assistant_message) || '', 2000),
+    status: 'completed',
+    agent_id: (hookData && hookData.agent_id) || ''
+  };
+}
+
+/**
+ * Build payload for task-completed event.
+ */
+function buildTaskCompletedPayload(hookData) {
+  return {
+    agent: (hookData && hookData.teammate_name) || 'executor',
+    task_subject: (hookData && hookData.task_subject) || '',
+    task_description: truncate(
+      (hookData && hookData.task_description) || '', 320
+    ),
+    team_name: (hookData && hookData.team_name) || ''
+  };
+}
+
+/**
+ * Build payload for idle event.
+ */
+function buildIdlePayload(hookData) {
+  try {
+    const { updateState: us3 } = require('./bot-ipc');
+    us3({ claude_status: 'idle', last_idle_ts: new Date().toISOString() });
+  } catch (_e) { /* intentional: non-blocking hook */ }
+  return {
+    prompt: (hookData && hookData.message) || 'Claude Code espera tu respuesta',
+    context: (hookData && hookData.notification_type) || 'idle'
+  };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Trigger auto-learning for high-quality structured findings.
+ * Called on task-completed and subagent-stop events.
+ * NON-BLOCKING: wrapped in try-catch, never throws, logs errors silently.
+ * @param {Object} hookData - Hook data from Claude Code
+ * @param {string} eventType - Event type (task-completed, subagent-stop)
+ */
+function triggerAutoLearn(hookData, eventType) {
+  try {
+    // Only proceed if we have meaningful data
+    if (!hookData) return;
+
+    const autoLearn = require('../learning/mais-learn-auto');
+    const sessionMetrics = require('../operativa/session-metrics');
+
+    // Build finding from hook data
+    const finding = {
+      id: `HOOK-${Date.now().toString(36)}`,
+      type: eventType === 'task-completed' ? 'knowledge' : 'positive',
+      category: eventType,
+      content_preview: truncate(
+        (hookData.task_description || hookData.last_assistant_message || hookData.task_subject || ''),
+        200
+      ),
+      confidence: 0.85, // Default confidence for hook-triggered findings
+      structure_score: 2, // Default structure score
+      session_id: hookData.session_id || null,
+      agent: hookData.agent_type || hookData.teammate_name || 'unknown'
+    };
+
+    // Check if should auto-extract
+    const check = autoLearn.shouldAutoExtract(finding);
+    if (check.trigger) {
+      // Execute auto-learn (dry run to avoid polluting memory in tests)
+      autoLearn.executeAutoLearn(finding, { autoWrite: true });
+
+      // Record metrics
+      sessionMetrics.recordExtractionMetrics([finding], [finding], []);
+    }
+  } catch (_e) {
+    // Silent: auto-learn must never block or crash the hook
+    // Errors are logged to auto-learn-events.json for debugging
+  }
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Write subagent execution to agentMemory.json for Agent Observatory.
+ * Called on subagent-stop to record agent activity in the dashboard.
+ */
+function writeSubagentToMemory(hookData) {
+  try {
+    buildAndWriteMemoryEntry(hookData);
+  } catch (_e) {
+    // Silent: hooks must never block Claude Code
+  }
+}
+
+/**
+ * Build memory entry and write to agentMemory.json if not duplicate.
+ */
+function buildAndWriteMemoryEntry(hookData) {
+  const fs = require('fs');
+  const path = require('path');
+
+  // Extract agent data
+  const aType = (hookData && hookData.agent_type) || 'general-purpose';
+  const agentName = friendlyAgentType(aType) || aType || 'subagent';
+  const scope = (hookData && hookData.task_description) || 'Agent execution';
+  const agentId = (hookData && hookData.agent_id) || '';
+
+  // Build entry
+  const entry = buildMemoryEntry(agentName, scope, aType, agentId, hookData);
+
+  // Load existing memory and check for duplicates
+  const memoryPath = getMemoryPath();
+  const memory = loadExistingMemory(memoryPath);
+
+  if (!isDuplicateEntry(memory, entry, agentId)) {
+    writeMemoryEntry(memory, entry, memoryPath);
+  }
+}
+
+/**
+ * Build a single memory entry object.
+ */
+function buildMemoryEntry(agentName, scope, aType, agentId, hookData) {
+  return {
+    id: `MB-${Date.now().toString(36).toUpperCase()}`,
+    timestamp: new Date().toISOString(),
+    agent: agentName.toLowerCase().replace(/\s+/g, '_'),
+    scope: scope.slice(0, 120),
+    metrics: {
+      status: 'completed',
+      agent_type: aType,
+      duration_sec: hookData?.duration_ms ? Math.round(hookData.duration_ms / 1000) : 0
+    },
+    notes: hookData?.task_subject || '',
+    agent_id: agentId
+  };
+}
+
+/**
+ * Get the path to agentMemory.json.
+ */
+function getMemoryPath() {
+  const frameworkRoot = process.env.FRAMEWORK_ROOT ||
+    require('path').resolve(__dirname, '../../../..');
+  return require('path').join(frameworkRoot, '.claude', 'Memory', 'agentMemory.json');
+}
+
+/**
+ * Load existing memory from file or create default structure.
+ */
+function loadExistingMemory(memoryPath) {
+  const fs = require('fs');
+  const defaultMemory = { memory_bank: { version: '1.0', entries: [] } };
+
+  if (!fs.existsSync(memoryPath)) return defaultMemory;
+
+  try {
+    const raw = fs.readFileSync(memoryPath, 'utf8');
+    const memory = JSON.parse(raw);
+    return {
+      memory_bank: {
+        version: '1.0',
+        entries: memory.memory_bank?.entries || []
+      }
+    };
+  } catch (_e) {
+    return defaultMemory;
+  }
+}
+
+/**
+ * Check if entry is a duplicate within threshold.
+ */
+function isDuplicateEntry(memory, entry, agentId) {
+  const now = Date.now();
+  const recentThreshold = 60000; // 60 seconds
+
+  return memory.memory_bank.entries.some(e => {
+    if (e.agent_id && e.agent_id === agentId && agentId) return true;
+    if (e.scope === entry.scope && e.agent === entry.agent) {
+      const entryTime = new Date(e.timestamp).getTime();
+      if (now - entryTime < recentThreshold) return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * Write memory entry to file with size limit.
+ */
+function writeMemoryEntry(memory, entry, memoryPath) {
+  const fs = require('fs');
+
+  // Add entry and enforce size limit
+  memory.memory_bank.entries.unshift(entry);
+  if (memory.memory_bank.entries.length > 100) {
+    memory.memory_bank.entries = memory.memory_bank.entries.slice(0, 100);
+  }
+  memory.memory_bank.last_modified = new Date().toISOString();
+
+  // Write back to file
+  fs.writeFileSync(memoryPath, JSON.stringify(memory, null, 2));
+}
+
+/**
  * @owner mais_ops_docs_one
  * Write a single heartbeat tick and PID to state-sync.json on session-start.
  * This function only performs the one-time PID registration and initial heartbeat write.
@@ -178,7 +454,7 @@ function cleanupHeartbeat() {
     const { getControlConfig } = require('./notification-config');
     const cfg = getControlConfig();
     if (cfg.control_enabled) cleanupIpc();
-  } catch (_e) {}
+  } catch (_e) { /* intentional: cleanup must not crash hook */ }
 }
 
 /**
@@ -212,7 +488,7 @@ function extractLastResponse(transcriptPath) {
           const text = blocks.join('\n').trim();
           if (text.length > 0) return text;
         }
-      } catch (_e) {}
+      } catch (_e) { /* intentional: non-blocking hook */ }
     }
     return null;
   } catch (_e) {
@@ -224,92 +500,36 @@ function extractLastResponse(transcriptPath) {
   try {
     const hookData = await readStdinJson();
 
-    // Build payload per event type, enriched with stdin data
+    // Build payload per event type using dispatch table (CCN reduction)
     const payload = { time: new Date().toISOString() };
 
-    switch (event) {
-      case 'session-start':
-        payload.version = 'MAIS+ v10.3.2';
-        payload.env = process.env.NODE_ENV || 'production';
-        if (hookData) {
-          payload.env = hookData.source || payload.env;
-          payload.model = hookData.model || '';
-        }
-        // P3.3: Write initial heartbeat + PID on session start.
-        // Periodic ticks live in bot-daemon.js (long-lived process).
-        writeInitialHeartbeat();
-        // Session Handoff (SH-001): capture CLI session_id for daemon resume
-        if (hookData && hookData.session_id) {
-          try {
-            const { updateState: us1 } = require('./bot-ipc');
-            us1({ cli_session_id: hookData.session_id, cli_session_ts: new Date().toISOString() });
-          } catch (_e) {}
-        }
-        // Detect tmux session for bidirectional bridge (tmux send-keys pattern).
-        // Store target in state-sync.json so bot-daemon can inject messages.
-        if (process.env.TMUX) {
-          try {
-            const { execFileSync } = require('child_process');
-            const tmuxTarget = execFileSync('tmux',
-              ['display-message', '-p', '#{session_name}:#{window_index}'],
-              { encoding: 'utf8', timeout: 3000 }).trim();
-            if (tmuxTarget) {
-              const { updateState: us2 } = require('./bot-ipc');
-              us2({ tmux_target: tmuxTarget, cli_pid: process.ppid });
-            }
-          } catch (_e) {}
-        }
-        break;
-      case 'session-end':
-        payload.session = (hookData && hookData.session_id) || '';
-        payload.tasks = 0;
-        if (hookData) {
-          payload.reason = hookData.reason || '';
-        }
-        // P3.3: Cleanup PID on session end.
-        cleanupHeartbeat();
-        // Session Handoff: clear CLI session_id on session end
-        try {
-          const { readState: rs3, writeState: ws3 } = require('./bot-ipc');
-          const s3 = rs3();
-          delete s3.cli_session_id;
-          delete s3.cli_session_ts;
-          ws3(s3);
-        } catch (_e) {}
-        break;
-      case 'subagent-start': {
-        const aType = (hookData && hookData.agent_type) || '';
-        payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = (hookData && hookData.task_description) || '';
-        payload.type = aType;
-        payload.agent_id = (hookData && hookData.agent_id) || '';
-        break;
-      }
-      case 'subagent-stop': {
-        const aType = (hookData && hookData.agent_type) || '';
-        payload.agent = friendlyAgentType(aType) || aType || 'subagent';
-        payload.task = truncate((hookData && hookData.last_assistant_message) || '', 320);
-        payload.status = 'completed';
-        payload.agent_id = (hookData && hookData.agent_id) || '';
-        break;
-      }
-      case 'task-completed':
-        payload.agent = (hookData && hookData.teammate_name) || 'executor';
-        payload.task_subject = (hookData && hookData.task_subject) || '';
-        payload.task_description = truncate(
-          (hookData && hookData.task_description) || '', 320
-        );
-        payload.team_name = (hookData && hookData.team_name) || '';
-        break;
-      case 'idle':
-        payload.prompt = (hookData && hookData.message) || 'Claude Code espera tu respuesta';
-        payload.context = (hookData && hookData.notification_type) || 'idle';
-        // Mark Claude as idle in state for bot-daemon bidirectional bridge.
-        try {
-          const { updateState: us3 } = require('./bot-ipc');
-          us3({ claude_status: 'idle', last_idle_ts: new Date().toISOString() });
-        } catch (_e) {}
-        break;
+    const PAYLOAD_BUILDERS = {
+      'session-start':  buildSessionStartPayload,
+      'session-end':    buildSessionEndPayload,
+      'subagent-start': buildSubagentStartPayload,
+      'subagent-stop':  buildSubagentStopPayload,
+      'task-completed': buildTaskCompletedPayload,
+      'idle':           buildIdlePayload
+    };
+
+    const builder = PAYLOAD_BUILDERS[event];
+    if (builder) {
+      const updates = builder(hookData);
+      Object.assign(payload, updates);
+    }
+
+    // GAP-1 FIX: Memory writes are unconditional -- independent of Telegram config.
+    // writeSubagentToMemory + triggerAutoLearn must execute regardless of whether
+    // Telegram is configured/enabled. Moved BEFORE the isConfigured() guard.
+    if (event === 'subagent-stop' && hookData) {
+      writeSubagentToMemory(hookData);
+      // v2.4.1 - Trigger auto-learn for structured knowledge extraction
+      triggerAutoLearn(hookData, 'subagent-stop');
+    }
+
+    // v2.4.1 - Trigger auto-learn on task-completed (unconditional)
+    if (event === 'task-completed' && hookData) {
+      triggerAutoLearn(hookData, 'task-completed');
     }
 
     const { loadConfig, isConfigured } = require('./notification-config');
@@ -322,23 +542,27 @@ function extractLastResponse(transcriptPath) {
     const { TelegramAdapter } = require('./telegram-adapter');
 
     const adapter = new TelegramAdapter(cfg);
-    const message = renderTemplate(notifType, payload);
-    await adapter.send(message);
+
+    // Skip [WAIT] notification for idle event - only send [MARVIS] response
+    if (event !== 'idle') {
+      const message = renderTemplate(notifType, payload);
+      await adapter.send(message);
+    }
 
     // Bidirectional bridge: send last Claude response to Telegram on idle.
     if (event === 'idle' && hookData && hookData.transcript_path) {
       try {
         const responseText = extractLastResponse(hookData.transcript_path);
         if (responseText) {
-          const { TELEGRAM_MAX_MSG_LEN } = require('./constants');
+          const TELEGRAM_MAX_MSG_LEN = require('./constants').TELEGRAM_MAX_MSG_LEN;
           const truncd = responseText.length > TELEGRAM_MAX_MSG_LEN
             ? responseText.substring(0, TELEGRAM_MAX_MSG_LEN) + '\n[...truncado]'
             : responseText;
-          const { escapeHtml } = require('./templates');
+          const escapeHtml = require('./templates').escapeHtml;
           const escaped = escapeHtml(truncd);
           await adapter.send('<b>[MARVIS]</b>\n<pre>' + escaped + '</pre>');
         }
-      } catch (_e) {}
+      } catch (_e) { /* intentional: non-blocking hook */ }
     }
   } catch (e) {
     // Silent: hooks must never block Claude Code

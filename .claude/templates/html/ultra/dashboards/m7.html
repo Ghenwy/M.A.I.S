@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Session Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+
+/* 3-PANEL LAYOUT: top vitals + bottom split -- m7 unique */
+.page-header{background:var(--mais-bg-elevated);padding:var(--mais-space-3) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.15);display:flex;align-items:center;gap:var(--mais-space-4)}
+.top-vitals{background:var(--mais-bg-elevated-soft);padding:var(--mais-space-4) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.1);display:grid;grid-template-columns:repeat(5,1fr);gap:var(--mais-space-4)}
+.bottom-split{display:grid;grid-template-columns:1fr 1fr;flex:1}
+.panel-left{padding:var(--mais-space-6);border-right:1px solid rgba(30,144,255,.1);overflow-y:auto}
+.panel-right{padding:var(--mais-space-6);overflow-y:auto}
+
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:500}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-warn{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.badge-gap{background:rgba(255,255,255,.06);color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.1)}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.sec-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+
+/* VITALS KPI MINI */
+.vital-item{text-align:center}
+.vital-val{font-family:'Clash Display',sans-serif;font-size:1.6rem;font-weight:700;line-height:1}
+.vital-label{font-size:.68rem;color:rgba(255,255,255,.5);margin-top:4px}
+.vital-sub{font-size:.65rem;color:rgba(255,255,255,.3);margin-top:2px}
+
+/* DONUT PROGRESS RINGS SIGNATURE (m7 unique) */
+.rings-section{margin-bottom:var(--mais-space-6)}
+.rings-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-4);margin-bottom:var(--mais-space-4)}
+.ring-item{display:flex;flex-direction:column;align-items:center;gap:var(--mais-space-2)}
+.ring-svg-wrap{position:relative;display:inline-block}
+.ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.ring-pct{font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;line-height:1}
+.ring-name{font-size:.7rem;color:rgba(255,255,255,.6);text-align:center}
+.ring-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:8}
+.ring-fill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .8s ease;transform:rotate(-90deg);transform-origin:center}
+
+/* ERROR PATTERNS */
+.error-list{display:flex;flex-direction:column;gap:var(--mais-space-3)}
+.error-card{border-radius:8px;padding:var(--mais-space-3);border-left:3px solid}
+.err-high{border-color:#FF4444;background:rgba(255,68,68,.04)}
+.err-medium{border-color:#FFD700;background:rgba(255,215,0,.04)}
+.err-id{font-family:monospace;font-size:.68rem;color:rgba(255,255,255,.4);margin-bottom:2px;display:flex;align-items:center;gap:var(--mais-space-2)}
+.err-msg{font-size:.8rem;color:rgba(255,255,255,.85)}
+.err-action{font-size:.72rem;color:var(--mais-blue);margin-top:4px;cursor:pointer;text-decoration:underline;background:none;border:none;padding:0;font-family:'DM Sans',sans-serif}
+.err-action:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus);border-radius:2px}
+
+/* REMEDIATION QUEUE F-GC-03 placeholder */
+.queue-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.queue-item{display:flex;align-items:center;gap:var(--mais-space-3);padding:var(--mais-space-3);background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.08);border-radius:8px}
+.queue-priority{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;flex-shrink:0}
+.p0-dot{background:rgba(255,68,68,.2);color:#FF8080;border:1px solid rgba(255,68,68,.3)}
+.p1-dot{background:rgba(255,140,0,.2);color:#FFA040;border:1px solid rgba(255,140,0,.3)}
+.p2-dot{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.queue-text{font-size:.8rem;flex:1}
+.queue-fix-btn{padding:2px 10px;border-radius:4px;font-size:.72rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s;font-family:'DM Sans',sans-serif}
+.queue-fix-btn:hover{background:rgba(30,144,255,.2)}
+.queue-fix-btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+
+/* SESSION SPARKLINE F-GC-04 EMPTY STATE (DS-11 RUNNABILITY_GAP) */
+.empty-sparkline{background:var(--mais-bg-elevated);border:1px dashed rgba(255,255,255,.1);border-radius:8px;padding:var(--mais-space-6);text-align:center;margin-bottom:var(--mais-space-4)}
+.empty-icon{font-size:2rem;opacity:.25;margin-bottom:var(--mais-space-2)}
+.empty-title{font-size:.85rem;color:rgba(255,255,255,.4);margin-bottom:var(--mais-space-1)}
+.empty-sub{font-size:.72rem;color:rgba(255,255,255,.25)}
+
+/* DRILL-DOWN MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.2);border-radius:16px;padding:var(--mais-space-6);max-width:480px;width:90%;box-shadow:var(--mais-shadow-lg)}
+.modal-title{font-family:'Clash Display',sans-serif;font-size:1rem;font-weight:700;margin-bottom:var(--mais-space-4)}
+.modal-close{float:right;background:none;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:1.2rem;line-height:1}
+.modal-close:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus);border-radius:4px}
+
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){.ring-fill{transition:none!important}*{transition:none!important}}
+@media(max-width:768px){.top-vitals{grid-template-columns:repeat(2,1fr)}.bottom-split{grid-template-columns:1fr}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<!-- MODAL F-GC-03 drill-down -->
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title-text" aria-hidden="true">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Cerrar modal">&#215;</button>
+    <h2 id="modal-title-text" class="modal-title">Detalle de Remediacion</h2>
+    <p id="modal-body" style="font-size:.85rem;color:rgba(255,255,255,.75);line-height:1.6"></p>
+    <div style="margin-top:var(--mais-space-4);display:flex;gap:var(--mais-space-2)">
+      <button class="btn" id="modal-fix-btn">Ejecutar Fix</button>
+      <button class="btn" style="border-color:rgba(255,255,255,.2);background:transparent;color:rgba(255,255,255,.7)" id="modal-cancel">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<header class="page-header" role="banner">
+  <span style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.2rem">Session Intelligence</span>
+  <span style="font-size:.8rem;color:var(--mais-sky)">F-GC-04 &bull; DS-11 RUNNABILITY_GAP &bull; F-GC-03 Remediation</span>
+  <div style="flex:1"></div>
+  <span class="badge badge-gap">session_metrics.jsonl: N/A</span>
+</header>
+
+<!-- TOP VITALS (3-panel top) -->
+<div class="top-vitals" role="list" aria-label="Vitales de sesion actuales">
+  <article class="vital-item" role="listitem" aria-label="Release gate: PASS">
+    <div class="vital-val" style="color:var(--mais-green)">PASS</div>
+    <div class="vital-label">Release Gate</div>
+    <div class="vital-sub">DS-08</div>
+  </article>
+  <article class="vital-item" role="listitem">
+    <div class="vital-val" style="color:#FF6B6B">106</div>
+    <div class="vital-label">CC Violations</div>
+    <div class="vital-sub">N-RULE-0001</div>
+  </article>
+  <article class="vital-item" role="listitem">
+    <div class="vital-val" style="color:#FFD700">3</div>
+    <div class="vital-label">Active N-Patterns</div>
+    <div class="vital-sub">DS-03</div>
+  </article>
+  <article class="vital-item" role="listitem">
+    <div class="vital-val" style="color:var(--mais-cyan)">43</div>
+    <div class="vital-label">MB Entries</div>
+    <div class="vital-sub">DS-01</div>
+  </article>
+  <article class="vital-item" role="listitem">
+    <div class="vital-val" style="color:rgba(255,255,255,.3)">--</div>
+    <div class="vital-label">Session Metrics</div>
+    <div class="vital-sub">RUNNABILITY_GAP</div>
+  </article>
+</div>
+
+<main id="main">
+<div class="bottom-split">
+
+  <!-- LEFT PANEL: DONUT RINGS + SESSION SPARKLINES -->
+  <div class="panel-left">
+
+    <!-- DONUT PROGRESS RINGS SIGNATURE (m7) -->
+    <section class="rings-section" aria-labelledby="rings-title">
+      <h2 id="rings-title" class="sec-title">Framework Completion Rings</h2>
+      <div class="rings-grid" role="list" aria-label="Anillos de progreso del framework">
+        <!-- Ring 1: Agents 100% -->
+        <div class="ring-item" role="listitem" aria-label="Agentes registrados: 34 de 34, 100 por ciento">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="var(--mais-green)"
+                stroke-dasharray="201.06" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:var(--mais-green)">100%</div></div>
+          </div>
+          <div class="ring-name">Agents<br>34/34</div>
+        </div>
+        <!-- Ring 2: Skills 100% -->
+        <div class="ring-item" role="listitem" aria-label="Skills disponibles: 38 de 38, 100 por ciento">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="var(--mais-blue)"
+                stroke-dasharray="201.06" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:var(--mais-blue)">100%</div></div>
+          </div>
+          <div class="ring-name">Skills<br>38/38</div>
+        </div>
+        <!-- Ring 3: Memory Health 75% (1 warn) -->
+        <div class="ring-item" role="listitem" aria-label="Memoria saludable: 2 de 3 tiers OK, 67 por ciento">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="#FFD700"
+                stroke-dasharray="201.06" stroke-dashoffset="66.35"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:#FFD700">67%</div></div>
+          </div>
+          <div class="ring-name">Memory<br>2/3 OK</div>
+        </div>
+        <!-- Ring 4: Patterns 25% positive (1/4) -->
+        <div class="ring-item" role="listitem" aria-label="Patrones positivos: 1 de 4, 25 por ciento">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="var(--mais-cyan)"
+                stroke-dasharray="201.06" stroke-dashoffset="150.80"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:var(--mais-cyan)">25%</div></div>
+          </div>
+          <div class="ring-name">Patterns+<br>1/4</div>
+        </div>
+        <!-- Ring 5: Commands 100% -->
+        <div class="ring-item" role="listitem" aria-label="Comandos disponibles: 12 de 12, 100 por ciento">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="var(--mais-lime)"
+                stroke-dasharray="201.06" stroke-dashoffset="0"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:var(--mais-lime)">100%</div></div>
+          </div>
+          <div class="ring-name">Commands<br>12/12</div>
+        </div>
+        <!-- Ring 6: CC Quality 47% (106 violations, target 0, threshold 200) -->
+        <div class="ring-item" role="listitem" aria-label="Calidad codigo: 47 por ciento, 106 violaciones CleanCode">
+          <div class="ring-svg-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="32"/>
+              <circle class="ring-fill" cx="40" cy="40" r="32" stroke="#FF6B6B"
+                stroke-dasharray="201.06" stroke-dashoffset="106.56"/>
+            </svg>
+            <div class="ring-center"><div class="ring-pct" style="color:#FF6B6B">47%</div></div>
+          </div>
+          <div class="ring-name">CC Quality<br>106 viol.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSION SPARKLINES EMPTY STATE F-GC-04 (DS-11 RUNNABILITY_GAP) -->
+    <section aria-labelledby="spark-title">
+      <h2 id="spark-title" class="sec-title">Session Intelligence &mdash; F-GC-04</h2>
+      <div class="empty-sparkline" aria-label="Sin datos de session metrics disponibles">
+        <div class="empty-icon" aria-hidden="true">&#9675;</div>
+        <div class="empty-title">session_metrics.jsonl no encontrado</div>
+        <div class="empty-sub">RUNNABILITY_GAP &bull; DS-11 &bull; .claude/Framework/logs/session_metrics.jsonl</div>
+        <div class="empty-sub" style="margin-top:4px">Los sparklines de sesion estaran disponibles despues de la primera sesion completada</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- RIGHT PANEL: ERROR PATTERNS + REMEDIATION -->
+  <div class="panel-right">
+
+    <!-- ERROR PATTERNS -->
+    <section aria-labelledby="err-title" aria-live="polite">
+      <h2 id="err-title" class="sec-title">Error Patterns Activos</h2>
+      <div class="error-list" role="list" aria-label="Lista de patrones de error activos">
+        <article class="error-card err-high" role="listitem">
+          <div class="err-id">
+            <span>N-RULE-0001</span>
+            <span class="badge" style="background:rgba(255,68,68,.2);color:#FF8080;border:1px solid rgba(255,68,68,.3);font-size:.62rem">HIGH</span>
+          </div>
+          <div class="err-msg">106 CleanCode violations &mdash; patterns: CCN&gt;15, LOC&gt;125, Module&gt;650</div>
+          <button class="err-action" aria-label="Ver detalle de remediacion para N-RULE-0001" onclick="openModal('N-RULE-0001','Ejecutar mais_analyst_debug + mais_fixer para detectar y corregir las 106 violaciones de CleanCode. Herramienta: /mais_fixer con scope=cleancode.')">Ver remediacion</button>
+        </article>
+        <article class="error-card err-medium" role="listitem">
+          <div class="err-id">
+            <span>N-RULE-0002</span>
+            <span class="badge" style="background:rgba(255,215,0,.2);color:#FFD700;border:1px solid rgba(255,215,0,.3);font-size:.62rem">MEDIUM</span>
+          </div>
+          <div class="err-msg">RULES-DRIFT-DETECTED en agents/shared/rules.md &mdash; seccion "No Simulation" incompleta</div>
+          <button class="err-action" aria-label="Ver detalle de remediacion para N-RULE-0002" onclick="openModal('N-RULE-0002','Corregir el drift en .claude/agents/shared/rules.md. Verificar seccion 1 No Simulation contra .claude/rules/rules.md como SOT.')">Ver remediacion</button>
+        </article>
+        <article class="error-card err-medium" role="listitem">
+          <div class="err-id">
+            <span>N-RULE-0003</span>
+            <span class="badge" style="background:rgba(255,215,0,.2);color:#FFD700;border:1px solid rgba(255,215,0,.3);font-size:.62rem">MEDIUM</span>
+          </div>
+          <div class="err-msg">RULES-FRONTMATTER-INVALID &mdash; QA_testing.md sin delimitadores --- YAML</div>
+          <button class="err-action" aria-label="Ver detalle de remediacion para N-RULE-0003" onclick="openModal('N-RULE-0003','Agregar delimitadores YAML --- al inicio y fin del frontmatter de .claude/rules/QA_testing.md.')">Ver remediacion</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- REMEDIATION QUEUE F-GC-03 -->
+    <section style="margin-top:var(--mais-space-6)" aria-labelledby="queue-title">
+      <h2 id="queue-title" class="sec-title">Remediation Queue &mdash; F-GC-03</h2>
+      <div class="queue-list" role="list" aria-label="Cola de remediacion de issues">
+        <div class="queue-item" role="listitem">
+          <div class="queue-priority p1-dot" aria-label="Prioridad P1">P1</div>
+          <div class="queue-text">
+            <div style="font-size:.82rem;font-weight:500">106 CleanCode violations</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.5)">Ejecutar /mais_fixer &bull; scope: cleancode &bull; N-RULE-0001</div>
+          </div>
+          <button class="queue-fix-btn" aria-label="Ejecutar fix para CleanCode violations" onclick="openModal('Fix CC','Ejecutar /mais_fixer con scope cleancode para corregir las 106 violaciones detectadas.')">Fix</button>
+        </div>
+        <div class="queue-item" role="listitem">
+          <div class="queue-priority p2-dot" aria-label="Prioridad P2">P2</div>
+          <div class="queue-text">
+            <div style="font-size:.82rem;font-weight:500">Rules drift correction</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.5)">Editar agents/shared/rules.md &bull; N-RULE-0002</div>
+          </div>
+          <button class="queue-fix-btn" aria-label="Ejecutar fix para rules drift">Fix</button>
+        </div>
+        <div class="queue-item" role="listitem">
+          <div class="queue-priority p2-dot" aria-label="Prioridad P2">P2</div>
+          <div class="queue-text">
+            <div style="font-size:.82rem;font-weight:500">Frontmatter YAML missing</div>
+            <div style="font-size:.72rem;color:rgba(255,255,255,.5)">Editar QA_testing.md &bull; N-RULE-0003</div>
+          </div>
+          <button class="queue-fix-btn" aria-label="Ejecutar fix para frontmatter YAML">Fix</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+</main>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Session Intelligence &bull; m7 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m7_layout',JSON.stringify({ts:Date.now()}));}catch(e){}
+
+  function openModal(id,body){
+    var m=document.getElementById('modal');
+    var b=document.getElementById('modal-body');
+    if(m&&b){b.textContent=body;m.classList.add('open');m.setAttribute('aria-hidden','false');document.getElementById('modal-close').focus();}
+  }
+  function closeModal(){
+    var m=document.getElementById('modal');
+    if(m){m.classList.remove('open');m.setAttribute('aria-hidden','true');}
+  }
+  window.openModal=openModal;
+  document.getElementById('modal-close').addEventListener('click',closeModal);
+  document.getElementById('modal-cancel').addEventListener('click',closeModal);
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
+
+  // Focus trap in modal
+  document.getElementById('modal').addEventListener('keydown',function(e){
+    if(!this.classList.contains('open'))return;
+    var focusable=this.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');
+    var first=focusable[0],last=focusable[focusable.length-1];
+    if(e.key==='Tab'){
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Plan Mode Hash Validator
@@ -113,7 +114,7 @@ function main() {
         }
     }
 
-    console.log(JSON.stringify(result, null, 2));
+
     process.exit(result.valid ? 0 : 1);
 }
 

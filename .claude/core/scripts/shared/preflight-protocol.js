@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Shared Pre-Flight Protocol
@@ -185,7 +186,7 @@ async function main() {
   const result = await executePreflight(options.command, options);
 
   if (options.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
     if (result.status === 'ERROR') {
       console.error('PREFLIGHT ERRORS:');
@@ -195,7 +196,7 @@ async function main() {
       console.warn('PREFLIGHT WARNINGS:');
       result.warnings.forEach(w => console.warn('  -', w));
     }
-    console.log('PREFLIGHT STATUS:', result.status);
+
   }
 
   process.exit(result.status === 'ERROR' ? 1 : 0);

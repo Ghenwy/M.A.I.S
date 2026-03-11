@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Framework - Progress Init Script
@@ -50,9 +51,7 @@ function extractExecutionOrder(plan) {
     for (const phase of plan.phases) {
       if (phase.subphases && Array.isArray(phase.subphases)) {
         for (const subphase of phase.subphases) {
-          if (subphase.id) {
-            order.push(subphase.id);
-          }
+          if (subphase.id) order.push(subphase.id);
         }
       }
     }
@@ -85,109 +84,19 @@ function extractCheckpoints(plan) {
   return checkpoints;
 }
 
-/**
- * @owner mais_ops_docs_one
- * Initialize progress_executor.json
- * @param {Object} options - Initialization options
- * @param {string} options.planPath - Path to implementation plan
- * @param {string} [options.executorId] - Custom executor ID (optional)
- * @param {boolean} [options.force] - Overwrite existing progress file
- * @returns {Object} Initialization result
- */
-function initProgress(options) {
-  const { planPath, executorId, force = false } = options;
-
-  // Validate plan path
-  const fullPlanPath = path.isAbsolute(planPath)
-    ? planPath
-    : path.join(PROJECT_ROOT, planPath);
-
-  if (!fs.existsSync(fullPlanPath)) {
-    return {
-      success: false,
-      error: 'PLAN-NOT-FOUND',
-      message: `Plan file not found: ${planPath}`
-    };
-  }
-
-  // Read and parse plan
-  let plan;
-  try {
-    plan = readJson(fullPlanPath);
-  } catch (e) {
-    return {
-      success: false,
-      error: 'PLAN-INVALID-JSON',
-      message: `Cannot parse plan: ${e.message}`
-    };
-  }
-
-  // Extract required metadata
-  if (!plan.metadata || !plan.metadata.project_id) {
-    return {
-      success: false,
-      error: 'PLAN-MISSING-METADATA',
-      message: 'Plan missing metadata.project_id'
-    };
-  }
-
-  const projectId = plan.metadata.project_id;
-
-  // Detect plan type
-  let planType = 'TRADITIONAL';
-  if (plan.metadata.methodology === 'ATDD' || planPath.includes('_atdd.json')) {
-    planType = 'ATDD';
-  }
-
-  // Determine output directory
-  const outputDir = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor');
-  const progressPath = path.join(outputDir, 'progress_executor.json');
-
-  // Check existing progress
-  if (fs.existsSync(progressPath) && !force) {
-    let existingProgress;
-    try {
-      existingProgress = readJson(progressPath);
-    } catch (e) {
-      // Ignore parse errors, will overwrite
-    }
-
-    if (existingProgress && existingProgress.status !== 'COMPLETED' && existingProgress.status !== 'ABORTED') {
-      return {
-        success: false,
-        error: 'PROGRESS-EXISTS',
-        message: `Progress file exists with status: ${existingProgress.status}. Use --force to overwrite.`,
-        existing_status: existingProgress.status,
-        existing_executor_id: existingProgress.executor_id
-      };
-    }
-  }
-
-  // Ensure output directory exists
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-  }
-
-  // Generate executor ID
-  const execId = executorId || generateExecutorId(projectId);
-
-  // Extract execution order
+function buildInitialProgress(planPath, plan, planType, projectId, execId) {
   const executionOrder = extractExecutionOrder(plan);
-  const minimumSubphases = calculateMinimumSubphases(executionOrder.length);
-
-  // Extract checkpoints
   const checkpoints = extractCheckpoints(plan);
-
-  // Build progress object
   const now = new Date().toISOString();
-  const progress = {
+
+  return {
     executor_id: execId,
     plan_type: planType,
     plan_path: planPath.replace(/\\/g, '/'),
     started: now,
     status: 'INITIALIZING',
     hard_rules: {
-      minimum_subphases: minimumSubphases,
+      minimum_subphases: calculateMinimumSubphases(executionOrder.length),
       completed_count: 0,
       minimum_met: false,
       minimum_rule: getMinimumSubphasesRuleText(),
@@ -236,15 +145,87 @@ function initProgress(options) {
     },
     errors: []
   };
+}
 
-  // Remove undefined fields
+/**
+ * @owner mais_ops_docs_one
+ * Initialize progress_executor.json
+ */
+function initProgress(options) {
+  const { planPath, executorId, force = false } = options;
+
+  const fullPlanPath = path.isAbsolute(planPath)
+    ? planPath
+    : path.join(PROJECT_ROOT, planPath);
+
+  if (!fs.existsSync(fullPlanPath)) {
+    return {
+      success: false,
+      error: 'PLAN-NOT-FOUND',
+      message: `Plan file not found: ${planPath}`
+    };
+  }
+
+  let plan;
+  try {
+    plan = readJson(fullPlanPath);
+  } catch (e) {
+    return {
+      success: false,
+      error: 'PLAN-INVALID-JSON',
+      message: `Cannot parse plan: ${e.message}`
+    };
+  }
+
+  if (!plan.metadata || !plan.metadata.project_id) {
+    return {
+      success: false,
+      error: 'PLAN-MISSING-METADATA',
+      message: 'Plan missing metadata.project_id'
+    };
+  }
+
+  const projectId = plan.metadata.project_id;
+  let planType = 'TRADITIONAL';
+  if (plan.metadata.methodology === 'ATDD' || planPath.includes('_atdd.json')) {
+    planType = 'ATDD';
+  }
+
+  const outputDir = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor');
+  const progressPath = path.join(outputDir, 'progress_executor.json');
+
+  if (fs.existsSync(progressPath) && !force) {
+    let existingProgress;
+    try {
+      existingProgress = readJson(progressPath);
+    } catch (e) {
+      // Continue
+    }
+
+    if (existingProgress && existingProgress.status !== 'COMPLETED' && existingProgress.status !== 'ABORTED') {
+      return {
+        success: false,
+        error: 'PROGRESS-EXISTS',
+        message: `Progress file exists with status: ${existingProgress.status}. Use --force to overwrite.`,
+        existing_status: existingProgress.status,
+        existing_executor_id: existingProgress.executor_id
+      };
+    }
+  }
+
+  if (!fs.existsSync(outputDir)) {
+    fs.mkdirSync(outputDir, { recursive: true });
+  }
+
+  const execId = executorId || generateExecutorId(projectId);
+  const progress = buildInitialProgress(planPath, plan, planType, projectId, execId);
+
   Object.keys(progress).forEach(key => {
     if (progress[key] === undefined) {
       delete progress[key];
     }
   });
 
-  // Write progress file
   try {
     fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
   } catch (e) {
@@ -255,11 +236,14 @@ function initProgress(options) {
     };
   }
 
-  // Ensure snapshots directory exists
   const snapshotsDir = path.join(outputDir, 'snapshots', projectId);
   if (!fs.existsSync(snapshotsDir)) {
     fs.mkdirSync(snapshotsDir, { recursive: true });
   }
+
+  const now = new Date().toISOString();
+  const executionOrder = extractExecutionOrder(plan);
+  const checkpoints = extractCheckpoints(plan);
 
   return {
     success: true,
@@ -524,17 +508,15 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else if (result.exists === false) {
-      console.log('[INFO] No progress file found');
+      console.log('[OK] No progress file (fresh start)');
     } else {
-      console.log(`[OK] Executor: ${result.executor_id}`);
-      console.log(`  Status: ${result.status}`);
-      console.log(`  Progress: ${result.completed_count}/${result.total_subphases}`);
+      console.log(`[OK] Progress initialized: ${result.executor_id}`);
+      console.log(`Subphases: ${result.subphases_count}, Plan: ${result.plan_type}`);
     }
   }
 

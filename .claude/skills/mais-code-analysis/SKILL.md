@@ -9,10 +9,10 @@ description: "Code analysis tooling: dead code finder, memory leak detector, dup
 
 ## IA-First Contract
 
-| Aspecto | Valor |
+| Aspect | Value |
 |---------|-------|
 | **Inputs** | project_root, tool_name (findDeadCode / detectMemoryLeaks / findDuplicateCode), options (extensions, threshold, similarity) |
-| **Outputs** | JSON report con findings, summary, recommendation (HEALTHY / REVIEW_SUGGESTED / CLEANUP_REQUIRED / FIX_IMMEDIATELY) |
+| **Outputs** | JSON report with findings, summary, recommendation (HEALTHY / REVIEW_SUGGESTED / CLEANUP_REQUIRED / FIX_IMMEDIATELY) |
 | **Quality Gates** | LINT, BUILD, UNIT |
 | **Error Codes** | CA-NO-FILES: no source files found / CA-PARSE-FAIL: file parsing error / CA-UNSUPPORTED-LANG: language not supported |
 
@@ -258,7 +258,7 @@ function normalizeLine(line) {
 
 ## MAIS+ Integration
 
-Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude/agents/CLAUDE.md` para dispatch de agentes especializados.
+Integration: via Skill tool (invoke with skill name in Claude Code). See `.claude/agents/CLAUDE.md` for specialized agent dispatch.
 
 ---
 

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Project Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+
+/* TIMELINE-CENTRIC SINGLE FLOW -- m10 unique layout */
+.page-wrap{max-width:1000px;margin:0 auto;width:100%;padding:var(--mais-space-6);flex:1;display:flex;flex-direction:column;gap:var(--mais-space-6)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.72rem;font-weight:500}
+.badge-branch{background:rgba(135,206,235,.1);color:var(--mais-sky);border:1px solid rgba(135,206,235,.2);font-family:monospace}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-warn{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.card{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-6)}
+.sec-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+
+/* BRANCH HEADER G-08 */
+.branch-header{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.2);border-radius:16px;padding:var(--mais-space-6);display:flex;align-items:center;gap:var(--mais-space-6);flex-wrap:wrap}
+.branch-main{flex:1}
+.branch-name{font-family:'Clash Display',sans-serif;font-size:1.5rem;font-weight:700;color:var(--mais-blue);margin-bottom:var(--mais-space-2)}
+.branch-meta{display:flex;gap:var(--mais-space-4);flex-wrap:wrap}
+.branch-meta-item{font-size:.8rem;color:rgba(255,255,255,.6)}
+.branch-meta-item strong{color:var(--mais-white)}
+.branch-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-4);text-align:center}
+.bstat-val{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700}
+.bstat-label{font-size:.7rem;color:rgba(255,255,255,.5);margin-top:2px}
+
+/* CHANGELOG DELTA G-03 */
+.changelog-section{margin-bottom:var(--mais-space-2)}
+.changelog-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.cl-item{display:grid;grid-template-columns:80px 1fr auto;gap:var(--mais-space-3);align-items:start;padding:var(--mais-space-3);background:rgba(255,255,255,.02);border-radius:6px;border-left:3px solid transparent;transition:border-color .15s}
+.cl-item:hover{border-left-color:var(--mais-blue)}
+.cl-hash{font-family:monospace;font-size:.72rem;color:var(--mais-blue)}
+.cl-type{display:inline-block;font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:600;margin-bottom:3px}
+.type-feat{background:rgba(50,205,50,.2);color:var(--mais-green)}
+.type-fix{background:rgba(50,205,50,.15);color:var(--mais-green)}
+.type-chore{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5)}
+.cl-msg{font-size:.82rem;color:rgba(255,255,255,.85);line-height:1.4}
+.cl-date{font-size:.7rem;color:rgba(255,255,255,.35);white-space:nowrap}
+
+/* COMMIT VELOCITY CHART */
+.velocity-section{}
+.vel-chart{background:rgba(0,0,0,.15);border-radius:8px;padding:var(--mais-space-4)}
+.vel-bars{display:flex;align-items:flex-end;height:64px;gap:3px}
+.vel-bar{flex:1;border-radius:3px 3px 0 0;background:rgba(50,205,50,.25);min-width:6px;transition:height .5s ease,background .15s}
+.vel-bar:hover{background:var(--mais-blue)}
+.vel-bar:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.vel-labels{display:flex;justify-content:space-between;font-size:.68rem;color:rgba(255,255,255,.35);margin-top:var(--mais-space-1)}
+.vel-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-4);margin-top:var(--mais-space-3);text-align:center}
+.vel-stat-val{font-family:'Clash Display',sans-serif;font-size:1.2rem;font-weight:700}
+.vel-stat-label{font-size:.68rem;color:rgba(255,255,255,.45)}
+
+/* GANTT HORIZONTAL CSS SIGNATURE (m10 unique) */
+.gantt-wrap{overflow-x:auto}
+.gantt-table{width:100%;min-width:700px}
+.gantt-header{display:grid;grid-template-columns:180px 1fr;gap:var(--mais-space-3);margin-bottom:var(--mais-space-2)}
+.gantt-timeline-header{display:flex;gap:0;font-size:.65rem;color:rgba(255,255,255,.35)}
+.gantt-month{flex:1;text-align:center;border-left:1px solid rgba(255,255,255,.06);padding:2px 0}
+.gantt-row{display:grid;grid-template-columns:180px 1fr;gap:var(--mais-space-3);align-items:center;margin-bottom:var(--mais-space-2)}
+.gantt-label{font-size:.78rem;color:rgba(255,255,255,.75);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gantt-track{height:20px;background:rgba(255,255,255,.04);border-radius:100px;position:relative;overflow:hidden}
+.gantt-bar{position:absolute;height:100%;border-radius:100px;display:flex;align-items:center;padding:0 var(--mais-space-2);font-size:.65rem;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden}
+.g-bar-webos{left:0;width:55%;background:linear-gradient(90deg,var(--mais-cyan),rgba(0,191,255,.5))}
+.g-bar-agents{left:20%;width:50%;background:linear-gradient(90deg,var(--mais-cyan),rgba(0,191,255,.6))}
+.g-bar-telegram{left:35%;width:30%;background:linear-gradient(90deg,var(--mais-green),rgba(50,205,50,.6))}
+.g-bar-dashboard{left:50%;width:50%;background:linear-gradient(90deg,var(--mais-lime),rgba(127,255,0,.6));color:var(--mais-navy)}
+.g-bar-rules{left:60%;width:20%;background:rgba(255,215,0,.4)}
+.gantt-today{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.3);pointer-events:none}
+
+/* RELEASE READINESS CHECKLIST */
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--mais-space-2)}
+.check-item{display:flex;align-items:center;gap:var(--mais-space-2);padding:var(--mais-space-2);border-radius:6px;background:rgba(255,255,255,.02);font-size:.8rem}
+.chk-ok{color:var(--mais-green)}
+.chk-warn{color:#FFD700}
+.chk-fail{color:#FF6B6B}
+.chk-text{flex:1}
+
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:768px){.branch-header{flex-direction:column}.checklist{grid-template-columns:1fr}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header style="background:var(--mais-bg-elevated);border-bottom:1px solid rgba(30,144,255,.15);padding:var(--mais-space-3) var(--mais-space-6);display:flex;align-items:center;gap:var(--mais-space-4)" role="banner">
+  <span style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.2rem">Project Delivery</span>
+  <span style="font-size:.8rem;color:var(--mais-sky)">CHANGELOG &bull; Branch Status &bull; PR Pipeline &bull; DS-07 / DS-14</span>
+  <div style="flex:1"></div>
+  <span class="badge badge-pass">GATE PASS</span>
+  <button class="btn" aria-label="Sincronizar con git" style="margin-left:var(--mais-space-2)">Git Sync</button>
+</header>
+
+<main id="main">
+<div class="page-wrap">
+
+  <!-- BRANCH STATUS G-08 -->
+  <section aria-labelledby="branch-title">
+    <h2 id="branch-title" style="font-family:'Clash Display',sans-serif;font-size:.8rem;font-weight:600;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-3)">Branch Status &mdash; G-08</h2>
+    <div class="branch-header">
+      <div class="branch-main">
+        <div class="branch-name">feature/dashboard</div>
+        <div class="branch-meta">
+          <div class="branch-meta-item">Target: <strong>master</strong></div>
+          <div class="branch-meta-item">HEAD: <strong style="font-family:monospace">f8fda19</strong></div>
+          <div class="branch-meta-item">Last push: <strong>2026-03-05</strong></div>
+        </div>
+        <div style="margin-top:var(--mais-space-3);display:flex;gap:var(--mais-space-2);flex-wrap:wrap">
+          <span class="badge badge-branch">feature/dashboard</span>
+          <span class="badge badge-pass">GATE PASS</span>
+          <span class="badge badge-warn">106 CC violations</span>
+        </div>
+      </div>
+      <div class="branch-stats" role="list" aria-label="Estadisticas de la rama">
+        <div role="listitem" style="text-align:center">
+          <div class="bstat-val" style="color:var(--mais-green)">270</div>
+          <div class="bstat-label">Total commits</div>
+        </div>
+        <div role="listitem" style="text-align:center">
+          <div class="bstat-val" style="color:var(--mais-green)">93</div>
+          <div class="bstat-label">Features</div>
+        </div>
+        <div role="listitem" style="text-align:center">
+          <div class="bstat-val" style="color:var(--mais-cyan)">60</div>
+          <div class="bstat-label">Fixes</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHANGELOG DELTA G-03 -->
+  <section aria-labelledby="cl-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--mais-space-4)">
+      <h2 id="cl-title" class="sec-title">CHANGELOG Delta &mdash; G-03 (DS-07)</h2>
+      <span style="font-size:.75rem;color:rgba(255,255,255,.4)">Generated 2026-03-05 11:06 UTC</span>
+    </div>
+    <div class="changelog-list" role="list" aria-label="Ultimos 5 commits del changelog">
+      <article class="cl-item" role="listitem">
+        <div class="cl-hash">f8fda19</div>
+        <div>
+          <span class="cl-type type-feat">feat</span>
+          <div class="cl-msg">(prompts): rewrite 28-defDashboard to v2.0 &mdash; WebOS-FULL mode + 25 curated features</div>
+        </div>
+        <div class="cl-date">05 mar 2026</div>
+      </article>
+      <article class="cl-item" role="listitem">
+        <div class="cl-hash">db9b7ca</div>
+        <div>
+          <span class="cl-type type-feat">feat</span>
+          <div class="cl-msg">(agents): add DELEGATE clause to all 34 agent descriptions</div>
+        </div>
+        <div class="cl-date">05 mar 2026</div>
+      </article>
+      <article class="cl-item" role="listitem">
+        <div class="cl-hash">1af8b9a</div>
+        <div>
+          <span class="cl-type type-chore">chore</span>
+          <div class="cl-msg">(merge): integrate post-PR-34 runtime state from feature/agents-refactor</div>
+        </div>
+        <div class="cl-date">04 mar 2026</div>
+      </article>
+      <article class="cl-item" role="listitem">
+        <div class="cl-hash">2850318</div>
+        <div>
+          <span class="cl-type type-chore">chore</span>
+          <div class="cl-msg">(framework): update runtime state + metrics post-PR-34</div>
+        </div>
+        <div class="cl-date">04 mar 2026</div>
+      </article>
+      <article class="cl-item" role="listitem">
+        <div class="cl-hash">a667cee</div>
+        <div>
+          <span class="cl-type type-chore">chore</span>
+          <div class="cl-msg">Merge PR #34</div>
+        </div>
+        <div class="cl-date">04 mar 2026</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- COMMIT VELOCITY -->
+  <section class="velocity-section card" aria-labelledby="vel-title">
+    <h2 id="vel-title" class="sec-title">Commit Velocity</h2>
+    <div class="vel-chart">
+      <div class="vel-bars" role="img" aria-label="Barras de velocidad de commits por dia de la ultima semana">
+        <div class="vel-bar" style="height:28%" tabindex="0" aria-label="Dia 1: ~14 commits"></div>
+        <div class="vel-bar" style="height:40%" tabindex="0" aria-label="Dia 2: ~20 commits"></div>
+        <div class="vel-bar" style="height:55%" tabindex="0" aria-label="Dia 3: ~28 commits"></div>
+        <div class="vel-bar" style="height:48%" tabindex="0" aria-label="Dia 4: ~24 commits"></div>
+        <div class="vel-bar" style="height:62%" tabindex="0" aria-label="Dia 5: ~31 commits"></div>
+        <div class="vel-bar" style="height:75%" tabindex="0" aria-label="Dia 6: ~38 commits"></div>
+        <div class="vel-bar" style="height:100%;background:var(--mais-green)" tabindex="0" aria-label="Dia 7 hoy: 50+ commits"></div>
+      </div>
+      <div class="vel-labels" aria-hidden="true">
+        <span>7d ago</span><span></span><span></span><span></span><span></span><span></span><span>today</span>
+      </div>
+    </div>
+    <div class="vel-stats" role="list" aria-label="Estadisticas de velocidad">
+      <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-green)">31.9</div><div class="vel-stat-label">commits/dia (7d)</div></div>
+      <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-green)">9.0</div><div class="vel-stat-label">commits/dia (30d)</div></div>
+      <div role="listitem"><div class="vel-stat-val" style="color:var(--mais-cyan)">270</div><div class="vel-stat-label">total commits (30d)</div></div>
+    </div>
+  </section>
+
+  <!-- GANTT HORIZONTAL CSS SIGNATURE (m10 unique) -->
+  <section class="card" aria-labelledby="gantt-title">
+    <h2 id="gantt-title" class="sec-title">Feature Timeline &mdash; Gantt Horizontal CSS</h2>
+    <div class="gantt-wrap">
+      <div class="gantt-table" role="img" aria-label="Gantt horizontal de features del framework MAIS+: WebOS, Agents, Telegram, Dashboard, Rules desde febrero hasta marzo 2026">
+        <div class="gantt-header">
+          <div style="font-size:.68rem;color:rgba(255,255,255,.35)">Feature</div>
+          <div class="gantt-timeline-header" aria-hidden="true">
+            <div class="gantt-month">Jan</div>
+            <div class="gantt-month">Feb</div>
+            <div class="gantt-month">Mar</div>
+            <div class="gantt-month">Apr</div>
+          </div>
+        </div>
+        <div class="gantt-row">
+          <div class="gantt-label" title="WebOS development">WebOS</div>
+          <div class="gantt-track"><div class="gantt-bar g-bar-webos">WebOS v1.0</div><div class="gantt-today" style="left:90%"></div></div>
+        </div>
+        <div class="gantt-row">
+          <div class="gantt-label" title="Agents refactor v2.1.x">Agents v2.1.x</div>
+          <div class="gantt-track"><div class="gantt-bar g-bar-agents">34 agents refactor</div></div>
+        </div>
+        <div class="gantt-row">
+          <div class="gantt-label" title="Telegram integration">Telegram</div>
+          <div class="gantt-track"><div class="gantt-bar g-bar-telegram">SDK Bridge</div></div>
+        </div>
+        <div class="gantt-row">
+          <div class="gantt-label" title="Dashboard implementation">Dashboard</div>
+          <div class="gantt-track"><div class="gantt-bar g-bar-dashboard">28-defDashboard</div></div>
+        </div>
+        <div class="gantt-row">
+          <div class="gantt-label" title="Rules + hardening">Rules + Hardening</div>
+          <div class="gantt-track"><div class="gantt-bar g-bar-rules">v10.3.2</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:var(--mais-space-4);margin-top:var(--mais-space-3);font-size:.72rem;color:rgba(255,255,255,.4);flex-wrap:wrap">
+      <span>&#9632; <span style="background:var(--mais-blue);display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle"></span> WebOS</span>
+      <span>&#9632; <span style="background:var(--mais-cyan);display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle"></span> Agents</span>
+      <span>&#9632; <span style="background:var(--mais-green);display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle"></span> Telegram</span>
+      <span>&#9632; <span style="background:var(--mais-lime);display:inline-block;width:12px;height:4px;border-radius:2px;vertical-align:middle"></span> Dashboard (en curso)</span>
+    </div>
+  </section>
+
+  <!-- RELEASE READINESS CHECKLIST -->
+  <section class="card" aria-labelledby="release-title">
+    <h2 id="release-title" class="sec-title">Release Readiness</h2>
+    <div class="checklist" role="list" aria-label="Checklist de preparacion para release">
+      <div class="check-item" role="listitem"><span class="chk-ok" aria-label="OK">&#10003;</span><span class="chk-text">Release gate PASS</span></div>
+      <div class="check-item" role="listitem"><span class="chk-ok" aria-label="OK">&#10003;</span><span class="chk-text">34 agents registrados</span></div>
+      <div class="check-item" role="listitem"><span class="chk-ok" aria-label="OK">&#10003;</span><span class="chk-text">38 skills disponibles</span></div>
+      <div class="check-item" role="listitem"><span class="chk-ok" aria-label="OK">&#10003;</span><span class="chk-text">Memory 3-tier online</span></div>
+      <div class="check-item" role="listitem"><span class="chk-fail" aria-label="FAIL">&#10007;</span><span class="chk-text">CleanCode: 106 violations (N-RULE-0001)</span></div>
+      <div class="check-item" role="listitem"><span class="chk-warn" aria-label="WARN">&#9651;</span><span class="chk-text">Rules drift detectado (N-RULE-0002)</span></div>
+      <div class="check-item" role="listitem"><span class="chk-warn" aria-label="WARN">&#9651;</span><span class="chk-text">Frontmatter YAML missing (N-RULE-0003)</span></div>
+      <div class="check-item" role="listitem"><span class="chk-ok" aria-label="OK">&#10003;</span><span class="chk-text">Branch: feature/dashboard (activo)</span></div>
+    </div>
+    <div style="margin-top:var(--mais-space-4);padding:var(--mais-space-3);background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.15);border-radius:8px;font-size:.8rem;color:rgba(255,255,255,.7)">
+      <strong style="color:#FFD700">NOTA</strong>: Produccion bloqueada por 106 CC violations. Ejecutar <code style="background:rgba(0,0,0,.2);padding:1px 6px;border-radius:3px;font-size:.75rem">/mais_fixer</code> para proceder.
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Project Delivery &bull; m10 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m10_layout',JSON.stringify({ts:Date.now(),branch:'feature/dashboard'}));}catch(e){}
+  // Velocity bar tooltips via keyboard
+  document.querySelectorAll('.vel-bar').forEach(function(bar){
+    bar.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();this.style.background='var(--mais-green)';}
+    });
+  });
+})();
+</script>
+</body>
+</html>

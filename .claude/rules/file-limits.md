@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-004
-domain: ops
-tier: all
-enforcement: automated
-last_verified: 2026-03-05
+description: File size limits for CLAUDE.md cascade (SOT <=200 LOC, others <=100 LOC) and rules/*.md files (base <=200 LOC, domain stubs <=75 LOC, workflow <=100 LOC)
 ---
 # File Limits Rules -- MAIS+ v10.3.2
 

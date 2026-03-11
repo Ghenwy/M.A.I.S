@@ -1,9 +1,5 @@
 ---
-id: RULE-ALL-001
-domain: all
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: MAIS+ base rules (non-negotiable) for no simulation, contract integrity, context reading (Memory/ files at session start), root garbage prevention (.claude/Framework/temp/), ASCII 7-bit encoding, portable paths, and MCP infrastructure requirements
 ---
 # MAIS+ Framework - Base Rules (AI-first)
 
@@ -69,16 +65,16 @@ last_verified: 2026-03-05
 - **Never multiply** variants of same module/script (e.g., `*-original`, `*-fixed`, `*-refactored`).
 - **If refactor**: single evolution line (the official file) + validation. If needed, use branch/commit, not duplicate files.
 
-## 5. Directory Creation Verification (MANDATORY)
+## 4. Directory Creation Verification (MANDATORY)
 - **ALWAYS verify existing structure** before creating new directories.
 - **Search first**: `find . -type d -name "*keyword*"`, then check canonical locations.
 - **Canonical**: playBooks/ | docs/ | Framework/docs/ | Framework/plans/ | Framework/temp/ | Framework/reports/
 - **Confirm** with user if multiple valid locations exist. Never create blindly.
 
-## 6. Heavy Command Dispatch (Token Limit Protection)
-- **Commands producing >10K tokens** (mais_prd_gen, mais_plan_creator, mais_executor, mais_dev_team): use **Task tool** (no output limit) instead of Skill tool (capped by `CLAUDE_CODE_MAX_OUTPUT_TOKENS`).
-- **Skill tool**: valid for lightweight invocations (<10K output). If truncation detected, retry via Task tool with the correct `subagent_type` from the command frontmatter `agent:` field.
-- **NEVER increase** `CLAUDE_CODE_MAX_OUTPUT_TOKENS` globally beyond 16K to compensate. Use Task dispatch.
+## 5. Heavy Command Dispatch (Token Limit Protection)
+- **Commands producing >10K tokens** (mais_prd_gen, mais_plan_creator, mais_executor, mais_dev_team): use **Agent tool** (no output limit) instead of Skill tool (capped by `CLAUDE_CODE_MAX_OUTPUT_TOKENS`).
+- **Skill tool**: valid for lightweight invocations (<10K output). If truncation detected, retry via Agent tool with the correct `subagent_type` from the command frontmatter `agent:` field.
+- **NEVER increase** `CLAUDE_CODE_MAX_OUTPUT_TOKENS` globally beyond 16K to compensate. Use Agent dispatch.
 
 ---
 
@@ -131,22 +127,9 @@ IF MCP tool NOT available:
 
 ---
 
-# Extended Rules (separate files)
+# Extended Rules
 
-- **GitHub Operations**: `.claude/rules/github-rules.md` (mandatory skill usage, issue sync, playbook)
-- **Slash Commands**: `.claude/rules/slash-rules.md` (HR-001 recognition, HR-002 invocation, HR-003 no simulation)
-- **Auto-Commit**: `.claude/rules/auto-commit-rules.md` (commit after verified changes, pre-commit gate)
-- **File Limits**: `.claude/rules/file-limits.md` (LOC limits for CLAUDE.md and rules/*.md)
-- **Behaviour**: `.claude/rules/behaviour.md` (AI-first mode, evidence, response format, prohibitions)
-- **Develop Basics**: `.claude/rules/develop_basics.md` (CleanCode gates, architecture, error handling, paths)
-- **Security**: `.claude/rules/security.md` (code prohibitions, secrets, HTTP, TypeScript strict)
-- **Frontend**: `.claude/rules/frontend.md` (DOM security, components, state, a11y, performance)
-- **Backend**: `.claude/rules/backend.md` (external calls, DB, service boundaries, logging)
-- **QA Testing**: `.claude/rules/QA_testing.md` (scope matrix gates, pyramid, coverage, mocks)
-- **Commands/Skills**: `.claude/rules/commands_skills.md` (contracts, invocation, output routing)
-- **Documentation**: `.claude/rules/documentation.md` (language, comments, ADRs, changelog)
-- **Playbooks**: `.claude/rules/playbooks.md` (canonical location, structure, maintenance)
-- **Actualization**: `.claude/rules/actualization.md` (context sync, health check, release gate)
+See `.claude/rules/README.md` for the full index of domain-specific rule files.
 
 ---
 *MAIS+ Framework v10.3.2 | Base Rules | Verified: 2026-03-05*

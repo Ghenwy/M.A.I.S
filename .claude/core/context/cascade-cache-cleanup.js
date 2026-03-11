@@ -25,7 +25,6 @@ function cleanupStaleCache(options = {}) {
   } = options;
 
   if (!fs.existsSync(cacheFile)) {
-    console.log('Cache file not found');
     return { cleaned: 0, remaining: 0 };
   }
 
@@ -122,7 +121,6 @@ function getCacheStats(cacheFile = DEFAULT_CACHE_FILE) {
  */
 function pruneCache(maxSize, cacheFile = DEFAULT_CACHE_FILE) {
   if (!fs.existsSync(cacheFile)) {
-    console.log('Cache file not found');
     return { pruned: 0 };
   }
 
@@ -164,46 +162,25 @@ if (require.main === module) {
 
   if (args.includes('--stats')) {
     const stats = getCacheStats();
-    console.log('\n**Cache Statistics**\n');
-    console.log(`Total entries: ${stats.size}`);
 
     if (stats.size > 0) {
-      console.log('\nBy Age:');
-      console.log(`  Fresh (< 1 day): ${stats.byAge.fresh}`);
-      console.log(`  Recent (1-3 days): ${stats.byAge.recent}`);
-      console.log(`  Old (3-7 days): ${stats.byAge.old}`);
-      console.log(`  Stale (> 7 days): ${stats.byAge.stale}`);
 
-      console.log('\nBy Hits:');
-      console.log(`  Zero hits: ${stats.byHits.zero}`);
-      console.log(`  Low (1-5): ${stats.byHits.low}`);
-      console.log(`  Medium (6-20): ${stats.byHits.medium}`);
-      console.log(`  High (> 20): ${stats.byHits.high}`);
 
-      console.log(`\nTotal hits: ${stats.totalHits}`);
     }
   } else if (args.includes('--prune')) {
     const idx = args.indexOf('--prune');
     const maxSize = parseInt(args[idx + 1]) || 50;
     const result = pruneCache(maxSize);
-    console.log(`Pruned ${result.pruned} entries (max: ${maxSize}, remaining: ${result.remaining})`);
   } else if (args.includes('--dry-run')) {
     const result = cleanupStaleCache({ dryRun: true });
-    console.log('\n**Dry Run Results**\n');
-    console.log(`Would clean: ${result.cleaned} entries`);
-    console.log(`Would keep: ${result.remaining} entries`);
     if (result.deleted.length > 0) {
-      console.log('\nEntries to delete:');
       result.deleted.forEach(d => {
-        console.log(`  - ${d.key} (${d.age} days old, ${d.hits} hits)`);
       });
     }
   } else {
     // Default: run cleanup
     const maxAgeDays = parseInt(args.find(a => a.startsWith('--days='))?.split('=')[1]) || 7;
     const result = cleanupStaleCache({ maxAgeDays });
-    console.log(`Cleaned ${result.cleaned} stale entries (>${maxAgeDays} days old, 0 hits)`);
-    console.log(`Remaining: ${result.remaining} entries`);
   }
 }
 

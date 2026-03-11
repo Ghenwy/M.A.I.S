@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Bot Commands - Telegram command handlers for bot-daemon
@@ -180,7 +181,7 @@ function registerStopCommand(bot, ctrlCfg, shutdownFn) {
         try {
           const { execFileSync } = require('child_process');
           execFileSync('tmux', ['send-keys', '-t', stopState.tmux_target, 'C-c', ''], { timeout: 3000, stdio: 'pipe' });
-        } catch (_e) {}
+        } catch (_e) { /* intentional: command handler cleanup */ }
       }
       shutdownFn();
     } catch (e) {
@@ -220,18 +221,18 @@ function registerLogCommand(bot, ctrlCfg) {
       appendAuditLog({ event: 'CMD_LOG', userId });
       let content = '';
       try {
-        if (fs.existsSync(LOG_FILE)) {
-          content = fs.readFileSync(LOG_FILE, 'utf8');
-          const lines = content.split('\n');
+        if (!fs.existsSync(LOG_FILE) && !fs.existsSync(AUDIT_LOG)) {
+          content = 'Log no disponible. No hay bot-daemon.log ni audit log.';
+        } else if (fs.existsSync(LOG_FILE)) {
+          const raw = fs.readFileSync(LOG_FILE, 'utf8');
+          const lines = raw.split('\n');
           content = lines.slice(-50).join('\n');
-        } else if (fs.existsSync(AUDIT_LOG)) {
+        } else {
           // Fallback: show audit log (human-readable summary)
           const raw = fs.readFileSync(AUDIT_LOG, 'utf8').trim();
           const entries = raw.split('\n').slice(-20);
           content = 'Audit log (ultimas ' + entries.length + ' entradas):\n' +
             entries.map(l => { try { const e = JSON.parse(l); return e.ts + ' ' + e.event + (e.userId ? ' u:' + e.userId : ''); } catch(_) { return l; } }).join('\n');
-        } else {
-          content = 'Log no disponible. No hay bot-daemon.log ni audit log.';
         }
       } catch (_e) {
         content = 'Error leyendo logs.';

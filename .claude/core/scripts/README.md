@@ -180,28 +180,6 @@ node mais-learn-auto.js   # Auto-detects session, extracts learnings, writes to 
 
 ---
 
-### contract-evolution-tracker.js
-**Purpose**: Tracks API schema changes for backend platform contracts.
-
-**Usage**:
-```bash
-# Record a change
-node contract-evolution-tracker.js --record --endpoint "/api/users" --change "added field: role"
-
-# Mark as breaking
-node contract-evolution-tracker.js --record --endpoint "/api/users" --change "removed field: id" --breaking
-
-# View history
-node contract-evolution-tracker.js --history --endpoint "/api/users"
-
-# List breaking changes
-node contract-evolution-tracker.js --breaking
-```
-
-**Output**: JSON with operation result. Stores in `.claude/Framework/DocContratos/`.
-
----
-
 ### status-line.js
 **Purpose**: ZhipuAI quota monitor for Claude Code with cross-platform support.
 
@@ -830,21 +808,6 @@ node correction-metrics.js --report           # Generate markdown report
 
 ## Toon (toon/)
 
-### toon-sync.js
-**Purpose**: Syncs JSON files to TOON format for token optimization (30-60% savings).
-
-**Usage**:
-```bash
-node toon-sync.js              # Sync all eligible files
-node toon-sync.js --check      # Only check, don't write
-node toon-sync.js --stats      # Show statistics
-node toon-sync.js --verbose    # Show all details
-```
-
-**Output**: Console output with sync statistics.
-
----
-
 ### toon-manager.js
 **Purpose**: Dual-storage manager for TOON cache. Module, not executable.
 
@@ -856,28 +819,6 @@ ToonManager.write('.claude/Memory/agentMemory.json', data);
 ```
 
 **Behavior**: Read prefers TOON, write invalidates TOON cache.
-
----
-
-## A11y (a11y/)
-
-### a11y-quick-checks.js
-**Purpose**: Accessibility validation for frontend components.
-
-**Usage**:
-```bash
-node a11y-quick-checks.js --score --component "./src/Button.tsx"
-node a11y-quick-checks.js --autofix --violation "missing-alt"
-node a11y-quick-checks.js --check focus-ring --path "./src/"
-node a11y-quick-checks.js --check alt-text --path "./src/"
-node a11y-quick-checks.js --check contrast --path "./src/"
-node a11y-quick-checks.js --check dead-css --css "./styles.css" --html "./src/"
-node a11y-quick-checks.js --check aria-role --path "./src/"
-```
-
-**Check Types**: `focus-ring`, `alt-text`, `contrast`, `dead-css`, `aria-role`
-
-**Output**: JSON with violations and auto-fix templates.
 
 ---
 

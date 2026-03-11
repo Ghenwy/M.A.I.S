@@ -1,121 +1,309 @@
-version: "2025.12-General-v5.0"
-stack: { domain: general, language: polyglot, philosophy: "clean_code_with_limits" }
-
+version: 2025.12-General-v5.0
+stack:
+  domain: general
+  language: polyglot
+  philosophy: clean_code_with_limits
 metadata:
-  description: "Estandar General - determinista, medible y operativo para agentes"
-  enforced_by: ["CM.PlanExecutor","CM.TaskBrief","CM.DeepDebugger","dynamic_agents/*"]
-  qa_hooks: { validation_matrix_required: true, lint_profile: "general-core" }
-
+  description: Estandar General - determinista, medible y operativo para agentes
+  enforced_by:
+    - CM.PlanExecutor
+    - CM.TaskBrief
+    - CM.DeepDebugger
+    - dynamic_agents/*
+  qa_hooks:
+    validation_matrix_required: true
+    lint_profile: general-core
+  confidence_score: 0.95
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Complex algorithms may need higher CCN
+  last_verified: '2026-03-09'
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
   gates:
     strict: true
-    complexity_limit: 15          # CCN max por funcion (alineado industry)
-    function_size_limit: 125      # LOC por funcion (no en blanco) - industry standard
-    module_size_limit: 650        # LOC por archivo (no en blanco) - enterprise viable
-    nesting_depth_limit: 5        # profundidad permitida para validaciones complejas
-
+    complexity_limit: 15
+    function_size_limit: 125
+    module_size_limit: 650
+    nesting_depth_limit: 5
+  security_critical_rules:
+    - GEN-CONFIG-001
+  quick_check:
+    - GEN-COMPLEXITY-001
 scan:
-  include: ["**/*.{js,ts,py,java,go,rs,php,c,cpp,cs,rb,kt,swift,dart,sql,sh,vue,html,css}"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/target/**","**/vendor/**","**/.git/**","**/coverage/**","**/tmp/**","**/public/**","**/*.min.*","**/*.{test,spec}.*"]
-
+  include:
+    - '**/*.{js,ts,py,java,go,rs,php,c,cpp,cs,rb,kt,swift,dart,sql,sh,vue,html,css}'
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/target/**'
+    - '**/vendor/**'
+    - '**/.git/**'
+    - '**/coverage/**'
+    - '**/tmp/**'
+    - '**/public/**'
+    - '**/*.min.*'
+    - '**/*.{test,spec}.*'
 core_principles:
   - extreme_functional_simplicity: true
   - abstraction_with_criteria: true
   - operational_immutability: true
   - concise_observability: true
   - traceable_outcomes: true
-
 anti_patterns:
-  - { id: GEN-COMPLEXITY-001, name: "Funciones grandes/CCN alto", severity: high, detect:{ heuristics:["function_over_125_lines","complexity_over_15","nested_conditionals_depth_gt_5"] }, remediation: "Extrae helpers puros; divide responsabilidades." }
-  - { id: GEN-SIZE-001, name:"Modulos >650 LOC", severity: medium, detect:{ heuristics:["module_over_650_lines","too_many_exports"] }, remediation:"Particionar por cohesion; 1 proposito/modulo." }
-  - { id: GEN-ABSTRACTION-001, name:"Herencia/jerarquias profundas", severity: medium, detect:{ heuristics:["deep_inheritance","abstract_base_without_variants"] }, remediation:"Composicion > herencia; contratos minimos." }
-  - { id: GEN-CONFIG-001, name:"Config sin validar / secretos hardcodeados", severity: critical, detect:{ heuristics:["env_access_without_validation","hardcoded_secrets"] }, remediation:"Validar en arranque; fallar rapido y claro." }
-  - { id: GEN-ERRORS-001, name:"Capturas silenciosas", severity: medium, detect:{ patterns:["catch \\(.*\\) \\{\\s*\\}","except:\\s*pass","catch\\s*\\([^)]+\\)\\s*\\{\\s*\\}"] }, remediation:"Log estructurado (correlation-id, causa) y mapeo." }
-  - { id: GEN-MUTABILITY-001, name:"Estado mutable compartido", severity: high, detect:{ heuristics:["shared_mutable_state","missing_thread_safety","global_variables"] }, remediation:"Inmutabilidad o primitivas thread-safe; aislar side-effects." }
-  - { id: GEN-DEPENDENCY-001, name:"Acoplamiento duro a dependencias", severity: medium, detect:{ heuristics:["hard_coded_dependencies","new_in_constructor","singleton_abuse"] }, remediation:"DI funcional/puertos; seams para tests." }
-
+  - id: GEN-COMPLEXITY-001
+    name: Funciones grandes/CCN alto
+    severity: high
+    detect:
+      heuristics:
+        - function_over_125_lines
+        - complexity_over_15
+        - nested_conditionals_depth_gt_5
+    remediation: Extrae helpers puros; divide responsabilidades.
+  - id: GEN-SIZE-001
+    name:"Modulos >650 LOC": null
+    severity: medium
+    detect:
+      heuristics:
+        - module_over_650_lines
+        - too_many_exports
+    remediation:"Particionar por cohesion; 1 proposito/modulo.": null
+  - id: GEN-ABSTRACTION-001
+    name:"Herencia/jerarquias profundas": null
+    severity: medium
+    detect:
+      heuristics:
+        - deep_inheritance
+        - abstract_base_without_variants
+    remediation:"Composicion > herencia; contratos minimos.": null
+  - id: GEN-CONFIG-001
+    name:"Config sin validar / secretos hardcodeados": null
+    severity: critical
+    detect:
+      heuristics:
+        - env_access_without_validation
+        - hardcoded_secrets
+    remediation:"Validar en arranque; fallar rapido y claro.": null
+  - id: GEN-ERRORS-001
+    name:"Capturas silenciosas": null
+    severity: medium
+    detect:
+      patterns:
+        - catch \(.*\) \{\s*\}
+        - except:\s*pass
+        - catch\s*\([^)]+\)\s*\{\s*\}
+    remediation:"Log estructurado (correlation-id: null
+    causa) y mapeo.": null
+  - id: GEN-MUTABILITY-001
+    name:"Estado mutable compartido": null
+    severity: high
+    detect:
+      heuristics:
+        - shared_mutable_state
+        - missing_thread_safety
+        - global_variables
+    remediation:"Inmutabilidad o primitivas thread-safe; aislar side-effects.": null
+  - id: GEN-DEPENDENCY-001
+    name:"Acoplamiento duro a dependencias": null
+    severity: medium
+    detect:
+      heuristics:
+        - hard_coded_dependencies
+        - new_in_constructor
+        - singleton_abuse
+    remediation:"DI funcional/puertos; seams para tests.": null
 clean_patterns:
-  - { id: CLEAN-IMMUTABILITY-001, name:"Inmutabilidad/funciones puras", benefits:["thread_safety","predictability","testing"], implementation:"Readonly/final; nuevas instancias." }
-  - { id: CLEAN-SRP-001, name:"Single Responsibility (moderno)", benefits:["maintainability","testability"], implementation:"1 funcion=1 responsabilidad; CCN<=15; <=125 LOC." }
-  - { id: CLEAN-FUNCTIONAL-DI-001, name:"DI funcional", benefits:["loose_coupling","mocking"], implementation:"Inyectar funciones/puertos; partial application." }
-  - { id: CLEAN-NAMING-001, name:"Nombres expresivos", benefits:["self_documenting"], implementation:"Lenguaje ubicuo; sin abreviaturas opacas." }
-  - { id: CLEAN-COMPOSABILITY-001, name:"Composicion>Herencia", benefits:["flexibilidad","bajo acoplamiento"], implementation:"Delegacion explicita; interfaces pequenas." }
-
+  - id: CLEAN-IMMUTABILITY-001
+    name:"Inmutabilidad/funciones puras": null
+    benefits:
+      - thread_safety
+      - predictability
+      - testing
+    implementation:"Readonly/final; nuevas instancias.": null
+  - id: CLEAN-SRP-001
+    name:"Single Responsibility (moderno)": null
+    benefits:
+      - maintainability
+      - testability
+    implementation:"1 funcion=1 responsabilidad; CCN<=15; <=125 LOC.": null
+  - id: CLEAN-FUNCTIONAL-DI-001
+    name:"DI funcional": null
+    benefits:
+      - loose_coupling
+      - mocking
+    implementation:"Inyectar funciones/puertos; partial application.": null
+  - id: CLEAN-NAMING-001
+    name:"Nombres expresivos": null
+    benefits:
+      - self_documenting
+    implementation:"Lenguaje ubicuo; sin abreviaturas opacas.": null
+  - id: CLEAN-COMPOSABILITY-001
+    name:"Composicion>Herencia": null
+    benefits:
+      - flexibilidad
+      - bajo acoplamiento
+    implementation:"Delegacion explicita; interfaces pequenas.": null
 parsing_rules:
   blocks:
-    header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]'
+    header_regex: ^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]
     ignore_code_fences: true
     require_order_strict: true
-
 validation:
-  required_blocks_ordered: { L1_L2:[1,2,3,4,5,6,7,9], L3_L4:[1,2,3,4,5,6,7,8,9] }
+  required_blocks_ordered:
+    L1_L2:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 9
+    L3_L4:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 8
+      - 9
   content_minimums:
-    "6_VALIDACION": { min_checks: 3, each: ["tipo","objetivo","criterio_exito"] }
-    "9_SIGUIENTES_ACCIONES": { min_items: 3, each: ["tarea","duracion","owner"] }
-  limits: { max_output_words: 2000 }
-  fail_messages: { structure:"Estructura invalida.", security:"Credenciales/IDs ficticios.", length:"Salida > limite." }
-
+    6_VALIDACION:
+      min_checks: 3
+      each:
+        - tipo
+        - objetivo
+        - criterio_exito
+    9_SIGUIENTES_ACCIONES:
+      min_items: 3
+      each:
+        - tarea
+        - duracion
+        - owner
+  limits:
+    max_output_words: 2000
+  fail_messages:
+    structure:"Estructura invalida.": null
+    security:"Credenciales/IDs ficticios.": null
+    length:"Salida > limite.": null
 metric_detectors:
-  loc_per_function: { algo:"count_nonblank_lines_between_def_and_next_def", excludes:["comments","closing_braces_only"] }
+  loc_per_function:
+    algo:"count_nonblank_lines_between_def_and_next_def": null
+    excludes:
+      - comments
+      - closing_braces_only
   ccn_per_function:
-    algo: "cyclomatic_complexity_v1"   # if/for/while/case/catch/&&/||/?:/yield from
-    per_language: { python:"radon", js_ts:"eslint-plugin-complexity", java:"PMD", generic:"fallback-ast-walker" }
-  nesting_depth: { algo:"max_nesting_of_blocks" }   # if/switch/loop/try-catch/fn
+    algo: cyclomatic_complexity_v1
+    per_language:
+      python:"radon": null
+      js_ts:"eslint-plugin-complexity": null
+      java:"PMD": null
+      generic:"fallback-ast-walker": null
+  nesting_depth:
+    algo:"max_nesting_of_blocks": null
   silent_catch_patterns:
-    patterns: ['catch \\(.*\\) \\{\\s*\\}','except\\s*[:\\w\\s,]*:\\s*pass','catch\\s*\\([^)]+\\)\\s*\\{\\s*\\}']
-  module_too_large: { algo:"count_nonblank_lines(file) > 650" }
-
+    patterns:
+      - catch \\(.*\\) \\{\\s*\\}
+      - except\\s*[:\\w\\s,]*:\\s*pass
+      - catch\\s*\\([^)]+\\)\\s*\\{\\s*\\}
+  module_too_large:
+    algo:"count_nonblank_lines(file) > 650": null
 decision_policy:
-  rule_eval: "FAIL si cualquier detector de la regla es true"
+  rule_eval: FAIL si cualquier detector de la regla es true
   gates_eval:
-    complexity_limit:  "FAIL si max(CCN) > 15"
-    function_size:     "FAIL si LOC_fn > 125"
-    module_size:       "FAIL si LOC_file > 650"
-    nesting_depth:     "FAIL si depth > 5"
-  overall_status: "FAIL si existe >=1 FAIL critico o >2 FAIL no criticos"
-
+    complexity_limit: FAIL si max(CCN) > 15
+    function_size: FAIL si LOC_fn > 125
+    module_size: FAIL si LOC_file > 650
+    nesting_depth: FAIL si depth > 5
+  overall_status: FAIL si existe >=1 FAIL critico o >2 FAIL no criticos
 logging:
-  base_dir: ".claude/Framework/logs"
-  categories: ["agent","command","validator","linter","executor","error","audit"]
-  filename_format: "<utc>__<project>__<agent>__<category>.log"
-  fields_min: ["timestamp_utc","project","agent","category","severity","message","ref"]
-  rotation: { max_file_mb: 10, max_files: 10 }
+  base_dir: .claude/Framework/logs
+  categories:
+    - agent
+    - command
+    - validator
+    - linter
+    - executor
+    - error
+    - audit
+  filename_format: <utc>__<project>__<agent>__<category>.log
+  fields_min:
+    - timestamp_utc
+    - project
+    - agent
+    - category
+    - severity
+    - message
+    - ref
+  rotation:
+    max_file_mb: 10
+    max_files: 10
   retention_days: 30
-  write_rules: ["Siempre JSON-line por evento; crear base_dir si no existe.", "Redactar secretos si se detectan patrones sensibles."]
+  write_rules:
+    - Siempre JSON-line por evento; crear base_dir si no existe.
+    - Redactar secretos si se detectan patrones sensibles.
   special_artifacts:
-    matrix_json: "<utc>__<project>__validation_matrix.json"
-    summary_json: "<utc>__<project>__summary.json"
-
+    matrix_json: <utc>__<project>__validation_matrix.json
+    summary_json: <utc>__<project>__summary.json
 logging_contract:
   jsonl_example: |
     {"ts":"2025-11-12T10:05:33Z","project":"CM","agent":"PlanExecutor","category":"validator","severity":"info","rule_id":"GEN-COMPLEXITY-001","result":"fail","evidence":"src/x.ts:42-110 CCN=13"}
   json_schema_min:
-    required: ["ts","project","agent","category","severity","message|rule_id"]
-    severity_enum: ["info","warn","error"]
-    result_enum: ["pass","fail"]
-
+    required:
+      - ts
+      - project
+      - agent
+      - category
+      - severity
+      - message|rule_id
+    severity_enum:
+      - info
+      - warn
+      - error
+    result_enum:
+      - pass
+      - fail
 matrix_contract:
-  item: { rule_id:"string", severity:"critical|high|medium|low", result:"pass|fail", evidence_path:"string", advice:"string" }
-  ordering: "sort by rule_id asc"
-
+  item:
+    rule_id:"string": null
+    severity:"critical|high|medium|low": null
+    result:"pass|fail": null
+    evidence_path:"string": null
+    advice:"string": null
+  ordering: sort by rule_id asc
 agent_binding:
-  read_index: ".claude/CORE/cleanCodeRules/cleanCode/index.yaml"
+  read_index: .claude/core/cleanCode/index.yaml
   use_whitelists: true
   enforce_gates: true
-  when_violations: ["Emitir matriz (id, severidad, evidencia, advice).", "Plan de refactor <=5 pasos con tiempos.", "No acciones destructivas sin --confirm."]
-
+  when_violations:
+    - Emitir matriz (id, severidad, evidencia, advice).
+    - Plan de refactor <=5 pasos con tiempos.
+    - No acciones destructivas sin --confirm.
 metrics_kpis:
-  - "ratio_funcs_ccn_le_15 >= 95%"
-  - "funciones_>125_lineas == 0"
-  - "modulos_>650_lineas == 0"
-  - "errores_captura_silenciosa == 0"
-
+  - ratio_funcs_ccn_le_15 >= 95%
+  - funciones_>125_lineas == 0
+  - modulos_>650_lineas == 0
+  - errores_captura_silenciosa == 0
 operational_guidelines:
-  - "Antes de DONE: ejecutar validation_matrix; si se persiste, guardar en logs/matrix_json."
-  - "Archivar evidencias de fixes referenciando rule_id."
-  - "Activar CM.DeepDebugger ante repeticion de defectos del mismo tipo (>=3)."
+  - 'Antes de DONE: ejecutar validation_matrix; si se persiste, guardar en logs/matrix_json.'
+  - Archivar evidencias de fixes referenciando rule_id.
+  - Activar CM.DeepDebugger ante repeticion de defectos del mismo tipo (>=3).

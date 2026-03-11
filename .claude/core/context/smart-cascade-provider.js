@@ -117,20 +117,14 @@ function main() {
   // Handle --stats flag
   if (args.includes('--stats')) {
     const stats = getCacheStats();
-    console.log('\n**Cascade Cache Statistics**\n');
-    console.log(`Total entries: ${stats.size}`);
-    console.log(`Total hits: ${stats.totalHits}`);
     if (stats.size > 0) {
-      console.log(`Hit rate: ${(stats.totalHits / Math.max(stats.size, 1)).toFixed(1)}x`);
     }
 
     if (stats.entries.length > 0) {
-      console.log('\nTop entries:');
       stats.entries
         .sort((a, b) => b.hits - a.hits)
         .slice(0, 5)
         .forEach((e, i) => {
-          console.log(`  ${i + 1}. ${e.scenario || 'unknown'} - ${e.hits} hits - ${e.age} old`);
         });
     }
     return;
@@ -139,7 +133,6 @@ function main() {
   // Handle --clear flag
   if (args.includes('--clear')) {
     const count = clearCache();
-    console.log(`Cache cleared: ${count} entries removed`);
     return;
   }
 
@@ -149,9 +142,7 @@ function main() {
     const scenario = args[scenarioIdx + 1];
     if (scenario) {
       const count = invalidateScenarioCache(scenario);
-      console.log(`Invalidated ${count} entries for scenario: ${scenario}`);
     } else {
-      console.log('Usage: --invalidate <scenario>');
     }
     return;
   }
@@ -172,11 +163,7 @@ function main() {
       prompt_length: context.prompt.length
     }, null, 2));
   } else {
-    console.log(context.prompt);
     if (context.ranking.length > 0) {
-      console.log('\n---');
-      console.log(`Source: ${context.source}`);
-      console.log(`Cache hit: ${context.cache_hit}`);
     }
   }
 }

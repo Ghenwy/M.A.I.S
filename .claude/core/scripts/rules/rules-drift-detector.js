@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Rules Drift Detector
@@ -47,7 +48,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = no drift, 1 = drift detected'
   ].join('\n');
-  console.log(help);
+
 }
 
 function parseArgs(argv) {
@@ -239,18 +240,18 @@ function run(argv) {
   };
 
   if (args.output === 'text') {
-    console.log('Rules Drift Detector v1.0.0');
-    console.log('Canonical sections: ' + result.canonical_sections);
-    console.log('Copies found: ' + result.copies_found);
-    console.log('Result: ' + (result.pass ? 'PASS (no drift)' : 'FAIL (drift detected)'));
+
+
+
+
     if (drifts.length > 0) {
       for (const d of drifts) {
         const status = d.drift ? 'DRIFT' : 'OK';
-        console.log('  [' + d.severity + '] ' + status + ': ' + d.section_title + ' in ' + d.copy_file);
+
       }
     }
   } else {
-    console.log(JSON.stringify(result, null, 2));
+
   }
 
   return result;

@@ -1,156 +1,324 @@
-# .claude/CORE/cleanCodeRules/cleanCode/nodejs.yaml
-version: "2025.12-NodeJS-v4"
-stack: { domain: "backend_node", language: "Node.js (18+ LTS, ESM)", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","javascript","typescript","nodejs"], gates_inherit: true }
-
+version: 2025.12-NodeJS-v4
+stack:
+  domain: backend_node
+  language: Node.js (18+ LTS, ESM)
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - javascript
+    - typescript
+    - nodejs
+  gates_inherit: true
 policy:
-
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high: ["warn","require_review","show_metrics"]
-    medium: ["warn","show_metrics","autofix"]
-    low: ["info","show_metrics","autofix"]
-  gates: # ademas de CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5 (Actualizado 2025.12)
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
     require_esm: true
-    require_types: "prefer TS o JSDoc @typedef"
-    max_open_handles: 2            # en tests/CI al terminar
-    http_timeouts_ms_min: 5000     # serverHeaderTimeout/requestTimeout/keepAliveTimeout
+    require_types: prefer TS o JSDoc @typedef
+    max_open_handles: 2
+    http_timeouts_ms_min: 5000
     body_limit_mb_max: 10
     eventloop_lag_ms_p95_max: 80
     heap_used_mb_p95_max: 1536
     unhandled_rejections_max: 0
-# Limites actualizados por modulo y arquitectura
-    max_functions_per_module: 20    # aumentado desde ~10
-    max_endpoints_per_router: 30    # aumentado desde ~15
-    max_middleware_chain_depth: 10   # aumentado desde ~5
-
+    max_functions_per_module: 20
+    max_endpoints_per_router: 30
+    max_middleware_chain_depth: 10
+  security_critical_rules:
+    - NODE-ASYNC-001
+  quick_check:
+    - NODE-ASYNC-001
 scan:
-
-  include: ["**/*.js","**/*.mjs","**/*.cjs","**/*.ts"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/.vite/**","**/.storybook/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/*.min.js","**/coverage/**","**/*.test.*","**/*.spec.*"]
-
+  include:
+    - '**/*.js'
+    - '**/*.mjs'
+    - '**/*.cjs'
+    - '**/*.ts'
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/.next/**'
+    - '**/.nuxt/**'
+    - '**/.svelte-kit/**'
+    - '**/.vite/**'
+    - '**/.storybook/**'
+    - '**/.turbo/**'
+    - '**/.parcel-cache/**'
+    - '**/.output/**'
+    - '**/.vercel/**'
+    - '**/*.min.js'
+    - '**/coverage/**'
+    - '**/*.test.*'
+    - '**/*.spec.*'
 runtime_basics:
-
-  node_version: ">=18.20"
-  module_system: "ESM por defecto (`type: module`)"
-  process_flags: ["--enable-source-maps"]
-  env_required: ["NODE_ENV","PORT"]
-  env_validation: "valida .env al boot con esquema (zod/joi), falla rapido"
-
+  node_version: '>=18.20'
+  module_system: 'ESM por defecto (`type: module`)'
+  process_flags:
+    - '--enable-source-maps'
+  env_required:
+    - NODE_ENV
+    - PORT
+  env_validation: valida .env al boot con esquema (zod/joi), falla rapido
 anti_patterns:
-
-  - { id: NJS-EVAL-001, name: "eval/new Function/VM sin sandbox", severity: critical, detect: { patterns: ["\\beval\\(","new Function\\(","vm\\.runInNewContext\\("] }, remediation: "Eliminar o usar sandbox real, no VM directo." }
-  - { id: NJS-CHILD-001, name: "child_process sin args seguros", severity: critical, detect: { patterns: ["child_process\\.exec\\(","spawn\\("] }, remediation: "Usar lista blanca de binarios y args; `execFile` preferido; escapar." }
-  - { id: NJS-FS-001, name: "Path traversal en FS", severity: high, detect: { heuristics: ["fs_user_input_path_no_sanitization"] }, remediation: "Normalizar y confinar con `path.resolve` + prefijo permitido." }
-  - { id: NJS-ERR-001, name: "Promesas huerfanas / no `await`", severity: high, detect: { heuristics: ["floating_promises"] }, remediation: "`await/return`; manejar error con mapper." }
-  - { id: NJS-LOG-001, name: "console.log en prod", severity: medium, detect: { patterns: ["console\\.log\\("] }, remediation: "Logger estructurado (pino/winston) con niveles." }
-  - { id: NJS-CONF-001, name: "Config directa desde process.env en core", severity: medium, detect: { heuristics: ["env_access_scattered"] }, remediation: "Capa de config unica + validacion + inyeccion." }
-  - { id: NJS-HTTP-001, name: "HTTP sin limites/tiempos", severity: high, detect: { heuristics: ["express_no_body_limit","server_no_timeouts"] }, remediation: "`limit` en body, `*Timeout` en server, rate-limit." }
-  - { id: NJS-DEP-001, name: "Dependencias sin pin/alta severidad", severity: high, detect: { heuristics: ["package_lock_missing","npm_audit_high_gt_0"] }, remediation: "Bloquear versiones, parchear, `npm audit fix`/sustituir." }
-  - { id: NJS-STREAM-001, name: "Streams sin backpressure", severity: medium, detect: { heuristics: ["stream_pipeline_not_used"] }, remediation: "Usar `pipeline()`/`finished()` y limites de tamano." }
-
+  - id: NJS-EVAL-001
+    name: eval/new Function/VM sin sandbox
+    severity: critical
+    detect:
+      patterns:
+        - \beval\(
+        - new Function\(
+        - vm\.runInNewContext\(
+    remediation: Eliminar o usar sandbox real, no VM directo.
+  - id: NJS-CHILD-001
+    name: child_process sin args seguros
+    severity: critical
+    detect:
+      patterns:
+        - child_process\.exec\(
+        - spawn\(
+    remediation: Usar lista blanca de binarios y args; `execFile` preferido; escapar.
+  - id: NJS-FS-001
+    name: Path traversal en FS
+    severity: high
+    detect:
+      heuristics:
+        - fs_user_input_path_no_sanitization
+    remediation: Normalizar y confinar con `path.resolve` + prefijo permitido.
+  - id: NJS-ERR-001
+    name: Promesas huerfanas / no `await`
+    severity: high
+    detect:
+      heuristics:
+        - floating_promises
+    remediation: '`await/return`; manejar error con mapper.'
+  - id: NJS-LOG-001
+    name: console.log en prod
+    severity: medium
+    detect:
+      patterns:
+        - console\.log\(
+    remediation: Logger estructurado (pino/winston) con niveles.
+  - id: NJS-CONF-001
+    name: Config directa desde process.env en core
+    severity: medium
+    detect:
+      heuristics:
+        - env_access_scattered
+    remediation: Capa de config unica + validacion + inyeccion.
+  - id: NJS-HTTP-001
+    name: HTTP sin limites/tiempos
+    severity: high
+    detect:
+      heuristics:
+        - express_no_body_limit
+        - server_no_timeouts
+    remediation: '`limit` en body, `*Timeout` en server, rate-limit.'
+  - id: NJS-DEP-001
+    name: Dependencias sin pin/alta severidad
+    severity: high
+    detect:
+      heuristics:
+        - package_lock_missing
+        - npm_audit_high_gt_0
+    remediation: Bloquear versiones, parchear, `npm audit fix`/sustituir.
+  - id: NJS-STREAM-001
+    name: Streams sin backpressure
+    severity: medium
+    detect:
+      heuristics:
+        - stream_pipeline_not_used
+    remediation: Usar `pipeline()`/`finished()` y limites de tamano.
 clean_patterns:
-
   - id: NJS-CLEAN-PORTS-001
     name: Puertos/Adaptadores claros
     implementation:
-      - "HTTP/FS/DB como puertos; inyeccion en servicios; sin efectos en import."
+      - HTTP/FS/DB como puertos; inyeccion en servicios; sin efectos en import.
   - id: NJS-CLEAN-ERRORS-001
     name: Errores mapeados
     implementation:
-      - "Errores con `name/code`; middleware traduce a HTTP; no filtrar stack en cliente."
+      - Errores con `name/code`; middleware traduce a HTTP; no filtrar stack en cliente.
   - id: NJS-CLEAN-HTTP-001
     name: Servidor robusto por defecto
-    implementation: ["`requestTimeout`, `keepAliveTimeout`, `headersTimeout`; body-parser con `limit`.", "Helmet, CORS explicito, rate-limit y `compression` medido."]
+    implementation:
+      - '`requestTimeout`, `keepAliveTimeout`, `headersTimeout`; body-parser con `limit`.'
+      - Helmet, CORS explicito, rate-limit y `compression` medido.
   - id: NJS-CLEAN-OBS-001
     name: Observabilidad concisa
     implementation:
-      - "Logger JSON (correlation-id); metricas (Prom/OTel) de latencia/errores."
+      - Logger JSON (correlation-id); metricas (Prom/OTel) de latencia/errores.
   - id: NJS-CLEAN-ASYNC-001
     name: Async estructurado
     implementation:
-      - "No promesas sueltas; `Promise.allSettled` para lotes; cancelacion con AbortController."
-
+      - No promesas sueltas; `Promise.allSettled` para lotes; cancelacion con AbortController.
 checks:
-
-  - { id: NJS-LINT-001, desc: "ESLint estricto sin errores", validate: ["eslint_errors==0"], severity: high }
-  - { id: NJS-SEC-001,  desc: "Superficie peligrosa deshabilitada", validate: ["no_eval==true","child_process_guarded==true","fs_paths_confined==true"], severity: critical }
-  - { id: NJS-CONF-001, desc: "Config central y validada", validate: ["config_schema_ok==true","env_access_only_in_config==true"], severity: high }
-  - { id: NJS-HTTP-001, desc: "HTTP endurecido", validate: ["body_limit_mb<=10","server_timeouts_set==true","rate_limit_present==true","helmet_enabled==true"], severity: high }
-  - { id: NJS-OBS-001,  desc: "Logs y metricas", validate: ["logger_used==true","logs_json_structured==true","otel_or_prom_metrics==true"], severity: medium }
-  - { id: NJS-ASYNC-001, desc: "Promesas y streams seguros", validate: ["no_floating_promises==true","stream_pipeline_used==true"], severity: high }
-  - { id: NJS-DEP-001,  desc: "Deps sanas y bloqueadas", validate: ["lockfile_present==true","npm_audit_high==0","snyk_high==0"], severity: high }
-  - { id: NJS-RUN-001,  desc: "Salud de proceso", validate: ["open_handles<=2","eventloop_lag_p95_ms<=80","heap_used_p95_mb<=1536","unhandled_rejections==0"], severity: high }
-# Nuevos checks para limites actualizados (v4 - 2025.12)
-  - { id: NJS-ARCH-001, desc: "Limites de arquitectura respetados", validate: ["ccn_max<=15","loc_per_function<=125","loc_per_file<=650","max_depth<=5"], severity: high }
-  - { id: NJS-MOD-001, desc: "Modulos bien estructurados", validate: ["functions_per_module<=20","endpoints_per_router<=30","middleware_chain_depth<=10"], severity: medium }
-
+  - id: NJS-LINT-001
+    desc: ESLint estricto sin errores
+    validate:
+      - eslint_errors==0
+    severity: high
+  - id: NJS-SEC-001
+    desc: Superficie peligrosa deshabilitada
+    validate:
+      - no_eval==true
+      - child_process_guarded==true
+      - fs_paths_confined==true
+    severity: critical
+  - id: NJS-CONF-001
+    desc: Config central y validada
+    validate:
+      - config_schema_ok==true
+      - env_access_only_in_config==true
+    severity: high
+  - id: NJS-HTTP-001
+    desc: HTTP endurecido
+    validate:
+      - body_limit_mb<=10
+      - server_timeouts_set==true
+      - rate_limit_present==true
+      - helmet_enabled==true
+    severity: high
+  - id: NJS-OBS-001
+    desc: Logs y metricas
+    validate:
+      - logger_used==true
+      - logs_json_structured==true
+      - otel_or_prom_metrics==true
+    severity: medium
+  - id: NJS-ASYNC-001
+    desc: Promesas y streams seguros
+    validate:
+      - no_floating_promises==true
+      - stream_pipeline_used==true
+    severity: high
+  - id: NJS-DEP-001
+    desc: Deps sanas y bloqueadas
+    validate:
+      - lockfile_present==true
+      - npm_audit_high==0
+      - snyk_high==0
+    severity: high
+  - id: NJS-RUN-001
+    desc: Salud de proceso
+    validate:
+      - open_handles<=2
+      - eventloop_lag_p95_ms<=80
+      - heap_used_p95_mb<=1536
+      - unhandled_rejections==0
+    severity: high
+  - id: NJS-ARCH-001
+    desc: Limites de arquitectura respetados
+    validate:
+      - ccn_max<=15
+      - loc_per_function<=125
+      - loc_per_file<=650
+      - max_depth<=5
+    severity: high
+  - id: NJS-MOD-001
+    desc: Modulos bien estructurados
+    validate:
+      - functions_per_module<=20
+      - endpoints_per_router<=30
+      - middleware_chain_depth<=10
+    severity: medium
 metric_detectors:
-
   eslint:
-    config: "strict"
+    config: strict
     rules:
-      complexity: ["error", 15]              # aumentado desde 10
-      max-params: ["error", 5]
-      max-statements: ["error", 50]
-      max-depth: ["error", 5]                # aumentado desde 4
-      no-console: ["error", { "allow": ["warn","error"] }]
-      no-eval: "error"
-      promise/no-return-wrap: "error"
-      "@typescript-eslint/no-floating-promises": "error"
-# Validadores adicionales para limites de arquitectura
+      complexity:
+        - error
+        - 15
+      max-params:
+        - error
+        - 5
+      max-statements:
+        - error
+        - 50
+      max-depth:
+        - error
+        - 5
+      no-console:
+        - error
+        - allow:
+            - warn
+            - error
+      no-eval: error
+      promise/no-return-wrap: error
+      '@typescript-eslint/no-floating-promises': error
   architecture_limits:
-    functions_per_module: "count_functions_in_module() <= 20"
-    endpoints_per_router: "count_routes_in_router() <= 30"
-    middleware_chain_depth: "measure_middleware_depth() <= 10"
-    loc_per_function: "count_lines_in_function() <= 125"
-    loc_per_file: "count_lines_in_file() <= 650"
+    functions_per_module: count_functions_in_module() <= 20
+    endpoints_per_router: count_routes_in_router() <= 30
+    middleware_chain_depth: measure_middleware_depth() <= 10
+    loc_per_function: count_lines_in_function() <= 125
+    loc_per_file: count_lines_in_file() <= 650
   deps_security:
-    npm_audit_high: "parse_npm_audit_high()"
-    snyk_high: "parse_snyk_high()"
-    lockfile_present: "exists(package-lock.json|pnpm-lock.yaml|yarn.lock)"
+    npm_audit_high: parse_npm_audit_high()
+    snyk_high: parse_snyk_high()
+    lockfile_present: exists(package-lock.json|pnpm-lock.yaml|yarn.lock)
   process_health:
-    open_handles: "node --trace-uncaught test && detect_open_handles()"
-    eventloop_lag_p95_ms: "perf_hooks.monitorEventLoopDelay p95"
-    heap_used_p95_mb: "process.memoryUsage().heapUsed p95 (load test)"
-    unhandled_rejections: "count_process_on('unhandledRejection')"
+    open_handles: node --trace-uncaught test && detect_open_handles()
+    eventloop_lag_p95_ms: perf_hooks.monitorEventLoopDelay p95
+    heap_used_p95_mb: process.memoryUsage().heapUsed p95 (load test)
+    unhandled_rejections: count_process_on('unhandledRejection')
   http_server:
-    server_timeouts_set: "inspect(server) for timeouts >= min"
-    body_limit_mb: "read from parser config (express/fastify)"
-    rate_limit_present: "middleware_detected('rate-limit')"
-    helmet_enabled: "middleware_detected('helmet')"
+    server_timeouts_set: inspect(server) for timeouts >= min
+    body_limit_mb: read from parser config (express/fastify)
+    rate_limit_present: middleware_detected('rate-limit')
+    helmet_enabled: middleware_detected('helmet')
   fs_security:
-    fs_paths_confined: "detect_path_normalize_and_pmais++fix_enforcement()"
+    fs_paths_confined: detect_path_normalize_and_pmais++fix_enforcement()
   childproc_security:
-    child_process_guarded: "execFile/ spawn with argv whitelist; no exec(string)"
-
-parsing_rules: { blocks: { header_regex: '^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]', ignore_code_fences:true, require_order_strict:true } }
-
+    child_process_guarded: execFile/ spawn with argv whitelist; no exec(string)
+parsing_rules:
+  blocks:
+    header_regex: ^##\\s*\\[(1|2|3|4|5|6|7|8|9)\\]
+    ignore_code_fences:true: null
+    require_order_strict:true: null
 decision_policy:
-
   gates_eval:
-    esm: "FAIL si require_esm y archivo CJS sin justificacion"
-    config: "FAIL si config_schema_ok==false o env_access_only_in_config==false"
-    http: "FAIL si server_timeouts_set==false o body_limit_mb>10"
-    security: "FAIL si no_eval==false o child_process_guarded==false o fs_paths_confined==false"
-    deps: "FAIL si npm_audit_high>0 o snyk_high>0 o lockfile_present==false"
-    runtime: "FAIL si open_handles>2 o eventloop_lag_p95_ms>80 o heap_used_p95_mb>1536 o unhandled_rejections>0"
-# Nuevas validaciones para limites v4 (2025.12)
-    architecture: "FAIL si ccn_max>15 o loc_per_function>125 o loc_per_file>650 o max_depth>5"
-    structure: "WARN si functions_per_module>20 o endpoints_per_router>30 o middleware_chain_depth>10"
-  overall_status: "FAIL si existe >=1 FAIL critico o >2 FAIL no criticos"
-
+    esm: FAIL si require_esm y archivo CJS sin justificacion
+    config: FAIL si config_schema_ok==false o env_access_only_in_config==false
+    http: FAIL si server_timeouts_set==false o body_limit_mb>10
+    security: FAIL si no_eval==false o child_process_guarded==false o fs_paths_confined==false
+    deps: FAIL si npm_audit_high>0 o snyk_high>0 o lockfile_present==false
+    runtime: FAIL si open_handles>2 o eventloop_lag_p95_ms>80 o heap_used_p95_mb>1536 o unhandled_rejections>0
+    architecture: FAIL si ccn_max>15 o loc_per_function>125 o loc_per_file>650 o max_depth>5
+    structure: WARN si functions_per_module>20 o endpoints_per_router>30 o middleware_chain_depth>10
+  overall_status: FAIL si existe >=1 FAIL critico o >2 FAIL no criticos
 agent_binding:
-
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/http/server.ts: falta requestTimeout/keepAliveTimeout (NJS-HTTP-001)"
-      - "src/lib/shell.ts: exec('tar ' + userArg) (NJS-CHILD-001)"
-      - "src/app/config.ts: acceso directo a process.env en 7 sitios (NJS-CONF-001)"
+      - 'src/http/server.ts: falta requestTimeout/keepAliveTimeout (NJS-HTTP-001)'
+      - 'src/lib/shell.ts: exec(''tar '' + userArg) (NJS-CHILD-001)'
+      - 'src/app/config.ts: acceso directo a process.env en 7 sitios (NJS-CONF-001)'
   autofix_guidance:
-    - "Centraliza config (zod/joi); exporta objeto validado y congelalo."
-    - "Anade timeouts HTTP, body limit y rate-limit; activa helmet."
-    - "Sustituye `exec` por `execFile` con args whitelist; escapa siempre."
-    - "Usa `pipeline()` en streams; elimina promesas huerfanas."
-    - "Activa logger JSON con correlation-id; expone /metrics (Prom/OTel)."
+    - Centraliza config (zod/joi); exporta objeto validado y congelalo.
+    - Anade timeouts HTTP, body limit y rate-limit; activa helmet.
+    - Sustituye `exec` por `execFile` con args whitelist; escapa siempre.
+    - Usa `pipeline()` en streams; elimina promesas huerfanas.
+    - Activa logger JSON con correlation-id; expone /metrics (Prom/OTel).
+metadata:
+  confidence_score: 0.9
+  related_rules:
+    - rules.md#backend
+  false_positive_guidance: Event emitters exception
+  last_verified: '2026-03-09'

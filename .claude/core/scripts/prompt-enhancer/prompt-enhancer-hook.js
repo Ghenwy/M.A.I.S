@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 
 /**
  * @owner mais_tech_one
@@ -26,9 +27,10 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const { getProjectRoot } = require('../shared/project-root');
 const PromptEnhancer = require('./index');
 const { shouldEvaluateForEnhancement } = require('./intent-filter');
-const { isCIEvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
+const { isCIEnvironment, detectMissingCriticalInfo, getMissingInfoInstruction } = require('./environment-detector');
 
 // Configuration
 const CONFIG = {
@@ -53,7 +55,7 @@ const CONFIG = {
  * Load project context
  */
 function loadContext() {
-  const contextPath = path.join(process.cwd(), CONFIG.contextFile);
+  const contextPath = path.join(getProjectRoot(), CONFIG.contextFile);
 
   if (fs.existsSync(contextPath)) {
     try {
@@ -89,7 +91,7 @@ function formatOutput(result) {
 
   if (result.action === 'suggest' && result.needsConfirmation) {
     const confidence = result.confidence;
-    const isCI = isCIEvironment();
+    const isCI = isCIEnvironment();
     const missingInfo = detectMissingCriticalInfo(result.original || '', result.analysis || {});
 
     // Skip if confidence too low (< 75%)
@@ -114,17 +116,17 @@ function formatOutput(result) {
     const missingInfoInstruction = getMissingInfoInstruction(missingInfo, isCI);
 
     // Output suggestion with ACTION instruction
-    console.log(`\n[MAIS-PROMPTS] Enhancement analysis:`);
-    console.log(`  Mode: ${result.mode.toUpperCase()}`);
-    console.log(`  Task: ${result.taskType}`);
-    console.log(`  Confidence: ${confidence.toFixed(2)}`);
-    console.log(`  Environment: ${isCI ? 'CI/CD' : 'interactive'}`);
+
+
+
+
+
     if (missingInfo.length > 0) {
-      console.log(`  Missing: [${missingInfo.join(', ')}]`);
-      console.log(`  â†’ ${missingInfoInstruction}`);
+
+
     }
-    console.log(`  â†’ ${actionInstruction}`);
-    console.log('');
+
+
 
     // Exit without modifying - user's original prompt proceeds
     process.exit(0);
@@ -135,7 +137,7 @@ function formatOutput(result) {
     fs.writeFileSync(CONFIG.outputFile, result.enhanced, 'utf8');
 
     // Output the enhanced prompt for Claude to use
-    console.log(result.enhanced);
+
 
     if (CONFIG.debug) {
       console.error(`[PromptEnhancer] Enhanced in ${result.overhead}ms`);

@@ -1,14 +1,14 @@
 #!/usr/bin/env node
+'use strict';
 /**
- * @owner mais_ops_docs_one
- * MAIS+ Pipeline Resume v1.0
- * Resume point detection for interrupted pipelines
+ * @owner mais_dev_team
+ * MAIS+ Pipeline Resume Script v1.0
+ * P0: Detect resume points, validate resumability, find latest pipelines
  *
  * Usage:
- *   node pipeline-resume.js --detect-step --state-path <path> --output json
- *   node pipeline-resume.js --find-latest --output json
- *   node pipeline-resume.js --validate-resumable --state-path <path> --output json
- *   node pipeline-resume.js --get-context --state-path <path> --output json
+ *   node pipeline-resume.js --detect-step --state-path <path>
+ *   node pipeline-resume.js --find-latest
+ *   node pipeline-resume.js --validate-resumable --state-path <path>
  *
  * Output: JSON { success, ... }
  */
@@ -16,83 +16,35 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
-
-// Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
 
-// Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
-const PIPELINE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');
-
-// Step sequence for pipeline
-const STEP_SEQUENCE = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D5.5', 'D6', 'D7', 'D8'];
-
-// Resumable states - can resume from these
-const RESUMABLE_STATES = [
-  'IDLE',
-  'PRD_RUNNING', 'PRD_COMPLETE',
-  'PLAN_RUNNING', 'PLAN_COMPLETE',
-  'EXEC_RUNNING', 'EXEC_COMPLETE',
-  'ANALYST_RUNNING', 'ANALYST_COMPLETE',
-  'FIXER_RUNNING', 'FIXER_COMPLETE',
-  'VERIFY_RUNNING', 'VERIFY_FAILED'
-];
-
-// Terminal states - cannot resume
-const TERMINAL_STATES = ['PIPELINE_COMPLETE', 'PIPELINE_FAILED', 'ABORTED'];
-
-// State to step mapping
-const STATE_TO_STEP = {
-  'IDLE': 'D0',
-  'PRD_RUNNING': 'D1', 'PRD_COMPLETE': 'D1',
-  'PLAN_RUNNING': 'D2', 'PLAN_COMPLETE': 'D2',
-  'EXEC_RUNNING': 'D3', 'EXEC_COMPLETE': 'D3',
-  'ANALYST_RUNNING': 'D4', 'ANALYST_COMPLETE': 'D4',
-  'FIXER_RUNNING': 'D5', 'FIXER_COMPLETE': 'D5',
-  'VERIFY_RUNNING': 'D5.5', 'VERIFY_FAILED': 'D5.5',
-  'VERIFY_COMPLETE': 'D6',
-  'PIPELINE_COMPLETE': 'D6',
-  'PIPELINE_FAILED': 'D8',
-  'ABORTED': 'D8'
-};
+const PIPELINES_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');
 
 /**
- * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
   const args = process.argv.slice(2);
   const result = {
-    command: null,
+    mode: null,
     statePath: null,
     output: 'json'
   };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    switch (arg) {
-      case '--detect-step':
-        result.command = 'detect-step';
-        break;
-      case '--find-latest':
-        result.command = 'find-latest';
-        break;
-      case '--validate-resumable':
-        result.command = 'validate-resumable';
-        break;
-      case '--get-context':
-        result.command = 'get-context';
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
+
+    if (arg === '--detect-step') {
+      result.mode = 'detect-step';
+    } else if (arg === '--find-latest') {
+      result.mode = 'find-latest';
+    } else if (arg === '--validate-resumable') {
+      result.mode = 'validate-resumable';
+    } else if (arg === '--state-path' && args[i + 1]) {
+      result.statePath = args[++i];
+    } else if (arg === '--output' && args[i + 1]) {
+      result.output = args[++i];
     }
   }
 
@@ -100,71 +52,35 @@ function parseArgs() {
 }
 
 /**
- * @owner mais_ops_docs_one
- * Print usage information
+ * Resume step mapping based on current failed step
  */
-function printUsage() {
-  console.log(`
-MAIS+ Pipeline Resume - Resume point detection
-
-Usage:
-  node pipeline-resume.js --detect-step --state-path <path>
-  node pipeline-resume.js --find-latest
-  node pipeline-resume.js --validate-resumable --state-path <path>
-  node pipeline-resume.js --get-context --state-path <path>
-
-Commands:
-  --detect-step        Detect resume step from state file
-  --find-latest        Find latest resumable pipeline
-  --validate-resumable Check if pipeline is resumable
-  --get-context        Get full resume context
-
-Options:
-  --state-path         Path to pipeline_context.json
-  --output json        Output as JSON (default)
-  --help, -h           Show this help
-
-Exit Codes:
-  0 - Success
-  1 - Error (see error code in output)
-`);
-}
+const RESUME_MAPPING = {
+  'IDLE': { resume_step: 'D0', action: 'START' },
+  'PRD_RUNNING': { resume_step: 'D1', action: 'CONTINUE' },
+  'PRD_FAILED': { resume_step: 'D1', action: 'RETRY' },
+  'PRD_COMPLETE': { resume_step: 'D2', action: 'CONTINUE' },
+  'PLAN_RUNNING': { resume_step: 'D2', action: 'CONTINUE' },
+  'PLAN_FAILED': { resume_step: 'D2', action: 'RETRY' },
+  'PLAN_COMPLETE': { resume_step: 'D3', action: 'CONTINUE' },
+  'EXEC_RUNNING': { resume_step: 'D3', action: 'CONTINUE' },
+  'EXEC_FAILED': { resume_step: 'D3', action: 'RETRY' },
+  'EXEC_COMPLETE': { resume_step: 'D4', action: 'CONTINUE' },
+  'ANALYST_RUNNING': { resume_step: 'D4', action: 'CONTINUE' },
+  'ANALYST_FAILED': { resume_step: 'D4', action: 'RETRY' },
+  'ANALYST_COMPLETE': { resume_step: 'D5', action: 'CONTINUE' },
+  'FIXER_RUNNING': { resume_step: 'D5', action: 'CONTINUE' },
+  'FIXER_FAILED': { resume_step: 'D5', action: 'RETRY' },
+  'FIXER_COMPLETE': { resume_step: 'D6', action: 'CONTINUE' },
+  'VERIFY_RUNNING': { resume_step: 'D6', action: 'CONTINUE' },
+  'VERIFY_FAILED': { resume_step: 'D4', action: 'LOOP' },
+  'VERIFY_COMPLETE': { resume_step: 'D7', action: 'FINALIZE' }
+};
 
 /**
- * @owner mais_ops_docs_one
- * Resolve path
- */
-function resolvePath(inputPath) {
-  if (!inputPath) return null;
-  if (path.isAbsolute(inputPath)) return inputPath;
-  return path.join(PROJECT_ROOT, inputPath);
-}
-
-/**
- * @owner mais_ops_docs_one
- * Load state from file
- */
-function loadState(statePath) {
-  const fullPath = resolvePath(statePath);
-
-  if (!fs.existsSync(fullPath)) {
-    return null;
-  }
-
-  try {
-    return readJson(fullPath);
-  } catch (e) {
-    return null;
-  }
-}
-
-/**
- * @owner mais_ops_docs_one
- * Detect resume step from state
+ * Detect resume point from current state
  */
 function detectStep(statePath) {
-  const state = loadState(statePath);
-
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -173,203 +89,92 @@ function detectStep(statePath) {
     };
   }
 
-  const currentStep = state.state?.current_step || 'IDLE';
-  const loopControl = state.context?.pipeline_loop_control || {};
+  const currentStep = state.state && state.state.current_step;
+  const canResume = state.state && state.state.can_resume;
 
-  // Determine resume step
-  let resumeStep = STATE_TO_STEP[currentStep] || 'D0';
-  let resumeReason = '';
-  let action = 'CONTINUE';
-
-  // Special handling for loop states
-  if (currentStep === 'VERIFY_FAILED') {
-    // Loop back to D4 (Analyst)
-    resumeStep = 'D4';
-    resumeReason = 'VERIFY_FAILED - returning to Analyst for fixes';
-    action = 'LOOP';
-  } else if (currentStep === 'VERIFY_RUNNING') {
-    // Resume verification
-    resumeStep = 'D5.5';
-    resumeReason = 'VERIFY was interrupted';
-    action = 'RESUME';
-  } else if (currentStep === 'ANALYST_RUNNING') {
-    resumeStep = 'D4';
-    resumeReason = 'ANALYST was interrupted';
-    action = 'RESUME';
-  } else if (currentStep === 'FIXER_RUNNING') {
-    resumeStep = 'D5';
-    resumeReason = 'FIXER was interrupted';
-    action = 'RESUME';
-  } else if (currentStep === 'EXEC_RUNNING') {
-    resumeStep = 'D3';
-    resumeReason = 'EXEC was interrupted';
-    action = 'RESUME';
-  } else if (currentStep === 'IDLE') {
-    resumeStep = 'D0';
-    resumeReason = 'Pipeline not started';
-    action = 'START';
-  } else if (currentStep === 'PIPELINE_COMPLETE') {
-    resumeStep = 'D6';
-    resumeReason = 'Pipeline already complete';
-    action = 'NONE';
-  } else if (currentStep === 'PIPELINE_FAILED' || currentStep === 'ABORTED') {
-    resumeStep = 'D8';
-    resumeReason = 'Pipeline failed or aborted';
-    action = 'ESCALATE';
-  } else if (currentStep.includes('_COMPLETE')) {
-    // Move to next step
-    const baseStep = STATE_TO_STEP[currentStep];
-    const stepIndex = STEP_SEQUENCE.indexOf(baseStep);
-    if (stepIndex >= 0 && stepIndex < STEP_SEQUENCE.length - 1) {
-      resumeStep = STEP_SEQUENCE[stepIndex + 1];
-      resumeReason = `${currentStep} - proceeding to next step`;
-      action = 'CONTINUE';
-    }
-  }
-
-  return {
-    success: true,
-    current_state: currentStep,
-    resume_step: resumeStep,
-    resume_reason: resumeReason,
-    action: action,
-    loop_state: {
-      current_iteration: loopControl.current_iteration || 0,
-      max_iterations: loopControl.max_iterations || 5,
-      stagnation_count: loopControl.stagnation_count || 0
-    },
-    pipeline_id: state.pipeline_id,
-    scope: state.metadata?.scope
-  };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Find latest resumable pipeline
- */
-function findLatest() {
-  if (!fs.existsSync(PIPELINE_DIR)) {
+  if (!currentStep) {
     return {
-      success: true,
-      pipelines: [],
-      latest: null,
-      message: 'No pipelines directory found'
+      success: false,
+      error: 'INVALID-STATE',
+      message: 'State missing current_step'
     };
   }
 
-  const pipelines = [];
-  const dirs = fs.readdirSync(PIPELINE_DIR, { withFileTypes: true })
-    .filter(d => d.isDirectory() && d.name.startsWith('PIPE-'));
-
-  for (const dir of dirs) {
-    const statePath = path.join(PIPELINE_DIR, dir.name, 'pipeline_context.json');
-    if (!fs.existsSync(statePath)) continue;
-
-    try {
-      const state = readJson(statePath);
-      const currentState = state.state?.current_step || 'UNKNOWN';
-      const isResumable = RESUMABLE_STATES.includes(currentState);
-      const isTerminal = TERMINAL_STATES.includes(currentState);
-
-      pipelines.push({
-        pipeline_id: dir.name,
-        state_path: `.claude/Framework/commands/mais_dev_team/${dir.name}/pipeline_context.json`,
-        current_state: currentState,
-        is_resumable: isResumable,
-        is_terminal: isTerminal,
-        iteration: state.context?.pipeline_loop_control?.current_iteration || 0,
-        scope: state.metadata?.scope,
-        created: state.metadata?.created,
-        updated: state.metadata?.updated
-      });
-    } catch (e) {
-      // Skip invalid state files
-    }
-  }
-
-  // Sort by updated descending
-  pipelines.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''));
-
-  // Find latest resumable
-  const resumable = pipelines.filter(p => p.is_resumable);
-  const latest = resumable.length > 0 ? resumable[0] : null;
+  const resumeInfo = RESUME_MAPPING[currentStep] || {
+    resume_step: 'D0',
+    action: 'RESTART'
+  };
 
   return {
     success: true,
-    pipelines: pipelines,
-    resumable_count: resumable.length,
-    total_count: pipelines.length,
-    latest: latest,
-    recommendation: latest
-      ? `Resume pipeline ${latest.pipeline_id} from state ${latest.current_state}`
-      : 'No resumable pipelines found'
+    current_step: currentStep,
+    resume_step: resumeInfo.resume_step,
+    action: resumeInfo.action,
+    can_resume: canResume !== false,
+    detected_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
+ * Find latest pipelines
+ */
+function findLatest() {
+  try {
+    if (!fs.existsSync(PIPELINES_DIR)) {
+      return {
+        success: true,
+        pipelines: [],
+        count: 0
+      };
+    }
+
+    const entries = fs.readdirSync(PIPELINES_DIR);
+    const pipelines = [];
+
+    for (const entry of entries) {
+      if (/^PIPE-[A-Z0-9]{4}-\d{4}$/.test(entry)) {
+        const pipelinePath = path.join(PIPELINES_DIR, entry);
+        const statePath = path.join(pipelinePath, 'state.json');
+
+        if (fs.existsSync(statePath)) {
+          try {
+            const stat = fs.statSync(statePath);
+            pipelines.push({
+              pipeline_id: entry,
+              path: pipelinePath,
+              state_mtime: stat.mtime.toISOString(),
+              exists: true
+            });
+          } catch (e) {
+            // Ignore
+          }
+        }
+      }
+    }
+
+    // Sort by mtime descending (latest first)
+    pipelines.sort((a, b) => new Date(b.state_mtime) - new Date(a.state_mtime));
+
+    return {
+      success: true,
+      pipelines: pipelines,
+      count: pipelines.length,
+      latest: pipelines.length > 0 ? pipelines[0] : null
+    };
+  } catch (e) {
+    return {
+      success: false,
+      error: 'FIND-ERROR',
+      message: e.message
+    };
+  }
+}
+
+/**
  * Validate if pipeline is resumable
  */
 function validateResumable(statePath) {
-  const state = loadState(statePath);
-
-  if (!state) {
-    return {
-      success: false,
-      error: 'STATE-NOT-FOUND',
-      message: `State file not found: ${statePath}`,
-      is_resumable: false
-    };
-  }
-
-  const currentState = state.state?.current_step || 'UNKNOWN';
-  const canResume = state.state?.can_resume !== false;
-  const isResumableState = RESUMABLE_STATES.includes(currentState);
-  const isTerminalState = TERMINAL_STATES.includes(currentState);
-
-  const issues = [];
-
-  if (!canResume) {
-    issues.push('can_resume flag is false');
-  }
-
-  if (isTerminalState) {
-    issues.push(`State ${currentState} is terminal`);
-  }
-
-  if (!isResumableState && !isTerminalState) {
-    issues.push(`Unknown state: ${currentState}`);
-  }
-
-  return {
-    success: true,
-    pipeline_id: state.pipeline_id,
-    is_resumable: isResumableState && canResume && !isTerminalState,
-    current_state: currentState,
-    issues: issues.length > 0 ? issues : null,
-    loop_control: {
-      current_iteration: state.context?.pipeline_loop_control?.current_iteration || 0,
-      max_iterations: state.context?.pipeline_loop_control?.max_iterations || 5,
-      stagnation_count: state.context?.pipeline_loop_control?.stagnation_count || 0,
-      can_continue: (state.context?.pipeline_loop_control?.current_iteration || 0) <
-                    (state.context?.pipeline_loop_control?.max_iterations || 5)
-    },
-    artifacts: {
-      prd_path: state.artifacts?.prd_path,
-      plan_path: state.artifacts?.plan_path,
-      analysis_path: state.artifacts?.analysis_path,
-      fix_report_path: state.artifacts?.fix_report_path
-    }
-  };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Get full resume context
- */
-function getContext(statePath) {
-  const state = loadState(statePath);
-
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -378,78 +183,56 @@ function getContext(statePath) {
     };
   }
 
-  const detectResult = detectStep(statePath);
-  const validateResult = validateResumable(statePath);
+  // Check required fields
+  const hasPipelineId = !!state.pipeline_id;
+  const hasMetadata = !!state.metadata;
+  const hasCurrentStep = !!(state.state && state.state.current_step);
+  const canResume = state.state && state.state.can_resume !== false;
 
-  // Build context for resumption
-  const context = {
-    pipeline_id: state.pipeline_id,
-    state_path: statePath,
-    is_resumable: validateResult.is_resumable,
-    resume_step: detectResult.resume_step,
-    action: detectResult.action,
-    current_state: state.state?.current_step,
-    scope: state.metadata?.scope,
+  const isResumable = hasPipelineId && hasMetadata && hasCurrentStep && canResume;
 
-    // Loop info
-    loop: {
-      current_iteration: state.context?.pipeline_loop_control?.current_iteration || 0,
-      max_iterations: state.context?.pipeline_loop_control?.max_iterations || 5,
-      stagnation_count: state.context?.pipeline_loop_control?.stagnation_count || 0,
-      remaining_iterations: (state.context?.pipeline_loop_control?.max_iterations || 5) -
-                           (state.context?.pipeline_loop_control?.current_iteration || 0)
-    },
-
-    // Completed steps
-    completed_steps: state.state?.completed_steps || 0,
-    steps_status: state.steps || {},
-
-    // Artifacts
-    artifacts: state.artifacts || {},
-
-    // Last verify results
-    verify_results: state.context?.verify_results || {},
-
-    // Timestamps
-    created: state.metadata?.created,
-    updated: state.metadata?.updated
-  };
+  const issues = [];
+  if (!hasPipelineId) issues.push('Missing pipeline_id');
+  if (!hasMetadata) issues.push('Missing metadata');
+  if (!hasCurrentStep) issues.push('Missing current_step');
+  if (!canResume) issues.push('can_resume is false');
 
   return {
     success: true,
-    context: context,
-    recommendation: validateResult.is_resumable
-      ? `Ready to resume from ${detectResult.resume_step} (iteration ${context.loop.current_iteration + 1})`
-      : 'Pipeline is not resumable'
+    is_resumable: isResumable,
+    pipeline_id: state.pipeline_id,
+    current_step: state.state && state.state.current_step,
+    checks: {
+      has_pipeline_id: hasPipelineId,
+      has_metadata: hasMetadata,
+      has_current_step: hasCurrentStep,
+      can_resume: canResume
+    },
+    issues: issues,
+    validated_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {
   const args = parseArgs();
 
   try {
-    let output;
+    let output = { success: true };
 
-    switch (args.command) {
-      case 'help':
-        printUsage();
-        process.exit(0);
-        break;
-
+    switch (args.mode) {
       case 'detect-step':
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --detect-step'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = detectStep(args.statePath);
+          break;
         }
+        output = detectStep(args.statePath);
         break;
 
       case 'find-latest':
@@ -460,59 +243,43 @@ function main() {
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --validate-resumable'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = validateResumable(args.statePath);
+          break;
         }
-        break;
-
-      case 'get-context':
-        if (!args.statePath) {
-          output = {
-            success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --get-context'
-          };
-        } else {
-          output = getContext(args.statePath);
-        }
+        output = validateResumable(args.statePath);
         break;
 
       default:
         output = {
           success: false,
-          error: 'INVALID-COMMAND',
-          message: 'Command required: --detect-step, --find-latest, --validate-resumable, or --get-context'
+          error: 'INVALID-MODE',
+          message: 'Specify --detect-step, --find-latest, or --validate-resumable'
         };
+        break;
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+      console.log(JSON.stringify(output));
     } else {
-      if (output.success) {
-        console.log('[OK] Resume detection completed');
-        if (output.resume_step) console.log(`  Resume step: ${output.resume_step}`);
-        if (output.latest) console.log(`  Latest: ${output.latest.pipeline_id}`);
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log('[ERROR]', output.error);
-        console.log('  Message:', output.message);
+        console.log(`[OK] ${JSON.stringify(output)}`);
       }
     }
 
     process.exit(output.success ? 0 : 1);
-
   } catch (error) {
     const output = {
       success: false,
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+    console.error(JSON.stringify(output));
     process.exit(1);
   }
 }
 
 main();
-

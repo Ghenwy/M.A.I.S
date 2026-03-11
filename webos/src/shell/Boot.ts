@@ -6,6 +6,7 @@ import { mountWallpaper } from './Wallpaper';
 import { mountTopPanel } from './TopPanel';
 import { mountDock, BUILT_IN_APPS } from './Dock';
 import { mountDesktopIcons } from './DesktopIcons';
+import { getMaisRoot } from '../services/MaisPathService';
 import SearchOverlay from '../components/SearchOverlay.svelte';
 import Toast from '../components/Toast.svelte';
 import { NotificationService } from '../services/NotificationService';
@@ -13,6 +14,34 @@ import type { ToastEntry } from '../services/NotificationService';
 import { LauncherService } from '../services/LauncherService';
 import { StateStore } from '../wm/StateStore';
 import { AudioService } from '../services/AudioService';
+import { MetricsService } from '../services/MetricsService';
+
+// Type definitions for Svelte components
+type SvelteComponentConstructor = ReturnType<typeof mount>;
+type SvelteComponentExport = { default: SvelteComponentConstructor };
+
+// Global listener registry for memory leak tracking
+const globalListeners: Array<{
+  target: EventTarget;
+  event: string;
+  handler: EventListenerOrEventListenerObject;
+}> = [];
+
+function trackGlobalListener(
+  target: EventTarget,
+  event: string,
+  handler: EventListenerOrEventListenerObject
+): void {
+  globalListeners.push({ target, event, handler });
+  target.addEventListener(event, handler);
+}
+
+export function cleanupGlobalListeners(): void {
+  globalListeners.forEach(({ target, event, handler }) => {
+    target.removeEventListener(event, handler);
+  });
+  globalListeners.length = 0;
+}
 
 export interface WindowManagerLike {
   unfocusAll?(): void;
@@ -22,8 +51,7 @@ export interface WindowManagerLike {
   getWindows(): { id: string }[];
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ComponentLoader = () => Promise<{ default: any }>;
+type ComponentLoader = () => Promise<SvelteComponentExport>;
 
 const APP_LOADERS: Record<string, ComponentLoader> = {
   'terminal': () => import('../apps/terminal/Terminal.svelte'),
@@ -33,6 +61,7 @@ const APP_LOADERS: Record<string, ComponentLoader> = {
   'image-viewer': () => import('../apps/image-viewer/ImageViewer.svelte'),
   'system-monitor': () => import('../apps/system-monitor/SystemMonitor.svelte'),
   'preferences': () => import('../apps/preferences/Preferences.svelte'),
+  'mais-dashboard': () => import('../apps/mais-dashboard/MaisDashboard.svelte'),
 };
 
 function buildAppProps(
@@ -40,7 +69,7 @@ function buildAppProps(
   vfs: VirtualFileSystem,
   bus: EventBus,
   args?: Record<string, unknown>,
-): Record<string, unknown> {
+): Record<string, unknown> | { [key: string]: unknown } {
   switch (appId) {
     case 'terminal':
       return { vfs, bus, windowId: args?._windowId };
@@ -56,6 +85,8 @@ function buildAppProps(
       return { wmState: StateStore.getState(), bus };
     case 'preferences':
       return { bus };
+    case 'mais-dashboard':
+      return { bus, windowId: args?._windowId };
     case 'calculator':
     default:
       return {};
@@ -81,6 +112,9 @@ export async function initShell(
   mountTopPanel(root, bus);
   mountDock(root, bus);
 
+  // --- Metrics Service (shared poll — TopPanel + VitalsBar subscribe) ---
+  MetricsService.start();
+
   // --- Audio Service ---
   AudioService.init();
   bus.on('window:open', () => AudioService.play('window-open'));
@@ -88,10 +122,52 @@ export async function initShell(
   bus.on('notification:show', () => AudioService.play('notification'));
   bus.on('os:boot', () => AudioService.play('boot'));
 
+  // Resume AudioContext on first user gesture (autoplay policy compliance)
+  const resumeAudioOnce = () => {
+    AudioService.resumeOnGesture();
+    document.removeEventListener('click', resumeAudioOnce);
+    document.removeEventListener('keydown', resumeAudioOnce);
+  };
+  trackGlobalListener(document, 'click', resumeAudioOnce);
+  trackGlobalListener(document, 'keydown', resumeAudioOnce);
+
+  // Telegram auto-start on boot — if credentials present and bot not running
+  bus.on('os:boot', async () => {
+    const MAIS_ROOT = getMaisRoot();
+    try {
+      const settingsRes = await fetch(
+        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/settings.local.json`)}`
+      );
+      const settingsJson = await settingsRes.json() as { ok: boolean; data?: string };
+      if (!settingsJson.ok || !settingsJson.data) return;
+      const settings = JSON.parse(settingsJson.data) as {
+        secrets?: { telegram_bot_token?: { value?: string } }
+      };
+      const token = settings.secrets?.telegram_bot_token?.value;
+      if (!token) return;
+
+      // If audit log exists, bot may already be running — skip auto-start
+      const auditPath = `${MAIS_ROOT}/.claude/Framework/logs/bot-audit.jsonl`;
+      const existsRes = await fetch(`/api/fs/exists?path=${encodeURIComponent(auditPath)}`);
+      const existsJson = await existsRes.json() as { ok: boolean; data?: boolean };
+      if (existsJson.data) return;
+
+      // Launch daemon
+      await fetch('/api/shell/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cmd: 'bash',
+          args: ['-c', `CLAUDECODE= nohup node ${MAIS_ROOT}/.claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &`].join('\x00'),
+          cwd: MAIS_ROOT,
+        }),
+      });
+    } catch { /* non-blocking — boot continues regardless */ }
+  });
+
   // --- App Mount Pipeline ---
   const manifests = new Map(BUILT_IN_APPS.map((m) => [m.id, m]));
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mountedApps: Map<string, any> = new Map();
+  const mountedApps: Map<string, SvelteComponentConstructor> = new Map();
 
   LauncherService.init(bus, BUILT_IN_APPS);
 
@@ -123,7 +199,8 @@ export async function initShell(
       const module = await loader();
       const Component = module.default;
       const props = buildAppProps(appId, vfs, bus, { ...mergedArgs, _windowId: windowId });
-      const comp = mount(Component, { target: contentEl, props });
+      // Dynamically loaded Svelte components need type assertion for mount
+      const comp = mount(Component as typeof SearchOverlay, { target: contentEl, props: props as any });
       mountedApps.set(windowId, comp);
     } catch (err) {
       console.error(`[Shell] Failed to mount ${appId}:`, err);
@@ -140,14 +217,14 @@ export async function initShell(
   });
 
   // --- Keyboard shortcut wiring ---
-  window.addEventListener('os:window:close-focused', () => {
+  trackGlobalListener(window, 'os:window:close-focused', () => {
     const focusedId = StateStore.getState().focusedWindowId;
     if (focusedId) {
       wm.closeWindow(focusedId);
     }
   });
 
-  window.addEventListener('os:window:switch', () => {
+  trackGlobalListener(window, 'os:window:switch', () => {
     const windows = wm.getWindows();
     if (windows.length < 2) return;
     const focusedId = StateStore.getState().focusedWindowId;
@@ -162,8 +239,7 @@ export async function initShell(
   root.appendChild(launcherContainer);
 
   let launcherVisible = false;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let launcherComp: any = null;
+  let launcherComp: SvelteComponentConstructor | null = null;
 
   function showLauncher(): void {
     if (launcherVisible) return;
@@ -189,7 +265,7 @@ export async function initShell(
     launcherVisible = false;
   }
 
-  window.addEventListener('os:launcher:toggle', () => {
+  trackGlobalListener(window, 'os:launcher:toggle', () => {
     if (launcherVisible) {
       hideLauncher();
     } else {
@@ -212,8 +288,12 @@ export async function initShell(
   ].join(';');
   root.appendChild(toastContainer);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const toastComps: Map<string, any> = new Map();
+  interface ToastComponentEntry {
+    comp: SvelteComponentConstructor;
+    el: HTMLDivElement;
+  }
+
+  const toastComps: Map<string, ToastComponentEntry> = new Map();
 
   NotificationService.subscribe((toasts: ToastEntry[]) => {
     const currentIds = new Set(toasts.map((t) => t.id));
@@ -248,7 +328,7 @@ export async function initShell(
     });
   });
 
-  root.addEventListener('click', (e) => {
+  trackGlobalListener(root, 'click', (e) => {
     const target = e.target as HTMLElement;
     const isDesktopClick =
       target === root ||

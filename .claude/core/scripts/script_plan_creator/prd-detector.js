@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ PRD Detector v1.0
@@ -214,7 +215,7 @@ OUTPUT:
 
   if (!result.found) {
     if (output === 'json') {
-      console.log(JSON.stringify(result, null, 2));
+
     } else {
       console.error(`ERROR: ${result.error}`);
     }
@@ -222,9 +223,9 @@ OUTPUT:
   }
 
   if (output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+
   } else {
-    console.log(formatText(result));
+
   }
 
   process.exit(0);

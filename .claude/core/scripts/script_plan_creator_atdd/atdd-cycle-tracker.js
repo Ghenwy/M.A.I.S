@@ -1,487 +1,481 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ ATDD Cycle Tracker v1.0
- * Tracks RED -> GREEN -> REFACTOR cycle states for acceptance tests
+ * P0: Track ATDD cycle states (RED -> GREEN -> REFACTOR) with validation
  *
  * Usage:
- *   node atdd-cycle-tracker.js --init --project-id {id} --tests {count}
- *   node atdd-cycle-tracker.js --update --project-id {id} --test-id {id} --state {RED|GREEN|REFACTOR}
- *   node atdd-cycle-tracker.js --status --project-id {id}
- *   node atdd-cycle-tracker.js --validate --project-id {id}
+ *   node atdd-cycle-tracker.js --init --project-id <id> --tests <count>
+ *   node atdd-cycle-tracker.js --update --project-id <id> --test-id <id> --state <STATE>
+ *   node atdd-cycle-tracker.js --status --project-id <id>
+ *   node atdd-cycle-tracker.js --validate --project-id <id>
+ *   node atdd-cycle-tracker.js --add-test --project-id <id> --test-id <id> [--type <type>]
+ *
+ * Output: JSON { success, cycle, new_state, valid, issues, ... }
  */
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
 
-const FRAMEWORK_ROOT = path.join(__dirname, '..', '..', '..', '..', '.claude', 'Framework');
-const OUTPUT_DIR = path.join(FRAMEWORK_ROOT, 'commands', 'mais_plan_creator_atdd');
+// Import shared utilities
+const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const { getFrameworkRoot } = require('../shared/project-root');
 
-// ATDD cycle states
+// Constants
 const STATES = {
-  RED: 'RED',           // Test written, failing
-  GREEN: 'GREEN',       // Implementation done, test passing
-  REFACTOR: 'REFACTOR', // Code improved, still passing
-  BLOCKED: 'BLOCKED',   // Cannot proceed
-  SKIP: 'SKIP'          // Explicitly skipped
+  RED: 'RED',
+  GREEN: 'GREEN',
+  REFACTOR: 'REFACTOR'
 };
 
+// Valid state transitions
 const VALID_TRANSITIONS = {
-  'RED': ['GREEN', 'BLOCKED', 'SKIP'],
-  'GREEN': ['REFACTOR', 'BLOCKED'],
-  'REFACTOR': ['GREEN', 'BLOCKED'],
-  'BLOCKED': ['RED', 'GREEN', 'SKIP'],
-  'SKIP': ['RED']
+  RED: [STATES.GREEN],
+  GREEN: [STATES.REFACTOR],
+  REFACTOR: [STATES.RED]
 };
 
 /**
- * @owner mais_tech_one
- * Get progress file path for project
+ * Parse CLI arguments
  */
-function getProgressPath(projectId) {
-  return path.join(OUTPUT_DIR, projectId, '.progress_atdd.json');
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const result = {
+    command: null,
+    projectId: null,
+    testId: null,
+    state: null,
+    tests: null,
+    type: 'UNIT',
+    output: 'json'
+  };
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+
+    if (arg === '--init') {
+      result.command = 'init';
+    } else if (arg === '--update') {
+      result.command = 'update';
+    } else if (arg === '--status') {
+      result.command = 'status';
+    } else if (arg === '--validate') {
+      result.command = 'validate';
+    } else if (arg === '--add-test') {
+      result.command = 'add-test';
+    } else if (arg === '--help') {
+      result.command = 'help';
+    } else if (arg === '--project-id' && args[i + 1]) {
+      result.projectId = args[++i];
+    } else if (arg === '--test-id' && args[i + 1]) {
+      result.testId = args[++i];
+    } else if (arg === '--state' && args[i + 1]) {
+      result.state = args[++i];
+    } else if (arg === '--tests' && args[i + 1]) {
+      result.tests = parseInt(args[++i], 10);
+    } else if (arg === '--type' && args[i + 1]) {
+      result.type = args[++i];
+    } else if (arg === '--output' && args[i + 1]) {
+      result.output = args[++i];
+    }
+  }
+
+  return result;
 }
 
 /**
- * @owner mais_tech_one
- * Initialize ATDD tracking for a project
+ * Get tracking file path for project
  */
-function initTracking(projectId, testCount, options = {}) {
-  const progressPath = getProgressPath(projectId);
-  const dir = path.dirname(progressPath);
-
-  // Ensure directory exists
-  if (!fs.existsSync(dir)) {
-    fs.mkdirSync(dir, { recursive: true });
-  }
-
-  // Create initial progress structure
-  const progress = {
-    project_id: projectId,
-    methodology: 'ATDD',
-    initialized: new Date().toISOString(),
-    updated: new Date().toISOString(),
-    cycle: {
-      total_tests: testCount,
-      red: testCount,      // All tests start RED
-      green: 0,
-      refactor: 0,
-      blocked: 0,
-      skipped: 0
-    },
-    tests: {},
-    history: []
-  };
-
-  // Initialize test entries if provided
-  if (options.tests && Array.isArray(options.tests)) {
-    options.tests.forEach(test => {
-      progress.tests[test.id] = {
-        id: test.id,
-        acceptance_criterion: test.acceptance_criterion || null,
-        type: test.type || 'UNIT',
-        state: 'RED',
-        transitions: [{
-          from: null,
-          to: 'RED',
-          timestamp: new Date().toISOString()
-        }]
-      };
-    });
-  }
-
-  fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
-
-  return {
-    success: true,
-    path: progressPath,
-    cycle: progress.cycle
-  };
+function getTrackingFile(projectId) {
+  const frameworkRoot = getFrameworkRoot();
+  const trackingDir = path.join(
+    frameworkRoot,
+    'commands',
+    'mais_plan_creator_atdd',
+    projectId
+  );
+  return path.join(trackingDir, 'atdd-tracking.json');
 }
 
 /**
- * @owner mais_tech_one
- * Update test state
+ * Initialize tracking for new project
  */
-function updateTestState(projectId, testId, newState, reason = '') {
-  const progressPath = getProgressPath(projectId);
+function initTracking(projectId, numTests) {
+  const trackingFile = getTrackingFile(projectId);
+  ensureDir(path.dirname(trackingFile));
 
-  if (!fs.existsSync(progressPath)) {
-    return { success: false, error: 'NOT_INITIALIZED', message: 'Project not initialized. Run --init first.' };
-  }
-
-  const progress = readJson(progressPath);
-
-  // Validate state
-  if (!STATES[newState]) {
-    return { success: false, error: 'INVALID_STATE', message: `Invalid state: ${newState}. Valid: ${Object.keys(STATES).join(', ')}` };
-  }
-
-  // Check if test exists
-  if (!progress.tests[testId]) {
-    return { success: false, error: 'TEST_NOT_FOUND', message: `Test not found: ${testId}` };
-  }
-
-  const oldState = progress.tests[testId].state;
-
-  // Validate transition
-  if (!VALID_TRANSITIONS[oldState].includes(newState)) {
-    return {
-      success: false,
-      error: 'INVALID_TRANSITION',
-      message: `Cannot transition from ${oldState} to ${newState}. Valid: ${VALID_TRANSITIONS[oldState].join(', ')}`
+  const tests = {};
+  for (let i = 1; i <= numTests; i++) {
+    const testId = `AT-CORE-${String(i).padStart(3, '0')}`;
+    tests[testId] = {
+      id: testId,
+      state: STATES.RED,
+      type: 'UNIT',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
   }
 
-  // Update test state
-  progress.tests[testId].state = newState;
-  progress.tests[testId].transitions.push({
-    from: oldState,
-    to: newState,
-    timestamp: new Date().toISOString(),
-    reason: reason || null
-  });
+  const tracking = {
+    project_id: projectId,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    tests,
+    cycle: calculateCycleStatus(tests)
+  };
 
-  // Update cycle counts
-  progress.cycle[oldState.toLowerCase()]--;
-  progress.cycle[newState.toLowerCase()]++;
-
-  // Update timestamp
-  progress.updated = new Date().toISOString();
-
-  // Add to history
-  progress.history.push({
-    timestamp: new Date().toISOString(),
-    action: 'STATE_CHANGE',
-    test_id: testId,
-    from: oldState,
-    to: newState,
-    reason: reason
-  });
-
-  fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
+  writeJson(trackingFile, tracking);
 
   return {
     success: true,
-    test_id: testId,
-    old_state: oldState,
-    new_state: newState,
-    cycle: progress.cycle
+    project_id: projectId,
+    cycle: tracking.cycle
   };
 }
 
 /**
- * @owner mais_tech_one
- * Get current status
+ * Calculate cycle status from tests
+ */
+function calculateCycleStatus(tests) {
+  const counts = {
+    total_tests: Object.keys(tests).length,
+    red: 0,
+    green: 0,
+    refactor: 0
+  };
+
+  Object.values(tests).forEach(test => {
+    if (test.state === STATES.RED) counts.red++;
+    else if (test.state === STATES.GREEN) counts.green++;
+    else if (test.state === STATES.REFACTOR) counts.refactor++;
+  });
+
+  return counts;
+}
+
+/**
+ * Update test state with validation
+ */
+function updateTestState(projectId, testId, newState) {
+  const trackingFile = getTrackingFile(projectId);
+  const tracking = readJson(trackingFile);
+
+  if (!tracking) {
+    return {
+      success: false,
+      error: 'PROJECT_NOT_FOUND',
+      message: `Project ${projectId} not initialized`
+    };
+  }
+
+  if (!tracking.tests[testId]) {
+    return {
+      success: false,
+      error: 'TEST_NOT_FOUND',
+      message: `Test ${testId} not found`
+    };
+  }
+
+  const test = tracking.tests[testId];
+  const currentState = test.state;
+
+  // Validate transition
+  if (!VALID_TRANSITIONS[currentState] || !VALID_TRANSITIONS[currentState].includes(newState)) {
+    return {
+      success: false,
+      error: 'INVALID_TRANSITION',
+      message: `Cannot transition from ${currentState} to ${newState}. Valid transitions: ${VALID_TRANSITIONS[currentState].join(', ')}`
+    };
+  }
+
+  test.state = newState;
+  test.updated_at = new Date().toISOString();
+
+  tracking.updated_at = new Date().toISOString();
+  tracking.cycle = calculateCycleStatus(tracking.tests);
+
+  writeJson(trackingFile, tracking);
+
+  return {
+    success: true,
+    test_id: testId,
+    old_state: currentState,
+    new_state: newState,
+    updated_at: test.updated_at
+  };
+}
+
+/**
+ * Get project status
  */
 function getStatus(projectId) {
-  const progressPath = getProgressPath(projectId);
+  const trackingFile = getTrackingFile(projectId);
+  const tracking = readJson(trackingFile);
 
-  if (!fs.existsSync(progressPath)) {
-    return { success: false, error: 'NOT_INITIALIZED' };
+  if (!tracking) {
+    return {
+      success: false,
+      error: 'PROJECT_NOT_FOUND',
+      message: `Project ${projectId} not initialized`
+    };
   }
-
-  const progress = readJson(progressPath);
-
-  // Calculate percentages
-  const total = progress.cycle.total_tests;
-  const percentages = {
-    red: total > 0 ? Math.round((progress.cycle.red / total) * 100) : 0,
-    green: total > 0 ? Math.round((progress.cycle.green / total) * 100) : 0,
-    refactor: total > 0 ? Math.round((progress.cycle.refactor / total) * 100) : 0,
-    blocked: total > 0 ? Math.round((progress.cycle.blocked / total) * 100) : 0,
-    skipped: total > 0 ? Math.round((progress.cycle.skipped / total) * 100) : 0
-  };
 
   return {
     success: true,
     project_id: projectId,
-    methodology: 'ATDD',
-    initialized: progress.initialized,
-    updated: progress.updated,
-    cycle: progress.cycle,
-    percentages: percentages,
-    all_green: progress.cycle.green + progress.cycle.refactor === total,
-    blocked_count: progress.cycle.blocked
+    cycle: tracking.cycle,
+    created_at: tracking.created_at,
+    updated_at: tracking.updated_at
   };
 }
 
 /**
- * @owner mais_tech_one
- * Validate ATDD completion
+ * Validate cycle completion
  */
 function validateCompletion(projectId) {
-  const progressPath = getProgressPath(projectId);
+  const trackingFile = getTrackingFile(projectId);
+  const tracking = readJson(trackingFile);
 
-  if (!fs.existsSync(progressPath)) {
-    return { valid: false, error: 'NOT_INITIALIZED' };
+  if (!tracking) {
+    return {
+      success: false,
+      valid: false,
+      issues: ['Project not found']
+    };
   }
-
-  const progress = readJson(progressPath);
-  const total = progress.cycle.total_tests;
 
   const issues = [];
+  const { tests, cycle } = tracking;
 
-  // Check for blocked tests
-  if (progress.cycle.blocked > 0) {
-    issues.push(`${progress.cycle.blocked} tests are BLOCKED`);
+  // Check if all tests are completed
+  if (cycle.red > 0) {
+    issues.push(`${cycle.red} tests still in RED state`);
   }
 
-  // Check for remaining RED tests
-  if (progress.cycle.red > 0) {
-    issues.push(`${progress.cycle.red} tests still RED (not implemented)`);
-  }
+  // Check if any tests are in progress
+  Object.entries(tests).forEach(([testId, test]) => {
+    if (test.state === STATES.REFACTOR) {
+      issues.push(`Test ${testId} incomplete (REFACTOR state)`);
+    }
+  });
 
-  // Check if all CORE tests are green
-  const coreTests = Object.values(progress.tests).filter(t => t.id.includes('CORE'));
-  const coreGreen = coreTests.filter(t => t.state === 'GREEN' || t.state === 'REFACTOR').length;
-
-  if (coreTests.length > 0 && coreGreen < coreTests.length) {
-    issues.push(`CORE tests incomplete: ${coreGreen}/${coreTests.length} GREEN`);
-  }
-
-  const valid = issues.length === 0 && (progress.cycle.green + progress.cycle.refactor) === total;
+  const valid = issues.length === 0;
 
   return {
-    valid: valid,
+    success: true,
+    valid,
     project_id: projectId,
-    total_tests: total,
-    green_count: progress.cycle.green + progress.cycle.refactor,
-    red_count: progress.cycle.red,
-    blocked_count: progress.cycle.blocked,
-    issues: issues,
-    can_proceed: valid
+    issues,
+    cycle
   };
 }
 
 /**
- * @owner mais_tech_one
- * Add test to tracking
+ * Add test dynamically
  */
-function addTest(projectId, testId, options = {}) {
-  const progressPath = getProgressPath(projectId);
+function addTest(projectId, testId, type = 'UNIT') {
+  const trackingFile = getTrackingFile(projectId);
+  const tracking = readJson(trackingFile);
 
-  if (!fs.existsSync(progressPath)) {
-    return { success: false, error: 'NOT_INITIALIZED' };
+  if (!tracking) {
+    return {
+      success: false,
+      error: 'PROJECT_NOT_FOUND',
+      message: `Project ${projectId} not initialized`
+    };
   }
 
-  const progress = readJson(progressPath);
-
-  if (progress.tests[testId]) {
-    return { success: false, error: 'TEST_EXISTS', message: `Test already exists: ${testId}` };
+  if (tracking.tests[testId]) {
+    return {
+      success: false,
+      error: 'TEST_EXISTS',
+      message: `Test ${testId} already exists`
+    };
   }
 
-  progress.tests[testId] = {
+  tracking.tests[testId] = {
     id: testId,
-    acceptance_criterion: options.acceptance_criterion || null,
-    type: options.type || 'UNIT',
-    state: 'RED',
-    transitions: [{
-      from: null,
-      to: 'RED',
-      timestamp: new Date().toISOString()
-    }]
+    state: STATES.RED,
+    type,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
   };
 
-  progress.cycle.total_tests++;
-  progress.cycle.red++;
-  progress.updated = new Date().toISOString();
+  tracking.updated_at = new Date().toISOString();
+  tracking.cycle = calculateCycleStatus(tracking.tests);
 
-  fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
+  writeJson(trackingFile, tracking);
 
   return {
     success: true,
     test_id: testId,
-    cycle: progress.cycle
+    state: STATES.RED,
+    type,
+    created_at: tracking.tests[testId].created_at
   };
 }
 
 /**
- * @owner mais_tech_one
- * CLI Interface
+ * Show help
  */
-function cli() {
-  const args = process.argv.slice(2);
-  const output = { format: 'text' };
+function showHelp() {
+  const help = `
+ATDD Cycle Tracker v1.0
 
-  // Parse arguments
-  let projectId = null;
-  let testId = null;
-  let state = null;
-  let testCount = 0;
-  let reason = '';
-  let tests = [];
-
-  for (let i = 0; i < args.length; i++) {
-    switch (args[i]) {
-      case '--project-id':
-        projectId = args[++i];
-        break;
-      case '--test-id':
-        testId = args[++i];
-        break;
-      case '--state':
-        state = args[++i].toUpperCase();
-        break;
-      case '--tests':
-        testCount = parseInt(args[++i], 10);
-        break;
-      case '--reason':
-        reason = args[++i];
-        break;
-      case '--output':
-        output.format = args[++i];
-        break;
-      case '--tests-file':
-        // Load tests from JSON file
-        const testsFile = args[++i];
-        if (fs.existsSync(testsFile)) {
-          tests = readJson(testsFile);
-        }
-        break;
-    }
-  }
-
-  // Determine command
-  const command = args[0];
-
-  let result;
-
-  switch (command) {
-    case '--init':
-      if (!projectId) {
-        result = { success: false, error: 'MISSING_PROJECT_ID' };
-      } else {
-        // Auto-generate test entries if count provided but no explicit tests array
-        let initTests = tests;
-        if (tests.length === 0 && testCount > 0) {
-          initTests = [];
-          for (let i = 1; i <= testCount; i++) {
-            initTests.push({ id: `AT-CORE-${String(i).padStart(3, '0')}`, type: 'UNIT' });
-          }
-        }
-        result = initTracking(projectId, testCount, { tests: initTests });
-      }
-      break;
-
-    case '--update':
-      if (!projectId || !testId || !state) {
-        result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id, --state' };
-      } else {
-        result = updateTestState(projectId, testId, state, reason);
-      }
-      break;
-
-    case '--status':
-      if (!projectId) {
-        result = { success: false, error: 'MISSING_PROJECT_ID' };
-      } else {
-        result = getStatus(projectId);
-      }
-      break;
-
-    case '--validate':
-      if (!projectId) {
-        result = { success: false, error: 'MISSING_PROJECT_ID' };
-      } else {
-        result = validateCompletion(projectId);
-      }
-      break;
-
-    case '--add-test':
-      if (!projectId || !testId) {
-        result = { success: false, error: 'MISSING_ARGS', message: 'Requires --project-id, --test-id' };
-      } else {
-        result = addTest(projectId, testId, {
-          acceptance_criterion: args.includes('--ac') ? args[args.indexOf('--ac') + 1] : null,
-          type: args.includes('--type') ? args[args.indexOf('--type') + 1] : 'UNIT'
-        });
-      }
-      break;
-
-    default:
-      result = {
-        usage: `
-MAIS+ ATDD Cycle Tracker v1.0
-=============================
-
-Usage: node atdd-cycle-tracker.js <command> [options]
+Usage:
+  node atdd-cycle-tracker.js --init --project-id <id> --tests <count>
+  node atdd-cycle-tracker.js --update --project-id <id> --test-id <id> --state <STATE>
+  node atdd-cycle-tracker.js --status --project-id <id>
+  node atdd-cycle-tracker.js --validate --project-id <id>
+  node atdd-cycle-tracker.js --add-test --project-id <id> --test-id <id> [--type <type>]
+  node atdd-cycle-tracker.js --help
 
 Commands:
-  --init                    Initialize tracking for project
-  --update                  Update test state
-  --status                  Get current status
-  --validate                Validate ATDD completion
-  --add-test                Add new test to tracking
+  --init           Initialize tracking for new project
+  --update         Update test state (RED->GREEN->REFACTOR->RED)
+  --status         Get project status
+  --validate       Validate cycle completion
+  --add-test       Add test dynamically
+  --help           Show this help message
 
 Options:
-  --project-id <id>         Project identifier (required)
-  --test-id <id>            Test identifier (for --update, --add-test)
-  --state <STATE>           New state: RED, GREEN, REFACTOR, BLOCKED, SKIP
-  --tests <count>           Total test count (for --init)
-  --tests-file <path>       JSON file with test definitions (for --init)
-  --reason <text>           Reason for state change
-  --ac <id>                 Acceptance criterion ID (for --add-test)
-  --type <TYPE>             Test type: E2E, INTEGRATION, UNIT
-  --output json|text        Output format (default: text)
+  --project-id     Project identifier
+  --test-id        Test identifier
+  --state          New state (RED, GREEN, REFACTOR)
+  --tests          Number of tests (for --init)
+  --type           Test type (default: UNIT)
+  --output         Output format (json or text, default: json)
 
-Examples:
-  # Initialize tracking
-  node atdd-cycle-tracker.js --init --project-id auth-feature-0024 --tests 5
+Exit codes:
+  0 - Success
+  1 - Error
+`;
 
-  # Update test state
-  node atdd-cycle-tracker.js --update --project-id auth-feature-0024 --test-id AT-CORE-001 --state GREEN
-
-  # Get status
-  node atdd-cycle-tracker.js --status --project-id auth-feature-0024
-
-  # Validate completion
-  node atdd-cycle-tracker.js --validate --project-id auth-feature-0024
-`
-      };
-  }
-
-  // Output
-  if (output.format === 'json') {
-    console.log(JSON.stringify(result, null, 2));
-  } else {
-    if (result.usage) {
-      console.log(result.usage);
-    } else if (result.success === false) {
-      console.log(`[ERROR] ${result.error}`);
-      if (result.message) console.log(`  ${result.message}`);
-    } else if (result.success) {
-      console.log('[OK] Operation completed');
-      if (result.cycle) {
-        console.log(`  Cycle: RED=${result.cycle.red}, GREEN=${result.cycle.green}, REFACTOR=${result.cycle.refactor}`);
-      }
-      if (result.path) {
-        console.log(`  Path: ${result.path}`);
-      }
-    } else if (result.valid !== undefined) {
-      console.log(result.valid ? '[VALID] ATDD cycle complete' : '[INVALID] ATDD cycle incomplete');
-      if (result.issues) {
-        result.issues.forEach(issue => console.log(`  - ${issue}`));
-      }
-    }
-  }
-
-  process.exit(result.success === false || result.valid === false ? 1 : 0);
+  console.log(help);
+  return { success: true };
 }
 
-// Export for module use
+/**
+ * Main execution
+ */
+function main() {
+  const args = parseArgs();
+
+  try {
+    let output = { success: false };
+
+    switch (args.command) {
+      case 'init':
+        if (!args.projectId || !args.tests) {
+          output = {
+            success: false,
+            error: 'MISSING-ARGS',
+            message: '--project-id and --tests required for init'
+          };
+        } else {
+          output = initTracking(args.projectId, args.tests);
+        }
+        break;
+
+      case 'update':
+        if (!args.projectId || !args.testId || !args.state) {
+          output = {
+            success: false,
+            error: 'MISSING-ARGS',
+            message: '--project-id, --test-id, and --state required for update'
+          };
+        } else {
+          output = updateTestState(args.projectId, args.testId, args.state);
+        }
+        break;
+
+      case 'status':
+        if (!args.projectId) {
+          output = {
+            success: false,
+            error: 'MISSING-ARGS',
+            message: '--project-id required for status'
+          };
+        } else {
+          output = getStatus(args.projectId);
+        }
+        break;
+
+      case 'validate':
+        if (!args.projectId) {
+          output = {
+            success: false,
+            error: 'MISSING-ARGS',
+            message: '--project-id required for validate'
+          };
+        } else {
+          output = validateCompletion(args.projectId);
+        }
+        break;
+
+      case 'add-test':
+        if (!args.projectId || !args.testId) {
+          output = {
+            success: false,
+            error: 'MISSING-ARGS',
+            message: '--project-id and --test-id required for add-test'
+          };
+        } else {
+          output = addTest(args.projectId, args.testId, args.type);
+        }
+        break;
+
+      case 'help':
+        output = showHelp();
+        break;
+
+      default:
+        output = showHelp();
+    }
+
+    // Output result
+    if (args.output === 'json') {
+      console.log(JSON.stringify(output));
+    } else {
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+      } else {
+        console.log(`[OK] ${JSON.stringify(output)}`);
+      }
+    }
+
+    process.exit(output.success ? 0 : 1);
+  } catch (error) {
+    const output = {
+      success: false,
+      error: 'EXECUTION-ERROR',
+      message: error.message
+    };
+
+    if (args.output === 'json') {
+      console.log(JSON.stringify(output));
+    } else {
+      console.error(`[ERROR] ${output.error}: ${output.message}`);
+    }
+
+    process.exit(1);
+  }
+}
+
+// Export for testing
 module.exports = {
   initTracking,
   updateTestState,
   getStatus,
   validateCompletion,
   addTest,
-  STATES
+  STATES,
+  parseArgs,
+  calculateCycleStatus
 };
 
-// Run CLI if called directly
+// Run if executed directly
 if (require.main === module) {
-  cli();
+  main();
 }
-

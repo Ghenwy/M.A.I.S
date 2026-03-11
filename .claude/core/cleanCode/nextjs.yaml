@@ -1,0 +1,180 @@
+version: 2026.03-NextJS-v1
+stack:
+  domain: frontend_nextjs
+  language: TypeScript
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - javascript
+    - typescript
+    - react
+    - styles
+    - nextjs
+  gates_inherit: true
+metadata:
+  confidence_score: 0.87
+  last_verified: '2026-03-09'
+  related_rules:
+    - rules.md#frontend
+    - rules.md#security
+  description: Next.js 14+ App Router clean code standards with RSC, Server Actions, and streaming
+  false_positive_guidance: Server/Client component boundaries may trigger false positives
+  security_critical_rules:
+    - RSC-001
+    - RSC-003
+    - NEXT-SERVER-001
+policy:
+  quick_check:
+    - RSC-001
+    - RSC-002
+    - NEXT-IMG-001
+  severity_actions:
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
+    max_page_component_loc: 200
+    max_server_action_loc: 50
+    max_route_handler_loc: 100
+    require_loading_ui: true
+    require_error_ui: true
+  security_critical_rules:
+    - RSC-001
+scan:
+  include:
+    - '**/*.{tsx,ts,js,jsx}'
+  exclude:
+    - '**/node_modules/**'
+    - '**/.next/**'
+    - '**/dist/**'
+    - '**/out/**'
+core_principles:
+  - server_components_preferred: true
+  - streaming_first: true
+  - progressive_enhancement: true
+  - typescript_strict: true
+anti_patterns:
+  - id: RSC-001
+    name: useState in Server Component
+    severity: critical
+    detect:
+      patterns:
+        - '''use client''(.|\n)*useState'
+      heuristics:
+        - client_hook_in_server_file
+    remediation: Move stateful logic to a Client Component or use Server Actions.
+  - id: RSC-002
+    name: Async component without Suspense
+    severity: high
+    detect:
+      heuristics:
+        - async_component_without_suspense_boundary
+    remediation: Wrap async components in <Suspense> for streaming.
+  - id: RSC-003
+    name: useEffect for data fetching
+    severity: high
+    detect:
+      patterns:
+        - useEffect\([^)]*\)\s*\{[^}]*fetch\(
+      heuristics:
+        - client_side_fetch_in_effect
+    remediation: Use Server Components or SWR/TanStack Query for data fetching.
+  - id: NEXT-IMG-001
+    name: <img> instead of <Image>
+    severity: medium
+    detect:
+      patterns:
+        - <img[^>]*src=
+    remediation: Use next/image <Image> component for optimization.
+  - id: NEXT-LINK-001
+    name: <a> instead of <Link>
+    severity: medium
+    detect:
+      patterns:
+        - <a[^>]*href=["'][^"']+["'][^>]*>
+      heuristics:
+        - anchor_for_internal_navigation
+    remediation: Use next/link <Link> for client-side navigation.
+  - id: NEXT-META-001
+    name: Missing metadata export
+    severity: low
+    detect:
+      heuristics:
+        - page_without_metadata
+    remediation: Export metadata or generateMetadata for SEO.
+  - id: NEXT-ENV-001
+    name: Hardcoded API URLs
+    severity: medium
+    detect:
+      patterns:
+        - https?://[a-z0-9.-]+/api/
+      heuristics:
+        - hardcoded_api_endpoint
+    remediation: Use NEXT_PUBLIC_* environment variables.
+  - id: NEXT-SERVER-001
+    name: Server-only code in client bundle
+    severity: critical
+    detect:
+      patterns:
+        - import.*from.*['"]server-only['"]
+      heuristics:
+        - server_only_in_client
+    remediation: Use 'server-only' package and ensure correct boundaries.
+  - id: NEXT-ACTION-001
+    name: Server Action without validation
+    severity: high
+    detect:
+      heuristics:
+        - server_action_without_schema_validation
+    remediation: Validate Server Action inputs with Zod or similar.
+clean_patterns:
+  - id: NEXT-CLEAN-RSC-001
+    name: Server Component pattern
+    benefits:
+      - performance
+      - security
+      - seo
+    implementation: Default to Server Components, use 'use client' only when needed.
+  - id: NEXT-CLEAN-STREAM-001
+    name: Streaming with Suspense
+    benefits:
+      - perceived_performance
+      - ux
+    implementation: Use <Suspense> boundaries for async components.
+  - id: NEXT-CLEAN-ACTION-001
+    name: Server Actions pattern
+    benefits:
+      - security
+      - simplicity
+    implementation: Use 'use server' for form mutations with Zod validation.
+metric_detectors:
+  rsc_boundary:
+    algo: detect_client_server_boundary
+    metrics:
+      - client_components_ratio
+      - server_components_ratio
+  bundle_size:
+    algo: analyze_client_bundle
+    thresholds:
+      first_load_js_kb: 150
+agent_binding:
+  read_index: .claude/core/cleanCode/index.yaml
+  enforce_gates: true
+  when_violations:
+    - Emitir matriz (id, severidad, evidencia, advice).
+    - Plan de refactor <=5 pasos con tiempos.
+    - No acciones destructivas sin --confirm.

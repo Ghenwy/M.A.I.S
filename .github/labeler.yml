@@ -1,0 +1,28 @@
+# MAIS+ PR Auto-Label Configuration
+# Maps file paths to PR labels
+# Docs: https://github.com/actions/labeler
+
+agents:
+- changed-files:
+  - any-glob-to-any-file: '.claude/agents/**'
+
+framework:
+- changed-files:
+  - any-glob-to-any-file: '.claude/core/**'
+  - any-glob-to-any-file: '.claude/Framework/**'
+
+docs:
+- changed-files:
+  - any-glob-to-any-file: '**/*.md'
+  - any-glob-to-any-file: '.claude/docs/**'
+
+testing:
+- changed-files:
+  - any-glob-to-any-file: '.claude/core/test/**'
+  - any-glob-to-any-file: '**/*.test.ts'
+  - any-glob-to-any-file: '**/*.spec.ts'
+
+security:
+- changed-files:
+  - any-glob-to-any-file: '.claude/rules/security.md'
+  - any-glob-to-any-file: '**/security/**'

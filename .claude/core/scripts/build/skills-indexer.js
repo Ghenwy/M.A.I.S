@@ -95,6 +95,7 @@ const MANUAL_OVERRIDES = {
   'mais-ops-reliability': { primary: 'ops', secondary: null },
   'mais-ops-tools': { primary: 'ops', secondary: null },
   'mais-playwright': { primary: 'ops', secondary: null },
+  'mais-council': { primary: 'automation', secondary: null },
   'mais-deepresearch': { primary: 'research', secondary: null },
   'mais-deepresearchmicro': { primary: 'research', secondary: null },
   'mais-game-changing-features': { primary: 'research', secondary: null },
@@ -111,6 +112,7 @@ const MANUAL_OVERRIDES = {
   'mais-security-tools': { primary: 'automation', secondary: null },
   'mais-dashboard': { primary: 'automation', secondary: null },
   'mais-context': { primary: 'automation', secondary: null },
+  'mais-skill-creator': { primary: 'automation', secondary: null },
   'mais-astro': { primary: 'other', secondary: 'frontend' },
   'senior-frontend': { primary: 'other', secondary: 'frontend' }
 };

@@ -1,17 +1,17 @@
 {
-  "generated": "2026-03-05T02:57:44.609Z",
+  "generated": "2026-03-11T11:38:51.485Z",
   "version": "1.0.0",
-  "totalSkills": 38,
+  "totalSkills": 37,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
       "languages": 4,
       "architecture": 3,
-      "ops": 3,
+      "ops": 2,
       "research": 5,
-      "automation": 14,
-      "other": 3
+      "automation": 15,
+      "other": 2
     }
   },
   "categories": [
@@ -113,7 +113,7 @@
         "automation"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     },
     {
       "id": "research",
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 14
+      "count": 15
     },
     {
       "id": "other",
@@ -166,7 +166,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     }
   ],
   "skills": [
@@ -410,23 +410,19 @@
       "name": "mais-design-system-intelligence",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "Design-system strategy and UI/UX QA skill for web/mobile interfaces. Use when a team needs component standards, accessibility review, visual consistency checks, or pre-release design validation. Typical cases: review this dashboard before launch, define typography and color rules for a new module. Use by invoking the skill and selecting one section (Guidelines, CSS Architecture, UX Rules, Complian...",
-      "purpose": "Design-system strategy and UI/UX QA skill for web/mobile interfaces",
+      "description": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns. TRIGGER whenever: checking contrast, glassmorphism, touch targets, animations, responsive design, color tokens, spacing, font size, WCAG compliance, dashboard review, pre-launch checklist, brandbook guidelines, UI standards, visual QA. Typical cases: review this dashboard, check contrast, vali...",
+      "purpose": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns",
       "useCases": [
-        "a team needs component standards",
-        "accessibility review",
-        "visual consistency checks",
-        "or pre-release design validation",
-        "review this dashboard before launch",
-        "define typography",
-        "color rules for a new module"
+        "review this dashboard",
+        "check contrast",
+        "validate accessibility",
+        "detect anti-patterns",
+        "define tokens",
+        "QA the interface",
+        "accessibility audit",
+        "visual consistency check"
       ],
-      "capabilities": [
-        "MAIS+ token alignment",
-        "BEM/SMACSS/CSS-in-JS patterns",
-        "anti-pattern detection",
-        "release-ready validation checklists."
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-design-system-intelligence",
         "tool": "Skill",
@@ -495,20 +491,6 @@
       }
     },
     {
-      "name": "mais-ops-tools",
-      "category": "ops",
-      "secondaryCategory": null,
-      "description": "Ops tooling: quota predictor, memory deduplication. Use for operations automation.",
-      "purpose": "Ops tooling: quota predictor, memory deduplication",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-ops-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-ops-tools\""
-      }
-    },
-    {
       "name": "mais-playwright",
       "category": "ops",
       "secondaryCategory": null,
@@ -531,12 +513,9 @@
       "name": "mais-brainstorming",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico. Output compacto con bullets accionables.",
-      "purpose": "Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico",
-      "useCases": [
-        "necesitas ideas estructuradas con multiples opciones contrastadas",
-        "pensamiento profundo y razonamiento tecnico"
-      ],
+      "description": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, \"what options\", \"how to approach\", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.",
+      "purpose": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-brainstorming",
@@ -548,24 +527,10 @@
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep web research skill with sources, citations, consensus building, and structured findings. Use when needing comprehensive research with evidence, multiple source verification, contradiction resolution, and traceable citations. Typical cases: technology comparison, best practices research, competitive analysis, framework evaluation. Use by invoking skill with topic and optional seed URLs. Capabi...",
-      "purpose": "Deep web research skill with sources, citations, consensus building, and structured findings",
-      "useCases": [
-        "needing comprehensive research with evidence",
-        "multiple source verification",
-        "contradiction resolution",
-        "traceable citations",
-        "technology comparison",
-        "best practices research",
-        "competitive analysis",
-        "framework evaluation"
-      ],
-      "capabilities": [
-        "parallel agent research",
-        "consensus detection",
-        "source credibility scoring",
-        "research-bible generation."
-      ],
+      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, vale la pena), investigates before committing, or asks about community consensus. Key patterns: 'vs' comparison, 'should I use/choose', 'worth it', 'inv...",
+      "purpose": "Deep research for technology decisions with evidence, citations, and recommendations",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-deepresearch",
         "tool": "Skill",
@@ -603,16 +568,22 @@
       "name": "mais-game-changing-features",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis, guaranteed output format (4 game-changers, 6 mid-range, 10 gems), and strategic prioritization.",
-      "purpose": "Use when/Usar cuando you need to identify 10x product opportunities with MAIS+ deep analysis,...",
+      "description": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: \"10x better\", \"game-changing\", \"what should we build\", \"roadmap\", \"strategy\", \"opportunities\", \"feature ideas\", \"how to approach\", \"brainstorm features\", \"sesion estrategia\", \"oportunidades 10x\", \"caracteristicas diferenciadoras\". ALWAYS invoke for pro...",
+      "purpose": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation",
       "useCases": [
-        "you need to identify 10x product opportunities with MAIS+ deep analysis",
-        "guaranteed output format (4 game-changers",
-        "6 mid-range",
-        "10 gems)",
-        "strategic prioritization"
+        "\"10x better\"",
+        "\"game-changing\"",
+        "\"what should we build\"",
+        "\"roadmap\"",
+        "\"strategy\"",
+        "\"opportunities\"",
+        "\"feature ideas\"",
+        "\"how to approach\""
       ],
-      "capabilities": [],
+      "capabilities": [
+        "could improve X exponentially",
+        "complemented by velocity/precision/quality optimization."
+      ],
       "invocation": {
         "cli": "/mais-game-changing-features",
         "tool": "Skill",
@@ -683,17 +654,17 @@
       }
     },
     {
-      "name": "mais-dashboard",
+      "name": "mais-council",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ Dashboard launcher with dynamic mode selection. Prompts user to choose between Web or TUI dashboard for real-time executor monitoring.",
-      "purpose": "MAIS+ Dashboard launcher with dynamic mode selection",
+      "description": "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesita...",
+      "purpose": "Multi-agent council for MAIS+",
       "useCases": [],
       "capabilities": [],
       "invocation": {
-        "cli": "/mais-dashboard",
+        "cli": "/mais-council",
         "tool": "Skill",
-        "args": "skill: \"mais-dashboard\""
+        "args": "skill: \"mais-council\""
       }
     },
     {
@@ -764,14 +735,9 @@
       "name": "mais-github-actions",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge. Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations.",
+      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. TRIGGER THIS SKILL whenever the user mentions: CI/CD, GitHub workflows, workflow runs, GitHub issues, pull requests, PRs, repo health, branch comparison, issue triage, DORA metrics, GitHub automation, or any GitHub API operation. Even if they don't explicitly say 'GitHub Actions' or 'skill', use this...",
       "purpose": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API",
-      "useCases": [
-        "monitor CI/CD",
-        "manage issues",
-        "create PRs",
-        "automate GitHub operations"
-      ],
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-github-actions",
@@ -851,6 +817,20 @@
       }
     },
     {
+      "name": "mais-skill-creator",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "MAIS+ skill lifecycle manager — scaffolding, improvement, and audit. Use this skill whenever anyone wants to create a new skill, improve or fix an existing skill, optimize a skill description for better triggering, rewrite a bloated skill, or audit skill quality. Trigger even if they don't say 'skill' explicitly: if they want to encapsulate a workflow into a reusable Claude capability, create a ne...",
+      "purpose": "MAIS+ skill lifecycle manager — scaffolding, improvement, and audit",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-skill-creator",
+        "tool": "Skill",
+        "args": "skill: \"mais-skill-creator\""
+      }
+    },
+    {
       "name": "mais-telegram",
       "category": "automation",
       "secondaryCategory": null,
@@ -905,20 +885,6 @@
         "cli": "/mais-astro",
         "tool": "Skill",
         "args": "skill: \"mais-astro\""
-      }
-    },
-    {
-      "name": "remote-monitor",
-      "category": "other",
-      "secondaryCategory": null,
-      "description": "Monitoriza el servidor develop2 en tiempo real. Triggers: \"/remote-monitor\", \"remote monitor\", \"monitor remoto\"",
-      "purpose": "Monitoriza el servidor develop2 en tiempo real",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/remote-monitor",
-        "tool": "Skill",
-        "args": "skill: \"remote-monitor\""
       }
     },
     {

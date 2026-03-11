@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Hook Health
@@ -203,18 +204,30 @@ function main() {
 
   const report = buildReport(args.settings);
   if (!report.success) {
-    console.log(JSON.stringify(report, null, 2));
+    if (args.output === 'json') {
+      console.log(JSON.stringify(report));
+    } else {
+      console.log(`Error: ${report.error} - ${report.message}`);
+    }
     process.exit(1);
   }
 
   writeReport('.claude/Framework/reports/hardening/latest/hook_health_report.json', report);
 
   if (args.output === 'text') {
-    console.log('MAIS+ Hook Health');
-    console.log(`Integrity: ${report.summary.integrity_percent}%`);
-    console.log(`Issues: C=${report.summary.issues_by_severity.CRITICAL}, H=${report.summary.issues_by_severity.HIGH}, M=${report.summary.issues_by_severity.MEDIUM}, L=${report.summary.issues_by_severity.LOW}`);
+    console.log(`
+Hook Health Report
+==================
+Settings: ${report.metadata.settings_path}
+Total Events: ${report.summary.total_events}
+Total Hooks: ${report.summary.total_hook_entries}
+Integrity: ${report.summary.integrity_percent}%
+Issues by Severity: CRITICAL=${report.summary.issues_by_severity.CRITICAL} HIGH=${report.summary.issues_by_severity.HIGH} MEDIUM=${report.summary.issues_by_severity.MEDIUM} LOW=${report.summary.issues_by_severity.LOW}
+
+Generated: ${report.metadata.generated_at}
+`);
   } else {
-    console.log(JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report));
   }
 
   const blocking = report.summary.issues_by_severity.CRITICAL + report.summary.issues_by_severity.HIGH;

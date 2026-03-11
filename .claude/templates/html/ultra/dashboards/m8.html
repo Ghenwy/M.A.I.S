@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Security Monitoring</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+
+/* HEADER CARDS + GRID -- m8 unique layout */
+.big-banner{padding:var(--mais-space-8) var(--mais-space-6);text-align:center;background:linear-gradient(180deg,rgba(50,205,50,.06) 0%,transparent 100%);border-bottom:1px solid rgba(30,144,255,.1)}
+.content-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--mais-space-6);padding:var(--mais-space-6);flex:1}
+.full-col{grid-column:1 / -1}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:500}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-warn{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.badge-fail{background:rgba(255,68,68,.15);color:#FF6B6B;border:1px solid rgba(255,68,68,.3)}
+.badge-pass-big{font-size:1rem;padding:6px 20px}
+.btn{padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+.card{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-6)}
+.card-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.88rem;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-4)}
+
+/* BIG STATUS */
+.gate-big{font-family:'Clash Display',sans-serif;font-size:5rem;font-weight:700;line-height:1;color:var(--mais-green)}
+.gate-sub{font-size:.85rem;color:rgba(255,255,255,.5);margin-top:var(--mais-space-2)}
+.gate-meta{font-size:.75rem;color:rgba(255,255,255,.35);margin-top:var(--mais-space-1);font-family:monospace}
+
+/* TREEMAP SIGNATURE (m8 unique) */
+.treemap-card{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;overflow:hidden}
+.treemap-title{padding:var(--mais-space-4) var(--mais-space-6);border-bottom:1px solid rgba(30,144,255,.1)}
+.treemap-svg-wrap{padding:var(--mais-space-4);background:rgba(0,0,0,.15)}
+.treemap-svg{width:100%;border-radius:6px}
+.tm-label{font-size:9px;fill:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif;pointer-events:none}
+.tm-sublabel{font-size:8px;fill:rgba(255,255,255,.45);font-family:'DM Sans',sans-serif;pointer-events:none}
+.tm-rect{rx:3;ry:3;cursor:pointer;transition:opacity .15s}
+.tm-rect:hover{opacity:.8}
+.tm-rect:focus-visible{outline:3px solid var(--mais-blue);outline-offset:2px}
+
+/* HEALTH CHECK LIST */
+.check-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.check-item{display:flex;align-items:center;gap:var(--mais-space-3);padding:var(--mais-space-3);background:rgba(255,255,255,.03);border-radius:6px;border:1px solid rgba(255,255,255,.05)}
+.check-icon{font-size:.85rem;flex-shrink:0;width:20px;text-align:center}
+.check-name{font-size:.82rem;flex:1}
+.check-result{font-size:.72rem}
+.r-pass{color:var(--mais-green)}
+.r-skip{color:rgba(255,255,255,.3)}
+.r-warn{color:#FFD700}
+.r-fail{color:#FF6B6B}
+
+/* SECURITY RULES TABLE */
+.rule-list{display:flex;flex-direction:column;gap:var(--mais-space-2)}
+.rule-item{display:flex;align-items:flex-start;gap:var(--mais-space-3);padding:var(--mais-space-2) var(--mais-space-3);border-radius:6px;background:rgba(255,255,255,.02)}
+.rule-code{font-family:monospace;font-size:.7rem;color:var(--mais-cyan);white-space:nowrap;padding:2px 6px;background:rgba(0,191,255,.1);border-radius:3px}
+.rule-text{font-size:.78rem;color:rgba(255,255,255,.7);flex:1}
+.rule-status{font-size:.68rem;white-space:nowrap}
+
+/* DEPENDENCY TABLE */
+.dep-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.dep-table th{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mais-sky);padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(30,144,255,.2);text-align:left}
+.dep-table td{padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(255,255,255,.04)}
+.dep-table tbody tr:hover{background:rgba(30,144,255,.04)}
+
+/* LOADING STATE */
+.error-state{text-align:center;padding:var(--mais-space-6);border:1px dashed rgba(255,68,68,.2);border-radius:8px;color:#FF8080}
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){.tm-rect{transition:none!important}*{transition:none!important}}
+@media(max-width:900px){.content-grid{grid-template-columns:1fr}.full-col{grid-column:auto}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<!-- BIG GATE BANNER -->
+<header role="banner">
+  <div class="big-banner">
+    <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.4);margin-bottom:var(--mais-space-2)">MAIS+ Framework &bull; Security / Monitoring</div>
+    <div class="gate-big" role="status" aria-label="Release gate: PASS">PASS</div>
+    <div class="gate-sub">Release Gate &bull; DS-08 &bull; profile: invalid_profile_xyz</div>
+    <div class="gate-meta">generated: 2026-03-05T02:57:59.089Z &bull; findings: 0</div>
+    <div style="margin-top:var(--mais-space-4);display:flex;justify-content:center;gap:var(--mais-space-3);flex-wrap:wrap">
+      <span class="badge badge-pass badge-pass-big">GATE PASS</span>
+      <span class="badge badge-warn">Note: empty health run</span>
+      <span class="badge badge-fail">106 CC violations</span>
+    </div>
+    <div style="margin-top:var(--mais-space-3)">
+      <button class="btn" aria-label="Re-ejecutar release gate con perfil produccion">Re-run: --profile production</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="content-grid">
+
+  <!-- TREEMAP SIGNATURE (m8) -- Security Surface -->
+  <article class="treemap-card full-col" aria-labelledby="tm-title">
+    <div class="treemap-title">
+      <h2 id="tm-title" style="font-family:'Clash Display',sans-serif;font-size:.88rem;font-weight:600;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em">Security Surface Treemap &mdash; MAIS+ Framework Codebase</h2>
+    </div>
+    <div class="treemap-svg-wrap">
+      <svg class="treemap-svg" height="200" viewBox="0 0 700 200"
+        aria-label="Treemap de superficie de seguridad del framework: agents (area mayor), rules, skills, commands, memory, templates"
+        role="img">
+        <!-- Background -->
+        <rect width="700" height="200" fill="rgba(0,0,0,.2)" rx="4"/>
+        <!-- Agents 34 -- largest block -->
+        <rect class="tm-rect" x="4" y="4" width="220" height="120" fill="rgba(0,191,255,.25)" tabindex="0" aria-label="Agents: 34 agentes, superficie de seguridad media"/>
+        <text class="tm-label" x="14" y="20">agents</text>
+        <text class="tm-sublabel" x="14" y="33">34 agents</text>
+        <!-- Skills 38 -->
+        <rect class="tm-rect" x="228" y="4" width="200" height="120" fill="rgba(0,191,255,.2)" tabindex="0" aria-label="Skills: 38 skills"/>
+        <text class="tm-label" x="238" y="20">skills</text>
+        <text class="tm-sublabel" x="238" y="33">38 skills</text>
+        <!-- Rules -->
+        <rect class="tm-rect" x="432" y="4" width="130" height="120" fill="rgba(50,205,50,.2)" tabindex="0" aria-label="Rules: 15 archivos"/>
+        <text class="tm-label" x="442" y="20">rules</text>
+        <text class="tm-sublabel" x="442" y="33">15 files</text>
+        <!-- Commands -->
+        <rect class="tm-rect" x="566" y="4" width="130" height="60" fill="rgba(255,215,0,.15)" tabindex="0" aria-label="Commands: 12 comandos"/>
+        <text class="tm-label" x="576" y="20">commands</text>
+        <text class="tm-sublabel" x="576" y="33">12 cmds</text>
+        <!-- Memory -->
+        <rect class="tm-rect" x="566" y="68" width="130" height="56" fill="rgba(135,206,235,.15)" tabindex="0" aria-label="Memory: 3 tiers"/>
+        <text class="tm-label" x="576" y="84">memory</text>
+        <text class="tm-sublabel" x="576" y="97">3 tiers</text>
+        <!-- Templates row -->
+        <rect class="tm-rect" x="4" y="128" width="180" height="68" fill="rgba(127,255,0,.1)" tabindex="0" aria-label="Templates: 93 prompts"/>
+        <text class="tm-label" x="14" y="144">templates</text>
+        <text class="tm-sublabel" x="14" y="157">93 prompts</text>
+        <rect class="tm-rect" x="188" y="128" width="160" height="68" fill="rgba(50,205,50,.15)" tabindex="0" aria-label="Framework: outputs y artefactos"/>
+        <text class="tm-label" x="198" y="144">framework</text>
+        <text class="tm-sublabel" x="198" y="157">outputs</text>
+        <rect class="tm-rect" x="352" y="128" width="180" height="68" fill="rgba(255,68,68,.12)" tabindex="0" aria-label="Security gaps: 106 CC violations, 3 rule drifts"/>
+        <text class="tm-label" x="362" y="144" fill="rgba(255,140,140,.8)">gaps</text>
+        <text class="tm-sublabel" x="362" y="157" fill="rgba(255,140,140,.6)">106 CC + 3 drifts</text>
+        <rect class="tm-rect" x="536" y="128" width="160" height="68" fill="rgba(0,0,0,.1)" tabindex="0"/>
+        <text class="tm-sublabel" x="546" y="157" fill="rgba(255,255,255,.2)">otros</text>
+      </svg>
+    </div>
+  </article>
+
+  <!-- FRAMEWORK HEALTH CHECKS (empty) -->
+  <article class="card" aria-labelledby="health-title">
+    <h2 id="health-title" class="card-title">Framework Health Checks</h2>
+    <div class="check-list" role="list" aria-label="Lista de health checks">
+      <div class="check-item" role="listitem">
+        <span class="check-icon r-skip" aria-hidden="true">&#9675;</span>
+        <span class="check-name">agents structure</span>
+        <span class="check-result r-skip">NO DATA</span>
+      </div>
+      <div class="check-item" role="listitem">
+        <span class="check-icon r-skip" aria-hidden="true">&#9675;</span>
+        <span class="check-name">rules integrity</span>
+        <span class="check-result r-skip">NO DATA</span>
+      </div>
+      <div class="check-item" role="listitem">
+        <span class="check-icon r-skip" aria-hidden="true">&#9675;</span>
+        <span class="check-name">memory health</span>
+        <span class="check-result r-skip">NO DATA</span>
+      </div>
+      <div class="check-item" role="listitem">
+        <span class="check-icon r-skip" aria-hidden="true">&#9675;</span>
+        <span class="check-name">cleancode gates</span>
+        <span class="check-result r-skip">NO DATA</span>
+      </div>
+      <div class="check-item" role="listitem">
+        <span class="check-icon r-skip" aria-hidden="true">&#9675;</span>
+        <span class="check-name">file limits</span>
+        <span class="check-result r-skip">NO DATA</span>
+      </div>
+    </div>
+    <div style="margin-top:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.35)">framework_health_report.json: 0 checks_ran &bull; re-run para datos reales</div>
+  </article>
+
+  <!-- SECURITY RULES AUDIT -->
+  <article class="card" aria-labelledby="rules-title">
+    <h2 id="rules-title" class="card-title">Security Rules (active)</h2>
+    <div class="rule-list" role="list" aria-label="Reglas de seguridad activas del framework">
+      <div class="rule-item" role="listitem">
+        <span class="rule-code">SEC-TOKEN-001</span>
+        <span class="rule-text">NEVER show tokens/PAT/keys in terminal or chat</span>
+        <span class="rule-status r-pass">ENFORCED</span>
+      </div>
+      <div class="rule-item" role="listitem">
+        <span class="rule-code">JS-DOMXSS-001</span>
+        <span class="rule-text">NEVER use innerHTML= directly without sanitizer</span>
+        <span class="rule-status r-pass">ENFORCED</span>
+      </div>
+      <div class="rule-item" role="listitem">
+        <span class="rule-code">PY-SQL-001</span>
+        <span class="rule-text">ALL queries: parameterized statements only</span>
+        <span class="rule-status r-pass">ENFORCED</span>
+      </div>
+      <div class="rule-item" role="listitem">
+        <span class="rule-code">CLEANCODE</span>
+        <span class="rule-text">CCN&lt;=15 / LOC&lt;=125 / Module&lt;=650 / Nesting&lt;=5</span>
+        <span class="rule-status r-fail">106 FAIL</span>
+      </div>
+      <div class="rule-item" role="listitem">
+        <span class="rule-code">SEC-EVAL</span>
+        <span class="rule-text">NEVER eval() / exec() / new Function() with user input</span>
+        <span class="rule-status r-pass">ENFORCED</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- DEPENDENCY AUDIT -->
+  <article class="card full-col" aria-labelledby="dep-title">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--mais-space-4)">
+      <h2 id="dep-title" class="card-title" style="margin-bottom:0">Key Dependencies Audit</h2>
+      <button class="btn" aria-label="Ejecutar npm audit">npm audit</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="dep-table" aria-label="Tabla de dependencias clave del proyecto WebOS">
+        <thead>
+          <tr>
+            <th scope="col">Package</th>
+            <th scope="col">Version</th>
+            <th scope="col">Domain</th>
+            <th scope="col">CVE</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>svelte</td><td style="font-family:monospace">5.x</td><td>frontend</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+          <tr><td>typescript</td><td style="font-family:monospace">^5.6.0</td><td>build</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+          <tr><td>vite</td><td style="font-family:monospace">6.x</td><td>build</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+          <tr><td>node-pty</td><td style="font-family:monospace">--</td><td>terminal</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+          <tr><td>ws</td><td style="font-family:monospace">--</td><td>websocket</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+          <tr><td>@anthropic-ai/sdk</td><td style="font-family:monospace">--</td><td>ai</td><td style="color:rgba(255,255,255,.4)">--</td><td><span class="badge badge-pass" style="font-size:.65rem">OK</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+</main>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Security / Monitoring &bull; m8 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m8_layout',JSON.stringify({ts:Date.now(),gate:'PASS'}));}catch(e){}
+})();
+</script>
+</body>
+</html>

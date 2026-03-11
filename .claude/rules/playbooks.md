@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-007
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Playbooks rules for canonical location (.claude/core/playBooks/), minimum structure (header + STEP-NNN steps + verification), three ways (prevention/detection/recovery), and maintenance (90-day re-verification)
 ---
 # Playbooks Rules -- MAIS+ v10.3.2
 
@@ -14,6 +10,7 @@ last_verified: 2026-03-05
 ## Active Playbooks
 - github.md: GitHub API operations. Verified 2026-03-02. Use via /mais-git-sync.
 - framework-context-sync.md: Context sync after entity changes. Verified 2026-03-02.
+- gitlab.md: GitLab API v4 operations. Verified 2026-02-27. Use via /mais-gitlab-actions.
 
 ## GitHub Operations
 - ALL git/GitHub ops (commit, push, PR, issue): use /mais-git-sync skill.

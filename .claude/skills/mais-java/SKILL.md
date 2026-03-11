@@ -596,7 +596,7 @@ class UserServiceIntegrationTest {
 
 ## MAIS+ Integration
 
-Integracion: via Agent tool (subagent_type segun dominio). Ver `.claude/agents/CLAUDE.md` para dispatch.
+Integration: via Agent tool (subagent_type per domain). See `.claude/agents/CLAUDE.md` for dispatch.
 
 ---
 

@@ -47,10 +47,10 @@ let failed = 0;
 function test(name, fn) {
   try {
     fn();
-    console.log(`  [PASS] ${name}`);
+
     passed++;
   } catch (e) {
-    console.log(`  [FAIL] ${name}: ${e.message}`);
+
     failed++;
   }
 }
@@ -74,12 +74,12 @@ function teardown() {
   notifConfig.getControlConfig = originalGetControlConfig;
 }
 
-console.log('\n=== bot-ipc.test.js ===\n');
+
 
 setup();
 
 // --- writeState / readState ---
-console.log('writeState / readState:');
+
 
 test('writeState and readState round-trip', () => {
   const state = { status: 'running', phase: 'P1', session_id: 'test-session' };
@@ -111,7 +111,7 @@ test('readState handles malformed JSON gracefully', () => {
 });
 
 // --- appendBotCommand / drainBotCommands ---
-console.log('\nappendBotCommand / drainBotCommands:');
+
 
 test('appendBotCommand and drainBotCommands round-trip', () => {
   // Ensure commands file is clean
@@ -148,7 +148,7 @@ test('drainBotCommands skips malformed JSON lines', () => {
 });
 
 // --- writePid / readPid ---
-console.log('\nwritePid / readPid:');
+
 
 test('writePid and readPid round-trip', () => {
   writePid(12345);
@@ -163,7 +163,7 @@ test('readPid returns null when file absent', () => {
 });
 
 // --- writePendingApproval / readPendingApproval / clearPendingApproval ---
-console.log('\nwritePendingApproval / readPendingApproval:');
+
 
 test('writePendingApproval and readPendingApproval round-trip', () => {
   writeState({ status: 'running' }); // ensure state file exists
@@ -186,5 +186,5 @@ test('clearPendingApproval removes approval', () => {
 teardown();
 
 // Summary
-console.log(`\n=== Results: ${passed} passed, ${failed} failed ===\n`);
+
 if (failed > 0) process.exit(1);

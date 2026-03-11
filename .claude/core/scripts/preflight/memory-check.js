@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Memory Health Check Command - MAIS+ Framework
@@ -193,9 +194,9 @@ function main() {
   const report = checkHealth();
 
   if (args.includes('--json')) {
-    console.log(JSON.stringify(report, null, 2));
+
   } else {
-    console.log(formatOutput(report, showFixes));
+
   }
 
   // CI mode: exit with error code if unhealthy

@@ -1,0 +1,104 @@
+{
+  "sessions": [
+    {
+      "session_id": "SES-1773050107219-9vot5z",
+      "session_start": "2026-03-09T09:55:07.219Z",
+      "extraction_attempts": 3,
+      "accepted": 2,
+      "rejected": 1,
+      "acceptance_rate": "66.7%",
+      "avg_structure_score": "2.33",
+      "confidence_distribution": {
+        "high": 1,
+        "medium": 2,
+        "low": 0
+      },
+      "total_patterns_matched": 3,
+      "last_updated": "2026-03-09T09:55:07.222Z",
+      "patterns": {
+        "architectural_decision": {
+          "count": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "total_confidence": 0.92,
+          "avg_confidence": 0.92,
+          "structure_scores": [
+            4
+          ]
+        },
+        "solution_discovered": {
+          "count": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "total_confidence": 0.85,
+          "avg_confidence": 0.85,
+          "structure_scores": [
+            2
+          ]
+        },
+        "user_approval": {
+          "count": 1,
+          "accepted": 0,
+          "rejected": 1,
+          "total_confidence": 0.8,
+          "avg_confidence": 0.8,
+          "structure_scores": [
+            1
+          ]
+        }
+      },
+      "hourly_trends": [
+        {
+          "hour": "2026-03-09T09",
+          "attempts": 3,
+          "accepted": 2,
+          "rejected": 1,
+          "acceptance_rate": "66.7"
+        }
+      ]
+    },
+    {
+      "session_id": "test-high-quality-001",
+      "session_start": "2026-03-09T10:07:40.844Z",
+      "extraction_attempts": 1,
+      "accepted": 1,
+      "rejected": 0,
+      "acceptance_rate": "100.0%",
+      "avg_structure_score": "4.00",
+      "confidence_distribution": {
+        "high": 1,
+        "medium": 0,
+        "low": 0
+      },
+      "total_patterns_matched": 1,
+      "last_updated": "2026-03-09T10:07:40.852Z",
+      "patterns": {
+        "architecture": {
+          "count": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "total_confidence": 0.95,
+          "avg_confidence": 0.95,
+          "structure_scores": [
+            4
+          ]
+        }
+      },
+      "hourly_trends": [
+        {
+          "hour": "2026-03-09T10",
+          "attempts": 1,
+          "accepted": 1,
+          "rejected": 0,
+          "acceptance_rate": "100.0"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "total_sessions": 2,
+    "total_extractions": 4,
+    "total_accepted": 3,
+    "last_updated": "2026-03-09T10:07:40.854Z"
+  }
+}
