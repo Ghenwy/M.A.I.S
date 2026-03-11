@@ -142,7 +142,6 @@ const ORPHAN_SCRIPTS = [
   { file: '.claude/core/scripts/hardening/token-audit.js', category: 'LOW', reason: 'Legacy token audit' },
   { file: '.claude/core/scripts/gitlab/gitlab-actions.js', category: 'LOW', reason: 'GitLab not in use' },
   { file: '.claude/core/scripts/github/github-agents.js', category: 'LOW', reason: 'Duplicate agent logic' },
-  { file: '.claude/core/scripts/executor/launch-tui.sh', category: 'LOW', reason: 'Shell launcher — prefer tui-dashboard.js --inline' },
   { file: '.claude/core/scripts/changelog/diagnose-hook.js', category: 'LOW', reason: 'Legacy changelog hook' },
   { file: '.claude/core/scripts/changelog/install-hook.js', category: 'LOW', reason: 'Legacy changelog hook' },
   { file: '.claude/core/scripts/changelog/pre-push-wrapper.js', category: 'LOW', reason: 'Legacy changelog wrapper' },
