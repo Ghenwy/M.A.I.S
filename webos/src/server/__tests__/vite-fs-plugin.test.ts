@@ -25,25 +25,25 @@ function makeReq(
 // ─── CORS configuration ──────────────────────────────────────────────────────
 
 describe('CORS configuration', () => {
-  it('should match localhost origins', () => {
+  it('should echo back the full origin for allowed localhost variants', () => {
     const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const cases = [
-      { origin: 'http://localhost:5173', expected: 'http://localhost' },
-      { origin: 'http://127.0.0.1:3000', expected: 'http://127.0.0.1' },
-      { origin: 'http://[::1]:5173', expected: 'http://[::1]' },
-      { origin: 'http://evil.com', expected: undefined },
-      { origin: '', expected: undefined },
-    ];
-    for (const { origin, expected } of cases) {
-      const matched = allowedOrigins.find(o => origin.startsWith(o));
-      expect(matched).toBe(expected);
-    }
+    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
+    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
+
+    expect(resolveOrigin('http://localhost:5173')).toBe('http://localhost:5173');
+    expect(resolveOrigin('http://localhost:5174')).toBe('http://localhost:5174');
+    expect(resolveOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
+    expect(resolveOrigin('http://[::1]:5173')).toBe('http://[::1]:5173');
+    expect(resolveOrigin('http://localhost')).toBe('http://localhost');
   });
 
   it('should default to localhost:5173 when no origin match', () => {
     const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const result = allowedOrigins.find(o => 'http://evil.com'.startsWith(o)) || 'http://localhost:5173';
-    expect(result).toBe('http://localhost:5173');
+    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
+    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
+
+    expect(resolveOrigin('http://evil.com')).toBe('http://localhost:5173');
+    expect(resolveOrigin('')).toBe('http://localhost:5173');
   });
 });
 
