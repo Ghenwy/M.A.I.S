@@ -13,7 +13,7 @@ Ask in order. Stop when all required fields collected. Skip optional if user is 
 | Q# | Question | Required | Notes |
 |----|----------|----------|-------|
 | C1 | "Dominio del agente? (back/front/qa/security/ops_docs/styles/tech_excell/research)" | YES | Affects model, color, benchmark tasks |
-| C2 | "Tier? (challenger/master/diamond/emerald)" | YES | Affects model, LOC budget, required sections |
+| C2 | "Tier? (challenger/master/diamond/emerald)" | YES | Affects model, token budget, required sections |
 | C3 | "Nombre del agente? (snake_case, ej: mais_back_specialist)" | YES | Check for conflicts with existing agents |
 | C4 | "Responsabilidad principal en una frase?" | YES | Becomes the Goal line |
 | C5 | "Skills a adjuntar? (separadas por coma, o 'default')" | NO | Default: domain-standard skills |
@@ -49,7 +49,7 @@ Decision gates:
 | Q# | Question | Required | Notes |
 |----|----------|----------|-------|
 | B1 | "Que agente(s) evaluar? (nombre, 'listar', o dominio)" | YES | Can accept list |
-| B2 | "Ejecutar Phase 3 (ejecucion real)? ~5-10min por agente, consume tokens. (si/no)" | YES | Must be explicit |
+| B2 | "Ejecutar Phase 3 (ejecucion real)? ~5-10min por agente, consume tokens. (si/no) -- Para grading de maxima calidad, usar modelo opus." | YES | Must be explicit |
 | B3 | "Usar tareas built-in del dominio, propias, o ambas? (builtin/custom/ambas)" | NO | Default: builtin |
 | B4 | "Si builtin: todas las tareas o IDs especificos? (todas/IDs)" | NO | Default: all |
 | B5 | "Comparar con benchmark anterior si existe? (si/no)" | NO | Default: yes |

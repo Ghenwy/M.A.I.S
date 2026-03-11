@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 21:06 UTC                                                                   Total Commits: 511  
+|  Generated: 2026-03-11 22:54 UTC                                                                   Total Commits: 512  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 511 commits | 169 features | 140 fixes | Last: 11 mar 2026
+[R] 512 commits | 169 features | 141 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   318 commits  (45.4/day)
-|     Last 30d:  511 commits  (17.0/day)
-|     Last 90d:  511 commits  (5.7/day)
+|     Last 30d:  512 commits  (17.1/day)
+|     Last 90d:  512 commits  (5.7/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [e90b6bd2] 11/03 - feat(benchmark): implement tier-aware benchmark runner
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
 |
-|   [!] FIX (105)
+|   [!] FIX (106)
 |   ------------------------------------------------------------------------
 |   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
 |   [7f0d34dc] 03/03 - fix(agents): P1 -- Prisma fix + ADR path + E2E removal + taxonomy conflicts + PASO numbering
@@ -232,6 +232,7 @@
 |   [90ca5b36] 11/03 - fix(webos): resolve CORS port mismatch and hardcoded localhost in MemoryExplorer
 |   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
 |   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
+|   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
 |
 |   [?] REFACTOR (20)
 |   ------------------------------------------------------------------------
@@ -291,9 +292,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (63)
+|   [~] CHORE (62)
 |   ------------------------------------------------------------------------
-|   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
 |   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
 |   [e80e4709] 03/03 - chore(framework): v2.1.2 operational artifacts — CHANGELOG, metrics, certifications, skil...
 |   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
@@ -372,9 +372,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 28 commit(s)
+|   [CAL] Tue, Mar 3 - 29 commit(s)
 |       [=] OTHER: 4
-|       [~] CHORE: 4
+|       [~] CHORE: 5
 |       [!] FIX: 3
 |       [*] NEW: 12
 |       [?] REFACTOR: 4

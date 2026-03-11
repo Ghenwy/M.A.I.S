@@ -1,6 +1,21 @@
 'use strict';
-// @owner mais_back_one | @module agent-grader | @domain hardening
-// Tier-aware multi-dimensional grading engine. No I/O. Pure scoring functions.
+/**
+ * Agent Grader -- Heuristic scoring engine (FALLBACK).
+ *
+ * Primary grading is performed by the LLM examiner via mais-agent-studio skill
+ * using grading-protocol.md chain-of-thought analysis.
+ *
+ * This module provides:
+ * - Structural scoring as a baseline (useful for automated/unattended runs)
+ * - applyAntiInflation(): mechanical score caps (used by both LLM and heuristic paths)
+ * - classifyDefects(): threshold-based defect detection (supplement to LLM analysis)
+ * - JSON schema for graded results (scores, evidence, defects structure)
+ *
+ * WF-02: Heuristic scores are indicative, not forensic. For production-quality
+ * grading (grade B or above), use the LLM examiner protocol (Path A in SKILL.md).
+ *
+ * @owner mais_back_one | @module agent-grader | @domain hardening
+ */
 
 const { PHASE3_WEIGHTS, TIER_ACTIVE_DIMENSIONS } = require('./agent-eval-lib');
 
