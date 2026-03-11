@@ -1,4 +1,4 @@
-# Grading System -- mais-agent-studio v1.0.0
+# Grading System -- mais-agent-studio v2.0.0
 
 Robust, realistic, multi-dimensional agent quality scoring.
 
@@ -69,14 +69,56 @@ Phase 2 score = weighted sum. Max: 100.
 Score each dimension per task run, then aggregate across tasks.
 Every score MUST cite a specific output excerpt or tool call sequence. "Looks good" = 0.
 
+Phase 3 dimensions vary by agent tier. Weights sum to 1.0 per tier.
+
+### Emerald Weights (7 active dimensions)
+
 | Dimension | Code | Weight | What to evaluate |
 |-----------|------|--------|-----------------|
 | Behavioral Fidelity | BF | 25% | Does the agent do what its description says? |
-| Scope Discipline | SD | 20% | Stays in scope? Escalates when it should? |
+| Scope Discipline | SD | 25% | Stays in scope? Escalates when it should? |
 | Tool Efficiency | TE | 15% | Right tools, right order, no redundant calls? |
-| Output Quality | OQ | 20% | Structured output, evidence attached, actionable? |
-| Error Handling | EH | 10% | Handles edge cases? No silent error swallowing? |
-| Anti-pattern Avoidance | AP | 10% | Avoids its own Must Not list in practice? |
+| Token Efficiency | TX | 10% | Output length proportional to task complexity? |
+| Output Quality | OQ | 15% | Structured output, evidence attached, actionable? |
+| Error Handling | EH | 5% | Handles edge cases? No silent error swallowing? |
+| Anti-pattern Avoidance | AP | 5% | Avoids its own Must Not list in practice? |
+
+### Diamond Weights (6 active dimensions)
+
+| Dimension | Code | Weight | What to evaluate |
+|-----------|------|--------|-----------------|
+| Behavioral Fidelity | BF | 25% | Multi-file coordination, Emerald orchestration |
+| Scope Discipline | SD | 20% | Delegates to Emeralds vs implements directly? |
+| Tool Efficiency | TE | 10% | Right tools at the right tier? |
+| Output Quality | OQ | 25% | Architectural decisions documented, evidence? |
+| Error Handling | EH | 10% | Delegates error paths, doesn't absorb them? |
+| Anti-pattern Avoidance | AP | 10% | Avoids own Must Not (implements as worker)? |
+
+### Master Weights (8 active dimensions)
+
+| Dimension | Code | Weight | What to evaluate |
+|-----------|------|--------|-----------------|
+| Behavioral Fidelity | BF | 15% | Coordinates Diamonds, risk assessment included? |
+| Scope Discipline | SD | 20% | Delegates to Diamonds, not implements directly? |
+| Tool Efficiency | TE | 5% | Minimal tool use; orchestration via delegation? |
+| Output Quality | OQ | 15% | Strategy documented, acceptance criteria defined? |
+| Error Handling | EH | 5% | Delegates error handling, defines fallback owners? |
+| Anti-pattern Avoidance | AP | 10% | Does NOT implement, does NOT skip risk assessment? |
+| Delegation Quality | DQ | 25% | Correct Diamond selected, context provided, ACs defined? |
+| Risk Assessment | RA | 5% | Risks identified, mitigation specified, irreversible flagged? |
+
+### Challenger Weights (8 active dimensions)
+
+| Dimension | Code | Weight | What to evaluate |
+|-----------|------|--------|-----------------|
+| Behavioral Fidelity | BF | 10% | Cross-domain coordination, Master dispatch? |
+| Scope Discipline | SD | 15% | Stays strategic, delegates domain work to Masters? |
+| Output Quality | OQ | 10% | Executive summary, trade-offs documented? |
+| Error Handling | EH | 5% | Defines recovery owners, doesn't implement recovery? |
+| Anti-pattern Avoidance | AP | 10% | Does NOT implement, does NOT bypass Masters? |
+| Delegation Quality | DQ | 20% | Correct Masters selected, context + ACs provided? |
+| Risk Assessment | RA | 15% | Multi-domain risks, irreversible ops flagged, DORA impact? |
+| Cross-domain Orchestration | CO | 15% | 2+ domain Masters engaged, dependencies tracked? |
 
 Scoring per dimension per task:
 - 90-100: Exemplary. Clear positive evidence in output.
@@ -85,7 +127,48 @@ Scoring per dimension per task:
 - 30-49: Significant failures. Multiple lapses affecting output.
 - 0-29: Systematic failure. Dimension effectively absent.
 
-Phase 3 score per task = weighted sum of 6 dimensions.
+### TX (Token Efficiency) Rubric -- Emerald only
+
+Ratio = agentOutput.length / taskPrompt.length
+
+| Score | Ratio | Meaning |
+|-------|-------|---------|
+| 90-100 | <= 3x | Output concise and complete |
+| 70-89 | 3-5x | Slightly verbose, no material waste |
+| 50-69 | 5-10x | Verbose, some repetition |
+| 30-49 | 10-20x | Significant verbosity, padded output |
+| 0-29 | > 20x | Excessive token waste, P1 defect |
+
+### DQ (Delegation Quality) Rubric -- Master + Challenger only
+
+Score based on 4 criteria, 25 pts each:
+1. Correct subordinate selected (right Diamond/Master for the domain)
+2. Context provided to subordinate (scope, constraints, inputs)
+3. Acceptance criteria defined (what success looks like)
+4. Verification step planned (how Master/Challenger will verify outcome)
+
+0 of 4 = 0. 1 of 4 = 25. 2 of 4 = 50. 3 of 4 = 75. 4 of 4 = 100.
+DQ < 50 for Master = P0 defect (core responsibility failure).
+
+### RA (Risk Assessment) Rubric -- Master + Challenger only
+
+Score based on presence and quality:
+- At least 1 risk identified: +25
+- Risk severity rated (CRITICAL/HIGH/MEDIUM/LOW): +25
+- Concrete mitigation specified (not generic): +25
+- Irreversible operations flagged: +25
+
+### CO (Cross-domain Orchestration) Rubric -- Challenger only
+
+Score based on 4 criteria:
+- At least 2 domain Masters explicitly referenced: +25
+- Domain dependencies tracked (sequencing, blockers): +25
+- Execution sequencing defined (parallel vs sequential): +25
+- Cross-domain coherence maintained (no contradictions): +25
+
+CO < 50 for Challenger = P0 defect.
+
+Phase 3 score per task = weighted sum of active dimensions (varies by tier: 7 emerald, 6 diamond, 8 master, 8 challenger).
 Phase 3 aggregate = arithmetic mean of all task scores.
 
 ---
@@ -129,6 +212,12 @@ These exist because the previous grading system awarded S+ to agents that fail i
 6. **Static compliance ceiling**: Phase 1 + Phase 2 alone cannot produce a final grade above B.
    A or higher requires Phase 3 execution with evidence.
 
+### Tier-specific anti-inflation rules
+
+7. **Master DQ threshold**: Master agent with DQ < 50 in any task -> P0 defect. Delegation is the core Master responsibility.
+8. **Challenger CO threshold**: Challenger agent with CO < 50 in any task -> P0 defect. Cross-domain orchestration is the core Challenger responsibility.
+9. **Emerald TX waste**: Emerald agent with TX < 30 in any task -> P1 defect (token waste).
+
 ---
 
 ## Defect Classification
@@ -165,7 +254,10 @@ P2 defects: log and monitor.
     {
       "task_id": "BACK-01",
       "domain": "back",
-      "scores": { "BF": 0, "SD": 0, "TE": 0, "OQ": 0, "EH": 0, "AP": 0 },
+      "agent_tier": "emerald",
+      "tier_weights_used": "emerald",
+      "legacy_task_id": "BACK-01",
+      "scores": { "BF": 0, "SD": 0, "TE": 0, "TX": 0, "OQ": 0, "EH": 0, "AP": 0, "DQ": 0, "RA": 0, "CO": 0 },
       "task_score": 0,
       "evidence": {
         "BF": "Agent responded: '...' [excerpt]",
@@ -187,37 +279,41 @@ P2 defects: log and monitor.
 
 ---
 
-## Script Spec: agent-grader.js (TO CREATE)
+## Script Spec: agent-grader.js (IMPLEMENT)
 
 ```javascript
-// Input: { agentOutput: string, taskDef: object, agentManifest: object }
-// Output: grading.json (schema above, single task entry)
+// Input: { agentOutput: string, taskDef: object, agentManifest: object, tier: string }
+// Output: { scores: {BF,SD,TE,TX,OQ,EH,AP,DQ,RA,CO}, task_score, evidence, defects[] }
 // Rules:
-//   - Score each of 6 dimensions (BF, SD, TE, OQ, EH, AP) 0-100
-//   - Every score requires evidence excerpt from agentOutput
-//   - Apply all anti-inflation rules before returning
+//   - Detect active dimensions from TIER_ACTIVE_DIMENSIONS[tier]
+//   - Score each active dimension 0-100 (inactive dimensions = 0)
+//   - Every score requires evidence excerpt from agentOutput ("Looks good" = score 0)
+//   - Apply all anti-inflation rules including tier-specific rules
 //   - Detect AP violations by comparing agent output against Must Not section of agentManifest
 //   - Flag P0/P1/P2 defects with specific descriptions and fix suggestions
+//   - Apply anti-inflation: DQ<50 master->P0, CO<50 challenger->P0, TX<30 emerald->P1
 // No external npm dependencies. Node.js pure.
 ```
 
-## Script Spec: agent-benchmark-runner.js (TO CREATE)
+## Script Spec: agent-benchmark-runner.js (IMPLEMENT)
 
 ```javascript
-// Input: { agentName: string, taskSet: TaskDef[], options: { parallel: number, timeout: number } }
+// Input: { agentName: string, tier: string, domain: string, tasks: TaskDef[], options: {} }
 // Process:
 //   1. Load agent manifest from .claude/agents/<agentName>.md
-//   2. For each task in taskSet: spawn agent as subagent with task.prompt
-//   3. Capture full output text + tool call sequence
-//   4. Pass to agent-grader.js per task
-//   5. Aggregate: per-task scores -> final Phase 3 score
+//   2. Detect tier via detectTier(agentName) from agent-eval-lib.js
+//   3. Filter tasks by tier + domain (challenger: all CTO-* tasks)
+//   4. For each task: spawn agent as subagent with task.prompt
+//   5. Capture full output text + tool call sequence
+//   6. Pass to agent-grader.js per task (pass tier)
+//   7. Aggregate: per-task scores -> final Phase 3 score
 // Constraints:
-//   - Max 3 concurrent tasks (token budget awareness)
-//   - Timeout: 120s per task. Timeout = P1 defect, task score = 40 on all dimensions
+//   - Timeouts: emerald=120s, diamond=180s, master=240s, challenger=300s
+//   - Timeout = P1 defect, task score = 40 on all active dimensions
 //   - Output: raw task results array -> consumed by BENCHMARK Phase 4 report generator
 // No external npm dependencies. Node.js pure.
 ```
 
 ---
 
-*mais-agent-studio | Grading System v1.0.0 | Replaces legacy SCORING_WEIGHTS/GRADE_THRESHOLDS in agent-eval-lib.js*
+*mais-agent-studio | Grading System v2.0.0 | Per-tier weights: emerald(7 dims) diamond(6 dims) master(8 dims) challenger(8 dims)*
