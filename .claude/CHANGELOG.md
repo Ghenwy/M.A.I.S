@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 10:56 UTC                                                                   Total Commits: 487  
+|  Generated: 2026-03-11 11:57 UTC                                                                   Total Commits: 488  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 487 commits | 160 features | 133 fixes | Last: 11 mar 2026
+[R] 488 commits | 160 features | 134 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   314 commits  (44.9/day)
-|     Last 30d:  487 commits  (16.2/day)
-|     Last 90d:  487 commits  (5.4/day)
+|     Last 7d:   315 commits  (45.0/day)
+|     Last 30d:  488 commits  (16.3/day)
+|     Last 90d:  488 commits  (5.4/day)
 |
 +======================================================================================================================
 
@@ -126,7 +126,7 @@
 |   [62c7ef58] 10/03 - feat(memory): add MEMORY.md for mais_back_one architecture and testing details
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |
-|   [!] FIX (100)
+|   [!] FIX (101)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -228,6 +228,7 @@
 |   [a47590bf] 11/03 - fix(esm): add .claude/package.json to guard CJS scripts from ESM host projects
 |   [d3312f02] 11/03 - fix(ci): repair failing test suites — guard deleted scripts, add skip helper, fix RSI CI ...
 |   [3dda614b] 11/03 - fix(ci): guard negative age in file-age-analyzer for CI clock skew
+|   [e89e9896] 11/03 - fix(ci): resolve bundle-check script and trivy SARIF upload failures
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -425,7 +426,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 432/1000
+|                                   Auto-generated from git log | Lines: 433/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
