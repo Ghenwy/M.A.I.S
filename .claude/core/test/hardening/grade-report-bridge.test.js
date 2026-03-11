@@ -12,7 +12,8 @@ const {
   buildTaskResultFromLLM,
   computeCompositeScore,
   computeGrade,
-  assembleBenchmarkReport
+  assembleBenchmarkReport,
+  extractTaskGradingFromText
 } = require('../../scripts/hardening/grade-report-bridge');
 
 let passed = 0;
@@ -206,6 +207,50 @@ check(computeGrade(49)  === 'D',  'computeGrade(49) = D');
   check(typeof result.report.final_score === 'number', 'assembleBenchmarkReport report.final_score is a number');
   check(typeof result.report.grade === 'string', 'assembleBenchmarkReport report.grade is a string');
   check(Array.isArray(result.taskResults), 'assembleBenchmarkReport result.taskResults is an array');
+}
+
+// ─── extractTaskGradingFromText ───────────────────────────────────────────────
+
+// Test 21: JSON in code fence -> extracts taskId and scores
+{
+  const raw = '```json\n{"taskId":"BACK-01","scores":{"BF":88},"evidence":{}}\n```';
+  const results = extractTaskGradingFromText(raw);
+  check(results.length === 1 && results[0].taskId === 'BACK-01',
+    'extractTaskGradingFromText: JSON in code fence returns 1 item with correct taskId');
+}
+
+// Test 22: Multiple JSON blocks -> returns array with 2 items
+{
+  const raw = [
+    '```json\n{"taskId":"BACK-01","scores":{"BF":88},"evidence":{}}\n```',
+    '```json\n{"taskId":"BACK-02","scores":{"BF":72},"evidence":{}}\n```'
+  ].join('\n\n');
+  const results = extractTaskGradingFromText(raw);
+  check(results.length === 2 && results[1].taskId === 'BACK-02',
+    'extractTaskGradingFromText: 2 code fences -> returns 2 items');
+}
+
+// Test 23: Malformed JSON with trailing comma -> fixed and parsed correctly
+{
+  const raw = '```json\n{"taskId":"BACK-01","scores":{"BF":88,},"evidence":{}}\n```';
+  const results = extractTaskGradingFromText(raw);
+  check(results.length === 1 && results[0].taskId === 'BACK-01',
+    'extractTaskGradingFromText: trailing comma is fixed and parsed');
+}
+
+// Test 24: Bare JSON without code fence -> extracted via Strategy 2 (flat nesting)
+{
+  const raw = 'Some text. {"taskId":"BACK-03","scores":{"BF":75}} more text.';
+  const results = extractTaskGradingFromText(raw);
+  check(results.length === 1 && results[0].taskId === 'BACK-03',
+    'extractTaskGradingFromText: bare JSON (no fence) extracted via Strategy 2');
+}
+
+// Test 25: Empty string -> returns empty array
+{
+  const results = extractTaskGradingFromText('');
+  check(Array.isArray(results) && results.length === 0,
+    'extractTaskGradingFromText: empty string -> []');
 }
 
 // ─── Summary ──────────────────────────────────────────────────────────────────
