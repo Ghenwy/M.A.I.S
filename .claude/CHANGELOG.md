@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 15:19 UTC                                                                   Total Commits: 498  
+|  Generated: 2026-03-11 15:25 UTC                                                                   Total Commits: 499  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 498 commits | 162 features | 139 fixes | Last: 11 mar 2026
+[R] 499 commits | 163 features | 139 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   320 commits  (45.7/day)
-|     Last 30d:  498 commits  (16.6/day)
-|     Last 90d:  498 commits  (5.5/day)
+|     Last 7d:   321 commits  (45.9/day)
+|     Last 30d:  499 commits  (16.6/day)
+|     Last 90d:  499 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
 |   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
@@ -124,6 +124,7 @@
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
 |   [20455534] 11/03 - feat(skills): add mais-agent-studio skill with full benchmark system
+|   [7529ec9a] 11/03 - feat(hardening): migrate agent validation from LOC to token budgets
 |
 |   [!] FIX (106)
 |   ------------------------------------------------------------------------
@@ -431,7 +432,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 438/1000
+|                                   Auto-generated from git log | Lines: 439/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
