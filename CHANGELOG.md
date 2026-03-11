@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 23:15 UTC                                                                   Total Commits: 513  
+|  Generated: 2026-03-11 23:19 UTC                                                                   Total Commits: 514  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 513 commits | 170 features | 141 fixes | Last: 11 mar 2026
+[R] 514 commits | 170 features | 142 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   314 commits  (44.9/day)
-|     Last 30d:  513 commits  (17.1/day)
-|     Last 90d:  513 commits  (5.7/day)
+|     Last 7d:   315 commits  (45.0/day)
+|     Last 30d:  514 commits  (17.1/day)
+|     Last 90d:  514 commits  (5.7/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
 |   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
 |
-|   [!] FIX (103)
+|   [!] FIX (104)
 |   ------------------------------------------------------------------------
 |   [be5620d8] 04/03 - fix(agents): v2.1.3 — 10 P1 resolved + BLOCK-002 + operational artifacts
 |   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
@@ -230,6 +230,7 @@
 |   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
 |   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
 |   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
+|   [45562024] 11/03 - fix(benchmark): eliminate Phase 1 double-counting, add bridge CLI and JSON extraction
 |
 |   [?] REFACTOR (20)
 |   ------------------------------------------------------------------------
@@ -427,7 +428,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 434/1000
+|                                   Auto-generated from git log | Lines: 435/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

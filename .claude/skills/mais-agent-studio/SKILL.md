@@ -272,11 +272,14 @@ RUNNABILITY_GAP because a Node.js script cannot spawn a live claude session.
    Emit one JSON block per task (in a ```json code fence). Inactive dimensions for the tier: omit
    from scores (bridge ignores them). Evidence strings MUST be 50-300 chars each; shorter = Rule 3 violation.
 
-7. **Aggregate and write report** via grade-report-bridge.js CLI. Write grading results to a temp
-   file, then call the bridge to assemble the final JSON report:
+7. **Aggregate and write report** via grade-report-bridge.js CLI.
+   Use the **Write tool** to save the collected JSON blocks to a temp file (one array of task grading
+   objects), then call the bridge CLI to assemble the final JSON report:
+   ```
+   Write tool -> .claude/Framework/temp/gradings-<agent>-<ts>.json
+   Content: JSON array of all task grading objects emitted in step 6
+   ```
    ```bash
-   # Write LLM grading JSON (one object per task) to temp file
-   # Then assemble:
    node .claude/core/scripts/hardening/grade-report-bridge.js --assemble \
      --agent <agent_name> --tier <tier> --domain <domain> \
      --p1 <phase1_score> --p2 <phase2_score> \
