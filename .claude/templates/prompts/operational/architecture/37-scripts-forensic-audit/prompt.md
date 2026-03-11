@@ -339,7 +339,7 @@ Senior Script Architect + DevOps Engineer with 15+ years of Node.js automation e
 | Path | LOC | Owner | Category | Consumers | Health |
 |------|-----|-------|----------|-----------|--------|
 | shared/file-utils.js | 156 | mais_tech_excell | utilities | 47 | 92 |
-| script_executor/launch-tui.js | 234 | mais_ops | executor | 3 | 78 |
+| script_executor/launch-tui.sh | 234 | mais_ops | executor | 3 | 78 |
 ...
 ```
 

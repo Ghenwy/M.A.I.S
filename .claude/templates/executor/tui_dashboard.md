@@ -60,11 +60,14 @@ This ensures compatibility across:
 
 **CROSS-PLATFORM (RECOMMENDED)**:
 ```bash
-# Detached mode (new window) - works on all platforms
-node .claude/core/scripts/executor/launch-tui.js
+# Detached mode (new window) - Unix
+.claude/core/scripts/executor/launch-tui.sh
+
+# Detached mode (new window) - Windows PowerShell
+.claude\core\scripts\executor\launch-tui.ps1
 
 # Inline mode (current terminal)
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 ```
 
 **PLATFORM-SPECIFIC (fallback)**:

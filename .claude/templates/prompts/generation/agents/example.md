@@ -17,7 +17,6 @@ model: opus
 color: orange
 memory: project
 background: false
-tools: Read, Write, Edit, Bash, Glob, Grep
 skills: project-conventions, backend-guides, database-rules, testing-commands
 ---
 
