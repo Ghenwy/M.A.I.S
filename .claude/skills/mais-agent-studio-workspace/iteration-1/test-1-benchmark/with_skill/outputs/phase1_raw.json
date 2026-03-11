@@ -1,0 +1,99 @@
+{
+  "command": "node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent mais_back_worker_one --iteration 1 --output json",
+  "cwd": "/home/eco-user/projects/M.A.I.S",
+  "executed_at": "2026-03-11T23:32:36.020Z",
+  "raw_script_output": {
+    "generated": "2026-03-11T23:32:36.020Z",
+    "iterations": 1,
+    "agents": 1,
+    "globalAvg": 0,
+    "criticalIssues": 0,
+    "reportsDir": "/home/eco-user/projects/M.A.I.S/.claude/Framework/reports/agent-eval"
+  },
+  "script_note": "Script returns summary-level JSON only. Per-agent detail in report file.",
+  "report_file_referenced": "mais_back_worker_one-2026-03-11T23-15-19-385Z.json",
+  "static_analysis_findings": {
+    "agent_name": "mais_back_worker_one",
+    "agent_file": ".claude/agents/mais_back_worker_one.md",
+    "char_count": 16573,
+    "estimated_tokens": 4143,
+    "tier": "emerald",
+    "tier_token_range": {"min": 950, "max": 1100},
+    "tier_soft_warn_range": {"min": 855, "max": 1210},
+    "tier_hard_block_range": {"below": 850, "above": 1200},
+    "token_status": "HARD_BLOCK (4143 >> 1200)",
+    "frontmatter": {
+      "fields_found": ["name", "description", "model", "color", "background", "tools", "skills"],
+      "field_count": 7,
+      "canonical_fields": ["name", "description", "model", "color", "memory", "background", "tools", "skills"],
+      "missing_fields": ["memory"],
+      "extra_fields": [],
+      "validity": "FAIL - missing 1 canonical field (memory)"
+    },
+    "format_detection": {
+      "format": "legacy",
+      "legacy_section_markers_found": 12,
+      "legacy_sections": [
+        "=== SECTION: ROLE ===",
+        "=== SECTION: PREFLIGHT ===",
+        "=== SECTION: HARDRULES ===",
+        "=== SECTION: ROUTES ===",
+        "=== SECTION: EXECUTION ===",
+        "=== SECTION: VALIDATION ===",
+        "=== SECTION: DOD ===",
+        "=== SECTION: QUALITY_GATES ===",
+        "=== SECTION: ERROR_CLASS ===",
+        "=== SECTION: MEMORY ===",
+        "=== SECTION: PATTERN_ENFORCEMENT ===",
+        "=== SECTION: VERSION ==="
+      ],
+      "new_format_penalty": "-20 pts (format_compliance dimension)"
+    },
+    "section_coverage": {
+      "required_skeleton_sections": [
+        "## Goal", "## Priorities", "## Operating Principles",
+        "## Must", "## Must Not", "## Task Flow",
+        "## Definition of Done", "## Escalation",
+        "## Output Expectations", "## Context Discipline"
+      ],
+      "skeleton_sections_present": 0,
+      "skeleton_sections_missing": 10,
+      "coverage_status": "FAIL - all 10 skeleton sections absent (legacy format uses === SECTION === markers instead)"
+    },
+    "model_tier_check": {
+      "model_declared": "haiku",
+      "expected_for_emerald": "haiku",
+      "match": true,
+      "status": "PASS"
+    }
+  },
+  "p1_sub_scores": {
+    "frontmatter_validity": {
+      "weight": 0.25,
+      "score": 60,
+      "rationale": "7 of 8 canonical fields present (missing 'memory'). No extra fields. Partial credit: 60/100."
+    },
+    "token_budget": {
+      "weight": 0.25,
+      "score": 0,
+      "rationale": "4143 tokens >> hard block ceiling of 1200. Hard block = 0 pts."
+    },
+    "section_coverage": {
+      "weight": 0.30,
+      "score": 30,
+      "rationale": "No skeleton sections present. However, all 12 equivalent legacy sections present and comprehensive. Legacy sections cover equivalent content but wrong format. Score: 30 (content exists but wrong schema)."
+    },
+    "format_compliance": {
+      "weight": 0.20,
+      "score": 0,
+      "rationale": "Legacy format detected (=== SECTION === markers). New skeleton format required. Penalty: -20 from base 20 = 0. Format non-compliant."
+    }
+  },
+  "p1_score_computation": {
+    "frontmatter_validity_contrib": 15.0,
+    "token_budget_contrib": 0.0,
+    "section_coverage_contrib": 9.0,
+    "format_compliance_contrib": 0.0,
+    "p1_total": 24.0
+  }
+}
