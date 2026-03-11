@@ -253,8 +253,8 @@ These exist to prevent the current system's problem of S+ scores for mediocre ag
 
 | Script | Role | Status |
 |--------|------|--------|
-| `agent-eval-autopilot.js` | Phase 1 static analysis | Needs TOKEN_BUDGETS update |
-| `agent-eval-lib.js` | Eval library | Needs token counting + dual-format validation |
+| `agent-eval-autopilot.js` | Phase 1 static analysis | TOKEN_BUDGETS + dual-format DONE |
+| `agent-eval-lib.js` | Eval library | TOKEN_BUDGETS + dual-format + anti-inflation DONE |
 | `agent-indexer.js` | Index rebuild | Run after CREATE/CORRECT/MIGRATE |
 | `agent-benchmark-runner.js` | Phase 3 real execution | NEW -- spec in grading-system.md |
 | `agent-grader.js` | Multi-dimensional grading | NEW -- spec in grading-system.md |

@@ -2,13 +2,13 @@
 
 ## Perfil
 - Model: haiku | Color: green | Context: fork
-- LOC budget: ~110 | Tools: Read, Edit, Write, Grep, Glob, Bash
+- Token budget: 950-1100 tokens (chars/4) | Tools: Read, Edit, Write, Grep, Glob, Bash
 - 14 agentes: front_worker_1/2/3, back_worker_1/2/3, qa_worker_1/2/3, sec_worker_1/2, ops_docs_worker_1, styles_worker_1, tech_worker_1
 
-## Secciones Requeridas y LOC Targets
+## Secciones Requeridas (legacy format) — Token target: 950-1100
 
-| Section | LOC | Contenido clave |
-|---------|-----|----------------|
+| Section | LOC approx | Contenido clave |
+|---------|-----------|----------------|
 | ROL | 6 | Worker atomico, unidad de ejecucion sin orchestration, escalar si ambiguedad |
 | PREFLIGHT | 5 | 4 steps minimal: task spec completa, lint config, scope verify, confirm ready |
 | HARDRULES | 8 | No scope creep, no modificar archivos fuera del scope, no autonomous refactors, no asumir test failures son falso positivo |
@@ -41,7 +41,7 @@ Format de error: {error_type, file, line, message, attempted_fix: bool, escalate
 
 ## Notas de Construccion
 - QUALITY_GATES y ERROR_CLASS son secciones exclusivas de Emerald
-- EJECUCION (42 LOC) contiene el workflow paso a paso y las reglas especificas del framework del dominio
+- EJECUCION (~42 LOC) contiene el workflow paso a paso y las reglas especificas del framework del dominio
 - Regla del cambio minimo: NO reformatear codigo fuera del cambio asignado
 - Peer review: Emerald_2 revisa output de Emerald_1 si task es critica
 

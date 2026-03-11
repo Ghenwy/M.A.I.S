@@ -28,13 +28,43 @@ const SECTION_OVERRIDES = {
     'VALIDATION', 'DOD', 'MEMORY', 'VERSION']
 };
 
+// New skeleton-format sections (mais-agent-studio template). Source: skeleton.md
+const NEW_REQUIRED_SECTIONS = {
+  challenger: ['Goal', 'Priorities', 'Operating Principles', 'Must', 'Must Not', 'Task Flow',
+    'Definition of Done', 'Escalation', 'Output Expectations', 'Context Discipline',
+    'Execution Modes', 'Delegation Rules', 'Risk Framework', 'Memory Behavior'],
+  master: ['Goal', 'Priorities', 'Operating Principles', 'Must', 'Must Not', 'Task Flow',
+    'Definition of Done', 'Escalation', 'Output Expectations', 'Context Discipline',
+    'Execution Modes', 'Delegation Rules', 'Risk Framework', 'Memory Behavior'],
+  diamond: ['Goal', 'Priorities', 'Operating Principles', 'Must', 'Must Not', 'Task Flow',
+    'Definition of Done', 'Escalation', 'Output Expectations', 'Context Discipline'],
+  emerald: ['Goal', 'Priorities', 'Must', 'Must Not', 'Task Flow',
+    'Definition of Done', 'Escalation', 'Output Expectations', 'Context Discipline']
+};
+
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
 const TIER_BACKGROUND = { challenger: false, master: false, diamond: false, emerald: true };
-const LOC_BUDGETS = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
+// TOKEN_BUDGETS: estimated tokens = Math.round(chars / 4). Source: decision-matrix.md
+const TOKEN_BUDGETS = {
+  challenger: { min: 1300, max: 1500 },
+  master:     { min: 1100, max: 1350 },
+  diamond:    { min: 1100, max: 1300 },
+  emerald:    { min: 950,  max: 1100 }
+};
+const TOKEN_SOFT_WARN = 0.10; // +/- 10% of range triggers soft warn
+const TOKEN_HARD_BLOCK = {    // absolute hard limits -- block write beyond these
+  challenger: { min: 900,  max: 2000 },
+  master:     { min: 750,  max: 1800 },
+  diamond:    { min: 750,  max: 1700 },
+  emerald:    { min: 650,  max: 1500 }
+};
+// Deprecated: kept for backward compatibility. Use TOKEN_BUDGETS.
+const LOC_BUDGETS   = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
 const LOC_TOLERANCE = 0.10;
 const SCORING_WEIGHTS = { sc: 0.30, cq: 0.25, td: 0.25, op: 0.20 };
-const GRADE_THRESHOLDS = { 'S+': 95, S: 90, A: 85, B: 80, C: 75, D: 70 };
+// Anti-inflation thresholds — aligned with mais-agent-studio grading-system.md
+const GRADE_THRESHOLDS = { 'S+': 95, S: 88, A: 78, B: 65, C: 50, D: 0 };
 const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 90, PROFESSIONAL: 75 };
 const SPANISH_SECTION_NAMES = ['ROL', 'RUTAS', 'ORQUESTACION', 'EJECUCION', 'ESPECIALIZACION', 'VALIDACION', 'ANTIPATRONES'];
 
@@ -96,6 +126,29 @@ function countBodyLines(body) {
     if (t.length > 0 && !/^# === SECTION: \w+ ===$/.test(t)) count++;
   }
   return count;
+}
+
+// Returns 'legacy' if body contains === SECTION: markers, otherwise 'new' (skeleton format).
+function detectFormat(body) {
+  if (!body) return 'unknown';
+  return /=== SECTION:/.test(body) ? 'legacy' : 'new';
+}
+
+// Extract ## heading names from skeleton-format agent body.
+function extractNewSections(body) {
+  if (!body) return [];
+  const sections = [];
+  for (const line of body.split('\n')) {
+    const m = line.match(/^##\s+(.+)$/);
+    if (m) sections.push(m[1].trim());
+  }
+  return sections;
+}
+
+// Estimate token count from full file content. Formula: chars / 4.
+function countBodyTokens(content) {
+  if (!content) return 0;
+  return Math.round(content.length / 4);
 }
 
 function getSectionContent(body, sectionName) {
@@ -183,17 +236,44 @@ function validateFrontmatter(fm, tier, agentName) {
 }
 
 function validateSections(body, tier, agentName) {
-  const required = SECTION_OVERRIDES[agentName] || REQUIRED_SECTIONS[tier] || [];
-  const found = extractSections(body);
-  const counts = {};
-  for (const s of found) counts[s] = (counts[s] || 0) + 1;
-  const duplicates = Object.keys(counts).filter(s => counts[s] > 1);
+  const format = detectFormat(body);
+
+  if (format === 'legacy') {
+    const required = SECTION_OVERRIDES[agentName] || REQUIRED_SECTIONS[tier] || [];
+    const found = extractSections(body);
+    const counts = {};
+    for (const s of found) counts[s] = (counts[s] || 0) + 1;
+    const duplicates = Object.keys(counts).filter(s => counts[s] > 1);
+    const foundSet = new Set(found);
+    const missing = required.filter(s => !foundSet.has(s));
+    const empty = found.filter(s => getSectionContent(body, s).length < 3);
+    return { valid: missing.length === 0, found, missing, duplicates, empty, format };
+  }
+
+  // New skeleton format (mais-agent-studio template)
+  const required = NEW_REQUIRED_SECTIONS[tier] || NEW_REQUIRED_SECTIONS.emerald;
+  const found = extractNewSections(body);
   const foundSet = new Set(found);
   const missing = required.filter(s => !foundSet.has(s));
-  const empty = found.filter(s => getSectionContent(body, s).length < 3);
-  return { valid: missing.length === 0, found, missing, duplicates, empty };
+  return { valid: missing.length === 0, found, missing, duplicates: [], empty: [], format };
 }
 
+// Token-based budget validation. content = full file text (frontmatter + body).
+function validateTokenBudget(content, tier) {
+  const actual = countBodyTokens(content);
+  const budget  = TOKEN_BUDGETS[tier]    || TOKEN_BUDGETS.emerald;
+  const hardLim = TOKEN_HARD_BLOCK[tier] || TOKEN_HARD_BLOCK.emerald;
+  const blocked = actual < hardLim.min || actual > hardLim.max;
+  const valid   = actual >= budget.min && actual <= budget.max;
+  const softMin = Math.round(budget.min * (1 - TOKEN_SOFT_WARN));
+  const softMax = Math.round(budget.max * (1 + TOKEN_SOFT_WARN));
+  const withinTolerance = actual >= softMin && actual <= softMax;
+  const delta   = actual - Math.round((budget.min + budget.max) / 2);
+  const percent = Math.round((Math.abs(delta) / ((budget.max - budget.min) / 2)) * 100);
+  return { valid, blocked, withinTolerance, actual, budgetMin: budget.min, budgetMax: budget.max, delta, percent };
+}
+
+// Deprecated: use validateTokenBudget. Kept for backward compatibility.
 function validateLOCBudget(actualLOC, tier) {
   const budget = LOC_BUDGETS[tier] || 160;
   const delta = actualLOC - budget;
@@ -463,6 +543,9 @@ function computeDimensionScores(staticResult, contractResult, qualityResult) {
   sc += fm.valid ? 20 : Math.max(0, 20 - (fm.errors || []).length * 3);
   sc += sections.valid ? 25 : Math.max(0, 25 - (sections.missing || []).length * 2);
   sc += loc.valid ? 20 : (loc.withinTolerance ? 10 : 0);
+  if (loc.blocked) sc = Math.max(0, sc - 20); // hard-block penalty
+  // Format compliance: legacy format penalized -20 pts (migrate to skeleton format)
+  if (sections.format === 'legacy') sc = Math.max(0, sc - 20);
   if (hierarchy.parentOk && hierarchy.childrenOk) sc += 15;
   if (preflight.complete) sc += 10;
   if (outputFormat.present) sc += 5;
@@ -563,8 +646,9 @@ function aggregateByDomain(scores, metadata) {
 }
 
 module.exports = {
-  normalizeFrontmatter, extractSections, countBodyLines,
-  validateFrontmatter, validateSections, validateLOCBudget,
+  normalizeFrontmatter, extractSections, extractNewSections, countBodyLines, countBodyTokens,
+  detectFormat,
+  validateFrontmatter, validateSections, validateTokenBudget, validateLOCBudget,
   validateHierarchy, validateSkills, validateCrossSourceConsistency,
   validateVersionSection,
   checkPreflightProtocol, checkOutputFormatContract, checkMemorySaveProtocol,
@@ -574,7 +658,9 @@ module.exports = {
   scoreDescriptionQuality, scoreSpecializationDepth, checkCrossReferences,
   scoreAntiPatternCoverage, checkSpanishSectionRegression, validateCodenameConsistency,
   computeDimensionScores, computeGrade, classifyAgent, detectRegression, aggregateByTier, aggregateByDomain,
-  REQUIRED_FM_FIELDS, ALL_CANONICAL_FM_FIELDS, VALID_TOOLS, REQUIRED_SECTIONS, SECTION_OVERRIDES,
-  TIER_MODEL, TIER_COLOR, TIER_BACKGROUND, LOC_BUDGETS, SCORING_WEIGHTS, GRADE_THRESHOLDS,
+  REQUIRED_FM_FIELDS, ALL_CANONICAL_FM_FIELDS, VALID_TOOLS, REQUIRED_SECTIONS, NEW_REQUIRED_SECTIONS,
+  SECTION_OVERRIDES, TIER_MODEL, TIER_COLOR, TIER_BACKGROUND,
+  TOKEN_BUDGETS, TOKEN_SOFT_WARN, TOKEN_HARD_BLOCK,
+  LOC_BUDGETS, SCORING_WEIGHTS, GRADE_THRESHOLDS,
   CLASSIFICATION_THRESHOLDS, SPANISH_SECTION_NAMES, CONDITIONAL_FM_FIELDS
 };

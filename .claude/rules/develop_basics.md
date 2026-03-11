@@ -42,12 +42,13 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Source files: UTF-8. Operational output and rules: ASCII 7-bit.
 - No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
 
-## Agent File LOC Budgets (source: agent-eval-lib.js LOC_BUDGETS)
+## Agent File Token Budgets (source: decision-matrix.md + agent-eval-lib.js TOKEN_BUDGETS)
 - Aplica SOLO a ficheros .md de agentes, NO a modulos de codigo.
-- challenger: <= 200 LOC | master: <= 180 LOC | diamond: <= 160 LOC | emerald: <= 130 LOC
-- Tolerancia: +10% (emerald max real = 143 LOC).
-- Gate: agent-eval-autopilot.js penaliza dimension TD si LOC supera budget+tolerancia.
-- Verificar antes de commit: wc -l .claude/agents/<agent>.md
+- challenger: 1300-1500 tokens | master: 1100-1350 | diamond: 1100-1300 | emerald: 950-1100
+- Estimacion: estimated_tokens = Math.round(file_content.length / 4)
+- Soft warn: +-10% del rango. Hard block: fuera de TOKEN_HARD_BLOCK por tier.
+- Gate: agent-eval-autopilot.js penaliza SC si tokens fuera de rango; bloquea si hard-block.
+- Verificar antes de commit: node -e "const fs=require('fs'); const t=fs.readFileSync('.claude/agents/<agent>.md','utf8'); console.log(Math.round(t.length/4)+' tokens');"
 - El limite 650 LOC (arriba) aplica EXCLUSIVAMENTE a ficheros de codigo fuente (.js/.ts/.py).
 
 ---

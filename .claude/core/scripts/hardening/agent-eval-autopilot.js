@@ -95,8 +95,7 @@ function runIteration1(agents, metadata, agentsIdx, skillsIndex) {
 
       const fm = lib.validateFrontmatter(normalizedFm, tier, name);
       const sections = lib.validateSections(body, tier, name);
-      const locActual = lib.countBodyLines(body);
-      const loc = lib.validateLOCBudget(locActual, tier);
+      const loc = lib.validateTokenBudget(agent.content, tier);
       const hierarchy = lib.validateHierarchy(name, metadata);
       const skills = lib.validateSkills(normalizedFm ? (normalizedFm.skills || []) : [], skillsIndex);
       const crossSource = lib.validateCrossSourceConsistency(name, metadata, agentsIdx);
