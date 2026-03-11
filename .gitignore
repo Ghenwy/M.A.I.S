@@ -73,6 +73,7 @@ debug_*
 # Framework runtime outputs (auto-generated reports, analysis, plans)
 .claude/Framework/architecture-analysis/
 .claude/Framework/docs/
+.claude/Framework/evidence/
 .claude/Framework/plans/
 .claude/Framework/reports/
 
