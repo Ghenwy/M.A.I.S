@@ -132,7 +132,17 @@ function filterTasks(allTasks, tier, domain) {
   if (tier === 'challenger') {
     return allTasks.filter(t => t.tier === 'challenger');
   }
-  return allTasks.filter(t => t.tier === tier && t.domain === domain);
+  // Tier inheritance: each tier includes tasks from tiers below it.
+  // diamond = diamond + emerald tasks for domain
+  // master  = master + diamond + emerald tasks for domain
+  // emerald = emerald tasks only
+  if (tier === 'diamond') {
+    return allTasks.filter(t => (t.tier === 'diamond' || t.tier === 'emerald') && t.domain === domain);
+  }
+  if (tier === 'master') {
+    return allTasks.filter(t => (t.tier === 'master' || t.tier === 'diamond' || t.tier === 'emerald') && t.domain === domain);
+  }
+  return allTasks.filter(t => t.tier === 'emerald' && t.domain === domain);
 }
 
 // ─── loadAgentManifest ────────────────────────────────────────────────────────
@@ -342,11 +352,27 @@ function generateReport({ agentName, tier, domain, phase3Result, previousReport 
       }
     : null;
 
+  // Schema aligns with grading-system.md Report JSON Schema.
+  // Fields phase1_score / phase2_score / final_score / grade / token_* are null here:
+  // they are populated externally by agent-eval-autopilot.js (Phase 1) and manual review
+  // (Phase 2). This runner only owns Phase 3 data.
   const report = {
-    agent_name: agentName,
-    agent_tier: tier,
+    agent_name:       agentName,
+    agent_tier:       tier,
     domain,
-    generated_at: generatedAt,
+    timestamp:        generatedAt,
+    generated_at:     generatedAt,
+    phase1_score:     null,
+    phase2_score:     null,
+    phase3_score:     phase3Result.score,
+    phase3_skipped:   phase3Result.score === null,
+    final_score:      null,
+    grade:            null,
+    token_estimate:   null,
+    token_budget_min: null,
+    token_budget_max: null,
+    token_compliant:  null,
+    tasks:            phase3Result.taskResults || [],
     filename,
     phase3: {
       score:         phase3Result.score,

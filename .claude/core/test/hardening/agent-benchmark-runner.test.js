@@ -59,17 +59,31 @@ const backEmeralds = filterTasks(ALL_TASKS, 'emerald', 'back');
 assert(backEmeralds.length === 4,
   'filterTasks(emerald, back) returns exactly 4 tasks (BACK-01..BACK-04)');
 
-// ─── 4. filterTasks(diamond, back) returns >= 2 tasks ────────────────────────
+// ─── 4. filterTasks(diamond, back) inherits emerald tasks (>= 6) ─────────────
+// Tier inheritance: diamond loads diamond + emerald tasks for domain.
+// Expected: 2 diamond (BACK-D01, BACK-D02) + 4 emerald (BACK-01..04) = 6
 
 const backDiamonds = filterTasks(ALL_TASKS, 'diamond', 'back');
-assert(backDiamonds.length >= 2,
-  'filterTasks(diamond, back) returns >= 2 tasks');
+assert(backDiamonds.length >= 6,
+  'filterTasks(diamond, back) includes tier inheritance: >= 6 tasks (2D + 4E)');
+assert(backDiamonds.some(t => t.tier === 'diamond'),
+  'filterTasks(diamond, back) includes diamond-tier tasks');
+assert(backDiamonds.some(t => t.tier === 'emerald'),
+  'filterTasks(diamond, back) includes inherited emerald-tier tasks');
 
-// ─── 5. filterTasks(master, back) returns >= 2 tasks ─────────────────────────
+// ─── 5. filterTasks(master, back) inherits diamond + emerald (>= 8) ──────────
+// Tier inheritance: master loads master + diamond + emerald tasks for domain.
+// Expected: 2 master (BACK-M01, BACK-M02) + 2 diamond + 4 emerald = 8
 
 const backMasters = filterTasks(ALL_TASKS, 'master', 'back');
-assert(backMasters.length >= 2,
-  'filterTasks(master, back) returns >= 2 tasks');
+assert(backMasters.length >= 8,
+  'filterTasks(master, back) includes tier inheritance: >= 8 tasks (2M + 2D + 4E)');
+assert(backMasters.some(t => t.tier === 'master'),
+  'filterTasks(master, back) includes master-tier tasks');
+assert(backMasters.some(t => t.tier === 'diamond'),
+  'filterTasks(master, back) includes inherited diamond-tier tasks');
+assert(backMasters.some(t => t.tier === 'emerald'),
+  'filterTasks(master, back) includes inherited emerald-tier tasks');
 
 // ─── 6. filterTasks(challenger, any) returns >= 6 tasks ──────────────────────
 
