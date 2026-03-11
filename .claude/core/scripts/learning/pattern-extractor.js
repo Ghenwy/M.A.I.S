@@ -278,6 +278,10 @@ function runExtraction() {
   let memory;
   try {
     memory = readJson(EXECUTOR_MEMORY_PATH);
+    // Defensive init: file may exist without all required keys
+    memory.failure_patterns = memory.failure_patterns || [];
+    memory.sessions_analyzed = memory.sessions_analyzed || 0;
+    memory.learning_stats = memory.learning_stats || { patterns_learned: 0, patterns_promoted: 0 };
   } catch (e) {
     console.error('ERROR: Could not read executor_memory.json');
     console.error('Creating new memory file...');
