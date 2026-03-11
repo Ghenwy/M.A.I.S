@@ -23,10 +23,12 @@
  * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
  * v2.23: Added 4 agent-eval suites (static, contracts, quality, benchmark) (58 suites)
  * v2.24: Added 6 RSI suites (domain, diagnostician, patcher, pruner, loop, eval-pipeline) + GROUP_PRESETS (64 suites)
+ * v2.25: Added agentBenchmarkRunner suite -- Phase 3 benchmark runner (65 suites)
+ * v2.26: Added tierDetection, agentGrader, benchmarkIntegration suites + benchmark-v2 GROUP_PRESET (68 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.24.0
+ * @version 2.25.0
  */
 
 const fs = require('fs');
@@ -444,6 +446,26 @@ const TEST_SUITES = {
     name: 'RSI Eval Pipeline',
     path: 'agents/rsi-eval-pipeline.test.js',
     critical: true
+  },
+  agentBenchmarkRunner: {
+    name: 'Agent Benchmark Runner',
+    path: 'hardening/agent-benchmark-runner.test.js',
+    critical: true
+  },
+  tierDetection: {
+    name: 'Tier Detection',
+    path: 'hardening/tier-detection.test.js',
+    critical: true
+  },
+  agentGrader: {
+    name: 'Agent Grader',
+    path: 'hardening/agent-grader.test.js',
+    critical: true
+  },
+  benchmarkIntegration: {
+    name: 'Benchmark Integration',
+    path: 'hardening/benchmark-integration.test.js',
+    critical: true
   }
 };
 
@@ -525,7 +547,8 @@ function runTestFile(testPath) {
  * Run all test suites
  */
 const GROUP_PRESETS = {
-  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
+  'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
