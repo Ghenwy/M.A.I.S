@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 15:25 UTC                                                                   Total Commits: 499  
+|  Generated: 2026-03-11 15:29 UTC                                                                   Total Commits: 500  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 499 commits | 163 features | 139 fixes | Last: 11 mar 2026
+[R] 500 commits | 163 features | 139 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   321 commits  (45.9/day)
-|     Last 30d:  499 commits  (16.6/day)
-|     Last 90d:  499 commits  (5.5/day)
+|     Last 30d:  500 commits  (16.7/day)
+|     Last 90d:  500 commits  (5.6/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
-|   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
 |   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
 |   [a7676513] 03/03 - feat(agents): implement MAIS+ v2.1 agent hierarchy — 34 agents in 4 tiers
 |   [e9477416] 03/03 - feat(agents): rewrite mais_front_two (Validation Diamond SSR/a11y/i18n) + mais_back_two (...
@@ -295,7 +294,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (62)
+|   [~] CHORE (63)
 |   ------------------------------------------------------------------------
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
@@ -359,6 +358,7 @@
 |   [cb460e11] 11/03 - chore(infra): sync auto-generated indexes and add agent prompt templates
 |   [2b7025a9] 11/03 - chore(webos): remove dead code — manifests, widgets, legacy terminal, seed scripts
 |   [72227d3b] 11/03 - chore(infra): sync skills index and changelog after mais-agent-studio
+|   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -375,11 +375,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 13 commit(s)
+|   [CAL] Tue, Mar 3 - 14 commit(s)
 |       [=] OTHER: 4
 |       [~] CHORE: 3
 |       [!] FIX: 1
-|       [*] NEW: 5
+|       [*] NEW: 6
 |
 |   [CAL] Mon, Mar 2 - 57 commit(s)
 |       [+] TEST: 6

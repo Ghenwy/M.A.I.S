@@ -49,10 +49,10 @@ Source of truth: `decision-matrix.md`.
 
 | Tier | Model | Token Range | Soft Warn | Hard Block |
 |------|-------|-------------|-----------|------------|
-| Challenger | opus | 1300-1500 | outside +-10% | >2000 or <900 |
-| Domain Master | opus/sonnet | 1100-1350 | outside +-10% | >1800 or <750 |
-| Specialist/Reviewer | sonnet | 1100-1300 | outside +-10% | >1700 or <750 |
-| Atomic Worker | sonnet/haiku | 950-1100 | outside +-10% | >1500 or <650 |
+| Challenger | opus | 1300-1500 | outside +-10% | >1550 or <1300 |
+| Domain Master | opus/sonnet | 1100-1350 | outside +-10% | >1450 or <1050 |
+| Specialist/Reviewer | sonnet | 1100-1300 | outside +-10% | >1400 or <1050 |
+| Atomic Worker | sonnet/haiku | 950-1100 | outside +-10% | >1200 or <850 |
 | Explorer/Triage | haiku | 700-950 | outside +-10% | >1300 or <500 |
 
 Token estimation (inline, no deps):

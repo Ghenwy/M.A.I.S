@@ -15,9 +15,9 @@ PHASE 4 WRITE: Apply minimal targeted improvements to .claude/agents/{agent}.md:
   VIGIL RULE: NEVER remove existing capability claims
   VIGIL RULE: ONLY add/expand content, never reduce
   VIGIL RULE: NEVER exceed tier token budget for the edited agent
-    emerald (haiku): 950-1100 tokens (soft warn zone 855-1210, hard block <650 or >1500)
-    diamond (sonnet): 1100-1300 tokens (soft warn zone 990-1430, hard block <750 or >1700)
-    master (opus):   1100-1350 tokens (soft warn zone 990-1485, hard block <750 or >1800)
+    emerald (haiku): 950-1100 tokens (soft warn zone 855-1210, hard block <850 or >1200)
+    diamond (sonnet): 1100-1300 tokens (soft warn zone 990-1430, hard block <1050 or >1400)
+    master (opus):   1100-1350 tokens (soft warn zone 990-1485, hard block <1050 or >1450)
     Token estimate: Math.round(file_content.length / 4)
     After edit: verify token count. If over budget+tolerance, trim verbose examples first.
     NEVER trim Goal, Must, Must Not, or Definition of Done sections.
