@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 13:09 UTC                                                                   Total Commits: 493  
+|  Generated: 2026-03-11 15:09 UTC                                                                   Total Commits: 496  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 493 commits | 161 features | 137 fixes | Last: 11 mar 2026
+[R] 496 commits | 161 features | 139 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   316 commits  (45.1/day)
-|     Last 30d:  493 commits  (16.4/day)
-|     Last 90d:  493 commits  (5.5/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  496 commits  (16.5/day)
+|     Last 90d:  496 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (95)
 |   ------------------------------------------------------------------------
-|   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
 |   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
 |   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
 |   [a7676513] 03/03 - feat(agents): implement MAIS+ v2.1 agent hierarchy — 34 agents in 4 tiers
@@ -125,7 +124,7 @@
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
 |
-|   [!] FIX (104)
+|   [!] FIX (106)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -231,6 +230,8 @@
 |   [0941619d] 11/03 - fix(plan-creator): replace deleted stack-to-cleancode.js with yaml-loader in F2
 |   [3488c1c9] 11/03 - fix(infra): resolve broken launch-tui refs, vitest excludes, gitignore gaps
 |   [95f893e3] 11/03 - fix(infra): correct remaining launch-tui.js refs + REMED-10 WEBOS_ROOT warning
+|   [90ca5b36] 11/03 - fix(webos): resolve CORS port mismatch and hardcoded localhost in MemoryExplorer
+|   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -292,7 +293,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (61)
 |   ------------------------------------------------------------------------
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
@@ -354,6 +355,7 @@
 |   [8849bb90] 10/03 - chore(agent-lab): add E2E report and test-results artifacts
 |   [3152e261] 11/03 - chore(config): sync settings.template.json with local configuration
 |   [cb460e11] 11/03 - chore(infra): sync auto-generated indexes and add agent prompt templates
+|   [2b7025a9] 11/03 - chore(webos): remove dead code — manifests, widgets, legacy terminal, seed scripts
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -370,11 +372,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 12 commit(s)
+|   [CAL] Tue, Mar 3 - 13 commit(s)
 |       [=] OTHER: 4
 |       [~] CHORE: 3
 |       [!] FIX: 1
-|       [*] NEW: 4
+|       [*] NEW: 5
 |
 |   [CAL] Mon, Mar 2 - 57 commit(s)
 |       [+] TEST: 6
@@ -427,7 +429,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 434/1000
+|                                   Auto-generated from git log | Lines: 436/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
