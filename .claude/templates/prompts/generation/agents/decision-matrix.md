@@ -14,13 +14,15 @@ Apply before setting the `model:` field in any agent frontmatter.
 
 ## Selection Matrix
 
-| Tier / Role                                         | Model           | Recommended Range |
-|-----------------------------------------------------|-----------------|-------------------|
-| Challenger / session lead / strategic master        | opus            | 1300 - 1500       |
-| Domain master                                       | opus or sonnet  | 1100 - 1350       |
-| Serious specialist / reviewer / complex implementer | sonnet          | 1100 - 1300       |
-| Atomic worker / fixer / scoped implementer          | sonnet or haiku |  950 - 1100       |
-| Explorer / grep-reader / classifier / triage        | haiku           |  700 -  950       |
+Token estimate: `Math.round(file_content.length / 4)`. Soft warn: +-10% of Recommended Range. Hard Block: write blocked outside these absolute limits.
+
+| Tier / Role                                         | Model           | Recommended Range | Soft Warn Zone  | Hard Block        |
+|-----------------------------------------------------|-----------------|-------------------|-----------------|-------------------|
+| Challenger / session lead / strategic master        | opus            | 1300 - 1500       | 1170 - 1650     | <1300 or >1550    |
+| Domain master                                       | opus or sonnet  | 1100 - 1350       |  990 - 1485     | <1050 or >1450    |
+| Serious specialist / reviewer / complex implementer | sonnet          | 1100 - 1300       |  990 - 1430     | <1050 or >1400    |
+| Atomic worker / fixer / scoped implementer          | sonnet or haiku |  950 - 1100       |  855 - 1210     |  <850 or >1200    |
+| Explorer / grep-reader / classifier / triage        | haiku           |  700 -  950       |  630 - 1045     |  <500 or >1300    |
 
 ---
 
