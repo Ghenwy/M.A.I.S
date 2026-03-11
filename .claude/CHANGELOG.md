@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 13:57 UTC                                                                   Total Commits: 494  
+|  Generated: 2026-03-11 13:59 UTC                                                                   Total Commits: 495  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 494 commits | 161 features | 137 fixes | Last: 11 mar 2026
+[R] 495 commits | 161 features | 138 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   317 commits  (45.3/day)
-|     Last 30d:  494 commits  (16.5/day)
-|     Last 90d:  494 commits  (5.5/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  495 commits  (16.5/day)
+|     Last 90d:  495 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
 |
-|   [!] FIX (104)
+|   [!] FIX (105)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -231,6 +231,7 @@
 |   [0941619d] 11/03 - fix(plan-creator): replace deleted stack-to-cleancode.js with yaml-loader in F2
 |   [3488c1c9] 11/03 - fix(infra): resolve broken launch-tui refs, vitest excludes, gitignore gaps
 |   [95f893e3] 11/03 - fix(infra): correct remaining launch-tui.js refs + REMED-10 WEBOS_ROOT warning
+|   [90ca5b36] 11/03 - fix(webos): resolve CORS port mismatch and hardcoded localhost in MemoryExplorer
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -428,7 +429,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 435/1000
+|                                   Auto-generated from git log | Lines: 436/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
