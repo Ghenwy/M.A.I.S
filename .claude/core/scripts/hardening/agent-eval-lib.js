@@ -54,10 +54,10 @@ const TOKEN_BUDGETS = {
 };
 const TOKEN_SOFT_WARN = 0.10; // +/- 10% of range triggers soft warn
 const TOKEN_HARD_BLOCK = {    // absolute hard limits -- block write beyond these
-  challenger: { min: 900,  max: 2000 },
-  master:     { min: 750,  max: 1800 },
-  diamond:    { min: 750,  max: 1700 },
-  emerald:    { min: 650,  max: 1500 }
+  challenger: { min: 1300, max: 1550 },
+  master:     { min: 1050, max: 1450 },
+  diamond:    { min: 1050, max: 1400 },
+  emerald:    { min: 850,  max: 1200 }
 };
 // Deprecated: kept for backward compatibility. Use TOKEN_BUDGETS.
 const LOC_BUDGETS   = { challenger: 200, master: 180, diamond: 160, emerald: 130 };
