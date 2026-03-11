@@ -1,6 +1,66 @@
 {
   "checkpoints": [
     {
+      "id": "checkpoint-2026-03-11T17-20-12-095Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-11T17:20:12.095Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T17-20-12-084Z",
+      "label": "test-checkpoint-1773249612084",
+      "created_at": "2026-03-11T17:20:12.084Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T17-19-44-064Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-11T17:19:44.064Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T17-19-44-052Z",
+      "label": "test-checkpoint-1773249584052",
+      "created_at": "2026-03-11T17:19:44.053Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T17-19-16-882Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-11T17:19:16.883Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T17-19-16-872Z",
+      "label": "test-checkpoint-1773249556872",
+      "created_at": "2026-03-11T17:19:16.873Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T16-41-29-370Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-11T16:41:29.370Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T16-41-29-359Z",
+      "label": "test-checkpoint-1773247289359",
+      "created_at": "2026-03-11T16:41:29.360Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T16-40-42-496Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-11T16:40:42.496Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-11T16-40-42-486Z",
+      "label": "test-checkpoint-1773247242486",
+      "created_at": "2026-03-11T16:40:42.487Z",
+      "files_count": 5
+    },
+    {
       "id": "checkpoint-2026-03-11T11-39-07-614Z",
       "label": "old-test-checkpoint",
       "created_at": "2026-03-11T11:39:07.614Z",
@@ -59,67 +119,7 @@
       "label": "test-checkpoint-1773225937634",
       "created_at": "2026-03-11T10:45:37.635Z",
       "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-45-37-538Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-11T10:45:37.538Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-45-37-524Z",
-      "label": "test-checkpoint-1773225937524",
-      "created_at": "2026-03-11T10:45:37.525Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-45-06-381Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-11T10:45:06.381Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-45-06-366Z",
-      "label": "test-checkpoint-1773225906366",
-      "created_at": "2026-03-11T10:45:06.367Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-44-28-254Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-11T10:44:28.254Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-44-28-242Z",
-      "label": "test-checkpoint-1773225868242",
-      "created_at": "2026-03-11T10:44:28.243Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-43-56-005Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-11T10:43:56.006Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-43-55-995Z",
-      "label": "test-checkpoint-1773225835994",
-      "created_at": "2026-03-11T10:43:55.995Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-43-22-961Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-11T10:43:22.962Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-11T10-43-22-950Z",
-      "label": "test-checkpoint-1773225802950",
-      "created_at": "2026-03-11T10:43:22.951Z",
-      "files_count": 5
     }
   ],
-  "last_updated": "2026-03-11T11:39:07.618Z"
+  "last_updated": "2026-03-11T17:20:12.098Z"
 }
