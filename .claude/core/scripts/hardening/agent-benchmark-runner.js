@@ -1,8 +1,17 @@
 'use strict';
-// @owner mais_back_one | @module agent-benchmark-runner | @domain hardening
-// Phase 3 benchmark runner: loads tasks, executes against agent, grades, generates report.
-// RUNNABILITY_GAP: Real agent execution requires an active claude CLI session.
-// Use this module via subagent dispatch -- not as a standalone CLI in script context.
+/**
+ * Agent Benchmark Runner -- PLUMBING layer for Phase 3 benchmarking.
+ *
+ * This module handles infrastructure (loading tasks, filtering by tier/domain,
+ * computing weights, generating JSON reports). The INTELLIGENCE of grading is
+ * performed by the LLM examiner via mais-agent-studio skill using grading-protocol.md.
+ *
+ * RUNNABILITY_GAP: Real agent execution (executeTask) requires an active claude CLI session.
+ * Use this module via subagent dispatch -- not as a standalone CLI in script context.
+ * Path B (CLI standalone) declares RUNNABILITY_GAP. Use Path A (skill-orchestrated) for real execution.
+ *
+ * @owner mais_back_one | @module agent-benchmark-runner | @domain hardening
+ */
 
 const path = require('path');
 const fs = require('fs');

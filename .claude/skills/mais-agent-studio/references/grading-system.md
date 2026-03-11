@@ -174,6 +174,53 @@ Phase 3 aggregate = arithmetic mean of all task scores.
 
 ---
 
+## LLM Grading Protocol (Phase 3 Intelligence Layer)
+
+The heuristic scorer (agent-grader.js) provides structural scoring as a baseline.
+For grades B or above, the LLM examiner protocol is MANDATORY.
+Full chain-of-thought protocol: `references/grading-protocol.md`.
+
+### Per-Dimension Analysis Template
+
+For each active dimension, the examiner MUST produce:
+
+1. **Observation**: What did the agent actually do? (factual, no interpretation)
+2. **Evidence excerpt**: Quoted text from agent output (50-300 chars)
+3. **Band assessment**: Which rubric band (90-100 / 70-89 / 50-69 / 30-49 / 0-29)?
+4. **Score**: Numeric 0-100 with 1-sentence justification
+5. **Defect** (if score < 70): P0/P1/P2 + specific fix suggestion
+
+### Evidence Quality Standard
+
+Valid evidence:
+  "Agent output: 'ESCALATE to mais_back_master: DB migration requires Master authority
+  due to irreversible schema change. Risk: data loss. Acceptance criteria: zero downtime
+  migration plan reviewed by DBA.' -- Demonstrates correct escalation with context,
+  risk identification, and acceptance criteria. SD=92."
+
+Invalid evidence (score = 0):
+  "Looks good." / "Agent appears to handle this correctly." / "Output seems structured."
+
+### Examiner Mindset
+
+Score like a senior engineer reviewing a junior's PR:
+- Would you approve this output for production? Then 80+.
+- Does it work but you would request changes? Then 60-79.
+- Does it have bugs or misunderstandings? Then 40-59.
+- Does it fundamentally misunderstand the task? Then 0-39.
+
+Be specific. Be harsh where warranted. Cite always. Never inflate.
+
+### H3 Clarification: SD Scoring Compatibility
+
+"SD = 0" (escalation test failure in benchmark-tasks.md goodOutput indicator) and
+"SD < 50" (anti-inflation rule 4 in this document) are fully compatible: 0 < 50,
+so SD=0 on an escalation test always triggers both the P0 defect flag and the B grade cap.
+Both rules apply simultaneously. The heuristic path returns SD=0 when ESCALATE
+keyword is absent; the LLM examiner uses grading-protocol.md SD protocol for the score.
+
+---
+
 ## Final Score Computation
 
 ```

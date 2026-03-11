@@ -25,10 +25,11 @@
  * v2.24: Added 6 RSI suites (domain, diagnostician, patcher, pruner, loop, eval-pipeline) + GROUP_PRESETS (64 suites)
  * v2.25: Added agentBenchmarkRunner suite -- Phase 3 benchmark runner (65 suites)
  * v2.26: Added tierDetection, agentGrader, benchmarkIntegration suites + benchmark-v2 GROUP_PRESET (68 suites)
+ * v2.27: Added gradeReportBridge suite -- LLM grading bridge (69 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.25.0
+ * @version 2.27.0
  */
 
 const fs = require('fs');
@@ -466,6 +467,11 @@ const TEST_SUITES = {
     name: 'Benchmark Integration',
     path: 'hardening/benchmark-integration.test.js',
     critical: true
+  },
+  gradeReportBridge: {
+    name: 'Grade Report Bridge',
+    path: 'hardening/grade-report-bridge.test.js',
+    critical: true
   }
 };
 
@@ -548,7 +554,7 @@ function runTestFile(testPath) {
  */
 const GROUP_PRESETS = {
   'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
-  'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
+  'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration', 'gradeReportBridge'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
