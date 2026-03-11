@@ -20,6 +20,7 @@ function log(color, symbol, message) {
 
 global.pass    = function pass(msg)    { log(colors.green,  '[PASS]', msg); };
 global.fail    = function fail(msg)    { log(colors.red,    '[FAIL]', msg); };
+global.skip    = function skip(msg)    { log(colors.yellow, '[SKIP]', msg); };
 global.info    = function info(msg)    { log(colors.blue,   '[INFO]', msg); };
 global.warn    = function warn(msg)    { log(colors.yellow, '[WARN]', msg); };
 global.section = function section(msg) { log(colors.cyan,   '\n>>>', msg); };

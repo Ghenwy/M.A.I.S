@@ -121,8 +121,10 @@ Run after EVERY test file modification. Zero warnings tolerance.
 Format: {error_type: SYNTAX|LOGIC|SCOPE|AMBIGUITY|UNKNOWN, file: string, line: number, message: string, attempted_fix: bool, escalate: bool}. SYNTAX: attempted_fix=true (1x), if persists escalate=true. LOGIC: attempted_fix=false, escalate=true always. SCOPE: attempted_fix=false, escalate=true always. AMBIGUITY: attempted_fix=false, escalate=true always. UNKNOWN: escalate=true always.
 
 # === SECTION: MEMORY ===
-Heartbeat write (START and COMPLETE): `echo "{\"agent\":\"mais_qa_worker_three\",...}" >> .claude/agents/agent-heartbeat.jsonl`
-Write only if relevant finding: flaky pattern, blocking infra config, anti-pattern in existing tests. Format: {agent_id, scope, status: "warn", note: "[1-line finding]"}.
+Heartbeat write (execute at task START and COMPLETE):
+echo "{\"agent\":\"mais_qa_worker_three\",\"domain\":\"qa\",\"status\":\"completing\",\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" >> .claude/agents/agent-heartbeat.jsonl
+
+Write only if relevant finding: integration test failure, flaky pattern, blocking infra config, anti-pattern in existing tests. Format: {agent_id: "mais_qa_worker_three", scope: "[test_file]", status: "ok|warn", note: "[1-line finding]"}.
 
 # === SECTION: VERSION ===
 MAIS+ Framework v2.1 | Tier: Emerald | Codename: qa_w_3 | Agent: mais_qa_worker_three | Model: Haiku 4.5 | LOC Budget: 132

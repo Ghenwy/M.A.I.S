@@ -51,6 +51,14 @@ section('Module Loading');
 // ============================================================
 section('VIGIL Guard');
 
+// Setup: ensure test agent-memory dir exists for CI (directory is gitignored)
+var testMemDir = path.join(PROJECT_ROOT, '.claude', 'agent-memory', 'mais_cto');
+var createdTestDir = false;
+if (!fs.existsSync(testMemDir)) {
+  fs.mkdirSync(testMemDir, { recursive: true });
+  createdTestDir = true;
+}
+
 // Test 2: vigilGuard accepts valid agent name
 {
   try {
@@ -187,6 +195,11 @@ section('Patcher Execution');
   } else {
     assertFail('AP-RSI-004 VIOLATION: agents/*.md was modified!');
   }
+}
+
+// Cleanup: remove test dir if we created it
+if (createdTestDir && fs.existsSync(testMemDir)) {
+  try { fs.rmSync(testMemDir, { recursive: true, force: true }); } catch (e) {}
 }
 
 // --- Final ---
