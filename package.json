@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "build:webos": "cd webos && npm ci && npm run build"
+  },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.71",
     "@grammyjs/auto-retry": "2.0.2",
