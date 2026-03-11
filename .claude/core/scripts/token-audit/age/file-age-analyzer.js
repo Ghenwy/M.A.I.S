@@ -28,7 +28,7 @@ function getFileAge(filePath) {
     const mtime = stats.mtimeMs;
     const now = Date.now();
     const ageMs = now - mtime;
-    return Math.floor(ageMs / (1000 * 60 * 60 * 24));
+    return Math.max(0, Math.floor(ageMs / (1000 * 60 * 60 * 24)));
   } catch (e) {
     return -1;
   }
