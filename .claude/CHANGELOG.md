@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 11:57 UTC                                                                   Total Commits: 488  
+|  Generated: 2026-03-11 12:42 UTC                                                                   Total Commits: 491  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 488 commits | 160 features | 134 fixes | Last: 11 mar 2026
+[R] 491 commits | 161 features | 135 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   315 commits  (45.0/day)
-|     Last 30d:  488 commits  (16.3/day)
-|     Last 90d:  488 commits  (5.4/day)
+|     Last 7d:   314 commits  (44.9/day)
+|     Last 30d:  491 commits  (16.4/day)
+|     Last 90d:  491 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -26,10 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
-|   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
-|   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
 |   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
 |   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
 |   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
@@ -125,8 +123,9 @@
 |   [9cd2cc11] 10/03 - feat(agent-lab): extend server API, UI polish + sync agent specs
 |   [62c7ef58] 10/03 - feat(memory): add MEMORY.md for mais_back_one architecture and testing details
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
+|   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
 |
-|   [!] FIX (101)
+|   [!] FIX (102)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -229,6 +228,7 @@
 |   [d3312f02] 11/03 - fix(ci): repair failing test suites — guard deleted scripts, add skip helper, fix RSI CI ...
 |   [3dda614b] 11/03 - fix(ci): guard negative age in file-age-analyzer for CI clock skew
 |   [e89e9896] 11/03 - fix(ci): resolve bundle-check script and trivy SARIF upload failures
+|   [0941619d] 11/03 - fix(plan-creator): replace deleted stack-to-cleancode.js with yaml-loader in F2
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -292,7 +292,6 @@
 |
 |   [~] CHORE (60)
 |   ------------------------------------------------------------------------
-|   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
 |   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
 |   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
 |   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
@@ -352,10 +351,10 @@
 |   [dd86a081] 10/03 - chore(infra): OOM guard + agent frontmatter sync + changelog
 |   [8849bb90] 10/03 - chore(agent-lab): add E2E report and test-results artifacts
 |   [3152e261] 11/03 - chore(config): sync settings.template.json with local configuration
+|   [cb460e11] 11/03 - chore(infra): sync auto-generated indexes and add agent prompt templates
 |
-|   [=] OTHER (9)
+|   [=] OTHER (8)
 |   ------------------------------------------------------------------------
-|   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
 |   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
 |   [a667cee5] 05/03 - Merge PR #34
@@ -369,11 +368,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 8 commit(s)
-|       [=] OTHER: 3
-|       [~] CHORE: 2
+|   [CAL] Tue, Mar 3 - 12 commit(s)
+|       [=] OTHER: 4
+|       [~] CHORE: 3
 |       [!] FIX: 1
-|       [*] NEW: 2
+|       [*] NEW: 4
 |
 |   [CAL] Mon, Mar 2 - 57 commit(s)
 |       [+] TEST: 6
@@ -426,7 +425,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 433/1000
+|                                   Auto-generated from git log | Lines: 432/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
