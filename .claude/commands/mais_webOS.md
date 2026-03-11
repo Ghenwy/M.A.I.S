@@ -36,7 +36,7 @@ Start the WebOS development environment in one command.
 | Flag | Description |
 |------|-------------|
 | (none) | Install deps + start dev server |
-| `--test` | Run 377 tests before starting |
+| `--test` | Run 509 unit + 102 E2E tests before starting |
 | `--build` | Verify production build before starting |
 
 ## Execution
@@ -91,14 +91,14 @@ npm run dev
 | Vitest | 3.x | Unit + integration |
 | Playwright | 1.58 | E2E |
 
-## Test Suite (310 vitest + 67 E2E)
+## Test Suite (509 vitest + 102 E2E)
 
 | Layer | Count | Runner |
 |-------|-------|--------|
-| Unit + Integration | 310 | Vitest |
-| E2E | 67 | Playwright |
+| Unit + Integration | 509 | Vitest |
+| E2E | 102 | Playwright (6 spec files) |
 
-## Built-in Apps (7)
+## Built-in Apps (8)
 
 | App ID | Name | Purpose |
 |--------|------|---------|
@@ -109,6 +109,7 @@ npm run dev
 | `image-viewer` | Images | Zoom/pan image viewer (.png .jpg .gif .webp .svg) |
 | `system-monitor` | Monitor | CPU ring + memory bars + process list (polls /api/system/metrics every 2s) |
 | `preferences` | Preferences | Theme (light/dark), terminal font size, dock position |
+| `mais-dashboard` | MAIS Dashboard | Operational dashboard — agents, memory, executor, intelligence (5 panels) |
 
 ## Shell Features
 
@@ -132,7 +133,8 @@ npm run dev
 ## Related
 
 - Issue #16: Terminal PTY upgrade + bug fixes + Preferences app + CPU ring
-- Branch: `feature/webOS`
+- Issue #9: MAIS Dashboard — 5-panel operational dashboard (feature/dashboard branch)
+- Branch: `feature/webOS` (base) / `feature/dashboard` (mais-dashboard app)
 
 ---
 *MAIS+ Framework v10.3.2*

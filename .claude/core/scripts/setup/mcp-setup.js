@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Framework - MCP Server Setup Script
@@ -28,7 +29,7 @@ const colors = {
 };
 
 function log(msg, color = 'reset') {
-  console.log(`${colors[color]}${msg}${colors.reset}`);
+
 }
 
 function detectPlatform() {
@@ -61,7 +62,7 @@ function getClaudeConfigPath() {
 
 function checkClaudeInstalled() {
   try {
-    const result = execSync('claude --version', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+    const result = execSync('claude --version', { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 30000 });
     return { installed: true, version: result.trim() };
   } catch (e) {
     return { installed: false, error: e.message };
@@ -70,8 +71,8 @@ function checkClaudeInstalled() {
 
 function checkNodeInstalled() {
   try {
-    const nodeVersion = execSync('node --version', { encoding: 'utf8' }).trim();
-    const npmVersion = execSync('npm --version', { encoding: 'utf8' }).trim();
+    const nodeVersion = execSync('node --version', { encoding: 'utf8', timeout: 30000 }).trim();
+    const npmVersion = execSync('npm --version', { encoding: 'utf8', timeout: 30000 }).trim();
     return { installed: true, node: nodeVersion, npm: npmVersion };
   } catch (e) {
     return { installed: false, error: e.message };
@@ -80,7 +81,7 @@ function checkNodeInstalled() {
 
 function checkNpxAvailable() {
   try {
-    execSync('npx --version', { encoding: 'utf8', stdio: 'pipe' });
+    execSync('npx --version', { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
     return true;
   } catch (e) {
     return false;
@@ -163,7 +164,7 @@ function addMCPViaCLI(mcpName, platform) {
     }
 
     log(`  [>] Running: ${cmd}`, 'cyan');
-    execSync(cmd, { encoding: 'utf8', stdio: 'pipe' });
+    execSync(cmd, { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
     log(`  [OK] ${mcpName} registered via CLI`, 'green');
     return true;
   } catch (e) {

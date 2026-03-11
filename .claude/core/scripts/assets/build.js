@@ -125,20 +125,20 @@ async function rasterize(svgPath, destDir, sizes, formats) {
 
 async function main() {
   const startTime = Date.now();
-  console.log('=== F6: MAIS+ Asset Optimization Pipeline (GC3) ===\n');
+
 
   // Load config
   const config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   const approvedPalette = loadApprovedPalette();
-  console.log(`[CONFIG] Raster targets: ${config.rasterTargets.length} | Approved colors: ${approvedPalette.length}`);
+
 
   // PHASE 1: SCAN
-  console.log('\n[PHASE 1] SCAN -- cataloguing SVGs...');
+
   const allSVGs = scanSVGs(IMAGES_DIR);
-  console.log(`  Found: ${allSVGs.length} SVG files`);
+
 
   // PHASE 2: VALIDATE
-  console.log('\n[PHASE 2] VALIDATE -- checking color compliance...');
+
   const colorViolations = [];
   if (approvedPalette.length > 0) {
     for (const svgPath of allSVGs) {
@@ -150,14 +150,14 @@ async function main() {
     }
   }
   if (colorViolations.length > 0) {
-    console.log(`  [WARN] ${colorViolations.length} color violations (non-blocking):`);
-    for (const v of colorViolations.slice(0, 10)) console.log(`    ${v.file}: ${v.hex}`);
+
+
   } else {
-    console.log(`  [OK] Zero color violations`);
+
   }
 
   // PHASE 3: OPTIMIZE (SVGO)
-  console.log('\n[PHASE 3] OPTIMIZE -- SVGO compression...');
+
   const optimizeResults = [];
   if (!SKIP_OPTIMIZE && optimize) {
     const optimizeDir = path.join(DIST_DIR, 'optimized');
@@ -181,13 +181,13 @@ async function main() {
       }
     }
     const totalSavings = optimizeResults.reduce((s, r) => s + (r.origSize - r.optSize), 0);
-    console.log(`  [OK] Optimized ${optimizeResults.length} SVGs -- saved ${(totalSavings/1024).toFixed(1)} KB`);
+
   } else {
-    console.log(`  [SKIP] ${!optimize ? 'svgo not installed' : '--skip-optimize flag'}`);
+
   }
 
   // PHASE 4: RASTER (sharp)
-  console.log('\n[PHASE 4] RASTER -- generating PNG/WebP...');
+
   const rasterResults = [];
   if (!SKIP_RASTER && sharp) {
     const rasterDir = path.join(DIST_DIR, 'raster');
@@ -198,36 +198,36 @@ async function main() {
         console.warn(`  [SKIP] Not found: ${relTarget}`);
         continue;
       }
-      console.log(`  Rasterizing: ${path.basename(relTarget)}`);
+
       const results = await rasterize(srcPath, rasterDir, config.rasterSizes, config.rasterFormats);
       rasterResults.push(...results);
     }
-    console.log(`  [OK] ${rasterResults.length} raster files generated`);
+
   } else {
-    console.log(`  [SKIP] ${!sharp ? 'sharp not installed' : '--skip-raster flag'}`);
+
   }
 
   // PHASE 5: SYNC
-  console.log('\n[PHASE 5] SYNC -- wallpapers...');
+
   let synced = 0;
   for (const { source, dest } of config.syncTargets) {
     const srcPath  = path.join(ASSETS_ROOT, source);
     const destPath = path.join(PROJECT_ROOT, dest);
-    if (!fs.existsSync(srcPath)) { console.log(`  [SKIP] ${source}`); continue; }
+
     const srcH = sha256(srcPath);
     const dstH = fs.existsSync(destPath) ? sha256(destPath) : null;
     if (srcH !== dstH) {
       fs.mkdirSync(path.dirname(destPath), { recursive: true });
       fs.copyFileSync(srcPath, destPath);
-      console.log(`  [COPY] ${path.basename(dest)}`);
+
       synced++;
     } else {
-      console.log(`  [OK]   ${path.basename(dest)} (in sync)`);
+
     }
   }
 
   // PHASE 6: MANIFEST
-  console.log('\n[PHASE 6] MANIFEST -- generating asset-manifest.json...');
+
   const manifest = { generated: new Date().toISOString(), totalFiles: allSVGs.length, files: [] };
   for (const svgPath of allSVGs) {
     manifest.files.push({
@@ -239,10 +239,10 @@ async function main() {
   const manifestPath = path.join(DIST_DIR, 'asset-manifest.json');
   fs.mkdirSync(DIST_DIR, { recursive: true });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2), 'utf8');
-  console.log(`  [OK] manifest: ${allSVGs.length} entries`);
+
 
   // PHASE 7: REPORT
-  console.log('\n[PHASE 7] REPORT -- writing build report...');
+
   fs.mkdirSync(REPORTS_DIR, { recursive: true });
   const report = {
     timestamp: new Date().toISOString(),
@@ -257,8 +257,8 @@ async function main() {
   };
   const reportPath = path.join(REPORTS_DIR, 'asset-build-report.json');
   fs.writeFileSync(reportPath, JSON.stringify(report, null, 2), 'utf8');
-  console.log(`  [OK] Report: ${path.relative(PROJECT_ROOT, reportPath)}`);
-  console.log(`\n=== Build ${report.status}: ${allSVGs.length} SVGs | violations: ${colorViolations.length} | ${report.duration} ===`);
+
+
 }
 
 main().catch(err => {

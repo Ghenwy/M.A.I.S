@@ -1,10 +1,5 @@
 ---
-id: RULE-FRONT-001
-domain: frontend
-tier: diamond
-enforcement: automated
-error_codes: [JS-DOMXSS-001, RCT-BUNDLE-001]
-last_verified: 2026-03-05
+description: Frontend rules for DOM security (no innerHTML, sanitize with DOMPurify), React components (max 300 LOC, 18 props, 12 hooks), state management, a11y (semantic HTML, keyboard nav), and performance (code split, bundle <=700KB JS)
 ---
 # Frontend Rules -- MAIS+ v10.3.2
 

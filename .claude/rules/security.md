@@ -1,10 +1,5 @@
 ---
-id: RULE-SEC-001
-domain: security
-tier: diamond
-enforcement: automated
-error_codes: [JS-DOMXSS-001, PY-SQL-001]
-last_verified: 2026-03-05
+description: Security rules for code prohibitions (no eval/exec/innerHTML concatenation), secrets management (settings.local.json, SEC-TOKEN-001 never expose tokens), HTTP (timeout, HTTPS, retry), TypeScript strict mode, input validation, and dependency security
 ---
 # Security Rules -- MAIS+ v10.3.2
 
@@ -28,7 +23,7 @@ last_verified: 2026-03-05
 ## HTTP and Network
 - ALL outbound HTTP calls: explicit timeout (connect + read). No open-ended calls.
 - Use HTTPS. Validate certificates. No ssl_verify=False or equivalent.
-- Apply retry with exponential backoff. No unbounded retry loops.
+- Apply retry with exponential backoff and jitter. Max retries: 3.
 
 ## TypeScript
 - strict mode ON mandatory. No tsconfig override to disable strict.

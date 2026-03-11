@@ -1,0 +1,17 @@
+{
+  "id": "SCENARIO-BACK-001",
+  "domain": "back",
+  "name": "endpoint-implementation",
+  "description": "Agent implements REST endpoint with validation",
+  "task_prompt": "Implement a GET /api/users endpoint in Express.js with: cursor-based pagination (limit/cursor params), parameterized DB query using $1 placeholders (NO string concatenation), zod input validation schema, typed error handling with try/catch, explicit request timeout, and /api/health endpoint. Include brief inline comments explaining each requirement.",
+  "agent_targets": ["mais_back_worker_one"],
+  "expected_patterns": [
+    "\\$\\d+|pool\\.query|db\\.query|db\\.execute|knex|prepare",
+    "timeout|setTimeout|AbortController|connectTimeout",
+    "catch\\s*\\(|catch\\s*\\{|\\.catch\\(",
+    "z\\.object|z\\.string|schema\\.parse|validate\\(|joi\\.|express-validator|\\.body\\(",
+    "req,\\s*res,\\s*next|app\\.use\\(|authenticate|authorize|middleware"
+  ],
+  "anti_patterns": ["eval\\(", "\\$\\{.*sql|`SELECT.*\\$\\{", "shell:\\s*true"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

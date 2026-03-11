@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ State Bridge - Forked Execution File Persistence
@@ -96,6 +97,75 @@ function validateManifest(manifest) {
 
 /**
  * @owner mais_tech_excell
+ * Execute write operation (extracted to reduce nesting)
+ */
+function executeWrite(op, fullPath, dryRun) {
+    if (dryRun) {
+        return {
+            message: `[DRY-RUN] Would write ${op.content.length} chars to ${op.path}`,
+            success: true
+        };
+    }
+    const dir = path.dirname(fullPath);
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(fullPath, op.content, 'utf8');
+    return {
+        message: `Wrote ${op.content.length} chars to ${op.path}`,
+        success: true
+    };
+}
+
+/**
+ * @owner mais_tech_excell
+ * Execute edit operation (extracted to reduce nesting)
+ */
+function executeEdit(op, fullPath, dryRun) {
+    if (dryRun) {
+        return {
+            message: `[DRY-RUN] Would edit ${op.path}`,
+            success: true
+        };
+    }
+    if (!fs.existsSync(fullPath)) {
+        return { message: `File not found: ${op.path}`, success: false };
+    }
+    const content = fs.readFileSync(fullPath, 'utf8');
+    if (!content.includes(op.old)) {
+        return { message: `Old string not found in ${op.path}`, success: false };
+    }
+    const newContent = content.replace(op.old, op.new);
+    fs.writeFileSync(fullPath, newContent, 'utf8');
+    return { message: `Edited ${op.path}`, success: true };
+}
+
+/**
+ * @owner mais_tech_excell
+ * Execute mkdir operation (extracted to reduce nesting)
+ */
+function executeMkdir(op, fullPath, dryRun) {
+    if (dryRun) {
+        return {
+            message: `[DRY-RUN] Would create directory ${op.path}`,
+            success: true
+        };
+    }
+    if (fs.existsSync(fullPath)) {
+        return {
+            message: `Directory already exists: ${op.path}`,
+            success: true
+        };
+    }
+    fs.mkdirSync(fullPath, { recursive: true });
+    return {
+        message: `Created directory ${op.path}`,
+        success: true
+    };
+}
+
+/**
+ * @owner mais_tech_excell
  * Execute a single operation
  */
 function executeOperation(op, dryRun = false) {
@@ -110,54 +180,24 @@ function executeOperation(op, dryRun = false) {
 
     try {
         switch (op.type) {
-            case 'write':
-                if (dryRun) {
-                    result.message = `[DRY-RUN] Would write ${op.content.length} chars to ${op.path}`;
-                    result.success = true;
-                } else {
-                    const dir = path.dirname(fullPath);
-                    if (!fs.existsSync(dir)) {
-                        fs.mkdirSync(dir, { recursive: true });
-                    }
-                    fs.writeFileSync(fullPath, op.content, 'utf8');
-                    result.message = `Wrote ${op.content.length} chars to ${op.path}`;
-                    result.success = true;
-                }
+            case 'write': {
+                const res = executeWrite(op, fullPath, dryRun);
+                result.success = res.success;
+                result.message = res.message;
                 break;
-
-            case 'edit':
-                if (dryRun) {
-                    result.message = `[DRY-RUN] Would edit ${op.path}`;
-                    result.success = true;
-                } else if (!fs.existsSync(fullPath)) {
-                    result.message = `File not found: ${op.path}`;
-                } else {
-                    const content = fs.readFileSync(fullPath, 'utf8');
-                    if (!content.includes(op.old)) {
-                        result.message = `Old string not found in ${op.path}`;
-                    } else {
-                        const newContent = content.replace(op.old, op.new);
-                        fs.writeFileSync(fullPath, newContent, 'utf8');
-                        result.message = `Edited ${op.path}`;
-                        result.success = true;
-                    }
-                }
+            }
+            case 'edit': {
+                const res = executeEdit(op, fullPath, dryRun);
+                result.success = res.success;
+                result.message = res.message;
                 break;
-
-            case 'mkdir':
-                if (dryRun) {
-                    result.message = `[DRY-RUN] Would create directory ${op.path}`;
-                    result.success = true;
-                } else if (fs.existsSync(fullPath)) {
-                    result.message = `Directory already exists: ${op.path}`;
-                    result.success = true;
-                } else {
-                    fs.mkdirSync(fullPath, { recursive: true });
-                    result.message = `Created directory ${op.path}`;
-                    result.success = true;
-                }
+            }
+            case 'mkdir': {
+                const res = executeMkdir(op, fullPath, dryRun);
+                result.success = res.success;
+                result.message = res.message;
                 break;
-
+            }
             default:
                 result.message = `Unknown operation type: ${op.type}`;
         }
@@ -330,7 +370,7 @@ function generateTemplate() {
             {
                 type: 'write',
                 path: 'src/example.js',
-                content: '// Example content\nconsole.log("Hello from state-bridge");\n'
+
             },
             {
                 type: 'edit',
@@ -384,7 +424,7 @@ Exit codes:
 
     // Generate template
     if (args.includes('--template')) {
-        console.log(JSON.stringify(generateTemplate(), null, 2));
+
         process.exit(0);
     }
 
@@ -418,7 +458,7 @@ Exit codes:
         : executeManifest(manifestPath, { dryRun, checkOnly });
 
     // Output
-    console.log(JSON.stringify(results, null, 2));
+
 
     // Exit code
     if (results.error) {

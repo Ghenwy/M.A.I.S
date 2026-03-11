@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-001
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Auto-commit rules for committing after verified changes (multi-file edits, feature completion, bug fixes, refactors), pre-commit gates (validation, evidence), no push by default, no broken state commits
 ---
 # Auto-Commit Rules -- MAIS+ v10.3.2
 ## Principle

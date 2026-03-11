@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ State Sync
@@ -336,7 +337,7 @@ async function main() {
   switch (operation) {
     case 'register':
       const registered = registerState(command, { status: 'registered' });
-      console.log(JSON.stringify(registered, null, 2));
+
       break;
 
     case 'update':
@@ -349,24 +350,24 @@ async function main() {
         console.error(`Error: Command '${command}' not registered`);
         process.exit(1);
       }
-      console.log(JSON.stringify(state, null, 2));
+
       break;
 
     case 'delete':
       const deleted = deleteState(command);
-      console.log(deleted ? 'Deleted' : 'Not found');
+
       break;
 
     case 'list':
       const commands = listCommands();
-      console.log('Registered commands:');
-      commands.forEach(c => console.log('  -', c));
+
+
       break;
 
     case 'set':
       const manager = new StateSyncManager(command);
       manager.set(key, value);
-      console.log(`Set ${command}.${key} = ${value}`);
+
       break;
   }
 

@@ -134,7 +134,7 @@ function main() {
   const maxMinHistory = updateHistory(metrics);
 
   if (jsonMode) {
-    console.log(JSON.stringify(metrics, null, 2));
+
   } else if (htmlMode) {
     const html = generateHTML(metrics, [], maxMinHistory);
     const htmlPath = saveHTML(html);

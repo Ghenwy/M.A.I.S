@@ -15,10 +15,10 @@ let failed = 0;
 
 function testAsync(name, fn) {
   return fn().then(() => {
-    console.log('[PASS] ' + name);
+
     passed++;
   }).catch(e => {
-    console.log('[FAIL] ' + name + ': ' + e.message);
+
     failed++;
   });
 }
@@ -75,6 +75,6 @@ const { TelegramAdapter, ConsoleAdapter, FileAdapter } = require(adapterPath);
     await assert.doesNotReject(() => Promise.all(sends));
   });
 
-  console.log(`\nTelegram Adapter Tests: ${passed} passed, ${failed} failed`);
+
   if (failed > 0) process.exit(1);
 })();

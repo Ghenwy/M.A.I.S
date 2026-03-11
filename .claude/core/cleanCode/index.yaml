@@ -1,5 +1,5 @@
 version: "2025.12-Index-Industry-Standards"
-base_dir: ".claude/CORE/cleanCodeRules/cleanCode"  # todas las rutas son relativas a este dir
+base_dir: ".claude/core/cleanCode"  # todas las rutas son relativas a este dir
 stacks: {
   angular: { file: "angular.yaml", version: "2025.12-Angular-v4-Industry-Standards" }, fastapi: { file: "fastapi.yaml", version: "2025.12-FastAPI-v4" },
   general: { file: "general.yaml", version: "2025.12-General-v5.0" },
@@ -22,7 +22,9 @@ stacks: {
   flutter: { file: "flutter.yaml", version: "2025.12-Flutter-v1" },
   go: { file: "go.yaml", version: "2025.12-Go-v1" },
   php: { file: "php.yaml", version: "2025.12-PHP-v1" },
-  rust: { file: "rust.yaml", version: "2025.12-Rust-v1" }
+  rust: { file: "rust.yaml", version: "2025.12-Rust-v1" },
+  nextjs: { file: "nextjs.yaml", version: "2025.12-NextJS-v1" },
+  svelte: { file: "svelte.yaml", version: "2025.12-Svelte-v1" }
 }
 aliases:
   js: javascript

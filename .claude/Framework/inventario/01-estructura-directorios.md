@@ -100,13 +100,13 @@
 |   |-- scopeMatrix/                     # Definiciones alcance
 |   |   +-- scope-matrix.md
 |   |
-|   |-- scripts/                         # 138 scripts ejecutables
+|   |-- scripts/                         # 230 scripts ejecutables
 |   |   |-- a11y/                        # 1 script
 |   |   |-- build/                       # 2 scripts (agent-indexer, skills-indexer)
 |   |   |-- changelog/                   # 10 scripts
 |   |   |-- context/                     # 2 scripts
 |   |   |-- executor/                    # 6 scripts (incl dashboard/)
-|   |   |-- github/                      # 1 script
+|   |   |-- github/                      # 26 scripts
 |   |   |-- hardening/                   # 6 scripts (NUEVO)
 |   |   |-- learning/                    # 3 scripts
 |   |   |-- legion/                      # 1 script
@@ -131,7 +131,7 @@
 |   |   |-- script_plan_creator_atdd/    # 1 script
 |   |   |-- script_prd_gen/              # 3 scripts
 |   |   |-- setup/                       # 2 scripts
-|   |   |-- shared/                      # 17 scripts (NUEVO v10.3.2)
+|   |   |-- shared/                      # 35 scripts (v10.3.2+)
 |   |   |-- snippets/                    # 1 script
 |   |   |-- toon/                        # 2 scripts
 |   |   +-- validation/                  # 1 script
@@ -187,7 +187,7 @@
 |   |-- auto-commit-rules.md             # Reglas auto-commit
 |   +-- README.md
 |
-|-- skills/                              # 38 skills
+|-- skills/                              # 37 skills
 |   |-- CLAUDE.md                        # Indice skills
 |   |-- changelog/
 |   |-- mais-astro/
@@ -195,7 +195,7 @@
 |   |-- mais-brainstorming/
 |   |-- mais-code-analysis/
 |   |-- mais-context/
-|   |-- mais-dashboard/
+|   |-- mais-council/
 |   |-- mais-deepresearch/
 |   |-- mais-deepresearchmicro/
 |   |-- mais-design-system-intelligence/
@@ -211,7 +211,6 @@
 |   |-- mais-js/
 |   |-- mais-learn/
 |   |-- mais-ops-reliability/
-|   |-- mais-ops-tools/
 |   |-- mais-planning-tools/
 |   |-- mais-playwright/
 |   |-- mais-python/
@@ -222,8 +221,8 @@
 |   |-- mais-telegram/                   # NUEVO - Telegram bot daemon management
 |   |-- mais-typescript/
 |   |-- mais-ui-a11y-tools/
-|   |-- remote-monitor/                  # NUEVO
-|   |-- remote-sync/                     # NUEVO
+|   |-- mais-skill-creator/
+|   |-- remote-sync/
 |   |-- senior-architect/
 |   |-- senior-backend/
 |   +-- senior-frontend/

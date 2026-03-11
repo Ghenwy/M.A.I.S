@@ -320,10 +320,10 @@ function getCategory(filePath) {
  * Main analysis function
  */
 function analyzeTemplates() {
-  console.log('Starting template quality analysis...\n');
+
 
   const files = findHtmlFiles(TEMPLATES_DIR);
-  console.log(`Found ${files.length} HTML templates\n`);
+
 
   const results = [];
   const structuralHashes = new Map(); // For duplicate detection
@@ -472,7 +472,7 @@ Found ${duplicates.length} duplicate groups affecting ${duplicates.reduce((s, d)
   }
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'QUALITY-REPORT.md'), report);
-  console.log('Generated: QUALITY-REPORT.md');
+
 
   // Generate CURATED-LIST.md
   let curated = `# Curated Template Collection
@@ -506,7 +506,7 @@ Curated: ${keep.length} templates (High quality, unique)
   }
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'CURATED-LIST.md'), curated);
-  console.log('Generated: CURATED-LIST.md');
+
 
   // Generate DUPLICATES-REMOVED.json
   const toRemove = {
@@ -535,15 +535,15 @@ Curated: ${keep.length} templates (High quality, unique)
   };
 
   fs.writeFileSync(path.join(OUTPUT_DIR, 'DUPLICATES-REMOVED.json'), JSON.stringify(toRemove, null, 2));
-  console.log('Generated: DUPLICATES-REMOVED.json');
+
 
   // Print summary
-  console.log('\n=== ANALYSIS COMPLETE ===');
-  console.log(`Total: ${results.length}`);
-  console.log(`Keep: ${keep.length}`);
-  console.log(`Review: ${review.length}`);
-  console.log(`Reject: ${reject.length}`);
-  console.log(`Duplicates: ${duplicates.length} groups`);
+
+
+
+
+
+
 }
 
 /**

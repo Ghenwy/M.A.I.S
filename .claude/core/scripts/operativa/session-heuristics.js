@@ -453,10 +453,131 @@ const MEMORY_HEURISTICS = [
     },
 ];
 
+// ============================================================================
+// STRUCTURED KNOWLEDGE HEURISTICS v2.4.0
+// ============================================================================
+
+/**
+ * @owner mais_ops_docs_one
+ * STRUCTURED Knowledge Heuristics - REQUIRES DECISION + REASONING
+ *
+ * These patterns are STRICTER and require the entry to contain BOTH:
+ * 1. A clear decision/choice
+ * 2. A reasoning/justification (WHY)
+ *
+ * Matches from these patterns get HIGHER PRIORITY and must include
+ * structured data extraction for WHY/HOW/CONTEXT.
+ *
+ * Pattern format: Each pattern MUST capture decision + reason together
+ */
+const STRUCTURED_KNOWLEDGE_HEURISTICS = [
+    {
+        name: 'decision_with_reason_es',
+        patterns: [
+            // ESPAÑOL - Decisión con justificación explícita
+            /(?:usar|utilizar|implementar|adoptar|aplicar)\s+[\w\s]+\s+(?:porque|ya que|dado que|puesto que|debido a|gracias a)/i,
+            /(?:la solución|el enfoque|el patrón|la arquitectura)\s+(?:es|será)\s+[\w\s]+\s+(?:porque|ya que|para|con el fin de)/i,
+            /(?:decidí|decidimos|elegí|elegimos|seleccioné|opté)\s+[\w\s]+\s+(?:porque|ya que|dado que|para)/i,
+            /(?:lo mejor|lo correcto|lo ideal|lo adecuado)\s+(?:es|sería)\s+[\w\s]+\s+(?:porque|ya que|para)/i,
+            /(?:vamos a|hay que|es necesario)\s+[\w\s]+\s+(?:para|con el fin de|con objeto de|con el objetivo de)/i,
+            /(?:la razón|el motivo|la causa)\s+(?:de usar|de elegir|de implementar)\s+[\w\s]+\s+(?:es|fue)/i,
+        ],
+        weight: 0.95, // Higher than regular knowledge
+        category: 'structured_knowledge',
+        requires_extraction: true,
+        structure_fields: ['decision', 'reason', 'context']
+    },
+    {
+        name: 'decision_with_reason_en',
+        patterns: [
+            // ENGLISH - Decision with explicit reasoning
+            /(?:use|using|implement|adopt|apply)\s+[\w\s]+\s+(?:because|since|given that|due to|as it)/i,
+            /(?:the solution|the approach|the pattern|the architecture)\s+(?:is|will be)\s+[\w\s]+\s+(?:because|since|to|in order to)/i,
+            /(?:decided|chose|selected|opted)\s+(?:to\s+)?[\w\s]+\s+(?:because|since|given that|to|for)/i,
+            /(?:the best|the correct|the ideal|the right)\s+(?:way|approach|solution)\s+(?:is|would be)\s+[\w\s]+\s+(?:because|since|to)/i,
+            /(?:we will|we need to|it's necessary to)\s+[\w\s]+\s+(?:to|in order to|for the purpose of)/i,
+            /(?:the reason|the motivation|the cause)\s+(?:for using|for choosing|for implementing)\s+[\w\s]+\s+(?:is|was)/i,
+        ],
+        weight: 0.95,
+        category: 'structured_knowledge',
+        requires_extraction: true,
+        structure_fields: ['decision', 'reason', 'context']
+    },
+    {
+        name: 'solution_with_cause',
+        patterns: [
+            // ESPAÑOL - Solución con causa raíz
+            /(?:el problema|el error|el fallo|el bug)\s+(?:era|estaba|fue)\s+[\w\s]+\s*,\s*(?:así que|por lo que|entonces|así que)\s+[\w\s]+/i,
+            /(?:la causa raíz|el origen|la razón)\s+(?:del problema|del error|del fallo)\s+(?:era|fue)\s+[\w\s]+/i,
+            /(?:para solucionar|para arreglar|para corregir)\s+[\w\s]+\s*,\s*(?:hay que|es necesario|debemos)/i,
+            // ENGLISH - Solution with root cause
+            /(?:the problem|the error|the issue|the bug)\s+(?:was|is)\s+[\w\s]+\s*,\s*(?:so|therefore|thus)\s+[\w\s]+/i,
+            /(?:the root cause|the origin|the reason)\s+(?:of the problem|of the error|of the failure)\s+(?:was|is)\s+[\w\s]+/i,
+            /(?:to fix|to solve|to resolve)\s+[\w\s]+\s*,\s*(?:we need to|we must|it's necessary to)/i,
+        ],
+        weight: 0.92,
+        category: 'structured_solution',
+        requires_extraction: true,
+        structure_fields: ['problem', 'cause', 'solution']
+    },
+    {
+        name: 'pattern_with_rule',
+        patterns: [
+            // ESPAÑOL - Patrón con regla de aplicación
+            /(?:cuando|siempre que|en caso de|si)\s+[\w\s]+\s*,\s*(?:usar|aplicar|hacer|evitar)/i,
+            /(?:la regla|la convención|el estándar)\s+(?:es|dice|establece)\s+[\w\s]+\s+(?:cuando|si|en caso de)/i,
+            /(?:buena práctica|mejor práctica|recomendación)\s*:\s*[\w\s]+\s+(?:para|cuando|en)/i,
+            // ENGLISH - Pattern with application rule
+            /(?:when|whenever|in case of|if)\s+[\w\s]+\s*,\s*(?:use|apply|do|avoid)/i,
+            /(?:the rule|the convention|the standard)\s+(?:is|says|states)\s+[\w\s]+\s+(?:when|if|in case of)/i,
+            /(?:best practice|recommendation)\s*:\s*[\w\s]+\s+(?:for|when|in)/i,
+        ],
+        weight: 0.90,
+        category: 'structured_pattern',
+        requires_extraction: true,
+        structure_fields: ['trigger', 'action', 'context']
+    },
+    {
+        name: 'api_contract_structured',
+        patterns: [
+            // API contracts with explicit structure
+            /(?:endpoint|api|route)\s+[\w\/]+\s+(?:returns?|accepts?|requires?)\s+[\w\s]+\s+(?:with|containing|including)/i,
+            /(?:GET|POST|PUT|DELETE|PATCH)\s+[\w\/]+\s+(?:returns?|accepts?|requires?)\s+[\w\s]+/i,
+            /(?:request|response)\s+(?:body|payload)\s+(?:must|should|contains?)\s+[\w\s]+/i,
+        ],
+        weight: 0.88,
+        category: 'structured_api',
+        requires_extraction: true,
+        structure_fields: ['endpoint', 'method', 'payload', 'response']
+    },
+];
+
+/**
+ * @owner mais_ops_docs_one
+ * Configuration for knowledge quality thresholds
+ */
+const QUALITY_CONFIG = {
+    // Minimum structure score to accept (out of 4: decision, reason, context, constraint)
+    minStructureScore: 2,
+    // Patterns that indicate LOW VALUE and should be rejected even if matched
+    lowValueIndicators: [
+        /^voy a /i,
+        /^vamos a /i,
+        /^i'm going to /i,
+        /^i will /i,
+        /^let me /i,
+        /^now i /i,
+    ],
+    // Minimum confidence to write to memory
+    minConfidenceToWrite: 0.80,
+};
+
 module.exports = {
     CONFIG,
     KNOWLEDGE_HEURISTICS,
     POSITIVE_HEURISTICS,
     NEGATIVE_HEURISTICS,
     MEMORY_HEURISTICS,
+    STRUCTURED_KNOWLEDGE_HEURISTICS,
+    QUALITY_CONFIG,
 };

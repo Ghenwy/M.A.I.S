@@ -23,18 +23,18 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
+
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/scripts-tests');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  CLI SCRIPTS - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Ensure temp directory
 if (!fs.existsSync(TEMP_DIR)) {
@@ -65,7 +65,7 @@ function runScript(scriptPath, args = '', timeout = 30000) {
 // ============================================
 // TEST 1: Scope Calculator CLI
 // ============================================
-console.log('\n[TEST 1] Scope Calculator CLI');
+
 const scopeCalcPath = path.join(SCRIPTS_DIR, 'scope/scope-calculator.js');
 
 if (fs.existsSync(scopeCalcPath)) {
@@ -140,7 +140,7 @@ if (fs.existsSync(scopeCalcPath)) {
 // ============================================
 // TEST 2: Gate Runner CLI
 // ============================================
-console.log('\n[TEST 2] Gate Runner CLI');
+
 const gateRunnerPath = path.join(SCRIPTS_DIR, 'validation/gate-runner.js');
 
 if (fs.existsSync(gateRunnerPath)) {
@@ -189,7 +189,7 @@ if (fs.existsSync(gateRunnerPath)) {
 // ============================================
 // TEST 3: Evidence Collector CLI
 // ============================================
-console.log('\n[TEST 3] Evidence Collector CLI');
+
 const evidenceCollectorPath = path.join(SCRIPTS_DIR, 'learning/evidence-collector.js');
 
 if (fs.existsSync(evidenceCollectorPath)) {
@@ -223,7 +223,7 @@ if (fs.existsSync(evidenceCollectorPath)) {
 // ============================================
 // TEST 4: Memory Bank Writer CLI
 // ============================================
-console.log('\n[TEST 4] Memory Bank Writer CLI');
+
 const mbwPath = path.join(SCRIPTS_DIR, 'operativa/memory-bank-writer.js');
 
 if (fs.existsSync(mbwPath)) {
@@ -245,7 +245,7 @@ if (fs.existsSync(mbwPath)) {
 // ============================================
 // TEST 5: Changelog Generator CLI
 // ============================================
-console.log('\n[TEST 5] Changelog Generator CLI');
+
 const changelogPath = path.join(SCRIPTS_DIR, 'changelog/generate.js');
 
 if (fs.existsSync(changelogPath)) {
@@ -265,7 +265,7 @@ if (fs.existsSync(changelogPath)) {
 // ============================================
 // TEST 6: MCP Setup CLI
 // ============================================
-console.log('\n[TEST 6] MCP Setup CLI');
+
 const mcpSetupPath = path.join(SCRIPTS_DIR, 'setup/mcp-setup.js');
 
 if (fs.existsSync(mcpSetupPath)) {
@@ -285,7 +285,7 @@ if (fs.existsSync(mcpSetupPath)) {
 // ============================================
 // TEST 7: TOON Sync CLI
 // ============================================
-console.log('\n[TEST 7] TOON Sync CLI');
+
 const toonSyncPath = path.join(SCRIPTS_DIR, 'toon/toon-sync.js');
 
 if (fs.existsSync(toonSyncPath)) {
@@ -310,7 +310,7 @@ if (fs.existsSync(toonSyncPath)) {
 // ============================================
 // TEST 8: Complexity Analyzer CLI
 // ============================================
-console.log('\n[TEST 8] Complexity Analyzer CLI');
+
 const complexityPath = path.join(SCRIPTS_DIR, 'planning/complexity-analyzer.js');
 
 if (fs.existsSync(complexityPath)) {
@@ -352,7 +352,7 @@ if (fs.existsSync(complexityPath)) {
 // ============================================
 // TEST 9: mais-start CLI
 // ============================================
-console.log('\n[TEST 9] mais-start CLI');
+
 const maisStartPath = path.join(SCRIPTS_DIR, 'setup/mais-start.js');
 
 if (fs.existsSync(maisStartPath)) {
@@ -372,7 +372,7 @@ if (fs.existsSync(maisStartPath)) {
 // ============================================
 // TEST 10: Script error handling
 // ============================================
-console.log('\n[TEST 10] Script error handling');
+
 
 // Test scope-calculator with edge cases
 if (fs.existsSync(scopeCalcPath)) {
@@ -396,7 +396,7 @@ if (fs.existsSync(scopeCalcPath)) {
 // ============================================
 // Cleanup
 // ============================================
-console.log('\n[CLEANUP] Removing temp test files');
+
 try {
   const tempFiles = fs.readdirSync(TEMP_DIR);
   for (const file of tempFiles) {
@@ -411,17 +411,17 @@ try {
 // ============================================
 // Summary
 // ============================================
-console.log('\n========================================');
-console.log('  CLI SCRIPTS TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All CLI script tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

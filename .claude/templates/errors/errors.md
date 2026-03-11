@@ -328,6 +328,20 @@ validation:
 
 ---
 
-**Version**: 1.1
-**Last Updated**: 2026-02-19
+## Framework Initialization Error Codes (START*)
+
+| Code | Severity | Description | Fix |
+|------|----------|-------------|-----|
+| `START-PERM-001` | CRITICAL | Filesystem permission denied | `chmod -R u+rw .claude/` |
+| `START-DISK-001` | CRITICAL | Disk space exhausted | Free disk space: `df -h` |
+| `START-NPM-001` | HIGH | Missing package.json in deps dir | Auto-created by mais-start.js |
+| `START-NPM-002` | HIGH | npm dependency resolution failure | `rm -rf .claude/core/node_modules` + re-run |
+| `START-JSON-001` | HIGH | Corrupt JSON in .claude/ | Validate with `node -e JSON.parse` |
+| `START-NET-001` | MEDIUM | Network connectivity (npm registry) | Check internet, npm config |
+| `START-MOD-001` | MEDIUM | Missing Node.js module | Re-run /mais_start |
+
+---
+
+**Version**: 1.2
+**Last Updated**: 2026-03-05
 **Location**: `.claude/templates/errors/errors.md`

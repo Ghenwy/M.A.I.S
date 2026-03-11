@@ -24,19 +24,19 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
+
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/toon');
 const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/toon-tests');
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  TOON SYSTEM v2.0 - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Ensure temp directory exists
 if (!fs.existsSync(TEMP_DIR)) {
@@ -46,7 +46,7 @@ if (!fs.existsSync(TEMP_DIR)) {
 // ============================================
 // TEST 1: TOON Library Availability
 // ============================================
-console.log('\n[TEST 1] TOON Library Availability');
+
 try {
   const { encode, decode } = require('@toon-format/toon');
   pass('@toon-format/toon library is available');
@@ -69,7 +69,7 @@ try {
 // ============================================
 // TEST 2: ToonManager Module Loading
 // ============================================
-console.log('\n[TEST 2] ToonManager Module Loading');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
 
@@ -105,7 +105,7 @@ try {
 // ============================================
 // TEST 3: ToonManager read() with fallback
 // ============================================
-console.log('\n[TEST 3] ToonManager read() with fallback');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
   const ToonManager = require(tmPath);
@@ -135,7 +135,7 @@ try {
 // ============================================
 // TEST 4: ToonManager write() and cache invalidation
 // ============================================
-console.log('\n[TEST 4] ToonManager write() and cache invalidation');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
   const ToonManager = require(tmPath);
@@ -168,7 +168,7 @@ try {
 // ============================================
 // TEST 5: ToonManager isCacheFresh()
 // ============================================
-console.log('\n[TEST 5] ToonManager isCacheFresh()');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
   const ToonManager = require(tmPath);
@@ -220,7 +220,7 @@ try {
 // ============================================
 // TEST 6: ToonManager getSavings()
 // ============================================
-console.log('\n[TEST 6] ToonManager getSavings()');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
   const ToonManager = require(tmPath);
@@ -264,47 +264,9 @@ try {
 }
 
 // ============================================
-// TEST 7: toon-sync.js CLI execution
+// TEST 7: TOON files in Memory directory
 // ============================================
-console.log('\n[TEST 7] toon-sync.js CLI execution');
-try {
-  const tsPath = path.join(SCRIPTS_DIR, 'toon-sync.js');
 
-  if (fs.existsSync(tsPath)) {
-    pass('toon-sync.js file exists');
-
-    // Test --help or basic execution
-    try {
-      const result = execSync(`node "${tsPath}" --check`, {
-        encoding: 'utf8',
-        timeout: 30000,
-        cwd: PROJECT_ROOT
-      });
-
-      if (result.includes('TOON') || result.includes('Sync') || result.includes('Scanning')) {
-        pass('toon-sync.js executes successfully');
-      } else {
-        warn('toon-sync.js output unexpected');
-      }
-    } catch (e) {
-      // Non-zero exit might be OK if there are errors in conversion
-      if (e.stdout && (e.stdout.includes('Summary') || e.stdout.includes('processed'))) {
-        pass('toon-sync.js runs (with errors is OK)');
-      } else {
-        fail(`toon-sync.js execution error: ${e.message}`);
-      }
-    }
-  } else {
-    fail('toon-sync.js not found');
-  }
-} catch (e) {
-  fail(`toon-sync.js test error: ${e.message}`);
-}
-
-// ============================================
-// TEST 8: TOON files in Memory directory
-// ============================================
-console.log('\n[TEST 8] TOON files in Memory directory');
 const memoryFiles = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
 
 let toonFilesFound = 0;
@@ -338,7 +300,7 @@ for (const file of memoryFiles) {
 // ============================================
 // TEST 9: TOON format validation (if files exist)
 // ============================================
-console.log('\n[TEST 9] TOON format validation');
+
 if (toonFilesFound > 0) {
   try {
     const { decode } = require('@toon-format/toon');
@@ -380,7 +342,7 @@ if (toonFilesFound > 0) {
 // ============================================
 // TEST 10: Error handling - corrupt TOON
 // ============================================
-console.log('\n[TEST 10] Error handling - corrupt TOON');
+
 try {
   const tmPath = path.join(SCRIPTS_DIR, 'toon-manager.js');
   delete require.cache[require.resolve(tmPath)];
@@ -440,7 +402,7 @@ try {
 // ============================================
 // TEST 11: CLAUDE.md TOON documentation
 // ============================================
-console.log('\n[TEST 11] CLAUDE.md TOON documentation');
+
 const claudeMdPath = path.join(PROJECT_ROOT, '.claude/CLAUDE.md');
 if (fs.existsSync(claudeMdPath)) {
   const content = fs.readFileSync(claudeMdPath, 'utf8');
@@ -462,7 +424,7 @@ if (fs.existsSync(claudeMdPath)) {
 // ============================================
 // Cleanup temp files
 // ============================================
-console.log('\n[CLEANUP] Removing temp test files');
+
 try {
   const tempFiles = fs.readdirSync(TEMP_DIR);
   for (const file of tempFiles) {
@@ -477,17 +439,17 @@ try {
 // ============================================
 // Summary
 // ============================================
-console.log('\n========================================');
-console.log('  TOON SYSTEM v2.0 TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All TOON tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

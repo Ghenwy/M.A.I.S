@@ -1,0 +1,122 @@
+[
+  {
+    "id": "CI-001",
+    "pattern": "npm ERR!|yarn error|pnpm error",
+    "type": "dependency",
+    "confidence": 90,
+    "suggestion": "Run npm install or check package.json for version conflicts",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-002",
+    "pattern": "JavaScript heap out of memory|FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed|Reached heap limit",
+    "type": "oom",
+    "confidence": 95,
+    "suggestion": "Increase Node.js heap size with --max-old-space-size or optimize memory usage",
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "CI-003",
+    "pattern": "Process cancelled|Timeout of \\d+ ms exceeded|timed out after|execution time limit",
+    "type": "timeout",
+    "confidence": 88,
+    "suggestion": "Increase test timeout or split long-running tests into smaller suites",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-004",
+    "pattern": "\\d+ (failing|failed)|AssertionError|Expected .* to (equal|be|match)|FAIL .*(spec|test|spec\\.js)",
+    "type": "test_failure",
+    "confidence": 85,
+    "suggestion": "Review failing test output and fix failing assertions or update expected values",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-005",
+    "pattern": "ESLint:|error.*\\[no-|Lint errors found|eslint.*--fix|Prettier check failed",
+    "type": "lint",
+    "confidence": 92,
+    "suggestion": "Run eslint --fix or prettier --write to auto-fix lint and formatting errors",
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "CI-006",
+    "pattern": "TS\\d{4}:|error TS|TypeScript error|Type '.*' is not assignable|Cannot find (module|name) '",
+    "type": "type_error",
+    "confidence": 93,
+    "suggestion": "Fix TypeScript type errors. Run tsc --noEmit locally to inspect all type issues",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-007",
+    "pattern": "docker build.*failed|failed to solve|COPY.*no such file|RUN.*returned a non-zero code",
+    "type": "docker_build",
+    "confidence": 87,
+    "suggestion": "Check Dockerfile COPY paths and RUN command exit codes. Run docker build locally",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-008",
+    "pattern": "EADDRINUSE|address already in use|port \\d+ is already in use|bind.*EADDRINUSE",
+    "type": "port_conflict",
+    "confidence": 94,
+    "suggestion": "Randomize test server port or ensure prior test processes are terminated before each run",
+    "severity": "MEDIUM"
+  },
+  {
+    "id": "CI-009",
+    "pattern": "Missing required environment variable|env.*not set|process\\.env\\..*undefined|getenv.*not found",
+    "type": "env_missing",
+    "confidence": 91,
+    "suggestion": "Add missing environment variables to GitHub Actions secrets or workflow env block",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-010",
+    "pattern": "CONFLICT.*Merge conflict|Automatic merge failed|Please resolve merge conflicts|<<<<<<< HEAD",
+    "type": "git_conflict",
+    "confidence": 96,
+    "suggestion": "Resolve merge conflicts locally, commit the resolution, and push to re-trigger CI",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-011",
+    "pattern": "certificate verify failed|SSL certificate problem|unable to verify the first certificate|CERTIFICATE_VERIFY_FAILED",
+    "type": "certificate_error",
+    "confidence": 89,
+    "suggestion": "Update CA certificates or configure NODE_EXTRA_CA_CERTS for custom certificate authorities",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-012",
+    "pattern": "memory limit exceeded|OOMKilled|Killed.*memory|container.*OOM",
+    "type": "memory_limit",
+    "confidence": 93,
+    "suggestion": "Increase runner memory limits or optimize build/test memory consumption",
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "CI-013",
+    "pattern": "no space left on device|disk quota exceeded|ENOSPC|write.*ENOSPC",
+    "type": "disk_space",
+    "confidence": 97,
+    "suggestion": "Clean Docker build cache, prune unused images, or increase runner disk allocation",
+    "severity": "CRITICAL"
+  },
+  {
+    "id": "CI-014",
+    "pattern": "ETIMEDOUT|ECONNREFUSED|ECONNRESET|network timeout|getaddrinfo ENOTFOUND",
+    "type": "network_timeout",
+    "confidence": 86,
+    "suggestion": "Check external service availability. Add retry logic or mock network calls in CI",
+    "severity": "HIGH"
+  },
+  {
+    "id": "CI-015",
+    "pattern": "401 Unauthorized|403 Forbidden|authentication failed|invalid token|Bad credentials",
+    "type": "auth_error",
+    "confidence": 92,
+    "suggestion": "Rotate expired tokens or secrets. Verify GitHub Actions secret scopes and expiry dates",
+    "severity": "CRITICAL"
+  }
+]

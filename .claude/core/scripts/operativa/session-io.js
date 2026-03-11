@@ -61,7 +61,7 @@ function findCurrentSessionFile() {
     // First, check environment variable
     const envSession = process.env.CLAUDE_SESSION_FILE;
     if (envSession && fs.existsSync(envSession)) {
-        console.log(`INFO: Using CLAUDE_SESSION_FILE: ${envSession}`);
+
         return envSession;
     }
 
@@ -135,7 +135,7 @@ function findMostRecentJsonl(directory) {
                 .sort((a, b) => b.mtime - a.mtime);
 
             if (subFiles.length > 0) {
-                console.log(`INFO: Found session in subdirectory: ${subdir}`);
+
                 return subFiles[0].path;
             }
         }
@@ -144,7 +144,7 @@ function findMostRecentJsonl(directory) {
         return null;
     }
 
-    console.log(`INFO: Found session: ${files[0].name}`);
+
     return files[0].path;
 }
 
@@ -178,8 +178,8 @@ async function analyzeSession(jsonlPath, outputPath = null) {
         process.exit(1);
     }
 
-    console.log(`Session Analyzer v${CONFIG.version}`);
-    console.log(`Analyzing: ${jsonlPath}`);
+
+
 
     const findings = [];
     let lineCount = 0;
@@ -202,17 +202,17 @@ async function analyzeSession(jsonlPath, outputPath = null) {
         }
     }
 
-    console.log(`Processed ${lineCount} lines`);
+
 
     // Process findings
     const processedFindings = processFindings(findings);
     const stats = generateStats(processedFindings);
 
-    console.log(`Findings: ${stats.total} total`);
-    console.log(`  Knowledge: ${stats.by_type.knowledge}`);
-    console.log(`  Positive: ${stats.by_type.positive}`);
-    console.log(`  Negative: ${stats.by_type.negative}`);
-    console.log(`  Memory: ${stats.by_type.memory}`);
+
+
+
+
+
 
     // Build output object
     const output = {
@@ -241,7 +241,7 @@ async function analyzeSession(jsonlPath, outputPath = null) {
 
     // Write output
     fs.writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf8');
-    console.log(`Output written: ${outputPath}`);
+
 
     return { outputPath, stats };
 }

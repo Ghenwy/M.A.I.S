@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Framework Health
@@ -24,7 +25,7 @@ Usage:
   node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 
 Options:
-  --check <set>        all|hooks,scripts,drift,security,tests,rules,cleancode,rules-drift (default: all)
+  --check <set>        all|hooks,scripts,drift,security,tests,rules,cleancode,rules-drift,agent-eval (default: all)
   --output json|text   Output format (default: json)
   --strict             Exit non-zero on blocking findings
   --help, -h           Show this help
@@ -47,7 +48,7 @@ function parseArgs(argv) {
 }
 
 function resolveChecks(checkArg) {
-  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift'];
+  const all = ['hooks', 'scripts', 'drift', 'security', 'tests', 'rules', 'cleancode', 'rules-drift', 'agent-eval', 'rsi'];
   if (!checkArg || checkArg === 'all') return all;
   const selected = checkArg.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
   return selected.filter(s => all.includes(s));
@@ -254,6 +255,55 @@ function runChecks(selectedChecks) {
     }
   }
 
+  if (selectedChecks.includes('agent-eval')) {
+    try {
+      const result = runNodeScript(
+        '.claude/core/scripts/hardening/agent-eval-autopilot.js',
+        ['--output', 'json']
+      );
+      const json = tryParseJson(result.stdout || result.stderr, {
+        agents: 0, globalAvg: 0, criticalIssues: 0
+      });
+      results['agent-eval'] = json;
+      if (json.criticalIssues > 0) {
+        allFindings.push({
+          source: 'agent-eval',
+          code: 'AGENT-EVAL-001',
+          severity: 'HIGH',
+          priority: 'P1',
+          message: `${json.criticalIssues} critical agent quality issues detected (avg=${json.globalAvg})`,
+          details: 'Run: node .claude/core/scripts/hardening/agent-eval-autopilot.js --output text'
+        });
+      }
+    } catch (err) {
+      results['agent-eval'] = { error: err.message };
+    }
+  }
+
+  if (selectedChecks.includes('rsi')) {
+    try {
+      const rsiResult = runNodeScript(
+        '.claude/core/scripts/hardening/rsi-loop.js',
+        ['--diagnose-only']
+      );
+      const rsiJson = tryParseJson(rsiResult.stdout || rsiResult.stderr, { diagnoseOnly: true, phases: {} });
+      results['rsi'] = rsiJson;
+      const diagnosed = (rsiJson.phases && rsiJson.phases.observe && rsiJson.phases.observe.total_diagnosed) || 0;
+      if (diagnosed > 5) {
+        allFindings.push({
+          source: 'rsi',
+          code: 'RSI-ELIGIBLE-HIGH',
+          severity: 'MEDIUM',
+          priority: 'P2',
+          message: `${diagnosed} agents eligible for RSI improvement cycle`,
+          details: 'Run: node .claude/core/scripts/hardening/rsi-loop.js --all-eligible'
+        });
+      }
+    } catch (err) {
+      results['rsi'] = { error: err.message };
+    }
+  }
+
   if (selectedChecks.includes('rules-drift')) {
     const rdRun = runNodeScript(
       '.claude/core/scripts/rules/rules-drift-detector.js',
@@ -349,13 +399,22 @@ function main() {
   }
 
   if (args.output === 'text') {
-    console.log('MAIS+ Framework Health');
-    console.log(`Checks: ${selectedChecks.join(', ')}`);
-    console.log(`Findings: ${summary.total}`);
-    console.log(`P0=${summary.by_priority.P0}, P1=${summary.by_priority.P1}, P2=${summary.by_priority.P2}, P3=${summary.by_priority.P3}`);
-    console.log(`Gate: ${gate.status} (${gate.reason})`);
+    console.log(`
+Framework Health Report
+========================
+Checks: ${report.checks_ran.join(', ')}
+Generated: ${report.metadata.generated_at}
+
+Summary
+-------
+Total Findings: ${report.summary.total}
+By Priority: P0=${report.summary.by_priority.P0} P1=${report.summary.by_priority.P1} P2=${report.summary.by_priority.P2} P3=${report.summary.by_priority.P3}
+By Severity: CRITICAL=${report.summary.by_severity.CRITICAL} HIGH=${report.summary.by_severity.HIGH} MEDIUM=${report.summary.by_severity.MEDIUM} LOW=${report.summary.by_severity.LOW}
+
+Gate Status: ${report.gate.status} (${report.gate.reason})
+`);
   } else {
-    console.log(JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report));
   }
 
   if (args.strict && gate.status === 'BLOCK') {

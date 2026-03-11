@@ -35,7 +35,6 @@ const Colors = {
  * Log test step
  */
 function logStep(step, message) {
-  console.log(`${Colors.blue}[${step}]${Colors.reset} ${message}`);
 }
 
 /**
@@ -43,7 +42,6 @@ function logStep(step, message) {
  */
 function logResult(passed, message) {
   const icon = passed ? `${Colors.green}✓${Colors.reset}` : `${Colors.red}✗${Colors.reset}`;
-  console.log(`  ${icon} ${message}`);
   return passed;
 }
 
@@ -285,9 +283,6 @@ async function testCommandMDUpdates() {
  * Run all integration tests
  */
 async function runTests() {
-  console.log(`\n${Colors.bold}========================================`);
-  console.log(`MAIS+ Framework - Integration Tests`);
-  console.log(`========================================${Colors.reset}\n`);
 
   cleanup();
 
@@ -303,18 +298,12 @@ async function runTests() {
   cleanup();
 
   // Summary
-  console.log(`\n${Colors.bold}========================================`);
-  console.log(`TEST SUMMARY`);
-  console.log(`========================================${Colors.reset}\n`);
 
   const total = Object.keys(results).length;
   const passed = Object.values(results).filter(r => r).length;
   const failed = total - passed;
 
-  console.log(`Total Tests: ${total}`);
-  console.log(`${Colors.green}Passed: ${passed}${Colors.reset}`);
   if (failed > 0) {
-    console.log(`${Colors.red}Failed: ${failed}${Colors.reset}`);
   }
 
   const allPassed = passed === total;
@@ -322,7 +311,6 @@ async function runTests() {
     `${Colors.green}ALL TESTS PASSED${Colors.reset}` :
     `${Colors.red}SOME TESTS FAILED${Colors.reset}`;
 
-  console.log(`\n${Colors.bold}Status: ${status}${Colors.reset}\n`);
 
   process.exit(allPassed ? 0 : 1);
 }

@@ -1,10 +1,5 @@
 ---
-id: RULE-TECH-001
-domain: tech
-tier: all
-enforcement: automated
-error_codes: [GEN-CONFIG-001, GEN-ERRORS-001]
-last_verified: 2026-03-05
+description: Development basics for CleanCode gates (CCN <=15, function <=125 LOC, module <=650 LOC, nesting <=5), architecture patterns (Hexagonal/ATDD/Clean), error handling (typed errors, no silent catch), and file/path rules
 ---
 # Develop Basics Rules -- MAIS+ v10.3.2
 
@@ -25,6 +20,12 @@ last_verified: 2026-03-05
 - Ports and adapters: domain logic isolated from infrastructure.
 - Dependency injection via function params or constructors. No singleton abuse.
 - Fail fast: validate config at startup; raise clear errors early (GEN-CONFIG-001).
+- MANDATORY patterns for developments and implementations (choose one via chain-of-thought):
+  - Hexagonal Architecture: ports + adapters, domain isolation, testable boundaries.
+  - ATDD (Acceptance Test-Driven): acceptance criteria first, tests before code, red-green-refactor.
+  - Clean Architecture: layers, dependency inversion, use-case driven.
+- If user does not specify: evaluate project context via chain-of-thought and select the best fit.
+- Trivial tasks (scripts, configs, single-file edits): architecture pattern not required.
 
 ## Error Handling
 - Use typed/custom error classes per domain.
@@ -40,6 +41,14 @@ last_verified: 2026-03-05
 ## Encoding
 - Source files: UTF-8. Operational output and rules: ASCII 7-bit.
 - No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
+
+## Agent File LOC Budgets (source: agent-eval-lib.js LOC_BUDGETS)
+- Aplica SOLO a ficheros .md de agentes, NO a modulos de codigo.
+- challenger: <= 200 LOC | master: <= 180 LOC | diamond: <= 160 LOC | emerald: <= 130 LOC
+- Tolerancia: +10% (emerald max real = 143 LOC).
+- Gate: agent-eval-autopilot.js penaliza dimension TD si LOC supera budget+tolerancia.
+- Verificar antes de commit: wc -l .claude/agents/<agent>.md
+- El limite 650 LOC (arriba) aplica EXCLUSIVAMENTE a ficheros de codigo fuente (.js/.ts/.py).
 
 ---
 *MAIS+ Framework v10.3.2 | Develop Basics Rules | Verified: 2026-03-05*

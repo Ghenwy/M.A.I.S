@@ -30,13 +30,13 @@ inventario:
       variance: "None"
       status: OK
     - file: 02-agentes-comandos.md
-      claimed: "34 agents v2.1.1, 12 commands"
-      actual: "34 agents (1C+7M+12D+14E), 12 commands verified"
+      claimed: "34 agents v2.1.1, 14 commands"
+      actual: "34 agents (1C+7M+12D+14E), 14 commands verified"
       variance: "0%"
       status: OK
     - file: 03-skills-docs.md
-      claimed: "38 skills"
-      actual: "38 skills in directory and index (incl. mais-gitlab-actions)"
+      claimed: "37 skills"
+      actual: "37 skill directories verified on disk (phantoms removed)"
       variance: "0%"
       status: OK
     - file: 04-scripts-core.md
@@ -45,23 +45,23 @@ inventario:
       variance: "0%"
       status: OK
     - file: 09-metrics-total.md
-      claimed: "138 scripts, 38 skills, 12 commands, 34 agents"
-      actual: "All counts verified"
+      claimed: "243 scripts, 37 skills, 14 commands, 34 agents"
+      actual: "All counts updated (Phase 6)"
       variance: "0%"
       status: OK
     - file: 10-scripts-completo.md
-      claimed: "138 scripts total"
-      actual: "138 scripts verified"
+      claimed: "243 scripts total"
+      actual: "243 scripts (Phase 6 update)"
       variance: "0%"
       status: OK
     - file: 11-skills-completo.md
-      claimed: "38 skills"
-      actual: "38 skills verified"
+      claimed: "37 skills"
+      actual: "37 skills on disk (phantoms removed)"
       variance: "0%"
       status: OK
     - file: 12-comandos-agentes-completo.md
-      claimed: "12 commands, 34 agents"
-      actual: "12 commands, 34 agents (v2.1.1 hierarchy) verified"
+      claimed: "14 commands, 34 agents"
+      actual: "14 commands, 34 agents (v2.1.1 hierarchy) verified"
       variance: "0%"
       status: OK
 
@@ -164,9 +164,9 @@ metrics_summary:
   svg_files: 69
   agents: 34
   agent_hierarchy: "1C+7M+12D+14E"
-  skills: 38
-  commands: 12
-  scripts_core: 138
+  skills: 37
+  commands: 14
+  scripts_core: 243
   script_categories: 34
   cleancode_profiles: 26
   memory_agent_entries: 43
@@ -181,11 +181,13 @@ metrics_summary:
 
 overall:
   status: PASS
-  summary: "Inventario actualizado 2026-03-04. 10 archivos editados con auditoria quirurgica post agents-refactor. Agentes: 20->34 (jerarquia v2.1.1). Comandos: 11->12 (+mais_webOS). Skills: 37->38 (+gitlab-actions). Memory counts actualizados (agentMem:43, fwMem:43). GAPs 001-005 cerrados."
+  summary: "Inventario actualizado 2026-03-09 (Phase 6). Commands 12->14, Skills 37 (phantoms removidos), Scripts 138->243, Shared 17->35, 11 dirs agregados a Framework/CLAUDE.md."
   changes_from_prev_inventario:
     - "Agents: 20 (old taxonomy) -> 34 (v2.1.1: 1C+7M+12D+14E)"
-    - "Commands: 11 -> 12 (+mais_webOS)"
-    - "Skills: 37 -> 38 (+mais-gitlab-actions)"
+    - "Commands: 12 -> 14 (+mais_token_audit, +mais_change)"
+    - "Skills: 37 real en disco (phantoms mais-ops-tools/mais-dashboard/remote-monitor removidos)"
+    - "Scripts: 138 -> 243 (shared 17->35, nuevas categorias script_dev_team/analyst/plan_creator_atdd)"
+    - "Framework/CLAUDE.md: +11 dirs (checkpoints, certifications, config, data, evidence, logs, metrics, monitoring, reports, DocContratos, Documentacion)"
     - "agentMemory: 36 -> 43 entries"
     - "frameworkMemory: 4 -> 43 entries"
     - "GAP-001 to GAP-005: CLOSED (commit ee9e9d5)"

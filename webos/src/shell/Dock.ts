@@ -1,5 +1,6 @@
 import type { EventBus } from '../ipc/types';
 import type { AppManifest } from '../apps/types';
+import { sanitizeSvg } from '../services/SanitizerService';
 
 export const BUILT_IN_APPS: AppManifest[] = [
   {
@@ -83,6 +84,18 @@ export const BUILT_IN_APPS: AppManifest[] = [
     permissions: { vfs: 'read-write' },
     keywords: ['settings', 'preferences', 'theme', 'appearance'],
   },
+  {
+    id: 'mais-dashboard',
+    name: 'MAIS Dashboard',
+    version: '1.0.0',
+    description: 'MAIS+ Framework operational dashboard -- agents, memory, executor, intelligence',
+    icon: 'mais-dashboard',
+    category: 'system',
+    entrypoint: 'apps/mais-dashboard/index',
+    windowDefaults: { width: 1200, height: 800, minWidth: 900, minHeight: 600, resizable: true, centered: true },
+    permissions: { vfs: 'read', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
+    keywords: ['dashboard', 'monitoring', 'agents', 'memory', 'mais', 'executor'],
+  },
 ];
 
 export const ICON_SVG: Record<string, string> = {
@@ -93,6 +106,7 @@ export const ICON_SVG: Record<string, string> = {
   image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
   monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
 };
 
 export class ShellDock {
@@ -104,6 +118,8 @@ export class ShellDock {
   private hoverZone: HTMLElement | null = null;
   private unsubOpen: (() => void) | null = null;
   private unsubClose: (() => void) | null = null;
+  private unsubPosition: (() => void) | null = null;
+
   constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
     this.apps = apps ?? BUILT_IN_APPS;
     this.el = document.createElement('div');
@@ -137,6 +153,64 @@ export class ShellDock {
       this.activeWindows.delete(appId);
       this.refreshIndicators();
     });
+    this.unsubPosition = this.bus.on('dock:position:change', ({ position }) => {
+      this.applyPosition(position);
+    });
+  }
+
+  private applyPosition(pos: 'bottom' | 'left' | 'right'): void {
+    switch (pos) {
+      case 'bottom':
+        this.el.style.bottom = 'var(--os-space-3)';
+        this.el.style.left = '50%';
+        this.el.style.right = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateX(-50%)';
+        this.el.style.flexDirection = 'row';
+        if (this.hoverZone) {
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.left = '0';
+          this.hoverZone.style.right = '0';
+          this.hoverZone.style.top = 'auto';
+          this.hoverZone.style.width = 'auto';
+          this.hoverZone.style.height = '8px';
+        }
+        break;
+      case 'left':
+        this.el.style.left = 'var(--os-space-3)';
+        this.el.style.bottom = '50%';
+        this.el.style.right = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateY(50%)';
+        this.el.style.flexDirection = 'column';
+        if (this.hoverZone) {
+          this.hoverZone.style.left = '0';
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.right = 'auto';
+          this.hoverZone.style.top = '0';
+          this.hoverZone.style.width = '8px';
+          this.hoverZone.style.height = 'auto';
+        }
+        break;
+      case 'right':
+        this.el.style.right = 'var(--os-space-3)';
+        this.el.style.bottom = '50%';
+        this.el.style.left = 'auto';
+        this.el.style.top = 'auto';
+        this.el.style.transform = 'translateY(50%)';
+        this.el.style.flexDirection = 'column';
+        if (this.hoverZone) {
+          this.hoverZone.style.right = '0';
+          this.hoverZone.style.bottom = '0';
+          this.hoverZone.style.left = 'auto';
+          this.hoverZone.style.top = '0';
+          this.hoverZone.style.width = '8px';
+          this.hoverZone.style.height = 'auto';
+        }
+        break;
+    }
+
+    this.hideDock();
   }
 
   private setupAutohide(parent: HTMLElement): void {
@@ -235,7 +309,7 @@ export class ShellDock {
     wrapper.setAttribute('tabindex', isFirst ? '0' : '-1');
 
     const iconEl = document.createElement('div');
-    iconEl.innerHTML = ICON_SVG[app.icon] ?? ICON_SVG['terminal'];
+    iconEl.innerHTML = sanitizeSvg(ICON_SVG[app.icon] ?? ICON_SVG['terminal']);
     iconEl.style.cssText = [
       'width: var(--os-icon-dock)',
       'height: var(--os-icon-dock)',
@@ -330,6 +404,7 @@ export class ShellDock {
     }
     this.unsubOpen?.();
     this.unsubClose?.();
+    this.unsubPosition?.();
     this.hoverZone?.remove();
     this.el.remove();
   }

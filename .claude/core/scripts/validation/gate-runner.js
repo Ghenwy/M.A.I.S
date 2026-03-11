@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Gate Runner v1.0
@@ -98,74 +99,60 @@ function parseYAMLFrontmatter(content) {
 
 /**
  * @owner mais_tech_excell
- * Carga gates desde un plan (JSON o MD)
+ * Recursive gate search helper (extracted to reduce nesting)
  */
-function loadGates(planPath) {
-  const content = fs.readFileSync(planPath, 'utf8');
+function searchGates(obj, prefix, gates) {
+  if (!obj || typeof obj !== 'object') return;
 
-  // JSON format
-  if (planPath.endsWith('.json')) {
-    const plan = JSON.parse(content);
-    const gates = [];
+  if (obj.command && obj.expected) {
+    gates.push({ name: obj.name || prefix, command: obj.command, expected: obj.expected, timeout_sec: obj.timeout_sec || 60, retry: obj.retry || 0, artifacts: obj.artifacts || [] });
+    return;
+  }
 
-    function search(obj, prefix = '') {
-      if (!obj || typeof obj !== 'object') return;
-
-      // Si es un success_criteria con command
-      if (obj.command && obj.expected) {
-        gates.push({
-          name: obj.name || prefix,
-          command: obj.command,
-          expected: obj.expected,
-          timeout_sec: obj.timeout_sec || 60,
-          retry: obj.retry || 0,
-          artifacts: obj.artifacts || []
-        });
-        return;
-      }
-
-      // Buscar en success_criteria
-      if (obj.success_criteria) {
-        for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
-          if (gate.command) {
-            gates.push({
-              name: gateName.replace('GATE_', ''),
-              command: gate.command,
-              expected: gate.expected || 'exit_code=0',
-              timeout_sec: gate.timeout_sec || 60,
-              retry: gate.retry || 0,
-              artifacts: gate.artifacts || []
-            });
-          }
-        }
-      }
-
-      // Buscar recursivamente
-      for (const [k, v] of Object.entries(obj)) {
-        if (k !== 'success_criteria') {
-          search(v, prefix ? `${prefix}.${k}` : k);
-        }
+  if (obj.success_criteria) {
+    for (const [gateName, gate] of Object.entries(obj.success_criteria)) {
+      if (gate.command) {
+        gates.push({ name: gateName.replace('GATE_', ''), command: gate.command, expected: gate.expected || 'exit_code=0', timeout_sec: gate.timeout_sec || 60, retry: gate.retry || 0, artifacts: gate.artifacts || [] });
       }
     }
-
-    search(plan);
-    return gates;
   }
 
-  // YAML frontmatter format (preferred)
-  const frontmatter = parseYAMLFrontmatter(content);
-  if (frontmatter?.gates) {
-    return Object.entries(frontmatter.gates).map(([name, gate]) => ({
-      name: name.replace('GATE_', ''),
-      command: gate.command,
-      expected: gate.expected || 'exit_code=0',
-      timeout_sec: gate.timeout_sec || 60,
-      retry: gate.retry || 0,
-      artifacts: gate.artifacts || []
-    }));
+  for (const [k, v] of Object.entries(obj)) {
+    if (k !== 'success_criteria') searchGates(v, prefix ? `${prefix}.${k}` : k, gates);
   }
+}
 
-  // Legacy Markdown parser (fallback)
+/**
+ * @owner mais_tech_excell
+ * Load gates from JSON format
+ */
+function loadGatesFromJson(plan) {
+  const gates = [];
+  searchGates(plan, '', gates);
+  return gates;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load gates from YAML frontmatter format
+ */
+function loadGatesFromYaml(frontmatter) {
+  if (!frontmatter?.gates) return [];
+  return Object.entries(frontmatter.gates).map(([name, gate]) => ({
+    name: name.replace('GATE_', ''),
+    command: gate.command,
+    expected: gate.expected || 'exit_code=0',
+    timeout_sec: gate.timeout_sec || 60,
+    retry: gate.retry || 0,
+    artifacts: gate.artifacts || []
+  }));
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load gates from legacy Markdown format
+ */
+function loadGatesFromMarkdown(content) {
   const gates = [];
   const lines = content.split('\n');
   let currentGate = null;
@@ -199,6 +186,29 @@ function loadGates(planPath) {
 
   if (currentGate) gates.push(currentGate);
   return gates;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Carga gates desde un plan (JSON o MD)
+ */
+function loadGates(planPath) {
+  const content = fs.readFileSync(planPath, 'utf8');
+
+  // JSON format
+  if (planPath.endsWith('.json')) {
+    const plan = JSON.parse(content);
+    return loadGatesFromJson(plan);
+  }
+
+  // YAML frontmatter format (preferred)
+  const frontmatter = parseYAMLFrontmatter(content);
+  if (frontmatter?.gates) {
+    return loadGatesFromYaml(frontmatter);
+  }
+
+  // Legacy Markdown parser (fallback)
+  return loadGatesFromMarkdown(content);
 }
 
 /**
@@ -398,22 +408,22 @@ async function run(params) {
   const gates = loadGates(params.plan);
 
   if (gates.length === 0) {
-    console.log('No gates found in plan');
+
     return EXIT.SUCCESS;
   }
 
-  console.log(`MAIS+ Gate Runner`);
-  console.log(`=================`);
-  console.log(`Plan: ${params.plan}`);
-  console.log(`Gates: ${gates.length}`);
-  console.log('');
+
+
+
+
+
 
   const workingDir = path.dirname(path.resolve(params.plan));
   const results = [];
 
   for (const gate of gates) {
-    console.log(`\n[${results.length + 1}/${gates.length}] GATE_${gate.name}`);
-    console.log(`  Command: ${gate.command || '(none)'}`);
+
+
 
     const result = executeGate(gate);
     results.push(result);
@@ -425,25 +435,25 @@ async function run(params) {
       SKIPPED: '[SKIP]'
     };
 
-    console.log(`  Status: ${icons[result.status]} (${result.duration_ms}ms)`);
+
 
     if (result.error) {
-      console.log(`  Error: ${result.error}`);
+
     }
 
     if (result.validation && !result.validation.valid) {
-      console.log(`  Validation: ${result.validation.failedCondition.field} ${result.validation.failedCondition.operator} ${result.validation.failedCondition.value} (got: ${result.validation.actualValue})`);
+
     }
 
     if (gate.artifacts.length > 0) {
-      console.log(`  Artifacts:`);
+
       for (const a of checkArtifacts(gate, workingDir)) {
-        console.log(`    ${a.exists ? '[OK]' : '[MISSING]'} ${a.path} (${a.type})`);
+
       }
     }
 
     if ((result.status === 'FAIL' || result.status === 'ENV_ERROR') && !params.continue) {
-      console.log('\nStopped. Use --continue to run all gates.');
+
       return result.status === 'FAIL' ? EXIT.FAILURE : EXIT.ENV_ERROR;
     }
   }
@@ -457,12 +467,12 @@ async function run(params) {
     return acc;
   }, { pass: 0, fail: 0, env: 0, skip: 0 });
 
-  console.log('\n=== SUMMARY ===');
-  console.log(`Total: ${results.length}`);
-  console.log(`[PASS] Passed: ${summary.pass}`);
-  console.log(`[FAIL] Failed: ${summary.fail}`);
-  console.log(`[ENV_ERROR] Env Error: ${summary.env}`);
-  console.log(`[SKIP] Skipped: ${summary.skip}`);
+
+
+
+
+
+
 
   return summary.fail > 0 ? EXIT.FAILURE : (summary.env > 0 ? EXIT.ENV_ERROR : EXIT.SUCCESS);
 }

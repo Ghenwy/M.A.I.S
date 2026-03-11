@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard Web Server
@@ -60,7 +61,7 @@ function addClient(res) {
   }
 
   clients.add(res);
-  console.log(`[Dashboard] Client connected. Total: ${clients.size}`);
+
   return true;
 }
 
@@ -70,7 +71,7 @@ function addClient(res) {
  */
 function removeClient(res) {
   clients.delete(res);
-  console.log(`[Dashboard] Client disconnected. Total: ${clients.size}`);
+
 }
 
 /**
@@ -286,16 +287,16 @@ function start() {
   const server = http.createServer(handleRequest);
 
   server.listen(CONFIG.port, CONFIG.host, () => {
-    console.log('');
-    console.log('========================================');
-    console.log('  MAIS+ Dashboard Web Server');
-    console.log('========================================');
-    console.log(`  URL: http://${CONFIG.host}:${CONFIG.port}`);
-    console.log(`  SSE: http://${CONFIG.host}:${CONFIG.port}/events`);
-    console.log(`  API: http://${CONFIG.host}:${CONFIG.port}/api/metrics`);
-    console.log('========================================');
-    console.log('');
-    console.log('Press Ctrl+C to stop');
+
+
+
+
+
+
+
+
+
+
   });
 
   // Start broadcasting
@@ -304,7 +305,7 @@ function start() {
 
   // Graceful shutdown
   process.on('SIGINT', () => {
-    console.log('\n[Dashboard] Shutting down...');
+
     stopBroadcasting();
 
     // Close all SSE connections
@@ -313,7 +314,7 @@ function start() {
     }
 
     server.close(() => {
-      console.log('[Dashboard] Server stopped');
+
       process.exit(0);
     });
   });

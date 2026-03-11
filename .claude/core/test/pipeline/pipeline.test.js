@@ -20,21 +20,21 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
 const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/pipeline');
 const OUTPUT_DIR = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_dev_team');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  PIPELINE COMMAND - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Test 1: Command file exists
-console.log('\n[TEST 1] Command file exists');
+
 const cmdPath = path.join(COMMANDS_DIR, 'mais_dev_team.md');
 if (fs.existsSync(cmdPath)) {
   pass('mais_dev_team.md exists');
@@ -44,7 +44,7 @@ if (fs.existsSync(cmdPath)) {
 }
 
 // Test 2: Command structure
-console.log('\n[TEST 2] Command structure');
+
 const cmdContent = fs.readFileSync(cmdPath, 'utf8');
 
 // Check frontmatter
@@ -65,7 +65,7 @@ if (cmdContent.startsWith('---')) {
 }
 
 // Test 3: Protocol D0-D9
-console.log('\n[TEST 3] Protocol D0-D9');
+
 const protocols = ['D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8', 'D9'];
 let protocolsFound = 0;
 
@@ -84,7 +84,7 @@ if (protocolsFound >= 10) {
 }
 
 // Test 4: Pipeline context schema
-console.log('\n[TEST 4] Pipeline context schema');
+
 const schemaPath = path.join(TEMPLATES_DIR, 'pipeline_context.json');
 if (fs.existsSync(schemaPath)) {
   pass('pipeline_context.json schema exists');
@@ -114,7 +114,7 @@ if (fs.existsSync(schemaPath)) {
 }
 
 // Test 5: Pipeline context template
-console.log('\n[TEST 5] Pipeline context template');
+
 const templatePath = path.join(TEMPLATES_DIR, 'pipeline_context_template.json');
 if (fs.existsSync(templatePath)) {
   pass('pipeline_context_template.json exists');
@@ -143,7 +143,7 @@ if (fs.existsSync(templatePath)) {
 }
 
 // Test 6: Output directory
-console.log('\n[TEST 6] Output directory');
+
 if (fs.existsSync(OUTPUT_DIR)) {
   pass('Output directory exists');
 } else {
@@ -151,7 +151,7 @@ if (fs.existsSync(OUTPUT_DIR)) {
 }
 
 // Test 7: Sequence file
-console.log('\n[TEST 7] Sequence file');
+
 const seqPath = path.join(OUTPUT_DIR, '.sequence');
 if (fs.existsSync(seqPath)) {
   pass('.sequence file exists');
@@ -184,7 +184,7 @@ if (fs.existsSync(seqPath)) {
 }
 
 // Test 8: Error codes defined
-console.log('\n[TEST 8] Error codes');
+
 const errorCodes = [
   'PIPELINE-CORE-SKIP-NOT-ALLOWED',
   'PIPELINE-NOT-RESUMABLE',
@@ -209,7 +209,7 @@ if (codesFound >= errorCodes.length * 0.8) {
 }
 
 // Test 9: State transitions defined
-console.log('\n[TEST 9] State transitions');
+
 const states = [
   'IDLE', 'PRD_RUNNING', 'PRD_COMPLETE',
   'PLAN_RUNNING', 'PLAN_COMPLETE',
@@ -233,7 +233,7 @@ if (statesFound >= states.length) {
 }
 
 // Test 10: DoD section
-console.log('\n[TEST 10] DoD section');
+
 if (cmdContent.includes('## DoD') || cmdContent.includes('## DoD (Hard)')) {
   pass('DoD section exists');
 
@@ -247,7 +247,7 @@ if (cmdContent.includes('## DoD') || cmdContent.includes('## DoD (Hard)')) {
 }
 
 // Test 11: Resume functionality
-console.log('\n[TEST 11] Resume functionality');
+
 if (cmdContent.includes('--resume') && cmdContent.includes('D8:')) {
   pass('Resume functionality defined');
 
@@ -261,7 +261,7 @@ if (cmdContent.includes('--resume') && cmdContent.includes('D8:')) {
 }
 
 // Test 12: Integration with existing commands
-console.log('\n[TEST 12] Integration with existing commands');
+
 const integratedCommands = [
   'mais_prd_gen',
   'mais_plan_creator',
@@ -284,17 +284,17 @@ if (integrated === integratedCommands.length) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  PIPELINE COMMAND TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All pipeline tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

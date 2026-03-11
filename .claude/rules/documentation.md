@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-006
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Documentation rules for language (Spanish technical, ASCII 7-bit), code comments (WHY not WHAT), ADRs, changelog (Conventional Commits), API contracts (OpenAPI/JSON Schema), and evidence requirements
 ---
 # Documentation Rules -- MAIS+ v10.3.2
 

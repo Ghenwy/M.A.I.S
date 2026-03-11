@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Drift Detector
@@ -320,13 +321,18 @@ function main() {
   writeReport('.claude/Framework/reports/hardening/latest/drift_report.json', report);
 
   if (args.output === 'text') {
-    console.log('MAIS+ Drift Detector');
-    console.log(`Command files: ${report.summary.command_files}`);
-    console.log(`Runtime scripts: ${report.summary.runtime_scripts}`);
-    console.log(`Issues: ${report.summary.total_issues}`);
-    console.log(`C=${report.summary.by_severity.CRITICAL}, H=${report.summary.by_severity.HIGH}, M=${report.summary.by_severity.MEDIUM}, L=${report.summary.by_severity.LOW}`);
+    console.log(`
+Drift Detection Report
+======================
+Command Files: ${report.summary.command_files}
+Runtime Scripts: ${report.summary.runtime_scripts}
+Total Issues: ${report.summary.total_issues}
+By Severity: CRITICAL=${report.summary.by_severity.CRITICAL} HIGH=${report.summary.by_severity.HIGH} MEDIUM=${report.summary.by_severity.MEDIUM} LOW=${report.summary.by_severity.LOW}
+
+Generated: ${report.metadata.generated_at}
+`);
   } else {
-    console.log(JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report));
   }
 
   if (args.strict && (report.summary.by_severity.CRITICAL + report.summary.by_severity.HIGH > 0)) {

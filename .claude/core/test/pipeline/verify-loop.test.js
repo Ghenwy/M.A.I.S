@@ -25,9 +25,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const COMMANDS_DIR = path.join(PROJECT_ROOT, '.claude/commands');
@@ -35,17 +35,14 @@ const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates');
 const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
 const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
 const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');
-const EXECUTOR_TEMPLATES = path.join(TEMPLATES_DIR, 'executor');
-const PIPELINE_TEMPLATES = path.join(TEMPLATES_DIR, 'pipeline');
-const SHARED_TEMPLATES = path.join(TEMPLATES_DIR, 'shared');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  VERIFY-LOOP SYSTEM - Test Suite');
-console.log('  "Until It Works" Implementation');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // Test 1: Verify template exists
-console.log('\n[TEST 1] Verify template exists');
+
 const verifyPath = path.join(EXECUTOR_TEMPLATES, 'verify.md');
 if (fs.existsSync(verifyPath)) {
   pass('verify.md template exists');
@@ -92,7 +89,7 @@ if (fs.existsSync(verifyPath)) {
 }
 
 // Test 2: New states in schema
-console.log('\n[TEST 2] New VERIFY_* states in schema');
+
 const schemaPath = path.join(PIPELINE_TEMPLATES, 'pipeline_context.json');
 if (fs.existsSync(schemaPath)) {
   try {
@@ -134,7 +131,7 @@ if (fs.existsSync(schemaPath)) {
 }
 
 // Test 3: pipeline_loop_control in schema
-console.log('\n[TEST 3] pipeline_loop_control in schema');
+
 if (fs.existsSync(schemaPath)) {
   try {
     const schema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
@@ -169,7 +166,7 @@ if (fs.existsSync(schemaPath)) {
 }
 
 // Test 4: RATE_LIMIT fixed
-console.log('\n[TEST 4] RATE_LIMIT fixed in convergence_config.json');
+
 const convergencePath = path.join(SHARED_TEMPLATES, 'convergence_config.json');
 if (fs.existsSync(convergencePath)) {
   try {
@@ -197,7 +194,7 @@ if (fs.existsSync(convergencePath)) {
 }
 
 // Test 5: Template has loop_control
-console.log('\n[TEST 5] Template has pipeline_loop_control');
+
 const templatePath = path.join(PIPELINE_TEMPLATES, 'pipeline_context_template.json');
 if (fs.existsSync(templatePath)) {
   try {
@@ -251,7 +248,7 @@ if (fs.existsSync(templatePath)) {
 }
 
 // Test 6: Command has D5.5
-console.log('\n[TEST 6] Command has D5.5 verify step');
+
 const cmdPath = path.join(COMMANDS_DIR, 'mais_dev_team.md');
 if (fs.existsSync(cmdPath)) {
   const cmdContent = fs.readFileSync(cmdPath, 'utf8');
@@ -287,7 +284,7 @@ if (fs.existsSync(cmdPath)) {
 }
 
 // Test 7: Auto-resume detection
-console.log('\n[TEST 7] Auto-resume for orphaned pipelines');
+
 if (fs.existsSync(cmdPath)) {
   const cmdContent = fs.readFileSync(cmdPath, 'utf8');
 
@@ -313,7 +310,7 @@ if (fs.existsSync(cmdPath)) {
 }
 
 // Test 8: Verify error codes
-console.log('\n[TEST 8] VERIFY error codes in errors.md');
+
 const errorsPath = path.join(TEMPLATES_DIR, 'errors/errors.md');
 if (fs.existsSync(errorsPath)) {
   const errorsContent = fs.readFileSync(errorsPath, 'utf8');
@@ -343,7 +340,7 @@ if (fs.existsSync(errorsPath)) {
 }
 
 // Test 9: State diagram updated
-console.log('\n[TEST 9] State diagram includes VERIFY states');
+
 if (fs.existsSync(cmdPath)) {
   const cmdContent = fs.readFileSync(cmdPath, 'utf8');
 
@@ -370,7 +367,7 @@ if (fs.existsSync(cmdPath)) {
 }
 
 // Test 10: Loop Progress Format
-console.log('\n[TEST 10] Loop Progress Format defined');
+
 if (fs.existsSync(cmdPath)) {
   const cmdContent = fs.readFileSync(cmdPath, 'utf8');
 
@@ -391,18 +388,18 @@ if (fs.existsSync(cmdPath)) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  VERIFY-LOOP TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All verify-loop tests passed!' + colors.reset);
-  console.log('  "Until It Works" implementation verified.');
+
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

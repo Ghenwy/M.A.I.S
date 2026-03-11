@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Framework Health</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+/* FULLWIDTH SINGLE COLUMN -- m5 unique layout */
+.page-wrap{max-width:900px;margin:0 auto;width:100%;padding:var(--mais-space-6);flex:1;display:flex;flex-direction:column;gap:var(--mais-space-8)}
+
+/* RELEASE GATE BANNER -- HERO */
+.release-gate-banner{border-radius:16px;padding:var(--mais-space-8);text-align:center;position:relative;overflow:hidden}
+.banner-pass{background:linear-gradient(135deg,rgba(50,205,50,.12) 0%,rgba(30,144,255,.05) 100%);border:2px solid rgba(50,205,50,.4)}
+.banner-block{background:linear-gradient(135deg,rgba(255,68,68,.12) 0%,rgba(255,68,68,.05) 100%);border:2px solid rgba(255,68,68,.4)}
+.gate-label{font-size:.8rem;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5);margin-bottom:var(--mais-space-2)}
+.gate-status{font-family:'Clash Display',sans-serif;font-size:4rem;font-weight:700;line-height:1;margin-bottom:var(--mais-space-3)}
+.gate-pass-text{color:var(--mais-green)}
+.gate-meta{font-size:.85rem;color:rgba(255,255,255,.6)}
+.gate-glow{position:absolute;top:-50%;left:50%;transform:translateX(-50%);width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(50,205,50,.06) 0%,transparent 70%);pointer-events:none}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--mais-space-4)}
+.sec-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.1rem}
+.btn{display:inline-flex;align-items:center;gap:var(--mais-space-1);padding:var(--mais-space-1) var(--mais-space-3);border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.75rem;cursor:pointer;border:1px solid rgba(30,144,255,.3);background:rgba(30,144,255,.1);color:var(--mais-blue);transition:all .15s}
+.btn:hover{background:rgba(30,144,255,.2)}
+.btn:focus-visible{outline:none;box-shadow:var(--mais-shadow-focus)}
+
+/* WATERFALL BARS SVG SIGNATURE (m5 unique) */
+.waterfall-wrap{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;padding:var(--mais-space-6)}
+.waterfall-svg{width:100%;height:200px;overflow:visible}
+.wf-axis-label{font-size:11px;fill:rgba(255,255,255,.4);font-family:'DM Sans',sans-serif}
+.wf-bar-label{font-size:10px;fill:rgba(255,255,255,.7);font-family:'DM Sans',sans-serif}
+
+/* QUALITY GATE TABLE */
+.quality-table{width:100%;border-collapse:collapse}
+.quality-table th{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mais-sky);padding:var(--mais-space-2) var(--mais-space-3);border-bottom:1px solid rgba(30,144,255,.2);text-align:left;background:var(--mais-bg-elevated);position:sticky;top:0}
+.quality-table td{font-size:.8rem;padding:var(--mais-space-3);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+.quality-table tbody tr:hover{background:rgba(30,144,255,.04)}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:100px;font-size:.68rem;font-weight:500}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-fail{background:rgba(255,68,68,.15);color:#FF6B6B;border:1px solid rgba(255,68,68,.3)}
+.badge-warn{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.badge-skip{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1)}
+
+/* RULE DRIFT ALERTS */
+.alert-box{border-radius:10px;padding:var(--mais-space-4);margin-bottom:var(--mais-space-3);border-left:4px solid}
+.alert-high{background:rgba(255,68,68,.05);border-color:#FF4444}
+.alert-medium{background:rgba(255,215,0,.05);border-color:#FFD700}
+.alert-title{font-size:.82rem;font-weight:600;margin-bottom:4px}
+.alert-body{font-size:.78rem;color:rgba(255,255,255,.7)}
+.alert-meta{font-size:.68rem;color:rgba(255,255,255,.4);margin-top:4px}
+
+/* CLEANCODE VIOLATIONS */
+.violations-header{display:flex;align-items:baseline;gap:var(--mais-space-3);margin-bottom:var(--mais-space-4)}
+.violations-count{font-family:'Clash Display',sans-serif;font-size:3.5rem;font-weight:700;color:#FF6B6B;line-height:1}
+.violations-label{font-size:.85rem;color:rgba(255,255,255,.6)}
+.violations-bar{height:10px;background:rgba(255,255,255,.06);border-radius:100px;overflow:hidden;margin-bottom:var(--mais-space-3)}
+.violations-fill{height:100%;background:linear-gradient(90deg,#FF4444,#FF6B6B);border-radius:100px}
+.violations-threshold{font-size:.72rem;color:rgba(255,255,255,.4)}
+
+/* SUMMARY BOX */
+.summary-box{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.1);border-radius:10px;padding:var(--mais-space-4);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--mais-space-4);text-align:center}
+.summary-item-val{font-family:'Clash Display',sans-serif;font-size:1.6rem;font-weight:700}
+.summary-item-label{font-size:.72rem;color:var(--mais-sky);margin-top:var(--mais-space-1)}
+
+[aria-live]{outline:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header style="background:var(--mais-bg-elevated);border-bottom:1px solid rgba(30,144,255,.15);padding:var(--mais-space-3) var(--mais-space-6);display:flex;align-items:center;gap:var(--mais-space-4)" role="banner">
+  <span style="font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.1rem">MAIS+ Framework Health</span>
+  <span style="font-size:.78rem;color:var(--mais-sky)">DS-08 / DS-09 &bull; Release Gate + Quality Gates</span>
+  <div style="flex:1"></div>
+  <button class="btn" aria-label="Reejecutar health check">Re-run Health Check</button>
+</header>
+
+<main id="main">
+<div class="page-wrap">
+
+  <!-- RELEASE GATE BANNER -->
+  <section aria-labelledby="gate-title">
+    <div class="release-gate-banner banner-pass" role="status" aria-label="Release gate: PASS">
+      <div class="gate-glow" aria-hidden="true"></div>
+      <div class="gate-label">Release Gate Status</div>
+      <div id="gate-title" class="gate-status gate-pass-text">PASS</div>
+      <div class="gate-meta">
+        profile: invalid_profile_xyz &bull; findings: 0 &bull; 2026-03-05T02:57:59Z
+        <br><span style="color:rgba(255,255,255,.4);font-size:.75rem">NOTA: profile invalido detectado -- re-ejecutar con --profile production para resultado definitivo</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATERFALL HEALTH CHECKS (m5 signature) -->
+  <section aria-labelledby="wf-title">
+    <div class="sec-header">
+      <h2 id="wf-title" class="sec-title">Health Check Waterfall</h2>
+      <span style="font-size:.75rem;color:rgba(255,255,255,.4)">checks_ran: 0 (empty run)</span>
+    </div>
+    <div class="waterfall-wrap">
+      <svg class="waterfall-svg" viewBox="0 0 800 200" aria-label="Waterfall bars de health checks -- 0 checks ejecutados en ultimo run" role="img">
+        <!-- Y-axis -->
+        <line x1="60" y1="10" x2="60" y2="170" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+        <!-- X-axis -->
+        <line x1="60" y1="170" x2="780" y2="170" stroke="rgba(255,255,255,.1)" stroke-width="1"/>
+        <!-- Y labels -->
+        <text class="wf-axis-label" x="50" y="14" text-anchor="end">100%</text>
+        <text class="wf-axis-label" x="50" y="94" text-anchor="end">50%</text>
+        <text class="wf-axis-label" x="50" y="174" text-anchor="end">0%</text>
+        <!-- Gridlines -->
+        <line x1="60" y1="90" x2="780" y2="90" stroke="rgba(255,255,255,.04)" stroke-dasharray="4,4"/>
+        <!-- Empty state bars (placeholder, all 0) -->
+        <rect x="80" y="150" width="60" height="20" fill="rgba(50,205,50,.20)" rx="3"/>
+        <text class="wf-bar-label" x="110" y="145" text-anchor="middle">rules</text>
+        <rect x="170" y="150" width="60" height="20" fill="rgba(50,205,50,.20)" rx="3"/>
+        <text class="wf-bar-label" x="200" y="145" text-anchor="middle">cleancode</text>
+        <rect x="260" y="150" width="60" height="20" fill="rgba(50,205,50,.20)" rx="3"/>
+        <text class="wf-bar-label" x="290" y="145" text-anchor="middle">agents</text>
+        <rect x="350" y="150" width="60" height="20" fill="rgba(50,205,50,.20)" rx="3"/>
+        <text class="wf-bar-label" x="380" y="145" text-anchor="middle">skills</text>
+        <rect x="440" y="150" width="60" height="20" fill="rgba(50,205,50,.20)" rx="3"/>
+        <text class="wf-bar-label" x="470" y="145" text-anchor="middle">memory</text>
+        <!-- Empty state label -->
+        <text x="420" y="100" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.2)" font-family="DM Sans,sans-serif">Sin datos -- re-ejecutar health check</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- QUALITY GATE TABLE -->
+  <section aria-labelledby="quality-title">
+    <div class="sec-header">
+      <h2 id="quality-title" class="sec-title">Quality Gates (Scope Matrix)</h2>
+    </div>
+    <div style="background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.12);border-radius:12px;overflow:hidden">
+      <table class="quality-table" aria-label="Tabla de quality gates por scope">
+        <thead>
+          <tr>
+            <th scope="col">Scope</th>
+            <th scope="col">Gates requeridos</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Findings P0-P3</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:500">PoC</td>
+            <td style="font-size:.75rem;color:rgba(255,255,255,.6)">LINT + BUILD + SMOKE + UNIT</td>
+            <td><span class="badge badge-skip">sin datos</span></td>
+            <td style="color:rgba(255,255,255,.4)">--</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">MVP</td>
+            <td style="font-size:.75rem;color:rgba(255,255,255,.6)">+ UNIT criticos</td>
+            <td><span class="badge badge-skip">sin datos</span></td>
+            <td style="color:rgba(255,255,255,.4)">--</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">MVP+</td>
+            <td style="font-size:.75rem;color:rgba(255,255,255,.6)">+ E2E + VISUAL</td>
+            <td><span class="badge badge-skip">sin datos</span></td>
+            <td style="color:rgba(255,255,255,.4)">--</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">Production</td>
+            <td style="font-size:.75rem;color:rgba(255,255,255,.6)">+ MANUAL + LOG + A11Y</td>
+            <td><span class="badge badge-warn">revisar</span></td>
+            <td style="color:#FFD700">P2: 106 CC violations</td>
+          </tr>
+          <tr>
+            <td style="font-weight:500">Enterprise</td>
+            <td style="font-size:.75rem;color:rgba(255,255,255,.6)">igual Production</td>
+            <td><span class="badge badge-warn">revisar</span></td>
+            <td style="color:#FFD700">bloqueado por production</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- CLEANCODE VIOLATIONS -->
+  <section aria-labelledby="cc-title">
+    <div class="sec-header">
+      <h2 id="cc-title" class="sec-title">CleanCode Violations</h2>
+    </div>
+    <div style="background:var(--mais-bg-elevated);border:1px solid rgba(255,68,68,.2);border-radius:12px;padding:var(--mais-space-6)">
+      <div class="violations-header">
+        <div class="violations-count" aria-label="106 violaciones de CleanCode">106</div>
+        <div>
+          <div class="violations-label">violaciones activas</div>
+          <div style="font-size:.72rem;color:rgba(255,255,255,.4)">N-RULE-0001 &bull; severity HIGH</div>
+        </div>
+      </div>
+      <div class="violations-bar" role="meter" aria-valuenow="106" aria-valuemin="0" aria-valuemax="200" aria-label="Nivel de violaciones CleanCode: 106">
+        <div class="violations-fill" style="width:53%"></div>
+      </div>
+      <div class="violations-threshold">Objetivo: 0 violaciones &bull; Limite: CCN&lt;=15 / LOC&lt;=125 / Module&lt;=650 / Nesting&lt;=5</div>
+    </div>
+  </section>
+
+  <!-- RULE DRIFT ALERTS -->
+  <section aria-labelledby="drift-title" aria-live="polite">
+    <div class="sec-header">
+      <h2 id="drift-title" class="sec-title">Rule Drift Alerts</h2>
+    </div>
+    <div role="list" aria-label="Alertas de drift de reglas">
+      <div class="alert-box alert-high" role="listitem" aria-label="Alerta alta severidad: CleanCode violations">
+        <div class="alert-title" style="color:#FF8080">N-RULE-0001 &bull; HIGH</div>
+        <div class="alert-body">106 CleanCode violation(s) detected &mdash; fix before marking task complete</div>
+        <div class="alert-meta">source: cleancode &bull; 2026-03-04T23:59:55Z &bull; ttl: 30 dias</div>
+      </div>
+      <div class="alert-box alert-medium" role="listitem">
+        <div class="alert-title" style="color:#FFD700">N-RULE-0002 &bull; MEDIUM</div>
+        <div class="alert-body">RULES-DRIFT-DETECTED en "1. No Simulation" at .claude/agents/shared/rules.md</div>
+        <div class="alert-meta">source: rules-drift &bull; 2026-03-04T23:59:59Z &bull; ttl: 30 dias</div>
+      </div>
+      <div class="alert-box alert-medium" role="listitem">
+        <div class="alert-title" style="color:#FFD700">N-RULE-0003 &bull; MEDIUM</div>
+        <div class="alert-body">RULES-FRONTMATTER-INVALID &mdash; QA_testing.md sin YAML frontmatter (missing --- delimiters)</div>
+        <div class="alert-meta">source: rules-frontmatter &bull; 2026-03-05T00:04:50Z &bull; ttl: 30 dias</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section aria-labelledby="summary-title">
+    <h2 id="summary-title" class="sec-title" style="margin-bottom:var(--mais-space-4)">Resumen Framework</h2>
+    <div class="summary-box" role="list" aria-label="Resumen de estado del framework">
+      <div role="listitem" style="text-align:center">
+        <div class="summary-item-val" style="color:var(--mais-green)">PASS</div>
+        <div class="summary-item-label">Release Gate</div>
+      </div>
+      <div role="listitem" style="text-align:center">
+        <div class="summary-item-val" style="color:#FF6B6B">106</div>
+        <div class="summary-item-label">CC Violations</div>
+      </div>
+      <div role="listitem" style="text-align:center">
+        <div class="summary-item-val" style="color:#FFD700">3</div>
+        <div class="summary-item-label">Rule Drifts</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Framework Health Economics &bull; m5 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  try{localStorage.setItem('mais_m5_layout',JSON.stringify({ts:Date.now(),gate:'PASS'}));}catch(e){}
+})();
+</script>
+</body>
+</html>

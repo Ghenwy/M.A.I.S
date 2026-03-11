@@ -16,11 +16,11 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | Component | Path | Content |
 |-----------|------|---------|
 | **Agents** | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 12 commands |
+| **Commands** | `.claude/commands/CLAUDE.md` | 14 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 38 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 37 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -52,7 +52,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 | `settings.template.json` | Template with placeholders (committed) |
 
 **GitHub Actions Helper**: `node .claude/core/scripts/github/github-actions.js runs`
-**GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide (VERIFIED 2026-02-19)
+**GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide (VERIFIED 2026-03-06)
 
 ---
 
@@ -66,7 +66,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (34) — v2.1.1 Hierarchy
+## Agents (34) -- v2.1.1 Hierarchy
 
 **Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
 
@@ -78,7 +78,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Commands (12)
+## Commands (14)
 
 | Command | Purpose |
 |---------|---------|
@@ -92,6 +92,8 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council (debate + consensus) |
+| /mais_token_audit | Token hygiene audit with interactive survey |
+| /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
@@ -99,11 +101,11 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Skills (38)
+## Skills (37)
 
-**Lista completa de skills y funciones**: [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **Indice JSON**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (37): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
-**Regenerar indice**: `node .claude/core/scripts/build/skills-indexer.js`
+**Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
 ---
 
@@ -112,10 +114,10 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | Scope | Time (IA) | QA |
 |-------|-----------|-----|
 | PoC | <2.5h | LINT+BUILD+SMOKE+UNIT |
-| MVP | <5h | +UNIT en criticos |
+| MVP | <5h | +UNIT on critical modules |
 | MVP+ | <8.3h | +E2E+VISUAL |
 | Production | <20h | +MANUAL+LOG+A11Y |
-| Enterprise | <50h | Igual Production |
+| Enterprise | <50h | Same as Production |
 
 **CLI**: `scope-calculator.js`, `gate-runner.js`, `evidence-collector.js`
 
@@ -123,14 +125,15 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Dashboard & Notifications
 
-**Dashboard**: `/mais_dashboard` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Dashboard**: `/tui (command)` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
+**Agent Lab**: http://localhost:4174 (Vite) + http://localhost:4175 (Express API) | RSI Loop + Eval Engine | `cd agent-lab && npm run dev`
 **Notifications** (one-way): `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStart/Stop, TaskCompleted, SessionStart/End, idle_prompt
 **SDK Bridge** (bidirectional): `sdk-bridge.js` + `bot-daemon.js` | Telegram <-> Claude via `@anthropic-ai/claude-agent-sdk`
 
 ## Telegram Control (`/mais-telegram`)
 
-**Skill**: `/mais-telegram` (toggle start/stop). Session Handoff (SH-001): daemon hereda sesion CLI -- misma conversacion en terminal y Telegram. Context Recovery: al apagar, CLI lee mensajes de Telegram desde `bot-audit.jsonl` automaticamente. Cero perdida de contexto.
-**Comandos**: /status /help /session /newsession /sync (re-heredar CLI) /stop /log
+**Skill**: `/mais-telegram` (toggle start/stop). Session Handoff (SH-001): daemon inherits CLI session -- same conversation in terminal and Telegram. Context Recovery: on shutdown, CLI reads Telegram messages from `bot-audit.jsonl` automatically. Zero context loss.
+**Commands**: /status /help /session /newsession /sync (re-inherit CLI) /stop /log
 
 ---
 
@@ -142,7 +145,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 22 suites | Usage: `--suite=name --verbose`
+**Runner**: `node .claude/core/test/runner.js` | 64 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
 
 ---
 
@@ -155,12 +158,16 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 5. **Evidence Required** - Attach command, cwd, output
 6. **Slash Priority** - Apply HR-001/HR-002/HR-003 from `.claude/rules/rules.md`
 7. **No Token Exposure** - SEC-TOKEN-001: NEVER show tokens/PAT/keys in terminal or chat. Always [REDACTED]
+8. **Subagent Dispatch** - Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent
+9. **Chain-of-Thought** - Complex tasks (+4 steps, architectural) MUST reason step-by-step before acting
+10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
+11. **Architecture Patterns** - Hexagonal / ATDD / Clean Architecture mandatory for implementations
 
 ---
 
 ## Shared Utilities (v10.3.2+)
 
-18 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
+35 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 

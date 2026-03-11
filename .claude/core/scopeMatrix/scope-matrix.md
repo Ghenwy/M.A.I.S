@@ -1,155 +1,155 @@
 ---
 name: ScopeMatrix
 version: 2.0.0
-description: "Tabla de niveles de alcance (PoC / MVP / MVP+ / produccion / enterprise) para planificadores MAIS+* en Claude Code (Sonnet 4.x, GLM-4.7). Controla tiempo, calidad, QA minima y alcance funcional."
+description: "Scope level table (PoC / MVP / MVP+ / production / enterprise) for MAIS+ planners in Claude Code (Sonnet 4.x, GLM-4.7). Controls time, quality, minimum QA and functional scope."
 ---
 
-# Regla global de cierre (aplica a TODOS los scopes)
+# Global closure rule (applies to ALL scopes)
 
-Antes de marcar un plan como COMPLETADO/READY (PoC, MVP, MVP+, produccion o enterprise), el trabajo derivado debe incluir SIEMPRE un bloque final que valide TODOS los SUCCESS_CRITERIA definidos en el plan.
+Before marking a plan as COMPLETED/READY (PoC, MVP, MVP+, production or enterprise), the derived work must ALWAYS include a final block that validates ALL SUCCESS_CRITERIA defined in the plan.
 
-**Validacion de SUCCESS_CRITERIA:**
-Para cada gate definido en las tareas del plan (GATE_BUILD, GATE_TEST, GATE_LINT, etc.), se debe:
-- Ejecutar el `command` especificado en el success_criteria
-- Verificar que el resultado cumpla con el criterio `expected` (ej: exit_code=0, coverage>=80)
-- Confirmar que los `artifacts` se generaron correctamente
-- Respetar el `timeout_sec` definido (si no hay respuesta, considerar fallo)
-- Aplicar reintentos segun el valor `retry` ante fallos transitorios
-- NUNCA usar flags de bypass (--no-check, --force, etc.) para cumplir el criterio
+**SUCCESS_CRITERIA validation:**
+For each gate defined in the plan tasks (GATE_BUILD, GATE_TEST, GATE_LINT, etc.), you must:
+- Execute the `command` specified in the success_criteria
+- Verify the result meets the `expected` criterion (e.g.: exit_code=0, coverage>=80)
+- Confirm that `artifacts` were generated correctly
+- Respect the defined `timeout_sec` (if no response, consider it a failure)
+- Apply retries according to the `retry` value for transient failures
+- NEVER use bypass flags (--no-check, --force, etc.) to meet the criterion
 
-**Validacion de ejecucion real:**
-Ademas de los gates, se debe comprobar que el proyecto funciona realmente:
-- Arrancar o hacer deploy minimo (local/dev) del proyecto
-- Recorrer los flujos principales definidos en el alcance
-- Verificar que no hay errores graves en consola/logs
-- Confirmar que los estilos y pipelines frontend (Tailwind/CSS/bundler, etc.) estan realmente aplicados (clases visibles, assets cargan)
+**Real execution validation:**
+In addition to gates, you must verify the project actually works:
+- Start or perform minimum deploy (local/dev) of the project
+- Walk through the main flows defined in the scope
+- Verify there are no critical errors in console/logs
+- Confirm that frontend styles and pipelines (Tailwind/CSS/bundler, etc.) are actually applied (classes visible, assets load)
 
-**Ciclo de correccion:**
-Si algun gate o validacion falla:
-- Corregir los fallos detectados
-- Repetir la validacion desde el principio
-- Iterar hasta que TODOS los SUCCESS_CRITERIA se cumplan
-Esta regla NO se relaja por nivel: PoC puede recortar alcance funcional, pero nunca saltarse este cierre real. El cumplimiento de SUCCESS_CRITERIA es obligatorio para marcar cualquier fase o tarea como COMPLETADA.
+**Correction cycle:**
+If any gate or validation fails:
+- Fix the detected failures
+- Repeat validation from the beginning
+- Iterate until ALL SUCCESS_CRITERIA are met
+This rule is NOT relaxed by level: PoC can reduce functional scope, but never skip this real closure. Meeting SUCCESS_CRITERIA is mandatory to mark any phase or task as COMPLETED.
 
 ---
 
-# Tabla 1 - Scope -> tiempo y calidad global (valores basados en evidencia real)
+# Table 1 - Scope -> time and global quality (values based on real evidence)
 
-## Usar esta tabla para dimensionar tamano del plan (01/02/03) y ambicion general.
-## NOTA: Valores basados en evidencia empirica de meses de trabajo con IA. Horas humanas asumen jornada de 8h/dia.
+## Use this table to size the plan (01/02/03) and general ambition.
+## NOTE: Values based on empirical evidence from months of work with AI. Human hours assume 8h/day workday.
 
-| Scope       | Tiempo humano max. (horas) | Tiempo humano max. (dias laborables) | Tiempo IA max. (horas) | Tiempo IA max. (minutos) | Calidad objetivo                                                                |
+| Scope       | Max human time (hours) | Max human time (working days) | Max AI time (hours) | Max AI time (minutes) | Quality target                                                                |
 |------------|----------------------------|---------------------------|------------------------|--------------------------|---------------------------------------------------------------------------------|
-| PoC        | < 24h                      | < 3 dias (dias laborables)                 | < 2.5h                 | < 150 minutos            | min 40%, foco 60% en core tocado. Sin errores graves en consola. |
-| MVP        | < 80h                      | < 10 dias (dias laborables)                | < 5h                   | < 300 minutos            | min 40%, foco 60% en modulos afectados. |
-| MVP+       | < 168h                     | < 21 dias (dias laborables)                | < 8.3h                 | < 500 minutos            | min 40%, foco 60% en core. |
-| produccion | < 360h                     | < 45 dias (dias laborables)                | < 20h                  | < 1200 minutos           | min 40%, foco 60% en alcance definido. |
-| enterprise | < 720h                     | < 90 dias (dias laborables)                | < 50h                  | < 3000 minutos           | min 40%, foco 60% global. Muchos tests de todo tipo. |
+| PoC        | < 24h                      | < 3 days (working days)                 | < 2.5h                 | < 150 minutes            | min 40%, focus 60% on touched core. No critical errors in console. |
+| MVP        | < 80h                      | < 10 days (working days)                | < 5h                   | < 300 minutes            | min 40%, focus 60% on affected modules. |
+| MVP+       | < 168h                     | < 21 days (working days)                | < 8.3h                 | < 500 minutes            | min 40%, focus 60% on core. |
+| production | < 360h                     | < 45 days (working days)                | < 20h                  | < 1200 minutes           | min 40%, focus 60% on defined scope. |
+| enterprise | < 720h                     | < 90 days (working days)                | < 50h                  | < 3000 minutes           | min 40%, focus 60% global. Many tests of all types. |
 
-## Conversion de referencia (8h dia humano):
-- PoC: 24h = 3 dias humanos, IA: 2.5h
-- MVP: 80h = 10 dias humanos, IA: 5h
-- MVP+: 168h = 21 dias humanos, IA: 8.3h
-- produccion: 360h = 45 dias humanos, IA: 20h
-- enterprise: 720h = 90 dias humanos, IA: 50h
+## Reference conversion (8h human day):
+- PoC: 24h = 3 human days, IA: 2.5h
+- MVP: 80h = 10 human days, IA: 5h
+- MVP+: 168h = 21 human days, IA: 8.3h
+- production: 360h = 45 human days, IA: 20h
+- enterprise: 720h = 90 human days, IA: 50h
 
-## Para calculos de duration_hours en planes:
+## For duration_hours calculations in plans:
 - BASE_HOURS_HUMAN[PoC] = 24, BASE_HOURS_IA[PoC] = 2.5
 - BASE_HOURS_HUMAN[MVP] = 80, BASE_HOURS_IA[MVP] = 5
 - BASE_HOURS_HUMAN[MVP+] = 168, BASE_HOURS_IA[MVP+] = 8.3
-- BASE_HOURS_HUMAN[produccion] = 360, BASE_HOURS_IA[produccion] = 20
+- BASE_HOURS_HUMAN[production] = 360, BASE_HOURS_IA[production] = 20
 - BASE_HOURS_HUMAN[enterprise] = 720, BASE_HOURS_IA[enterprise] = 50
-- FACTOR[est_h]: bajo=x0.5, medio=x1.0, alto=x2.0
+- FACTOR[est_h]: low=x0.5, medium=x1.0, high=x2.0
 - Formula: duration_hours = BASE_HOURS_IA[product_level] x FACTOR[est_h]
 
 ---
 
-# Tabla 2 - Scope -> QA minima
+# Table 2 - Scope -> minimum QA
 
-## QA minima que el plan debe exigir. Se puede anadir mas, nunca menos.
-## Nota re*: enterprise se normaliza a produccion (maximo).
-## GATES CANONICOS (definidos en SUCCESS_CRITERIA de cada tarea):
-## - INIT: Validacion de inicializacion y configuracion
-## - BUILD: Compilacion/build sin errores (ej: npm run build)
-## - LINT: Calidad de codigo (ej: eslint, ruff, flake8)
-## - TEST: Tests automatizados (incluye UNIT, FUNC, INTEGRATION)
-## - TYPES: Verificacion de tipos (ej: tsc --noEmit, mypy)
-## - E2E: Tests end-to-end de flujos completos
-## - MANUAL: Validacion manual por humano
-## - DOCS: Documentacion generada/presente
-## - CI: Integracion continua (pipelines, workflows)
-## - SEC: Seguridad (ej: npm audit, snyk, bandit)
-## - QA: Validacion general de calidad (GATE_QA para CHECKPHASE)
-## - EXTRA: Otros gates segun contexto (VISUAL, A11Y, PERF, OBS, LOG, etc.)
+## Minimum QA the plan must require. More can be added, never less.
+## Note re*: enterprise normalizes to production (maximum).
+## CANONICAL GATES (defined in SUCCESS_CRITERIA of each task):
+## - INIT: Initialization and configuration validation
+## - BUILD: Compilation/build without errors (e.g.: npm run build)
+## - LINT: Code quality (e.g.: eslint, ruff, flake8)
+## - TEST: Automated tests (includes UNIT, FUNC, INTEGRATION)
+## - TYPES: Type verification (e.g.: tsc --noEmit, mypy)
+## - E2E: End-to-end tests of complete flows
+## - MANUAL: Manual validation by human
+## - DOCS: Documentation generated/present
+## - CI: Continuous integration (pipelines, workflows)
+## - SEC: Security (e.g.: npm audit, snyk, bandit)
+## - QA: General quality validation (GATE_QA for CHECKPHASE)
+## - EXTRA: Other gates based on context (VISUAL, A11Y, PERF, OBS, LOG, etc.)
 ##
-## MAPEO DE TERMINOS:
-## - UNIT/FUNC -> mapeado a GATE_TEST con test_type=unit|func
-## - SMOKE -> mapeado a GATE_BUILD o GATE_TEST con level=smoke
-## - VISUAL -> GATE_EXTRA con type=visual
-## - A11Y -> GATE_EXTRA con type=a11y
-## - PERF -> GATE_EXTRA con type=perf
-## - OBS -> GATE_EXTRA con type=observability
-## - LOG -> GATE_EXTRA con type=logging
+## TERM MAPPING:
+## - UNIT/FUNC -> mapped to GATE_TEST with test_type=unit|func
+## - SMOKE -> mapped to GATE_BUILD or GATE_TEST with level=smoke
+## - VISUAL -> GATE_EXTRA with type=visual
+## - A11Y -> GATE_EXTRA with type=a11y
+## - PERF -> GATE_EXTRA with type=perf
+## - OBS -> GATE_EXTRA with type=observability
+## - LOG -> GATE_EXTRA with type=logging
 
-| Scope       | QA minima OBLIGATORIA                                              | QA adicional esperable (orientativa)                  | Cobertura / profundidad tipica                        |
+| Scope       | MANDATORY minimum QA                                               | Expected additional QA (indicative)                   | Typical coverage / depth                              |
 |------------|---------------------------------------------------------------------|-------------------------------------------------------|-------------------------------------------------------|
-| PoC        | LINT + BUILD + SMOKE + (UNIT o FUNC) sobre core                     | algun test extra en el flujo principal si aporta valor | min 40%, foco 60% en core tocado. Sin errores graves en consola. |
-| MVP        | TODO PoC + UNIT en modulos criticos                                 | FUNC en flujos clave                                  | min 40%, foco 60% en modulos afectados. |
-| MVP+       | TODO MVP + E2E; si hay UI -> VISUAL                                 | QA adicional segun valor                              | min 40%, foco 60% en core. |
-| produccion | TODO MVP+ + MANUAL + LOG; si hay UI -> VISUAL + A11Y                 | SECURITY/PERF/OBS segun riesgo                        | min 40%, foco 60% en alcance definido. |
-| enterprise | Igual que produccion (maximo)                                       | SECURITY/PERF/OBS segun riesgo                        | min 40%, foco 60% global. Muchos tests de todo tipo. |
+| PoC        | LINT + BUILD + SMOKE + (UNIT or FUNC) on core                       | some extra test on main flow if it adds value          | min 40%, focus 60% on touched core. No critical errors in console. |
+| MVP        | All PoC + UNIT on critical modules                                  | FUNC on key flows                                     | min 40%, focus 60% on affected modules. |
+| MVP+       | All MVP + E2E; if UI present -> VISUAL                              | Additional QA based on value                          | min 40%, focus 60% on core. |
+| production | All MVP+ + MANUAL + LOG; if UI present -> VISUAL + A11Y              | SECURITY/PERF/OBS based on risk                       | min 40%, focus 60% on defined scope. |
+| enterprise | Same as production (maximum)                                        | SECURITY/PERF/OBS based on risk                       | min 40%, focus 60% global. Many tests of all types. |
 
 ---
 
-# Tabla 3 - Scope -> alcance funcional (proyecto nuevo)
+# Table 3 - Scope -> functional scope (new project)
 
-## Aplica cuando se planifica un **proyecto nuevo** (no solo fix/refactor).
+## Applies when planning a **new project** (not just fix/refactor).
 
-| Scope       | Alcance funcional esperado                                                                              |
+| Scope       | Expected functional scope                                                                               |
 |------------|---------------------------------------------------------------------------------------------------------|
-| PoC        | Basico pero completo en el flujo principal. Cumple lo que pide el usuario, sin florituras ni overengineering, y funciona bien. |
-| MVP        | Todos los flujos principales que un usuario real necesita para usar el producto. Nada de "juguete roto". |
-| MVP+       | Todo lo de MVP mas lo detectado en beta como necesario. Version casi final para el alcance definido.    |
-| produccion | Todo lo de MVP+ mas lo necesario para estar tranquilo en produccion: errores tratados, vacios controlados, estados decentes, recuperacion basica. |
-| enterprise | TODO el alcance definido, no solo happy path. Todas las secciones/funciones completas, con seguridad, robustez y rendimiento solvente. En web: landing completa, registro/login, area de usuario, embudo de valor cerrado (leads/ventas/lo que toque). |
+| PoC        | Basic but complete in the main flow. Meets user requirements, no over-engineering, and works well.       |
+| MVP        | All main flows a real user needs to use the product. No "broken toy".                                    |
+| MVP+       | Everything from MVP plus what was detected as necessary in beta. Near-final version for defined scope.   |
+| production | Everything from MVP+ plus what is needed to be confident in production: errors handled, empty states controlled, decent states, basic recovery. |
+| enterprise | ALL defined scope, not just happy path. All sections/functions complete, with security, robustness and solid performance. In web: complete landing, registration/login, user area, closed value funnel (leads/sales/as applicable). |
 
 ---
 
-# Tabla 4 - Arbol de Decision
+# Table 4 - Decision Tree
 
-## Usar para seleccionar el scope correcto al inicio de un proyecto.
+## Use to select the correct scope at the start of a project.
 
 ```
-Proyecto Nuevo?
-├── No → Fix/Refactor - usar scope existente del proyecto
-└── Si → Para produccion?
-    ├── No → Probar concepto?
-    │   ├── Si → PoC
+New Project?
+├── No → Fix/Refactor - use existing project scope
+└── Yes → For production?
+    ├── No → Proof of concept?
+    │   ├── Yes → PoC
     │   └── No → MVP
-    └── Si → Requiere enterprise?
-        ├── Si → Enterprise
-        └── No → Beta publica?
-            ├── Si → Production
+    └── Yes → Requires enterprise?
+        ├── Yes → Enterprise
+        └── No → Public beta?
+            ├── Yes → Production
             └── No → MVP+
 ```
 
-**Criterios de decision:**
-- **PoC**: Validar concepto, demo rapido, <3 dias
-- **MVP**: Producto usable, flujos completos, <10 dias
-- **MVP+**: Beta cerrada, pulido, <21 dias
-- **Production**: Usuarios reales, robusto, <45 dias
-- **Enterprise**: Compliance, seguridad, <90 dias
+**Decision criteria:**
+- **PoC**: Validate concept, quick demo, <3 days
+- **MVP**: Usable product, complete flows, <10 days
+- **MVP+**: Closed beta, polished, <21 days
+- **Production**: Real users, robust, <45 days
+- **Enterprise**: Compliance, security, <90 days
 
 ---
 
-# Tabla 5 - Inline Function (copiar/pegar)
+# Table 5 - Inline Function (copy/paste)
 
-## Funcion para calcular duracion en scripts y planes.
+## Function to calculate duration in scripts and plans.
 
 ```javascript
 /**
  * MAIS+ Scope Calculator - Inline Function
- * Calcula duration_hours basado en scope y estimacion
+ * Calculates duration_hours based on scope and estimation
  */
 function calculateScopeHours(scope, est_h = 'medio') {
   const BASE = {
@@ -169,32 +169,32 @@ function calculateScopeHours(scope, est_h = 'medio') {
   return BASE[normalizedScope] * FACTOR[est_h.toLowerCase()];
 }
 
-// Ejemplos:
-// calculateScopeHours('mvp', 'alto') → 10 horas
-// calculateScopeHours('poc', 'bajo') → 1.25 horas
-// calculateScopeHours('production', 'medio') → 20 horas
+// Examples:
+// calculateScopeHours('mvp', 'alto') → 10 hours
+// calculateScopeHours('poc', 'bajo') → 1.25 hours
+// calculateScopeHours('production', 'medio') → 20 hours
 ```
 
 ---
 
 # Scope Calculator CLI
 
-## Herramienta CLI para calculos y QA gates.
+## CLI tool for calculations and QA gates.
 
-**Ubicacion**: `.claude/core/scripts/scope/scope-calculator.js`
+**Location**: `.claude/core/scripts/scope/scope-calculator.js`
 
 ```bash
-# Uso basico
+# Basic usage
 node .claude/core/scripts/scope/scope-calculator.js --scope mvp
 
-# Con estimacion
+# With estimation
 node .claude/core/scripts/scope/scope-calculator.js --scope mvp --est_h alto --output json
 
-# Formatos disponibles
+# Available formats
 --output text|json|markdown
 ```
 
-**Salida JSON ejemplo:**
+**Example JSON output:**
 ```json
 {
   "scope": "MVP",
@@ -212,30 +212,30 @@ node .claude/core/scripts/scope/scope-calculator.js --scope mvp --est_h alto --o
 
 # Gate Runner CLI
 
-## Herramienta CLI para ejecutar SUCCESS_CRITERIA gates.
+## CLI tool to execute SUCCESS_CRITERIA gates.
 
-**Ubicacion**: `.claude/core/scripts/validation/gate-runner.js`
+**Location**: `.claude/core/scripts/validation/gate-runner.js`
 
 ```bash
-# Ejecutar validacion de plan
+# Execute plan validation
 node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json
 
-# Continuar aunque falle
+# Continue even if it fails
 node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json --continue
 ```
 
 **Exit codes:**
-- 0: Todos los gates PASS
-- 1: Al menos un gate FAIL
-- 2: Error de entorno (comando no encontrado, etc.)
+- 0: All gates PASS
+- 1: At least one gate FAIL
+- 2: Environment error (command not found, etc.)
 
 ---
 
 # SUCCESS_CRITERIA Templates
 
-## Templates por scope ubicados en `.claude/templates/scope/`
+## Templates per scope located in `.claude/templates/scope/`
 
-| Template | Scope | Archivo |
+| Template | Scope | File |
 |----------|-------|---------|
 | PoC | PoC | `success-criteria-poc.md` |
 | MVP | MVP | `success-criteria-mvp.md` |
@@ -247,6 +247,6 @@ node .claude/core/scripts/validation/gate-runner.js --plan ./plan.json --continu
 
 # Quick Reference
 
-**Referencia rapida**: `.claude/core/scopeMatrix/QUICK_REFERENCE.md`
+**Quick reference**: `.claude/core/scopeMatrix/QUICK_REFERENCE.md`
 
 ---

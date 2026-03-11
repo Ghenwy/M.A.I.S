@@ -22,20 +22,23 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0, skipped = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function skip(msg) { skipped++; console.log(`${colors.blue}[SKIP]${colors.reset} ${msg}`); }
+
+// Test helper functions
+function pass(msg) { console.log(`${colors.green}✓ PASS${colors.reset} ${msg}`); passed++; }
+function fail(msg) { console.log(`${colors.red}✗ FAIL${colors.reset} ${msg}`); failed++; }
+function warn(msg) { console.log(`${colors.yellow}⚠ WARN${colors.reset} ${msg}`); warnings++; }
+function skip(msg) { console.log(`${colors.cyan}⊘ SKIP${colors.reset} ${msg}`); skipped++; }
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/changelog');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  CHANGELOG SYSTEM - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Test 1: Script files existence
-console.log('\n[TEST 1] Changelog scripts existence');
+
 const scripts = [
   'generate.js',
   'install-hook.js',
@@ -55,7 +58,7 @@ for (const script of scripts) {
 }
 
 // Test 2: Generator script functionality
-console.log('\n[TEST 2] Generator script');
+
 try {
   const genPath = path.join(SCRIPTS_DIR, 'generate.js');
 
@@ -97,7 +100,7 @@ try {
 }
 
 // Test 3: Commit quality gate
-console.log('\n[TEST 3] Commit quality gate');
+
 try {
   const cqgPath = path.join(SCRIPTS_DIR, 'commit-quality-gate.js');
 
@@ -127,7 +130,7 @@ try {
 }
 
 // Test 4: Hook installer
-console.log('\n[TEST 4] Hook installer');
+
 try {
   const installPath = path.join(SCRIPTS_DIR, 'install-pre-push-hook.js');
 
@@ -159,7 +162,7 @@ try {
 }
 
 // Test 5: Common utilities
-console.log('\n[TEST 5] Common utilities');
+
 try {
   const commonPath = path.join(SCRIPTS_DIR, 'common.js');
 
@@ -193,7 +196,7 @@ try {
 }
 
 // Test 6: CHANGELOG.md existence and format
-console.log('\n[TEST 6] CHANGELOG.md');
+
 try {
   const changelogPath = path.join(PROJECT_ROOT, '.claude/CHANGELOG.md');
 
@@ -223,7 +226,7 @@ try {
 }
 
 // Test 7: Git hooks directory
-console.log('\n[TEST 7] Git hooks');
+
 try {
   const hooksDir = path.join(PROJECT_ROOT, '.git/hooks');
 
@@ -252,7 +255,7 @@ try {
 }
 
 // Test 8: Release notes script
-console.log('\n[TEST 8] Release notes script');
+
 try {
   const rnPath = path.join(SCRIPTS_DIR, 'release-notes.js');
 
@@ -273,18 +276,18 @@ try {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  CHANGELOG SYSTEM TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log(`  Skipped:  ${skipped}`);
+console.log(`\n${colors.blue}${colors.blue}═══════════════════════════════════${colors.reset}`);
+console.log(`${colors.green}PASSED${colors.reset}: ${passed} | ${colors.red}FAILED${colors.reset}: ${failed} | ${colors.yellow}WARNINGS${colors.reset}: ${warnings} | ${colors.cyan}SKIPPED${colors.reset}: ${skipped}`);
+console.log(`${colors.blue}═══════════════════════════════════${colors.reset}\n`);
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All changelog tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

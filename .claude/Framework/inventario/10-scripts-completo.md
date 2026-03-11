@@ -1,7 +1,7 @@
 # MAIS+ Framework - Inventario Completo de Scripts
 
 **Generado**: 2026-02-27
-**Total de Scripts**: 138 (en core/scripts/) + 14 en core/context/
+**Total de Scripts**: 243 (en core/scripts/) + 14 en core/context/
 **Categorias**: 34 subdirectorios + 1 root
 **Estado**: VERIFICADO - Solo informacion real
 
@@ -94,7 +94,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 | sdk-bridge.js | Modulo | SDK Bridge: session portability, cold-start prevention (~350 LOC) |
 | gateway-http.js | CLI/Server | HTTP API gateway en localhost:3334 (~320 LOC) |
 
-### shared/ (17 scripts - v10.3.2) ~1,376 LOC
+### shared/ (35 scripts - v10.3.2+) ~2,500 LOC
 
 | Script | Tipo | Proposito |
 |--------|------|-----------|
@@ -282,7 +282,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 | Modulos de libreria | ~55 |
 | Hook scripts | ~15 |
 | Test scripts | ~5 |
-| **Total scripts core/** | **138** |
+| **Total scripts core/** | **243** |
 
 ---
 

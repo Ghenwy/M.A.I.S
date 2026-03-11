@@ -31,9 +31,9 @@ Total skills: 37 (see JSON index for full details by category)
 - Backend (2): API, database, security, microservices, architecture
 - Languages (4): TypeScript, Python, Java, JavaScript
 - Architecture (3): Design system, architecture assessment, a11y
-- Ops (3): SRE, observability, E2E testing
+- Ops (2): SRE, observability
 - Research (5): Deep research, quick facts, ideation, planning
-- Automation (12): Git, testing, quality, security, context, dashboard, telegram
+- Automation (15): Git, testing, quality, security, context, dashboard, telegram
 - Other (2): Astro framework, frontend review
 
 ### Quick Reference

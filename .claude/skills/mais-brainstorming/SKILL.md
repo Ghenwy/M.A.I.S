@@ -1,383 +1,311 @@
 ---
 name: mais-brainstorming
-description: Use when/Usar cuando necesitas ideas estructuradas con multiples opciones contrastadas, pensamiento profundo y razonamiento tecnico. Output compacto con bullets accionables.
+description: Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, "what options", "how to approach", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.
 ---
 
-# Brainstorming v3.0 - MAIS+ Edition
+# Brainstorming v3.3 - MAIS+ Edition
 
-Ideacion estructurada con pensamiento profundo, multiples opciones contrastadas y output accionable.
-
-**v3.0 NOVEDADES**:
-- **Deep Thinking Phase**: Nueva fase de analisis profundo antes de idear
-- **Guaranteed Output**: 5-7 ideas (no 1-2), todas contrastadas
-- **Actionable Bullets**: Implementacion, mejora, ventajas, riesgos por idea
-- **Technical Focus**: Output simple pero tecnico, eficaz, facil de entender
-- **MAIS+ Quality**: Ideas de maxima calidad y efectividad
+Structured ideation with deep thinking, 5-7 contrasted options, and actionable output.
 
 ---
 
 ## IA-First Contract
 
-### Inputs
-- **Tema**: Problema, feature, decision o estrategia
-- **Objetivo**: Que se quiere lograr
-- **Restricciones**: Tiempo, equipo, stack, budget
+**Inputs**: Topic (problem/feature/decision) + Objective + Constraints (time/team/stack)
 
-### Constraints
-- Max 10 archivos leidos (context-aware)
-- Pregunta de clarificacion antes de idear
-- Output estructurado (no free-form)
+**Outputs**:
+- `idea-map.md` - Mind map with all ideas
+- `ideas-ranked.json` - Scored ideas with metadata
+- `next-steps.md` - Recommended next steps
 
-### Outputs
-- `idea-map.md` - Mapa mental con todas las ideas
-- `ideas-ranked.json` - Ideas scored con metadata
-- `next-steps.md` - Siguientes pasos recomendados
+**Quality Gates**:
+- 5-7 ideas minimum (not 1-2)
+- Each idea: feasibility (1-10), implementation bullets, risks with mitigation
+- At least 2 alternative approaches per idea
 
-### Quality Gates
-- 5-7 ideas minimo (no 1-2 solas)
-- Cada idea con feasibility (1-10) y accionabilidad
-- Todas con: como implementar, mejora, ventajas, riesgos
-- Al menos 3 enfoques contrastados por idea
-- MAIS+ quality: ideas efectivas, aplicables
-
-### Error Codes
-- `BRAIN-MISSING-GOAL`: Objetivo no definido
-- `BRAIN-SCOPE-AMBIGUOUS`: Alcance insuficiente
-- `BRAIN-NO-ALTERNATIVES`: Menos de 3 opciones
-- `BRAIN-NO-ACTION`: Ideas sin accionabilidad
+**Error Codes**:
+- `BRAIN-MISSING-GOAL`: Objective not defined
+- `BRAIN-SCOPE-AMBIGUOUS`: Insufficient scope
+- `BRAIN-NO-ALTERNATIVES`: Fewer than 3 options
 
 ---
 
-## Workflow v3.0
+## Workflow (5 Phases)
 
-### FASE 0: Deep Context Analysis (NUEVA)
+### PHASE 0: Deep Context Analysis
 
-Antes de idear, analizar profundo:
+Before ideating, analyze:
 
-**0.1 Project State**
-- Ultimos 10-20 commits relevantes
-- Issues abiertas relacionadas
-- Docs recientes en `.claude/Framework/Documentacion/`
-- Stack detectado (si existe)
+| Aspect | Action |
+|--------|--------|
+| Project State | Last 10-20 commits, open issues, recent docs |
+| Problem | What is the REAL problem? Who suffers? Impact? |
+| Constraints | Technical/time/team limits, dependencies |
+| MAIS+ Lens | Roadmap fit? Incremental or transformational? |
 
-**0.2 Problem Understanding**
-- Cual es el PROBLEMA REAL?
-- Quien lo sufre?
-- Que impacto tiene?
-- Que soluciones se intentaron?
+**Use bundled script** (v3.3+):
+```bash
+node scripts/context-sniffer.js /project/root "topic keywords" context.json
+```
 
-**0.3 Constraint Analysis**
-- Limites tecnicos
-- Limites de tiempo/equipo
-- Dependencias externas
-
-**0.4 MAIS+ Strategic Lens**
-- Encaja en roadmap actual?
-- Es incremental o transformacional?
-- Alinea con vision MAIS+?
-
-Output: Context Matrix con insights profundos.
+**Output**: Context Matrix with deep insights.
 
 ---
 
-### FASE 1: Structured Ideation (Metodos)
+### PHASE 1: Select Method
 
-Segun el tipo de problema, elegir metodo:
+| Method | Trigger | Output |
+|--------|---------|--------|
+| **SCAMPER** | feature, improvement, redesign | 5-7 ideas (one per letter) |
+| **Six Hats** | decision, strategy, architecture | 6 ideas (one per hat) |
+| **5 Whys** | bug, error, performance, bottleneck | Chain + 2-3 root solutions |
+| **Reverse** | blocker, obstacle, "can't do" | Inverted causes -> solutions |
 
-**SCAMPER** (para features/mejoras):
-- S: Substitute - Que podemos reemplazar?
-- C: Combine - Que podemos mezclar?
-- A: Adapt - Que podemos adaptar de otros contextos?
-- M: Modify - Que podemos cambiar/reespacializar?
-- P: Put to other use - A que otro use aplicamos esto?
-- E: Eliminate - Que podemos quitar?
-- R: Reverse - Que podemos invertir?
+**SCAMPER Letters**: Substitute / Combine / Adapt / Modify / Put to other use / Eliminate / Reverse
 
-**Six Thinking Hats** (para decisiones/estrategia):
-- White: Datos/hechos objetivos
-- Red: Sentimientos/intuicion del usuario
-- Black: Precauciones/riesgos
-- Yellow: Beneficios/ventajas
-- Green: Creatividad/alternativas
-- Blue: Proceso/plan accion
+**Six Hats**: White (facts) / Red (feelings) / Black (risks) / Yellow (benefits) / Green (creativity) / Blue (process)
 
-**5 Whys** (para problemas/bugs):
-- Preguntar "por que?" 5 veces hasta raiz
-- Generar 2-3 soluciones atacando raiz
+**Decision Tree** (use this to select method):
+```
+IF problem=symptom AND unknown_root_cause:
+  → 5 Whys (diagnose first)
 
-**Reverse Brainstorming** (para obstaculos):
-- "Como causariamos [problema]?"
-- Invertir cada respuesta en solucion
+ELSE IF requires_redesign OR improvement OR "make better":
+  → SCAMPER (7 letters = 7 ideas)
 
----
+ELSE IF strategy_decision AND multiple_stakeholders OR architecture_choice:
+  → Six Hats (6 perspectives)
 
-### FASE 2: Idea Generation (5-7 minimo)
+ELSE IF blocker OR "impossible" OR "can't do" OR obstacle:
+  → Reverse (invert the problem)
 
-Generar multiples opciones con formato estructurado:
-
-```markdown
-## Idea 1. [Nombre]
-
-**Concepto**: Una linea (que es)
-
-**Por que funciona**: Razonamiento tecnico (2-3 lineas)
-
-**Como implementarla**:
-- [Paso 1]: Accion concreta
-- [Paso 2]: Accion concreta
-- [Paso 3]: Accion concreta
-
-**En que mejora**:
-- [Aspecto 1]: Mejora especifica
-- [Aspecto 2]: Mejora especifica
-
-**Ventajas**:
-- [Ventaja 1]: Beneficio claro
-- [Ventaja 2]: Beneficio claro
-
-**Riesgos**:
-- [Riesgo 1] -> [Mitigacion]
-- [Riesgo 2] -> [Mitigacion]
-
-**Feasibility**: X/10 (tecnica, tiempo, complejidad)
-**Enfoques alternativos**:
-- [Alternativa A]: Enfoque diferente
-- [Alternativa B]: Enfoque diferente
+ELSE:
+  → Default to SCAMPER (most versatile)
 ```
 
 ---
 
-### FASE 3: Contrastacion y Ranking
+### PHASE 2: Generate Ideas (5-7 minimum)
 
-Comparar ideas entre si:
+Each idea follows this structure:
 
-| Idea | Feasibility | Impacto | Unico | MAIS+ Fit | Score (0-100) |
-|-------|-------------|----------|--------|------------|----------------|
-| Idea 1 | 7/10 | Alto | Si | Alto | 85 |
-| Idea 2 | 5/10 | Medio | No | Medio | 52 |
+```markdown
+## [N]. [Idea Name]
 
-**Scoring Formula**:
-- Feasibility (30%): Tecnica + tiempo + complejidad
-- Impacto (40%): Cuanto mejora el problema
-- Unico (15%): Diferenciacion / copiable
-- MAIS+ Fit (15%): Alineacion con calidad MAIS+
+**Concept**: [One clear line - what it is]
+
+**Why**: [Technical reasoning - 2-3 lines]
+
+**Implementation**:
+- [Step 1]: Concrete action
+- [Step 2]: Concrete action
+- [Step 3]: Concrete action
+
+**Improvements**:
+- [Aspect 1]: Specific improvement
+- [Aspect 2]: Specific improvement
+
+**Advantages**:
+- [Benefit 1]: Clear benefit
+- [Benefit 2]: Clear benefit
+
+**Risks | Mitigation**:
+- [Risk] -> [Mitigation plan]
+
+**Alternatives**:
+- [Approach A]: Key difference
+- [Approach B]: Key difference
+
+**Feasibility**: X/10 | **MAIS+ Score**: Y/100
+```
 
 ---
 
-### FASE 4: Visualizacion (Mind Map)
+### PHASE 3: Compare and Rank
 
-Generar mapa mental con clusters:
+| Idea | Feasibility | Impact | Unique | MAIS+ Fit | Score |
+|------|-------------|--------|--------|-----------|-------|
+| Idea 1 | 7/10 | High | Yes | High | 85 |
+| Idea 2 | 5/10 | Medium | No | Medium | 52 |
+
+**Scoring Formula**:
+- Feasibility (30%): Technical + time + complexity
+- Impact (40%): How much it improves the problem
+- Unique (15%): Differentiation / copiability
+- MAIS+ Fit (15%): Alignment with quality standards
+
+**Use bundled script** (v3.3+):
+```bash
+node scripts/score-calculator.js ideas.json ranked-output.json
+```
+
+---
+
+### PHASE 4: Visualization (Mind Map)
 
 ```mermaid
 mindmap
   root(([TOPIC]))
-    Idea1[Podria X porque...]
-    sub1.1[Ventaja:...]
-    sub1.2[Riesgo:...]
-    Idea2[O alternativamente Y...]
-    Idea3[O combinando con Z...]
-    Idea4[O invirtiendo W...]
-    Idea5[O simplificando V...]
+    Idea1[Could X because...]
+    sub1.1[Advantage:...]
+    sub1.2[Risk:...]
+    Idea2[Or alternatively Y...]
+    Idea3[Or combining with Z...]
+    Idea4[Or inverting W...]
+    Idea5[Or simplifying V...]
     Idea6:::cluster
-      sub6.1[Enfoque A]
-      sub6.2[Enfoque B]
+      sub6.1[Approach A]
+      sub6.2[Approach B]
     Idea7:::cluster
-    
+
     classDef idea fill:#1E90FF,stroke:#0B0B45,color:#fff
     classDef cluster fill:#0B0B45,stroke:#fff,color:#1E90FF
 ```
 
----
+**Use bundled script** (v3.3+):
+```bash
+# Visual Mermaid format
+node scripts/mindmap-gen.js ranked.json visual mindmap.json
 
-### FASE 5: Output Estructurado
+# Compact JSON format (machine-readable)
+node scripts/mindmap-gen.js ranked.json compact mindmap.json
 
-Guardar en `.claude/Framework/Documentacion/planificadores/YYYY-MM-DD-<topic>-design.md`:
-
-**Seccion 1: Contexto Analizado**
-- Commits revisados: [count]
-- Docs consultadas: [list]
-- Problema identificado: [descripcion]
-- Restricciones: [list]
-
-**Seccion 2: Ideas Generadas (5-7)**
-- Cada idea con bullets accionables
-- Implementacion, mejora, ventajas, riesgos
-- Enfoques alternativos contrastados
-
-**Seccion 3: Ranking y Recomendacion**
-- Tabla de scoring
-- Ganadora con justificacion
-- Next steps con prioridad
-
-**Seccion 4: Mind Map**
-- Mermaid code para visualizacion
-
-**Seccion 5: Next Steps**
-- Acciones inmediatas (Do Now)
-- Investigacion necesaria (Do Next)
-- Decisiones pendientes (Ask)
-
----
-
-## Metodos Configuracion
-
-```yaml
-IDEATION_METHODS:
-  SCAMPER:
-    trigger: feature, mejora, enhancement, redesign
-    output: 5-7 ideas, una por letra
-    min_ideas: 5
-    
-  SIX_HATS:
-    trigger: decision, estrategia, roadmap, arquitectura
-    output: 1-2 ideas por hat, 6 hats minimo
-    min_ideas: 6
-    
-  FIVE_WHYS:
-    trigger: problema, bug, error, performance, bottleneck
-    output: cadena why + 2-3 soluciones raiz
-    min_ideas: 2
-    
-  REVERSE:
-    trigger: bloqueo, obstaculo, riesgo, "no se puede"
-    output: causas invertidas -> soluciones
-    min_ideas: 3
+# ASCII format (terminal-friendly)
+node scripts/mindmap-gen.js ranked.json ascii mindmap.txt
 ```
+
+---
+
+### PHASE 5: Structured Output
+
+Save to `.claude/Framework/Documentacion/planificadores/YYYY-MM-DD-<topic>-design.md`:
+
+**Section 1: Analyzed Context**
+- Commits reviewed, docs consulted, problem identified, constraints
+
+**Section 2: Generated Ideas (5-7)**
+- Each with actionable bullets, alternatives, risks
+
+**Section 3: Ranking and Recommendation**
+- Scoring table, winner with justification, next steps
+
+**Section 4: Mind Map**
+- Mermaid code for visualization
+
+**Section 5: Next Steps**
+- **Do Now**: Immediate actions
+- **Do Next**: Required research
+- **Ask**: Pending decisions
 
 ---
 
 ## Context Detection Keywords
 
-```yaml
-CONTEXT_KEYWORDS:
-  auth: "**/auth*", "**/login*", "**/user*", "**/session*"
-  dashboard: "**/dashboard*", "**/ui*", "**/frontend*", "**/view*"
-  api: "**/api*", "**/backend*", "**/routes*", "**/controller*"
-  database: "**/db*", "**/sql*", "**/models*", "**/schema*"
-  testing: "**/test*", "**/spec*", "**/__tests__*"
-  perf: "**slow*", "**/performance*", "**/optimization*"
-  security: "**/security*", "**/vulnerab*", "**/auth*"
-```
+| Domain | Patterns |
+|--------|----------|
+| auth | `**/auth*`, `**/login*`, `**/user*`, `**/session*` |
+| dashboard | `**/dashboard*`, `**/ui*`, `**/frontend*`, `**/view*` |
+| api | `**/api*`, `**/backend*`, `**/routes*`, `**/controller*` |
+| database | `**/db*`, `**/sql*`, `**/models*`, `**/schema*` |
+| testing | `**/test*`, `**/spec*`, `**/__tests__*` |
+| perf | `**slow*`, `**/performance*`, `**/optimization*` |
+| security | `**/security*`, `**/vulnerab*`, `**/auth*` |
+
+Max 10 files read per session (context cap).
 
 ---
 
-## Principios v3.0
+## Principles
 
-**Pensamiento Profundo**:
-- Analizar contexto antes de idear
-- Entender problema real (no superficie)
-- Considerar multiples enfoques
-- Contrastar opciones entre si
+**Deep Thinking**: Context before ideas / Real problem (not symptoms) / Multiple approaches / Contrast options
 
-**Calidad MAIS+**:
-- Ideas accionables (no teoricas)
-- Implementacion concreta (steps claros)
-- Riesgos mitiganados (no solo listar)
-- Ventajas cuantificadas (no genericas)
+**MAIS+ Quality**: Actionable ideas / Concrete implementation / Mitigated risks / Quantified advantages
 
-**Eficacia**:
-- 5-7 ideas minimo (no 1-2 solas)
-- Output simple pero tecnico
-- Sin verbosidad innecesaria
-- Facil de entender y ejecutar
-
-**Deterministico**:
-- Mismo formato siempre
-- Bullets, no parrafos largos
-- Scoring objetivo (no subjetivo)
+**Efficiency**: 5-7 ideas minimum / Simple but technical / No verbosity / Bullets over paragraphs
 
 ---
 
-## Ejemplos de Uso
-
-### Ejemplo 1: Feature Onboarding
+## Example
 
 **Input**: "Necesitamos mejorar el onboarding de usuarios nuevos"
 
-**FASE 0 - Deep Context**:
-- Commits: onboarding-v2 add, welcome-email fix
-- Docs: onboarding-specs.md
-- Problema: 40% drop-off en step 2
+**PHASE 0**: Commits reviewed: onboarding-v2, welcome-email fix. Problem: 40% drop-off en step 2.
 
-**FASE 1-2 - SCAMPER Ideation**:
+**PHASE 1**: SCAMPER selected (feature improvement)
+
+**PHASE 2**: 7 ideas generated:
 - S: Welcome video -> Interactive tour
 - C: Tour + checklist combined
-- A: Adapt from product X (guides)
+- A: Adapt guides from product X
 - M: Modify progress indicators
-- P: Put to mobile-first
-- E: Eliminate PDF manual download
-- R: Reverse -> Start with use case, not features
+- P: Mobile-first onboarding
+- E: Eliminate PDF download
+- R: Start with use case, not features
 
-**Output**: 7 ideas contrastadas con bullets accionables
+**PHASE 3**: Ranked - Interactive tour wins (85/100)
 
-### Ejemplo 2: Decision Arquitectura
-
-**Input**: "Monolito o microservicios para proyecto X?"
-
-**FASE 1-2 - Six Hats Ideation**:
-- White: Data actual 2TB, growing 20%/mes
-- Red: Equipo teme monolito lento
-- Black: Microservicios anaden complejidad ops
-- Yellow: Monolito mas rapido de desplegar
-- Green: Micros permiten escalar independiente
-- Blue: Migration faseada en 12 meses
-
-**Output**: 6 enfoques con ventajas/riesgos comparados
+**PHASE 5**: Do Now - Build tour prototype / Do Next - A/B test plan / Ask - Budget for video?
 
 ---
 
-## Output Templates
+## Related Skills
 
-### Template Por Idea (Compacto)
+- `mais-game-changing-features` - For 10x product opportunities
+- `senior-architect` - For architecture decisions
+- `mais-deepresearch` - For research before ideation
 
-```markdown
-## [N]. [Nombre Idea]
+---
 
-**Concepto**: [Una linea clara]
+## Bundled Scripts (v3.3+)
 
-**Por que**: [Razonamiento tecnico 2-3 lineas]
+This skill includes three utility scripts for deterministic, reusable operations:
 
-**Implementacion**:
-- bullet1: [Accion concreta]
-- bullet2: [Accion concreta]
-- bullet3: [Accion concreta]
+### scripts/score-calculator.js
+Calculates weighted scores for ideas using MAIS+ formula.
 
-**Mejora**:
-- bullet1: [Aspecto + mejora]
-- bullet2: [Aspecto + mejora]
-
-**Ventajas**:
-- bullet1: [Beneficio claro]
-- bullet2: [Beneficio claro]
-
-**Riesgos | Mitigacion**:
-- [Riesgo] -> [Plan para mitigar]
-
-**Alternativas**:
-- [Enfoque A]: [Diferencia clave]
-- [Enfoque B]: [Diferencia clave]
-
-**Feasibility**: X/10 | **MAIS+ Score**: Y/100
+**Usage**:
+```bash
+node scripts/score-calculator.js ideas.json ranked-output.json
 ```
 
-### Template Ranking
-
-```markdown
-## Ranking de Opciones
-
-| Idea | Feasibility | Impacto | Unico | MAIS+ Fit | Score | Priority |
-|-------|-------------|----------|--------|------------|-------|----------|
-| [Nombre] | X/10 | [Alto/Medio/Bajo] | [Si/No] | [Alto/Medio/Bajo] | XX | [Now/Next/Later] |
+**Input format** (JSON array):
+```json
+[
+  {"name": "Idea 1", "feasibility": 7, "impact": 8, "unique": 6, "maisFit": 9},
+  {"name": "Idea 2", "feasibility": 5, "impact": 9, "unique": 7, "maisFit": 6}
+]
 ```
 
+**Output**: Ranked ideas with totalScore (0-100), winner identified, average score.
+
+### scripts/context-sniffer.js
+Detects project domain and finds relevant files using Grep, reducing context load.
+
+**Usage**:
+```bash
+node scripts/context-sniffer.js /project/root "dashboard performance" context.json
+```
+
+**Output**: Domain detected (auth/dashboard/api/database/testing/perf/security), relevant files list (max 5), or git commits if generic.
+
+### scripts/mindmap-gen.js
+Generates Mermaid mindmap from ranked ideas JSON.
+
+**Usage**:
+```bash
+# Visual format (default)
+node scripts/mindmap-gen.js ranked.json visual output.json
+
+# Compact format (machine-readable)
+node scripts/mindmap-gen.js ranked.json compact output.json
+
+# ASCII format (terminal-friendly)
+node scripts/mindmap-gen.js ranked.json ascii output.txt
+```
+
+**Output**: Mermaid diagram with ideas, scores, advantages, and risks.
+
 ---
 
-## Version History
-- v3.0: Deep thinking, 5-7 ideas garantizadas, bullets accionables, MAIS+ quality
-- v2.0: AI-powered ideation + visualization + context-aware (deprecado)
-- v1.0: Dialogue-only brainstorming (deprecado)
-
----
-
-*Brainstorming v3.0 - MAIS+ Framework*
-*Deep Thinking + Structured Options + Actionable Output*
+*Brainstorming v3.3 - MAIS+ Framework*
+*Deep Thinking + 5-7 Contrasted Options + Actionable Output + Bundled Scripts*

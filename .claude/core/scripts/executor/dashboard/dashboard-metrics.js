@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Framework - Dashboard Metrics Collector
@@ -15,6 +16,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../../shared/file-utils');
+const { getProjectRoot } = require('../../shared/project-root');
 
 /**
  * @owner mais_ops_docs_one
@@ -22,7 +24,7 @@ const { readJson } = require('../../shared/file-utils');
  */
 class MetricsCollector {
   constructor(options = {}) {
-    this.projectRoot = options.projectRoot || process.cwd();
+    this.projectRoot = options.projectRoot || getProjectRoot();
     this.memoryDir = path.join(this.projectRoot, '.claude/Memory');
     this.frameworkDir = path.join(this.projectRoot, '.claude/Framework');
 
@@ -94,34 +96,12 @@ class MetricsCollector {
       const filePath = path.join(this.memoryDir, file);
 
       try {
-        if (fs.existsSync(filePath)) {
-          const stats = fs.statSync(filePath);
-          const content = readJson(filePath);
-
-          metrics[name] = {
-            exists: true,
-            sizeBytes: stats.size,
-            sizeKB: Math.round(stats.size / 1024 * 100) / 100,
-            entries: this.countEntries(content),
-            modified: stats.mtime
-          };
-        } else {
-          metrics[name] = {
-            exists: false,
-            sizeBytes: 0,
-            sizeKB: 0,
-            entries: 0,
-            modified: null
-          };
-        }
+        const exists = fs.existsSync(filePath);
+        const stats = exists ? fs.statSync(filePath) : null;
+        const content = exists ? readJson(filePath) : null;
+        metrics[name] = { exists, sizeBytes: stats?.size || 0, sizeKB: stats ? Math.round(stats.size / 1024 * 100) / 100 : 0, entries: exists ? this.countEntries(content) : 0, modified: stats?.mtime || null };
       } catch (e) {
-        metrics[name] = {
-          exists: true,
-          error: e.message,
-          sizeBytes: 0,
-          sizeKB: 0,
-          entries: 0
-        };
+        metrics[name] = { exists: true, error: e.message, sizeBytes: 0, sizeKB: 0, entries: 0 };
       }
     }
 
@@ -155,6 +135,21 @@ class MetricsCollector {
     return 0;
   }
 
+  countAgentStatuses(entries) {
+    const counts = { ok: 0, error: 0, pending: 0 };
+    for (const entry of entries) {
+      const status = entry.metrics?.status || entry.status || 'unknown';
+      if (status === 'ok' || status === 'completed') {
+        counts.ok++;
+      } else if (status === 'error' || status === 'failed') {
+        counts.error++;
+      } else {
+        counts.pending++;
+      }
+    }
+    return counts;
+  }
+
   /**
    * Get agent activity metrics
    * @returns {Object} - Agent metrics
@@ -180,23 +175,12 @@ class MetricsCollector {
 
         metrics.totalExecutions = entries.length;
 
-        // Count by agent
         for (const entry of entries) {
           const agentName = entry.agent || 'unknown';
           metrics.byAgent[agentName] = (metrics.byAgent[agentName] || 0) + 1;
-
-          // Status count
-          const status = entry.metrics?.status || entry.status || 'unknown';
-          if (status === 'ok' || status === 'completed') {
-            metrics.statusCounts.ok++;
-          } else if (status === 'error' || status === 'failed') {
-            metrics.statusCounts.error++;
-          } else {
-            metrics.statusCounts.pending++;
-          }
         }
 
-        // Recent activity (last 5)
+        metrics.statusCounts = this.countAgentStatuses(entries);
         metrics.recentActivity = entries.slice(-5).map(e => ({
           id: e.id,
           agent: e.agent,

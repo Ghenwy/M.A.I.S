@@ -1,6 +1,6 @@
 # MAIS+ Framework - Test Workflow
-# Runs on every push and pull request to main
-# Ensures 90% test coverage threshold is met
+# Runs on every push and pull request
+# Test suite + framework health check + security + bundle gates
 
 name: Tests
 
@@ -9,6 +9,10 @@ on:
     branches: [master, main, feature/*, develop]
   pull_request:
     branches: [master, main, develop]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
@@ -35,10 +39,119 @@ jobs:
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
 
+      - name: Framework Health Check
+        if: always()
+        continue-on-error: true
+        run: node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output text
+
       - name: Upload test report (on failure)
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: test-report-${{ matrix.os }}
           path: .claude/Framework/temp/test-report.html
+          retention-days: 7
+
+  security:
+    runs-on: ubuntu-latest
+    name: Security Scan
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit (high severity)
+        run: npm audit --audit-level=high
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: 'trivy-results.sarif'
+          category: 'trivy'
+
+      - name: Upload Trivy report (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-trivy-report
+          path: trivy-results.sarif
+          retention-days: 30
+
+  bundle-check:
+    runs-on: ubuntu-latest
+    name: Bundle Size Check
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build WebOS
+        run: npm run build:webos
+        continue-on-error: false
+
+      - name: Check bundle size
+        run: |
+          # Define max bundle size (1MB = 1048576 bytes)
+          MAX_SIZE=1048576
+
+          # Find the main bundle file (adjust path based on your build output)
+          BUNDLE_PATH=$(find webos/dist -name "*.js" -type f | head -1)
+
+          if [ -z "$BUNDLE_PATH" ]; then
+            echo "ERROR: No bundle file found in webos/dist"
+            exit 1
+          fi
+
+          # Get actual size in bytes
+          BUNDLE_SIZE=$(stat -f%z "$BUNDLE_PATH" 2>/dev/null || stat -c%s "$BUNDLE_PATH" 2>/dev/null)
+
+          echo "Bundle: $BUNDLE_PATH"
+          echo "Size: $BUNDLE_SIZE bytes"
+          echo "Limit: $MAX_SIZE bytes"
+          echo "Percentage: $(echo "scale=2; $BUNDLE_SIZE * 100 / $MAX_SIZE" | bc)%"
+
+          if [ "$BUNDLE_SIZE" -gt "$MAX_SIZE" ]; then
+            echo "FAIL: Bundle exceeds 1MB limit"
+            echo "Over by: $((BUNDLE_SIZE - MAX_SIZE)) bytes"
+            exit 1
+          fi
+
+          echo "PASS: Bundle within size limits"
+
+      - name: Upload bundle analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-analysis
+          path: webos/dist
           retention-days: 7

@@ -1,0 +1,60 @@
+{
+  "generated": "2026-03-10T12:00:00.000Z",
+  "iteration": 5,
+  "agents": [
+    { "agent": "mais_cto", "tier": "challenger", "sc": 24, "cq": 24, "td": 24, "op": 23, "total": 95, "grade": "S+", "classification": "Elite" },
+    { "agent": "mais_back_master", "tier": "master", "sc": 22, "cq": 21, "td": 22, "op": 20, "total": 85, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_front_master", "tier": "master", "sc": 21, "cq": 22, "td": 21, "op": 21, "total": 85, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_qa_master", "tier": "master", "sc": 22, "cq": 21, "td": 20, "op": 21, "total": 84, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_security_master", "tier": "master", "sc": 22, "cq": 22, "td": 20, "op": 20, "total": 84, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_styles_master", "tier": "master", "sc": 21, "cq": 21, "td": 21, "op": 20, "total": 83, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_ops_docs_master", "tier": "master", "sc": 21, "cq": 20, "td": 21, "op": 21, "total": 83, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_tech_excell", "tier": "master", "sc": 22, "cq": 21, "td": 20, "op": 19, "total": 82, "grade": "S", "classification": "Advanced" },
+    { "agent": "mais_back_one", "tier": "diamond", "sc": 19, "cq": 18, "td": 19, "op": 18, "total": 74, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_front_one", "tier": "diamond", "sc": 19, "cq": 19, "td": 18, "op": 17, "total": 73, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_qa_one", "tier": "diamond", "sc": 18, "cq": 18, "td": 18, "op": 17, "total": 71, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_sec_one", "tier": "diamond", "sc": 18, "cq": 17, "td": 18, "op": 17, "total": 70, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_styles_one", "tier": "diamond", "sc": 18, "cq": 17, "td": 17, "op": 17, "total": 69, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_tech_one", "tier": "diamond", "sc": 18, "cq": 18, "td": 17, "op": 16, "total": 69, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_researcher", "tier": "diamond", "sc": 17, "cq": 18, "td": 17, "op": 15, "total": 67, "grade": "A", "classification": "Proficient" },
+    { "agent": "mais_ops_docs_one", "tier": "diamond", "sc": 17, "cq": 17, "td": 16, "op": 16, "total": 66, "grade": "B", "classification": "Competent" },
+    { "agent": "mais_back_two", "tier": "diamond", "sc": 17, "cq": 16, "td": 16, "op": 16, "total": 65, "grade": "B", "classification": "Competent" },
+    { "agent": "mais_front_two", "tier": "diamond", "sc": 17, "cq": 16, "td": 16, "op": 15, "total": 64, "grade": "B", "classification": "Competent" },
+    { "agent": "mais_qa_two", "tier": "diamond", "sc": 16, "cq": 15, "td": 17, "op": 16, "total": 64, "grade": "B", "classification": "Competent" },
+    { "agent": "mais_sec_two", "tier": "diamond", "sc": 17, "cq": 16, "td": 16, "op": 15, "total": 64, "grade": "B", "classification": "Competent" },
+    { "agent": "mais_back_worker_one", "tier": "emerald", "sc": 14, "cq": 12, "td": 13, "op": 12, "total": 51, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_qa_worker_one", "tier": "emerald", "sc": 14, "cq": 13, "td": 12, "op": 12, "total": 51, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_front_worker_one", "tier": "emerald", "sc": 14, "cq": 13, "td": 12, "op": 12, "total": 51, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_back_worker_two", "tier": "emerald", "sc": 13, "cq": 12, "td": 12, "op": 11, "total": 48, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_qa_worker_three", "tier": "emerald", "sc": 13, "cq": 12, "td": 12, "op": 11, "total": 48, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_tech_worker_one", "tier": "emerald", "sc": 13, "cq": 12, "td": 12, "op": 11, "total": 48, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_front_worker_three", "tier": "emerald", "sc": 13, "cq": 12, "td": 12, "op": 10, "total": 47, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_back_worker_three", "tier": "emerald", "sc": 12, "cq": 11, "td": 12, "op": 11, "total": 46, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_front_worker_two", "tier": "emerald", "sc": 12, "cq": 12, "td": 11, "op": 11, "total": 46, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_qa_worker_two", "tier": "emerald", "sc": 12, "cq": 11, "td": 12, "op": 11, "total": 46, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_sec_worker_one", "tier": "emerald", "sc": 12, "cq": 11, "td": 12, "op": 10, "total": 45, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_styles_worker_one", "tier": "emerald", "sc": 12, "cq": 11, "td": 11, "op": 11, "total": 45, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_ops_docs_worker_one", "tier": "emerald", "sc": 12, "cq": 12, "td": 11, "op": 10, "total": 45, "grade": "C", "classification": "Basic" },
+    { "agent": "mais_sec_worker_two", "tier": "emerald", "sc": 11, "cq": 11, "td": 11, "op": 10, "total": 43, "grade": "D", "classification": "Developing" }
+  ],
+  "regression": {
+    "regressions": [],
+    "improvements": []
+  },
+  "byTier": {
+    "challenger": { "count": 1, "avg": 95 },
+    "master": { "count": 7, "avg": 83.7 },
+    "diamond": { "count": 12, "avg": 67.8 },
+    "emerald": { "count": 14, "avg": 47.6 }
+  },
+  "byDomain": {
+    "back": { "count": 6, "avg": 61.5 },
+    "front": { "count": 6, "avg": 58.7 },
+    "qa": { "count": 6, "avg": 59.3 },
+    "sec": { "count": 5, "avg": 57.4 },
+    "styles": { "count": 3, "avg": 57.7 },
+    "ops_docs": { "count": 3, "avg": 57.7 },
+    "tech": { "count": 4, "avg": 65.5 },
+    "cto": { "count": 1, "avg": 95 }
+  }
+}

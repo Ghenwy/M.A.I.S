@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * TOON Manager for MAIS+ Framework
@@ -37,22 +38,8 @@ class ToonManager {
     const absolutePath = this._resolvePath(jsonPath);
     const toonPath = absolutePath.replace('.json', '.toon');
 
-    // Check if TOON cache exists and is fresh
-    if (fs.existsSync(toonPath) && fs.existsSync(absolutePath)) {
-      const jsonStat = fs.statSync(absolutePath);
-      const toonStat = fs.statSync(toonPath);
-
-      if (toonStat.mtime >= jsonStat.mtime) {
-        // TOON is fresh - use it!
-        try {
-          const toonContent = fs.readFileSync(toonPath, 'utf8');
-          return decode(toonContent);
-        } catch (e) {
-          // TOON corrupt, fall through to JSON
-          console.warn(`[ToonManager] TOON decode error, falling back to JSON: ${e.message}`);
-        }
-      }
-    }
+    const cached = this._tryReadToon(toonPath, absolutePath);
+    if (cached !== null) return cached;
 
     // Fallback: read JSON
     const jsonContent = fs.readFileSync(absolutePath, 'utf8');
@@ -62,6 +49,19 @@ class ToonManager {
     this._generateCacheAsync(absolutePath, data);
 
     return data;
+  }
+
+  static _tryReadToon(toonPath, absolutePath) {
+    if (!fs.existsSync(toonPath) || !fs.existsSync(absolutePath)) return null;
+    const jsonStat = fs.statSync(absolutePath);
+    const toonStat = fs.statSync(toonPath);
+    if (toonStat.mtime < jsonStat.mtime) return null;
+    try {
+      return decode(fs.readFileSync(toonPath, 'utf8'));
+    } catch (e) {
+      console.warn(`[ToonManager] TOON decode error, falling back to JSON: ${e.message}`);
+      return null;
+    }
   }
 
   /**
@@ -74,24 +74,8 @@ class ToonManager {
     const absolutePath = this._resolvePath(jsonPath);
     const toonPath = absolutePath.replace('.json', '.toon');
 
-    // Check if TOON cache exists and is fresh
-    if (fs.existsSync(toonPath) && fs.existsSync(absolutePath)) {
-      const jsonStat = fs.statSync(absolutePath);
-      const toonStat = fs.statSync(toonPath);
-
-      if (toonStat.mtime >= jsonStat.mtime) {
-        // TOON is fresh
-        try {
-          return {
-            content: fs.readFileSync(toonPath, 'utf8'),
-            format: 'toon',
-            cached: true
-          };
-        } catch (e) {
-          // Fall through to JSON
-        }
-      }
-    }
+    const raw = this._tryReadToonRaw(toonPath, absolutePath);
+    if (raw !== null) return raw;
 
     // Fallback: return JSON content
     return {
@@ -99,6 +83,18 @@ class ToonManager {
       format: 'json',
       cached: false
     };
+  }
+
+  static _tryReadToonRaw(toonPath, absolutePath) {
+    if (!fs.existsSync(toonPath) || !fs.existsSync(absolutePath)) return null;
+    const jsonStat = fs.statSync(absolutePath);
+    const toonStat = fs.statSync(toonPath);
+    if (toonStat.mtime < jsonStat.mtime) return null;
+    try {
+      return { content: fs.readFileSync(toonPath, 'utf8'), format: 'toon', cached: true };
+    } catch (e) {
+      return null;
+    }
   }
 
   /**

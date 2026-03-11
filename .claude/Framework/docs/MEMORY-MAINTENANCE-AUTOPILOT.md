@@ -1,11 +1,11 @@
 # MEMORY MAINTENANCE - AUTOPILOT SYSTEM
-**MAIS+ Framework v10.3.2** | **Estado**: 100% AUTOMÁTICO
+**MAIS+ Framework v10.3.2** | **Status**: 100% AUTOMATIC
 
 ---
 
-## RESUMEN EJECUTIVO
+## EXECUTIVE SUMMARY
 
-El sistema de mantenimiento de memoria es **100% autónomo**. No requiere intervención humana.
+The memory maintenance system is **100% autonomous**. No human intervention required.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -21,9 +21,9 @@ El sistema de mantenimiento de memoria es **100% autónomo**. No requiere interv
 
 ---
 
-## ARQUITECTURA DEL SISTEMA
+## SYSTEM ARCHITECTURE
 
-### Capa 1: FIFO Automático (Siempre Activo)
+### Layer 1: Automatic FIFO (Always Active)
 
 **Ubicación**: `memory-bank-writer.js`, `auto-memory-save.js`
 
@@ -33,13 +33,13 @@ El sistema de mantenimiento de memoria es **100% autónomo**. No requiere interv
 2. Time-based:   entradas > 30 días Y >= 50% ratio
 ```
 
-**Acción**: Compacta 75% más antiguo → frameworkMemoryLD.json
+**Action**: Compacts 75% oldest → frameworkMemoryLD.json
 
-**Ejecución**: Cada vez que se escribe en memoria
+**Execution**: Every time memory is written
 
 ---
 
-### Capa 2: Hooks Automáticos (Siempre Activo)
+### Layer 2: Automatic Hooks (Always Active)
 
 **Ubicación**: `settings.local.json` → hooks
 
@@ -58,12 +58,12 @@ El sistema de mantenimiento de memoria es **100% autónomo**. No requiere interv
 }
 ```
 
-**Ejecución**: Cada vez que termina un subagente
+**Execution**: Every time a subagent finishes
 
-**Acción**:
-- Detecta entradas basura (patrones: cortas, filler, conversación)
-- Elimina automáticamente
-- Guarda en log
+**Action**:
+- Detects garbage entries (patterns: short, filler, conversation)
+- Removes automatically
+- Saves to log
 
 ---
 
@@ -82,23 +82,23 @@ El sistema de mantenimiento de memoria es **100% autónomo**. No requiere interv
 }
 ```
 
-**Ejecución**: Al final de cada sesión (clear, logout)
+**Execution**: At the end of each session (clear, logout)
 
-**Acción**: Igual que SubagentStop + reporte final
+**Action**: Same as SubagentStop + final report
 
 ---
 
-### Capa 3: Scripts Manuales (Opcional)
+### Layer 3: Manual Scripts (Optional)
 
 **Ubicación**: `.claude/core/scripts/operativa/`
 
-**Para debug/manual**:
-1. `memory-maintenance.js` - Health check completo
-2. `compact-framework-memory.js` - Compactación manual forzada
+**For debug/manual**:
+1. `memory-maintenance.js` - Complete health check
+2. `compact-framework-memory.js` - Forced manual compaction
 
 ---
 
-## FLUJO COMPLETO DE AUTOMATIZACIÓN
+## COMPLETE AUTOMATION FLOW
 
 ```
 ┌──────────────────┐
@@ -149,23 +149,23 @@ El sistema de mantenimiento de memoria es **100% autónomo**. No requiere interv
 
 ---
 
-## PATRONES DE BASURA DETECTADOS
+## DETECTED GARBAGE PATTERNS
 
-### Patrón 1: Entradas demasiado cortas
+### Pattern 1: Entries too short
 ```javascript
 if (details.length < 20) {
     garbage.push({ id: e.id, reason: 'Too short' });
 }
 ```
 
-### Patrón 2: Filler patterns
+### Pattern 2: Filler patterns
 ```javascript
 if (details.includes('___') && details.length < 50) {
     garbage.push({ id: e.id, reason: 'Filler pattern' });
 }
 ```
 
-### Patrón 3: Conversación fillers
+### Pattern 3: Conversation fillers
 ```javascript
 if (/^(Señor|Perfecto|Gracias|Muy bien)/.test(details)) {
     garbage.push({ id: e.id, reason: 'Conversation filler' });
@@ -174,7 +174,7 @@ if (/^(Señor|Perfecto|Gracias|Muy bien)/.test(details)) {
 
 ---
 
-## CONFIGURACIÓN FIFO
+## FIFO CONFIGURATION
 
 ### frameworkMemory / agentMemory (ST)
 
@@ -186,10 +186,10 @@ if (/^(Señor|Perfecto|Gracias|Muy bien)/.test(details)) {
 }
 ```
 
-**Comportamiento**:
-- Si `entries >= 50` → Compacta 37 más antiguas
-- Si `entradas > 30 días Y >= 50% ratio` → Compacta viejas
-- Deja 13 más recientes en ST
+**Behavior**:
+- If `entries >= 50` → Compacts 37 oldest
+- If `entries > 30 days AND >= 50% ratio` → Compacts old ones
+- Leaves 13 most recent in ST
 
 ---
 
@@ -211,7 +211,7 @@ tail .claude/Framework/temp/logs/memory-maintenance.log
 
 ---
 
-## MÉTRICAS ACTUALES
+## CURRENT METRICS
 
 ### Framework Memory
 ```
@@ -233,43 +233,43 @@ Estado: OK (cerca de trigger)
 
 ---
 
-## VERIFICACIÓN
+## VERIFICATION
 
-### Ejecutar health check manual
+### Run manual health check
 ```bash
 node .claude/core/scripts/operativa/memory-maintenance.js
 ```
 
-### Ver log reciente
+### View recent log
 ```bash
 tail .claude/Framework/temp/logs/memory-maintenance.log
 ```
 
-### Ver FIFO config
+### View FIFO config
 ```bash
 grep -A 3 "maxEntries\|maxAgeDays" .claude/core/scripts/operativa/memory-bank-writer.js
 ```
 
-### Ver hooks
+### View hooks
 ```bash
 grep -A 5 "memory-maintenance-hook" .claude/settings.local.json
 ```
 
 ---
 
-## FILES MODIFICADOS/CREADOS
+## FILES MODIFIED/CREATED
 
-### Modificados
+### Modified
 1. `.claude/settings.local.json`
-   - Agregado hook `SubagentStop` → memory-maintenance-hook.js
-   - Agregado hook `SessionEnd` → memory-maintenance-hook.js
+   - Added hook `SubagentStop` → memory-maintenance-hook.js
+   - Added hook `SessionEnd` → memory-maintenance-hook.js
 
 2. `.claude/core/scripts/operativa/memory-maintenance.js`
-   - Agregada función `removeGarbage()`
-   - Modificada función `runMaintenance()` con auto-fix completo
-   - Parámetro `silent` para ejecución sin output
+   - Added function `removeGarbage()`
+   - Modified function `runMaintenance()` with complete auto-fix
+   - Parameter `silent` for execution without output
 
-### Creados
+### Created
 3. `.claude/core/scripts/operativa/memory-maintenance-hook.js`
    - Hook script para ejecución automática
    - Silent mode (no console output)
@@ -278,33 +278,33 @@ grep -A 5 "memory-maintenance-hook" .claude/settings.local.json
 
 ---
 
-## DIFERENCIAS: MANUAL vs AUTO
+## DIFFERENCES: MANUAL vs AUTO
 
 ### Manual (DEBUG)
 ```bash
 node .claude/core/scripts/operativa/memory-maintenance.js
 ```
-- Output completo a consola
-- Reporte detallado
-- Para debug/verificación
+- Complete output to console
+- Detailed report
+- For debug/verification
 
 ### Auto (PRODUCTION)
 ```bash
 node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop
 ```
 - Silent (no output)
-- Log a archivo
-- Se ejecuta en hooks automáticamente
+- Log to file
+- Executes in hooks automatically
 
 ---
 
-## ESTADO DEL SISTEMA
+## SYSTEM STATUS
 
 **Fecha**: 2026-02-20
 **Versión**: v10.3.2
 **Modo**: AUTOPILOT ✓
 
-**Checks realizados**:
+**Checks performed**:
 - [x] FIFO count-based implementado
 - [x] FIFO time-based implementado
 - [x] Hooks SubagentStop configurados
@@ -313,8 +313,8 @@ node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop
 - [x] Logging automático configurado
 - [x] Test de ejecución: PASSED (6 garbage eliminados)
 
-**Sistema**: 100% autónomo. No requiere intervención.
+**System**: 100% autonomous. No intervention required.
 
 ---
 
-*Documento creado: 2026-02-20 | MAIS+ Framework v10.3.2*
+*Document created: 2026-02-20 | MAIS+ Framework v10.3.2*

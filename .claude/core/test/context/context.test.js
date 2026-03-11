@@ -24,20 +24,20 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.yellow}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
+
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
 const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/context-tests');
 const CACHE_DIR = path.join(PROJECT_ROOT, '.claude/Framework/cache');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  CONTEXT SCRIPTS - Test Suite v1.0');
-console.log('  RESEARCH-04: C1 + C2 Implementation');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // Ensure temp directory
 if (!fs.existsSync(TEMP_DIR)) {
@@ -79,12 +79,12 @@ function parseJSON(str) {
 // ============================================
 // TEST SUITE 1: Context Compressor (C1)
 // ============================================
-console.log('\n' + colors.cyan + '--- C1: Context Compressor ---' + colors.reset);
+
 
 const compressorPath = path.join(SCRIPTS_DIR, 'context/compressor.js');
 
 // TEST 1.1: Compressor exists
-console.log('\n[TEST 1.1] Compressor script exists');
+
 if (fs.existsSync(compressorPath)) {
   pass('compressor.js exists at core/scripts/context/');
 } else {
@@ -92,7 +92,7 @@ if (fs.existsSync(compressorPath)) {
 }
 
 // TEST 1.2: Compressor --stats mode
-console.log('\n[TEST 1.2] Compressor --stats mode');
+
 const statsResult = runScript(compressorPath, '--stats');
 if (statsResult.success && statsResult.output.includes('COMPRESSION STATS')) {
   pass('--stats outputs compression statistics');
@@ -101,7 +101,7 @@ if (statsResult.success && statsResult.output.includes('COMPRESSION STATS')) {
 }
 
 // TEST 1.3: Compressor --dry-run mode
-console.log('\n[TEST 1.3] Compressor --dry-run mode');
+
 const dryRunResult = runScript(compressorPath, '--dry-run');
 const dryRunData = parseJSON(dryRunResult.output);
 if (dryRunData && dryRunData.dry_run === true && dryRunData.files_processed) {
@@ -112,7 +112,7 @@ if (dryRunData && dryRunData.dry_run === true && dryRunData.files_processed) {
 }
 
 // TEST 1.4: Compression preserves entry count
-console.log('\n[TEST 1.4] Compression preserves entry count');
+
 if (dryRunData && dryRunData.files_processed[0]) {
   const file = dryRunData.files_processed[0];
   if (file.before === file.after) {
@@ -123,7 +123,7 @@ if (dryRunData && dryRunData.files_processed[0]) {
 }
 
 // TEST 1.5: Compression keeps recent entries full
-console.log('\n[TEST 1.5] Compression keeps recent entries full');
+
 if (dryRunData && dryRunData.files_processed[0]?.stats) {
   const stats = dryRunData.files_processed[0].stats;
   if (stats.kept_full === 7) {
@@ -136,12 +136,12 @@ if (dryRunData && dryRunData.files_processed[0]?.stats) {
 // ============================================
 // TEST SUITE 2: Incremental Updater (C2)
 // ============================================
-console.log('\n' + colors.cyan + '--- C2: Incremental Memory Updater ---' + colors.reset);
+
 
 const incrementalPath = path.join(SCRIPTS_DIR, 'memory/incremental-updater.js');
 
 // TEST 2.1: Updater exists
-console.log('\n[TEST 2.1] Incremental updater script exists');
+
 if (fs.existsSync(incrementalPath)) {
   pass('incremental-updater.js exists at core/scripts/memory/');
 } else {
@@ -149,7 +149,7 @@ if (fs.existsSync(incrementalPath)) {
 }
 
 // TEST 2.2: Updater status mode
-console.log('\n[TEST 2.2] Updater status mode');
+
 const statusResult = runScript(incrementalPath, 'status');
 if (statusResult.success && statusResult.output.includes('INCREMENTAL MEMORY STATUS')) {
   pass('status command shows pending deltas');
@@ -158,7 +158,7 @@ if (statusResult.success && statusResult.output.includes('INCREMENTAL MEMORY STA
 }
 
 // TEST 2.3: Append and compact cycle
-console.log('\n[TEST 2.3] Append and compact cycle');
+
 
 // First, check current pending count
 const beforeStatus = runScript(incrementalPath, 'status');
@@ -213,7 +213,7 @@ if (appendResult.success) {
 }
 
 // TEST 2.4: Delta file location
-console.log('\n[TEST 2.4] Delta file location');
+
 const deltaFile = path.join(CACHE_DIR, 'memory-deltas.jsonl');
 if (fs.existsSync(deltaFile)) {
   pass('Delta file created at Framework/cache/memory-deltas.jsonl');
@@ -224,12 +224,12 @@ if (fs.existsSync(deltaFile)) {
 // ============================================
 // TEST SUITE 3: MWS Integration
 // ============================================
-console.log('\n' + colors.cyan + '--- MWS Integration ---' + colors.reset);
+
 
 const mwsPath = path.join(SCRIPTS_DIR, 'preflight/mws.js');
 
 // TEST 3.1: MWS --status includes compression stats
-console.log('\n[TEST 3.1] MWS --status includes compression stats');
+
 const mwsStatus = runScript(mwsPath, '--status');
 // Check full output, not truncated
 if (mwsStatus.success && mwsStatus.output.includes('Compression Stats:')) {
@@ -244,7 +244,7 @@ if (mwsStatus.success && mwsStatus.output.includes('Compression Stats:')) {
 }
 
 // TEST 3.2: MWS shows compression percentage
-console.log('\n[TEST 3.2] MWS shows compression percentage');
+
 if (mwsStatus.output.includes('compressed (') && mwsStatus.output.includes('%)')) {
   pass('Compression percentage displayed');
 } else {
@@ -254,12 +254,12 @@ if (mwsStatus.output.includes('compressed (') && mwsStatus.output.includes('%)')
 // ============================================
 // TEST SUITE 4: TF-IDF Search (C3)
 // ============================================
-console.log('\n' + colors.cyan + '--- C3: TF-IDF Search ---' + colors.reset);
+
 
 const tfidfPath = path.join(SCRIPTS_DIR, 'context/tfidf-search.js');
 
 // TEST 4.1: TF-IDF script exists
-console.log('\n[TEST 4.1] TF-IDF search script exists');
+
 if (fs.existsSync(tfidfPath)) {
   pass('tfidf-search.js exists at core/scripts/context/');
 } else {
@@ -267,7 +267,7 @@ if (fs.existsSync(tfidfPath)) {
 }
 
 // TEST 4.2: Build index
-console.log('\n[TEST 4.2] Build TF-IDF index');
+
 const tfidfIndexResult = runScript(tfidfPath, '--index');
 if (tfidfIndexResult.success && tfidfIndexResult.output.includes('Index saved')) {
   pass('Index builds successfully');
@@ -282,7 +282,7 @@ if (tfidfIndexResult.success && tfidfIndexResult.output.includes('Index saved'))
 }
 
 // TEST 4.3: Index status
-console.log('\n[TEST 4.3] Index status');
+
 const tfidfStatusResult = runScript(tfidfPath, '--status');
 if (tfidfStatusResult.success && tfidfStatusResult.output.includes('Documents:') && tfidfStatusResult.output.includes('Terms:')) {
   pass('Index status shows statistics');
@@ -291,7 +291,7 @@ if (tfidfStatusResult.success && tfidfStatusResult.output.includes('Documents:')
 }
 
 // TEST 4.4: Search functionality
-console.log('\n[TEST 4.4] Search functionality');
+
 const tfidfSearchResult = runScript(tfidfPath, 'framework');
 if (tfidfSearchResult.success && tfidfSearchResult.output.includes('TF-IDF SEARCH RESULTS')) {
   pass('Search returns formatted results');
@@ -306,7 +306,7 @@ if (tfidfSearchResult.success && tfidfSearchResult.output.includes('TF-IDF SEARC
 }
 
 // TEST 4.5: Type filter
-console.log('\n[TEST 4.5] Type filter works');
+
 const tfidfTypeResult = runScript(tfidfPath, 'memory --type=agent');
 if (tfidfTypeResult.success && tfidfTypeResult.output.includes('(agent)')) {
   pass('Type filter restricts search to agent type');
@@ -317,7 +317,7 @@ if (tfidfTypeResult.success && tfidfTypeResult.output.includes('(agent)')) {
 }
 
 // TEST 4.6: Index file exists
-console.log('\n[TEST 4.6] Index file created');
+
 const indexPath = path.join(CACHE_DIR, 'tfidf-index.json');
 if (fs.existsSync(indexPath)) {
   pass('Index file exists at Framework/cache/tfidf-index.json');
@@ -329,7 +329,7 @@ if (fs.existsSync(indexPath)) {
 }
 
 // TEST 4.7: Index structure valid
-console.log('\n[TEST 4.7] Index structure valid');
+
 if (fs.existsSync(indexPath)) {
   try {
     const index = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
@@ -348,23 +348,23 @@ if (fs.existsSync(indexPath)) {
 // ============================================
 // Summary
 // ============================================
-console.log('\n' + colors.cyan + '========================================');
-console.log('  TEST SUMMARY');
-console.log('========================================' + colors.reset);
+
+
+
 
 const total = passed + failed;
 const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
 
-console.log(`\n  Passed:   ${colors.green}${passed}${colors.reset}`);
-console.log(`  Failed:   ${colors.red}${failed}${colors.reset}`);
-console.log(`  Warnings: ${colors.yellow}${warnings}${colors.reset}`);
-console.log(`  Total:    ${total}`);
-console.log(`  Coverage: ${pct}%\n`);
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '  All context scripts tests PASSED!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.yellow + '  Some tests FAILED - review output above' + colors.reset);
+
   process.exit(1);
 }

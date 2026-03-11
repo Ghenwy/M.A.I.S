@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ TUI Dashboard v1.0
@@ -13,11 +14,28 @@
  *
  * Usage:
  *   node tui-dashboard.js --project=web-dashboard-0001 [--inline]
+ *
+ * Rendering extracted to tui-renderer.js (LOC gate compliance AP-TECH-002).
  */
 
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+
+const {
+  detectColorSupport,
+  makeColorFn,
+  clearScreen,
+  hr,
+  pad,
+  renderHeader,
+  renderStatus,
+  renderCurrent,
+  renderRecentLog,
+  renderStats,
+  renderFooter,
+  renderHelp
+} = require('./tui-renderer');
 
 // ============================================================================
 // CONFIGURATION
@@ -68,155 +86,8 @@ let state = {
   updateCount: 0
 };
 
-// ============================================================================
-// UTILITIES
-// ============================================================================
-
-/**
- * @owner mais_ops_docs_one
- * Detect color support based on environment
- */
-function detectColorSupport() {
-  if (CONFIG.colorSupport === 'never') return false;
-  if (CONFIG.colorSupport === 'always') return true;
-
-  // Check CI environments
-  if (process.env.CI || process.env.GITHUB_ACTIONS) {
-    return true; // Most CI supports ANSI
-  }
-
-  // Check TERM variable (Unix-like)
-  const term = process.env.TERM || '';
-  if (term.includes('color') || term.includes('xterm') || term.includes('screen')) {
-    return true;
-  }
-
-  // Check Windows
-  if (process.platform === 'win32') {
-    // Windows 10+ supports ANSI colors
-    const version = process.version.replace('v', '').split('.').map(Number);
-    // Node.js 4+ on Windows 10+ supports ANSI
-    return true;
-  }
-
-  // Default: try to enable
-  return true;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Safe color wrapper
- */
-function color(text, colorName) {
-  if (!state.colorEnabled) return text;
-  const code = COLORS[colorName];
-  return code ? `${code}${text}${COLORS.reset}` : text;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Format seconds to HH:MM:SS
- */
-function formatTime(seconds) {
-  if (!isFinite(seconds) || seconds < 0) return '--:--:--';
-
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-
-  const pad = (n) => n.toString().padStart(2, '0');
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Format duration in human readable
- */
-function formatDuration(seconds) {
-  if (!isFinite(seconds) || seconds < 0) return '--m --s';
-
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return `${m}m ${s.toString().padStart(2, '0')}s`;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Create ASCII progress bar
- */
-function makeProgressBar(current, total, width = CONFIG.progressBarWidth) {
-  if (!isFinite(total) || total <= 0) {
-    return '[' + '.'.repeat(width) + '] 0%';
-  }
-
-  // Calculate filled/empty, ensuring they're within bounds
-  let filled = Math.floor((current / total) * width);
-  let empty = width - filled;
-  // Clamp percent between 0 and 100
-  const percent = Math.max(0, Math.min(Math.floor((current / total) * 100), 100));
-
-  // Handle edge case when current >= total
-  if (filled > width) filled = width;
-  if (empty < 0) empty = 0;
-
-  const bar = color('#'.repeat(filled), 'green') + '.'.repeat(empty);
-  return `[${bar}] ${percent.toString().padStart(3)}%`;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Get status icon (ASCII-only)
- */
-function getStatusIcon(status) {
-  const icons = {
-    RUNNING: color('[RUN]', 'yellow'),
-    COMPLETED: color('[OK]', 'green'),
-    FAILED: color('[ERR]', 'red'),
-    BLOCKED: color('[WAIT]', 'cyan'),
-    PAUSED: color('[PAUSE]', 'yellow'),
-    SKIPPED: color('[SKIP]', 'dim'),
-    ABORTED: color('[ABORT]', 'red'),
-    INITIALIZING: color('[INIT]', 'cyan'),
-    NOT_STARTED: color('[PEND]', 'dim')
-  };
-  return icons[status] || '[?]';
-}
-
-/**
- * @owner mais_ops_docs_one
- * Clear screen (cross-platform)
- */
-function clearScreen() {
-  // ANSI escape codes work on most modern terminals
-  process.stdout.write('\x1b[2J'); // Clear screen
-  process.stdout.write('\x1b[0f'); // Move cursor to top-left
-  process.stdout.write('\x1b[H');  // Alternative: home cursor
-}
-
-/**
- * @owner mais_ops_docs_one
- * Create horizontal rule
- */
-function hr(width = 60) {
-  return color('='.repeat(width), 'dim');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Pad string to width
- */
-function pad(str, width, align = 'left') {
-  const s = str.toString();
-  if (s.length >= width) return s.substring(0, width);
-
-  const padding = ' '.repeat(width - s.length);
-  if (align === 'right') return padding + s;
-  if (align === 'center') {
-    const half = Math.floor((width - s.length) / 2);
-    return ' '.repeat(half) + s + ' '.repeat(width - s.length - half);
-  }
-  return s + padding;
-}
+// color function -- initialised in start() after colorEnabled is set
+let color = (text) => text;
 
 // ============================================================================
 // DATA LOADING
@@ -227,7 +98,6 @@ function pad(str, width, align = 'left') {
  * Find latest progress file
  */
 function findProgressFile(projectId) {
-  // Get project root by going up from __dirname (scripts/executor -> core -> .claude -> project root)
   const scriptDir = __dirname;
   const executorDir = path.dirname(scriptDir); // core/scripts
   const coreDir = path.dirname(executorDir);    // core
@@ -277,315 +147,40 @@ function loadProgress(progressFile) {
 }
 
 // ============================================================================
-// RENDERING
+// RULES PANEL (optional)
+// ============================================================================
+
+// Import rules panel rendering
+const { loadRulesData: loadRulesDataModule, renderRulesPanel: renderRulesPanelModule } = require('./dashboard/dashboard-rules');
+
+function loadRulesData() {
+  const claudeDir = path.resolve(__dirname, '../../../');
+  return loadRulesDataModule(claudeDir);
+}
+
+function renderRulesPanel(rulesData) {
+  return renderRulesPanelModule(rulesData, color, (w) => hr(w, color), pad);
+}
+
+// ============================================================================
+// MAIN RENDER
 // ============================================================================
 
 /**
  * @owner mais_ops_docs_one
- * Render header section
+ * Main render function -- assembles all sections
  */
-function renderHeader(progress) {
-  const projectId = progress.project_id || progress.plan_id || 'Unknown';
-  const executorId = progress.executor_id || '';
-
-  const lines = [
-    '',
-    color('MAIS+ Executor v2.0', 'bold') + ' | ' + color(projectId, 'cyan'),
-    hr(60)
-  ];
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render status section
- */
-function renderStatus(progress) {
-  const status = progress.status || 'UNKNOWN';
-  const icon = getStatusIcon(status);
-
-  const completed = progress.execution_state?.completed_subphases?.length || 0;
-  const failed = progress.execution_state?.failed_subphases?.length || 0;
-  const blocked = progress.execution_state?.blocked_subphases?.length || 0;
-  const total = progress.total_subphases || 0;
-
-  // Calculate progress - clamp currentTotal to never exceed total
-  const currentTotal = completed + failed + blocked;
-  const actualCurrent = Math.min(currentTotal, total); // Never exceed total
-  const percent = total > 0 ? Math.floor((actualCurrent / total) * 100) : 0;
-
-  // ETA calculation
-  const timing = progress.timing || {};
-  const started = timing.started_at ? new Date(timing.started_at) : null;
-  const eta = timing.eta_seconds || null;
-
-  const elapsed = started ? Math.floor((Date.now() - started.getTime()) / 1000) : 0;
-
-  const lines = [
-    '',
-    pad(`Status: ${icon} ${status}`, 40) + pad(`Progress: ${actualCurrent}/${total}`, 20),
-    pad(`${makeProgressBar(actualCurrent, total)}`, 40) + pad(`${percent}%`, 10),
-    pad(`Elapsed: ${formatDuration(elapsed)}`, 20) + pad(`ETA: ${formatDuration(eta || 0)}`, 20)
-  ];
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render current subphase section
- */
-function renderCurrent(progress) {
-  const current = progress.execution_state?.current_subphase;
-  const phase = progress.execution_state?.current_phase;
-
-  let lines = ['', color('Current:', 'bold')];
-
-  if (current) {
-    const subphaseInfo = progress.plan?.phases?.[phase]?.subphases?.find(sp => sp.id === current);
-    const name = subphaseInfo?.name || current;
-    const agent = subphaseInfo?.assigned_agent || subphaseInfo?.agent || 'Unknown';
-
-    lines.push(`  Subphase: ${color(current, 'cyan')}`);
-    lines.push(`  Name: ${name}`);
-    lines.push(`  Agent: ${color(agent, 'magenta')}`);
-  } else {
-    lines.push('  ' + color('No active subphase', 'dim'));
-  }
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render recent log
- */
-function renderRecentLog(progress) {
-  const completed = progress.execution_state?.completed_subphases || [];
-  const recent = completed.slice(-CONFIG.maxLogLines).reverse();
-
-  let lines = ['', color('Recent Activity:', 'bold')];
-
-  if (recent.length === 0) {
-    lines.push('  ' + color('No activity yet', 'dim'));
-  } else {
-    for (const id of recent) {
-      lines.push(`  ${getStatusIcon('COMPLETED')} ${id}`);
-    }
-  }
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render stats section
- */
-function renderStats(progress) {
-  const healing = progress.self_healing || {};
-  const retries = healing.auto_retries || 0;
-  const patches = healing.auto_patches || 0;
-
-  const lines = [
-    '',
-    color('Self-Healing:', 'bold') +
-      ` Retries: ${color(retries.toString(), 'cyan')} | ` +
-      `Patches: ${color(patches.toString(), 'cyan')}`
-  ];
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render footer with keybindings
- */
-function renderFooter() {
-  const bindings = [
-    ['q', 'Quit'],
-    ['p', 'Pause'],
-    ['r', 'Retry'],
-    ['s', 'Skip'],
-    ['h', 'Help']
-  ];
-
-  const bindingStr = bindings
-    .map(([k, v]) => color(k, 'bold') + ':' + v)
-    .join(' | ');
-
-  const lines = [
-    '',
-    hr(60),
-    color('Keybindings: ', 'dim') + bindingStr,
-    ''
-  ];
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render help overlay
- */
-function renderHelp() {
-  const lines = [
-    '',
-    hr(60),
-    color('MAIS+ TUI Dashboard - Help', 'bold'),
-    '',
-    color('Keybindings:', 'bold'),
-    '  ' + color('q', 'bold') + ' - Quit (with confirmation)',
-    '  ' + color('p', 'bold') + ' - Pause/resume execution',
-    '  ' + color('r', 'bold') + ' - Retry current subphase',
-    '  ' + color('s', 'bold') + ' - Skip current subphase (with confirmation)',
-    '  ' + color('h', 'bold') + ' - Show this help',
-    '  ' + color('Ctrl+C', 'bold') + ' - Force quit',
-    '',
-    color('Status Icons:', 'bold'),
-    '  ' + color('[RUN]', 'yellow') + '  - Currently executing',
-    '  ' + color('[OK]', 'green') + '   - Completed successfully',
-    '  ' + color('[ERR]', 'red') + '   - Failed with error',
-    '  ' + color('[WAIT]', 'cyan') + '  - Waiting/blocked',
-    '  ' + color('[SKIP]', 'dim') + '  - Skipped',
-    '  ' + color('[PAUSE]', 'yellow') + ' - Paused',
-    '',
-    color('Press any key to return...', 'dim'),
-    hr(60),
-    ''
-  ];
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Load rules compliance data from health report + maisMemory
- */
-function loadRulesData() {
-  const claudeDir = path.resolve(__dirname, '../../../');
-  const reportPath = path.join(
-    claudeDir,
-    'Framework/reports/hardening/latest/framework_health_report.json'
-  );
-  const memoryPath = path.join(claudeDir, 'Memory/maisMemory.json');
-
-  const result = { reportFound: false, report: null, violations: [], reportPath };
-
-  try {
-    if (fs.existsSync(reportPath)) {
-      result.report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
-      result.reportFound = true;
-    }
-  } catch (e) { /* ignore */ }
-
-  try {
-    if (fs.existsSync(memoryPath)) {
-      const memory = JSON.parse(fs.readFileSync(memoryPath, 'utf8'));
-      const negatives = (memory.behaviors && memory.behaviors.negative) || [];
-      result.violations = negatives
-        .filter(e => e.id && e.id.startsWith('N-RULE-'))
-        .slice(-5)
-        .reverse();
-    }
-  } catch (e) { /* ignore */ }
-
-  return result;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Render rules compliance panel (5 metrics)
- */
-function renderRulesPanel(rulesData) {
-  const lines = [
-    '',
-    hr(60),
-    color('Rules Compliance Panel', 'bold'),
-    hr(60)
-  ];
-
-  if (!rulesData || !rulesData.reportFound) {
-    lines.push('');
-    lines.push('  ' + color('[NO DATA]', 'yellow') + ' Health report not found.');
-    lines.push('  Run: node .claude/core/scripts/hardening/framework-health.js --check all');
-    lines.push('');
-    return lines.join('\n');
-  }
-
-  const report = rulesData.report;
-  const findings = report.findings || [];
-
-  // Metric 1: Enforcement Rate
-  const totalRuleFiles = 16;
-  const checksRan = (report.checks_ran || []).includes('rules');
-  const automatedFindings = findings.filter(f =>
-    (f.source || '').includes('rules-frontmatter') && f.severity === 'INFO'
-  ).length;
-  const enforcementColor = checksRan
-    ? (automatedFindings >= 12 ? 'green' : automatedFindings >= 8 ? 'yellow' : 'red')
-    : 'dim';
-  const enforcementText = checksRan
-    ? `${automatedFindings}/${totalRuleFiles} automated (${Math.round((automatedFindings / totalRuleFiles) * 100)}%)`
-    : 'Run --check rules for data';
-
-  // Metric 2: Drift Warnings
-  const driftFindings = findings.filter(f => (f.source || '').includes('rules-drift'));
-  const driftCount = driftFindings.length;
-  const driftColor = driftCount === 0 ? 'green' : driftCount <= 3 ? 'yellow' : 'red';
-
-  // Metric 3: Recent Violations (from maisMemory N-RULE-*)
-  const violations = rulesData.violations || [];
-
-  // Metric 4: File Health (LOC violations)
-  const locFindings = findings.filter(f =>
-    (f.code || '').includes('LOC') || (f.source || '').includes('file-limits')
-  );
-  const fileHealthOk = locFindings.length === 0;
-
-  // Metric 5: Last Health Run
-  const runTimestamp = report.timestamp || report.generated_at || null;
-  const runStatus = report.status || report.gate || 'UNKNOWN';
-  const runDisplay = runTimestamp
-    ? new Date(runTimestamp).toISOString().replace('T', ' ').substring(0, 16) + ' | ' + runStatus
-    : 'Never';
-  const runColor = runStatus === 'PASS' ? 'green' : runStatus === 'WARN' ? 'yellow' : 'red';
-
-  lines.push('');
-  lines.push(`  Enforcement Rate:  ${color(enforcementText, enforcementColor)}`);
-  lines.push(`  Drift Warnings:    ${color(driftCount + ' rule(s) with copy drift', driftColor)}`);
-
-  if (violations.length > 0) {
-    lines.push(`  Recent Violations:`);
-    for (const v of violations) {
-      lines.push(`    ${color('[' + v.id + ']', 'red')} ${v.code || v.pattern || ''}`);
-    }
-  } else {
-    lines.push(`  Recent Violations: ${color('None', 'green')}`);
-  }
-
-  lines.push(`  File Health:       ${color('All files within LOC limits: ' + (fileHealthOk ? 'YES' : 'NO'), fileHealthOk ? 'green' : 'red')}`);
-  lines.push(`  Last Health Run:   ${color(runDisplay, runColor)}`);
-  lines.push('');
-
-  return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Main render function
- */
-function render(progress, showHelp = false, rulesData = null) {
+function render(progress, showHelp, rulesData) {
   const safeProgress = progress || {};
   const output = [
-    renderHeader(safeProgress),
-    showHelp ? renderHelp() : (
-      renderStatus(safeProgress) +
-      renderCurrent(safeProgress) +
-      renderRecentLog(safeProgress) +
-      renderStats(safeProgress) +
+    renderHeader(safeProgress, color),
+    showHelp ? renderHelp(color) : (
+      renderStatus(safeProgress, CONFIG.progressBarWidth, color) +
+      renderCurrent(safeProgress, color) +
+      renderRecentLog(safeProgress, CONFIG.maxLogLines, color) +
+      renderStats(safeProgress, color) +
       (CONFIG.rules ? renderRulesPanel(rulesData) : '') +
-      renderFooter()
+      renderFooter(color)
     )
   ];
 
@@ -628,8 +223,9 @@ function update() {
  * Start dashboard
  */
 function start() {
-  // Detect color support
-  state.colorEnabled = detectColorSupport();
+  // Detect color support and initialise color fn
+  state.colorEnabled = detectColorSupport(CONFIG.colorSupport);
+  color = makeColorFn(state.colorEnabled, COLORS);
 
   // Find progress file
   progressFile = findProgressFile(CONFIG.project);
@@ -662,17 +258,16 @@ function start() {
       switch (key.name) {
         case 'q':
           cleanup();
-          console.log('\n' + color('Dashboard closed.', 'cyan'));
           process.exit(0);
           break;
         case 'p':
           state.paused = !state.paused;
           if (state.paused) {
             clearInterval(intervalId);
-            console.log('\n' + color('Paused. Press p to resume.', 'yellow'));
+
           } else {
             intervalId = setInterval(update, CONFIG.refreshInterval);
-            console.log('\n' + color('Resumed.', 'green'));
+
           }
           break;
         case 'h':
@@ -681,7 +276,7 @@ function start() {
           break;
         case 'r':
         case 's':
-          console.log('\n' + color(`${key.name.toUpperCase()} not implemented in detached mode.`, 'yellow'));
+
           break;
       }
     });
@@ -763,7 +358,7 @@ Examples:
 // Handle graceful shutdown
 process.on('SIGINT', () => {
   cleanup();
-  console.log('\n' + color('Dashboard closed.', 'cyan'));
+
   process.exit(0);
 });
 

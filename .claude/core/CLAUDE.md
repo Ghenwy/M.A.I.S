@@ -16,26 +16,24 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   `-- github.md        # GitHub API operations
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 18 utils, see below
-|   |-- a11y/            # a11y-quick-checks.js
+|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below
 |   |-- build/           # agent-indexer.js
 |   |-- changelog/       # generate.js, install-hook.js
 |   |-- github/          # github-actions.js (CLI helper)
 |   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js
 |   |-- executor/        # tui-dashboard.js
 |   |-- legion/          # sync-legion-agents.js
-|   |-- notifications/   # Telegram notification system (7 modules)
+|   |-- notifications/   # Telegram notification system (14 modules)
 |   |-- operativa/       # memory-bank-writer.js
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
 |   |-- research/        # parallel-aggregator.js
 |   |-- script_*/        # Command-specific scripts
 |   |-- setup/           # mcp-setup.js, mais-start.js
-|   `-- toon/            # toon-manager.js, toon-sync.js
-|-- templates/           # MIGRATED -> .claude/templates/ (legacy symlink)
-`-- test/                # Test framework (22+ suites)
+|   `-- toon/            # toon-manager.js
+`-- test/                # Test framework (38 suites)
     |-- runner.js        # Master test runner
-    |-- integration/     # Integration tests (v10.3.2+) ⭐
+    |-- integration/     # Integration tests (v10.3.2+)
     |   |-- test-full-pipeline.js
     |   |-- test-prd-to-plan.js
     |   `-- test-plan-to-executor.js
@@ -68,7 +66,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
-| scripts/notifications/index.js | Telegram notifications (init/notify/shutdown) |
+| scripts/notifications/notification-hook.js | Telegram notifications (lifecycle hook bridge) |
 | scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
 
 ---
@@ -79,7 +77,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 | PlayBook | Purpose | Verified |
 |----------|---------|----------|
-| github.md | GitHub API operations (15 sections) | 2026-02-19 |
+| github.md | GitHub API operations (15 sections + Phase 2-4 + WebOS) | 2026-03-06 |
 | framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
 | gitlab.md | GitLab API v4 operations (pipelines, issues, MRs, registry) | 2026-02-27 |
 | remote-workspace-setup.md | Remote workspace config for headless Ubuntu servers | DRAFT |
@@ -88,11 +86,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ---
 
-## Shared Utilities (18)
+## Shared Utilities (35)
 
-All 18 utilities in `.claude/core/scripts/shared/` — use these to eliminate code duplication:
-
-`file-utils.js` / `sequence-manager.js` / `resolver-base.js` / `preflight-protocol.js` / `spec-validator.js` / `compatibility-bridge.js` / `toon-helper.js` / `state-sync.js` / `batch-runner.js` / `progress-indicator.js` / `phase-checkpoint.js` / `state-bridge.js` / `output-chunker.js` / `constraint-validator.js` / `chunk-integration.js` / `project-root.js` / `minimum-subphases.js` / `settings-loader.js`
+All 35 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication. Core: `file-utils.js`, `project-root.js`, `settings-loader.js`, `yaml-loader.js`. Pipeline: 14 pipeline-*.js modules. State: `state-sync.js`, `state-bridge.js`. Others: arg-parser, batch-runner, chunk-integration, constraint-validator, frontmatter-parser, framework-initializer, minimum-subphases, output-chunker, phase-checkpoint, preflight-protocol, progress-indicator, resolver-base, sequence-manager, spec-validator, toon-helper. See directory for details.
 
 ---
 *MAIS+ Framework v10.3.2 | Core Module*

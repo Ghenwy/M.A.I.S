@@ -20,10 +20,10 @@ Deterministic plan executor. Zero-early-exit guarantee. Mandatory subphase marki
 ---
 
 ## CRITICAL: COMPLETE EXECUTION RULE
-- FULL_EXECUTION_MANDATORY: Este comando DEBE ejecutarse COMPLETO sin interrupciones.
-- STOP_CONDITIONS (UNICO): E7 Final Validation completada EXITOSAMENTE.
-- NO_STOP: Errores recuperables -> AUTO-RETRY (E11 Self-Healing) -> CONTINUAR.
-- ABORT_ONLY: Critical blocker insolucionable tras 3 reintentos + E11 agotado.
+- FULL_EXECUTION_MANDATORY: This command MUST execute COMPLETELY without interruptions.
+- STOP_CONDITIONS (ONLY): E7 Final Validation completed SUCCESSFULLY.
+- NO_STOP: Recoverable errors -> AUTO-RETRY (E11 Self-Healing) -> CONTINUE.
+- ABORT_ONLY: Critical blocker unresolvable after 3 retries + E11 exhausted.
 
 ---
 

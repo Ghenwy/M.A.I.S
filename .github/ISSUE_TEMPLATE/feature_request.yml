@@ -1,0 +1,117 @@
+name: "Feature Request"
+description: "Propose a new feature or improvement for MAIS+ Framework"
+title: "feat(<scope>): "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## MAIS+ Feature Request
+        Complete all mandatory fields. The more context, the better the implementation.
+
+  - type: input
+    id: scope
+    attributes:
+      label: Scope / Affected module
+      description: "Main component: agents, core, skills, commands, rules, webos, framework, dashboard, telegram"
+      placeholder: "e.g.: agents, core/scripts, webos/shell"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or need
+      description: "What problem does this solve? What pain exists today? Be specific and quantify if possible."
+      placeholder: |
+        Hoy, cuando ejecuto /mais_executor con 5+ fases, no hay forma de saber
+        el progreso sin leer el terminal completo. Esto obliga a revisar ~200 lineas
+        de output para encontrar en que fase esta.
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: "How should it work? Describe the expected behavior."
+      placeholder: |
+        Un progress bar inline que muestre: fase actual / total, % completado,
+        y tiempo estimado restante. Visible en TUI y terminal.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority (DevFamily)
+      description: "P0=critical P1=high P2=medium P3=low"
+      options:
+        - P0 - Critical (blocks work)
+        - P1 - High (impacts productivity)
+        - P2 - Medium (notable improvement)
+        - P3 - Low (nice to have)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizon
+      description: "When should this be implemented?"
+      options:
+        - NOW (this week)
+        - SOON (this month)
+        - LATER (backlog)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope_matrix
+    attributes:
+      label: Estimated Scope Matrix
+      description: "Estimated complexity per MAIS+ Scope Matrix"
+      options:
+        - PoC (<2.5h IA)
+        - MVP (<5h IA)
+        - "MVP+ (<8.3h IA)"
+        - Production (<20h IA)
+        - Enterprise (<50h IA)
+        - Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: "Verifiable conditions that define DONE. Use checklist."
+      placeholder: |
+        - [ ] Progress bar visible en TUI con fase actual/total
+        - [ ] Porcentaje de completado actualizado en tiempo real
+        - [ ] Tests unitarios para el calculo de progreso
+        - [ ] Documentado en commands/CLAUDE.md
+      value: |
+        - [ ] Funcionalidad implementada y verificada
+        - [ ] Tests relevantes pasan (runner.js --all)
+        - [ ] Sin regresiones en CI (ubuntu + windows)
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: "References, mockups, related issues, links to relevant files. Optional."
+      placeholder: "Related to #9. See .claude/core/scripts/executor/ for context."
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: "Other options evaluated and why they were discarded. Optional."
+      placeholder: "Alternative A: polling via API -- discarded due to additional endpoint complexity."
+    validations:
+      required: false

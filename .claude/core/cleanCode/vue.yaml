@@ -1,129 +1,256 @@
-# .claude/CORE/cleanCodeRules/cleanCode/vue.yaml
-version: "2025.12-Vue-v4"
-stack: { domain: "frontend_vue", language: "Vue 3 (SFC + TS)", philosophy: "clean_code_with_limits" }
-relation_to_general: { load_order: ["general","javascript","typescript","styles","html5","vue"], gates_inherit: true }
-
+version: 2025.12-Vue-v4
+stack:
+  domain: frontend_vue
+  language: Vue 3 (SFC + TS)
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - javascript
+    - typescript
+    - styles
+    - html5
+    - vue
+  gates_inherit: true
 policy:
   severity_actions:
-    critical: ["warn","block","show_metrics"]
-    high:     ["warn","require_review","show_metrics"]
-    medium:   ["warn","show_metrics","autofix"]
-    low:      ["info","show_metrics","autofix"]
-  gates:                       # ademas de CCN<=15, <=125 LOC/fn, <=650 LOC/file, depth<=5 (General)
-    sfc_loc_max: 400           # LOC por .vue (aumentado segun estandares industry)
-    template_depth_max: 8      # anidacion de nodos/condicionales (aumentado)
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
+    sfc_loc_max: 400
+    template_depth_max: 8
     props_per_component_max: 18
     emits_per_component_max: 14
     composables_per_component_max: 14
     prop_drilling_depth_max: 4
     route_bundle_kb_max: 700
-    css_specificity_limit: "0-4-0"
+    css_specificity_limit: 0-4-0
     domxss_forbidden: true
-
 scan:
-  include: ["**/*.vue","**/*.{ts,tsx,js,jsx}"]
-  exclude: ["**/node_modules/**","**/dist/**","**/build/**","**/.git/**","**/.cache/**","**/.next/**","**/.nuxt/**","**/.svelte-kit/**","**/.vite/**","**/.storybook/**","**/.turbo/**","**/.parcel-cache/**","**/.output/**","**/.vercel/**","**/*.spec.*","**/*.stories.*","**/*.d.ts"]
-
+  include:
+    - '**/*.vue'
+    - '**/*.{ts,tsx,js,jsx}'
+  exclude:
+    - '**/node_modules/**'
+    - '**/dist/**'
+    - '**/build/**'
+    - '**/.git/**'
+    - '**/.cache/**'
+    - '**/.next/**'
+    - '**/.nuxt/**'
+    - '**/.svelte-kit/**'
+    - '**/.vite/**'
+    - '**/.storybook/**'
+    - '**/.turbo/**'
+    - '**/.parcel-cache/**'
+    - '**/.output/**'
+    - '**/.vercel/**'
+    - '**/*.spec.*'
+    - '**/*.stories.*'
+    - '**/*.d.ts'
 core_principles:
-  - composition_api_first: true            # <script setup> preferido
-  - state_local_first: true                # Pinia/Store solo para cross-feature
+  - composition_api_first: true
+  - state_local_first: true
   - templates_pure_min_logic: true
   - lazy_routes_by_default: true
   - side_effects_outside_render: true
   - a11y_semantics_respected: true
-
 anti_patterns:
-  - { id: VUE-OPT-001, name:"Options API en codigo nuevo", severity: medium, detect:{ heuristics:["options_api_detected_in_new_files"] }, remediation:"Usar Composition API (`<script setup>`)." }
-  - { id: VUE-TPL-001, name:"Funciones pesadas en template", severity: high, detect:{ heuristics:["fn_calls_in_template","complex_expressions_in_template"] }, remediation:"Mover a computed/composables; cachear con `computed`." }
-  - { id: VUE-REACT-001, name:"Reactividad rota", severity: high, detect:{ heuristics:["mutate_props","assign_to_computed","ref_value_shadowing"] }, remediation:"No mutar props; usar `emit`/`v-model`; `computed` solo lectura." }
-  - { id: VUE-DRILL-001, name:"Prop drilling (>4 niveles)", severity: medium, detect:{ heuristics:["prop_chain_gt_4"] }, remediation:"`provide/inject` local, slots o store local." }
-  - { id: VUE-DOMXSS-001, name:"`v-html` sin sanitizar", severity: critical, detect:{ patterns:["v-html"] }, remediation:"Evitar; o sanitizar con libreria fiable (DOMPurify)." }
-  - { id: VUE-BUNDLE-001, name:"Bundle ruta >700 KB", severity: high, detect:{ heuristics:["route_bundle_kb_gt_700"] }, remediation:"`defineAsyncComponent`, split por feature, deps ligeras." }
-  - { id: VUE-CSS-001, name:"Especificidad/!important excesivos", severity: medium, detect:{ heuristics:["specificity_over_0_4_0","important_found"] }, remediation:"BEM/utilidades; `:deep()` solo como ultimo recurso." }
-
+  - id: VUE-OPT-001
+    name:"Options API en codigo nuevo": null
+    severity: medium
+    detect:
+      heuristics:
+        - options_api_detected_in_new_files
+    remediation:"Usar Composition API (`<script setup>`).": null
+  - id: VUE-TPL-001
+    name:"Funciones pesadas en template": null
+    severity: high
+    detect:
+      heuristics:
+        - fn_calls_in_template
+        - complex_expressions_in_template
+    remediation:"Mover a computed/composables; cachear con `computed`.": null
+  - id: VUE-REACT-001
+    name:"Reactividad rota": null
+    severity: high
+    detect:
+      heuristics:
+        - mutate_props
+        - assign_to_computed
+        - ref_value_shadowing
+    remediation:"No mutar props; usar `emit`/`v-model`; `computed` solo lectura.": null
+  - id: VUE-DRILL-001
+    name:"Prop drilling (>4 niveles)": null
+    severity: medium
+    detect:
+      heuristics:
+        - prop_chain_gt_4
+    remediation:"`provide/inject` local: null
+    slots o store local.": null
+  - id: VUE-DOMXSS-001
+    name:"`v-html` sin sanitizar": null
+    severity: critical
+    detect:
+      patterns:
+        - v-html
+    remediation:"Evitar; o sanitizar con libreria fiable (DOMPurify).": null
+  - id: VUE-BUNDLE-001
+    name:"Bundle ruta >700 KB": null
+    severity: high
+    detect:
+      heuristics:
+        - route_bundle_kb_gt_700
+    remediation:"`defineAsyncComponent`: null
+    split por feature: null
+    deps ligeras.": null
+  - id: VUE-CSS-001
+    name:"Especificidad/!important excesivos": null
+    severity: medium
+    detect:
+      heuristics:
+        - specificity_over_0_4_0
+        - important_found
+    remediation:"BEM/utilidades; `:deep()` solo como ultimo recurso.": null
 clean_patterns:
   - id: VUE-CLEAN-SFC-001
     name: SFCs pequenos y claros
-    implementation: ["<=400 LOC por SFC; `<script setup lang='ts'>` (actualizado estandares industry).", "Separar UI (template) de logica (composables)."]
+    implementation:
+      - <=400 LOC por SFC; `<script setup lang='ts'>` (actualizado estandares industry).
+      - Separar UI (template) de logica (composables).
   - id: VUE-CLEAN-COMPOSABLES-001
     name: Composables reutilizables
     implementation:
-      - "Prefijo `useX`; sin efectos colaterales al importar."
-      - "Retornar API minima (refs/computed/fns tipadas)."
+      - Prefijo `useX`; sin efectos colaterales al importar.
+      - Retornar API minima (refs/computed/fns tipadas).
   - id: VUE-CLEAN-STATE-001
     name: Estado donde se usa
     implementation:
-      - "Colocar estado local; Pinia solo si cruza limites de componente/feature."
-      - "Derivar con `computed`; no duplicar estado."
+      - Colocar estado local; Pinia solo si cruza limites de componente/feature.
+      - Derivar con `computed`; no duplicar estado.
   - id: VUE-CLEAN-PERF-001
     name: Performance por defecto
     implementation:
-      - "Split por ruta (`defineAsyncComponent`/router lazy)."
-      - "Evitar computeds dependientes de objetos no estables."
+      - Split por ruta (`defineAsyncComponent`/router lazy).
+      - Evitar computeds dependientes de objetos no estables.
   - id: VUE-CLEAN-A11Y-001
     name: A11y en plantillas
     implementation:
-      - "Roles/labels correctos; foco visible; `alt` en imagenes."
-
+      - Roles/labels correctos; foco visible; `alt` en imagenes.
 checks:
-  - { id: VUE-LINT-001,  desc:"ESLint (Vue) sin errores", validate:["eslint_vue_errors==0"], severity: high }
-  - { id: VUE-SFC-001,   desc:"Estructura SFC", validate:["all_sfc_use_script_setup==true","sfc_loc_max<=400"], severity: medium }
-  - { id: VUE-TPL-001,   desc:"Plantillas puras", validate:["template_depth_max<=8","template_calls_count==0"], severity: high }
-  - { id: VUE-STATE-001, desc:"Reactividad correcta", validate:["no_mutate_props==true","no_assign_computed==true"], severity: high }
-  - { id: VUE-DRILL-001, desc:"Prop drilling controlado", validate:["prop_drilling_depth<=4"], severity: medium }
-  - { id: VUE-BUNDLE-001,desc:"Presupuesto por ruta", validate:["route_bundle_js_kb<=700"], severity: high }
-  - { id: VUE-SEC-001,   desc:"Sin sinks inseguros", validate:["no_v_html_without_sanitize==true"], severity: critical }
-  - { id: VUE-CSS-001,   desc:"CSS sano", validate:["max_specificity_triplet<=0-4-0","important_count==0"], severity: medium }
-
+  - id: VUE-LINT-001
+    desc:"ESLint (Vue) sin errores": null
+    validate:
+      - eslint_vue_errors==0
+    severity: high
+  - id: VUE-SFC-001
+    desc:"Estructura SFC": null
+    validate:
+      - all_sfc_use_script_setup==true
+      - sfc_loc_max<=400
+    severity: medium
+  - id: VUE-TPL-001
+    desc:"Plantillas puras": null
+    validate:
+      - template_depth_max<=8
+      - template_calls_count==0
+    severity: high
+  - id: VUE-STATE-001
+    desc:"Reactividad correcta": null
+    validate:
+      - no_mutate_props==true
+      - no_assign_computed==true
+    severity: high
+  - id: VUE-DRILL-001
+    desc:"Prop drilling controlado": null
+    validate:
+      - prop_drilling_depth<=4
+    severity: medium
+  - id: VUE-BUNDLE-001
+    desc:"Presupuesto por ruta": null
+    validate:
+      - route_bundle_js_kb<=700
+    severity: high
+  - id: VUE-SEC-001
+    desc:"Sin sinks inseguros": null
+    validate:
+      - no_v_html_without_sanitize==true
+    severity: critical
+  - id: VUE-CSS-001
+    desc:"CSS sano": null
+    validate:
+      - max_specificity_triplet<=0-4-0
+      - important_count==0
+    severity: medium
 metric_detectors:
   eslint_vue:
-    config: "strict"
-    plugins: ["vue","@typescript-eslint"]
+    config: strict
+    plugins:
+      - vue
+      - '@typescript-eslint'
     rules:
-      "vue/script-setup-uses-vars": "error"
-      "vue/no-mutating-props": "error"
-      "vue/no-v-html": "warn"
-      "vue/no-template-shadow": "error"
-      "vue/no-unused-refs": "error"
-      "@typescript-eslint/no-floating-promises": "error"
+      vue/script-setup-uses-vars: error
+      vue/no-mutating-props: error
+      vue/no-v-html: warn
+      vue/no-template-shadow: error
+      vue/no-unused-refs: error
+      '@typescript-eslint/no-floating-promises': error
   sfc_metrics:
-    sfc_loc: "count_nonblank_lines_per_vue_file"
-    script_setup: "detect_script_setup_lang_ts()"
+    sfc_loc: count_nonblank_lines_per_vue_file
+    script_setup: detect_script_setup_lang_ts()
   template_metrics:
-    depth: "compute_template_ast_depth()"
-    calls: "count_function_calls_in_template()"
+    depth: compute_template_ast_depth()
+    calls: count_function_calls_in_template()
   reactivity_metrics:
-    mutate_props: "find_assignments_to_props()"
-    assign_computed: "find_assignments_to_computed()"
-    prop_chain: "longest_prop_forwarding_chain()"
+    mutate_props: find_assignments_to_props()
+    assign_computed: find_assignments_to_computed()
+    prop_chain: longest_prop_forwarding_chain()
   bundle_metrics:
-    per_route_kb: "vite/webpack analyzer by route"
+    per_route_kb: vite/webpack analyzer by route
   css_metrics:
-    specificity: "max_specificity_triplet"
-    important_count: "count('!important')"
+    specificity: max_specificity_triplet
+    important_count: count('!important')
   security_dom:
-    v_html_used: "search('v-html')"
-    sanitizer_present: "detect_import(DOMPurify|sanitize-html)"
-
+    v_html_used: search('v-html')
+    sanitizer_present: detect_import(DOMPurify|sanitize-html)
 decision_policy:
   gates_eval:
-    sfc:      "FAIL si all_sfc_use_script_setup==false o sfc_loc_max>400"
-    template: "FAIL si depth>8 o template_calls_count>0"
-    state:    "FAIL si no_mutate_props==false o no_assign_computed==false"
-    perf:     "FAIL si route_bundle_js_kb>700"
-    security: "FAIL si v-html sin sanitizar"
-    css:      "FAIL si specificity>0-4-0 o important_count>0"
-  overall_status: "FAIL si >=1 critico o >2 no criticos"
-
+    sfc: FAIL si all_sfc_use_script_setup==false o sfc_loc_max>400
+    template: FAIL si depth>8 o template_calls_count>0
+    state: FAIL si no_mutate_props==false o no_assign_computed==false
+    perf: FAIL si route_bundle_js_kb>700
+    security: FAIL si v-html sin sanitizar
+    css: FAIL si specificity>0-4-0 o important_count>0
+  overall_status: FAIL si >=1 critico o >2 no criticos
 agent_binding:
   expected_outputs:
-    matrix_format: "{rule_id,severity,result,evidence_path,advice}"
+    matrix_format: '{rule_id,severity,result,evidence_path,advice}'
     evidence_examples:
-      - "src/components/Table.vue: options API (VUE-OPT-001)"
-      - "src/views/Home.vue: 3 llamadas en template (VUE-TPL-001)"
-      - "src/components/HtmlSlot.vue: v-html sin sanitizar (VUE-DOMXSS-001)"
+      - 'src/components/Table.vue: options API (VUE-OPT-001)'
+      - 'src/views/Home.vue: 3 llamadas en template (VUE-TPL-001)'
+      - 'src/components/HtmlSlot.vue: v-html sin sanitizar (VUE-DOMXSS-001)'
   autofix_guidance:
-    - "Migrar a `<script setup>`; extraer logica a composables `useX`."
-    - "Mover funciones pesadas del template a `computed`/composables."
-    - "Eliminar `v-html`; o sanitizar la fuente de HTML."
-    - "Lazy-load de vistas y dividir dependencias pesadas."
+    - Migrar a `<script setup>`; extraer logica a composables `useX`.
+    - Mover funciones pesadas del template a `computed`/composables.
+    - Eliminar `v-html`; o sanitizar la fuente de HTML.
+    - Lazy-load de vistas y dividir dependencias pesadas.
+metadata:
+  confidence_score: 0.8
+  related_rules:
+    - rules.md#develop_basics
+  false_positive_guidance: Not yet defined
+  last_verified: '2026-03-09'

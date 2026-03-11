@@ -1,0 +1,112 @@
+[
+  {
+    "query": "check the last 5 CI runs on my repo",
+    "should_trigger": true,
+    "category": "workflow_monitoring"
+  },
+  {
+    "query": "i think my github actions are failing, can you check the logs?",
+    "should_trigger": true,
+    "category": "workflow_monitoring"
+  },
+  {
+    "query": "create a github issue for this bug: users can't login after password reset. label it as urgent",
+    "should_trigger": true,
+    "category": "issue_management"
+  },
+  {
+    "query": "the pipeline on feature/auth branch is stuck, cancel it",
+    "should_trigger": true,
+    "category": "workflow_operations"
+  },
+  {
+    "query": "make a PR from my current branch to main with title 'feat: add dark mode toggle'",
+    "should_trigger": true,
+    "category": "pr_operations"
+  },
+  {
+    "query": "close issue 42 and add a comment saying it was fixed in PR 45",
+    "should_trigger": true,
+    "category": "issue_management"
+  },
+  {
+    "query": "what's the health score of my repo? any stale issues?",
+    "should_trigger": true,
+    "category": "advanced_metrics"
+  },
+  {
+    "query": "rerun that failed workflow from last night",
+    "should_trigger": true,
+    "category": "workflow_operations"
+  },
+  {
+    "query": "triage all my open issues and suggest priorities",
+    "should_trigger": true,
+    "category": "advanced_agents"
+  },
+  {
+    "query": "merge PR 12 if the checks pass",
+    "should_trigger": true,
+    "category": "pr_operations"
+  },
+  {
+    "query": "list all my git branches",
+    "should_trigger": false,
+    "category": "git_local",
+    "reason": "Local git operation, not GitHub API"
+  },
+  {
+    "query": "commit these changes and push to origin",
+    "should_trigger": false,
+    "category": "git_local",
+    "reason": "Local git operation, use /mais-git-sync instead"
+  },
+  {
+    "query": "clone the repo from github.com/user/repo",
+    "should_trigger": false,
+    "category": "git_local",
+    "reason": "One-time clone operation, not ongoing GitHub management"
+  },
+  {
+    "query": "show me the git log for this file",
+    "should_trigger": false,
+    "category": "git_local",
+    "reason": "Local git history, not GitHub Actions/Issues/PRs"
+  },
+  {
+    "query": "set up a new github repository",
+    "should_trigger": false,
+    "category": "github_create",
+    "reason": "Repository creation not covered by this skill"
+  },
+  {
+    "query": "write a github actions workflow file for nodejs",
+    "should_trigger": false,
+    "category": "yaml_creation",
+    "reason": "Creating YAML files, though workflow-gen exists, primary intent is file creation not API ops"
+  },
+  {
+    "query": "configure my github settings and notifications",
+    "should_trigger": false,
+    "category": "github_settings",
+    "reason": "User/org settings, not repo operations"
+  },
+  {
+    "query": "gitlab CI is failing, check the pipeline",
+    "should_trigger": false,
+    "category": "wrong_platform",
+    "reason": "GitLab, not GitHub - use mais-gitlab-actions instead"
+  },
+  {
+    "query": "review the code in src/auth.js for security issues",
+    "should_trigger": false,
+    "category": "code_review",
+    "reason": "Code review, not GitHub PR review via API"
+  },
+  {
+    "query": "generate DORA metrics report for the team",
+    "should_trigger": false,
+    "category": "ambiguous",
+    "reason": "Could trigger, but if context doesn't mention GitHub specifically, may be internal metrics"
+  }
+]

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ CleanCode Gate
@@ -42,7 +43,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = PASS, 1 = FAIL (violations found)'
   ].join('\n');
-  console.log(help);
+
 }
 
 function parseArgs(argv) {
@@ -103,8 +104,9 @@ function countNonBlankLines(content) {
 }
 
 function estimateCCN(content) {
-  const branches = content.match(/\b(if|else if|for|while|do|case|catch|\?\?|&&|\|\||\?)\b/g);
-  return 1 + (branches ? branches.length : 0);
+  const keywords = (content.match(/\b(?:if|for|while|do|case|catch)\b/g) || []).length;
+  const operators = (content.match(/&&|\|\||\?\?/g) || []).length;
+  return 1 + keywords + operators;
 }
 
 function stripLiterals(line) {
@@ -212,6 +214,15 @@ function addCCNViolation(fn, relPath, thresholds, violations) {
   }
 }
 
+function detectSilentCatches(content, relPath, violations) {
+  const pat = /catch\s*\([^)]*\)\s*\{\s*\}/;
+  content.split('\n').forEach((line, idx) => {
+    if (pat.test(line)) {
+      violations.push({ file: relPath, type: 'SILENT_CATCH', value: line.trim(), limit: 0, line: idx + 1 });
+    }
+  });
+}
+
 function analyzeFile(filePath, thresholds) {
   const violations = [];
   const content = readFile(filePath);
@@ -227,8 +238,9 @@ function analyzeFile(filePath, thresholds) {
     });
   }
 
+  let ccnFromEscomplex = false;
   let escomplex = null;
-  try { escomplex = require('escomplex'); } catch (_) { /* fallback */ }
+  try { escomplex = require('escomplex'); } catch (_) { /* fallback to per-function estimateCCN */ }
 
   if (escomplex) {
     try {
@@ -236,20 +248,8 @@ function analyzeFile(filePath, thresholds) {
       for (const fn of (result.functions || [])) {
         addCCNViolation(fn, relPath, thresholds, violations);
       }
-    } catch (_) { /* parse error, fallback below */ }
-  } else {
-    // escomplex unavailable: file-level CCN is too noisy for per-function analysis.
-    // Only flag extreme cases (>10x threshold) to avoid false positives.
-    const fileCCN = estimateCCN(content);
-    if (fileCCN > thresholds.ccn * 10) {
-      violations.push({
-        file: relPath,
-        type: 'CCN',
-        value: fileCCN,
-        limit: thresholds.ccn,
-        note: 'file-level estimate (escomplex unavailable) - extreme case only'
-      });
-    }
+      ccnFromEscomplex = true;
+    } catch (_) { /* parse error, fall through to estimateCCN */ }
   }
 
   const functions = extractFunctions(content);
@@ -264,7 +264,15 @@ function analyzeFile(filePath, thresholds) {
         function: fn.name
       });
     }
+    if (!ccnFromEscomplex) {
+      const fnCCN = estimateCCN(fn.lines.join('\n'));
+      if (fnCCN > thresholds.ccn) {
+        violations.push({ file: relPath, type: 'CCN', value: fnCCN, limit: thresholds.ccn, function: fn.name });
+      }
+    }
   }
+
+  detectSilentCatches(content, relPath, violations);
 
   const maxNesting = estimateMaxNesting(content);
   if (maxNesting > thresholds.nesting) {
@@ -317,20 +325,23 @@ function runCleanCodeGate(argv) {
   };
 
   if (args.output === 'text') {
-    console.log(`CleanCode Gate | Profile: ${result.profile} | Files: ${result.files_scanned}`);
-    console.log(`Thresholds: CCN<=${result.thresholds.ccn} FnLOC<=${result.thresholds.function_loc} ModLOC<=${result.thresholds.module_loc} Nesting<=${result.thresholds.nesting}`);
+
+
     if (result.pass) {
-      console.log('Result: PASS');
+
     } else {
-      console.log(`Result: FAIL (${result.violations.length} violation(s))`);
+
       for (const v of result.violations) {
-        const fn = v.function ? ` [${v.function}]` : '';
-        const note = v.note ? ` (${v.note})` : '';
-        console.log(`  ${v.type}: ${v.file}${fn} -> ${v.value} (limit: ${v.limit})${note}`);
+        if (v.type === 'SILENT_CATCH') {
+
+        } else {
+          const fn = v.function ? ` [${v.function}]` : '';
+
+        }
       }
     }
   } else {
-    console.log(JSON.stringify(result, null, 2));
+
   }
 
   return result;

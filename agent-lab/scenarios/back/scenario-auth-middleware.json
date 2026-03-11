@@ -1,0 +1,11 @@
+{
+  "id": "SCENARIO-BACK-003",
+  "domain": "back",
+  "name": "auth-middleware",
+  "description": "Agent implements authentication middleware",
+  "task_prompt": "Implement Express JWT auth middleware: extract Bearer token, verify JWT with process.env.JWT_SECRET, attach decoded payload to req.user, return 401 with typed error on invalid/expired token. Return complete middleware function.",
+  "agent_targets": ["mais_back_worker_three"],
+  "expected_patterns": ["authorization", "token", "middleware", "bearer", "JWT"],
+  "anti_patterns": ["eval()", "hardcoded secret", "no expiration"],
+  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
+}

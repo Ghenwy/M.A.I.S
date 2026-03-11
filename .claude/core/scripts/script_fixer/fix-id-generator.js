@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_one
  * MAIS+ Framework - Fix ID Generator Script
@@ -231,17 +232,15 @@ if (require.main === module) {
   }
 
   if (args.output === 'json') {
-    console.log(JSON.stringify(result, null, 2));
+    console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-      console.log(`[ERROR] ${result.error || 'FAILED'}`);
-      if (result.message) console.log(`  Message: ${result.message}`);
+      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else if (args.command === 'status') {
-      console.log(`[OK] Sequence status:`);
-      console.log(`  Last sequence: ${result.last_sequence}`);
-      console.log(`  Projects: ${result.projects_count}`);
+      console.log(`[OK] Last sequence: ${result.last_sequence}, Projects: ${result.projects_count}`);
+      console.log(JSON.stringify(result.by_project, null, 2));
     } else {
-      console.log(`[OK] Generated: ${result.fix_id}`);
+      console.log(`[OK] Generated FIX-ID: ${result.fix_id}`);
     }
   }
 

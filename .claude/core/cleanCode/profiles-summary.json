@@ -1,0 +1,681 @@
+{
+  "generated": "2026-03-09",
+  "framework_version": "10.3.2",
+  "total_profiles": 27,
+  "avg_completeness": 93,
+  "profiles": [
+    {
+      "id": "html5",
+      "version": "2025.11-HTML5-v3",
+      "tier": "v3",
+      "stack": {
+        "domain": "frontend_core",
+        "language": "html+css+js",
+        "philosophy": "semantic_accessible_performant"
+      },
+      "completeness_score": 100,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "html5"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "javascript",
+      "version": "2025.12-JS-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "backend_frontend_js",
+        "language": "javascript (ES2022+)",
+        "philosophy": "clean_code_with_industry_limits"
+      },
+      "completeness_score": 100,
+      "anti_patterns_count": 11,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "nodejs",
+      "version": "2025.12-NodeJS-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "backend_node",
+        "language": "Node.js (18+ LTS, ESM)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 100,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "nodejs"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "python",
+      "version": "2025.12-Python-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "backend_python",
+        "language": "Python 3.10+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 100,
+      "anti_patterns_count": 10,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "python"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "typescript",
+      "version": "2025.12-TypeScript-v5",
+      "tier": "v5",
+      "stack": {
+        "domain": "backend_frontend_ts",
+        "language": "TypeScript (ES2022+)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 100,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "typescript"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "angular",
+      "version": "2025.12-Angular-v4-Industry-Standards",
+      "tier": "v4",
+      "stack": {
+        "domain": "frontend_angular",
+        "language": "Angular 18+ (TS)",
+        "philosophy": "enterprise_clean_code_with_industry_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "typescript",
+        "styles",
+        "html5",
+        "angular"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "fastapi",
+      "version": "2025.12-FastAPI-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "backend_python",
+        "language": "FastAPI (Py3.10+)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "python",
+        "fastapi"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "java",
+      "version": "2025.12-Java-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "backend_java",
+        "language": "Java 21 (LTS)",
+        "philosophy": "clean_code_with_industry_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 10,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "java"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "mcp",
+      "version": "2025.11-MCP-v3",
+      "tier": "v3",
+      "stack": {
+        "domain": "mcp",
+        "language": "polyglot (servers/clients)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "mcp"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "react",
+      "version": "2025.12-React-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "frontend_react",
+        "language": "TypeScript/JavaScript + JSX/TSX",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "styles",
+        "html5",
+        "react"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "springboot",
+      "version": "2025.12-SpringBoot-v3.1",
+      "tier": "v3",
+      "stack": {
+        "domain": "backend_java",
+        "language": "Java 21 + Spring Boot 3.3+",
+        "philosophy": "clean_code_with_industry_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "java",
+        "springboot"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "vue",
+      "version": "2025.12-Vue-v4",
+      "tier": "v4",
+      "stack": {
+        "domain": "frontend_vue",
+        "language": "Vue 3 (SFC + TS)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "styles",
+        "html5",
+        "vue"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "django",
+      "version": "2025.12-Django-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_python",
+        "language": "Django 4.2+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 5,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "python",
+        "django"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "dotnet",
+      "version": "2025.12-DotNet-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_dotnet",
+        "language": "C# (.NET 8+)",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 6,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "dotnet"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "flask",
+      "version": "2025.12-Flask-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_python",
+        "language": "Flask 2.3+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 5,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "python",
+        "flask"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "go",
+      "version": "2025.12-Go-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_go",
+        "language": "Go 1.22+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 5,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "go"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "php",
+      "version": "2025.12-PHP-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_php",
+        "language": "PHP 8.2+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 6,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "php"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": false,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "nextjs",
+      "version": "2026.03-NextJS-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_nextjs",
+        "language": "TypeScript",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 9,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "react",
+        "styles",
+        "nextjs"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": ".claude/core/cleanCode/index.yaml",
+        "enforce_gates": true
+      }
+    },
+    {
+      "id": "svelte",
+      "version": "2026.03-Svelte-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_svelte",
+        "language": "TypeScript",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 95,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "typescript",
+        "styles",
+        "svelte"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": ".claude/core/cleanCode/index.yaml",
+        "enforce_gates": true
+      }
+    },
+    {
+      "id": "dart",
+      "version": "2025.12-Dart-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_mobile_dart",
+        "language": "Dart 3+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 93,
+      "anti_patterns_count": 4,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "dart"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "express",
+      "version": "2025.12-Express-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_node",
+        "language": "Express 4/5 + Node 18+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 93,
+      "anti_patterns_count": 4,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "javascript",
+        "nodejs",
+        "express"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "flutter",
+      "version": "2025.12-Flutter-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "mobile_flutter",
+        "language": "Flutter + Dart",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 93,
+      "anti_patterns_count": 4,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "dart",
+        "flutter"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "rust",
+      "version": "2025.12-Rust-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "backend_rust",
+        "language": "Rust 2021+",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 93,
+      "anti_patterns_count": 4,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "rust"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    },
+    {
+      "id": "general",
+      "version": "2025.12-General-v5.0",
+      "tier": "v5",
+      "stack": {
+        "domain": "general",
+        "language": "polyglot",
+        "philosophy": "clean_code_with_limits"
+      },
+      "completeness_score": 90,
+      "anti_patterns_count": 7,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "general"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": {
+        "read_index": ".claude/core/cleanCode/index.yaml",
+        "enforce_gates": true
+      }
+    },
+    {
+      "id": "testing",
+      "version": "2025.12-Testing-v2",
+      "tier": "v2",
+      "stack": {
+        "domain": "cross_testing",
+        "language": "polyglot",
+        "philosophy": "test_first_deterministic"
+      },
+      "completeness_score": 78,
+      "anti_patterns_count": 4,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "testing"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": true,
+      "agent_binding": null
+    },
+    {
+      "id": "astro",
+      "version": "2025.12-Astro-v1",
+      "tier": "v1",
+      "stack": {
+        "domain": "frontend_ssg_islands",
+        "language": "Astro + TypeScript/JavaScript",
+        "philosophy": "islands_min_js_ssg_first"
+      },
+      "completeness_score": 75,
+      "anti_patterns_count": 5,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "html5",
+        "styles",
+        "typescript",
+        "astro"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": true,
+      "has_heuristics": true,
+      "agent_binding": null
+    },
+    {
+      "id": "styles",
+      "version": "2025.12-Styles-v3",
+      "tier": "v3",
+      "stack": {
+        "domain": "frontend_styles",
+        "language": "css+scss",
+        "philosophy": "deterministic_ui"
+      },
+      "completeness_score": 55,
+      "anti_patterns_count": 0,
+      "last_verified": "2026-03-09",
+      "load_order": [
+        "general",
+        "html5",
+        "styles"
+      ],
+      "gates_inherit": true,
+      "has_detection_patterns": false,
+      "has_heuristics": false,
+      "agent_binding": {
+        "read_index": null,
+        "enforce_gates": false
+      }
+    }
+  ]
+}

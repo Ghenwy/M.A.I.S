@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Gate Runner
@@ -91,17 +92,17 @@ function main() {
   };
 
   if (args.output === 'text') {
-    console.log('MAIS+ Gate Runner');
-    console.log('Scope: ' + report.scope);
-    console.log('Total gates: ' + report.total_gates);
-    console.log('');
+
+
+
+
     for (const gate of gates) {
-      console.log('  [' + gate.status + '] ' + gate.name + ' (available: ' + gate.available + ')');
+
     }
-    console.log('');
-    console.log('Note: Gate execution is manual.');
+
+
   } else {
-    console.log(JSON.stringify(report, null, 2));
+
   }
 
   process.exit(0);

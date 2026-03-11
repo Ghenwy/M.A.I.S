@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Session Analyzer - MAIS+ Framework v10.3.2
@@ -94,7 +95,7 @@ async function main() {
     const outputPath = args[1] || null;
 
     if (!jsonlPath) {
-        console.log('INFO: No session file provided. Auto-detecting...');
+
         jsonlPath = findCurrentSessionFile();
         if (!jsonlPath) {
             console.error('ERROR: Could not auto-detect session file.');

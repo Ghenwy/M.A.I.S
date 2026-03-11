@@ -1,0 +1,12 @@
+[
+  {
+    "triggered": true,
+    "memory_type": "framework",
+    "finding_id": "HIGH-Q-001",
+    "timestamp": "2026-03-09T10:07:40.850Z",
+    "written": true,
+    "entry_id": "K-000001",
+    "path": ".claude/Memory/frameworkMemory.json",
+    "logged_at": "2026-03-09T10:07:40.852Z"
+  }
+]

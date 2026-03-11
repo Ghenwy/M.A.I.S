@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Preflight Skip Escalation - MAIS+ Framework
@@ -20,6 +21,17 @@ const { readJson } = require('../shared/file-utils');
 const PROJECT_ROOT = process.cwd();
 const ESCALATION_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'escalations');
 const ESCALATION_LOG = path.join(ESCALATION_DIR, 'escalations.jsonl');
+
+// Dynamic version reading from CLAUDE.md
+function getFrameworkVersion() {
+  try {
+    const claudeMd = fs.readFileSync(path.join(PROJECT_ROOT, '.claude', 'CLAUDE.md'), 'utf8');
+    const versionMatch = claudeMd.match(/v(\d+\.\d+\.\d+)/);
+    return versionMatch ? versionMatch[1] : '0.0.0';
+  } catch {
+    return '0.0.0';
+  }
+}
 
 // Ensure escalation directory exists
 if (!fs.existsSync(ESCALATION_DIR)) {
@@ -48,7 +60,7 @@ function createEscalation(agentName, reason, details = []) {
     reason,
     severity: ESCALATION_LEVELS[reason] || 'MEDIUM',
     details: details.filter(Boolean),
-    framework_version: '9.9.1',
+    framework_version: getFrameworkVersion(),
     environment: {
       platform: process.platform,
       cwd: PROJECT_ROOT
@@ -242,17 +254,17 @@ Reasons:
   // Stats mode
   if (args[0] === '--stats') {
     const stats = getStats();
-    console.log('=== ESCALATION STATS ===');
-    console.log(`Total: ${stats.total}`);
-    console.log(`Unacknowledged: ${stats.unacknowledged}`);
-    console.log(`Recent 24h: ${stats.recent24h}`);
-    console.log('\nBy Severity:');
+
+
+
+
+
     for (const [sev, count] of Object.entries(stats.bySeverity).sort((a, b) => b[1] - a[1])) {
-      console.log(`  ${sev}: ${count}`);
+
     }
-    console.log('\nBy Reason:');
+
     for (const [reason, count] of Object.entries(stats.byReason).sort((a, b) => b[1] - a[1])) {
-      console.log(`  ${reason}: ${count}`);
+
     }
     process.exit(0);
   }
@@ -261,7 +273,7 @@ Reasons:
   if (args[0] === '--clean') {
     const days = parseInt(args[args.indexOf('--days') + 1]) || 30;
     const cleaned = cleanEscalations(days);
-    console.log(`Cleaned ${cleaned} acknowledged escalations older than ${days} days`);
+
     process.exit(0);
   }
 
@@ -272,12 +284,12 @@ Reasons:
       limit: parseInt(args[args.indexOf('--limit') + 1]) || 20
     };
     const escalations = listEscalations(options);
-    console.log('=== ESCALATIONS ===');
+
 
     if (escalations.length === 0) {
-      console.log('No escalations found');
+
     } else {
-      escalations.forEach(esc => console.log(formatEscalation(esc)));
+
     }
     process.exit(0);
   }
@@ -292,7 +304,7 @@ Reasons:
 
     const result = acknowledge(id);
     if (result.success) {
-      console.log(`[OK] Acknowledged: ${id}`);
+
     } else {
       console.error(`[FAIL] ${result.error}`);
     }
@@ -312,14 +324,14 @@ Reasons:
   const escalation = createEscalation(agentName, reason, details);
   const filePath = saveEscalation(escalation);
 
-  console.log(`[ESCALATION] ${escalation.id}`);
-  console.log(`  Severity: ${escalation.severity}`);
-  console.log(`  Agent: ${escalation.agent}`);
-  console.log(`  Reason: ${escalation.reason}`);
+
+
+
+
   if (details.length > 0) {
-    console.log(`  Details: ${details.join(', ')}`);
+
   }
-  console.log(`  Path: ${filePath}`);
+
 
   // Exit with non-zero for CRITICAL/HIGH
   process.exit(escalation.severity === 'CRITICAL' ? 2 : escalation.severity === 'HIGH' ? 1 : 0);

@@ -125,7 +125,7 @@
 
 | Patron | Ubicacion | Evidencia |
 |--------|-----------|-----------|
-| Shared utilities | core/scripts/shared/ | 17 modulos, ~1,376 LOC deduplicacion |
+| Shared utilities | core/scripts/shared/ | 35 modulos, ~1,376 LOC deduplicacion |
 | Modular notification system | core/scripts/notifications/ | 14 scripts, arquitectura pipeline |
 | Structured logging | bot-daemon.js | pino logger con niveles |
 | Security layer | bot-security.js | Auth + rate limiting |
@@ -151,7 +151,7 @@
 |---------|-------|------|
 | Documentacion | 9/10 | 352 archivos MD, cobertura excelente |
 | Estructura | 9/10 | Modular y jerarquica, cascade v2 |
-| Scripts | 8/10 | 138 scripts funcionales, shared utilities |
+| Scripts | 8/10 | 230 scripts funcionales, shared utilities |
 | Memoria | 9/10 | Three-tier operativo (42 entries) |
 | CleanCode | 10/10 | 26 perfiles completos |
 | Research | 7/10 | 5/9 tasks implementados, 4 WIP |

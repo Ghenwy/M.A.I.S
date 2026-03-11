@@ -1,0 +1,143 @@
+name: "Bug Report"
+description: "Report a bug or unexpected behavior in MAIS+ Framework"
+title: "bug(<scope>): "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## MAIS+ Bug Report
+        Include exact reproduction steps. Without verifiable evidence = not a bug.
+
+  - type: input
+    id: scope
+    attributes:
+      label: Scope / Affected module
+      description: "Component where the bug occurs"
+      placeholder: "e.g.: mais_start, agents/mais_cto, core/scripts/hardening"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug description
+      description: "What happens? Be precise."
+      placeholder: |
+        Al ejecutar /mais_executor con un plan de 8 fases, el checkpoint
+        de la fase 5 no se escribe y el executor repite las fases 5-8
+        en el siguiente reentry.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: "Exact sequence of actions. Commands in code fences."
+      placeholder: |
+        1. Crear plan con 8 fases via /mais_plan_creator
+        2. Ejecutar /mais_executor
+        3. Observar que fase 5 checkpoint no se escribe
+        4. Interrumpir y re-ejecutar /mais_executor
+        5. Las fases 5-8 se repiten desde cero
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: "What should happen?"
+      placeholder: "The phase 5 checkpoint should be written to .claude/Framework/commands/mais_executor/ and reentry should continue from phase 6."
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: "What actually happens? Include output or logs."
+      placeholder: |
+        ```
+        [EXEC] Phase 5/8: implementing auth middleware
+        [EXEC] Phase 5/8: implementing auth middleware   <-- repeated
+        ```
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: "Bug impact"
+      options:
+        - CRITICAL (data loss, crash, total block)
+        - HIGH (broken functionality, difficult workaround)
+        - MEDIUM (degraded functionality, workaround exists)
+        - LOW (cosmetic, rare edge case)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority (DevFamily)
+      options:
+        - P0 - Critical (immediate fix)
+        - P1 - High (fix this week)
+        - P2 - Medium (next sprint)
+        - P3 - Low (backlog)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: horizon
+    attributes:
+      label: Horizon
+      description: "When should this be resolved?"
+      options:
+        - NOW (this week)
+        - SOON (this month)
+        - LATER (backlog)
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: "OS, Node version, MAIS+ version"
+      placeholder: "Ubuntu 24.04, Node 22, MAIS+ v10.3.2"
+    validations:
+      required: true
+
+  - type: input
+    id: branch
+    attributes:
+      label: Branch / Commit
+      description: "Branch and commit where it reproduces"
+      placeholder: "feature/dashboard @ fe33fec"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / evidence
+      description: "Relevant output, file paths, screenshots. Mandatory."
+      placeholder: |
+        ```
+        $ node .claude/core/test/runner.js --suite=agents
+        [FAIL] agent-v2-structure: 3 tests failed
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Known workaround
+      description: "If a temporary way to avoid the bug exists. Optional."
+    validations:
+      required: false

@@ -1,10 +1,5 @@
 ---
-id: RULE-QA-001
-domain: qa
-tier: diamond
-enforcement: behavioral
-error_codes: [TST-TRIV-001, TST-SNAP-001, TST-FLK-001, TST-A11Y-001]
-last_verified: 2026-03-05
+description: QA testing rules for scope matrix gates (PoC/MVP/Production), test pyramid distribution, coverage thresholds (lines 40%, branch 25%), mocks, flaky test zero tolerance, and a11y testing requirements
 ---
 # QA Testing Rules -- MAIS+ v10.3.2
 

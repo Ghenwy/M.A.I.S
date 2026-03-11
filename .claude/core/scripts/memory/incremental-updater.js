@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_tech_excell
  * Incremental Memory Updater - MAIS+ Framework
@@ -368,21 +369,21 @@ function main() {
   const command = args[0];
 
   if (!command) {
-    console.log('Usage:');
-    console.log('  node incremental-updater.js status           Show pending deltas');
-    console.log('  node incremental-updater.js pending          List all pending deltas');
-    console.log('  node incremental-updater.js append <type> <json>  Append entry');
-    console.log('  node incremental-updater.js compact [--force]     Compact deltas');
+
+
+
+
+
     process.exit(1);
   }
 
   if (command === 'status') {
-    console.log(formatOutput(null, 'status'));
+
     return;
   }
 
   if (command === 'pending') {
-    console.log(formatOutput(null, 'pending'));
+
     return;
   }
 
@@ -398,13 +399,13 @@ function main() {
     try {
       const entry = JSON.parse(entryJson);
       const result = appendDelta(type, entry);
-      console.log(formatOutput(result));
+
 
       // Auto-compact if triggered
       if (result.auto_compact_triggered) {
-        console.log('\nAuto-compacting...');
+
         const compactResult = compact(true);
-        console.log(formatOutput(compactResult));
+
       }
     } catch (error) {
       console.error('Error:', error.message);
@@ -416,7 +417,7 @@ function main() {
   if (command === 'compact') {
     const force = args.includes('--force');
     const result = compact(force);
-    console.log(formatOutput(result));
+
     process.exit(result.success ? 0 : 1);
     return;
   }

@@ -19,15 +19,125 @@ const {
     POSITIVE_HEURISTICS,
     NEGATIVE_HEURISTICS,
     MEMORY_HEURISTICS,
+    STRUCTURED_KNOWLEDGE_HEURISTICS,
+    QUALITY_CONFIG,
 } = require('./session-heuristics');
 
 // ============================================================================
 // Analyzer Core
 // ============================================================================
 
+function matchPatterns(content, type, heuristics, line, lineNumber, parsed) {
+    const findings = [];
+
+    for (const heuristic of heuristics) {
+        for (const pattern of heuristic.patterns) {
+            const match = content.match(pattern);
+            if (!match) continue;
+
+            const matchStart = match.index;
+            const matchEnd = matchStart + match[0].length;
+            const charStart = line.indexOf(content.substring(
+                Math.max(0, content.indexOf(match[0]) - 50),
+                content.indexOf(match[0]) + 50
+            ));
+
+            findings.push({
+                line: lineNumber,
+                column_start: Math.max(1, charStart + matchStart),
+                column_end: charStart + matchEnd,
+                type: type,
+                heuristic: heuristic.name,
+                category: heuristic.category,
+                confidence: heuristic.weight,
+                matched_text: match[0],
+                content_preview: truncate(content, CONFIG.maxContentPreview),
+                timestamp: parsed.timestamp || null,
+                message_type: parsed.type || 'unknown',
+                uuid: parsed.uuid || null,
+                requires_extraction: heuristic.requires_extraction || false,
+                structure_fields: heuristic.structure_fields || null,
+            });
+        }
+    }
+    return findings;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Check if content matches low-value indicators (narrative fluff)
+ */
+function isLowValueContent(content) {
+    for (const indicator of QUALITY_CONFIG.lowValueIndicators) {
+        if (indicator.test(content)) return true;
+    }
+    return false;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Extract structured knowledge from matched content
+ * Attempts to parse decision/reason/context from the matched text
+ */
+function extractStructuredKnowledge(content, heuristic) {
+    if (!heuristic.requires_extraction || !heuristic.structure_fields) {
+        return null;
+    }
+
+    const fields = {};
+    const lowerContent = content.toLowerCase();
+
+    // Try to extract decision (what)
+    const decisionPatterns = [
+        /(?:usar|use|using|implementar|implement|adoptar|adopt)\s+([\w\s\-\.]+)/i,
+        /(?:la solución|the solution)\s+(?:es|is)\s+([\w\s\-\.]+)/i,
+        /(?:decidí|decided)\s+([\w\s\-\.]+)/i,
+    ];
+
+    for (const pattern of decisionPatterns) {
+        const match = content.match(pattern);
+        if (match) {
+            fields.decision = match[1].trim().substring(0, 100);
+            break;
+        }
+    }
+
+    // Try to extract reason (why)
+    const reasonPatterns = [
+        /(?:porque|because|ya que|since|dado que|given that)\s+([\w\s\-\.]+)/i,
+        /(?:para|to|con el fin de|in order to)\s+([\w\s\-\.]+)/i,
+        /(?:la razón|the reason)\s+(?:es|is)\s+([\w\s\-\.]+)/i,
+    ];
+
+    for (const pattern of reasonPatterns) {
+        const match = content.match(pattern);
+        if (match) {
+            fields.reason = match[1].trim().substring(0, 100);
+            break;
+        }
+    }
+
+    // Try to extract context (when/where)
+    const contextPatterns = [
+        /(?:cuando|when|en caso de|in case of|si|if)\s+([\w\s\-\.]+)/i,
+        /(?:en este|in this|para este|for this)\s+([\w\s\-\.]+)/i,
+    ];
+
+    for (const pattern of contextPatterns) {
+        const match = content.match(pattern);
+        if (match) {
+            fields.context = match[1].trim().substring(0, 100);
+            break;
+        }
+    }
+
+    return Object.keys(fields).length > 0 ? fields : null;
+}
+
 /**
  * @owner mais_ops_docs_one
  * Analyze a single JSON line and extract findings
+ * v2.4.0 - Prioritizes STRUCTURED patterns over simple patterns
  */
 function analyzeLine(line, lineNumber) {
     const findings = [];
@@ -36,52 +146,60 @@ function analyzeLine(line, lineNumber) {
     try {
         parsed = JSON.parse(line);
     } catch (e) {
-        return findings; // Skip invalid JSON lines
+        return findings;
     }
 
-    // Extract relevant content
     const content = extractContent(parsed);
     if (!content || content.length < 10) return findings;
 
-    // Apply all heuristic categories
-    const allHeuristics = [
-        { type: 'knowledge', heuristics: KNOWLEDGE_HEURISTICS },
-        { type: 'positive', heuristics: POSITIVE_HEURISTICS },
-        { type: 'negative', heuristics: NEGATIVE_HEURISTICS },
-        { type: 'memory', heuristics: MEMORY_HEURISTICS },
-    ];
+    // v2.4.0 - Skip low-value narrative content
+    if (isLowValueContent(content)) {
+        return findings;
+    }
 
-    for (const { type, heuristics } of allHeuristics) {
-        for (const heuristic of heuristics) {
-            for (const pattern of heuristic.patterns) {
-                const match = content.match(pattern);
-                if (match) {
-                    // Calculate position in line
-                    const matchStart = match.index;
-                    const matchEnd = matchStart + match[0].length;
-                    const charStart = line.indexOf(content.substring(
-                        Math.max(0, content.indexOf(match[0]) - 50),
-                        content.indexOf(match[0]) + 50
-                    ));
+    // v2.4.0 - FIRST: Try structured knowledge patterns (higher quality)
+    const structuredFindings = matchPatterns(
+        content, 'knowledge', STRUCTURED_KNOWLEDGE_HEURISTICS, line, lineNumber, parsed
+    );
 
-                    findings.push({
-                        line: lineNumber,
-                        column_start: Math.max(1, charStart + matchStart),
-                        column_end: charStart + matchEnd,
-                        type: type,
-                        heuristic: heuristic.name,
-                        category: heuristic.category,
-                        confidence: heuristic.weight,
-                        matched_text: match[0],
-                        content_preview: truncate(content, CONFIG.maxContentPreview),
-                        timestamp: parsed.timestamp || null,
-                        message_type: parsed.type || 'unknown',
-                        uuid: parsed.uuid || null,
-                    });
+    // If structured match found, use it (skip simple patterns for this content)
+    const hasStructuredKnowledge = structuredFindings.some(f => f.requires_extraction);
+
+    if (hasStructuredKnowledge) {
+        // Enhance structured findings with extracted fields
+        for (const finding of structuredFindings) {
+            if (finding.requires_extraction) {
+                const structured = extractStructuredKnowledge(content, { structure_fields: finding.structure_fields });
+                if (structured) {
+                    finding.structured_data = structured;
+                    finding.confidence = Math.min(1.0, finding.confidence + 0.05); // Boost for structured
                 }
             }
         }
+        findings.push(...structuredFindings);
     }
+
+    // v2.4.0 - SECOND: Memory heuristics (explicit requests - always check)
+    const memoryFindings = matchPatterns(content, 'memory', MEMORY_HEURISTICS, line, lineNumber, parsed);
+    findings.push(...memoryFindings);
+
+    // v2.4.0 - THIRD: Only use simple knowledge patterns if NO structured match
+    if (!hasStructuredKnowledge) {
+        const knowledgeFindings = matchPatterns(content, 'knowledge', KNOWLEDGE_HEURISTICS, line, lineNumber, parsed);
+        // Reduce confidence for non-structured knowledge (they lack WHY)
+        for (const finding of knowledgeFindings) {
+            finding.confidence = finding.confidence * 0.85; // Penalty for missing structure
+            finding.lacks_structure = true;
+        }
+        findings.push(...knowledgeFindings);
+    }
+
+    // FOURTH: Positive and negative heuristics (behavior patterns)
+    const positiveFindings = matchPatterns(content, 'positive', POSITIVE_HEURISTICS, line, lineNumber, parsed);
+    const negativeFindings = matchPatterns(content, 'negative', NEGATIVE_HEURISTICS, line, lineNumber, parsed);
+
+    findings.push(...positiveFindings);
+    findings.push(...negativeFindings);
 
     return findings;
 }
@@ -277,4 +395,8 @@ module.exports = {
     avgConfidence,
     generateStats,
     generateModelPrompt,
+    isLowValueContent,
+    extractStructuredKnowledge,
+    STRUCTURED_KNOWLEDGE_HEURISTICS,
+    QUALITY_CONFIG,
 };

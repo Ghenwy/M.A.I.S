@@ -19,8 +19,10 @@
 
 **Cambios aplicados (2026-03-04 — auditoria post-refactor)**:
 - Agents: 20 (old taxonomy) -> 34 (jerarquia v2.1.1: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds)
-- Commands: 11 -> 12 (+1: /mais_webOS)
-- Skills: 37 -> 38 (+1: mais-gitlab-actions, skill real pre-existente no contabilizado)
+- Commands: 11 -> 12 (+1: /mais_webOS) -> 14 (+mais_token_audit, +mais_change)
+- Skills: 37 real en disco (mais-ops-tools, mais-dashboard, remote-monitor son phantoms; mais-council, mais-skill-creator agregados)
+- Scripts: 138 -> 243 (nuevos scripts dev_team, analyst, plan_creator_atdd, shared expandido a 35)
+- Shared: 17 -> 35 utilities
 - Memory: agentMemory 36->43, frameworkMemory 4->43 (crecimiento organico post-sessions)
 - GAPs 001-005: todos CERRADOS (commit ee9e9d5)
 - context_tree.json: v1.0.0 -> v1.1.0 (commit 1edfd3a)
@@ -47,13 +49,13 @@
 
 | Item | Inventario v10.0.0 | Inventario v10.3.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total scripts JS | 72 | **138** | 138 | **OK** |
+| Total scripts JS | 72 | **243** | 243 | **ACTUALIZADO** |
 | Categorias | 19 | **34** | 34 | **OK** |
 | notifications/ | 0 | **14** | 14 | **OK** |
-| shared/ | 0 | **17** | 17 | **OK** |
+| shared/ | 0 | **35** | 35 | **ACTUALIZADO** |
 | hardening/ | 0 | **6** | 6 | **OK** |
 | plan-mode/ | 0 | **4** | 4 | **OK** |
-| LOC total scripts | ~16,000 | **~46,482** | 46,482 | **OK** |
+| LOC total scripts | ~16,000 | **~46,482** | 46,482+ | **OK** |
 
 ### Agents
 
@@ -69,17 +71,18 @@
 
 | Item | Inventario v10.0.0 | Inventario v10.3.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total commands | 8 | **12** | 12 | **OK** |
+| Total commands | 8 | **14** | 14 | **ACTUALIZADO** |
 
-**Agregados**: /mais_plan_mode, /mais_council, /mais_dev_team (documentados), /mais_webOS (nuevo)
+**Agregados**: /mais_plan_mode, /mais_council, /mais_dev_team (documentados), /mais_webOS (nuevo), /mais_token_audit, /mais_change
 
 ### Skills
 
 | Item | Inventario v10.0.0 | Inventario v10.3.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total skills | 32 | **38** | 38 | **OK** |
+| Total skills | 32 | **37** | 37 | **ACTUALIZADO** |
 
-**Nuevas (respecto v10.0.0)**: mais-telegram, mais-github-actions, mais-gitlab-actions, remote-sync, remote-monitor, senior-frontend
+**Nuevas (respecto v10.0.0)**: mais-telegram, mais-github-actions, mais-gitlab-actions, remote-sync, mais-council, mais-skill-creator, senior-frontend
+**Phantoms removidos**: mais-ops-tools, mais-dashboard, remote-monitor (no existen en disco)
 
 ### CleanCode Profiles
 
@@ -147,7 +150,8 @@
 - `.claude/skills/mais-telegram/` - OK
 - `.claude/skills/mais-github-actions/` - OK
 - `.claude/skills/remote-sync/` - OK
-- `.claude/skills/remote-monitor/` - OK
+- `.claude/skills/mais-council/` - OK
+- `.claude/skills/mais-skill-creator/` - OK
 - `.claude/Framework/temp/bot-ipc/` - OK (IPC directory)
 
 ---

@@ -1,4 +1,5 @@
 import type { EventBus } from '../ipc/types';
+import { sanitizeSvg } from '../services/SanitizerService';
 
 interface DesktopShortcut {
   appId: string;
@@ -13,7 +14,8 @@ const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
   { appId: 'calculator',     label: 'Calculator',  icon: 'calculator' },
   { appId: 'image-viewer',   label: 'Images',      icon: 'image' },
   { appId: 'system-monitor', label: 'Monitor',     icon: 'monitor' },
-  { appId: 'preferences',   label: 'Preferences', icon: 'settings' },
+  { appId: 'preferences',      label: 'Preferences', icon: 'settings' },
+  { appId: 'mais-dashboard',   label: 'Dashboard',   icon: 'mais-dashboard' },
 ];
 
 const ICON_SVG: Record<string, string> = {
@@ -24,6 +26,7 @@ const ICON_SVG: Record<string, string> = {
   image: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>`,
   monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
 };
 
 const GRID_GAP = 16;
@@ -36,6 +39,8 @@ const GRID_LEFT = 24;
 export class DesktopIcons {
   private el: HTMLElement;
   private selectedId: string | null = null;
+  private boundHandlers: Map<string, { target: EventTarget; event: string; handler: EventListener }> = new Map();
+  private handlerIdCounter = 0;
 
   constructor(parent: HTMLElement, private bus: EventBus) {
     this.el = document.createElement('div');
@@ -52,6 +57,13 @@ export class DesktopIcons {
     });
 
     parent.appendChild(this.el);
+  }
+
+  private addTrackedListener(target: EventTarget, event: string, handler: EventListener): string {
+    const id = `${event}_${this.handlerIdCounter++}`;
+    target.addEventListener(event, handler);
+    this.boundHandlers.set(id, { target, event, handler });
+    return id;
   }
 
   private renderIcon(shortcut: DesktopShortcut, index: number): void {
@@ -85,7 +97,7 @@ export class DesktopIcons {
     ].join(';');
 
     const iconWrap = document.createElement('div');
-    iconWrap.innerHTML = ICON_SVG[shortcut.icon] ?? ICON_SVG['folder'];
+    iconWrap.innerHTML = sanitizeSvg(ICON_SVG[shortcut.icon] ?? ICON_SVG['folder']);
     iconWrap.style.cssText = [
       `width: ${ICON_SIZE}px`,
       `height: ${ICON_SIZE}px`,
@@ -116,22 +128,25 @@ export class DesktopIcons {
       'text-shadow: 0 1px 3px var(--os-shadow-base)',
     ].join(';');
 
-    cell.addEventListener('click', (e) => {
+    const clickHandler = (e: Event) => {
       e.stopPropagation();
       this.select(shortcut.appId, cell);
-    });
-
-    cell.addEventListener('dblclick', (e) => {
+    };
+    const dblClickHandler = (e: Event) => {
       e.stopPropagation();
       this.bus.emit('app:launch', { appId: shortcut.appId });
-    });
-
-    cell.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
+    };
+    const keydownHandler = (e: Event) => {
+      const ke = e as KeyboardEvent;
+      if (ke.key === 'Enter') {
         e.preventDefault();
         this.bus.emit('app:launch', { appId: shortcut.appId });
       }
-    });
+    };
+
+    this.addTrackedListener(cell, 'click', clickHandler);
+    this.addTrackedListener(cell, 'dblclick', dblClickHandler);
+    this.addTrackedListener(cell, 'keydown', keydownHandler);
 
     cell.appendChild(iconWrap);
     cell.appendChild(label);
@@ -148,7 +163,16 @@ export class DesktopIcons {
   }
 
   destroy(): void {
+    // Remove all tracked event listeners
+    this.boundHandlers.forEach(({ target, event, handler }) => {
+      target.removeEventListener(event, handler);
+    });
+    this.boundHandlers.clear();
+
+    // Clear DOM references
     this.el.remove();
+    this.el = null as unknown as HTMLElement;
+    this.selectedId = null;
   }
 }
 

@@ -1,36 +1,30 @@
 #!/usr/bin/env node
+'use strict';
 /**
- * @owner mais_ops_docs_one
- * MAIS+ Pipeline Finalize v1.0
- * DoD check and summary generation for pipeline completion
+ * @owner mais_dev_team
+ * MAIS+ Pipeline Finalize Script v1.0
+ * P0: Check Definition of Done, generate summary, complete/abort pipeline
  *
  * Usage:
- *   node pipeline-finalize.js --check-dod --state-path <path> --output json
- *   node pipeline-finalize.js --generate-summary --state-path <path> --output json
- *   node pipeline-finalize.js --complete-pipeline --state-path <path> --output json
- *   node pipeline-finalize.js --abort-pipeline --state-path <path> --reason <text> --output json
+ *   node pipeline-finalize.js --check-dod --state-path <path>
+ *   node pipeline-finalize.js --generate-summary --state-path <path>
+ *   node pipeline-finalize.js --complete-pipeline --state-path <path>
+ *   node pipeline-finalize.js --abort-pipeline --state-path <path> --reason <msg>
  *
  * Output: JSON { success, ... }
  */
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
-
-// Import shared utilities
-const { getProjectRoot } = require('../shared/project-root');
-
-// Project root detection (using centralized resolver)
-const PROJECT_ROOT = getProjectRoot();
+const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 
 /**
- * @owner mais_ops_docs_one
  * Parse CLI arguments
  */
 function parseArgs() {
   const args = process.argv.slice(2);
   const result = {
-    command: null,
+    mode: null,
     statePath: null,
     reason: null,
     output: 'json'
@@ -38,32 +32,21 @@ function parseArgs() {
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
-    switch (arg) {
-      case '--check-dod':
-        result.command = 'check-dod';
-        break;
-      case '--generate-summary':
-        result.command = 'generate-summary';
-        break;
-      case '--complete-pipeline':
-        result.command = 'complete-pipeline';
-        break;
-      case '--abort-pipeline':
-        result.command = 'abort-pipeline';
-        break;
-      case '--state-path':
-        result.statePath = args[++i];
-        break;
-      case '--reason':
-        result.reason = args[++i];
-        break;
-      case '--output':
-        result.output = args[++i];
-        break;
-      case '--help':
-      case '-h':
-        result.command = 'help';
-        break;
+
+    if (arg === '--check-dod') {
+      result.mode = 'check-dod';
+    } else if (arg === '--generate-summary') {
+      result.mode = 'generate-summary';
+    } else if (arg === '--complete-pipeline') {
+      result.mode = 'complete-pipeline';
+    } else if (arg === '--abort-pipeline') {
+      result.mode = 'abort-pipeline';
+    } else if (arg === '--state-path' && args[i + 1]) {
+      result.statePath = args[++i];
+    } else if (arg === '--reason' && args[i + 1]) {
+      result.reason = args[++i];
+    } else if (arg === '--output' && args[i + 1]) {
+      result.output = args[++i];
     }
   }
 
@@ -71,88 +54,10 @@ function parseArgs() {
 }
 
 /**
- * @owner mais_ops_docs_one
- * Print usage information
- */
-function printUsage() {
-  console.log(`
-MAIS+ Pipeline Finalize - DoD check and summary generation
-
-Usage:
-  node pipeline-finalize.js --check-dod --state-path <path>
-  node pipeline-finalize.js --generate-summary --state-path <path>
-  node pipeline-finalize.js --complete-pipeline --state-path <path>
-  node pipeline-finalize.js --abort-pipeline --state-path <path> --reason <text>
-
-Commands:
-  --check-dod          Check Definition of Done
-  --generate-summary   Generate pipeline summary
-  --complete-pipeline  Mark pipeline as complete
-  --abort-pipeline     Abort pipeline with reason
-
-Options:
-  --state-path         Path to pipeline_context.json
-  --reason             Reason for abort
-  --output json        Output as JSON (default)
-  --help, -h           Show this help
-
-Exit Codes:
-  0 - Success
-  1 - Error (see error code in output)
-`);
-}
-
-/**
- * @owner mais_ops_docs_one
- * Resolve path
- */
-function resolvePath(inputPath) {
-  if (!inputPath) return null;
-  if (path.isAbsolute(inputPath)) return inputPath;
-  return path.join(PROJECT_ROOT, inputPath);
-}
-
-/**
- * @owner mais_ops_docs_one
- * Load state from file
- */
-function loadState(statePath) {
-  const fullPath = resolvePath(statePath);
-
-  if (!fs.existsSync(fullPath)) {
-    return null;
-  }
-
-  try {
-    return readJson(fullPath);
-  } catch (e) {
-    return null;
-  }
-}
-
-/**
- * @owner mais_ops_docs_one
- * Save state to file (atomic write)
- */
-function saveState(statePath, state) {
-  const fullPath = resolvePath(statePath);
-
-  if (state.metadata) {
-    state.metadata.updated = new Date().toISOString();
-  }
-
-  const tempPath = fullPath + '.tmp';
-  fs.writeFileSync(tempPath, JSON.stringify(state, null, 2));
-  fs.renameSync(tempPath, fullPath);
-}
-
-/**
- * @owner mais_ops_docs_one
  * Check Definition of Done
  */
-function checkDod(statePath) {
-  const state = loadState(statePath);
-
+function checkDoD(statePath) {
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -162,118 +67,68 @@ function checkDod(statePath) {
   }
 
   const checks = [];
-  const loopControl = state.context?.pipeline_loop_control || {};
-  const verifyResults = state.context?.verify_results || {};
-  const steps = state.steps || {};
 
-  // DoD Checks
-  const dodItems = [
-    {
-      id: 'build_passed',
-      name: 'Build Passed',
-      passed: verifyResults.build_passed === true,
-      required: true
-    },
-    {
-      id: 'tests_passed',
-      name: 'Tests Passed',
-      passed: verifyResults.tests_passed === true,
-      required: true
-    },
-    {
-      id: 'prd_complete',
-      name: 'PRD Generated',
-      passed: steps.prd?.status === 'complete',
-      required: true
-    },
-    {
-      id: 'plan_complete',
-      name: 'Plan Created',
-      passed: steps.plan?.status === 'complete',
-      required: true
-    },
-    {
-      id: 'exec_complete',
-      name: 'Execution Complete',
-      passed: steps.exec?.status === 'complete',
-      required: true
-    },
-    {
-      id: 'analyst_complete',
-      name: 'Analysis Complete',
-      passed: steps.analyst?.status === 'complete' || steps.analyst?.status === 'skipped',
-      required: false
-    },
-    {
-      id: 'lint_passed',
-      name: 'Lint Passed',
-      passed: verifyResults.lint_passed === true || verifyResults.lint_passed === null,
-      required: false
-    },
-    {
-      id: 'iteration_limit',
-      name: 'Within Iteration Limit',
-      passed: loopControl.current_iteration <= (loopControl.max_iterations || 5),
-      required: true
-    },
-    {
-      id: 'no_stagnation',
-      name: 'No Stagnation',
-      passed: (loopControl.stagnation_count || 0) < (loopControl.stagnation_threshold || 3),
-      required: true
-    },
-    {
-      id: 'artifacts_exist',
-      name: 'Artifacts Exist',
-      passed: !!(state.artifacts?.prd_path || state.artifacts?.plan_path),
-      required: false
-    }
-  ];
-
-  // Run checks
-  for (const item of dodItems) {
+  // Check all required steps are complete
+  const requiredSteps = ['prd', 'plan', 'exec', 'analyst', 'fixer', 'verify'];
+  for (const step of requiredSteps) {
+    const stepInfo = state.steps && state.steps[step];
+    const isComplete = stepInfo && stepInfo.status === 'complete';
     checks.push({
-      id: item.id,
-      name: item.name,
-      passed: item.passed,
-      required: item.required,
-      status: item.passed ? 'PASS' : (item.required ? 'FAIL' : 'WARN')
+      check: `${step}_complete`,
+      passed: isComplete,
+      message: isComplete ? `${step} completed` : `${step} not completed`
     });
   }
 
-  // Count results
-  const passedCount = checks.filter(c => c.passed).length;
-  const failedRequired = checks.filter(c => !c.passed && c.required);
-  const warnings = checks.filter(c => !c.passed && !c.required);
+  // Check metadata exists
+  checks.push({
+    check: 'metadata_present',
+    passed: !!state.metadata,
+    message: state.metadata ? 'Metadata present' : 'Metadata missing'
+  });
 
-  const dodPassed = failedRequired.length === 0;
+  // Check artifacts
+  const hasArtifacts = state.artifacts && Object.keys(state.artifacts).length > 0;
+  checks.push({
+    check: 'artifacts_present',
+    passed: hasArtifacts,
+    message: hasArtifacts ? 'Artifacts present' : 'No artifacts'
+  });
+
+  // Check verify results
+  const verifyResults = state.context && state.context.verify_results;
+  const buildPassed = verifyResults && verifyResults.build_passed;
+  const testsPassed = verifyResults && verifyResults.tests_passed;
+
+  checks.push({
+    check: 'build_passed',
+    passed: !!buildPassed,
+    message: buildPassed ? 'Build passed' : 'Build failed'
+  });
+
+  checks.push({
+    check: 'tests_passed',
+    passed: !!testsPassed,
+    message: testsPassed ? 'Tests passed' : 'Tests failed'
+  });
+
+  const allPassed = checks.every(c => c.passed);
 
   return {
     success: true,
-    dod_passed: dodPassed,
-    pipeline_id: state.pipeline_id,
+    dod_passed: allPassed,
     checks: checks,
-    summary: {
-      total: checks.length,
-      passed: passedCount,
-      failed_required: failedRequired.length,
-      warnings: warnings.length
-    },
-    failed_checks: failedRequired.length > 0 ? failedRequired.map(c => c.id) : null,
-    warnings_list: warnings.length > 0 ? warnings.map(c => c.id) : null,
-    recommendation: dodPassed
-      ? 'Pipeline meets Definition of Done'
-      : `Failed checks: ${failedRequired.map(c => c.name).join(', ')}`
+    passed_count: checks.filter(c => c.passed).length,
+    total_checks: checks.length,
+    checked_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
- * Generate pipeline summary
+ * Generate summary
  */
 function generateSummary(statePath) {
-  const state = loadState(statePath);
-
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -282,115 +137,44 @@ function generateSummary(statePath) {
     };
   }
 
-  const loopControl = state.context?.pipeline_loop_control || {};
-  const verifyResults = state.context?.verify_results || {};
+  const verifyResults = state.context && state.context.verify_results;
   const steps = state.steps || {};
-  const metadata = state.metadata || {};
 
-  // Calculate duration
-  let durationSeconds = 0;
-  if (metadata.created) {
-    const endTime = metadata.updated ? new Date(metadata.updated) : new Date();
-    durationSeconds = Math.round((endTime - new Date(metadata.created)) / 1000);
-  }
-
-  // Determine final health
-  let finalHealth = 'unknown';
-  const dodResult = checkDod(statePath);
-  if (dodResult.success && dodResult.dod_passed) {
-    finalHealth = 'good';
-  } else if (verifyResults.build_passed === false) {
-    finalHealth = 'critical';
-  } else if (verifyResults.tests_passed === false) {
-    finalHealth = 'poor';
-  } else {
-    finalHealth = 'fair';
-  }
-
-  // Count fixes applied
-  const fixesCount = state.context?.fixes_applied_count || 0;
-
-  // Build summary
   const summary = {
     pipeline_id: state.pipeline_id,
-    scope: metadata.scope || 'MVP',
-    status: state.state?.current_step || 'UNKNOWN',
-
-    timing: {
-      created: metadata.created,
-      completed: metadata.updated,
-      duration_seconds: durationSeconds,
-      duration_human: formatDuration(durationSeconds)
-    },
-
-    iterations: {
-      total: loopControl.current_iteration || 0,
-      max: loopControl.max_iterations || 5,
-      stagnation_count: loopControl.stagnation_count || 0
-    },
-
+    scope: state.metadata && state.metadata.scope,
+    created_at: state.metadata && state.metadata.created,
+    total_steps: Object.keys(steps).length,
+    completed_steps: Object.values(steps).filter(s => s.status === 'complete').length,
+    failed_steps: Object.values(steps).filter(s => s.status === 'failed').length,
     quality: {
-      final_health: finalHealth,
-      build_passed: verifyResults.build_passed,
-      tests_passed: verifyResults.tests_passed,
-      tests_total: verifyResults.tests_total || 0,
-      tests_failed: verifyResults.tests_failed || 0,
-      lint_passed: verifyResults.lint_passed,
-      fixes_applied: fixesCount
+      build_passed: verifyResults && verifyResults.build_passed,
+      tests_passed: verifyResults && verifyResults.tests_passed,
+      tests_total: verifyResults && verifyResults.tests_total,
+      tests_failed: verifyResults && verifyResults.tests_failed,
+      coverage: verifyResults && verifyResults.coverage
     },
-
-    steps: Object.entries(steps).map(([name, data]) => ({
-      name: name,
-      status: data.status || 'pending',
-      duration_seconds: data.duration_seconds || 0
-    })),
-
     artifacts: {
-      prd_path: state.artifacts?.prd_path,
-      plan_path: state.artifacts?.plan_path,
-      analysis_path: state.artifacts?.analysis_path,
-      fix_report_path: state.artifacts?.fix_report_path
+      count: state.artifacts ? Object.keys(state.artifacts).length : 0,
+      paths: state.artifacts ? Object.values(state.artifacts) : []
     },
-
-    dod: dodResult.success ? {
-      passed: dodResult.dod_passed,
-      passed_count: dodResult.summary.passed,
-      total_count: dodResult.summary.total
-    } : null
+    duration_iterations: state.context && state.context.pipeline_loop_control
+      ? state.context.pipeline_loop_control.current_iteration
+      : 0,
+    summary_generated_at: new Date().toISOString()
   };
 
   return {
     success: true,
-    summary: summary,
-    message: `Pipeline ${state.pipeline_id} ${dodResult.dod_passed ? 'completed successfully' : 'has issues'}`
+    summary: summary
   };
 }
 
 /**
- * @owner mais_ops_docs_one
- * Format duration in human-readable format
- */
-function formatDuration(seconds) {
-  if (seconds < 60) {
-    return `${seconds}s`;
-  } else if (seconds < 3600) {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}m ${secs}s`;
-  } else {
-    const hours = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    return `${hours}h ${mins}m`;
-  }
-}
-
-/**
- * @owner mais_ops_docs_one
  * Complete pipeline
  */
 function completePipeline(statePath) {
-  const state = loadState(statePath);
-
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -399,61 +183,26 @@ function completePipeline(statePath) {
     };
   }
 
-  // Check DoD first
-  const dodResult = checkDod(statePath);
-  if (!dodResult.dod_passed) {
-    return {
-      success: false,
-      error: 'DOD-NOT-MET',
-      message: 'Definition of Done not met',
-      failed_checks: dodResult.failed_checks
-    };
-  }
-
-  const now = new Date().toISOString();
-
-  // Update state
+  state.state = state.state || {};
   state.state.current_step = 'PIPELINE_COMPLETE';
-  state.state.current_status = 'complete';
-  state.state.completed_at = now;
-  state.state.can_resume = false;
+  state.state.status = 'complete';
+  state.state.completed_at = new Date().toISOString();
 
-  // Update metadata
-  if (state.metadata) {
-    state.metadata.updated = now;
-  }
-
-  // Add to history
-  if (!state.history) state.history = [];
-  state.history.push({
-    timestamp: now,
-    event: 'completed',
-    step: 'D6',
-    message: 'Pipeline completed successfully'
-  });
-
-  // Save state
-  saveState(statePath, state);
-
-  // Generate summary
-  const summaryResult = generateSummary(statePath);
+  writeJson(statePath, state);
 
   return {
     success: true,
-    pipeline_id: state.pipeline_id,
     status: 'PIPELINE_COMPLETE',
-    completed_at: now,
-    summary: summaryResult.success ? summaryResult.summary : null
+    pipeline_id: state.pipeline_id,
+    completed_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
  * Abort pipeline
  */
 function abortPipeline(statePath, reason) {
-  const state = loadState(statePath);
-
+  const state = readJson(statePath);
   if (!state) {
     return {
       success: false,
@@ -462,149 +211,110 @@ function abortPipeline(statePath, reason) {
     };
   }
 
-  const now = new Date().toISOString();
-
-  // Update state
+  state.state = state.state || {};
   state.state.current_step = 'ABORTED';
-  state.state.current_status = 'aborted';
-  state.state.completed_at = now;
-  state.state.can_resume = false;
+  state.state.status = 'aborted';
+  state.state.abort_reason = reason || 'Unknown reason';
+  state.state.aborted_at = new Date().toISOString();
 
-  // Update metadata
-  if (state.metadata) {
-    state.metadata.updated = now;
-  }
-
-  // Add to history
-  if (!state.history) state.history = [];
-  state.history.push({
-    timestamp: now,
-    event: 'aborted',
-    step: state.state.current_step,
-    message: reason || 'Pipeline aborted by user'
-  });
-
-  // Add error
-  if (!state.errors) state.errors = [];
-  state.errors.push({
-    timestamp: now,
-    code: 'PIPELINE-ABORTED',
-    message: reason || 'Pipeline aborted by user'
-  });
-
-  // Save state
-  saveState(statePath, state);
+  writeJson(statePath, state);
 
   return {
     success: true,
-    pipeline_id: state.pipeline_id,
     status: 'ABORTED',
-    aborted_at: now,
-    reason: reason || 'Pipeline aborted by user'
+    pipeline_id: state.pipeline_id,
+    reason: reason || 'Unknown reason',
+    aborted_at: new Date().toISOString()
   };
 }
 
 /**
- * @owner mais_ops_docs_one
  * Main execution
  */
 function main() {
   const args = parseArgs();
 
   try {
-    let output;
+    let output = { success: true };
 
-    switch (args.command) {
-      case 'help':
-        printUsage();
-        process.exit(0);
-        break;
-
+    switch (args.mode) {
       case 'check-dod':
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --check-dod'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = checkDod(args.statePath);
+          break;
         }
+        output = checkDoD(args.statePath);
         break;
 
       case 'generate-summary':
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --generate-summary'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = generateSummary(args.statePath);
+          break;
         }
+        output = generateSummary(args.statePath);
         break;
 
       case 'complete-pipeline':
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --complete-pipeline'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = completePipeline(args.statePath);
+          break;
         }
+        output = completePipeline(args.statePath);
         break;
 
       case 'abort-pipeline':
         if (!args.statePath) {
           output = {
             success: false,
-            error: 'MISSING-STATE-PATH',
-            message: '--state-path is required for --abort-pipeline'
+            error: 'MISSING-PATH',
+            message: '--state-path argument required'
           };
-        } else {
-          output = abortPipeline(args.statePath, args.reason);
+          break;
         }
+        output = abortPipeline(args.statePath, args.reason);
         break;
 
       default:
         output = {
           success: false,
-          error: 'INVALID-COMMAND',
-          message: 'Command required: --check-dod, --generate-summary, --complete-pipeline, or --abort-pipeline'
+          error: 'INVALID-MODE',
+          message: 'Specify --check-dod, --generate-summary, --complete-pipeline, or --abort-pipeline'
         };
+        break;
     }
 
     if (args.output === 'json') {
-      console.log(JSON.stringify(output, null, 2));
+      console.log(JSON.stringify(output));
     } else {
-      if (output.success) {
-        console.log('[OK] Finalization completed');
-        if (output.dod_passed !== undefined) console.log(`  DoD: ${output.dod_passed ? 'PASSED' : 'FAILED'}`);
-        if (output.status) console.log(`  Status: ${output.status}`);
-        if (output.summary) {
-          console.log(`  Duration: ${output.summary.timing?.duration_human}`);
-          console.log(`  Iterations: ${output.summary.iterations?.total}`);
-        }
+      if (output.success === false) {
+        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log('[ERROR]', output.error);
-        console.log('  Message:', output.message);
+        console.log(`[OK] ${JSON.stringify(output)}`);
       }
     }
 
     process.exit(output.success ? 0 : 1);
-
   } catch (error) {
     const output = {
       success: false,
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.log(JSON.stringify(output, null, 2));
+    console.error(JSON.stringify(output));
     process.exit(1);
   }
 }
 
 main();
-

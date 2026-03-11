@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * MAIS+ Bot Templates - Pure message formatters for Telegram bot
@@ -121,6 +122,15 @@ function buildErrorMessage(context) {
 }
 
 /**
+ * Extract short session ID suffix (first 8 chars + ...).
+ * @param {string|null} fullId
+ * @returns {string}
+ */
+function shortenSessionId(fullId) {
+  return (fullId && typeof fullId === 'string') ? fullId.substring(0, 8) + '...' : 'none';
+}
+
+/**
  * @owner mais_ops_docs_one
  * Format a Gateway session status message.
  *
@@ -130,7 +140,7 @@ function buildErrorMessage(context) {
  * @returns {string}
  */
 function buildGatewayStatusMessage(session, queueStatus, cliSessionId) {
-  const sid = (session && session.session_id) ? session.session_id.substring(0, 8) + '...' : 'none';
+  const sid = session && session.session_id ? shortenSessionId(session.session_id) : 'none';
   const created = (session && session.created) || '-';
   const lastUsed = (session && session.last_used) || '-';
   const queries = (session && session.query_count) || 0;
@@ -150,9 +160,12 @@ function buildGatewayStatusMessage(session, queueStatus, cliSessionId) {
     `Mutex: ${active} (queue: ${depth}, current: ${channel})`
   ];
 
-  if (cliParent) lines.push(`CLI parent: ${cliParent.substring(0, 8)}...`);
+  if (cliParent) {
+    lines.push(`CLI parent: ${shortenSessionId(cliParent)}`);
+  }
+
   if (cliSessionId) {
-    lines.push(`CLI session (live): ${cliSessionId.substring(0, 8)}...`);
+    lines.push(`CLI session (live): ${shortenSessionId(cliSessionId)}`);
     if (cliParent && cliParent !== cliSessionId) {
       lines.push('! CLI changed since handoff. Use /sync.');
     }
@@ -169,5 +182,6 @@ module.exports = {
   buildHitlRequestMessage,
   buildConfirmStopMessage,
   buildErrorMessage,
-  buildGatewayStatusMessage
+  buildGatewayStatusMessage,
+  shortenSessionId
 };

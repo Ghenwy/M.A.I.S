@@ -1,0 +1,160 @@
+version: 2026.03-Svelte-v1
+stack:
+  domain: frontend_svelte
+  language: TypeScript
+  philosophy: clean_code_with_limits
+relation_to_general:
+  load_order:
+    - general
+    - javascript
+    - typescript
+    - styles
+    - svelte
+  gates_inherit: true
+metadata:
+  confidence_score: 0.85
+  last_verified: '2026-03-09'
+  related_rules:
+    - rules.md#frontend
+  description: Svelte 5+ clean code standards with runes, stores, and reactive patterns
+  false_positive_guidance: Legacy Svelte 4 patterns may differ from Svelte 5 runes
+  security_critical_rules:
+    - SVT-SSR-001
+    - SVT-STORE-001
+policy:
+  quick_check:
+    - SVT-RUNES-001
+    - SVT-STORE-001
+    - SVT-PROP-DRILLING-001
+  severity_actions:
+    critical:
+      - warn
+      - block
+      - show_metrics
+    high:
+      - warn
+      - require_review
+      - show_metrics
+    medium:
+      - warn
+      - show_metrics
+      - autofix
+    low:
+      - info
+      - show_metrics
+      - autofix
+  gates:
+    max_component_loc: 250
+    max_props_per_component: 15
+    max_reactive_statements: 10
+    max_store_subscriptions: 5
+  security_critical_rules:
+    - SVT-SSR-001
+scan:
+  include:
+    - '**/*.{svelte,ts,js}'
+  exclude:
+    - '**/node_modules/**'
+    - '**/.svelte-kit/**'
+    - '**/dist/**'
+    - '**/build/**'
+core_principles:
+  - reactive_declarations_minimal: true
+  - stores_centralized: true
+  - components_small_and_pure: true
+  - typescript_strict: true
+anti_patterns:
+  - id: SVT-RUNES-001
+    name: Reactive declaration without $state
+    severity: high
+    detect:
+      patterns:
+        - \$:[^\n]+(?<!\$state\()
+      heuristics:
+        - legacy_reactive_declaration
+    remediation: Use $state() for reactive state in Svelte 5+.
+  - id: SVT-STORE-001
+    name: Store subscription without cleanup
+    severity: high
+    detect:
+      heuristics:
+        - subscribe_without_destroy
+        - onDestroy_missing
+    remediation: Call unsubscribe() in onDestroy() or use auto-subscribe with $store.
+  - id: SVT-PROP-DRILLING-001
+    name: Deep prop drilling (>3 levels)
+    severity: medium
+    detect:
+      heuristics:
+        - prop_drilling_depth_gt_3
+    remediation: Use Svelte stores or context API for deep state sharing.
+  - id: SVT-EFFECT-001
+    name: $effect without cleanup
+    severity: medium
+    detect:
+      patterns:
+        - \$effect\([^)]*\)\s*\{[^}]*\}
+      heuristics:
+        - effect_without_return_cleanup
+    remediation: Return a cleanup function from $effect() to prevent memory leaks.
+  - id: SVT-DERIVED-001
+    name: Derived store without memoization
+    severity: low
+    detect:
+      heuristics:
+        - expensive_computation_in_derived
+    remediation: Cache expensive computations in derived stores.
+  - id: SVT-ANY-TYPE-001
+    name: Svelte component with any typed props
+    severity: medium
+    detect:
+      patterns:
+        - let\s+\w+\s*:\s*any
+        - interface\s+Props\s*\{[^}]*:\s*any
+    remediation: Use strict TypeScript types for all props.
+  - id: SVT-SSR-001
+    name: Browser-only code in SSR context
+    severity: critical
+    detect:
+      patterns:
+        - window\.
+        - document\.
+        - localStorage\.
+      heuristics:
+        - browser_api_outside_onMount
+    remediation: Wrap browser APIs in onMount() or use %sveltekit.browser%.
+clean_patterns:
+  - id: SVT-CLEAN-RUNES-001
+    name: Modern Svelte 5 runes pattern
+    benefits:
+      - reactivity
+      - clarity
+      - performance
+    implementation: Use $state(), $derived(), $effect() for reactivity.
+  - id: SVT-CLEAN-STORE-001
+    name: Centralized store pattern
+    benefits:
+      - state_management
+      - testability
+    implementation: Use writable/readable/derived stores in lib/stores/.
+  - id: SVT-CLEAN-SLOT-001
+    name: Slot-based composition
+    benefits:
+      - flexibility
+      - reusability
+    implementation: Use <slot> for component composition over props.
+metric_detectors:
+  component_size:
+    algo: count_svelte_sections_script_style
+    excludes:
+      - comments
+      - empty_lines
+  reactive_complexity:
+    algo: count_reactive_declarations_and_effects
+agent_binding:
+  read_index: .claude/core/cleanCode/index.yaml
+  enforce_gates: true
+  when_violations:
+    - Emitir matriz (id, severidad, evidencia, advice).
+    - Plan de refactor <=5 pasos con tiempos.
+    - No acciones destructivas sin --confirm.

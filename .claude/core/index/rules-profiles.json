@@ -2,32 +2,32 @@
   "version": "1.0.0",
   "profiles": {
     "CORE": {
-      "files": ["rules-core-compressed.md"],
+      "files": ["rules.md"],
       "tiers": ["all"],
       "description": "Universal rules for all agents"
     },
     "FRONTEND": {
-      "files": ["rules-core-compressed.md", "frontend.md", "security.md"],
+      "files": ["rules.md", "frontend.md", "security.md"],
       "tiers": ["diamond", "emerald"],
       "domains": ["front", "styles"]
     },
     "BACKEND": {
-      "files": ["rules-core-compressed.md", "backend.md", "security.md"],
+      "files": ["rules.md", "backend.md", "security.md"],
       "tiers": ["diamond", "emerald"],
       "domains": ["back"]
     },
     "SECURITY": {
-      "files": ["rules-core-compressed.md", "security.md"],
+      "files": ["rules.md", "security.md"],
       "tiers": ["diamond", "emerald"],
       "domains": ["security"]
     },
     "QA": {
-      "files": ["rules-core-compressed.md", "QA_testing.md"],
+      "files": ["rules.md", "QA_testing.md"],
       "tiers": ["diamond", "emerald"],
       "domains": ["qa"]
     },
     "OPS": {
-      "files": ["rules-core-compressed.md", "actualization.md", "documentation.md"],
+      "files": ["rules.md", "actualization.md", "documentation.md"],
       "tiers": ["diamond", "emerald"],
       "domains": ["ops_docs"]
     },

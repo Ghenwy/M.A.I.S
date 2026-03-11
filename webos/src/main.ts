@@ -7,19 +7,25 @@ async function boot(): Promise<void> {
     throw new Error('Missing #os-root mount point');
   }
 
-  // Phase 1: VFS probe
-  const { VFSInstance } = await import('./vfs/VirtualFileSystem');
-  const vfsReady = await VFSInstance.probe();
-  const backendLevel = VFSInstance.getBackendLevel();
-  console.log(`[boot] VFS ready=${vfsReady} backend=${backendLevel}`);
+  // Phase 0.5: Fetch MAIS root and set window.WEBOS_ROOT
+  try {
+    const res = await fetch('/api/system/mais-root');
+    const data = await res.json() as { ok: boolean; data?: { maisRoot?: string }; root?: string };
+    // FIX: Use data.data.maisRoot (new endpoint format) or data.root (legacy)
+    const maisRoot = data.data?.maisRoot || data.root;
+    if (data.ok && maisRoot) {
+      (window as any).WEBOS_ROOT = maisRoot;
 
-  // Seed VFS with demo content only when no server backend available
-  if (backendLevel === 2) {
-    const { seedVFS } = await import('./vfs/seedVFS');
-    await seedVFS(VFSInstance);
+    }
+  } catch (err) {
+    console.warn('[boot] Failed to fetch MAIS root:', err);
   }
 
-  // Phase 2: IPC EventBus
+  // Phase 1: VFS probe
+  const { VFSInstance } = await import('./vfs/VirtualFileSystem');
+  await VFSInstance.probe();
+  VFSInstance.getBackendLevel();
+
   const { bus } = await import('./ipc/EventBus');
 
   // Phase 3: Window Manager
@@ -68,7 +74,7 @@ async function boot(): Promise<void> {
 
   // Phase 5: Boot complete
   bus.emit('os:boot', { timestamp: Date.now() });
-  console.log('[boot] MAIS WebOS ready');
+
 }
 
 boot().catch((err) => {

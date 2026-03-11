@@ -29,8 +29,8 @@ describe('DesktopIcons', () => {
     const icons = new DesktopIcons(parent, bus);
     const container = parent.querySelector('#os-desktop-icons');
     const items = container?.querySelectorAll('[data-desktop-icon]');
-    // 7 shortcuts defined in DESKTOP_SHORTCUTS
-    expect(items?.length).toBe(7);
+    // 8 shortcuts defined in DESKTOP_SHORTCUTS (includes mais-dashboard)
+    expect(items?.length).toBe(8);
     icons.destroy();
     document.body.removeChild(parent);
   });

@@ -92,9 +92,11 @@
 | /mais_fixer | Fix |
 | /mais_dev_team | Full pipeline |
 | /mais_council | Multi-agent council |
+| /mais_token_audit | Token hygiene audit |
+| /mais_change | Switch AI provider |
 | /mais_webOS | WebOS dev environment |
 | /tui | Dashboard |
-| **Total** | **12** |
+| **Total** | **14** |
 
 ### Scripts
 
@@ -105,7 +107,7 @@
 | changelog | 10 |
 | context | 2 |
 | executor | 2 |
-| github | 1 |
+| github | 26 |
 | hardening | 6 |
 | learning | 3 |
 | legion | 1 |
@@ -130,12 +132,12 @@
 | script_plan_creator_atdd | 1 |
 | script_prd_gen | 3 |
 | setup | 2 |
-| shared | 17 |
+| shared | 35 |
 | snippets | 1 |
 | toon | 2 |
 | validation | 1 |
 | root (remote-sync.js) | 1 |
-| **Total** | **138** |
+| **Total** | **243** |
 
 ### CleanCode Profiles
 
@@ -236,7 +238,7 @@
 | Simplicidad | 9/10 | 7 dependencias (5 para Telegram), scripts focalizados |
 | Portabilidad | 9/10 | Multiplataforma, paths portatiles |
 | Testing | 7/10 | 22 test suites, mejorable cobertura individual |
-| Shared utilities | 10/10 | 17 modulos, ~1,376 LOC deduplicacion eliminada |
+| Shared utilities | 10/10 | 35 modulos, ~1,376 LOC deduplicacion eliminada |
 
 ### Arquitectura
 
@@ -257,11 +259,11 @@
 | **Archivos MD** | 352 | EXCELENTE |
 | **Archivos JS** | 202 | OK |
 | **Archivos JSON** | 195 | OK |
-| **Scripts core/** | 138 | OPTIMO |
+| **Scripts core/** | 243 | OPTIMO |
 | **Dependencias** | 7 | MINIMO (5 para Telegram) |
 | **Agents** | 34 | COMPLETO |
-| **Skills** | 38 | COMPLETO |
-| **Commands** | 12 | COMPLETO |
+| **Skills** | 37 | COMPLETO |
+| **Commands** | 14 | COMPLETO |
 | **CleanCode profiles** | 26 | COMPLETO |
 | **Memory entries** | 42 | OPERATIVO |
 | **Research completados** | 5/9 | EN PROGRESO |
@@ -275,10 +277,10 @@
 
 | Metrica | MAIS+ v10.3.2 | MAIS+ v10.0.0 | Tipico | Evaluacion |
 |---------|---------------|---------------|--------|------------|
-| Total archivos | 1,442 | 520+ | 200 | Mucho mejor |
+| Total archivos | 1,443 | 520+ | 200 | Mucho mejor |
 | Dependencias | 7 | 2 | 50+ | Mucho mejor |
 | Documentacion | 352 archivos | 208 archivos | 50 archivos | Mucho mejor |
-| Scripts | 138 | 72 | 20 | Mucho mejor |
+| Scripts | 243 | 72 | 20 | Mucho mejor |
 | Profile coverage | 26 lenguajes | 26 | 1-3 | Mucho mejor |
 | Agent protocol | F0-F8 | F0-F8 | Ad-hoc | Mucho mejor |
 | Notification channels | 3 | 0 | 1 | Mejor |
@@ -289,9 +291,9 @@
 
 | Aspecto | v10.0.0 | v10.3.2 (actual) | Proyeccion v11 |
 |---------|---------|-------------------|----------------|
-| Skills | 32 | 38 | 40+ |
-| Commands | 8 | 12 | 13+ |
-| Scripts | 72 | 138 | 150+ |
+| Skills | 32 | 37 | 40+ |
+| Commands | 8 | 14 | 15+ |
+| Scripts | 72 | 243 | 250+ |
 | Research completados | 4/9 | 5/9 | 7/9 |
 | Quality score | 9.2/10 | 9.3/10 | 9.5/10 |
 | Memory entries | 226 | 42 (post-compact) | 100+ |
@@ -299,7 +301,7 @@
 
 ---
 
-*Generado por: mais_master_orchestrator*
+*Generado por: mais_cto*
 *Metodo: Analisis directo con evidencia*
 *Ubicacion: .claude/Framework/inventario/*
 *Actualizado: 2026-03-04*

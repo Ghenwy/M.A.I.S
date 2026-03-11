@@ -28,9 +28,9 @@ const colors = {
   cyan: '\x1b[36m'
 };
 
-function pass(msg) { console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.cyan}[INFO]${colors.reset} ${msg}`); }
+
+
+
 
 let passed = 0;
 let failed = 0;
@@ -448,19 +448,19 @@ function testIntegrationFlow() {
 // Run All Tests
 // ============================================
 
-console.log('\n' + '='.repeat(60));
-console.log('  MAIS+ Executor Scripts Test Suite');
-console.log('  Version: 1.0.0 | ' + new Date().toISOString().split('T')[0]);
-console.log('='.repeat(60) + '\n');
+
+
+
+
 
 // plan-resolver.js tests
-console.log('\n--- plan-resolver.js Tests ---');
+
 testPlanResolverHelp();
 testPlanResolverDetect();
 testPlanResolverValidate();
 
 // progress-init.js tests
-console.log('\n--- progress-init.js Tests ---');
+
 testProgressInitHelp();
 testProgressInitStatus();
 testProgressInitDetect();
@@ -468,35 +468,35 @@ testProgressInitEnsure();
 testProgressInitMissingPlanPath();
 
 // snapshot-creator.js tests
-console.log('\n--- snapshot-creator.js Tests ---');
+
 testSnapshotCreatorHelp();
 testSnapshotCreatorMissingRequired();
 testSnapshotCreatorInvalidSubphaseId();
 testSnapshotCreatorListEmpty();
 
 // plan-marker.js tests
-console.log('\n--- plan-marker.js Tests ---');
+
 testPlanMarkerHelp();
 testPlanMarkerMissingPlanPath();
 testPlanMarkerInvalidStatus();
 testPlanMarkerStatsNonExistent();
 
 // Integration tests
-console.log('\n--- Integration Tests ---');
+
 testIntegrationFlow();
 
 // Summary
-console.log('\n' + '='.repeat(60));
-console.log('  TEST SUMMARY');
-console.log('='.repeat(60));
-console.log(`\n  Total:  ${passed + failed}`);
-console.log(`  ${colors.green}Passed: ${passed}${colors.reset}`);
-console.log(`  ${colors.red}Failed: ${failed}${colors.reset}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(`\n  ${colors.green}[SUCCESS] All tests passed!${colors.reset}\n`);
+
   process.exit(0);
 } else {
-  console.log(`\n  ${colors.red}[FAILURE] ${failed} test(s) failed${colors.reset}\n`);
+
   process.exit(1);
 }

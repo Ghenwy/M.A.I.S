@@ -25,7 +25,10 @@ const {
     generateEntryId,
     loadTemplate,
     loadMemory,
-    saveMemory
+    saveMemory,
+    // NEW v2.3.0 - Quality gates
+    validateEntryQuality,
+    deduplicateEntries,
 } = require('./memory-utils');
 
 const {
@@ -50,13 +53,14 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
     let memory = loadMemory(root, config.memoryPath);
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
-            memory_bank: { version: '1.0', entries: [] }
+            memory_bank: { version: '1.0', compact_count: 0, last_compressed: null, entries: [] }
         };
     }
 
     // Ensure entries array exists
-    if (!memory.memory_bank) memory.memory_bank = { version: '1.0', entries: [] };
+    if (!memory.memory_bank) memory.memory_bank = { version: '1.0', compact_count: 0, last_compressed: null, entries: [] };
     if (!memory.memory_bank.entries) memory.memory_bank.entries = [];
+    if (typeof memory.memory_bank.compact_count !== 'number') memory.memory_bank.compact_count = 0;
 
     // Normalize inputs
     const normalizedScope = normalizeScope(scope);
@@ -86,7 +90,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
     const isDuplicate = recentEntries.some(e => e.entry_hash === entryHash);
 
     if (isDuplicate) {
-        console.log('WARN: Duplicate entry detected. Skipping write.');
+
         return { success: true, duplicate: true };
     }
 
@@ -126,7 +130,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 
     // Log warnings for missing refs
     if (missingRefs.length > 0) {
-        console.log(`WARN: A410 REFS_MISSING ${missingRefs.join(',')}`);
+
     }
 
     return {
@@ -143,38 +147,8 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 // Framework Memory Operations (OPERATIONAL)
 // ============================================================================
 
-/**
- * @owner mais_ops_docs_one
- * Write entry to frameworkMemory (knowledge base)
- * Stores architectural decisions, discovered patterns, solutions
- *
- * @param {string} root - Framework root path
- * @param {string} details - Knowledge details/description
- * @param {string} trigger - What triggers this knowledge
- * @param {string} decisionRule - Decision rule to apply
- * @param {object} evidence - Evidence object with user_quote, session_id, etc.
- */
-function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
-    const config = CONFIG.memoryTypes.framework;
-    const template = loadTemplate(root, config.templatePath);
-
-    // Load or initialize memory
-    let memory = loadMemory(root, config.memoryPath);
-    if (!memory) {
-        memory = template ? JSON.parse(JSON.stringify(template)) : {
-            knowledge_base: { version: '1.0', entries: [] }
-        };
-    }
-
-    // Ensure structure exists
-    if (!memory.knowledge_base) memory.knowledge_base = { version: '1.0', entries: [] };
-    if (!memory.knowledge_base.entries) memory.knowledge_base.entries = [];
-
-    const timestamp = generateTimestamp();
-    const entryId = generateEntryId(config.idPrefix, memory.knowledge_base.entries.length + 1);
-
-    // Build evidence object
-    const evidenceObj = {
+function buildFrameworkEvidenceObj(evidence, timestamp) {
+    return {
         user_quote: sanitizeField(evidence?.user_quote || ''),
         session_id: evidence?.session_id || '',
         timestamp,
@@ -184,49 +158,99 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
         column: evidence?.column || null,
         additional: evidence?.additional || []
     };
+}
 
+function checkFrameworkDuplicate(memory, details) {
+    const detailsHash = sha256(sanitizeField(details));
+    return memory.knowledge_base.entries.some(e => sha256(e.details) === detailsHash);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Write entry to frameworkMemory (knowledge base)
+ * v2.4.0 - Now supports structured data with WHY/HOW/CONTEXT
+ */
+function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, structuredData = null) {
+    const config = CONFIG.memoryTypes.framework;
+
+    // QUALITY GATE v2.4.0 - Reject low-value entries, require structure
+    const qualityCheck = validateEntryQuality(details);
+    if (!qualityCheck.valid) {
+
+        return { success: true, rejected: true, reason: qualityCheck.reason };
+    }
+
+    // Use truncated version if needed
+    const finalDetails = qualityCheck.truncated || details;
+
+    const template = loadTemplate(root, config.templatePath);
+
+    let memory = loadMemory(root, config.memoryPath);
+    if (!memory) {
+        memory = template ? JSON.parse(JSON.stringify(template)) : {
+            knowledge_base: { version: '1.0', entries: [] }
+        };
+    }
+
+    if (!memory.knowledge_base) memory.knowledge_base = { version: '1.0', entries: [] };
+    if (!memory.knowledge_base.entries) memory.knowledge_base.entries = [];
+
+    const timestamp = generateTimestamp();
+    const entryId = generateEntryId(config.idPrefix, memory.knowledge_base.entries.length + 1);
+    const evidenceObj = buildFrameworkEvidenceObj(evidence, timestamp);
+
+    // v2.4.0 - Build structured entry with WHY/HOW/CONTEXT when available
     const entry = {
         id: entryId,
         timestamp,
-        details: sanitizeField(details),
+        details: sanitizeField(finalDetails),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
         evidence: evidenceObj
     };
 
-    // Check for duplicates (by details hash)
-    const detailsHash = sha256(sanitizeField(details));
-    const isDuplicate = memory.knowledge_base.entries.some(e =>
-        sha256(e.details) === detailsHash
-    );
+    // v2.4.0 - Add structured data if provided (from session analysis)
+    if (structuredData) {
+        entry.structured = {
+            decision: structuredData.decision || null,
+            reason: structuredData.reason || null,
+            context: structuredData.context || null,
+            structure_score: qualityCheck.structure_score || 0,
+            structure_types: qualityCheck.structured || {}
+        };
+        // Log structured capture
 
-    if (isDuplicate) {
-        console.log('WARN: Duplicate frameworkMemory entry detected. Skipping.');
+    } else if (qualityCheck.structured && Object.keys(qualityCheck.structured).length > 0) {
+        // v2.4.0 - Add structure metadata even without explicit structuredData
+        entry.structured = {
+            structure_score: qualityCheck.structure_score,
+            structure_types: qualityCheck.structured
+        };
+    }
+
+    // Enhanced duplicate check
+    const dupCheck = deduplicateEntries(memory.knowledge_base.entries, entry);
+    if (dupCheck.isDuplicate || checkFrameworkDuplicate(memory, finalDetails)) {
+
         return { success: true, duplicate: true };
     }
 
     memory.knowledge_base.entries.push(entry);
 
-    // Check if FIFO compaction needed (count-based OR time-based)
     let compactResult = null;
     if (memory.knowledge_base.entries.length >= CONFIG.maxEntries) {
-        // Count-based FIFO trigger
         compactResult = compactFrameworkMemory(root, memory, config);
     } else {
-        // Time-based FIFO trigger
         const timeCheck = checkTimeBasedCompaction(memory, config);
         if (timeCheck.compacted) {
-            console.log('INFO: Time-based compaction triggered (' + timeCheck.reason + ')');
+
             compactResult = compactFrameworkMemory(root, memory, config);
         }
     }
 
-    // NOTE: B-005 FIX - Removed duplicate root fields (see testremoto.md)
-
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: frameworkMemory entry written: ${entryId}`);
-    return { success: true, entry_id: entryId, compaction: compactResult };
+    return { success: true, entry_id: entryId, compaction: compactResult, structured: !!structuredData };
 }
 
 // ============================================================================
@@ -277,50 +301,23 @@ function categorizeMaisEntry(entry) {
     return 'technical';
 }
 
-/**
- * @owner mais_ops_docs_one
- * Write pattern to maisMemory (behavior patterns)
- * Stores positive and negative behavioral patterns for learning
- * Now supports section-based organization (v2.0)
- *
- * @param {string} root - Framework root path
- * @param {string} patternType - 'positive' or 'negative'
- * @param {string} details - Pattern details/description
- * @param {string} trigger - What triggers this pattern
- * @param {string} decisionRule - Decision rule to apply
- * @param {object} evidence - Evidence object with user_quote, session_id, etc.
- * @param {string} section - Optional section override (identity/framework/technical/language/legacy)
- */
-function writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence, section = null) {
-    const config = CONFIG.memoryTypes.mais;
-    const template = loadTemplate(root, config.templatePath);
-
-    // Validate pattern type
+function validateMaisPatternType(patternType) {
     if (patternType !== 'positive' && patternType !== 'negative') {
         console.error('ERROR: patternType must be "positive" or "negative"');
-        return { success: false, reason: 'invalid_pattern_type' };
+        return false;
     }
+    return true;
+}
 
-    // Load or initialize memory
-    let memory = loadMemory(root, config.memoryPath);
-    if (!memory) {
-        memory = template ? JSON.parse(JSON.stringify(template)) : {
-            behaviors: { version: '2.0', sections: {} }
-        };
-    }
-
-    // Ensure structure exists - support both v1.0 (flat) and v2.0 (sections)
+function ensureMaisBehaviorsStructure(memory) {
     if (!memory.behaviors) memory.behaviors = { version: '2.0', sections: {} };
 
-    // Migrate from v1.0 to v2.0 if needed
     if (memory.behaviors.version === '1.0' && memory.behaviors.positive) {
-        console.log('INFO: maisMemory v1.0 detected, run migration script');
-        // Fallback to flat structure for this write
+
         if (!memory.behaviors.positive) memory.behaviors.positive = [];
         if (!memory.behaviors.negative) memory.behaviors.negative = [];
     }
 
-    // Ensure sections structure (v2.0)
     if (!memory.behaviors.sections) {
         memory.behaviors.sections = {
             identity: { description: 'Core identity and self-awareness patterns', positive: [], negative: [] },
@@ -332,21 +329,48 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
         memory.behaviors.version = '2.0';
     }
 
-    // Ensure all sections exist
     const defaultSections = ['identity', 'framework', 'technical', 'language', 'legacy'];
     for (const sec of defaultSections) {
         if (!memory.behaviors.sections[sec]) {
             memory.behaviors.sections[sec] = { positive: [], negative: [] };
         }
     }
+}
 
-    // Determine section
+function validateMaisSection(targetSection) {
+    const defaultSections = ['identity', 'framework', 'technical', 'language', 'legacy'];
+    if (!defaultSections.includes(targetSection)) {
+        console.error(`ERROR: Invalid section "${targetSection}". Valid: ${defaultSections.join(', ')}`);
+        return false;
+    }
+    return true;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Write pattern to maisMemory (behavior patterns)
+ */
+function writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence, section = null) {
+    const config = CONFIG.memoryTypes.mais;
+    const template = loadTemplate(root, config.templatePath);
+
+    if (!validateMaisPatternType(patternType)) {
+        return { success: false, reason: 'invalid_pattern_type' };
+    }
+
+    let memory = loadMemory(root, config.memoryPath);
+    if (!memory) {
+        memory = template ? JSON.parse(JSON.stringify(template)) : {
+            behaviors: { version: '2.0', sections: {} }
+        };
+    }
+
+    ensureMaisBehaviorsStructure(memory);
+
     const entryPreview = { id: '', details, trigger, source: evidence?.source_file || '' };
     const targetSection = section || categorizeMaisEntry(entryPreview);
 
-    // Validate section
-    if (!defaultSections.includes(targetSection)) {
-        console.error(`ERROR: Invalid section "${targetSection}". Valid: ${defaultSections.join(', ')}`);
+    if (!validateMaisSection(targetSection)) {
         return { success: false, reason: 'invalid_section' };
     }
 
@@ -355,7 +379,6 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const targetArray = memory.behaviors.sections[targetSection][patternType];
     const entryId = generateEntryId(prefix, targetArray.length + 1);
 
-    // Build evidence object
     const evidenceObj = {
         user_quote: sanitizeField(evidence?.user_quote || ''),
         session_id: evidence?.session_id || '',
@@ -377,21 +400,18 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
         evidence: evidenceObj
     };
 
-    // Check for duplicates in the target section
     const detailsHash = sha256(sanitizeField(details));
-    const isDuplicate = targetArray.some(p =>
-        sha256(p.details || p.pattern || '') === detailsHash
-    );
+    const isDuplicate = targetArray.some(p => sha256(p.details || p.pattern || '') === detailsHash);
 
     if (isDuplicate) {
-        console.log(`WARN: Duplicate maisMemory ${patternType} pattern in ${targetSection}. Skipping.`);
+
         return { success: true, duplicate: true };
     }
 
     targetArray.push(pattern);
     saveMemory(root, config.memoryPath, memory);
 
-    console.log(`INFO: maisMemory ${patternType} pattern written: ${entryId} -> ${targetSection}`);
+
     return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection };
 }
 
@@ -481,10 +501,10 @@ function writeBatchFromAnalysis(root, categorizedFindings, meta = {}) {
         }
     }
 
-    console.log('INFO: Batch write completed');
-    console.log(`  frameworkMemory: ${results.frameworkMemory.length} entries`);
-    console.log(`  maisMemory positive: ${results.maisMemory_positive.length} entries`);
-    console.log(`  maisMemory negative: ${results.maisMemory_negative.length} entries`);
+
+
+
+
 
     return results;
 }

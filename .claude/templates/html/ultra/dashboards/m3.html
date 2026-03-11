@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAIS+ Executor Timeline</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mais-navy:#0B0B45; --mais-blue:#1E90FF; --mais-cyan:#00BFFF;
+  --mais-sky:#87CEEB;  --mais-green:#32CD32; --mais-lime:#7FFF00;
+  --mais-ink:#333333;  --mais-white:#FFFFFF;
+  --mais-bg-elevated:#15155C; --mais-bg-elevated-soft:#1B1B6B;
+  --mais-shadow-sm:0 1px 2px rgba(11,11,69,.30);
+  --mais-shadow-md:0 4px 12px rgba(11,11,69,.40);
+  --mais-shadow-focus:0 0 0 3px rgba(30,144,255,.40);
+  --mais-space-1:.25rem; --mais-space-2:.5rem; --mais-space-3:.75rem;
+  --mais-space-4:1rem;   --mais-space-6:1.5rem; --mais-space-8:2rem;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mais-navy);color:var(--mais-white);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.skip-link{position:absolute;top:-100%;left:var(--mais-space-4);background:var(--mais-blue);color:var(--mais-white);padding:var(--mais-space-2) var(--mais-space-4);border-radius:4px;z-index:1000;text-decoration:none;font-weight:500}
+.skip-link:focus{top:var(--mais-space-2)}
+/* HEADER */
+.header{background:var(--mais-bg-elevated);border-bottom:1px solid rgba(30,144,255,.2);padding:var(--mais-space-4) var(--mais-space-6);display:flex;align-items:center;gap:var(--mais-space-4)}
+.header-title{font-family:'Clash Display',sans-serif;font-weight:700;font-size:1.3rem}
+.header-subtitle{font-size:.8rem;color:var(--mais-sky)}
+.header-spacer{flex:1}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:.72rem;font-weight:500}
+.badge-init{background:rgba(255,215,0,.15);color:#FFD700;border:1px solid rgba(255,215,0,.3)}
+.badge-pass{background:rgba(50,205,50,.15);color:var(--mais-green);border:1px solid rgba(50,205,50,.3)}
+.badge-branch{background:rgba(135,206,235,.1);color:var(--mais-sky);border:1px solid rgba(135,206,235,.2);font-family:monospace}
+
+/* SPLIT LAYOUT 60/40 -- m3 unique */
+.split-layout{display:grid;grid-template-columns:3fr 2fr;flex:1;min-height:0}
+.main-panel{padding:var(--mais-space-6);overflow-y:auto;border-right:1px solid rgba(30,144,255,.1)}
+.side-panel{padding:var(--mais-space-6);background:var(--mais-bg-elevated-soft);overflow-y:auto}
+
+/* PLAN HEADER */
+.plan-header{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.15);border-radius:12px;padding:var(--mais-space-6);margin-bottom:var(--mais-space-6)}
+.plan-id{font-family:monospace;font-size:.8rem;color:var(--mais-blue);margin-bottom:var(--mais-space-2)}
+.plan-name{font-family:'Clash Display',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:var(--mais-space-2)}
+.plan-meta{display:flex;gap:var(--mais-space-4);flex-wrap:wrap}
+.plan-meta-item{font-size:.78rem;color:rgba(255,255,255,.6)}
+.plan-meta-item strong{color:var(--mais-white)}
+/* PROGRESS BAR */
+.progress-section{margin-top:var(--mais-space-4)}
+.progress-label{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:var(--mais-space-2);color:rgba(255,255,255,.7)}
+.progress-track{height:8px;background:rgba(255,255,255,.06);border-radius:100px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--mais-blue),var(--mais-cyan));border-radius:100px;transition:width 1s ease}
+
+/* EXECUTION ORDER -- PHASE TIMELINE */
+.section-title{font-family:'Clash Display',sans-serif;font-weight:600;font-size:.95rem;color:var(--mais-white);margin-bottom:var(--mais-space-4)}
+.phase-list{display:flex;flex-direction:column;gap:0}
+.phase-item{display:flex;gap:var(--mais-space-4);position:relative}
+.phase-item::before{content:'';position:absolute;left:15px;top:32px;bottom:-4px;width:1px;background:rgba(30,144,255,.15)}
+.phase-item:last-child::before{display:none}
+.phase-dot-wrap{display:flex;flex-direction:column;align-items:center;width:32px;flex-shrink:0}
+.phase-dot{width:14px;height:14px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:4px;position:relative;z-index:1}
+.dot-pending{border-color:rgba(30,144,255,.3);background:var(--mais-bg-elevated)}
+.dot-active{border-color:var(--mais-blue);background:var(--mais-blue);box-shadow:0 0 8px rgba(30,144,255,.5)}
+.dot-done{border-color:var(--mais-green);background:var(--mais-green)}
+.dot-blocked{border-color:#FF4444;background:#FF4444}
+.phase-content{padding:var(--mais-space-3) 0 var(--mais-space-4)}
+.phase-id{font-family:monospace;font-size:.7rem;color:var(--mais-blue);margin-bottom:2px}
+.phase-name{font-size:.85rem;font-weight:500}
+.phase-status{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px}
+/* CHECKPOINT */
+.checkpoint-row{display:flex;align-items:center;gap:var(--mais-space-3);padding:var(--mais-space-2) var(--mais-space-3);background:rgba(255,215,0,.05);border:1px solid rgba(255,215,0,.1);border-radius:6px;margin-bottom:var(--mais-space-2)}
+.chk-icon{color:#FFD700;font-size:.8rem}
+.chk-label{font-size:.78rem;color:rgba(255,255,255,.7);flex:1}
+.chk-status{font-size:.72rem}
+/* GAUGE SIGNATURE (m3 unique) */
+.gauge-section{text-align:center;margin-bottom:var(--mais-space-6)}
+.gauge-title{font-family:'Clash Display',sans-serif;font-size:.8rem;font-weight:600;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-3)}
+.gauge-svg-wrap{display:inline-block;position:relative}
+.gauge-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-45%);text-align:center}
+.gauge-pct{font-family:'Clash Display',sans-serif;font-size:1.8rem;font-weight:700;color:var(--mais-green);line-height:1}
+.gauge-sub{font-size:.7rem;color:var(--mais-sky);margin-top:2px}
+/* STATS SIDEBAR */
+.stat-block{background:var(--mais-bg-elevated);border:1px solid rgba(30,144,255,.1);border-radius:10px;padding:var(--mais-space-4);margin-bottom:var(--mais-space-4)}
+.stat-block-title{font-size:.72rem;color:var(--mais-sky);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--mais-space-3)}
+.stat-line{display:flex;justify-content:space-between;font-size:.8rem;padding:var(--mais-space-1) 0}
+.stat-key{color:rgba(255,255,255,.6)}
+.stat-val{font-weight:500}
+/* SPRINT VELOCITY */
+.sprint-bars{display:flex;align-items:flex-end;height:60px;gap:3px;margin-top:var(--mais-space-3)}
+.sprint-bar{flex:1;border-radius:3px 3px 0 0;min-width:8px;transition:height .5s ease}
+/* LOADING STATE */
+.loading-indicator{display:inline-flex;align-items:center;gap:var(--mais-space-2);font-size:.78rem;color:var(--mais-cyan)}
+.loading-dot{width:6px;height:6px;border-radius:50%;background:var(--mais-cyan);animation:pulse 1.2s ease-in-out infinite}
+.loading-dot:nth-child(2){animation-delay:.2s}
+.loading-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,80%,100%{opacity:.3}40%{opacity:1}}
+@media(prefers-reduced-motion:reduce){@keyframes pulse{from,to{opacity:.7}}.loading-dot{animation:none!important}}
+@media(max-width:900px){.split-layout{grid-template-columns:1fr}.side-panel{border-top:1px solid rgba(30,144,255,.1)}}
+[aria-live]{outline:none}
+footer{text-align:center;padding:var(--mais-space-4);font-size:.72rem;color:rgba(255,255,255,.3);border-top:1px solid rgba(30,144,255,.1)}
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+<header class="header" role="banner">
+  <div>
+    <div class="header-title">Executor Timeline</div>
+    <div class="header-subtitle">MAIS+ Plan Progress &bull; F-MR-04</div>
+  </div>
+  <span class="badge badge-init" role="status" aria-label="Estado del executor: Inicializando">&#9679; INITIALIZING</span>
+  <div class="header-spacer"></div>
+  <span class="badge badge-branch">feature/dashboard</span>
+  <span class="badge badge-pass" style="margin-left:var(--mais-space-2)">GATE PASS</span>
+  <div class="loading-indicator" aria-live="polite" aria-label="Conectando con SSE" style="margin-left:var(--mais-space-4)">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <span>SSE offline</span>
+  </div>
+</header>
+
+<div class="split-layout">
+
+  <!-- MAIN PANEL 60% -->
+  <main id="main" class="main-panel">
+
+    <!-- PLAN OVERVIEW -->
+    <div class="plan-header">
+      <div class="plan-id">EXEC-api-json-to-csv-0022-20260225122252</div>
+      <div class="plan-name">api-json-to-csv</div>
+      <div class="plan-meta">
+        <div class="plan-meta-item"><strong>Tipo</strong> TRADITIONAL</div>
+        <div class="plan-meta-item"><strong>Iniciado</strong> 2026-02-25 12:22</div>
+        <div class="plan-meta-item"><strong>Subphases</strong> 11 total</div>
+        <div class="plan-meta-item"><strong>Completadas</strong> 0 / 11</div>
+      </div>
+      <div class="progress-section">
+        <div class="progress-label">
+          <span>Progreso del plan</span>
+          <span aria-live="polite">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso del executor plan: 0 de 11 subphases completadas">
+          <div class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXECUTION ORDER TIMELINE -->
+    <section aria-labelledby="timeline-title">
+      <h2 id="timeline-title" class="section-title">Execution Order &mdash; 11 Subphases</h2>
+      <ol class="phase-list" aria-label="Lista de subphases del plan en orden de ejecucion">
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-active" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-SKELETON-01</div>
+            <div class="phase-name">Skeleton Setup</div>
+            <div class="phase-status">Estado: INITIALIZING &bull; CHK-01 pending</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-SKELETON-02</div>
+            <div class="phase-name">Directory Structure</div>
+            <div class="phase-status">Estado: pending</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-CORE-01</div>
+            <div class="phase-name">Core Parser Implementation</div>
+            <div class="phase-status">Estado: pending &bull; CHK-03 after SP-CORE-04</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-CORE-02</div>
+            <div class="phase-name">Data Mapping Layer</div>
+            <div class="phase-status">Estado: pending</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-CORE-03</div>
+            <div class="phase-name">CSV Writer Module</div>
+            <div class="phase-status">Estado: pending</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-CORE-04</div>
+            <div class="phase-name">CLI Integration</div>
+            <div class="phase-status">Estado: pending</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-QA-01 .. SP-QA-03</div>
+            <div class="phase-name">QA Gates (3 subphases)</div>
+            <div class="phase-status">Estado: pending &bull; CHK-02 after SP-QA-01</div>
+          </div>
+        </li>
+        <li class="phase-item">
+          <div class="phase-dot-wrap"><div class="phase-dot dot-pending" aria-hidden="true"></div></div>
+          <div class="phase-content">
+            <div class="phase-id">SP-FINALQA-01 .. SP-FINALQA-02</div>
+            <div class="phase-name">Final QA (2 subphases)</div>
+            <div class="phase-status">Estado: pending &bull; CHK-04 after SP-FINALQA-02</div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- CHECKPOINTS -->
+    <section style="margin-top:var(--mais-space-6)" aria-labelledby="chk-title">
+      <h2 id="chk-title" class="section-title">Checkpoints (4 pending)</h2>
+      <div role="list" aria-label="Lista de checkpoints del plan">
+        <div class="checkpoint-row" role="listitem"><span class="chk-icon">&#9651;</span><span class="chk-label">CHK-01 &mdash; after SP-SKELETON-01</span><span class="chk-status" style="color:#FFD700">PENDING</span></div>
+        <div class="checkpoint-row" role="listitem"><span class="chk-icon">&#9651;</span><span class="chk-label">CHK-02 &mdash; after SP-QA-01</span><span class="chk-status" style="color:#FFD700">PENDING</span></div>
+        <div class="checkpoint-row" role="listitem"><span class="chk-icon">&#9651;</span><span class="chk-label">CHK-03 &mdash; after SP-CORE-04</span><span class="chk-status" style="color:#FFD700">PENDING</span></div>
+        <div class="checkpoint-row" role="listitem"><span class="chk-icon">&#9651;</span><span class="chk-label">CHK-04 &mdash; after SP-FINALQA-02</span><span class="chk-status" style="color:#FFD700">PENDING</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SIDE PANEL 40% GAUGE SIGNATURE -->
+  <aside class="side-panel" aria-label="Panel de estado y metricas">
+
+    <!-- GAUGE RADIAL SVG (m3 signature) -->
+    <div class="gauge-section">
+      <div class="gauge-title">Plan Completion</div>
+      <div class="gauge-svg-wrap">
+        <svg width="160" height="160" viewBox="0 0 160 160" aria-label="Gauge radial: 0% completado" role="img">
+          <!-- Background arc -->
+          <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(50,205,50,.1)" stroke-width="12"/>
+          <!-- Progress arc (0% for INITIALIZING state) -->
+          <circle cx="80" cy="80" r="64" fill="none" stroke="var(--mais-green)" stroke-width="12"
+            stroke-dasharray="402.12" stroke-dashoffset="402.12"
+            stroke-linecap="round" transform="rotate(-90 80 80)" id="gauge-arc"/>
+          <!-- Tick marks -->
+          <line x1="80" y1="10" x2="80" y2="18" stroke="rgba(255,255,255,.2)" stroke-width="2" transform="rotate(0 80 80)"/>
+          <line x1="80" y1="10" x2="80" y2="18" stroke="rgba(255,255,255,.2)" stroke-width="2" transform="rotate(72 80 80)"/>
+          <line x1="80" y1="10" x2="80" y2="18" stroke="rgba(255,255,255,.2)" stroke-width="2" transform="rotate(144 80 80)"/>
+          <line x1="80" y1="10" x2="80" y2="18" stroke="rgba(255,255,255,.2)" stroke-width="2" transform="rotate(216 80 80)"/>
+          <line x1="80" y1="10" x2="80" y2="18" stroke="rgba(255,255,255,.2)" stroke-width="2" transform="rotate(288 80 80)"/>
+        </svg>
+        <div class="gauge-label">
+          <div class="gauge-pct" id="gauge-pct">0%</div>
+          <div class="gauge-sub">0 / 11</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAN STATS -->
+    <div class="stat-block">
+      <div class="stat-block-title">Plan Statistics</div>
+      <div class="stat-line"><span class="stat-key">Status</span><span class="stat-val" style="color:#FFD700">INITIALIZING</span></div>
+      <div class="stat-line"><span class="stat-key">Total subphases</span><span class="stat-val">11</span></div>
+      <div class="stat-line"><span class="stat-key">Completed</span><span class="stat-val">0</span></div>
+      <div class="stat-line"><span class="stat-key">Min required</span><span class="stat-val">9 (80%)</span></div>
+      <div class="stat-line"><span class="stat-key">Loop iterations</span><span class="stat-val">0</span></div>
+      <div class="stat-line"><span class="stat-key">Auto retries</span><span class="stat-val">0</span></div>
+      <div class="stat-line"><span class="stat-key">Started</span><span class="stat-val">2026-02-25</span></div>
+    </div>
+
+    <!-- SPRINT VELOCITY -->
+    <div class="stat-block">
+      <div class="stat-block-title">Sprint Velocity (simulado)</div>
+      <div class="sprint-bars" aria-hidden="true">
+        <div class="sprint-bar" style="height:40%;background:rgba(50,205,50,.25)"></div>
+        <div class="sprint-bar" style="height:60%;background:rgba(50,205,50,.35)"></div>
+        <div class="sprint-bar" style="height:55%;background:rgba(50,205,50,.35)"></div>
+        <div class="sprint-bar" style="height:80%;background:rgba(50,205,50,.50)"></div>
+        <div class="sprint-bar" style="height:70%;background:rgba(50,205,50,.60)"></div>
+        <div class="sprint-bar" style="height:90%;background:var(--mais-green)"></div>
+      </div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.4);margin-top:var(--mais-space-2)">Ultimos 6 sprints &bull; subphases/sprint</div>
+    </div>
+
+    <!-- SELF-HEALING STATUS -->
+    <div class="stat-block">
+      <div class="stat-block-title">Self-Healing</div>
+      <div class="stat-line"><span class="stat-key">Auto retries</span><span class="stat-val">0</span></div>
+      <div class="stat-line"><span class="stat-key">User override</span><span class="stat-val">false</span></div>
+      <div class="stat-line"><span class="stat-key">Failed subphases</span><span class="stat-val">0</span></div>
+      <div class="stat-line"><span class="stat-key">Blocked</span><span class="stat-val">0</span></div>
+    </div>
+
+  </aside>
+</div>
+
+<footer>MAIS+ Framework v10.3.2 &bull; Executor Timeline &bull; m3 &bull; 2026-03-05</footer>
+
+<script>
+(function(){
+  // G-06 Auto-save
+  try{localStorage.setItem('mais_m3_layout',JSON.stringify({ts:Date.now(),plan:'api-json-to-csv-0022'}));}catch(e){}
+
+  // RUNNABILITY_GAP: SSE offline -- show degraded state
+  // In production: connect to http://localhost:3333/events
+  // and update gauge-arc stroke-dashoffset = 402.12 * (1 - pct/100)
+  function updateGauge(pct){
+    var arc=document.getElementById('gauge-arc');
+    var label=document.getElementById('gauge-pct');
+    if(arc&&label){
+      var offset=402.12*(1-pct/100);
+      arc.setAttribute('stroke-dashoffset',offset);
+      label.textContent=Math.round(pct)+'%';
+    }
+  }
+  updateGauge(0);
+})();
+</script>
+</body>
+</html>

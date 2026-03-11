@@ -190,8 +190,8 @@ Direct adapter send (no pipeline overhead for single-event invocations).
 | Hook | Matcher | Event | Fires when |
 |------|---------|-------|------------|
 | `SessionStart` | `startup\|resume\|clear` | `framework.started` | Session opens |
-| `SubagentStart` | `""` (all agents) | `agent.dispatched` | Any Task tool subagent launches |
-| `SubagentStop` | `""` (all agents) | `agent.completed` | Any Task tool subagent finishes |
+| `SubagentStart` | `""` (all agents) | `agent.dispatched` | Any Agent tool subagent launches |
+| `SubagentStop` | `""` (all agents) | `agent.completed` | Any Agent tool subagent finishes |
 | `TaskCompleted` | (none) | `task.completed` | Executor task completes |
 | `Notification` | `idle_prompt` | `input.required` | Claude waits for user input |
 | `SessionEnd` | `clear\|logout` | `framework.shutdown` | Session closes |

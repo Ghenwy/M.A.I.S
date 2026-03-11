@@ -1,4 +1,5 @@
 import type { StorageAdapter, FSResult, FSEntry } from './types';
+import { fetchWithCsrf } from '../services/CsrfService';
 
 /**
  * VFS adapter that talks to the real server filesystem via /api/fs/* endpoints.
@@ -30,7 +31,7 @@ export class ServerAdapter implements StorageAdapter {
   async write(path: string, data: Uint8Array): Promise<FSResult<void>> {
     try {
       const content = new TextDecoder().decode(data);
-      const res = await fetch('/api/fs/write', {
+      const res = await fetchWithCsrf('/api/fs/write', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path, content }),
@@ -43,7 +44,7 @@ export class ServerAdapter implements StorageAdapter {
 
   async delete(path: string): Promise<FSResult<void>> {
     try {
-      const res = await fetch('/api/fs/delete', {
+      const res = await fetchWithCsrf('/api/fs/delete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path }),
@@ -75,7 +76,7 @@ export class ServerAdapter implements StorageAdapter {
 
   async mkdir(path: string): Promise<FSResult<void>> {
     try {
-      const res = await fetch('/api/fs/mkdir', {
+      const res = await fetchWithCsrf('/api/fs/mkdir', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ path }),

@@ -24,10 +24,10 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0, skipped = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function skip(msg) { skipped++; console.log(`${colors.yellow}[SKIP]${colors.reset} ${msg}`); }
+
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SETTINGS_PATH = path.join(PROJECT_ROOT, '.claude/settings.local.json');
@@ -39,20 +39,20 @@ const isCI = process.env.CI === 'true' ||
              process.env.GITLAB_CI === 'true';
 
 if (isCI) {
-  console.log(`${colors.yellow}[CI MODE] Running in CI environment${colors.reset}`);
+
 }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  HOOKS INTEGRATION - Test Suite');
-console.log('  RESEARCH-06 Implementation');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // In CI, settings.local.json is in .gitignore (contains credentials)
 // Always skip hooks configuration tests in CI
 let skipHooksTests = isCI;
 
 // Test 1: settings.local.json exists and is valid JSON
-console.log('\n[TEST 1] Settings File Structure');
+
 let settingsExists = fs.existsSync(SETTINGS_PATH);
 
 if (skipHooksTests) {
@@ -86,7 +86,7 @@ try {
 }
 
 // Test 2: PreCompact hooks configuration
-console.log('\n[TEST 2] PreCompact Hooks');
+
 if (skipHooksTests) {
   skip('PreCompact hooks tests skipped (no settings file in CI)');
 } else if (settings.hooks && settings.hooks.PreCompact) {
@@ -147,7 +147,7 @@ if (skipHooksTests) {
 }
 
 // Test 3: SessionEnd hooks configuration
-console.log('\n[TEST 3] SessionEnd Hooks');
+
 if (skipHooksTests) {
   skip('SessionEnd hooks tests skipped (no settings file in CI)');
 } else if (settings.hooks && settings.hooks.SessionEnd) {
@@ -206,7 +206,7 @@ if (skipHooksTests) {
 }
 
 // Test 4: scheduled-metrics.js script exists
-console.log('\n[TEST 4] Scheduled Metrics Script');
+
 const scheduledMetricsPath = path.join(SCRIPTS_DIR, 'metrics/scheduled-metrics.js');
 if (fs.existsSync(scheduledMetricsPath)) {
   pass('scheduled-metrics.js exists');
@@ -244,7 +244,7 @@ if (fs.existsSync(scheduledMetricsPath)) {
 }
 
 // Test 5: scheduled-metrics.js execution (daily)
-console.log('\n[TEST 5] Scheduled Metrics - Daily Execution');
+
 try {
   const output = execSync(`node "${scheduledMetricsPath}" --verbose 2>&1`, {
     encoding: 'utf8',
@@ -268,7 +268,7 @@ try {
 }
 
 // Test 6: scheduled-metrics.js --alert execution
-console.log('\n[TEST 6] Scheduled Metrics - Alert Check');
+
 try {
   const output = execSync(`node "${scheduledMetricsPath}" --alert 2>&1`, {
     encoding: 'utf8',
@@ -291,7 +291,7 @@ try {
 }
 
 // Test 7: Hook commands are executable
-console.log('\n[TEST 7] Hook Commands Executable');
+
 const hookScripts = [
   { name: 'pattern-extractor.js', path: path.join(SCRIPTS_DIR, 'learning/pattern-extractor.js') },
   { name: 'memory-sync.js', path: path.join(SCRIPTS_DIR, 'learning/memory-sync.js') },
@@ -322,7 +322,7 @@ for (const script of hookScripts) {
 }
 
 // Test 8: Post-execution hook (mais_executor integration)
-console.log('\n[TEST 8] Post-Execution Hook Integration');
+
 const executorPath = path.join(PROJECT_ROOT, '.claude/commands/mais_executor.md');
 if (fs.existsSync(executorPath)) {
   const executorContent = fs.readFileSync(executorPath, 'utf8');
@@ -352,7 +352,7 @@ if (fs.existsSync(executorPath)) {
 }
 
 // Test 9: Post-execution hook template
-console.log('\n[TEST 9] Post-Execution Hook Template');
+
 const hookTemplatePath = path.join(PROJECT_ROOT, '.claude/templates/executor/post_execution_hook.md');
 if (fs.existsSync(hookTemplatePath)) {
   pass('post_execution_hook.md template exists');
@@ -384,7 +384,7 @@ if (fs.existsSync(hookTemplatePath)) {
 }
 
 // Test 10: Post-execution hook script
-console.log('\n[TEST 10] Post-Execution Hook Script');
+
 const postExecPath = path.join(PROJECT_ROOT, '.claude/hooks/post-execution.js');
 if (fs.existsSync(postExecPath)) {
   pass('post-execution.js exists');
@@ -423,24 +423,24 @@ if (fs.existsSync(postExecPath)) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  HOOKS INTEGRATION TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Skipped:  ${skipped}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
+
 
 // In CI, if only skips occurred (no settings file), that's OK
 // In local, all tests should pass
 if (failed === 0) {
   if (skipped > 0 && isCI) {
-    console.log(colors.yellow + '\n[SUCCESS - CI] All executable tests passed (some skipped due to missing settings)' + colors.reset);
+
   } else {
-    console.log(colors.green + '\n[SUCCESS] All hooks integration tests passed!' + colors.reset);
+
   }
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

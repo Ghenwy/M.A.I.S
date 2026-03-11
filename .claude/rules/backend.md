@@ -1,9 +1,5 @@
 ---
-id: RULE-BACK-001
-domain: backend
-tier: diamond
-enforcement: behavioral
-last_verified: 2026-03-05
+description: Backend rules for external calls (timeout + retry + circuit breaker), database (parameterized queries, pooling, pagination), service boundaries, async/concurrency, structured logging (JSON), health checks, and config validation
 ---
 # Backend Rules -- MAIS+ v10.3.2
 

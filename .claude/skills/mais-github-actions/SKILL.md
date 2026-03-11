@@ -1,327 +1,201 @@
 ---
 name: mais-github-actions
-description: "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. Uses stored PAT from settings.local.json. Capabilities: list/runs, view run details, logs, rerun/cancel workflows, issue CRUD, PR create/merge. Typical cases: monitor CI/CD, manage issues, create PRs, automate GitHub operations."
+description: "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. TRIGGER THIS SKILL whenever the user mentions: CI/CD, GitHub workflows, workflow runs, GitHub issues, pull requests, PRs, repo health, branch comparison, issue triage, DORA metrics, GitHub automation, or any GitHub API operation. Even if they don't explicitly say 'GitHub Actions' or 'skill', use this skill for ALL GitHub-related tasks. Uses stored PAT from settings.local.json."
 ---
 
-# MAIS+ GitHub Actions Helper v2.0 (Deep Cap)
+# MAIS+ GitHub Actions Helper v2.1
 
-> GitHub API integration for workflows, issues, and PRs.
-> **Uses PAT from settings.local.json (gitignored).**
+> Unified GitHub API interface for workflows, issues, and PRs.
+> **Authentication via `settings.local.json` (gitignored).**
+
+---
 
 ## Purpose
 
-This skill provides a unified interface to interact with GitHub Actions workflows, Issues, and Pull Requests via the GitHub API. It reads credentials from the centralized secrets location.
+This skill provides a single entry point for GitHub operations: monitoring CI/CD pipelines, managing issues, creating and merging PRs, and advanced features like issue triage and DORA metrics. All operations use the centralized PAT from `settings.local.json`.
+
+**When to use:** Any GitHub API interaction — from simple "check the CI status" to complex "triage all open issues and assign priorities."
 
 ---
 
-## IA-First Contract
+## Quick Start
 
-**Inputs**:
-- `command`: Action to perform (runs, workflows, view, logs, rerun, cancel, issues, issue, prs, pr, token)
-- `owner/repo`: Repository (auto-detected from git remote or defaults to Ghenwy/M.A.I.S)
-- `options`: Command-specific options (ids, titles, labels, etc.)
+### Token Setup (Required)
 
-**Constraints**:
-- Token MUST be in `settings.local.json` at `secrets.github_token.value`
-- NEVER commit `settings.local.json` (gitignored)
-- Token scopes required: `repo`, `workflow`, `admin:org`
-
-**Outputs**:
-- Workflow run status and details
-- Issue/PR creation confirmation with URLs
-- Operation success/failure status
-
-**Quality Gates**:
-- [ ] Token configured in settings.local.json
-- [ ] API response received (not timeout)
-- [ ] Operation completed without errors
-
-**Error Codes**:
-| Code | Description | Action |
-|------|-------------|--------|
-| `GH-NO-TOKEN` | No GitHub token found | Add to settings.local.json |
-| `GH-API-ERROR` | GitHub API error (401/403/404) | Check token scopes |
-| `GH-NETWORK` | Network timeout | Retry or check connection |
-| `GH-RATE-LIMIT` | API rate limit exceeded | Wait or use authenticated requests |
-
----
-
-## Setup
-
-### Token Configuration
-
-Token stored in `settings.local.json` (gitignored):
+Token must exist in `settings.local.json`:
 
 ```json
 {
   "secrets": {
     "github_token": {
       "value": "ghp_xxxxxxxxxxxx",
-      "description": "GitHub PAT - scopes: repo, workflow, admin:org"
+      "description": "GitHub PAT - scopes: repo, workflow"
     }
   }
 }
 ```
 
-### Token Scopes Required
+**Scopes needed:** `repo` (full access) + `workflow` (Actions).
 
-| Scope | Purpose |
-|-------|---------|
-| `repo` | Full repository access |
-| `workflow` | Update GitHub Actions workflows |
-| `admin:org` | Organization management (if needed) |
+**Generate token:** https://github.com/settings/tokens → Generate new (classic) → Select `repo`, `workflow`.
 
-### Generate Token
+### Verify Token
 
-1. Go to: https://github.com/settings/tokens
-2. Generate new token (classic)
-3. Select scopes: `repo`, `workflow`, `admin:org`
-4. Copy to `settings.local.json`
-
----
-
-## Commands
-
-### Workflow Commands
-
-#### List Workflow Runs
-```bash
-node .claude/core/scripts/github/github-actions.js runs [n]
-```
-- Lists last n workflow runs (default: 10)
-- Shows: status, run ID, name, branch, timestamp
-
-#### List Available Workflows
-```bash
-node .claude/core/scripts/github/github-actions.js workflows
-```
-- Lists all workflows in the repository
-
-#### View Run Details
-```bash
-node .claude/core/scripts/github/github-actions.js view <run-id>
-```
-- Shows: name, status, conclusion, branch, commit, URL
-
-#### View Run Logs
-```bash
-node .claude/core/scripts/github/github-actions.js logs <run-id> [--full]
-```
-- Lists jobs in run
-- `--full`: Shows logs for first job (truncated to 2000 chars)
-
-#### Re-run Workflow
-```bash
-node .claude/core/scripts/github/github-actions.js rerun <run-id>
-```
-- Triggers a new run of the workflow
-
-#### Cancel Workflow
-```bash
-node .claude/core/scripts/github/github-actions.js cancel <run-id>
-```
-- Cancels a running workflow
-
----
-
-### Issue Commands
-
-#### List Issues
-```bash
-node .claude/core/scripts/github/github-actions.js issues [n] [state]
-```
-- Lists issues (default: 20, open)
-- State: `open`, `closed`, `all`
-
-#### Create Issue
-```bash
-node .claude/core/scripts/github/github-actions.js issue create "Title" "Body" [labels]
-```
-- Labels: comma-separated (e.g., "bug,urgent")
-
-#### Close Issue
-```bash
-node .claude/core/scripts/github/github-actions.js issue close <number>
-```
-
-#### Add Comment
-```bash
-node .claude/core/scripts/github/github-actions.js issue comment <number> "Comment text"
-```
-
----
-
-### PR Commands
-
-#### List Pull Requests
-```bash
-node .claude/core/scripts/github/github-actions.js prs [n] [state]
-```
-- Lists PRs (default: 20, open)
-- State: `open`, `closed`, `all`
-
-#### Create Pull Request
-```bash
-node .claude/core/scripts/github/github-actions.js pr create "Title" head-branch [base-branch] ["Body"]
-```
-- Base branch defaults to `main`
-
-#### Merge Pull Request
-```bash
-node .claude/core/scripts/github/github-actions.js pr merge <number>
-```
-- Uses squash merge method
-
----
-
-### Utility Commands
-
-#### Check Token
 ```bash
 node .claude/core/scripts/github/github-actions.js token
 ```
-- Verifies token is configured
-
-#### Help
-```bash
-node .claude/core/scripts/github/github-actions.js
-```
-- Shows all available commands
 
 ---
 
-## Usage Examples
+## Core Commands
 
-### Example 1: Monitor CI/CD
+### Workflows
 
 ```bash
-# Check recent runs
+# List recent runs
+node .claude/core/scripts/github/github-actions.js runs [n]
+
+# View run details
+node .claude/core/scripts/github/github-actions.js view <run-id>
+
+# Get logs (first job, truncated)
+node .claude/core/scripts/github/github-actions.js logs <run-id> [--full]
+
+# Re-run failed workflow
+node .claude/core/scripts/github/github-actions.js rerun <run-id>
+
+# Cancel running workflow
+node .claude/core/scripts/github/github-actions.js cancel <run-id>
+```
+
+### Issues
+
+```bash
+# List issues (default: 20 open)
+node .claude/core/scripts/github/github-actions.js issues [n] [state]
+
+# Create issue with labels
+node .claude/core/scripts/github/github-actions.js issue create "Title" "Body" "bug,urgent"
+
+# Add comment
+node .claude/core/scripts/github/github-actions.js issue comment <number> "Comment text"
+
+# Close issue
+node .claude/core/scripts/github/github-actions.js issue close <number>
+```
+
+### Pull Requests
+
+```bash
+# List PRs (default: 20 open)
+node .claude/core/scripts/github/github-actions.js prs [n] [state]
+
+# Create PR (base defaults to main)
+node .claude/core/scripts/github/github-actions.js pr create "Title" head-branch [base-branch] ["Body"]
+
+# Merge PR (squash method)
+node .claude/core/scripts/github/github-actions.js pr merge <number>
+```
+
+---
+
+## Typical Workflows
+
+### Monitor CI/CD Pipeline
+
+```bash
+# 1. Check recent runs
 node .claude/core/scripts/github/github-actions.js runs 5
 
-# View failed run
-node .claude/core/scripts/github/github-actions.js view 1234567890
-
-# Check logs
+# 2. Investigate failure
 node .claude/core/scripts/github/github-actions.js logs 1234567890 --full
 
-# Re-run if needed
+# 3. Re-run if flaky
 node .claude/core/scripts/github/github-actions.js rerun 1234567890
 ```
 
-### Example 2: Create Issue for Bug
+### Bug Fix Workflow
 
 ```bash
-# Create issue with labels
+# 1. Create issue
 node .claude/core/scripts/github/github-actions.js issue create \
   "Fix login timeout on slow connections" \
-  "Users experience timeouts when connection is slow. Steps to reproduce: ..." \
+  "Users experience timeouts when connection is slow..." \
   "bug,priority:high"
 
-# Output: [OK] Issue created: https://github.com/Ghenwy/M.A.I.S/issues/42
-```
+# 2. (Work on fix...)
 
-### Example 3: Create PR After Work
-
-```bash
-# Create PR from feature branch
+# 3. Create PR
 node .claude/core/scripts/github/github-actions.js pr create \
-  "feat(auth): add OAuth2 PKCE flow" \
-  feature/oauth-pkce \
+  "fix(auth): handle slow connection timeouts" \
+  feature/login-timeout-fix \
   main \
-  "Implements OAuth2 PKCE for enhanced security. Closes #42"
+  "Closes #42"
 
-# Output: [OK] PR created: https://github.com/Ghenwy/M.A.I.S/pull/43
-```
-
-### Example 4: Close Completed Issue
-
-```bash
-# Add closing comment
-node .claude/core/scripts/github/github-actions.js issue comment 42 \
-  "Fixed in PR #43. PKCE flow now handles slow connections gracefully."
-
-# Close issue
+# 4. Merge after review
+node .claude/core/scripts/github/github-actions.js pr merge 43
 node .claude/core/scripts/github/github-actions.js issue close 42
-
-# Output: [OK] Issue #42 closed
 ```
 
 ---
 
 ## Status Indicators
 
-| Indicator | Meaning |
-|-----------|---------|
-| `[OK]` | Completed successfully |
+| Output | Meaning |
+|--------|---------|
+| `[OK]` | Success |
 | `[FAIL]` | Run failed |
 | `[RUNNING]` | In progress |
 | `[DRAFT]` | PR is draft |
-| `[MERGED]` | PR was merged |
+| `[MERGED]` | PR merged |
 
 ---
 
-## API Functions (Programmatic Use)
+## Error Handling
 
-```javascript
-const gh = require('./github-actions.js');
+| Code | Cause | Fix |
+|------|-------|-----|
+| `GH-NO-TOKEN` | No token in settings.local.json | Add token to secrets.github_token.value |
+| `GH-API-ERROR` | 401/403/404 from GitHub | Check token scopes (repo, workflow) |
+| `GH-NETWORK` | Timeout | Retry or check connection |
+| `GH-RATE-LIMIT` | API limit exceeded | Wait or use authenticated requests |
 
-// Workflows
-await gh.listRuns(owner, repo, { limit: 10, status: 'completed' });
-await gh.getRun(owner, repo, runId);
-await gh.getRunJobs(owner, repo, runId);
-await gh.getJobLogs(owner, repo, jobId);
-await gh.rerunWorkflow(owner, repo, runId);
-await gh.cancelRun(owner, repo, runId);
-
-// Issues
-await gh.listIssues(owner, repo, { state: 'open', labels: 'bug' });
-await gh.createIssue(owner, repo, title, body, { labels: ['bug'] });
-await gh.closeIssue(owner, repo, issueNumber);
-await gh.addComment(owner, repo, issueNumber, commentBody);
-
-// PRs
-await gh.listPRs(owner, repo, { state: 'open', base: 'main' });
-await gh.createPR(owner, repo, title, head, base, body);
-await gh.getPR(owner, repo, prNumber);
-await gh.mergePR(owner, repo, prNumber, { mergeMethod: 'squash' });
-```
+**Always check token first** when encountering API errors — 90% of issues are token-related.
 
 ---
 
-## Integration with MAIS+ Workflow
+## Quality Gates
 
-```javascript
-// After task completion - create issue for tracking
-if (task.requiresIssue) {
-  await gh.createIssue(owner, repo,
-    `Task: ${task.title}`,
-    task.description,
-    { labels: ['task', task.scope] }
-  );
-}
-
-// After PR created - merge if checks pass
-if (prReady && checksPassed) {
-  await gh.mergePR(owner, repo, prNumber);
-  await gh.closeIssue(owner, repo, linkedIssueNumber);
-}
-```
+Before reporting success, verify:
+- [ ] Token configured in settings.local.json
+- [ ] API response received (not timeout)
+- [ ] Operation completed without errors
 
 ---
 
-## MUST DO
+## Advanced Features
 
-- ALWAYS check token is configured before API calls
-- ALWAYS use settings.local.json for token storage
-- ALWAYS handle API errors gracefully
-- ALWAYS verify run status before rerun/cancel
+For power-user commands (repo health, branch comparison, issue triage, DORA metrics, autonomous agents), read:
 
-## MUST NOT DO
+→ **[references/advanced-commands.md](references/advanced-commands.md)**
 
-- NEVER commit settings.local.json
-- NEVER hardcode tokens in scripts
-- NEVER expose tokens in logs
-- NEVER bypass API rate limits
+For programmatic API use (integrating with other scripts):
+
+→ **[references/api-reference.md](references/api-reference.md)**
+
+For operational procedures (debug CI failures, CI known issues, Projects v2 GraphQL, WebOS endpoints):
+
+→ **[references/operational-guide.md](references/operational-guide.md)**
+
+For comprehensive documentation including CI workflows, issue templates, webhook setup, and full endpoint reference:
+
+→ **[.claude/core/playBooks/github.md](../../core/playBooks/github.md)** (Complete playbook, verified 2026-03-06)
+
+---
+
+## Security Notes
+
+The token in `settings.local.json` provides full repository access. This file is gitignored — never commit it. If you accidentally expose a token, revoke it immediately at https://github.com/settings/tokens.
 
 ---
 
@@ -329,11 +203,11 @@ if (prReady && checksPassed) {
 
 | File | Purpose |
 |------|---------|
-| `.claude/core/scripts/github/github-actions.js` | Main script |
-| `.claude/settings.local.json` | Token storage (gitignored) |
-| `.claude/settings.template.json` | Template with placeholders |
+| `.claude/core/scripts/github/github-actions.js` | Main CLI |
+| `.claude/core/scripts/github/github-agents.js` | Autonomous agents |
+| `.claude/settings.local.json` | Token (gitignored) |
+| `.claude/core/playBooks/github.md` | Full operations playbook |
 
 ---
 
-*mais-github-actions v2.0 - MAIS+ Framework*
-*Deep Cap Actions Helper*
+*mais-github-actions v2.1 - MAIS+ Framework*

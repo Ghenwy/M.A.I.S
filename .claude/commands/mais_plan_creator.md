@@ -167,9 +167,23 @@ CHECKPOINT SAVE:
 
 ### F2: CleanCode Rules Loading
 ```
-DETECT PROFILES via stack-to-cleancode script:
-  EXECUTE: node .claude/core/scripts/script_plan_creator/stack-to-cleancode.js --stack "{stack_comma_separated}" --output json
-  SCRIPT OUTPUT: { profiles[], domains[], load_order[], missing_stacks[] }
+DETECT PROFILES via yaml-loader shared utility:
+  EXECUTE: node -e "
+const l = require('./.claude/core/scripts/shared/yaml-loader');
+const stacks = '{stack_comma_separated}'.split(',').map(s => s.trim()).filter(Boolean);
+const seen = new Set();
+const order = [];
+const missing = [];
+function add(p) { if (!seen.has(p)) { seen.add(p); order.push(p); } }
+add('general');
+for (const s of stacks) {
+  const resolved = l.resolveProfileName(s);
+  if (resolved) { l.getLoadOrder(resolved).forEach(add); }
+  else { missing.push(s); }
+}
+console.log(JSON.stringify({ load_order: order, missing_stacks: missing }));
+"
+  OUTPUT: { load_order[], missing_stacks[] }
 
 FOR each profile in load_order:
   READ: .claude/core/cleanCode/{profile}.yaml

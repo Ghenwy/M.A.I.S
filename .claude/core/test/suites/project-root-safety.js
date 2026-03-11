@@ -116,7 +116,7 @@ test('CLAUDE.md marker exists in project root', () => {
 // ========== Runner ==========
 
 function run() {
-  console.log('=== Project Root Safety Tests ===\n');
+
 
   let passed = 0;
   let failed = 0;
@@ -124,18 +124,18 @@ function run() {
   for (const t of tests) {
     try {
       t.fn();
-      console.log(`[PASS] ${t.name}`);
+
       passed++;
     } catch (e) {
-      console.log(`[FAIL] ${t.name}`);
-      console.log(`       Error: ${e.message}`);
+
+
       failed++;
     }
   }
 
-  console.log('\n=== Summary ===');
-  console.log(`Passed: ${passed}/${tests.length}`);
-  console.log(`Failed: ${failed}/${tests.length}`);
+
+
+
 
   if (failed > 0) {
     process.exit(1);

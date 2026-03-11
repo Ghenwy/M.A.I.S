@@ -1,9 +1,5 @@
 ---
-id: RULE-OPS-002
-domain: ops
-tier: all
-enforcement: behavioral
-last_verified: 2026-03-05
+description: GitHub operations rules for mandatory /mais-git-sync skill usage (no raw gh CLI), issue sync protocol (detect branch pattern feature/issue-N-*, post progress comment), and playbook reference
 ---
 # GitHub Operations Rules -- MAIS+ v10.3.2
 ## 1. Mandatory Skill Usage
@@ -17,9 +13,6 @@ last_verified: 2026-03-05
 
 ## 3. Playbook Reference
 - **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
-
----
-*MAIS+ Framework v10.3.2 | GitHub Rules*
 
 ---
 *MAIS+ Framework v10.3.2 | GitHub Operations Rules | Verified: 2026-03-05*

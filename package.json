@@ -1,14 +1,22 @@
 {
+  "scripts": {
+    "build:webos": "cd webos && npm ci && npm run build"
+  },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.61",
+    "@anthropic-ai/claude-agent-sdk": "^0.2.71",
     "@grammyjs/auto-retry": "2.0.2",
     "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
+    "better-sqlite3": "^12.6.2",
     "glob": "^13.0.6",
-    "grammy": "1.39.2",
+    "grammy": "^1.41.1",
+    "node-cron": "^4.2.1",
     "pino": "10.3.1"
   },
   "overrides": {
     "minimatch": "^10.2.1"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.1"
   }
 }

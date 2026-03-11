@@ -27,17 +27,17 @@ let passed = 0;
 let failed = 0;
 let warnings = 0;
 
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  CASCADE v2.0 - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
+
+
+
+
 
 // Test 1: Module files exist
-console.log('\n[TEST 1] Module files existence');
+
 const requiredFiles = [
   'cascade-config.js',
   'cascade-hook.js',
@@ -62,7 +62,7 @@ for (const file of requiredFiles) {
 }
 
 // Test 2: Config structure
-console.log('\n[TEST 2] Config structure validation');
+
 try {
   const configPath = path.join(CONTEXT_DIR, 'cascade-config.js');
   delete require.cache[require.resolve(configPath)];
@@ -90,7 +90,7 @@ try {
 }
 
 // Test 3: Scenario detection
-console.log('\n[TEST 3] Scenario detection');
+
 try {
   const hookPath = path.join(CONTEXT_DIR, 'cascade-hook.js');
   delete require.cache[require.resolve(hookPath)];
@@ -117,7 +117,7 @@ try {
 }
 
 // Test 4: Prompt generation
-console.log('\n[TEST 4] Prompt generation');
+
 try {
   const hookPath = path.join(CONTEXT_DIR, 'cascade-hook.js');
   delete require.cache[require.resolve(hookPath)];
@@ -140,7 +140,7 @@ try {
 }
 
 // Test 5: Cache functionality
-console.log('\n[TEST 5] Cache functionality');
+
 try {
   const cachePath = path.join(CONTEXT_DIR, 'cascade-cache.js');
   delete require.cache[require.resolve(cachePath)];
@@ -171,7 +171,7 @@ try {
 }
 
 // Test 6: Scoring functionality
-console.log('\n[TEST 6] Scoring functionality');
+
 try {
   const scoringPath = path.join(CONTEXT_DIR, 'cascade-scoring.js');
   delete require.cache[require.resolve(scoringPath)];
@@ -195,7 +195,7 @@ try {
 }
 
 // Test 7: Smart context provider
-console.log('\n[TEST 7] Smart context provider');
+
 try {
   const providerPath = path.join(CONTEXT_DIR, 'smart-cascade-provider.js');
   delete require.cache[require.resolve(providerPath)];
@@ -232,7 +232,7 @@ try {
 }
 
 // Test 8: Module files are valid modules
-console.log('\n[TEST 8] Module exports validation');
+
 try {
   const indexPath = path.join(CONTEXT_DIR, 'index.js');
   delete require.cache[require.resolve(indexPath)];
@@ -259,7 +259,7 @@ try {
 }
 
 // Test 9: Cascade Bridge v2.1 (integrated from verify-all.js)
-console.log('\n[TEST 9] Cascade Bridge v2.1 - node_id resolution');
+
 try {
   const bridgePath = path.join(CONTEXT_DIR, 'cascade-bridge.js');
   if (!require('fs').existsSync(bridgePath)) {
@@ -319,7 +319,7 @@ try {
 }
 
 // Test 10: Index.js v2.1 exports
-console.log('\n[TEST 10] index.js version + cascadeBridge export (v2.1)');
+
 try {
   const indexPath = path.join(CONTEXT_DIR, 'index.js');
   delete require.cache[require.resolve(indexPath)];
@@ -346,18 +346,18 @@ try {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log('');
+
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '[SUCCESS] All tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

@@ -18,6 +18,8 @@
     "allowImportingTsExtensions": true,
     "noEmit": true,
     "verbatimModuleSyntax": true,
+    "importHelpers": true,
+    "noEmitHelpers": true,
     "baseUrl": ".",
     "paths": {
       "@wm/*": ["src/wm/*"],

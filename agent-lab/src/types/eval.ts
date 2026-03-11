@@ -1,0 +1,210 @@
+/** Agent score dimensions */
+export interface AgentScore {
+  agent: string;
+  tier: string;
+  sc: number;
+  cq: number;
+  td: number;
+  op: number;
+  total: number;
+  grade: string;
+  classification: string;
+}
+
+/** Full benchmark result from eval-benchmark.json */
+export interface EvalBenchmarkResult {
+  generated: string;
+  iteration: number;
+  agents: AgentScore[];
+  regression: {
+    regressions: Array<{ agent: string; current: number; baseline: number; delta: number }>;
+    improvements: Array<{ agent: string; current: number; baseline: number; delta: number }>;
+  };
+  byTier: Record<string, { count: number; avg: number }>;
+  byDomain: Record<string, { count: number; avg: number }>;
+}
+
+/** Status for a single iteration */
+export interface IterStatus {
+  iteration: number;
+  status: 'pending' | 'running' | 'done' | 'error';
+  progress: number;
+  message?: string;
+}
+
+/** Full eval status across iterations */
+export interface EvalStatus {
+  running: boolean;
+  iterations: IterStatus[];
+  currentAgent?: string;
+}
+
+/** RSI gap analysis for a dimension */
+export interface RsiGapAnalysis {
+  dimension: string;
+  actual: number;
+  target: number;
+  delta: number;
+  severity: 'HIGH' | 'MEDIUM' | 'LOW';
+}
+
+/** RSI patch record */
+export interface RsiPatch {
+  agent: string;
+  path: string;
+  dryRun: boolean;
+  patchSize: number;
+  applied: boolean;
+  timestamp: string;
+}
+
+/** RSI cycle result */
+export interface RsiCycleResult {
+  generated: string;
+  iteration: number;
+  duration_ms: number;
+  agents_diagnosed: number;
+  agents_patched: number;
+  improved: number;
+  regressed: number;
+  stable: number;
+}
+
+/** RSI history entry */
+export interface RsiHistoryEntry {
+  agent: string;
+  timestamp: string;
+  status: 'IMPROVED' | 'STABLE' | 'REVERT' | 'SKIP';
+  delta: number;
+  grade: string;
+  utility: number;
+  reward: number;
+  uses: number;
+}
+
+/** Server-sent event */
+export interface SseEvent {
+  type: 'progress' | 'result' | 'error' | 'done';
+  data: unknown;
+  timestamp: string;
+}
+
+// UC-10: Historical trend types
+
+/** One data-point in an agent's history (per eval session). */
+export interface AgentHistoryPoint {
+  ts: string;
+  sc: number;
+  cq: number;
+  td: number;
+  total: number;
+}
+
+/** Map of dimension -> boolean (true = 3+ sessions of sustained improvement). */
+export type ImprovementMap = Record<'sc' | 'cq' | 'td' | 'total', boolean>;
+
+/** Response from /api/rsi/history/trends */
+export interface TrendsResponse {
+  sessions: number;
+  agents: Record<string, AgentHistoryPoint[]>;
+  improvements: Record<string, ImprovementMap>;
+}
+
+/** Diagnose gap entry from rsi-diagnosis-ai.json */
+export interface DiagnoseGap {
+  field: string;
+  issue: string;
+  recommendation: string;
+  priority: 'IMMEDIATE' | 'QUEUE' | 'LOW';
+}
+
+/** Diagnose entry per agent */
+export interface DiagnoseEntry {
+  agent: string;
+  score: number;
+  grade?: string;
+  gaps: DiagnoseGap[];
+}
+
+/** Full diagnosis result from rsi-diagnosis-ai.json */
+export interface DiagnoseResult {
+  generated?: string;
+  agents?: DiagnoseEntry[];
+}
+
+/** Generic API response wrapper */
+export interface ApiResponse<T> {
+  ok: boolean;
+  data?: T;
+  error?: string;
+}
+
+/** Behavioral scenario definition */
+export interface BehavioralScenario {
+  id: string;
+  domain: string;
+  name: string;
+  description: string;
+  expected_patterns: string[];
+  anti_patterns: string[];
+  scoring: {
+    weight: number;
+    pass_threshold: number;
+  };
+}
+
+/** Scenario evaluation result */
+export interface ScenarioResult {
+  scenario_id: string;
+  scenario_name: string;
+  agent: string;
+  expected_matched: string;
+  anti_matched: string;
+  score: number;
+  passed: boolean;
+}
+
+/** Task evidence for real pipeline */
+export interface TaskEvidence {
+  patterns_hit: string[];
+  patterns_missed: string[];
+  anti_found: string[];
+  evidence: string;
+  elapsed_ms: number;
+}
+
+/** Agent task score from real pipeline */
+export interface AgentTaskScore {
+  agent: string;
+  tier: string;
+  doc_score: number;
+  task_score: number;
+  combined: number;
+  grade: string;
+  mode: 'REAL' | 'DOC_ONLY';
+  task_evidence: TaskEvidence;
+}
+
+/** Real benchmark result */
+export interface RealBenchmarkResult {
+  generated: string;
+  mode: 'REAL';
+  agents: AgentTaskScore[];
+}
+
+/** One pipeline run entry (from rsi-history.json, written by POST /api/pipeline/run) */
+export interface PipelineRunEntry {
+  timestamp: string;
+  agent: string;
+  loop: number;
+  baselineScore: number;
+  finalScore: number;
+  delta: number;
+  status: 'IMPROVED' | 'NO_IMPROVEMENT';
+  task_evidence?: TaskEvidence | null;
+}
+
+/** Response from GET /api/pipeline/history */
+export interface PipelineHistoryResponse {
+  entries: PipelineRunEntry[];
+}

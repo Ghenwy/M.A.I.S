@@ -22,20 +22,20 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/operativa');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  MEMORY SYSTEM - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
 
 // Test 1: Memory files existence and structure
-console.log('\n[TEST 1] Memory files structure');
+
 const memoryFiles = {
   'agentMemory.json': {
     requiredFields: ['memory_bank'],
@@ -76,7 +76,7 @@ for (const [file, config] of Object.entries(memoryFiles)) {
 }
 
 // Test 2: agentMemory structure validation
-console.log('\n[TEST 2] agentMemory detailed validation');
+
 try {
   const agentMemoryPath = path.join(MEMORY_DIR, 'agentMemory.json');
   const content = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
@@ -111,7 +111,7 @@ try {
 }
 
 // Test 3: frameworkMemory structure validation
-console.log('\n[TEST 3] frameworkMemory detailed validation');
+
 try {
   const fwMemoryPath = path.join(MEMORY_DIR, 'frameworkMemory.json');
   const content = JSON.parse(fs.readFileSync(fwMemoryPath, 'utf8'));
@@ -130,7 +130,7 @@ try {
 }
 
 // Test 4: maisMemory structure validation
-console.log('\n[TEST 4] maisMemory detailed validation');
+
 try {
   const maisMemoryPath = path.join(MEMORY_DIR, 'maisMemory.json');
   const content = JSON.parse(fs.readFileSync(maisMemoryPath, 'utf8'));
@@ -187,7 +187,7 @@ try {
 }
 
 // Test 5: Memory Bank Writer script
-console.log('\n[TEST 5] Memory bank writer script');
+
 try {
   const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
 
@@ -253,7 +253,7 @@ try {
 }
 
 // Test 6: Session analyzer script
-console.log('\n[TEST 6] Session analyzer script');
+
 try {
   const saPath = path.join(SCRIPTS_DIR, 'session-analyzer.js');
 
@@ -275,7 +275,7 @@ try {
 }
 
 // Test 7: Auto memory save script
-console.log('\n[TEST 7] Auto memory save script');
+
 try {
   const amsPath = path.join(SCRIPTS_DIR, 'auto-memory-save.js');
 
@@ -297,7 +297,7 @@ try {
 }
 
 // Test 8: CLAUDE.md in Memory directory
-console.log('\n[TEST 8] Memory CLAUDE.md documentation');
+
 try {
   const claudeMdPath = path.join(MEMORY_DIR, 'CLAUDE.md');
 
@@ -318,7 +318,7 @@ try {
 
 // Test 9: Long-term memory files (LD) for FIFO
 // LD files are gitignored (generated at runtime), check for templates instead
-console.log('\n[TEST 9] Long-term memory templates (LD files are gitignored)');
+
 const ldTemplates = [
   { file: 'agentMemoryLD.template.json', requiredFields: ['memory_bank'], description: 'Agent logs LT template' },
   { file: 'frameworkMemoryLD.template.json', requiredFields: ['knowledge_base'], description: 'Framework knowledge LT template' }
@@ -349,7 +349,7 @@ for (const config of ldTemplates) {
 }
 
 // Test 10: FIFO functions in memory-bank-writer.js
-console.log('\n[TEST 10] FIFO compaction functions');
+
 try {
   const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
 
@@ -388,7 +388,7 @@ try {
 }
 
 // Test 11: FIFO trigger threshold validation
-console.log('\n[TEST 11] FIFO trigger thresholds');
+
 try {
   const agentMemoryPath = path.join(MEMORY_DIR, 'agentMemory.json');
   const frameworkMemoryPath = path.join(MEMORY_DIR, 'frameworkMemory.json');
@@ -423,17 +423,17 @@ try {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  MEMORY SYSTEM TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All memory tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

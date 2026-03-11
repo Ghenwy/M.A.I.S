@@ -31,10 +31,10 @@ function testAsync(name, fn) {
   tests.push({ name, fn, async: true });
 }
 
-console.log('\n=== bot-security.test.js ===\n');
+
 
 // --- createAuthMiddleware ---
-console.log('createAuthMiddleware:');
+
 
 testAsync('allows authorized user', async () => {
   const middleware = createAuthMiddleware([1295523134]);
@@ -67,7 +67,7 @@ testAsync('handles missing from (no crash)', async () => {
 });
 
 // --- generateConfirmToken / validateConfirmToken ---
-console.log('\ngenerateConfirmToken / validateConfirmToken:');
+
 
 test('generates unique tokens', () => {
   const t1 = generateConfirmToken('stop', {});
@@ -125,7 +125,7 @@ test('validates token without expectedUserId (backward compat - no userId check)
 });
 
 // --- appendAuditLog ---
-console.log('\nappendAuditLog:');
+
 
 test('does not throw on valid entry', () => {
   try {
@@ -137,7 +137,7 @@ test('does not throw on valid entry', () => {
 });
 
 // --- checkCooldown ---
-console.log('\ncheckCooldown:');
+
 
 test('first use returns false (allowed)', () => {
   const result = checkCooldown(888001, 'test_cmd_a', 5000);
@@ -159,7 +159,7 @@ test('different commands have independent cooldowns', () => {
 });
 
 // --- cleanExpiredTokens ---
-console.log('\ncleanExpiredTokens:');
+
 
 test('cleanExpiredTokens removes expired tokens', () => {
   const token = generateConfirmToken('expire_cleanup', {});
@@ -182,13 +182,13 @@ test('cleanExpiredTokens removes expired tokens', () => {
       } else {
         t.fn();
       }
-      console.log(`  [PASS] ${t.name}`);
+
       passed++;
     } catch (e) {
-      console.log(`  [FAIL] ${t.name}: ${e.message}`);
+
       failed++;
     }
   }
-  console.log(`\n=== Results: ${passed} passed, ${failed} failed ===\n`);
+
   if (failed > 0) process.exit(1);
 })();

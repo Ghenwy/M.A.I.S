@@ -1,3 +1,4 @@
+'use strict';
 /**
  * @owner mais_tech_excell
  * MAIS+ Progress Indicator
@@ -200,9 +201,9 @@ class StepCounter {
     const output = `${this.label}: [${this.current}/${this.total}] ${percent}%`;
 
     if (message) {
-      console.log(`${Colors.blue}>${Colors.reset} ${output} - ${message}`);
+
     } else {
-      console.log(`${Colors.blue}>${Colors.reset} ${output}`);
+
     }
   }
 
@@ -210,7 +211,7 @@ class StepCounter {
    * Complete all steps
    */
   complete() {
-    console.log(`${Colors.green}${Colors.bold}+${Colors.reset} ${this.label}: Complete [${this.current}/${this.current}]`);
+
   }
 }
 

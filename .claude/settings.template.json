@@ -6,12 +6,12 @@
     "ANTHROPIC_MODEL": "claude-sonnet-4-6",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
-    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "82",
     "USE_BUILTIN_RIPGREP": "1",
     "RIPGREP_CONFIG_PATH": "dummy",
-    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
-    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "6000",
-    "ENABLE_TOOL_SEARCH": "auto:5",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "24000",
+    "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "8000",
+    "ENABLE_TOOL_SEARCH": "auto:4",
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
@@ -50,10 +50,6 @@
           {
             "type": "command",
             "command": "node .claude/core/context/cascade-hook.js session_start"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
           },
           {
             "type": "command",
@@ -104,16 +100,8 @@
             "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
           },
           {
-            "type": "command",
-            "command": "node .claude/core/scripts/toon/toon-sync.js"
-          },
-          {
             "type": "prompt",
             "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-start"
           }
         ]
       }
@@ -139,15 +127,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node .claude/core/scripts/operativa/mais-learn-auto.js"
-          },
-          {
-            "type": "command",
             "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/learning/memory-sync.js --auto"
           }
         ]
       }
@@ -157,14 +137,6 @@
       {
         "matcher": "",
         "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/operativa/auto-memory-save.js"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop"
-          },
           {
             "type": "command",
             "command": "node .claude/core/scripts/notifications/notification-hook.js subagent-stop"
@@ -182,23 +154,11 @@
           },
           {
             "type": "command",
-            "command": "node .claude/core/scripts/operativa/memory-maintenance-hook.js session-end"
-          },
-          {
-            "type": "command",
             "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
           },
           {
             "type": "command",
             "command": "node .claude/core/scripts/context/tfidf-search.js --index"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/metrics/scheduled-metrics.js --alert"
           },
           {
             "type": "command",
@@ -212,7 +172,9 @@
     "type": "command",
     "command": "node .claude/core/scripts/operativa/status-line.js"
   },
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "skill-creator@claude-plugins-official": true
+  },
   "outputStyle": "mais-marvis",
   "spinnerTipsEnabled": true,
   "alwaysThinkingEnabled": true,
@@ -286,14 +248,6 @@
       "value": "__TELEGRAM_CHAT_ID__",
       "description": "Telegram Chat ID (your user) - MAIS+ notification recipient"
     },
-    "remote_server": {
-      "local": "/path/to/local/project",
-      "host": "YOUR_SERVER_IP",
-      "port": "22",
-      "user": "YOUR_USERNAME",
-      "path": "~/projects/MAIS+",
-      "description": "Remote sync server configuration"
-    },
     "claudeAiOauth": {
       "accessToken": "__CLAUDE_OAUTH_ACCESS_TOKEN__",
       "refreshToken": "__CLAUDE_OAUTH_REFRESH_TOKEN__",
@@ -307,6 +261,11 @@
       "subscriptionType": "__SUBSCRIPTION_TYPE__",
       "rateLimitTier": "__RATE_LIMIT_TIER__",
       "description": "Claude AI OAuth credentials from global .claude/.credentials.json"
+    },
+    "glm_provider": {
+      "token": "__GLM_TOKEN__",
+      "base_url": "https://api.z.ai/api/anthropic",
+      "description": "ZhipuAI GLM provider — routed via z.ai Anthropic-compatible API"
     }
   },
   "notifications": {
@@ -344,10 +303,8 @@
       ".claude/core/scripts/preflight/mws.js",
       ".claude/core/scripts/preflight/memory-check.js",
       ".claude/core/scripts/preflight/preflight-cert.js",
-      ".claude/core/scripts/preflight/temp-enforcer.js",
       ".claude/core/scripts/preflight/preflight-escalate.js"
     ],
-    "toon_sync_script": ".claude/core/scripts/toon/toon-sync.js",
     "sot_path": ".claude/CLAUDE.md",
     "preflight_playbook": ".claude/core/playBooks/github.md",
     "memory_dir": ".claude/Memory/",
@@ -372,7 +329,7 @@
       "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
-      "shared_utilities": "v10.3.2 - 10 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
+      "shared_utilities": "v10.3.2 - 35 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
   }
 }

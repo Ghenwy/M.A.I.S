@@ -24,9 +24,9 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/preflight');
@@ -86,14 +86,14 @@ function runScript(scriptName, args = '', timeout = 10000) {
   }
 }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  PREFLIGHT SCRIPTS - Test Suite v2.1');
-console.log('========================================' + colors.reset);
+
+
+
 
 // ===========================================
 // TEST 1: UCP (Universal Context Provider)
 // ===========================================
-console.log('\n[TEST 1] UCP - Universal Context Provider');
+
 
 const ucpDefault = runScript('ucp.js');
 if (ucpDefault.success) {
@@ -143,7 +143,7 @@ if (ucpDefault.success) {
 // ===========================================
 // TEST 2: MWS (Memory Warmup Service)
 // ===========================================
-console.log('\n[TEST 2] MWS - Memory Warmup Service');
+
 
 const mwsDefault = runScript('mws.js');
 if (mwsDefault.output) {
@@ -178,7 +178,7 @@ if (mwsDeps.output && mwsDeps.output.includes('MEMORY DEPENDENCY ORDER')) {
 // ===========================================
 // TEST 3: Memory Health Check
 // ===========================================
-console.log('\n[TEST 3] Memory Health Check');
+
 
 const memCheck = runScript('memory-check.js');
 if (memCheck.output && memCheck.output.includes('MEMORY HEALTH CHECK')) {
@@ -210,7 +210,7 @@ if (memFix.output && memFix.output.includes('MEMORY HEALTH CHECK')) {
 // ===========================================
 // TEST 4: Preflight Certificate
 // ===========================================
-console.log('\n[TEST 4] Preflight Certificate');
+
 
 const certHelp = runScript('preflight-cert.js', '--help');
 if (certHelp.output && certHelp.output.includes('Usage')) {
@@ -245,49 +245,50 @@ if (certList.output && certList.output.includes('PREFLIGHT CERTIFICATES')) {
 // ===========================================
 // TEST 5: Temp Enforcer
 // ===========================================
-console.log('\n[TEST 5] Temp Enforcer');
 
-const tempPath = runScript('temp-enforcer.js', '--path');
-if (tempPath.success && tempPath.output.includes('temp')) {
-  pass('Temp-enforcer --path returns canonical path');
-} else {
-  fail('Temp-enforcer --path failed');
-}
-
-const tempCheck = runScript('temp-enforcer.js', '--check');
-if (tempCheck.output && tempCheck.output.includes('ROOT TEMP FILE CHECK')) {
-  pass('Temp-enforcer --check runs successfully');
-} else {
-  fail('Temp-enforcer --check failed');
-}
-
-const tempQuota = runScript('temp-enforcer.js', '--quota');
-if (tempQuota.output && tempQuota.output.includes('TEMP USAGE QUOTA')) {
-  pass('Temp-enforcer --quota reports usage');
-} else {
-  fail('Temp-enforcer --quota failed');
-}
-
-const tempClean = runScript('temp-enforcer.js', '--clean');
-if (tempClean.output && tempClean.output.includes('TEMP CLEANUP')) {
-  pass('Temp-enforcer --clean runs');
-} else {
-  fail('Temp-enforcer --clean failed');
-}
-
-// Check forbidden patterns in script
 const tempScript = path.join(SCRIPTS_DIR, 'temp-enforcer.js');
 if (fs.existsSync(tempScript)) {
-  const content = fs.readFileSync(tempScript, 'utf8');
-  if (content.includes('forbiddenPatterns') || content.includes('tmp_')) {
+  const tempPath = runScript('temp-enforcer.js', '--path');
+  if (tempPath.success && tempPath.output.includes('temp')) {
+    pass('Temp-enforcer --path returns canonical path');
+  } else {
+    fail('Temp-enforcer --path failed');
+  }
+
+  const tempCheck = runScript('temp-enforcer.js', '--check');
+  if (tempCheck.output && tempCheck.output.includes('ROOT TEMP FILE CHECK')) {
+    pass('Temp-enforcer --check runs successfully');
+  } else {
+    fail('Temp-enforcer --check failed');
+  }
+
+  const tempQuota = runScript('temp-enforcer.js', '--quota');
+  if (tempQuota.output && tempQuota.output.includes('TEMP USAGE QUOTA')) {
+    pass('Temp-enforcer --quota reports usage');
+  } else {
+    fail('Temp-enforcer --quota failed');
+  }
+
+  const tempClean = runScript('temp-enforcer.js', '--clean');
+  if (tempClean.output && tempClean.output.includes('TEMP CLEANUP')) {
+    pass('Temp-enforcer --clean runs');
+  } else {
+    fail('Temp-enforcer --clean failed');
+  }
+
+  // Check forbidden patterns in script
+  const tempContent = fs.readFileSync(tempScript, 'utf8');
+  if (tempContent.includes('forbiddenPatterns') || tempContent.includes('tmp_')) {
     pass('Temp-enforcer defines forbidden patterns');
   }
+} else {
+  warn('temp-enforcer.js not found (deleted) - skipping temp enforcer tests');
 }
 
 // ===========================================
 // TEST 6: Preflight Escalation
 // ===========================================
-console.log('\n[TEST 6] Preflight Escalation');
+
 
 const escHelp = runScript('preflight-escalate.js', '--help');
 if (escHelp.output && escHelp.output.includes('Usage')) {
@@ -330,10 +331,10 @@ if (fs.existsSync(escScript)) {
 // ===========================================
 // TEST 7: Integration Tests
 // ===========================================
-console.log('\n[TEST 7] Integration Tests');
 
-// Check all scripts exist
-const scripts = ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js', 'temp-enforcer.js', 'preflight-escalate.js'];
+
+// Check all scripts exist (temp-enforcer.js was removed - not included)
+const scripts = ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js', 'preflight-escalate.js'];
 let allExist = true;
 for (const script of scripts) {
   if (!fs.existsSync(path.join(SCRIPTS_DIR, script))) {
@@ -341,7 +342,7 @@ for (const script of scripts) {
   }
 }
 if (allExist) {
-  pass('All 6 preflight scripts exist');
+  pass('All 5 preflight scripts exist');
 } else {
   fail('Some preflight scripts missing');
 }
@@ -379,7 +380,7 @@ if (fs.existsSync(escDir)) {
   pass('Escalation directory exists');
 }
 
-// Check temp enforcer limits
+// Check temp enforcer limits (only if script exists)
 const tempScript2 = path.join(SCRIPTS_DIR, 'temp-enforcer.js');
 if (fs.existsSync(tempScript2)) {
   const content = fs.readFileSync(tempScript2, 'utf8');
@@ -391,7 +392,7 @@ if (fs.existsSync(tempScript2)) {
 // ===========================================
 // TEST 8: Error Handling
 // ===========================================
-console.log('\n[TEST 8] Error Handling');
+
 
 // Verify non-existent cert
 const certBad = runScript('preflight-cert.js', '--verify NONEXISTENT-CERT');
@@ -428,18 +429,18 @@ if (ucpFallback.success) {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  PREFLIGHT TEST SUMMARY v2.1');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
-console.log(`  Total:    ${passed + failed + warnings}`);
+
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All preflight tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

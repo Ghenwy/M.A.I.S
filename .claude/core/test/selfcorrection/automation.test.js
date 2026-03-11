@@ -22,22 +22,22 @@ const colors = {
 };
 
 let passed = 0, failed = 0, warnings = 0;
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
+
+
+
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const HOOKS_DIR = path.join(PROJECT_ROOT, '.claude/hooks');
 const METRICS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
 const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/executor');
 
-console.log(colors.cyan + '\n========================================');
-console.log('  AUTOMATION - Test Suite');
-console.log('  RESEARCH-06 Automation Layer');
-console.log('========================================' + colors.reset);
+
+
+
+
 
 // Test 1: Post-execution hook exists
-console.log('\n[TEST 1] Post-Execution Hook');
+
 const hookPath = path.join(HOOKS_DIR, 'post-execution.js');
 if (fs.existsSync(hookPath)) {
   pass('post-execution.js exists');
@@ -98,7 +98,7 @@ if (fs.existsSync(hookPath)) {
 }
 
 // Test 2: Scheduled metrics script
-console.log('\n[TEST 2] Scheduled Metrics Script');
+
 const metricsScriptPath = path.join(PROJECT_ROOT, '.claude/core/scripts/metrics/scheduled-metrics.js');
 if (fs.existsSync(metricsScriptPath)) {
   pass('scheduled-metrics.js exists');
@@ -152,7 +152,7 @@ if (fs.existsSync(metricsScriptPath)) {
 }
 
 // Test 3: Post-execution hook template
-console.log('\n[TEST 3] Post-Execution Hook Template');
+
 const hookTemplatePath = path.join(TEMPLATES_DIR, 'post_execution_hook.md');
 if (fs.existsSync(hookTemplatePath)) {
   pass('post_execution_hook.md template exists');
@@ -185,7 +185,7 @@ if (fs.existsSync(hookTemplatePath)) {
 }
 
 // Test 4: Metrics directory
-console.log('\n[TEST 4] Metrics Output Directory');
+
 if (fs.existsSync(METRICS_DIR)) {
   pass('metrics output directory exists');
 
@@ -201,7 +201,7 @@ if (fs.existsSync(METRICS_DIR)) {
 }
 
 // Test 5: Integration with mais_executor
-console.log('\n[TEST 5] Integration with mais_executor');
+
 const executorPath = path.join(PROJECT_ROOT, '.claude/commands/mais_executor.md');
 if (fs.existsSync(executorPath)) {
   const executorContent = fs.readFileSync(executorPath, 'utf8');
@@ -231,7 +231,7 @@ if (fs.existsSync(executorPath)) {
 }
 
 // Test 6: Learning scripts
-console.log('\n[TEST 6] Learning Scripts');
+
 const learningScripts = [
   { name: 'pattern-extractor.js', path: 'learning/pattern-extractor.js' },
   { name: 'memory-sync.js', path: 'learning/memory-sync.js' }
@@ -252,7 +252,7 @@ for (const script of learningScripts) {
 }
 
 // Test 7: Hooks directory structure
-console.log('\n[TEST 7] Hooks Directory Structure');
+
 if (fs.existsSync(HOOKS_DIR)) {
   pass('hooks directory exists');
 
@@ -267,7 +267,7 @@ if (fs.existsSync(HOOKS_DIR)) {
 }
 
 // Test 8: Test hook with mock session
-console.log('\n[TEST 8] Hook Execution Test');
+
 try {
   // Try to load the hook
   const postExecution = require(path.resolve(hookPath));
@@ -305,17 +305,17 @@ try {
 }
 
 // Summary
-console.log('\n========================================');
-console.log('  AUTOMATION TEST SUMMARY');
-console.log('========================================');
-console.log(`  Passed:   ${passed}`);
-console.log(`  Failed:   ${failed}`);
-console.log(`  Warnings: ${warnings}`);
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + '\n[SUCCESS] All automation tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + '\n[FAILURE] Some tests failed' + colors.reset);
+
   process.exit(1);
 }

@@ -32,7 +32,7 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 
 ---
 
-## Commands (11)
+## Commands (12)
 
 | Command | Purpose | When to Use |
 |---------|---------|-------------|
@@ -46,6 +46,7 @@ Commands are the user-facing entry points for MAIS+ workflows. Each command enca
 | `/mais_fixer` | Fixes | From findings, automated remediation |
 | `/mais_dev_team` | Full pipeline | End-to-end: PRD -> Plan -> Exec -> Fix |
 | `/mais_council` | Multi-agent council | Debate, consensus, parallel impl |
+| `/mais_webOS` | WebOS dev environment | Launch Vite dev server + browser |
 | `/tui` | Dashboard | Monitor execution in real-time |
 
 ---
@@ -100,17 +101,26 @@ Full reference: `.claude/templates/errors/errors.md`
 
 ### /mais_start
 
-**Purpose**: Initialize framework after clone or in new environment.
+**Purpose**: Zero-friction framework initialization. Fully autopilot for beginners.
 
 **Agent**: `mais_ops_docs_one`
 
-**Actions**:
-- Verify MCP tools (desktopCommander, playwright)
-- Initialize memory files
-- Validate framework structure
-- Create necessary directories
+**Prerequisites**: Node.js >= 18, npm (bundled). git and build-essential recommended (Linux/WebOS).
 
-**Output**: Framework ready for use
+**Flags**: `--check` (status only) / `--fix` (repair + validate) / `--repair <component>` (npm|dirs|memory|settings|webos|all) / `--wizard` (interactive first-run)
+
+**Key Features**:
+- Self-healing guardian (3 tiers: SAFE-AUTO, REQUIRES-BACKUP, REQUIRES-HUMAN)
+- DIAGNOSE engine: 7 deterministic patterns (START-PERM-001 through START-MOD-001)
+- Health score 0-100 across 6 components (npm/dirs/memory/settings/preflight/webos)
+- Visual health card with ANSI color + component bars + grade (A/B/C/F)
+- Node.js >= 18 fail-fast gate with download URL
+- Telegram notification on completion (if credentials configured)
+- Wizard mode with TTY auto-detection for first-run
+
+**Exit codes**: 0=READY / 1=DEGRADED / 2=BLOCKED / 3=FAILED
+
+**Output**: Health card to stdout + certificate in `.claude/Framework/preflight/certificates/`
 
 ---
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * @owner mais_ops_docs_one
  * Memory Bank Writer - MAIS+ Framework v10.3.2
@@ -106,24 +107,24 @@ function main() {
     const [agent, scope, metrics, refs, notes] = args;
     const root = getFrameworkRoot();
 
-    console.log(`Memory Bank Writer v${CONFIG.version}`);
-    console.log(`Framework root: ${root}`);
-    console.log(`Agent: ${agent}`);
-    console.log(`Scope: ${scope}`);
+
+
+
+
 
     const result = writeAgentMemory(root, agent, scope, metrics, refs, notes);
 
     if (result.success) {
         if (result.duplicate) {
-            console.log('Entry skipped (duplicate)');
+
         } else {
-            console.log(`Entry written: ${result.entry_id}`);
+
             if (result.refs_missing?.length > 0) {
-                console.log(`Missing refs: ${result.refs_missing.join(', ')}`);
+
             }
             if (result.compaction?.compacted) {
-                console.log(`FIFO Triggered: ${result.compaction.entries_compacted} entries archived`);
-                console.log(`Archive ID: ${result.compaction.compact_id}`);
+
+
             }
         }
         process.exit(0);

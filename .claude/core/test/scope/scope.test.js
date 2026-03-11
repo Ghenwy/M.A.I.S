@@ -32,15 +32,15 @@ let passed = 0;
 let failed = 0;
 let warnings = 0;
 
-function pass(msg) { passed++; console.log(`${colors.green}[PASS]${colors.reset} ${msg}`); }
-function fail(msg) { failed++; console.log(`${colors.red}[FAIL]${colors.reset} ${msg}`); }
-function warn(msg) { warnings++; console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`); }
-function info(msg) { console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`); }
-function section(msg) { console.log(`\n${colors.cyan}>>> ${msg}${colors.reset}`); }
 
-console.log(colors.cyan + '\n========================================');
-console.log('  SCOPE MATRIX v2.0 - Test Suite');
-console.log('========================================' + colors.reset);
+
+
+
+
+
+
+
+
 
 // ============================================
 // TEST 1: Files Existence
@@ -360,7 +360,7 @@ if (fs.existsSync(scopeMatrixPath)) {
 
   const requiredSections = [
     'version: 2.0.0',
-    'Arbol de Decision',
+    'Decision Tree',
     'Inline Function',
     'Scope Calculator CLI',
     'Gate Runner CLI',
@@ -391,18 +391,18 @@ try {
 // ============================================
 // SUMMARY
 // ============================================
-console.log(colors.cyan + '\n========================================');
-console.log('  SUMMARY');
-console.log('========================================' + colors.reset);
-console.log(`${colors.green}Passed:${colors.reset} ${passed}`);
-console.log(`${colors.red}Failed:${colors.reset} ${failed}`);
-console.log(`${colors.yellow}Warnings:${colors.reset} ${warnings}`);
-console.log('');
+
+
+
+
+
+
+
 
 if (failed === 0) {
-  console.log(colors.green + 'All tests passed!' + colors.reset);
+
   process.exit(0);
 } else {
-  console.log(colors.red + 'Some tests failed!' + colors.reset);
+
   process.exit(1);
 }
