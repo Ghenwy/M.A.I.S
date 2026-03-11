@@ -34,6 +34,22 @@ try {
   process.exit(1);
 }
 
+// Setup: create minimal eval-benchmark.json stub if missing (file is gitignored)
+var BENCHMARK_PATH = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval', 'eval-benchmark.json');
+var createdBenchmark = false;
+if (!fs.existsSync(BENCHMARK_PATH)) {
+  var stubBenchmark = {
+    generated_at: new Date().toISOString(),
+    agents: [],
+    scores: [
+      { agent: 'mais_cto', tier: 'challenger', total: 85, grade: 'B', dimensions: {} }
+    ]
+  };
+  fs.mkdirSync(path.dirname(BENCHMARK_PATH), { recursive: true });
+  fs.writeFileSync(BENCHMARK_PATH, JSON.stringify(stubBenchmark, null, 2));
+  createdBenchmark = true;
+}
+
 // ============================================================
 section('Module Loading');
 
@@ -156,6 +172,11 @@ section('Error Handling');
   } else {
     assertFail('Default behavior failed');
   }
+}
+
+// Cleanup: remove stub benchmark if we created it
+if (createdBenchmark && fs.existsSync(BENCHMARK_PATH)) {
+  try { fs.unlinkSync(BENCHMARK_PATH); } catch (e) {}
 }
 
 // --- Final ---

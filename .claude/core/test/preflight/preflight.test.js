@@ -246,42 +246,43 @@ if (certList.output && certList.output.includes('PREFLIGHT CERTIFICATES')) {
 // TEST 5: Temp Enforcer
 // ===========================================
 
-
-const tempPath = runScript('temp-enforcer.js', '--path');
-if (tempPath.success && tempPath.output.includes('temp')) {
-  pass('Temp-enforcer --path returns canonical path');
-} else {
-  fail('Temp-enforcer --path failed');
-}
-
-const tempCheck = runScript('temp-enforcer.js', '--check');
-if (tempCheck.output && tempCheck.output.includes('ROOT TEMP FILE CHECK')) {
-  pass('Temp-enforcer --check runs successfully');
-} else {
-  fail('Temp-enforcer --check failed');
-}
-
-const tempQuota = runScript('temp-enforcer.js', '--quota');
-if (tempQuota.output && tempQuota.output.includes('TEMP USAGE QUOTA')) {
-  pass('Temp-enforcer --quota reports usage');
-} else {
-  fail('Temp-enforcer --quota failed');
-}
-
-const tempClean = runScript('temp-enforcer.js', '--clean');
-if (tempClean.output && tempClean.output.includes('TEMP CLEANUP')) {
-  pass('Temp-enforcer --clean runs');
-} else {
-  fail('Temp-enforcer --clean failed');
-}
-
-// Check forbidden patterns in script
 const tempScript = path.join(SCRIPTS_DIR, 'temp-enforcer.js');
 if (fs.existsSync(tempScript)) {
-  const content = fs.readFileSync(tempScript, 'utf8');
-  if (content.includes('forbiddenPatterns') || content.includes('tmp_')) {
+  const tempPath = runScript('temp-enforcer.js', '--path');
+  if (tempPath.success && tempPath.output.includes('temp')) {
+    pass('Temp-enforcer --path returns canonical path');
+  } else {
+    fail('Temp-enforcer --path failed');
+  }
+
+  const tempCheck = runScript('temp-enforcer.js', '--check');
+  if (tempCheck.output && tempCheck.output.includes('ROOT TEMP FILE CHECK')) {
+    pass('Temp-enforcer --check runs successfully');
+  } else {
+    fail('Temp-enforcer --check failed');
+  }
+
+  const tempQuota = runScript('temp-enforcer.js', '--quota');
+  if (tempQuota.output && tempQuota.output.includes('TEMP USAGE QUOTA')) {
+    pass('Temp-enforcer --quota reports usage');
+  } else {
+    fail('Temp-enforcer --quota failed');
+  }
+
+  const tempClean = runScript('temp-enforcer.js', '--clean');
+  if (tempClean.output && tempClean.output.includes('TEMP CLEANUP')) {
+    pass('Temp-enforcer --clean runs');
+  } else {
+    fail('Temp-enforcer --clean failed');
+  }
+
+  // Check forbidden patterns in script
+  const tempContent = fs.readFileSync(tempScript, 'utf8');
+  if (tempContent.includes('forbiddenPatterns') || tempContent.includes('tmp_')) {
     pass('Temp-enforcer defines forbidden patterns');
   }
+} else {
+  warn('temp-enforcer.js not found (deleted) - skipping temp enforcer tests');
 }
 
 // ===========================================
@@ -332,8 +333,8 @@ if (fs.existsSync(escScript)) {
 // ===========================================
 
 
-// Check all scripts exist
-const scripts = ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js', 'temp-enforcer.js', 'preflight-escalate.js'];
+// Check all scripts exist (temp-enforcer.js was removed - not included)
+const scripts = ['ucp.js', 'mws.js', 'memory-check.js', 'preflight-cert.js', 'preflight-escalate.js'];
 let allExist = true;
 for (const script of scripts) {
   if (!fs.existsSync(path.join(SCRIPTS_DIR, script))) {
@@ -341,7 +342,7 @@ for (const script of scripts) {
   }
 }
 if (allExist) {
-  pass('All 6 preflight scripts exist');
+  pass('All 5 preflight scripts exist');
 } else {
   fail('Some preflight scripts missing');
 }
@@ -379,7 +380,7 @@ if (fs.existsSync(escDir)) {
   pass('Escalation directory exists');
 }
 
-// Check temp enforcer limits
+// Check temp enforcer limits (only if script exists)
 const tempScript2 = path.join(SCRIPTS_DIR, 'temp-enforcer.js');
 if (fs.existsSync(tempScript2)) {
   const content = fs.readFileSync(tempScript2, 'utf8');

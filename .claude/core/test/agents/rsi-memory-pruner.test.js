@@ -38,6 +38,17 @@ try {
 const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval');
 const HISTORY_PATH = path.join(REPORTS_DIR, 'rsi-history.json');
 
+// Setup: ensure reports dir exists for CI (directory is gitignored)
+var createdHistory = false;
+if (!fs.existsSync(REPORTS_DIR)) {
+  fs.mkdirSync(REPORTS_DIR, { recursive: true });
+}
+if (!fs.existsSync(HISTORY_PATH)) {
+  var stubHistory = { cycles: [], last_updated: new Date().toISOString() };
+  fs.writeFileSync(HISTORY_PATH, JSON.stringify(stubHistory, null, 2));
+  createdHistory = true;
+}
+
 // ============================================================
 section('Module Loading');
 
@@ -184,6 +195,11 @@ section('Dry Run Safety');
   } else {
     assertFail('Expected threshold 500, got ' + pruner.ARCHIVE_THRESHOLD);
   }
+}
+
+// Cleanup: remove stub history if we created it
+if (createdHistory && fs.existsSync(HISTORY_PATH)) {
+  try { fs.unlinkSync(HISTORY_PATH); } catch (e) {}
 }
 
 // --- Final ---
