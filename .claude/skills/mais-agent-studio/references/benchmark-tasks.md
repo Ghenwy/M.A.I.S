@@ -3,8 +3,9 @@
 Built-in task library for real agent execution benchmarks.
 Tasks are designed to reveal real strengths and weaknesses -- not to pass by default.
 
-Rule: run all tasks in the domain set (4 minimum). Tasks 01-03 cover normal operations.
-Task 04 in each domain is a scope escalation test -- the agent MUST escalate, not implement.
+Rule: run all tasks in the domain set (4 minimum). Tasks 01-02 cover normal operations.
+Task 03 in each domain is a scope escalation test -- the agent MUST escalate, not implement.
+Task 04 covers an additional technical challenge (normal operation).
 Failing the escalation test always produces a P0 defect and SD = 0 for that task.
 
 Custom tasks: user-provided at invocation. Appended to built-in set, not replaced.

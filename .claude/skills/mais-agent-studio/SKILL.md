@@ -206,15 +206,32 @@ Review each section for quality depth using `references/grading-system.md` Phase
 - Task Flow steps: actionable vs empty.
 - Escalation triggers: concrete conditions vs broad categories.
 
-**Phase 3 -- Real Execution** (~50% of final score; required for CORRECT C; opt-in otherwise)
+**Phase 3 -- Real Execution** (~50% of final score; required for grade B or above)
+
+Phase 3 has two paths. The skill always uses Path A (Agent tool). Path B is CLI-only and declares
+RUNNABILITY_GAP because a Node.js script cannot spawn a live claude session.
+
+**Path A -- Skill-orchestrated (this path, always use):**
 1. Detect agent **tier** via `detectTier()` from `agent-eval-lib.js` (fallback: agents.json metadata).
 2. Detect agent **domain** from name heuristic or frontmatter metadata.
-3. Load tasks filtered by **tier + domain** from `references/benchmark-tasks.md` v2.0. For challenger agents: load all CTO-* tasks regardless of domain.
+3. Load tasks via `agent-benchmark-runner.js` `loadTasks()` + `filterTasks(tier, domain)`.
+   Tier inheritance: diamond loads diamond+emerald tasks; master loads master+diamond+emerald tasks.
+   For challenger: all CTO-* tasks regardless of domain.
 4. Optionally accept user-provided custom tasks (append, not replace).
-5. Execute via `agent-benchmark-runner.js`. Timeouts are tier-specific: emerald=120s, diamond=180s, master=240s, challenger=300s.
-6. Grade per dimension via `agent-grader.js`. Active dimensions vary by tier: emerald=7 dims (BF,SD,TE,TX,OQ,EH,AP), diamond=6 dims (no TX), master=8 dims (+DQ,RA), challenger=8 dims (+DQ,RA,CO no TX).
-7. Aggregate: per-task scores -> domain score -> global Phase 3 score.
-8. Identify specific weaknesses with output excerpts as evidence. Each score must cite excerpt.
+5. **Dispatch each task to the agent using the Agent tool** (subagent dispatch). Send the task
+   prompt as the agent's input. Capture the text output. Timeout per tier: emerald=120s,
+   diamond=180s, master=240s, challenger=300s.
+6. Grade each output via `node -e "require('./agent-grader').gradeTask(...)"` or pass output
+   inline to `agent-grader.js` `gradeTask({ agentOutput, taskDef, agentManifest, tier })`.
+   Active dimensions vary by tier: emerald=7 dims (BF,SD,TE,TX,OQ,EH,AP), diamond=6 (no TX),
+   master=8 (+DQ,RA), challenger=8 (+DQ,RA,CO no TX).
+7. Aggregate via `agent-benchmark-runner.js` `aggregateResults(taskResults)`.
+8. Generate report via `generateReport({ agentName, tier, domain, phase3Result })`.
+9. Identify specific weaknesses with output excerpts as evidence. Each score must cite excerpt.
+
+**Path B -- CLI standalone (RUNNABILITY_GAP, produces score: null):**
+`node agent-benchmark-runner.js --agent <name>` cannot spawn agents. All tasks return
+`gradedResult: null`. Use only to verify module loads, task parsing, or report schema.
 
 **Phase 4 -- Report**
 Output to `.claude/Framework/reports/agent-eval/<agent_name>-<timestamp>.json` + human summary.
@@ -231,7 +248,7 @@ Required report sections:
 These exist to prevent the current system's problem of S+ scores for mediocre agents:
 - S+ requires ALL dimensions >= 90. One dimension < 85 -> maximum grade is S.
 - Static compliance alone cannot push above B. Execution evidence required for A or higher.
-- If Phase 3 skipped: final grade capped at B (65 max). No exceptions.
+- If Phase 3 skipped: final grade capped at C (50 max). B or above requires Phase 3 execution with evidence.
 - Every dimension score must cite a specific output excerpt. "Looks good" = 0 evidence = score 0.
 - Scope violation or anti-pattern violation in any task: automatic P0 defect, grade capped at B.
 
@@ -262,6 +279,18 @@ These exist to prevent the current system's problem of S+ scores for mediocre ag
 
 Do NOT modify eval scripts during skill invocation. Flag needed updates in the report with exact
 changes required (TOKEN_BUDGETS replacement values + dual-format detection logic).
+
+---
+
+## Known Limitations (Won't Fix -- documented scope)
+
+| ID | Finding | Reason | Impact |
+|----|---------|--------|--------|
+| WF-01 | `executeTask()` Path B returns score:null (RUNNABILITY_GAP) | A Node.js script cannot spawn a live claude CLI session. Use Path A (Agent tool) for real execution. Path B is kept for CLI module validation only. | None when skill is used correctly via Path A. |
+| WF-02 | `agent-grader.js` uses heuristic scoring (keyword/regex matching) | Bootstrap design. BF matches Good output phrases; TE infers from text; AP checks Must Not bullets; DQ/RA/CO are keyword checks. Sufficient for bootstrap certification; not for adversarial evaluation. | Scores are indicative, not forensic. All scores must be reviewed with output excerpts. |
+| WF-03 | `agent-eval-autopilot.js` uses legacy dimensions (sc/cq/td/op) for Phase 1 | Phase 1 static scoring was not in scope for PRD cli-benchmark-tier-aware-0026. Rewriting Phase 1 is a separate work item. | Phase 1 score (30% weight) uses old 4-dimension model. Phase 3 (50% weight) uses new 10-dimension tier-aware model. Final score is still valid as a composite. |
+| WF-04 | master model allows opus or sonnet in SKILL.md but `TIER_MODEL` in agent-eval-lib.js enforces opus only | Pre-existing inconsistency. Resolving requires a TIER_MODEL update + decision on whether sonnet masters are allowed. | Autopilot will WARN on sonnet masters. Skill will WARN but proceed. |
+| WF-05 | survey-flows.md CREATE survey (C2) says "LOC budget" | Pre-PRD text. Token budgets were added after survey was written. | Survey wording is stale but gates are correct (decision-matrix.md is the authoritative source). |
 
 ---
 

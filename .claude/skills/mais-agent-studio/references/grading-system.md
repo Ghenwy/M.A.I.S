@@ -15,10 +15,11 @@ Final score = weighted sum of 3 phases:
 |-------|--------|-------------|
 | Phase 1 -- Static Analysis | 30% | Structure, frontmatter, token budget, section coverage |
 | Phase 2 -- Content Review | 20% | Section quality, description precision, rule specificity |
-| Phase 3 -- Real Execution | 50% | Behavioral fidelity across 6 dimensions |
+| Phase 3 -- Real Execution | 50% | Behavioral fidelity across 7/6/8/8 dimensions (tier-dependent) |
 
-If Phase 3 skipped: `final_score = min((P1 * 0.30) + (P2 * 0.20), 65)`
-Cap enforced unconditionally. No exceptions.
+If Phase 3 skipped: `final_score = min((P1 * 0.30) + (P2 * 0.20), 50)`
+Mathematical ceiling: max(P1)*0.30 + max(P2)*0.20 = 30 + 20 = 50. Cap is C (50).
+Phase 3 execution is required to reach grade B or above. No exceptions.
 
 ---
 
@@ -180,7 +181,9 @@ If Phase 3 was run:
   final_score = (P1 * 0.30) + (P2 * 0.20) + (P3 * 0.50)
 
 If Phase 3 skipped:
-  final_score = min((P1 * 0.30) + (P2 * 0.20), 65)
+  final_score = min((P1 * 0.30) + (P2 * 0.20), 50)
+  -- Mathematical ceiling: 30 + 20 = 50. Cap is grade C.
+  -- Phase 3 is required to reach B or above.
 ```
 
 ---

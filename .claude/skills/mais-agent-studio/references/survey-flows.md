@@ -55,7 +55,8 @@ Decision gates:
 | B5 | "Comparar con benchmark anterior si existe? (si/no)" | NO | Default: yes |
 
 Decision gates:
-- Phase 3 skipped: WARN "Si no ejecutas Phase 3, el grade final queda capped en B (65).
+- Phase 3 skipped: WARN "Si no ejecutas Phase 3, el grade final queda capped en C (50).
+  El score maximo matematico es 50 (30+20). Para llegar a B o superior, Phase 3 es obligatoria.
   Confirmar que quieres solo analisis estatico?" User must answer explicitly.
 - Multiple agents with Phase 3: WARN about total token cost and time estimate.
   "~X agentes x ~5min = ~Y min total. Continuar?"
