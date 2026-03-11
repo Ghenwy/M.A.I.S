@@ -23,6 +23,7 @@ export function getMaisRoot(): string {
   }
   // Fallback: use process.cwd() when available (Node.js server-side)
   if (typeof process !== 'undefined' && process.cwd) {
+    console.warn('[MaisPathService] WEBOS_ROOT not configured — falling back to process.cwd(). Set WEBOS_ROOT env var to point to the MAIS+ project root.');
     return process.cwd();
   }
   // Ultimate fallback: current working directory assumption

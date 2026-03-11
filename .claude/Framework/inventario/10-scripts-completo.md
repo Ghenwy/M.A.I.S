@@ -198,7 +198,7 @@ Estos scripts se ejecutan AUTOMATICAMENTE cuando ocurre el evento indicado.
 | Script | Tipo | Proposito |
 |--------|------|-----------|
 | tui-dashboard.js | CLI | Dashboard TUI real-time |
-| launch-tui.js | CLI | Launcher dashboard |
+| launch-tui.sh / launch-tui.ps1 | CLI | Launcher dashboard |
 
 ### executor/dashboard/ (4 scripts)
 

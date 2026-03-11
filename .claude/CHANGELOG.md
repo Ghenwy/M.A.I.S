@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 12:42 UTC                                                                   Total Commits: 491  
+|  Generated: 2026-03-11 13:00 UTC                                                                   Total Commits: 492  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 491 commits | 161 features | 135 fixes | Last: 11 mar 2026
+[R] 492 commits | 161 features | 136 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   314 commits  (44.9/day)
-|     Last 30d:  491 commits  (16.4/day)
-|     Last 90d:  491 commits  (5.5/day)
+|     Last 7d:   315 commits  (45.0/day)
+|     Last 30d:  492 commits  (16.4/day)
+|     Last 90d:  492 commits  (5.5/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
 |   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
 |
-|   [!] FIX (102)
+|   [!] FIX (103)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -229,6 +229,7 @@
 |   [3dda614b] 11/03 - fix(ci): guard negative age in file-age-analyzer for CI clock skew
 |   [e89e9896] 11/03 - fix(ci): resolve bundle-check script and trivy SARIF upload failures
 |   [0941619d] 11/03 - fix(plan-creator): replace deleted stack-to-cleancode.js with yaml-loader in F2
+|   [3488c1c9] 11/03 - fix(infra): resolve broken launch-tui refs, vitest excludes, gitignore gaps
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -425,7 +426,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 432/1000
+|                                   Auto-generated from git log | Lines: 433/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
