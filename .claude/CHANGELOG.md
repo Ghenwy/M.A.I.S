@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 15:29 UTC                                                                   Total Commits: 500  
+|  Generated: 2026-03-11 15:31 UTC                                                                   Total Commits: 501  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 500 commits | 163 features | 139 fixes | Last: 11 mar 2026
+[R] 501 commits | 163 features | 140 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   321 commits  (45.9/day)
-|     Last 30d:  500 commits  (16.7/day)
-|     Last 90d:  500 commits  (5.6/day)
+|     Last 7d:   322 commits  (46.0/day)
+|     Last 30d:  501 commits  (16.7/day)
+|     Last 90d:  501 commits  (5.6/day)
 |
 +======================================================================================================================
 
@@ -125,7 +125,7 @@
 |   [20455534] 11/03 - feat(skills): add mais-agent-studio skill with full benchmark system
 |   [7529ec9a] 11/03 - feat(hardening): migrate agent validation from LOC to token budgets
 |
-|   [!] FIX (106)
+|   [!] FIX (107)
 |   ------------------------------------------------------------------------
 |   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
 |   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
@@ -233,6 +233,7 @@
 |   [95f893e3] 11/03 - fix(infra): correct remaining launch-tui.js refs + REMED-10 WEBOS_ROOT warning
 |   [90ca5b36] 11/03 - fix(webos): resolve CORS port mismatch and hardcoded localhost in MemoryExplorer
 |   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
+|   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
 |
 |   [?] REFACTOR (24)
 |   ------------------------------------------------------------------------
@@ -432,7 +433,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 439/1000
+|                                   Auto-generated from git log | Lines: 440/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
