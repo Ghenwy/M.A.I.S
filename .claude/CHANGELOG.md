@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 22:54 UTC                                                                   Total Commits: 512  
+|  Generated: 2026-03-11 23:19 UTC                                                                   Total Commits: 514  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 512 commits | 169 features | 141 fixes | Last: 11 mar 2026
+[R] 514 commits | 170 features | 142 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   318 commits  (45.4/day)
-|     Last 30d:  512 commits  (17.1/day)
-|     Last 90d:  512 commits  (5.7/day)
+|     Last 7d:   315 commits  (45.0/day)
+|     Last 30d:  514 commits  (17.1/day)
+|     Last 90d:  514 commits  (5.7/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (96)
 |   ------------------------------------------------------------------------
-|   [d2895d3a] 03/03 - feat(agents): D+E -- Master ENTERPRISE elevation (68-76 -> 80+) + sec_two OWASP/pentest/c...
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
 |   [d6c8c3d6] 04/03 - feat(agents): translate all 33 agents to English + apply H5/H7 patterns
@@ -124,12 +123,10 @@
 |   [867a0a3d] 11/03 - feat(grading): implement tier-aware agent grader with 10 dimensions
 |   [e90b6bd2] 11/03 - feat(benchmark): implement tier-aware benchmark runner
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
+|   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
 |
-|   [!] FIX (106)
+|   [!] FIX (104)
 |   ------------------------------------------------------------------------
-|   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
-|   [7f0d34dc] 03/03 - fix(agents): P1 -- Prisma fix + ADR path + E2E removal + taxonomy conflicts + PASO numbering
-|   [8245119b] 03/03 - fix(agents): GAP -- LOC enforcement + escalation symmetry + @axe-core + AP-SEC-006/007/008
 |   [be5620d8] 04/03 - fix(agents): v2.1.3 — 10 P1 resolved + BLOCK-002 + operational artifacts
 |   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
 |   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
@@ -233,6 +230,7 @@
 |   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
 |   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
 |   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
+|   [45562024] 11/03 - fix(benchmark): eliminate Phase 1 double-counting, add bridge CLI and JSON extraction
 |
 |   [?] REFACTOR (20)
 |   ------------------------------------------------------------------------
@@ -292,9 +290,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (62)
+|   [~] CHORE (61)
 |   ------------------------------------------------------------------------
-|   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
 |   [e80e4709] 03/03 - chore(framework): v2.1.2 operational artifacts — CHANGELOG, metrics, certifications, skil...
 |   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
 |   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
@@ -372,11 +369,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 29 commit(s)
+|   [CAL] Tue, Mar 3 - 34 commit(s)
 |       [=] OTHER: 4
-|       [~] CHORE: 5
-|       [!] FIX: 3
-|       [*] NEW: 12
+|       [~] CHORE: 6
+|       [!] FIX: 6
+|       [*] NEW: 13
 |       [?] REFACTOR: 4
 |       [#] DOCS: 1
 |
@@ -431,7 +428,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 438/1000
+|                                   Auto-generated from git log | Lines: 435/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
