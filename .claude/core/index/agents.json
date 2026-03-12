@@ -1,11 +1,11 @@
 {
-  "generated": "2026-03-09T02:06:00.640Z",
+  "generated": "2026-03-12T03:01:47.094Z",
   "version": "3.0.0",
-  "totalAgents": 34,
+  "totalAgents": 35,
   "summary": {
     "orchestrators": 8,
     "legion": 0,
-    "specialists": 26,
+    "specialists": 27,
     "byTier": {
       "challenger": 1,
       "master": 7,
@@ -28,7 +28,7 @@
       "orchestration": 1,
       "frontend": 8,
       "sre": 3,
-      "qa": 8,
+      "qa": 9,
       "security": 5,
       "architecture": 2,
       "research": 1,
@@ -412,7 +412,7 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 5
+          "score": 6
         },
         "secondary": {
           "domain": "performance",
@@ -443,7 +443,7 @@
           "score": 2
         },
         "secondary": {
-          "domain": "orchestration",
+          "domain": "security",
           "score": 1
         }
       },
@@ -655,6 +655,34 @@
       "isOrchestrator": false
     },
     {
+      "name": "mais_qa_back_reviewer",
+      "description": "MUST BE USED automatically ONLY when: (1) peer review of backend unit tests is required to verify BDD/AAA pattern compliance or detect fragile mocks; (2) a backend test file must be audited for anti-p...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_qa_back_reviewer, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "qa",
+          "score": 12
+        },
+        "secondary": {
+          "domain": "backend",
+          "score": 4
+        }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
       "name": "mais_qa_one",
       "description": "Senior Engineer for QA domain (Implementation). MUST BE USED automatically ONLY when: (1) test strategy design or complex E2E suite implementation required with Playwright; (2) QA task requires Emeral...",
       "tier": "diamond",
@@ -773,7 +801,7 @@
     },
     {
       "name": "mais_qa_worker_two",
-      "description": "Specialist for QA domain (qa_w_2). MUST BE USED automatically ONLY when: (1) peer review of qa_w_1 test output required; (2) flaky test detection, mock validation, or BDD/AAA pattern compliance check ...",
+      "description": "QA peer-reviewer for qa_worker_one test output. MUST BE USED when mais_qa_one dispatches a review with a .test.ts or .spec.ts file from qa_worker_one (<300 LOC). Triggers: (1) BDD/AAA compliance on a ...",
       "tier": "emerald",
       "codename": "qa_w_2",
       "domain": "qa",
@@ -791,8 +819,8 @@
           "score": 6
         },
         "secondary": {
-          "domain": "architecture",
-          "score": 1
+          "domain": "orchestration",
+          "score": 2
         }
       },
       "useCases": [],
