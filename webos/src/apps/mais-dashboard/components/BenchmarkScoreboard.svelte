@@ -1,15 +1,14 @@
 <script lang="ts">
-  // BenchmarkScoreboard.svelte — Sortable agent score table (subcomponent of AgentBenchmarkPanel)
+  // BenchmarkScoreboard.svelte — Sortable agent score table (LLM benchmark: P1/P2/P3/Final)
   interface AgentScore {
     agent: string;
     tier: string;
-    sc: number;
-    cq: number;
-    td: number;
-    op: number;
-    total: number;
+    domain: string;
+    p1: number;
+    p2: number;
+    p3: number;
+    final: number;
     grade: string;
-    classification: string;
   }
 
   interface Props {
@@ -29,17 +28,16 @@
 </script>
 
 <div class="table-scroll">
-  <table class="scoreboard-table" aria-label="Agent benchmark scores sorted by total descending">
+  <table class="scoreboard-table" aria-label="Agent LLM benchmark scores sorted by final descending">
     <thead>
       <tr>
         <th scope="col">Agent</th>
         <th scope="col">Tier</th>
-        <th scope="col">Score</th>
+        <th scope="col">Final</th>
         <th scope="col">Grade</th>
-        <th scope="col" title="Spec Compliance">sc</th>
-        <th scope="col" title="Code Quality">cq</th>
-        <th scope="col" title="Task Depth">td</th>
-        <th scope="col" title="Operational Practice">op</th>
+        <th scope="col" title="Phase 1 — Static analysis">P1</th>
+        <th scope="col" title="Phase 2 — Content review">P2</th>
+        <th scope="col" title="Phase 3 — Task execution">P3</th>
       </tr>
     </thead>
     <tbody>
@@ -52,17 +50,16 @@
               {agent.tier}
             </span>
           </td>
-          <td class="score-cell">{agent.total}</td>
+          <td class="score-cell">{agent.final}</td>
           <td>
             <span class="grade-badge"
               style="color: {GRADE_COLORS[agent.grade] ?? '#888'}; background: {GRADE_COLORS[agent.grade] ?? '#888'}1a">
               {agent.grade}
             </span>
           </td>
-          <td class="sub-score">{agent.sc}</td>
-          <td class="sub-score">{agent.cq}</td>
-          <td class="sub-score">{agent.td}</td>
-          <td class="sub-score">{agent.op}</td>
+          <td class="sub-score">{agent.p1}</td>
+          <td class="sub-score">{agent.p2}</td>
+          <td class="sub-score">{agent.p3}</td>
         </tr>
       {/each}
     </tbody>
