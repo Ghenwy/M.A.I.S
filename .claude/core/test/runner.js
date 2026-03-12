@@ -26,10 +26,12 @@
  * v2.25: Added agentBenchmarkRunner suite -- Phase 3 benchmark runner (65 suites)
  * v2.26: Added tierDetection, agentGrader, benchmarkIntegration suites + benchmark-v2 GROUP_PRESET (68 suites)
  * v2.27: Added gradeReportBridge suite -- LLM grading bridge (69 suites)
+ * v2.28: Added gate contracts suite -- fail-closed hardening coverage (70 suites)
+ * v2.29: Added agentStudioDashboard suite + mais-agent-studio GROUP_PRESET (71 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.27.0
+ * @version 2.29.0
  */
 
 const fs = require('fs');
@@ -258,6 +260,11 @@ const TEST_SUITES = {
     path: 'hardening/hardening-scripts.test.js',
     critical: true
   },
+  hardeningGateContracts: {
+    name: 'Hardening Gate Contracts',
+    path: 'hardening/gate-contracts.test.js',
+    critical: true
+  },
   notificationConfig: {
     name: 'Notification Config',
     path: 'notifications/notification-config.test.js',
@@ -472,6 +479,11 @@ const TEST_SUITES = {
     name: 'Grade Report Bridge',
     path: 'hardening/grade-report-bridge.test.js',
     critical: true
+  },
+  agentStudioDashboard: {
+    name: 'Agent Studio Dashboard',
+    path: 'mais-agent-studio/dashboard-gen.test.js',
+    critical: false
   }
 };
 
@@ -557,7 +569,8 @@ const GROUP_PRESETS = {
   'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration', 'gradeReportBridge'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
-  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
+  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' },
+  'mais-agent-studio': ['agentStudioDashboard']
 };
 
 function runAllTests(options = {}) {

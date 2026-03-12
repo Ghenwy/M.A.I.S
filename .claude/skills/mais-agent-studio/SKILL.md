@@ -369,6 +369,31 @@ changes required (TOKEN_BUDGETS replacement values + dual-format detection logic
 
 ---
 
+## DASHBOARD Mode
+
+**Trigger keywords**: "dashboard", "open dashboard", "muestrame el dashboard", "abre el dashboard"
+
+Generates a visual HTML dashboard from workspace data. Shows agent evolution, iteration history,
+usage breakdown by mode, and tier-filtered agent grid.
+
+### Execute
+
+```bash
+node .claude/skills/mais-agent-studio/scripts/dashboard-gen.js \
+  --workspace .claude/skills/mais-agent-studio-workspace \
+  --output .claude/skills/mais-agent-studio-workspace/dashboard.html
+```
+
+Auto-opens in default browser on completion.
+
+### Output
+- `mais-agent-studio-workspace/dashboard.html` (self-contained, ~300KB)
+- Shows: N agents tracked | M iterations | global pass rate evolution
+- Features: tier filter, multi-agent chart selection (up to 5), usage donut, recent evals table
+- Theme: light (default)
+
+---
+
 ## Known Limitations (Won't Fix -- documented scope)
 
 | ID | Finding | Reason | Impact |
