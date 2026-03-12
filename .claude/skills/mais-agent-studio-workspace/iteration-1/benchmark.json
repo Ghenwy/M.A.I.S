@@ -6,7 +6,12 @@
     "analyzer_model": "claude-sonnet-4-6",
     "timestamp": "2026-03-11T00:00:00Z",
     "evals_run": [1, 2, 3],
-    "runs_per_configuration": 1
+    "runs_per_configuration": 1,
+    "agents_evaluated": {
+      "1": "mais_back_worker_one",
+      "2": "mais_qa_back_reviewer",
+      "3": "mais_qa_worker_two"
+    }
   },
   "runs": [
     {
