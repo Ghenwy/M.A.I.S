@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/versioned-jsonl-line.schema.json",
+  "allOf": [
+    {
+      "$ref": "./versioned-document.schema.json"
+    }
+  ],
+  "title": "VersionedJsonlLine"
+}

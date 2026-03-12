@@ -1,439 +1,320 @@
 #!/usr/bin/env node
-/**
- * MAIS+ Framework - Memory System Tests
- *
- * Tests para el sistema de memoria de tres niveles.
- *
- * @created 2026-02-16
- * @author Montse MAIS+ Agent
- */
+'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
+
+const {
+  getRegistry,
+  readVersionedJsonFile,
+  writeVersionedJsonFile,
+  readVersionedJsonlFile,
+  migrateVersionedJsonlFileInPlace,
+  auditIssue89Scope,
+  migrateIssue89Scope,
+  isVersionedDocument
+} = require('../../scripts/shared/versioned-persistence');
 
 const colors = {
   reset: '\x1b[0m',
   green: '\x1b[32m',
   red: '\x1b[31m',
   yellow: '\x1b[33m',
-  blue: '\x1b[34m',
   cyan: '\x1b[36m'
 };
 
-let passed = 0, failed = 0, warnings = 0;
+let passed = 0;
+let failed = 0;
+let warnings = 0;
 
+function log(color, label, message) {
+  process.stdout.write(`${color}${label}${colors.reset} ${message}\n`);
+}
 
+function pass(message) {
+  passed += 1;
+  log(colors.green, '[PASS]', message);
+}
 
+function fail(message) {
+  failed += 1;
+  log(colors.red, '[FAIL]', message);
+}
+
+function warn(message) {
+  warnings += 1;
+  log(colors.yellow, '[WARN]', message);
+}
+
+function assert(condition, message) {
+  if (condition) {
+    pass(message);
+    return;
+  }
+  fail(message);
+}
+
+function makeTempDir() {
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'mais-memory-test-'));
+}
+
+function cleanupTempDir(dirPath) {
+  fs.rmSync(dirPath, { recursive: true, force: true });
+}
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
-const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/operativa');
+const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/reports/agent-eval');
+const EXECUTOR_DIR = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor');
 
+process.stdout.write(`${colors.cyan}>>>${colors.reset} Issue #89 persistence compatibility tests\n`);
 
+// ---------------------------------------------------------------------------
+// Registry sanity
+// ---------------------------------------------------------------------------
 
+try {
+  const registry = getRegistry();
+  const requiredSchemas = [
+    'agent-memory.v1',
+    'framework-memory.v1',
+    'mais-memory.v1',
+    'executor-memory.v1',
+    'history-line.v1',
+    'rsi-history.v1',
+    'eval-baseline.v1',
+    'eval-static.v1',
+    'eval-contracts.v1',
+    'eval-quality.v1',
+    'eval-benchmark.v1',
+    'eval-real-benchmark.v1',
+    'rsi-diagnosis.v1',
+    'rsi-diagnosis-ai.v1',
+    'executor-snapshot.v1',
+    'progress-executor.v1'
+  ];
+  for (const schemaId of requiredSchemas) {
+    const config = registry.byId.get(schemaId);
+    assert(Boolean(config), `registry includes ${schemaId}`);
+    if (!config) {
+      continue;
+    }
+    assert(typeof config.validator === 'string', `${schemaId} declares validator`);
+    assert(Array.isArray(config.migrators_from), `${schemaId} declares migrators_from`);
+    assert(typeof config.read_strategy === 'string', `${schemaId} declares read_strategy`);
+    assert(typeof config.schema_path === 'string', `${schemaId} declares schema_path`);
+  }
+} catch (error) {
+  fail(`registry load failed: ${error.message}`);
+}
 
+// ---------------------------------------------------------------------------
+// Real repo files: must be readable via compatibility layer
+// ---------------------------------------------------------------------------
 
-// Test 1: Memory files existence and structure
-
-const memoryFiles = {
-  'agentMemory.json': {
-    requiredFields: ['memory_bank'],
-    description: 'Agent execution logs'
+const realFiles = [
+  {
+    name: 'agentMemory.json',
+    path: path.join(MEMORY_DIR, 'agentMemory.json'),
+    validate(value) {
+      return Array.isArray(value.memory_bank?.entries);
+    }
   },
-  'frameworkMemory.json': {
-    requiredFields: ['knowledge_base'],
-    description: 'Framework knowledge base'
+  {
+    name: 'frameworkMemory.json',
+    path: path.join(MEMORY_DIR, 'frameworkMemory.json'),
+    validate(value) {
+      return Array.isArray(value.knowledge_base?.entries);
+    }
   },
-  'maisMemory.json': {
-    requiredFields: ['behaviors'],
-    description: 'Behavioral patterns'
+  {
+    name: 'maisMemory.json',
+    path: path.join(MEMORY_DIR, 'maisMemory.json'),
+    validate(value) {
+      return Boolean(value.behaviors?.sections);
+    }
+  },
+  {
+    name: 'executor_memory.json',
+    path: path.join(EXECUTOR_DIR, 'executor_memory.json'),
+    validate(value) {
+      return Array.isArray(value.failure_patterns) && Array.isArray(value.session_history);
+    }
+  },
+  {
+    name: 'eval-benchmark.json',
+    path: path.join(REPORTS_DIR, 'eval-benchmark.json'),
+    validate(value) {
+      return Array.isArray(value.agents || value.scores);
+    }
+  },
+  {
+    name: 'rsi-diagnosis.json',
+    path: path.join(REPORTS_DIR, 'rsi-diagnosis.json'),
+    validate(value) {
+      return Array.isArray(value.diagnoses || value.agents);
+    }
   }
-};
-
-for (const [file, config] of Object.entries(memoryFiles)) {
-  const fullPath = path.join(MEMORY_DIR, file);
-
-  if (!fs.existsSync(fullPath)) {
-    fail(`File missing: ${file}`);
-    continue;
-  }
-
-  try {
-    const content = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-    pass(`File exists and valid JSON: ${file}`);
-
-    for (const field of config.requiredFields) {
-      if (content[field] !== undefined) {
-        pass(`  - Has required field: ${field}`);
-      } else {
-        fail(`  - REQUIRED field missing: ${field}`);
-      }
-    }
-  } catch (e) {
-    fail(`File invalid JSON: ${file} - ${e.message}`);
-  }
-}
-
-// Test 2: agentMemory structure validation
-
-try {
-  const agentMemoryPath = path.join(MEMORY_DIR, 'agentMemory.json');
-  const content = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
-
-  // Check memory_bank structure
-  if (content.memory_bank) {
-    pass('memory_bank object exists');
-
-    if (Array.isArray(content.memory_bank.entries)) {
-      pass(`entries is array with ${content.memory_bank.entries.length} items`);
-
-      // Validate entry structure
-      if (content.memory_bank.entries.length > 0) {
-        const sample = content.memory_bank.entries[0];
-        const expectedFields = ['id', 'timestamp', 'agent', 'scope'];
-        for (const field of expectedFields) {
-          if (sample[field] !== undefined) {
-            pass(`Entry has field: ${field}`);
-          } else {
-            warn(`Entry may lack field: ${field}`);
-          }
-        }
-      }
-    } else {
-      fail('REQUIRED: entries is not an array');
-    }
-  } else {
-    fail('memory_bank object missing');
-  }
-} catch (e) {
-  fail(`agentMemory validation error: ${e.message}`);
-}
-
-// Test 3: frameworkMemory structure validation
-
-try {
-  const fwMemoryPath = path.join(MEMORY_DIR, 'frameworkMemory.json');
-  const content = JSON.parse(fs.readFileSync(fwMemoryPath, 'utf8'));
-
-  if (content.knowledge_base) {
-    pass('knowledge_base object exists');
-
-    if (Array.isArray(content.knowledge_base.entries)) {
-      pass(`knowledge_base.entries is array with ${content.knowledge_base.entries.length} items`);
-    }
-  } else {
-    fail('REQUIRED: knowledge_base object missing');
-  }
-} catch (e) {
-  fail(`frameworkMemory validation error: ${e.message}`);
-}
-
-// Test 4: maisMemory structure validation
-
-try {
-  const maisMemoryPath = path.join(MEMORY_DIR, 'maisMemory.json');
-  const content = JSON.parse(fs.readFileSync(maisMemoryPath, 'utf8'));
-
-  if (content.behaviors) {
-    pass('behaviors object exists');
-
-    // Check version
-    const version = content.behaviors.version || '1.0';
-    pass(`behaviors version: ${version}`);
-
-    // Support both v1.0 (flat) and v2.0 (sections) structure
-    if (version === '2.0' || content.behaviors.sections) {
-      // v2.0 section-based structure
-      if (content.behaviors.sections) {
-        pass('sections structure exists (v2.0)');
-        const validSections = ['identity', 'framework', 'technical', 'language', 'legacy'];
-        let totalPositive = 0, totalNegative = 0;
-
-        for (const section of validSections) {
-          if (content.behaviors.sections[section]) {
-            const pos = content.behaviors.sections[section].positive?.length || 0;
-            const neg = content.behaviors.sections[section].negative?.length || 0;
-            totalPositive += pos;
-            totalNegative += neg;
-            if (pos > 0 || neg > 0) {
-              pass(`section ${section}: ${pos} positive, ${neg} negative`);
-            }
-          }
-        }
-        pass(`total patterns: ${totalPositive} positive, ${totalNegative} negative`);
-      } else {
-        warn('v2.0 version but no sections structure');
-      }
-    } else {
-      // v1.0 flat structure (legacy)
-      if (Array.isArray(content.behaviors.positive)) {
-        pass(`positive patterns (flat): ${content.behaviors.positive.length}`);
-      }
-      if (Array.isArray(content.behaviors.negative)) {
-        pass(`negative patterns (flat): ${content.behaviors.negative.length}`);
-      }
-    }
-
-    // Check learning structure
-    if (content.learning) {
-      pass('learning object exists');
-    }
-  } else {
-    fail('REQUIRED: behaviors object missing');
-  }
-} catch (e) {
-  fail(`maisMemory validation error: ${e.message}`);
-}
-
-// Test 5: Memory Bank Writer script
-
-try {
-  const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
-
-  if (fs.existsSync(mbwPath)) {
-    pass('memory-bank-writer.js exists');
-
-    const content = fs.readFileSync(mbwPath, 'utf8');
-
-    // Check key functionality
-    const checks = [
-      { name: 'CLI argument parsing', pattern: /process\.argv/ },
-      { name: 'File writing', pattern: /writeFileSync|fs\.write/ },
-      { name: 'JSON handling', pattern: /JSON\.stringify|JSON\.parse/ },
-      { name: 'Memory path handling', pattern: /Memory|memory/ }
-    ];
-
-    for (const check of checks) {
-      if (check.pattern.test(content)) {
-        pass(`Script has: ${check.name}`);
-      } else {
-        warn(`Script may lack: ${check.name}`);
-      }
-    }
-
-    // EXECUTE REAL TEST: Write a test entry
-    const tempOutputPath = path.join(PROJECT_ROOT, '.claude/Framework/temp/test-memory-write.json');
-    const tempDir = path.dirname(tempOutputPath);
-    if (!fs.existsSync(tempDir)) {
-      fs.mkdirSync(tempDir, { recursive: true });
-    }
-
-    try {
-      const result = execSync(
-        `node "${mbwPath}" "test-agent" "memory-test" "status:ok,tests:5" "${tempOutputPath}" "Test entry from test suite"`,
-        { encoding: 'utf8', timeout: 15000, cwd: PROJECT_ROOT }
-      );
-
-      // Check if file was created
-      if (fs.existsSync(tempOutputPath)) {
-        pass('memory-bank-writer creates output file');
-
-        const written = JSON.parse(fs.readFileSync(tempOutputPath, 'utf8'));
-        if (written.agent === 'test-agent' || written.scope === 'memory-test') {
-          pass('memory-bank-writer writes correct data');
-        } else {
-          warn('memory-bank-writer data may be incomplete');
-        }
-
-        // Cleanup
-        fs.unlinkSync(tempOutputPath);
-      } else {
-        // May have written to agentMemory instead
-        pass('memory-bank-writer executed (check agentMemory.json)');
-      }
-    } catch (e) {
-      warn(`memory-bank-writer execution: ${e.message}`);
-    }
-  } else {
-    fail('memory-bank-writer.js not found');
-  }
-} catch (e) {
-  fail(`Memory bank writer check error: ${e.message}`);
-}
-
-// Test 6: Session analyzer script
-
-try {
-  const saPath = path.join(SCRIPTS_DIR, 'session-analyzer.js');
-
-  if (fs.existsSync(saPath)) {
-    pass('session-analyzer.js exists');
-
-    const content = fs.readFileSync(saPath, 'utf8');
-
-    if (content.includes('analyze') && content.includes('session')) {
-      pass('Script has analyze functionality');
-    } else {
-      warn('Script may lack analyze logic');
-    }
-  } else {
-    warn('session-analyzer.js not found (may be optional)');
-  }
-} catch (e) {
-  warn(`Session analyzer check: ${e.message}`);
-}
-
-// Test 7: Auto memory save script
-
-try {
-  const amsPath = path.join(SCRIPTS_DIR, 'auto-memory-save.js');
-
-  if (fs.existsSync(amsPath)) {
-    pass('auto-memory-save.js exists');
-
-    // Try to execute with --help or check it loads
-    try {
-      require.resolve(amsPath);
-      pass('auto-memory-save.js is valid module');
-    } catch (e) {
-      warn('auto-memory-save.js may have import issues');
-    }
-  } else {
-    warn('auto-memory-save.js not found');
-  }
-} catch (e) {
-  warn(`Auto memory save check: ${e.message}`);
-}
-
-// Test 8: CLAUDE.md in Memory directory
-
-try {
-  const claudeMdPath = path.join(MEMORY_DIR, 'CLAUDE.md');
-
-  if (fs.existsSync(claudeMdPath)) {
-    const content = fs.readFileSync(claudeMdPath, 'utf8');
-
-    if (content.includes('Memory') && content.length > 100) {
-      pass('CLAUDE.md exists with content');
-    } else {
-      warn('CLAUDE.md may be empty or minimal');
-    }
-  } else {
-    warn('CLAUDE.md not found in Memory directory');
-  }
-} catch (e) {
-  warn(`Memory CLAUDE.md check: ${e.message}`);
-}
-
-// Test 9: Long-term memory files (LD) for FIFO
-// LD files are gitignored (generated at runtime), check for templates instead
-
-const ldTemplates = [
-  { file: 'agentMemoryLD.template.json', requiredFields: ['memory_bank'], description: 'Agent logs LT template' },
-  { file: 'frameworkMemoryLD.template.json', requiredFields: ['knowledge_base'], description: 'Framework knowledge LT template' }
 ];
 
-for (const config of ldTemplates) {
-  const fullPath = path.join(MEMORY_DIR, config.file);
-
-  if (!fs.existsSync(fullPath)) {
-    fail(`LT template missing: ${config.file}`);
-    continue;
-  }
-
+for (const file of realFiles) {
   try {
-    const content = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-    pass(`LT template exists and valid JSON: ${config.file}`);
-
-    for (const field of config.requiredFields) {
-      if (content[field] !== undefined) {
-        pass(`  - Has required field: ${field}`);
-      } else {
-        fail(`  - REQUIRED field missing: ${field}`);
-      }
+    const payload = readVersionedJsonFile(file.path, null);
+    assert(Boolean(payload), `${file.name} loads through readVersionedJsonFile`);
+    if (payload) {
+      assert(file.validate(payload), `${file.name} normalizes to canonical reader shape`);
     }
-  } catch (e) {
-    fail(`LT template invalid JSON: ${config.file} - ${e.message}`);
+  } catch (error) {
+    fail(`${file.name} failed to read: ${error.message}`);
   }
 }
 
-// Test 10: FIFO functions in memory-bank-writer.js
+// ---------------------------------------------------------------------------
+// Legacy JSON file migration
+// ---------------------------------------------------------------------------
 
-try {
-  const mbwPath = path.join(SCRIPTS_DIR, 'memory-bank-writer.js');
+{
+  const tempDir = makeTempDir();
+  try {
+    const frameworkPath = path.join(tempDir, 'frameworkMemory.json');
+    fs.writeFileSync(frameworkPath, JSON.stringify({
+      'K-001': { type: 'plan_completion', status: 'success', date: '2026-03-01T10:00:00Z' }
+    }, null, 2));
 
-  if (fs.existsSync(mbwPath)) {
-    // Read all sub-modules (facade + extracted files) to check FIFO functions
-    const subModules = ['memory-bank-writer.js', 'memory-compaction.js', 'memory-utils.js', 'memory-writers.js'];
-    const content = subModules.map(f => {
-      const p = path.join(SCRIPTS_DIR, f);
-      return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
-    }).join('\n');
+    const payload = readVersionedJsonFile(frameworkPath, null);
+    assert(Array.isArray(payload.knowledge_base?.entries), 'legacy frameworkMemory reads as canonical knowledge_base.entries');
+    assert(payload.knowledge_base.entries.length === 1, 'legacy frameworkMemory preserves entry count');
 
-    // Check for FIFO-related functions and config across all sub-modules
-    const fifoChecks = [
-      { name: 'compactMemory function', pattern: /function compactMemory/ },
-      { name: 'compactFrameworkMemory function', pattern: /function compactFrameworkMemory/ },
-      { name: 'generateFrameworkSummary function', pattern: /function generateFrameworkSummary/ },
-      { name: 'generateExpandedSummary function', pattern: /function generateExpandedSummary/ },
-      { name: 'maxEntries config (50)', pattern: /maxEntries:\s*50/ },
-      { name: 'compactRatio config (0.75)', pattern: /compactRatio:\s*0\.75/ },
-      { name: 'Framework longTermPath config', pattern: /longTermPath.*frameworkMemoryLD/ },
-      { name: 'Framework compactPrefix config', pattern: /compactPrefix.*CMPCT-K/ }
+    const envelope = writeVersionedJsonFile(frameworkPath, payload, {
+      schema: 'framework-memory.v1',
+      producer: 'memory-test'
+    });
+    assert(isVersionedDocument(envelope), 'writeVersionedJsonFile returns versioned document');
+
+    const persisted = JSON.parse(fs.readFileSync(frameworkPath, 'utf8'));
+    assert(isVersionedDocument(persisted), 'frameworkMemory persisted as versioned document');
+  } catch (error) {
+    fail(`legacy JSON migration test failed: ${error.message}`);
+  } finally {
+    cleanupTempDir(tempDir);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Mixed JSONL migration
+// ---------------------------------------------------------------------------
+
+{
+  const tempDir = makeTempDir();
+  try {
+    const historyPath = path.join(tempDir, 'history.jsonl');
+    const legacyLine = {
+      timestamp: '2026-03-10T12:40:03.180Z',
+      session_id: 'legacy-1',
+      agents: [{ agent: 'mais_qa_worker_two', scores: { sc: 100, cq: 81, td: 65, total: 84 } }]
+    };
+    const versionedLine = {
+      schema: 'history-line.v1',
+      version: 'v1',
+      producer: 'memory-test',
+      generated_at: '2026-03-12T10:00:00.000Z',
+      checksum: 'd6fcaeb8705b8d4d19c4e8b6167f292271c450f6fbd0fc4f2b009dcb9f4d2b11',
+      data: {
+        timestamp: '2026-03-10T12:40:14.324Z',
+        session_id: 'versioned-1',
+        agents: [{ agent: 'mais_back_one', scores: { sc: 95, cq: 94, td: 90, total: 93 } }]
+      }
+    };
+    versionedLine.checksum = require('../../scripts/shared/versioned-persistence').buildChecksum(versionedLine.data);
+    fs.writeFileSync(historyPath, `${JSON.stringify(legacyLine)}\n${JSON.stringify(versionedLine)}\n`, 'utf8');
+
+    const before = readVersionedJsonlFile(historyPath);
+    assert(before.length === 2, 'mixed history.jsonl reads both legacy and versioned lines');
+
+    const migration = migrateVersionedJsonlFileInPlace(historyPath, {
+      schema: 'history-line.v1',
+      producer: 'memory-test'
+    });
+    assert(migration.status === 'migrated', 'mixed history.jsonl migrates in place');
+
+    const rawLines = fs.readFileSync(historyPath, 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    assert(rawLines.every((line) => isVersionedDocument(line)), 'migrated history.jsonl persists versioned lines only');
+  } catch (error) {
+    fail(`mixed JSONL migration test failed: ${error.message}`);
+  } finally {
+    cleanupTempDir(tempDir);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Scope audit + migration on isolated fixture root
+// ---------------------------------------------------------------------------
+
+{
+  const tempRoot = makeTempDir();
+  try {
+    const files = [
+      ['.claude/Memory/agentMemory.json', { 'MB-001': { agent: 'legacy', scope: 'test', timestamp: '2026-03-12T00:00:00.000Z' } }],
+      ['.claude/Memory/frameworkMemory.json', { 'K-001': { type: 'plan_completion', status: 'success', date: '2026-03-01T10:00:00Z' } }],
+      ['.claude/Memory/maisMemory.json', { behaviors: { version: '1.0', positive: [], negative: [] } }],
+      ['.claude/Framework/commands/mais_executor/executor_memory.json', { failure_patterns: [], session_history: [], learning_stats: {} }],
+      ['.claude/Framework/reports/agent-eval/history.jsonl', '{"timestamp":"2026-03-10T12:40:03.180Z","session_id":"legacy","agents":[]}\n'],
+      ['.claude/Framework/reports/agent-eval/rsi-history.json', { entries: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-benchmark.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-baseline.json', { generated: '2026-03-12T08:56:19.783Z', scores: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-static.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-contracts.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-quality.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],
+      ['.claude/Framework/reports/agent-eval/eval-real-benchmark.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],
+      ['.claude/Framework/reports/agent-eval/rsi-diagnosis.json', { generated: '2026-03-12T08:56:26.269Z', diagnoses: [] }],
+      ['.claude/Framework/reports/agent-eval/rsi-diagnosis-ai.json', { meta: { generated: '2026-03-12T08:56:26.269Z' }, diagnoses: [] }]
     ];
 
-    for (const check of fifoChecks) {
-      if (check.pattern.test(content)) {
-        pass(`Script has: ${check.name}`);
+    for (const [relativePath, content] of files) {
+      const fullPath = path.join(tempRoot, relativePath);
+      fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+      if (typeof content === 'string') {
+        fs.writeFileSync(fullPath, content, 'utf8');
       } else {
-        fail(`Script missing: ${check.name}`);
+        fs.writeFileSync(fullPath, JSON.stringify(content, null, 2), 'utf8');
       }
     }
-  } else {
-    fail('memory-bank-writer.js not found for FIFO check');
+
+    const auditBefore = auditIssue89Scope(tempRoot, { includeMissingOptional: true });
+    assert(auditBefore.every((result) => result.status !== 'invalid'), 'fixture scope audit reports no invalid files before migration');
+    assert(auditBefore.some((result) => result.status === 'legacy'), 'fixture scope audit detects legacy files before migration');
+
+    const migration = migrateIssue89Scope(tempRoot, { includeMissingOptional: true, producer: 'memory-test' });
+    assert(migration.some((result) => result.status === 'migrated'), 'fixture scope migration converts legacy files');
+
+    const auditAfter = auditIssue89Scope(tempRoot, { includeMissingOptional: true });
+    assert(auditAfter.every((result) => result.status !== 'legacy'), 'fixture scope audit reports no legacy files after migration');
+    assert(auditAfter.every((result) => result.status !== 'invalid'), 'fixture scope audit reports no invalid files after migration');
+  } catch (error) {
+    fail(`scope audit/migration fixture failed: ${error.message}`);
+  } finally {
+    cleanupTempDir(tempRoot);
   }
-} catch (e) {
-  fail(`FIFO functions check error: ${e.message}`);
 }
 
-// Test 11: FIFO trigger threshold validation
+// ---------------------------------------------------------------------------
+// Real repo audit: no invalid files allowed
+// ---------------------------------------------------------------------------
 
 try {
-  const agentMemoryPath = path.join(MEMORY_DIR, 'agentMemory.json');
-  const frameworkMemoryPath = path.join(MEMORY_DIR, 'frameworkMemory.json');
-
-  // Check agentMemory entries count
-  const agentMemory = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
-  const agentEntries = agentMemory.memory_bank?.entries?.length || 0;
-  pass(`agentMemory has ${agentEntries} entries (FIFO triggers at 100)`);
-
-  // Check frameworkMemory entries count
-  const fwMemory = JSON.parse(fs.readFileSync(frameworkMemoryPath, 'utf8'));
-  const fwEntries = fwMemory.knowledge_base?.entries?.length || 0;
-  pass(`frameworkMemory has ${fwEntries} entries (FIFO triggers at 100)`);
-
-  // Verify no compacted entries in ST files
-  const hasCompactedInAgent = agentMemory.memory_bank?.entries?.some(e => e.is_compacted || e.id?.startsWith('CMPCT-'));
-  const hasCompactedInFw = fwMemory.knowledge_base?.entries?.some(e => e.is_compacted || e.id?.startsWith('CMPCT-'));
-
-  if (hasCompactedInAgent) {
-    fail('agentMemory.json contains compacted entries (should only be in LD)');
+  const audit = auditIssue89Scope(PROJECT_ROOT, { includeMissingOptional: true });
+  const invalid = audit.filter((result) => result.status === 'invalid');
+  assert(invalid.length === 0, 'real repo scope audit reports no invalid persistence files');
+  const legacyCount = audit.filter((result) => result.status === 'legacy').length;
+  if (legacyCount > 0) {
+    warn(`real repo still has ${legacyCount} legacy persistence files before migration step`);
   } else {
-    pass('agentMemory.json has no compacted entries');
+    pass('real repo scope audit reports no legacy files');
   }
-
-  if (hasCompactedInFw) {
-    fail('frameworkMemory.json contains compacted entries (should only be in LD)');
-  } else {
-    pass('frameworkMemory.json has no compacted entries');
-  }
-} catch (e) {
-  fail(`FIFO threshold check error: ${e.message}`);
+} catch (error) {
+  fail(`real repo audit failed: ${error.message}`);
 }
 
-// Summary
-
-
-
-
-
-
-
-if (failed === 0) {
-
-  process.exit(0);
-} else {
-
-  process.exit(1);
-}
+process.stdout.write(`\nSummary: passed=${passed} failed=${failed} warnings=${warnings}\n`);
+process.exit(failed === 0 ? 0 : 1);

@@ -15,6 +15,11 @@ const path = require('path');
 const logger = require('./cascade-logger.js');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
 const { getAllModulePaths } = require('./cascade-bridge.js');
+const { readVersionedJsonFile } = require('../scripts/shared/versioned-persistence.js');
+const {
+  normalizeAgentMemory,
+  normalizeMaisMemory
+} = require('../scripts/shared/memory-normalizers.js');
 
 // Load keyword map from external JSON config
 const KEYWORD_MAP = loadKeywordMap();
@@ -146,7 +151,7 @@ function getBonusFromSimilarSessions(query) {
   if (!fs.existsSync(memoryPath)) return bonus;
 
   try {
-    const agentMemory = JSON.parse(fs.readFileSync(memoryPath, 'utf8'));
+    const agentMemory = normalizeAgentMemory(readVersionedJsonFile(memoryPath, null));
     if (!agentMemory.memory_bank?.entries) return bonus;
 
     const query_words = query.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3);
@@ -186,7 +191,7 @@ function getNegativePenalties(query) {
   if (!fs.existsSync(maisMemoryPath)) return penalties;
 
   try {
-    const maisMemory = JSON.parse(fs.readFileSync(maisMemoryPath, 'utf8'));
+    const maisMemory = normalizeMaisMemory(readVersionedJsonFile(maisMemoryPath, null));
     const behaviors = maisMemory.behaviors || {};
 
     // Collect all negative patterns across sections

@@ -163,7 +163,7 @@
     top: 0;
     background-color: var(--os-surface-base);
     border-bottom: 1px solid var(--os-border-subtle);
-    z-index: 1;
+    z-index: var(--z-sticky);
   }
 
   th {

@@ -40,7 +40,7 @@
 {/if}
 
 <style>
-  .shortcut-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 9000; display: flex; align-items: center; justify-content: center; }
+  .shortcut-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: var(--z-modal-backdrop); display: flex; align-items: center; justify-content: center; }
   .shortcut-dialog { background: var(--os-surface-raised); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-lg); min-width: 320px; max-width: 400px; font-family: var(--os-font-ui); color: var(--os-text-primary); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
   .shortcut-header { display: flex; justify-content: space-between; align-items: center; padding: var(--os-space-3) var(--os-space-4); border-bottom: 1px solid var(--os-border-subtle); }
   .shortcut-title { font-weight: var(--os-weight-semibold); font-size: var(--os-text-sm); }

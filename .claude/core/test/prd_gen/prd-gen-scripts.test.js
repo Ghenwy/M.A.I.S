@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
 
 // Resolve paths
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts/script_prd_gen');
@@ -18,18 +19,7 @@ const SCOPE_DIR = path.resolve(__dirname, '../../scripts/scope');
 const MATRIX_PATH = path.resolve(__dirname, '../../../templates/schemas/specs/stack-compatibility-matrix.json');
 const LAST_ID_PATH = path.resolve(__dirname, '../../../Framework/commands/mais_prd_gen/.last_id');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  blue: '\x1b[34m',
-  cyan: '\x1b[36m'
-};
-
-let passed = 0;
-let failed = 0;
-let warnings = 0;
+const { pass, fail, warn, section, summarize, getCounts } = createCounters();
 
 
 
@@ -563,10 +553,5 @@ try {
 
 
 
-if (failed === 0) {
-
-  process.exit(0);
-} else {
-
-  process.exit(1);
-}
+summarize('PRD GEN SCRIPTS');
+process.exit(getCounts().failed === 0 ? 0 : 1);

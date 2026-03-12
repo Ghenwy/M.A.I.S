@@ -15,23 +15,14 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { createCounters } = require('../test-utils');
 
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts/script_executor');
 const PROJECT_ROOT = path.resolve(__dirname, '../../..');
-
-// Colors
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
-};
-
-
-
-
-
+const counters = createCounters();
+const pass = (msg) => counters.pass(msg);
+const fail = (msg) => counters.fail(msg);
+const info = (msg) => counters.info(msg);
 let passed = 0;
 let failed = 0;
 

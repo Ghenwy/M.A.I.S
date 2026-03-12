@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-12 00:52 UTC                                                                   Total Commits: 518  
+|  Generated: 2026-03-12 12:52 UTC                                                                   Total Commits: 533  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 518 commits | 171 features | 142 fixes | Last: 12 mar 2026
+[R] 533 commits | 183 features | 144 fixes | Last: 12 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   317 commits  (45.3/day)
-|     Last 30d:  518 commits  (17.3/day)
-|     Last 90d:  518 commits  (5.8/day)
+|     Last 7d:   315 commits  (45.0/day)
+|     Last 30d:  533 commits  (17.8/day)
+|     Last 90d:  533 commits  (5.9/day)
 |
 +======================================================================================================================
 
@@ -26,14 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (103)
 |   ------------------------------------------------------------------------
-|   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
-|   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
-|   [d6c8c3d6] 04/03 - feat(agents): translate all 33 agents to English + apply H5/H7 patterns
-|   [0e7f68f9] 04/03 - feat(agents): upgrade 7 Masters frontmatter to Technical Leader pattern v2.1.6
-|   [ccca6f7b] 04/03 - feat(agents): upgrade 12 Diamonds frontmatter to Senior Engineer pattern v2.1.6
-|   [0d51830c] 04/03 - feat(agents): upgrade 14 Emeralds frontmatter to Specialist pattern v2.1.6
 |   [b18a6b8b] 04/03 - feat(agents): Masters LOC reduction Phase 1+2+3 — 7 Masters 246-282 -> 205-238 LOC
 |   [5094eeb1] 04/03 - feat(agents): Diamond LOC reduction Phase 4 -- 8 Diamonds to target
 |   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
@@ -125,12 +119,21 @@
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
 |   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
 |   [c52b5ca5] 12/03 - feat(skills): upgrade mais-agent-studio to v1.2.2 with token-center targeting
+|   [3566d11b] 12/03 - feat(mais-agent-studio): add DASHBOARD mode with visual tracking
+|   [1caaab91] 12/03 - feat(agents): migrate 9 Emerald worker agents to skeleton format within token budget
+|   [bad42679] 12/03 - feat(auth): implement JWT authentication middleware (BACK-04)
+|   [fffbceac] 12/03 - feat(Modal): add accessible dialog component with a11y fixes
+|   [993425ae] 12/03 - feat(agents): migrate remaining 5 Emerald workers to skeleton v10.3.2
+|   [ac4c6234] 12/03 - feat(agents): correct mais_front_worker_one and mais_front_worker_two (CORRECT mode C/B)
+|   [d0975bf8] 12/03 - feat(backend): add bulk insert endpoint with transaction support (BACK-W3-03)
+|   [e7e8e0f3] 12/03 - feat(middleware): implement in-memory rate limiter (100 req / 15 min per IP)
+|   [de18529e] 12/03 - feat(agents): CORRECT cycle Equipo 3 -- back_worker_one P2, ops_docs P0(gap), qa_w2 P0(gap)
+|   [35bccddd] 12/03 - feat(agents): promote mais_qa_worker_two and mais_ops_docs_worker_one to sonnet
+|   [9186c431] 12/03 - feat(agents): promote and correct mais_qa_worker_two + mais_ops_docs_worker_one
+|   [d1961e2f] 12/03 - feat(webos): replace autopilot scores with LLM benchmark grades in dashboard
 |
-|   [!] FIX (103)
+|   [!] FIX (102)
 |   ------------------------------------------------------------------------
-|   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
-|   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
-|   [513416ee] 04/03 - fix(agents): v2.1.6 — Sprint 2 remediation 3 weakest Emeralds to ENTERPRISE
 |   [45b57c13] 04/03 - fix(agents): standardize Masters post-LOC-reduction -- Emerald recovery + contract placem...
 |   [98c33815] 04/03 - fix(agents): micro-fix LOW findings post audit -- mais_front_two + mais_back_two
 |   [558a4f2d] 04/03 - fix(agents): Phase 6 -- resolve NEW-F1 to NEW-F6 across 20 agents
@@ -231,13 +234,11 @@
 |   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
 |   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
 |   [45562024] 11/03 - fix(benchmark): eliminate Phase 1 double-counting, add bridge CLI and JSON extraction
+|   [bb07b75a] 12/03 - fix(dashboard): resolve agent name placeholder in dashboard parser
+|   [5f2760bb] 12/03 - fix(agents): strengthen mais_ops_docs_worker_one SCOPE GATE step 0
 |
-|   [?] REFACTOR (20)
+|   [?] REFACTOR (16)
 |   ------------------------------------------------------------------------
-|   [0f6114c2] 04/03 - refactor(agents): v2.2 — frontmatter cleanup + backup consolidation + LOC budgets
-|   [f4d19d46] 04/03 - refactor(agents): mais_cto LOC reduction — 211 -> 200 body lines
-|   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
-|   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
 |   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
@@ -277,7 +278,7 @@
 |   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
 |   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
 |
-|   [+] TEST (7)
+|   [+] TEST (8)
 |   ------------------------------------------------------------------------
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
@@ -286,16 +287,14 @@
 |   [aea83f3a] 09/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
+|   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (57)
 |   ------------------------------------------------------------------------
-|   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
-|   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
-|   [7a5e28fd] 04/03 - chore(agents): regenerate agents.json index post v2.1.6 upgrade
 |   [3cdfda48] 04/03 - chore(changelog): update CHANGELOG + metrics post Phase 5
 |   [af5484d4] 04/03 - chore(audit): Third Audit MAIS+ Agents v2.1.6 post Phase 1-5
 |   [8c3185f6] 04/03 - chore(audit): final audit v2.1.7 -- 34 agents ENTERPRISE 87.6 + issue #21 fourth entry
@@ -354,9 +353,8 @@
 |   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
 |   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
 |
-|   [=] OTHER (10)
+|   [=] OTHER (9)
 |   ------------------------------------------------------------------------
-|   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
 |   [a667cee5] 05/03 - Merge PR #34
 |   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
@@ -371,8 +369,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Wed, Mar 4 - 1 commit(s)
-|       [!] FIX: 1
+|   [CAL] Wed, Mar 4 - 18 commit(s)
+|       [!] FIX: 4
+|       [~] CHORE: 3
+|       [?] REFACTOR: 4
+|       [*] NEW: 6
+|       [=] OTHER: 1
 |
 |   [CAL] Tue, Mar 3 - 35 commit(s)
 |       [=] OTHER: 4
@@ -433,7 +435,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 440/1000
+|                                   Auto-generated from git log | Lines: 442/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

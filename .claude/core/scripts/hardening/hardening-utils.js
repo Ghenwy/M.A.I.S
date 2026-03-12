@@ -90,7 +90,10 @@ function runNodeScript(scriptRelPath, args = []) {
   return {
     exitCode: result.status === null ? 1 : result.status,
     stdout: result.stdout || '',
-    stderr: result.stderr || ''
+    stderr: result.stderr || '',
+    signal: result.signal || null,
+    timedOut: Boolean(result.error && result.error.code === 'ETIMEDOUT'),
+    errorMessage: result.error ? result.error.message : null
   };
 }
 
@@ -106,7 +109,10 @@ function runCommand(command, args = []) {
   return {
     exitCode: result.status === null ? 1 : result.status,
     stdout: result.stdout || '',
-    stderr: result.stderr || ''
+    stderr: result.stderr || '',
+    signal: result.signal || null,
+    timedOut: Boolean(result.error && result.error.code === 'ETIMEDOUT'),
+    errorMessage: result.error ? result.error.message : null
   };
 }
 

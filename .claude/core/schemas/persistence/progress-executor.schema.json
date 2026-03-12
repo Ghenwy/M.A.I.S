@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/progress-executor.schema.json",
+  "title": "Progress Executor",
+  "type": "object",
+  "required": ["executor_id", "plan_type", "plan_path", "status"],
+  "properties": {
+    "executor_id": { "type": "string", "minLength": 1 },
+    "plan_type": { "type": "string", "minLength": 1 },
+    "plan_path": { "type": "string" },
+    "started": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "minLength": 1 },
+    "hard_rules": { "type": "object" },
+    "execution_state": { "type": "object" },
+    "checkpoints": { "type": "object" },
+    "reentries": { "type": "array", "items": { "type": "object" } },
+    "snapshots": {
+      "type": "array",
+      "items": { "$ref": "./progress-snapshot-ref.schema.json" }
+    }
+  },
+  "additionalProperties": true
+}

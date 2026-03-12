@@ -16,10 +16,17 @@
 const fs = require('fs');
 const path = require('path');
 const { readFile, fileExists } = require('../shared/file-utils');
+const {
+  emitGateResult,
+  emitGateFailure,
+  GATE_RESULT_SCHEMA,
+  GATE_RESULT_VERSION
+} = require('../shared/gate-emitter');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const CLEANCODE_DIR = path.resolve(__dirname, '../../cleanCode');
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts');
+const GATE_ID = 'cleancode';
 
 const DEFAULT_THRESHOLDS = {
   ccn: 15,
@@ -43,7 +50,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = PASS, 1 = FAIL (violations found)'
   ].join('\n');
-
+  console.log(help);
 }
 
 function parseArgs(argv) {
@@ -311,6 +318,7 @@ function runCleanCodeGate(argv) {
   }
 
   const result = {
+    gate_id: GATE_ID,
     profile: args.profile,
     thresholds: {
       ccn: thresholds.ccn,
@@ -321,35 +329,75 @@ function runCleanCodeGate(argv) {
     violations: allViolations,
     files_scanned: uniqueFiles.length,
     pass: allViolations.length === 0,
-    timestamp_utc: new Date().toISOString()
-  };
-
-  if (args.output === 'text') {
-
-
-    if (result.pass) {
-
-    } else {
-
-      for (const v of result.violations) {
-        if (v.type === 'SILENT_CATCH') {
-
-        } else {
-          const fn = v.function ? ` [${v.function}]` : '';
-
-        }
+    status: allViolations.length === 0 ? 'PASS' : 'FAIL',
+    exit_code: allViolations.length === 0 ? 0 : 1,
+    timestamp_utc: new Date().toISOString(),
+    summary: {
+      message: allViolations.length === 0
+        ? `CleanCode gate passed for ${uniqueFiles.length} file(s)`
+        : `${allViolations.length} CleanCode violation(s) detected across ${uniqueFiles.length} file(s)`,
+      totals: {
+        files_scanned: uniqueFiles.length,
+        violations: allViolations.length
       }
-    }
-  } else {
-
-  }
+    },
+    evidence: {
+      generated_at: new Date().toISOString(),
+      producer: 'cleancode-gate',
+      target_scope: args.all ? '.claude/core/scripts/**/*.js' : (args.target || '.claude/core/scripts/**/*.js'),
+      files_scanned: uniqueFiles.length,
+      violations_count: allViolations.length
+    },
+    schema: GATE_RESULT_SCHEMA,
+    version: GATE_RESULT_VERSION,
+    text_lines: allViolations.map(v => {
+      if (v.type === 'SILENT_CATCH') {
+        return `SILENT_CATCH ${v.file}:${v.line} ${v.value}`;
+      }
+      const fn = v.function ? ` [${v.function}]` : '';
+      return `${v.type} ${v.file}${fn} value=${v.value} limit=${v.limit}`;
+    })
+  };
 
   return result;
 }
 
 function main() {
-  const result = runCleanCodeGate(process.argv);
-  process.exit(result.pass ? 0 : 1);
+  const args = parseArgs(process.argv);
+  try {
+    const result = runCleanCodeGate(process.argv);
+    emitGateResult(result, { format: args.output });
+    process.exit(result.exit_code);
+  } catch (error) {
+    emitGateFailure({
+      gateId: GATE_ID,
+      format: args.output,
+      exitCode: 1,
+      message: 'CleanCode gate failed before producing a valid result',
+      errorMessage: error.message,
+      errorDetails: {
+        stack: error.stack
+      },
+      producer: 'cleancode-gate',
+      targetScope: args.all ? '.claude/core/scripts/**/*.js' : (args.target || '.claude/core/scripts/**/*.js'),
+      legacy: {
+        profile: args.profile,
+        thresholds: loadThresholds(args.profile),
+        violations: [],
+        files_scanned: 0,
+        pass: false,
+        status: 'BROKEN_GATE',
+        summary: {
+          message: 'CleanCode gate failed before producing a valid result',
+          totals: {
+            files_scanned: 0,
+            violations: 0
+          }
+        }
+      }
+    });
+    process.exit(1);
+  }
 }
 
 if (require.main === module) {

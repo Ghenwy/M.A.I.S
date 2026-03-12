@@ -16,6 +16,7 @@ const fs = require('fs');
 const { getProjectRoot } = require('../shared/project-root');
 const { parseFrontmatter } = require('../shared/frontmatter-parser');
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
 const { writeReport, nowIso, parseCommonArgs } = require('./hardening-utils');
 const lib = require('./agent-eval-lib');
 
@@ -243,10 +244,13 @@ function runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBas
   // Save baseline if missing or --update-baseline
   if (!baseline || updateBaseline) {
     try {
-      writeJson(baselinePath, {
+      writeVersionedJsonFile(baselinePath, {
         generated: nowIso(),
         scores: scoresList.map(s => ({ agent: s.agent, total: s.total }))
-      }, true);
+      }, {
+        schema: 'eval-baseline.v1',
+        producer: 'agent-eval-autopilot'
+      });
     } catch (err) {
       console.warn('[WARN] Could not write baseline: ' + err.message);
     }
@@ -392,7 +396,10 @@ function main() {
     iter1 = runIteration1(agents, metadata, agentsIdx, skillsIndex);
     const report1 = { generated, iteration: 1, agents: iter1 };
     try {
-      writeJson(path.join(REPORTS_DIR, 'eval-static.json'), report1, true);
+      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-static.json'), report1, {
+        schema: 'eval-static.v1',
+        producer: 'agent-eval-autopilot'
+      });
     } catch (err) {
       console.warn('[WARN] Could not write eval-static.json: ' + err.message);
     }
@@ -404,7 +411,10 @@ function main() {
     iter2 = runIteration2(agents, metadata, tierMap);
     const report2 = { generated, iteration: 2, agents: iter2 };
     try {
-      writeJson(path.join(REPORTS_DIR, 'eval-contracts.json'), report2, true);
+      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-contracts.json'), report2, {
+        schema: 'eval-contracts.v1',
+        producer: 'agent-eval-autopilot'
+      });
     } catch (err) {
       console.warn('[WARN] Could not write eval-contracts.json: ' + err.message);
     }
@@ -416,7 +426,10 @@ function main() {
     iter3 = runIteration3(agents, metadata, tierMap);
     const report3 = { generated, iteration: 3, agents: iter3 };
     try {
-      writeJson(path.join(REPORTS_DIR, 'eval-quality.json'), report3, true);
+      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-quality.json'), report3, {
+        schema: 'eval-quality.v1',
+        producer: 'agent-eval-autopilot'
+      });
     } catch (err) {
       console.warn('[WARN] Could not write eval-quality.json: ' + err.message);
     }
@@ -447,7 +460,10 @@ function main() {
     };
 
     try {
-      writeJson(path.join(REPORTS_DIR, 'eval-benchmark.json'), report4, true);
+      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-benchmark.json'), report4, {
+        schema: 'eval-benchmark.v1',
+        producer: 'agent-eval-autopilot'
+      });
     } catch (err) {
       console.warn('[WARN] Could not write eval-benchmark.json: ' + err.message);
     }

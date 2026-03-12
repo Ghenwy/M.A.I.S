@@ -958,7 +958,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 200;
+    z-index: var(--z-modal);
     border-radius: var(--mais-radius-md, 8px);
   }
   .modal-card {

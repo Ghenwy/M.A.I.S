@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { normalizeAgentMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   const CX = 54;
   const CY = 54;
@@ -37,10 +38,7 @@
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
-        const mem = JSON.parse(json.data) as {
-          memory_bank?: { entries?: Array<{ agent?: string }> }
-        };
-        const entries = mem.memory_bank?.entries ?? [];
+        const entries = normalizeAgentMemoryEntries(parseVersionedJsonText(json.data));
         const realEntries = entries.filter(e => e.agent && e.agent !== 'context.test' && e.agent !== 'test-agent');
         if (realEntries.length >= REAL_DATA_THRESHOLD) {
           const counts = new Map<string, number>();

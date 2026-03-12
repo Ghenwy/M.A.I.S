@@ -13,17 +13,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  blue: '\x1b[34m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
+const { pass, fail, warn, info, getCounts } = createCounters();
 
 
 
@@ -352,8 +344,9 @@ if (fs.existsSync(indexPath)) {
 
 
 
-const total = passed + failed;
-const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
+const counts = getCounts();
+const total = counts.passed + counts.failed;
+const pct = total > 0 ? Math.round((counts.passed / total) * 100) : 0;
 
 
 
@@ -361,7 +354,7 @@ const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
 
 
 
-if (failed === 0) {
+if (counts.failed === 0) {
 
   process.exit(0);
 } else {

@@ -488,4 +488,168 @@ router.post('/users/bulk', async (req, res, next) => {
   }
 });
 
-export { router as usersRouter, ValidationError, DatabaseError, GetUserSchema, GetUsersListSchema, BulkInsertUserSchema };
+/**
+ * POST /api/users
+ *
+ * Create a single user with validation and parameterized query.
+ * Fixed vulnerabilities:
+ * 1. Input validation (zod) — validates name, email, age before DB insert
+ * 2. Parameterized query ($1, $2, $3) — prevents SQL injection
+ * 3. 5000ms explicit timeout — prevents hanging inserts
+ * 4. Try-catch with structured error response
+ * 5. Correlation ID logging for tracing
+ * 6. 201 status on success with created user data
+ *
+ * Request body:
+ * {
+ *   "name": "Alice",
+ *   "email": "alice@example.com",
+ *   "age": 25
+ * }
+ *
+ * Response (201):
+ * {
+ *   "data": {
+ *     "id": 123,
+ *     "name": "Alice",
+ *     "email": "alice@example.com",
+ *     "age": 25,
+ *     "created_at": "2026-03-12T10:00:00Z"
+ *   },
+ *   "correlation_id": "..."
+ * }
+ */
+
+const CreateUserSchema = z.object({
+  name: z
+    .string()
+    .min(1, 'Name required')
+    .max(255, 'Name max 255 chars'),
+  email: z
+    .string()
+    .email('Valid email required'),
+  age: z
+    .number()
+    .int('Age must be integer')
+    .min(18, 'Age must be >= 18'),
+});
+
+router.post('/users', async (req, res, next) => {
+  const correlationId =
+    typeof req.headers['x-correlation-id'] === 'string'
+      ? req.headers['x-correlation-id']
+      : `auto-${Date.now()}`;
+
+  log('info', correlationId, 'POST /api/users:start', {
+    body_keys: req.body ? Object.keys(req.body) : [],
+  });
+
+  // --- Step 1: Input validation (AP-BACK-006) ---
+  const parsed = CreateUserSchema.safeParse(req.body);
+  if (!parsed.success) {
+    const err = new ValidationError('Invalid user data', parsed.error.format());
+    log('warn', correlationId, 'POST /api/users:validation_failed', {
+      error_code: 'VALIDATION_ERROR',
+      details: err.details,
+    });
+    return res.status(err.statusCode).json({
+      error: err.name,
+      message: err.message,
+      details: err.details,
+      correlation_id: correlationId,
+    });
+  }
+
+  const { name, email, age } = parsed.data;
+
+  try {
+    log('info', correlationId, 'POST /api/users:insert_start', {
+      name,
+      email,
+      age,
+    });
+
+    // --- Step 2: Parameterized query with timeout (AP-BACK-001, AP-BACK-002) ---
+    // Query string uses positional parameters $1, $2, $3 (no concatenation)
+    const query = 'INSERT INTO users (name, email, age) VALUES ($1, $2, $3) RETURNING id, name, email, age, created_at';
+    const queryParams = [name, email, age]; // Bound separately — injection-safe
+
+    log('info', correlationId, 'POST /api/users:query_start', {
+      query,
+      param_count: queryParams.length,
+    });
+
+    // --- Step 3: Execute with 5000ms explicit timeout (AP-BACK-002) ---
+    const result = await queryWithTimeout(query, queryParams, 5000);
+
+    if (!result.rows || result.rows.length === 0) {
+      throw new DatabaseError('Insert returned no rows', new Error('UNEXPECTED_DB_STATE'));
+    }
+
+    const createdUser = result.rows[0];
+
+    log('info', correlationId, 'POST /api/users:success', {
+      user_id: createdUser.id,
+      user_email: createdUser.email,
+    });
+
+    // --- Step 4: Return success response with 201 status ---
+    return res.status(201).json({
+      data: {
+        id: createdUser.id,
+        name: createdUser.name,
+        email: createdUser.email,
+        age: createdUser.age,
+        created_at: createdUser.created_at,
+      },
+      correlation_id: correlationId,
+    });
+
+    // --- Step 5: Error handling (AP-BACK-004) ---
+  } catch (err) {
+    // Distinguish timeout from other DB errors
+    if (err.name === 'AbortError') {
+      const timeoutErr = new DatabaseError('Query timeout (>5000ms)', err);
+      log('error', correlationId, 'POST /api/users:timeout', {
+        error: 'QUERY_TIMEOUT',
+        cause: timeoutErr.cause?.message,
+      });
+      return res.status(504).json({
+        error: 'GATEWAY_TIMEOUT',
+        message: 'Insert execution exceeded 5 second limit',
+        correlation_id: correlationId,
+      });
+    }
+
+    // Handle unique constraint violations (duplicate email)
+    if (err.message && err.message.includes('duplicate')) {
+      log('warn', correlationId, 'POST /api/users:conflict', {
+        error: 'DUPLICATE_EMAIL',
+        email,
+      });
+      return res.status(409).json({
+        error: 'CONFLICT',
+        message: 'Email already exists',
+        correlation_id: correlationId,
+      });
+    }
+
+    // Generic DB error
+    const dbErr =
+      err instanceof DatabaseError ? err : new DatabaseError('Insert execution failed', err);
+
+    log('error', correlationId, 'POST /api/users:db_error', {
+      error: 'DATABASE_ERROR',
+      error_message: dbErr.message,
+      cause: dbErr.cause?.message,
+    });
+
+    return res.status(dbErr.statusCode).json({
+      error: dbErr.name,
+      message: dbErr.message,
+      correlation_id: correlationId,
+    });
+  }
+});
+
+export { router as usersRouter, ValidationError, DatabaseError, GetUserSchema, GetUsersListSchema, BulkInsertUserSchema, CreateUserSchema };

@@ -54,8 +54,8 @@ function parseJsonOutput(text) {
   }
 }
 
-function runScript(scriptName, args = '') {
-  const fullPath = path.join(HARDENING_DIR, scriptName);
+function runNodeScriptAt(scriptRelativePath, args = '') {
+  const fullPath = path.join(PROJECT_ROOT, scriptRelativePath);
   try {
     const output = execSync(`node "${fullPath}" ${args}`, {
       cwd: PROJECT_ROOT,
@@ -78,6 +78,10 @@ function runScript(scriptName, args = '') {
       exitCode: e.status || 1
     };
   }
+}
+
+function runScript(scriptName, args = '') {
+  return runNodeScriptAt(path.join('.claude', 'core', 'scripts', 'hardening', scriptName), args);
 }
 
 function testScriptUsageAudit() {
@@ -118,13 +122,85 @@ function testFrameworkHealth() {
   });
 }
 
+function testRuleGateProducers() {
+  runTest('frontmatter-validator emits structured JSON result', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'validators', 'frontmatter-validator.js'),
+      '--output json'
+    );
+    assert(result.json, 'Should return JSON');
+    assert(result.json.gate_id === 'rules-frontmatter', 'Should expose gate_id');
+    assert(['PASS', 'FAIL', 'BROKEN_GATE', 'SKIPPED_BY_POLICY'].includes(result.json.status), 'Should expose gate status');
+    assert(result.json.schema === 'gate_result.schema.json', 'Should expose gate schema');
+    assert(typeof result.json.summary?.message === 'string', 'Should expose summary message');
+  });
+
+  runTest('frontmatter-validator emits useful text output', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'validators', 'frontmatter-validator.js'),
+      '--output text'
+    );
+    assert(result.output.trim().length > 0, 'Should emit non-empty text');
+    assert(result.output.includes('Gate: rules-frontmatter'), 'Should mention gate id in text mode');
+  });
+
+  runTest('cleancode-gate emits structured JSON result', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'cleancode-gate.js'),
+      '--all --output json'
+    );
+    assert(result.json, 'Should return JSON');
+    assert(result.json.gate_id === 'cleancode', 'Should expose gate_id');
+    assert(['PASS', 'FAIL', 'BROKEN_GATE', 'SKIPPED_BY_POLICY'].includes(result.json.status), 'Should expose gate status');
+    assert(result.json.schema === 'gate_result.schema.json', 'Should expose gate schema');
+    assert(typeof result.json.summary?.message === 'string', 'Should expose summary message');
+  });
+
+  runTest('cleancode-gate emits useful text output', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'cleancode-gate.js'),
+      '--all --output text'
+    );
+    assert(result.output.trim().length > 0, 'Should emit non-empty text');
+    assert(result.output.includes('Gate: cleancode'), 'Should mention gate id in text mode');
+  });
+
+  runTest('rules-drift-detector emits structured JSON result', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'rules-drift-detector.js'),
+      '--output json'
+    );
+    assert(result.json, 'Should return JSON');
+    assert(result.json.gate_id === 'rules-drift', 'Should expose gate_id');
+    assert(['PASS', 'FAIL', 'BROKEN_GATE', 'SKIPPED_BY_POLICY'].includes(result.json.status), 'Should expose gate status');
+    assert(result.json.schema === 'gate_result.schema.json', 'Should expose gate schema');
+    assert(Array.isArray(result.json.drifts), 'Should expose drifts array');
+  });
+
+  runTest('rules-drift-detector emits useful text output', () => {
+    const result = runNodeScriptAt(
+      path.join('.claude', 'core', 'scripts', 'rules', 'rules-drift-detector.js'),
+      '--output text'
+    );
+    assert(result.output.trim().length > 0, 'Should emit non-empty text');
+    assert(result.output.includes('Gate: rules-drift'), 'Should mention gate id in text mode');
+  });
+}
+
 function testReleaseGate() {
   runTest('release-gate returns status and certification path', () => {
-    const result = runScript('release-gate.js', '--profile production --output json');
+    const result = runScript('release-gate.js', '--profile production --output json --no-write');
     assert(result.json, 'Should return JSON');
     assert(result.json.gate, 'Should contain gate');
     assert(result.json.gate.status === 'PASS' || result.json.gate.status === 'BLOCK', 'Gate status should be PASS or BLOCK');
     assert(result.json.certification_path, 'Should contain certification path');
+  });
+
+  runTest('policy-engine supports no-write mode for validation runs', () => {
+    const result = runScript('policy-engine.js', '--profile production --output json --no-write');
+    assert(result.json, 'Should return JSON');
+    assert(result.json.summary, 'Should contain summary');
+    assert(result.json.summary.status === 'PASS' || result.json.summary.status === 'BLOCK', 'Policy status should be PASS or BLOCK');
   });
 }
 
@@ -135,7 +211,7 @@ function testReleaseGate() {
 function testFrameworkHealthCrappy() {
   runTest('framework-health: unknown check flag handled gracefully', () => {
     // Crappy path: pass an invalid check name - script should not crash
-    const result = runScript('framework-health.js', '--check nonexistent_check_xyz --output json');
+    const result = runScript('framework-health.js', '--check nonexistent_check_xyz --output json --no-write');
     // Script must produce JSON even with unknown check (graceful degradation)
     assert(result.json !== null, 'Should return JSON even with unknown check flag');
     assert(result.json.gate || result.json.findings !== undefined,
@@ -146,7 +222,7 @@ function testFrameworkHealthCrappy() {
 function testReleaseGateCrappy() {
   runTest('release-gate: invalid profile returns error or BLOCK', () => {
     // Crappy path: profile that does not exist
-    const result = runScript('release-gate.js', '--profile invalid_profile_xyz --output json');
+    const result = runScript('release-gate.js', '--profile invalid_profile_xyz --output json --no-write');
     // Script must not crash and must return usable output
     // Accept: JSON with status, or non-zero exit with parseable output
     if (result.json) {
@@ -163,7 +239,7 @@ function testReleaseGateCrappy() {
 function testDriftDetectorCrappy() {
   runTest('drift-detector: non-existent source path returns structured output', () => {
     // Crappy path: source path that does not exist
-    const result = runScript('drift-detector.js', '--source .claude/NONEXISTENT_PATH --output json');
+    const result = runScript('drift-detector.js', '--source .claude/NONEXISTENT_PATH --output json --no-write');
     // Must return JSON (not crash), may have empty issues or an error field
     if (result.json) {
       assert(result.json.summary !== undefined || result.json.error !== undefined,
@@ -199,6 +275,7 @@ function main() {
   testHookHealth();
   testDriftDetector();
   testFrameworkHealth();
+  testRuleGateProducers();
   testReleaseGate();
 
   // Crappy-path tests (Three Ways coverage)

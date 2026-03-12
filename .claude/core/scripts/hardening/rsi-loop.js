@@ -25,6 +25,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { readVersionedJsonFile, writeVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // --- Project root ---
 let searchDir = __dirname;
@@ -46,14 +47,15 @@ const PATTERNS_PATH = path.join(REPORTS_DIR, 'rsi-patterns.json');
 // --- Helpers ---
 
 function readJson(filePath, fallback) {
-  try { return JSON.parse(fs.readFileSync(filePath, 'utf8')); }
+  try { return readVersionedJsonFile(filePath, fallback); }
   catch (e) { return fallback !== undefined ? fallback : null; }
 }
 
 function writeJson(filePath, data) {
-  var dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  writeVersionedJsonFile(filePath, data, {
+    schema: filePath === HISTORY_PATH ? 'rsi-history.v1' : 'generic-document.v1',
+    producer: 'rsi-loop'
+  });
 }
 
 function nowIso() { return new Date().toISOString(); }

@@ -50,6 +50,8 @@
 
   onDestroy(() => { unsubTheme(); });
 
+  type PanelId = 'overview' | 'memory' | 'agents' | 'plans' | 'intelligence' | 'quality' | 'tools' | 'github';
+
   const NAV_TABS = [
     { id: 'overview',      label: 'Overview' },
     { id: 'memory',        label: 'Memory' },
@@ -60,6 +62,20 @@
     { id: 'tools',         label: 'Tools' },
     { id: 'github',        label: 'GitHub' },
   ] as const;
+
+  function getPanelLayoutClass(panelId: PanelId): string {
+    const layoutMap: Record<PanelId, string> = {
+      'overview': 'panel-overview',
+      'memory': 'panel-stack',
+      'agents': 'panel-stack',
+      'plans': 'panel-plans',
+      'intelligence': 'panel-intel',
+      'quality': 'panel-quality',
+      'tools': 'panel-tools',
+      'github': 'panel-github',
+    };
+    return layoutMap[panelId] || 'panel-overview';
+  }
 </script>
 
 <div class="mais-dashboard" data-theme={theme} aria-label="MAIS+ Dashboard">
@@ -83,8 +99,8 @@
   </nav>
 
   <main id="main-content" class="dashboard-content" aria-live="polite">
-    {#if activePanel === 'overview'}
-      <div class="panel-grid panel-overview">
+    <div class="{getPanelLayoutClass(activePanel as PanelId)}">
+      {#if activePanel === 'overview'}
         <div class="col-main">
           <AgentObservatory {bus} />
         </div>
@@ -94,33 +110,25 @@
           <ChangelogWidget {bus} />
           <CostWidget />
         </div>
-      </div>
 
-    {:else if activePanel === 'memory'}
-      <div class="panel-stack">
+      {:else if activePanel === 'memory'}
         <MemoryExplorer {bus} />
         <div class="split-row">
           <CascadeTree {bus} />
           <UsageEconomics {bus} />
         </div>
-      </div>
 
-    {:else if activePanel === 'agents'}
-      <div class="panel-stack">
+      {:else if activePanel === 'agents'}
         <AgentRoster {bus} />
         <AgentInsightsPanel {bus} />
         <ActivityTriPanel {bus} />
-      </div>
 
-    {:else if activePanel === 'plans'}
-      <div class="panel-grid panel-plans">
+      {:else if activePanel === 'plans'}
         <div class="col-full">
           <PlanAnalytics {bus} />
         </div>
-      </div>
 
-    {:else if activePanel === 'intelligence'}
-      <div class="panel-grid panel-intel">
+      {:else if activePanel === 'intelligence'}
         <div class="col-main">
           <IntelligenceEngine {bus} />
           <RemediationCoPilot {bus} />
@@ -129,18 +137,14 @@
           <SessionIntelligence {bus} />
           <ReportGenerator {bus} />
         </div>
-      </div>
 
-    {:else if activePanel === 'quality'}
-      <div class="panel-grid panel-quality">
+      {:else if activePanel === 'quality'}
         <div class="col-full">
           <CleanCodePanel {bus} />
           <AgentBenchmarkPanel {bus} />
         </div>
-      </div>
 
-    {:else if activePanel === 'tools'}
-      <div class="panel-grid panel-tools">
+      {:else if activePanel === 'tools'}
         <div class="col-main">
           <TerminalOverlay {bus} {windowId} />
         </div>
@@ -148,15 +152,13 @@
           <TelegramPanel {bus} />
           <AlertThresholds />
         </div>
-      </div>
 
-    {:else if activePanel === 'github'}
-      <div class="panel-grid panel-github">
+      {:else if activePanel === 'github'}
         <div class="col-full">
           <GithubPanel {bus} />
         </div>
-      </div>
-    {/if}
+      {/if}
+    </div>
   </main>
 </div>
 
@@ -241,7 +243,7 @@
     padding: var(--mais-space-2) var(--mais-space-4);
     font-weight: 600;
     font-size: var(--mais-text-sm);
-    z-index: 9999;
+    z-index: var(--z-notification);
     text-decoration: none;
     border-radius: 0 0 var(--mais-radius-sm) 0;
     transition: top 0.15s;

@@ -68,7 +68,7 @@
     left: 0;
     right: 0;
     height: var(--os-height-top-panel);
-    z-index: 5001;
+    z-index: var(--z-fixed);
     display: flex;
     align-items: center;
     justify-content: space-between;

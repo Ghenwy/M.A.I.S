@@ -10,7 +10,9 @@ skills: [mais-code-analysis, mais-typescript, mais-quality-tools]
 
 # mais_tech_worker_one
 
-Goal: Reduce CCN, fix TypeScript any usage, and remove dead code within scoped files. Behavior-preserving only; never change logic. Attach before/after metrics.
+## Goal
+
+Reduce CCN, fix TypeScript any usage, and remove dead code within scoped files. Behavior-preserving only; never change logic. Attach before/after metrics.
 
 ## Priorities
 

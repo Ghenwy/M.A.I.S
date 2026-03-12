@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { createCounters, colors } = require('../test-utils');
+const { readVersionedJsonFile } = require('../../scripts/shared/versioned-persistence');
 
 const { pass, fail, warn, info, summarize } = createCounters();
 
@@ -504,7 +505,7 @@ if (fs.existsSync(agentMemoryPath)) {
   pass('agentMemory.json exists for compaction test');
 
   try {
-    const memory = JSON.parse(fs.readFileSync(agentMemoryPath, 'utf8'));
+    const memory = readVersionedJsonFile(agentMemoryPath, { memory_bank: { entries: [] } });
 
     // Test 10.1: Memory has compact_count
     if (memory.memory_bank && typeof memory.memory_bank.compact_count === 'number') {

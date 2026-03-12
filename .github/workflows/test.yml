@@ -41,8 +41,29 @@ jobs:
 
       - name: Framework Health Check
         if: always()
-        continue-on-error: true
-        run: node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output text
+        run: node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output json --strict
+
+      - name: Sync policy portfolio
+        if: always()
+        run: node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json
+
+      - name: Policy Engine (ci)
+        if: always()
+        run: node .claude/core/scripts/hardening/policy-engine.js --profile ci --output json --strict
+
+      - name: Sync policy claims
+        if: always()
+        run: node .claude/core/scripts/hardening/policy-claims-sync.js --check --output json
+
+      - name: Upload hardening artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardening-test-artifacts-${{ matrix.os }}
+          path: |
+            .claude/Framework/reports/hardening/latest
+            .claude/Framework/reports/policy/latest
+          retention-days: 7
 
       - name: Upload test report (on failure)
         if: failure()

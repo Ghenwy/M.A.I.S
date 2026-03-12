@@ -9,6 +9,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readVersionedJsonFile } = require('../../shared/versioned-persistence');
+const { normalizeMaisMemory } = require('../../shared/memory-normalizers');
 
 /**
  * Load rules compliance data from health report + maisMemory
@@ -31,8 +33,11 @@ function loadRulesData(claudeDir) {
 
   try {
     if (fs.existsSync(memoryPath)) {
-      const memory = JSON.parse(fs.readFileSync(memoryPath, 'utf8'));
-      const negatives = (memory.behaviors && memory.behaviors.negative) || [];
+      const memory = normalizeMaisMemory(readVersionedJsonFile(memoryPath, null));
+      const sections = memory.behaviors && memory.behaviors.sections ? memory.behaviors.sections : {};
+      const negatives = Object.values(sections).flatMap((section) =>
+        Array.isArray(section.negative) ? section.negative : []
+      );
       result.violations = negatives
         .filter(e => e.id && e.id.startsWith('N-RULE-'))
         .slice(-5)
@@ -64,18 +69,17 @@ function renderRulesPanel(rulesData, color, hr, pad) {
 
   const report = rulesData.report;
   const findings = report.findings || [];
+  const rulesResult = report.results?.rules || null;
 
   // Metric 1: Enforcement Rate
-  const totalRuleFiles = 16;
+  const totalRuleFiles = rulesResult?.summary?.total || 16;
   const checksRan = (report.checks_ran || []).includes('rules');
-  const automatedFindings = findings.filter(f =>
-    (f.source || '').includes('rules-frontmatter') && f.severity === 'INFO'
-  ).length;
+  const automatedRuleFiles = rulesResult?.evidence?.files_scanned || rulesResult?.summary?.total || 0;
   const enforcementColor = checksRan
-    ? (automatedFindings >= 12 ? 'green' : automatedFindings >= 8 ? 'yellow' : 'red')
+    ? (automatedRuleFiles >= totalRuleFiles ? 'green' : automatedRuleFiles >= Math.ceil(totalRuleFiles / 2) ? 'yellow' : 'red')
     : 'dim';
   const enforcementText = checksRan
-    ? `${automatedFindings}/${totalRuleFiles} automated (${Math.round((automatedFindings / totalRuleFiles) * 100)}%)`
+    ? `${automatedRuleFiles}/${totalRuleFiles} automated (${Math.round((automatedRuleFiles / totalRuleFiles) * 100)}%)`
     : 'Run --check rules for data';
 
   // Metric 2: Drift Warnings
@@ -93,8 +97,8 @@ function renderRulesPanel(rulesData, color, hr, pad) {
   const fileHealthOk = locFindings.length === 0;
 
   // Metric 5: Last Health Run
-  const runTimestamp = report.timestamp || report.generated_at || null;
-  const runStatus = report.status || report.gate || 'UNKNOWN';
+  const runTimestamp = report.metadata?.generated_at || report.generated_at || report.timestamp || null;
+  const runStatus = report.gate?.status || report.status || 'UNKNOWN';
   const runDisplay = runTimestamp
     ? new Date(runTimestamp).toISOString().replace('T', ' ').substring(0, 16) + ' | ' + runStatus
     : 'Never';

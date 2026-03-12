@@ -21,6 +21,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
+const { readJson } = require('../shared/file-utils');
 
 const {
   detectColorSupport,
@@ -139,8 +140,7 @@ function loadProgress(progressFile) {
       return { error: 'Progress file not found', file: progressFile };
     }
 
-    const data = fs.readFileSync(progressFile, 'utf8');
-    return JSON.parse(data);
+    return readJson(progressFile);
   } catch (e) {
     return { error: e.message, file: progressFile };
   }

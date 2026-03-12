@@ -20,6 +20,14 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const {
+  readVersionedJsonFile,
+  writeVersionedJsonFile
+} = require('../core/scripts/shared/versioned-persistence');
+const {
+  normalizeMaisMemory,
+  normalizeExecutorMemory
+} = require('../core/scripts/shared/memory-normalizers');
 
 // MAIS+ Notification integration (additive - does not modify existing logic)
 // Lazy singleton: init() called once, subsequent calls are noop
@@ -219,22 +227,7 @@ function findResolution(session, error) {
  * Load executor memory
  */
 function loadExecutorMemory() {
-  try {
-    return JSON.parse(fs.readFileSync(EXECUTOR_MEMORY_PATH, 'utf8'));
-  } catch (e) {
-    return {
-      sessions_analyzed: 0,
-      sessions_since_sync: 0,
-      failure_patterns: [],
-      escalation_history: [],
-      session_history: [],
-      learning_stats: {
-        patterns_learned: 0,
-        patterns_promoted: 0,
-        syncs_to_mais_memory: 0
-      }
-    };
-  }
+  return normalizeExecutorMemory(readVersionedJsonFile(EXECUTOR_MEMORY_PATH, null));
 }
 
 /**
@@ -245,7 +238,10 @@ function saveExecutorMemory(memory) {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(EXECUTOR_MEMORY_PATH, JSON.stringify(memory, null, 2));
+  writeVersionedJsonFile(EXECUTOR_MEMORY_PATH, normalizeExecutorMemory(memory), {
+    schema: 'executor-memory.v1',
+    producer: 'post-execution-hook'
+  });
 }
 
 /**
@@ -322,12 +318,7 @@ function updateSessionHistory(memory, session) {
  * Sync to maisMemory
  */
 function syncToMaisMemory(executorMemory) {
-  let maisMemory;
-  try {
-    maisMemory = JSON.parse(fs.readFileSync(MAIS_MEMORY_PATH, 'utf8'));
-  } catch (e) {
-    maisMemory = {};
-  }
+  let maisMemory = normalizeMaisMemory(readVersionedJsonFile(MAIS_MEMORY_PATH, null));
 
   if (!maisMemory.learning) {
     maisMemory.learning = {};
@@ -367,7 +358,10 @@ function syncToMaisMemory(executorMemory) {
     }
   };
 
-  fs.writeFileSync(MAIS_MEMORY_PATH, JSON.stringify(maisMemory, null, 2));
+  writeVersionedJsonFile(MAIS_MEMORY_PATH, normalizeMaisMemory(maisMemory), {
+    schema: 'mais-memory.v1',
+    producer: 'post-execution-hook'
+  });
   executorMemory.learning_stats.syncs_to_mais_memory++;
   console.log('[HOOK] Synced to maisMemory');
 }

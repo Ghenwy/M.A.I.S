@@ -72,7 +72,7 @@
 
   .cpu-text {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-dropdown);
     display: flex;
     flex-direction: column;
     align-items: center;

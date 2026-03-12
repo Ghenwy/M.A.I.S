@@ -373,7 +373,7 @@
     gap: 6px;
     font-size: 10px;
     pointer-events: none;
-    z-index: 5;
+    z-index: var(--z-dropdown);
     white-space: nowrap;
     overflow: hidden;
   }

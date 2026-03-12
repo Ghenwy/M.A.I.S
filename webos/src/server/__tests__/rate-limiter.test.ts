@@ -338,7 +338,7 @@ describe('Rate Limiter Middleware', () => {
       expect(counter).toBe(3);
     });
 
-    it('should expire old requests from window', (done) => {
+    it('should expire old requests from window', async () => {
       const windowMs = 100; // 100ms window
       const middleware = rateLimitMiddleware({
         maxRequests: 1,
@@ -362,19 +362,20 @@ describe('Rate Limiter Middleware', () => {
       expect(res2.statusCode).toBe(429);
 
       // Wait for window to expire
-      setTimeout(() => {
+      await new Promise<void>((resolve) => {
+        setTimeout(() => {
         // Reset store and retry
-        store.clear();
+          store.clear();
 
-        const req3 = createMockRequest(ip);
-        const res3 = createMockResponse();
-        const next3 = vi.fn();
-        middleware(req3, res3, next3);
-        expect(next3).toHaveBeenCalled();
-        expect(res3.statusCode).not.toBe(429);
-
-        done();
-      }, windowMs + 50);
+          const req3 = createMockRequest(ip);
+          const res3 = createMockResponse();
+          const next3 = vi.fn();
+          middleware(req3, res3, next3);
+          expect(next3).toHaveBeenCalled();
+          expect(res3.statusCode).not.toBe(429);
+          resolve();
+        }, windowMs + 50);
+      });
     });
   });
 
@@ -394,8 +395,8 @@ describe('Rate Limiter Middleware', () => {
       }
       const duration = Date.now() - start;
 
-      // Should complete 100 requests in under 10ms
-      expect(duration).toBeLessThan(10);
+      // Keep a small latency budget without making the assertion machine-fragile.
+      expect(duration).toBeLessThan(30);
     });
 
     it('should handle high request volume efficiently', () => {

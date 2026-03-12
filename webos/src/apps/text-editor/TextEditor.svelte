@@ -693,7 +693,7 @@
     white-space: pre-wrap;
     word-wrap: break-word;
     tab-size: 2;
-    z-index: 1;
+    z-index: var(--z-dropdown);
   }
 
   .editor-textarea:focus {
@@ -765,7 +765,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 10;
+    z-index: var(--z-modal-backdrop);
   }
 
   .confirm-dialog {

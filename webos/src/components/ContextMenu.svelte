@@ -108,7 +108,7 @@
   .context-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 5000;
+    z-index: var(--z-modal-backdrop);
   }
 
   .context-menu {
@@ -117,7 +117,7 @@
     padding: var(--os-space-1) 0;
     border-radius: var(--os-radius-md);
     outline: none;
-    z-index: 5001;
+    z-index: var(--z-popover);
     animation: os-panel-slide-down var(--os-dur-fast) var(--os-ease-decelerate);
   }
 

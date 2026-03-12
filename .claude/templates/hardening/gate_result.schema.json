@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gate_result.schema.json",
+  "title": "MAIS+ Gate Result",
+  "type": "object",
+  "required": [
+    "gate_id",
+    "status",
+    "exit_code",
+    "summary",
+    "evidence",
+    "schema",
+    "version"
+  ],
+  "properties": {
+    "gate_id": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": ["PASS", "FAIL", "BROKEN_GATE", "SKIPPED_BY_POLICY"]
+    },
+    "exit_code": { "type": "integer", "minimum": 0 },
+    "summary": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string" },
+        "totals": { "type": "object" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["generated_at"],
+      "properties": {
+        "generated_at": { "type": "string", "format": "date-time" },
+        "producer": { "type": "string" },
+        "target_scope": { "type": "string" },
+        "files_scanned": { "type": "integer", "minimum": 0 },
+        "violations_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "schema": { "const": "gate_result.schema.json" },
+    "version": { "type": "string", "minLength": 1 },
+    "error": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "message": { "type": "string" },
+        "details": {}
+      }
+    }
+  }
+}

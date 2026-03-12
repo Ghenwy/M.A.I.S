@@ -14,6 +14,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { createCounters } = require('../test-utils');
 
 // --- Project root resolution ---
 let searchDir = __dirname;
@@ -23,6 +24,7 @@ while (searchDir !== path.parse(searchDir).root && !fs.existsSync(path.join(sear
 const PROJECT_ROOT = searchDir;
 
 let failCount = 0;
+const { pass, fail, warn, info, section } = createCounters();
 function assertFail(msg) { failCount++; fail(msg); }
 function assertPass(msg) { pass(msg); }
 

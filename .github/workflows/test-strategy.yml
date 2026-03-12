@@ -1,0 +1,325 @@
+name: Test Strategy - MAIS+ v2.0
+
+on:
+  push:
+    branches: [main, feature/**, bugfix/**]
+  pull_request:
+    branches: [main]
+
+env:
+  NODE_VERSION: '18'
+  COVERAGE_THRESHOLD_LINES: 60
+  COVERAGE_THRESHOLD_BRANCHES: 25
+  TEST_TIMEOUT_UNIT: 10000
+  TEST_TIMEOUT_INT: 30000
+  TEST_TIMEOUT_E2E: 30000
+
+jobs:
+  # DIMENSION 1: UNIT TESTS (10 parallel workers)
+  unit-tests:
+    name: Unit Tests (Vitest)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        shard-total: [10]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Run unit tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
+        run: |
+          npm run test:run -- \
+            --reporter=json --reporter=verbose \
+            --shard=${{ matrix.shard }}/${{ matrix.shard-total }} \
+            --testTimeout=${{ env.TEST_TIMEOUT_UNIT }}
+        working-directory: webos
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results-shard-${{ matrix.shard }}
+          path: webos/test-results/
+          retention-days: 30
+
+  # INTEGRATION TESTS (Serial execution due to DB isolation)
+  integration-tests:
+    name: Integration Tests (Vitest + Testcontainers)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: testpass
+          POSTGRES_DB: test_db
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Run integration tests (SERIAL)
+        run: |
+          npm run test:int -- \
+            --config vitest.int.config.ts \
+            --reporter=json --reporter=verbose \
+            --testTimeout=${{ env.TEST_TIMEOUT_INT }} \
+            --maxConcurrency=1
+        working-directory: webos
+        env:
+          DATABASE_URL: postgresql://postgres:testpass@localhost:5432/test_db
+          NODE_ENV: test
+
+      - name: Verify teardown
+        if: always()
+        run: |
+          npm run test:verify-teardown
+        working-directory: webos
+        continue-on-error: true
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-results
+          path: webos/test-results/
+          retention-days: 30
+
+  # DIMENSION 2: E2E TESTS (4 parallel workers)
+  e2e-tests:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+        shard-total: [4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: webos
+
+      - name: Start dev server
+        run: npm run dev &
+        working-directory: webos
+        timeout-minutes: 2
+
+      - name: Wait for server
+        run: npx wait-on http://localhost:5173 --timeout 30000
+        timeout-minutes: 1
+
+      - name: Run E2E tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
+        run: |
+          npx playwright test \
+            --shard=${{ matrix.shard }}/${{ matrix.shard-total }} \
+            --reporter=list --reporter=json --reporter=html
+        working-directory: webos
+        timeout-minutes: 15
+
+      - name: Upload E2E results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results-shard-${{ matrix.shard }}
+          path: webos/e2e-report/
+          retention-days: 30
+
+  # FLAKY TEST DETECTION (separate job, runs after all tests)
+  detect-flaky:
+    name: Detect Flaky Tests
+    needs: [unit-tests, integration-tests]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          path: test-results/
+
+      - name: Analyze flaky tests
+        run: |
+          node .claude/core/scripts/detect-flaky.js \
+            --results=test-results/ \
+            --runs=5 \
+            --threshold=0.8 \
+            --output=flaky-analysis.json
+
+      - name: Quarantine flaky tests
+        if: failure()
+        run: |
+          node .claude/core/scripts/quarantine-flaky.js \
+            --analysis=flaky-analysis.json \
+            --ledger=.claude/Framework/quarantine/flaky-tests.json
+
+      - name: Create issue for flaky tests
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const analysis = JSON.parse(fs.readFileSync('flaky-analysis.json', 'utf8'));
+            if (analysis.flaky && analysis.flaky.length > 0) {
+              github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `Flaky tests detected: ${analysis.flaky.length} test(s)`,
+                body: `Flaky tests:\n${analysis.flaky.map(t => `- ${t}`).join('\n')}\n\nSee quarantine ledger for details.`,
+                labels: ['flaky-test', 'qa', 'automated']
+              });
+            }
+
+      - name: Upload flaky analysis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flaky-analysis
+          path: flaky-analysis.json
+          retention-days: 30
+
+  # COVERAGE REPORT (consolidate all results)
+  coverage-report:
+    name: Coverage Report & Thresholds
+    needs: [unit-tests, integration-tests]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Download coverage artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: coverage-results/
+
+      - name: Merge coverage reports
+        run: |
+          npm run coverage:merge -- \
+            --input=coverage-results/ \
+            --output=coverage/merged.json
+
+      - name: Check coverage thresholds
+        run: |
+          npm run coverage:check -- \
+            --config=.claude/core/config/coverage-thresholds.json \
+            --coverage=coverage/merged.json \
+            --fail-on-error
+
+      - name: Generate coverage report
+        run: |
+          npm run coverage:report -- \
+            --input=coverage/merged.json \
+            --output=coverage-report/ \
+            --format=html
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = JSON.parse(fs.readFileSync('coverage-report/summary.json', 'utf8'));
+            const comment = `
+            ## Coverage Report
+
+            - Lines: ${report.coverage.lines}% (target: ${process.env.COVERAGE_THRESHOLD_LINES}%)
+            - Branches: ${report.coverage.branches}% (target: ${process.env.COVERAGE_THRESHOLD_BRANCHES}%)
+
+            [View detailed report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage-report/
+          retention-days: 30
+
+      - name: Update coverage trend
+        run: |
+          node .claude/core/scripts/track-coverage-trend.js \
+            --coverage=coverage/merged.json \
+            --output=.claude/Framework/metrics/coverage-trend.json
+
+  # FINAL GATE (all tests pass + coverage met)
+  test-gate:
+    name: Test Gate (All Passed)
+    needs: [unit-tests, integration-tests, e2e-tests, coverage-report]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check all tests passed
+        run: |
+          if [[ "${{ needs.unit-tests.result }}" != "success" || \
+                "${{ needs.integration-tests.result }}" != "success" || \
+                "${{ needs.e2e-tests.result }}" != "success" || \
+                "${{ needs.coverage-report.result }}" != "success" ]]; then
+            echo "One or more test suites failed"
+            exit 1
+          fi
+
+      - name: Test gate PASSED
+        run: echo "All test suites passed"
