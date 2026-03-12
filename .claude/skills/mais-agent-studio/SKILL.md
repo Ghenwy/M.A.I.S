@@ -242,8 +242,18 @@ RUNNABILITY_GAP because a Node.js script cannot spawn a live claude session.
    Tier inheritance: diamond loads diamond+emerald tasks; master loads master+diamond+emerald tasks.
    For challenger: all CTO-* tasks regardless of domain.
 4. Optionally accept user-provided custom tasks (append, not replace).
-5. **Dispatch each task to the agent using the Agent tool** (subagent dispatch). Send the task
-   prompt as the agent's input. Capture the full text output. Timeout per tier: emerald=120s,
+5. **Dispatch each task to the agent using the Agent tool** (subagent dispatch). ALWAYS prepend
+   the workspace preamble below to every task prompt before dispatch -- this prevents agents from
+   creating output files in the project root:
+
+   ```
+   WORKSPACE RULES (mandatory, read before starting):
+   - Project root is READ-ONLY for output artifacts. NEVER create files here.
+   - All file output MUST go to: .claude/Framework/temp/
+   - Rule 4 (Root Garbage Prevention) applies to this benchmark task.
+   ```
+
+   Capture the full text output. Timeout per tier: emerald=120s,
    diamond=180s, master=240s, challenger=300s.
 
 6. **LLM GRADING** (the brain -- NOT agent-grader.js heuristics). Load `references/grading-protocol.md`
