@@ -93,6 +93,10 @@ debug_*
 # Test cascade cache (regenerable by cascade runner)
 .claude/core/test/cascade/.claude/
 
+# Agent Studio eval workspace (iteration artifacts - auto-generated during skill development)
+.claude/skills/mais-agent-studio-workspace/iteration-*/
+.claude/skills/mais-agent-studio-workspace/skill-snapshot/
+
 # MAIS+ runtime generated files
 .claude/agents/agent-heartbeat.jsonl
 .claude/Framework/cache/

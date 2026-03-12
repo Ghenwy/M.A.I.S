@@ -118,6 +118,12 @@ Minimum required before generating: domain, tier, agent name, primary responsibi
 
 5. **Validate output**:
    - Token estimate: `char_count / 4`. Check against tier budget table above.
+   - **Target the CENTER of the tier range**, not the upper boundary. Examples: emerald -> 1000-1050,
+     diamond -> 1150-1200, master -> 1200-1250. This leaves headroom so minor future edits do not
+     trigger a hard block. If the first draft lands in the soft warn zone (e.g., emerald 1100-1200):
+     trim BEFORE writing. Trim order: (1) condense Task Flow sub-items to one verb + object,
+     (2) shorten Must Not examples to a single bad-code line, (3) remove redundant phrasing in Goal.
+     Never trim Must/Must Not coverage count — only their verbosity.
    - All skeleton sections present for tier.
    - Frontmatter: exactly 8 fields, correct types.
    - Run: `node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent <name> --verbose`.
@@ -153,6 +159,16 @@ For mode C: ALWAYS run BENCHMARK before rewriting. Evidence from execution drive
    - (B): strengthen description, Must/Must Not depth, Task Flow detail, escalation triggers.
    - (C): full rewrite using skeleton.md + execution failure evidence as input requirements.
 7. Post-correction: re-run static eval. Token estimate must stay in range.
+   **If tokens still exceed range after content improvement** (content quality requires verbosity):
+   a. **Extract** verbose examples (>2 lines per rule) to `.claude/agents/domains/<domain>.md`.
+      Replace inline multi-line blocks with a single reference pointer:
+      `See .claude/agents/domains/<domain>.md -- <Section> for examples.`
+   b. Re-estimate tokens. If now in range: write extracted content + updated agent together.
+   c. If still over after extraction: condense Must Not examples to one-line bad-code snippets.
+      The pattern survives; only the multi-line narrative is removed.
+   d. If trimming would eliminate a required quality improvement (e.g., removing the only AP code
+      example): document as `[QUALITY_OVERRIDE]` with explicit justification. Never silently accept
+      out-of-range tokens. The user must confirm before proceeding.
 8. Show change summary: sections modified, token delta before/after. Require confirmation for (C).
 9. Write. Update indexes.
 
@@ -360,6 +376,7 @@ changes required (TOKEN_BUDGETS replacement values + dual-format detection logic
 | WF-01 | `executeTask()` Path B returns score:null (RUNNABILITY_GAP) | A Node.js script cannot spawn a live claude CLI session. Use Path A (Agent tool) for real execution. Path B is kept for CLI module validation only. | None when skill is used correctly via Path A. |
 | WF-02 | `agent-grader.js` uses heuristic scoring as FALLBACK for automated runs. Primary grading uses LLM examiner protocol (grading-protocol.md). Heuristic scores sufficient for triage; LLM grading required for grades B or above. | Scores from heuristic path are indicative, not forensic. For interactive BENCHMARK (Path A), LLM examiner protocol takes precedence. agent-grader.js provides applyAntiInflation() and classifyDefects() used by both paths. |
 | WF-03 | `agent-eval-autopilot.js` uses legacy dimensions (sc/cq/td/op) for Phase 1 | Mitigated v1.2.1: SKILL now uses `--iteration 1` only for Phase 1. This eliminates double-counting (iter3 content quality no longer included in P1). LLM applies grading-system.md Phase 1 rubric (4 sub-dims) to iter1 raw output. | Dimension naming in autopilot reports remains legacy, but Phase 1 contribution to composite score is now correctly scoped. |
+| WF-06 | BENCHMARK mode grading JSON uses report-level keys instead of task-level keys (taskId/scores{dims}/evidence/agentOutput/durationMs) when Phase 3 is RUNNABILITY_GAP | Known v1.2.2: When Phase 3 is skipped, the skill produces a report-summary JSON block instead of a hypothetical task-level grading block. Functional impact: none (Phase 3 scores are null). Tooling impact: automated assertion on JSON schema fails. Future fix: include hypothetical BACK-01 grading block even under RUNNABILITY_GAP as informational example. |
 | WF-04 | master model allows opus or sonnet in SKILL.md but `TIER_MODEL` in agent-eval-lib.js enforces opus only | Pre-existing inconsistency. Resolving requires a TIER_MODEL update + decision on whether sonnet masters are allowed. | Autopilot will WARN on sonnet masters. Skill will WARN but proceed. |
 | WF-05 | FIXED v1.2.0 -- survey-flows.md C2 updated to "token budget". | Fixed in commit feat(benchmark): implement LLM-driven intelligent grading protocol. | None. |
 
@@ -372,5 +389,5 @@ Human summary: M.A.R.V.I.S schema (Estado / Evidencia / Conclusion / Siguiente p
 Machine reports: JSON to `.claude/Framework/reports/agent-eval/`.
 
 ---
-*mais-agent-studio v1.2.1 | MAIS+ Framework v10.3.2*
+*mais-agent-studio v1.2.2 | MAIS+ Framework v10.3.2*
 *References: skeleton.md + decision-matrix.md + example*.md + grading-system.md + grading-protocol.md + benchmark-tasks.md + grade-report-bridge.js*

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 23:19 UTC                                                                   Total Commits: 514  
+|  Generated: 2026-03-12 00:14 UTC                                                                   Total Commits: 517  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 514 commits | 170 features | 142 fixes | Last: 11 mar 2026
+[R] 517 commits | 170 features | 142 fixes | Last: 11 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   315 commits  (45.0/day)
-|     Last 30d:  514 commits  (17.1/day)
-|     Last 90d:  514 commits  (5.7/day)
+|     Last 7d:   317 commits  (45.3/day)
+|     Last 30d:  517 commits  (17.2/day)
+|     Last 90d:  517 commits  (5.7/day)
 |
 +======================================================================================================================
 
@@ -255,7 +255,7 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (18)
+|   [#] DOCS (19)
 |   ------------------------------------------------------------------------
 |   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
 |   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
@@ -275,6 +275,7 @@
 |   [ce072f37] 10/03 - docs(prd): add Enterprise PRD for Agent Lab + RSI Loop (cli-agent-lab-0025)
 |   [4e93a73a] 11/03 - docs(templates): add Soft Warn Zone + Hard Block columns to decision-matrix
 |   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
+|   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
@@ -290,9 +291,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (61)
+|   [~] CHORE (60)
 |   ------------------------------------------------------------------------
-|   [e80e4709] 03/03 - chore(framework): v2.1.2 operational artifacts — CHANGELOG, metrics, certifications, skil...
 |   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
 |   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
 |   [7a5e28fd] 04/03 - chore(agents): regenerate agents.json index post v2.1.6 upgrade
@@ -354,7 +354,7 @@
 |   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
 |   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
 |
-|   [=] OTHER (8)
+|   [=] OTHER (10)
 |   ------------------------------------------------------------------------
 |   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
 |   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
@@ -364,14 +364,16 @@
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
 |   [9e1160e9] 10/03 - revert(vite): remove allowedHosts:true — security concern with tunnel exposure
 |   [3e688d7a] 10/03 - Merge branch 'worktree-agent-a28db944' into feature/dashboard
+|   [cfbb452c] 11/03 - Refactor code structure for improved readability and maintainability
+|   [00c940b6] 11/03 - Add grading system documentation and survey flows for mais-agent-studio
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 34 commit(s)
+|   [CAL] Tue, Mar 3 - 35 commit(s)
 |       [=] OTHER: 4
-|       [~] CHORE: 6
+|       [~] CHORE: 7
 |       [!] FIX: 6
 |       [*] NEW: 13
 |       [?] REFACTOR: 4
@@ -428,7 +430,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 435/1000
+|                                   Auto-generated from git log | Lines: 437/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
