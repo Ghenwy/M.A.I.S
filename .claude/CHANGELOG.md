@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-12 00:14 UTC                                                                   Total Commits: 517  
+|  Generated: 2026-03-12 00:52 UTC                                                                   Total Commits: 518  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 517 commits | 170 features | 142 fixes | Last: 11 mar 2026
+[R] 518 commits | 171 features | 142 fixes | Last: 12 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   317 commits  (45.3/day)
-|     Last 30d:  517 commits  (17.2/day)
-|     Last 90d:  517 commits  (5.7/day)
+|     Last 30d:  518 commits  (17.3/day)
+|     Last 90d:  518 commits  (5.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
@@ -124,10 +124,10 @@
 |   [e90b6bd2] 11/03 - feat(benchmark): implement tier-aware benchmark runner
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
 |   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
+|   [c52b5ca5] 12/03 - feat(skills): upgrade mais-agent-studio to v1.2.2 with token-center targeting
 |
-|   [!] FIX (104)
+|   [!] FIX (103)
 |   ------------------------------------------------------------------------
-|   [be5620d8] 04/03 - fix(agents): v2.1.3 — 10 P1 resolved + BLOCK-002 + operational artifacts
 |   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
 |   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
 |   [513416ee] 04/03 - fix(agents): v2.1.6 — Sprint 2 remediation 3 weakest Emeralds to ENTERPRISE
@@ -371,6 +371,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Wed, Mar 4 - 1 commit(s)
+|       [!] FIX: 1
+|
 |   [CAL] Tue, Mar 3 - 35 commit(s)
 |       [=] OTHER: 4
 |       [~] CHORE: 7
@@ -430,7 +433,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 437/1000
+|                                   Auto-generated from git log | Lines: 440/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
