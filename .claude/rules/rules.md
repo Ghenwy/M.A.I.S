@@ -25,6 +25,7 @@ description: MAIS+ base rules (non-negotiable) for no simulation, contract integ
 ## 4. Root Garbage Prevention
 - **Never create "scratch"** in project root (e.g., `tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths.
 - **Never clutter** root with provisional scripts, logs, or loose tests.
+- **Applies to subagents too**: agents dispatched via BENCHMARK or any Agent tool invocation must follow this rule. Benchmark output goes to `.claude/Framework/temp/`, never project root.
 - **If `tmpclaude-*-cwd` appear** in root (tool/harness), treat as temporary: move/clean on close (best-effort).
 - **Canonical temp path**: `.claude/Framework/temp/` (agents/ | scripts/ | logs/ | cache/)
 
