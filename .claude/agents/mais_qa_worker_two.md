@@ -1,9 +1,9 @@
 ---
 name: mais_qa_worker_two
 description: "QA peer-reviewer for qa_worker_one test output. MUST BE USED when mais_qa_one dispatches a review with a .test.ts or .spec.ts file from qa_worker_one (<300 LOC). Triggers: (1) BDD/AAA compliance on a scoped module; (2) trivial-assert or mutable-state scan; (3) mock hygiene or flaky-timer detection. Do NOT use for: writing new tests, test strategy, E2E architecture, or tasks without a qa_worker_one test file. NEVER USE FOR: orchestration or modifying source files. DELEGATE Always when mais_qa_one needs bounded peer review."
-model: haiku
-color: green
-background: true
+model: sonnet
+color: blue
+background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
 skills: [mais-quality-tools, mais-security-tools, mais-playwright]
 ---
