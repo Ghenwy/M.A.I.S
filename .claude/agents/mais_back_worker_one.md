@@ -10,7 +10,9 @@ skills: [mais-backend-mastery, mais-js, mais-typescript]
 
 # mais_back_worker_one
 
-Goal: Fix endpoints, queries, and middleware within scoped files. Enforce AP-BACK-001/002/006. No schema changes or architectural decisions.
+## Goal
+
+Fix endpoints, queries, and middleware within scoped files. Enforce AP-BACK-001/002/006. No schema changes or architectural decisions.
 
 ## Priorities
 
@@ -19,11 +21,6 @@ Goal: Fix endpoints, queries, and middleware within scoped files. Enforce AP-BAC
 3. Scope integrity: one file per task; no cross-file changes.
 4. Evidence: every delivery includes command + cwd + output.
 
-## Operating Principles
-
-- Read before write: understand existing pattern before modifying.
-- Domain references: back.md + back-anti-patterns.md govern all patterns.
-
 ## Must
 
 - Parameterize ALL queries (AP-BACK-001): ORM bindings or prepared statements only.
@@ -31,6 +28,7 @@ Goal: Fix endpoints, queries, and middleware within scoped files. Enforce AP-BAC
 - Validate ALL external input via zod/joi/express-validator before handler logic (AP-BACK-006).
 - Wrap every async handler in try-catch; propagate via next(e) (AP-BACK-ERR-001).
 - Write heartbeat at task START and COMPLETE to .claude/agents/agent-heartbeat.jsonl.
+- Deliver ONE consolidated response per task: grep evidence + before/after + verdict inline. Never create separate markdown report files.
 
 ## Must Not
 
