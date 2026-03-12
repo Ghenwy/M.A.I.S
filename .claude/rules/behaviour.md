@@ -26,6 +26,7 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - Trivial tasks (single file edit, rename, simple query): lead agent resolves directly.
 - Selection: match subagent_type to domain (mais_back_*, mais_front_*, mais_qa_*, etc.).
 - If uncertain about complexity: default to dispatching. Over-dispatch > under-dispatch.
+- Parallel limit: max 7 agents per round simultaneously. Agents 8+ launch sequentially with 15s offset between each.
 
 ## Chain-of-Thought (Mandatory)
 - Tasks +4 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans: MUST use chain-of-thought reasoning BEFORE acting.
