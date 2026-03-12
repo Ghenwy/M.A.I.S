@@ -250,6 +250,8 @@ RUNNABILITY_GAP because a Node.js script cannot spawn a live claude session.
    WORKSPACE RULES (mandatory, read before starting):
    - Project root is READ-ONLY for output artifacts. NEVER create files here.
    - All file output MUST go to: .claude/Framework/temp/
+   - NEVER run npm install, pip install, or any package manager command in the project root.
+   - NEVER modify package.json or package-lock.json as part of a benchmark task.
    - Rule 4 (Root Garbage Prevention) applies to this benchmark task.
    ```
 
