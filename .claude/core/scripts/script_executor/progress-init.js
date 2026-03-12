@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readJson } = require('../shared/file-utils');
+const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -227,7 +228,10 @@ function initProgress(options) {
   });
 
   try {
-    fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
+    writeVersionedJsonFile(progressPath, progress, {
+      schema: 'progress-executor.v1',
+      producer: 'progress-init'
+    });
   } catch (e) {
     return {
       success: false,
@@ -533,4 +537,3 @@ module.exports = {
   extractCheckpoints,
   calculateMinimumSubphases
 };
-

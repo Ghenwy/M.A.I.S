@@ -12,7 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
+const { readJson, writeJson } = require('../shared/file-utils');
 
 // Paths
 const FRAMEWORK_MEMORY_PATH = path.join(__dirname, '../../../Memory/frameworkMemory.json');
@@ -36,7 +36,7 @@ function loadMemory() {
  * Save framework memory
  */
 function saveMemory(memory) {
-  fs.writeFileSync(FRAMEWORK_MEMORY_PATH, JSON.stringify(memory, null, 2));
+  writeJson(FRAMEWORK_MEMORY_PATH, memory);
 }
 
 /**

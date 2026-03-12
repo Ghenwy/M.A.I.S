@@ -3,24 +3,30 @@
  * @owner mais_tech_excell
  * MAIS+ Release Gate
  *
- * Consolidates hardening evidence and decides PASS/BLOCK.
+ * Consumes policy artifacts plus hardening evidence and decides PASS/BLOCK.
  */
 
-const path = require('path');
 const {
   PROJECT_ROOT,
   parseCommonArgs,
   resolveRepoPath,
   runNodeScript,
-  tryParseJson,
   writeReport,
   nowIso,
   readJson
 } = require('./hardening-utils');
+const {
+  buildChecksum,
+  writeVersionedJsonFile
+} = require('../shared/versioned-persistence');
+const { createPolicyArtifacts } = require('./policy-engine');
 
 const HEALTH_REPORT_PATH = '.claude/Framework/reports/hardening/latest/framework_health_report.json';
-const COMPAT_WINDOW_PATH = '.claude/core/contracts/compat-window.json';
-const DEPRECATIONS_PATH = '.claude/core/contracts/deprecations.json';
+const POLICY_REPORT_PATH = '.claude/Framework/reports/policy/latest/policy_report.json';
+const CLAIMS_PATH = '.claude/Framework/reports/policy/latest/claims.json';
+const README_PATH = 'README.md';
+const README_MARKER_START = '<!-- POLICY_STATUS_START -->';
+const README_MARKER_END = '<!-- POLICY_STATUS_END -->';
 
 function printUsage() {
   console.log(`
@@ -32,6 +38,7 @@ Usage:
 Options:
   --profile <name>     Gate profile (default: production)
   --output json|text   Output format (default: json)
+  --no-write           Do not overwrite canonical certification/report
   --strict             Exit non-zero on BLOCK
   --help, -h           Show this help
 `);
@@ -41,142 +48,251 @@ function parseArgs(argv) {
   const common = parseCommonArgs(argv);
   const args = {
     ...common,
-    profile: 'production'
+    profile: 'production',
+    noWrite: false
   };
 
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg === '--profile') args.profile = argv[++i] || 'production';
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--profile') {
+      args.profile = argv[index + 1] || 'production';
+      index += 1;
+    } else if (arg === '--no-write') {
+      args.noWrite = true;
+    }
   }
 
   return args;
 }
 
-function loadOrGenerateHealthReport() {
-  const fullPath = resolveRepoPath(HEALTH_REPORT_PATH);
-  const existing = readJson(fullPath, null);
-  if (existing) return existing;
-
-  const run = runNodeScript('.claude/core/scripts/hardening/framework-health.js', ['--check', 'all', '--output', 'json']);
-  return tryParseJson(run.stdout || run.stderr, {
-    metadata: { generated_at: nowIso() },
-    summary: { by_priority: { P0: 1, P1: 0, P2: 0, P3: 0 } },
-    results: {},
-    findings: [
-      {
-        source: 'release-gate',
-        code: 'HEALTH-REPORT-NOT-AVAILABLE',
-        severity: 'CRITICAL',
-        priority: 'P0',
-        message: 'Unable to load framework health report'
-      }
-    ]
-  });
+function isValidProfile(profile) {
+  return ['local', 'ci', 'production'].includes(profile);
 }
 
-function validateDeprecations(deprecations) {
-  const issues = [];
-  for (const item of deprecations.deprecations || []) {
-    const missing = [];
-    if (!item.path) missing.push('path');
-    if (!item.owner) missing.push('owner');
-    if (!item.alias_shim) missing.push('alias_shim');
-    if (!item.introduced_at) missing.push('introduced_at');
-    if (!item.remove_after) missing.push('remove_after');
-    if (missing.length > 0) {
-      issues.push({
-        severity: 'HIGH',
-        code: 'DEPRECATION-INVALID-ENTRY',
-        message: `Deprecation entry is incomplete: missing ${missing.join(', ')}`,
-        details: item
-      });
-    }
+function addHours(isoString, hours) {
+  return new Date(new Date(isoString).getTime() + (hours * 60 * 60 * 1000)).toISOString();
+}
+
+function parseJsonOutput(text) {
+  if (!text || !text.trim()) {
+    return null;
   }
+  try {
+    return JSON.parse(text.trim());
+  } catch (_) {
+    const match = text.match(/\{[\s\S]*\}/);
+    return match ? JSON.parse(match[0]) : null;
+  }
+}
+
+function loadFreshHealthReport(options = {}) {
+  const args = ['--check', 'all', '--output', 'json'];
+  if (options.noWrite) {
+    args.push('--no-write');
+  }
+  const run = runNodeScript('.claude/core/scripts/hardening/framework-health.js', args);
+  const parsed = parseJsonOutput(run.stdout);
+  if (parsed) {
+    return parsed;
+  }
+  return readJson(resolveRepoPath(HEALTH_REPORT_PATH), null);
+}
+
+function loadFreshPolicyArtifacts(profile, options = {}) {
+  const artifacts = createPolicyArtifacts(profile, {
+    writeArtifacts: !options.noWrite,
+    healthReport: options.healthReport || null
+  });
+  return {
+    policy: artifacts.policyReport,
+    claims: artifacts.claims
+  };
+}
+
+function checkReadmeManaged() {
+  const readme = require('fs').readFileSync(resolveRepoPath(README_PATH), 'utf8');
+  return {
+    managed_block_present: readme.includes(README_MARKER_START) && readme.includes(README_MARKER_END),
+    legacy_production_ready_removed: !readme.includes('STATUS-PRODUCTION%20READY')
+  };
+}
+
+function validateHealthReport(health) {
+  const issues = [];
+  if (!health || typeof health !== 'object') {
+    issues.push({
+      severity: 'CRITICAL',
+      code: 'HEALTH-REPORT-MISSING',
+      message: 'Framework health report is missing or unreadable'
+    });
+    return issues;
+  }
+
+  if (!health.metadata || !health.gate || !health.summary || !health.results || !Array.isArray(health.findings)) {
+    issues.push({
+      severity: 'CRITICAL',
+      code: 'HEALTH-REPORT-INVALID-SHAPE',
+      message: 'Framework health report is missing required top-level fields'
+    });
+    return issues;
+  }
+
+  const resultEntries = Object.entries(health.results || {});
+  if (resultEntries.length === 0) {
+    issues.push({
+      severity: 'CRITICAL',
+      code: 'HEALTH-REPORT-NO-RESULTS',
+      message: 'Framework health report contains no per-check results'
+    });
+  }
+
+  for (const [checkName, result] of resultEntries) {
+    const missing = [];
+    if (!result?.gate_id) missing.push('gate_id');
+    if (!result?.status) missing.push('status');
+    if (!result?.schema) missing.push('schema');
+    if (!result?.version) missing.push('version');
+    if (!result?.evidence?.generated_at) missing.push('evidence.generated_at');
+    if (missing.length === 0) {
+      continue;
+    }
+    issues.push({
+      severity: 'CRITICAL',
+      code: 'HEALTH-RESULT-MISSING-EVIDENCE',
+      message: `Health result "${checkName}" is missing ${missing.join(', ')}`,
+      details: { check: checkName }
+    });
+  }
+
   return issues;
 }
 
-function evaluateGate(profile, health, compatWindow, deprecations) {
+function evaluateGate(profile, health, policy, claims, readmeCheck) {
   const findings = [];
+  const prerequisites = {
+    health_report_path: HEALTH_REPORT_PATH,
+    policy_report_path: POLICY_REPORT_PATH,
+    claims_path: CLAIMS_PATH,
+    health_report_valid: true,
+    health_gate_status: health?.gate?.status || 'UNKNOWN',
+    policy_status: policy?.summary?.status || 'UNKNOWN',
+    readme_managed: false,
+    evidence_complete: true
+  };
 
-  const p0 = health.summary?.by_priority?.P0 || 0;
-  const p1 = health.summary?.by_priority?.P1 || 0;
-  if (p0 > 0 || p1 > 0) {
+  const healthIssues = validateHealthReport(health);
+  if (healthIssues.length > 0) {
+    prerequisites.health_report_valid = false;
+    prerequisites.evidence_complete = false;
+    findings.push(...healthIssues);
+  }
+
+  if (!policy || !policy.summary || !Array.isArray(policy.verdicts)) {
     findings.push({
       severity: 'CRITICAL',
-      code: 'GATE-P0-P1-OPEN',
-      message: `Blocking findings present: P0=${p0}, P1=${p1}`
+      code: 'POLICY-REPORT-MISSING',
+      message: 'Policy report is missing or unreadable'
     });
-  }
-
-  const security = health.results?.security?.vulnerabilities || {};
-  const high = security.high || 0;
-  const critical = security.critical || 0;
-  if (critical > 0 || high > 0) {
-    findings.push({
-      severity: critical > 0 ? 'CRITICAL' : 'HIGH',
-      code: 'GATE-SECURITY-VULNERABILITIES',
-      message: `Security vulnerabilities open: critical=${critical}, high=${high}`
-    });
-  }
-
-  const hookIntegrity = health.results?.hooks?.summary?.integrity_percent;
-  if (typeof hookIntegrity === 'number' && hookIntegrity < 100) {
-    findings.push({
-      severity: 'HIGH',
-      code: 'GATE-HOOK-INTEGRITY',
-      message: `Hook integrity below target: ${hookIntegrity}% < 100%`
-    });
-  }
-
-  const testsOk = health.results?.tests?.success;
-  if (testsOk === false) {
+  } else if (policy.summary.status === 'BLOCK') {
     findings.push({
       severity: 'CRITICAL',
-      code: 'GATE-TESTS-FAILED',
-      message: 'Test suite failed in framework health checks'
+      code: 'POLICY-GATE-BLOCK',
+      message: `Policy report is BLOCK with ${policy.summary.enforced_failures || 0} enforced failures`,
+      details: {
+        enforced_failures: policy.summary.enforced_failures || 0
+      }
     });
   }
 
-  if (!compatWindow || !compatWindow.policy) {
+  if (!claims || typeof claims.status !== 'string') {
     findings.push({
       severity: 'HIGH',
-      code: 'GATE-COMPAT-POLICY-MISSING',
-      message: 'compat-window.json missing or invalid policy section'
+      code: 'POLICY-CLAIMS-MISSING',
+      message: 'Policy claims artifact is missing or invalid'
     });
   }
 
-  findings.push(...validateDeprecations(deprecations));
+  prerequisites.readme_managed = Boolean(
+    readmeCheck &&
+    readmeCheck.managed_block_present &&
+    readmeCheck.legacy_production_ready_removed
+  );
+  if (!prerequisites.readme_managed) {
+    findings.push({
+      severity: 'HIGH',
+      code: 'README-POLICY-CLAIMS-DRIFT',
+      message: 'README still contains unmanaged readiness claims or missing policy-managed block',
+      details: readmeCheck
+    });
+  }
 
-  const block = findings.some(f => f.severity === 'CRITICAL' || f.severity === 'HIGH');
+  if (health?.gate?.status === 'BLOCK') {
+    findings.push({
+      severity: 'CRITICAL',
+      code: 'HEALTH-GATE-BLOCK',
+      message: `Framework health gate is BLOCK (${health.gate.reason || 'no reason provided'})`
+    });
+  }
+
+  const status = findings.some((finding) => finding.severity === 'CRITICAL' || finding.severity === 'HIGH')
+    ? 'BLOCK'
+    : 'PASS';
+
   return {
     profile,
-    status: block ? 'BLOCK' : 'PASS',
-    findings
+    status,
+    findings,
+    prerequisites
   };
 }
 
-function createCertification(gate) {
-  const date = nowIso().slice(0, 10);
+function createCertification(gate, options = {}) {
+  const issuedAt = nowIso();
   const payload = {
-    metadata: {
-      generated_at: nowIso(),
-      version: date,
-      project_root: PROJECT_ROOT.replace(/\\/g, '/')
-    },
-    certification: {
-      name: 'production-ready',
-      status: gate.status === 'PASS' ? 'CERTIFIED' : 'NOT_CERTIFIED',
+    name: 'production-ready',
+    target: 'repo',
+    profile: gate.profile,
+    status: gate.status === 'PASS' ? 'CERTIFIED' : 'NOT_CERTIFIED',
+    issued_at: issuedAt,
+    expires_at: addHours(issuedAt, 24 * 7),
+    state_hash: buildChecksum({
       profile: gate.profile,
-      gate_status: gate.status,
-      reason: gate.status === 'PASS'
-        ? 'All blocking controls passed'
-        : 'Blocking controls failed'
-    },
-    findings: gate.findings
+      status: gate.status,
+      prerequisites: gate.prerequisites,
+      findings: gate.findings.map((finding) => ({
+        code: finding.code,
+        severity: finding.severity
+      }))
+    }),
+    prerequisites: [
+      {
+        name: 'health-report',
+        status: gate.prerequisites.health_gate_status
+      },
+      {
+        name: 'policy-report',
+        status: gate.prerequisites.policy_status
+      }
+    ],
+    evidence_refs: [
+      HEALTH_REPORT_PATH,
+      POLICY_REPORT_PATH,
+      CLAIMS_PATH,
+      README_PATH
+    ],
+    invalidated_by: gate.status === 'PASS'
+      ? []
+      : gate.findings.map((finding) => finding.code)
   };
 
+  const date = issuedAt.slice(0, 10);
   const certPath = `.claude/Framework/certifications/production-ready-${date}.json`;
-  writeReport(certPath, payload);
+  if (!options.noWrite) {
+    writeVersionedJsonFile(resolveRepoPath(certPath), payload, {
+      schema: 'certification-record.v1',
+      producer: 'release-gate'
+    });
+  }
   return certPath;
 }
 
@@ -187,12 +303,28 @@ function main() {
     process.exit(0);
   }
 
-  const health = loadOrGenerateHealthReport();
-  const compatWindow = readJson(resolveRepoPath(COMPAT_WINDOW_PATH), null);
-  const deprecations = readJson(resolveRepoPath(DEPRECATIONS_PATH), { deprecations: [] });
+  if (!isValidProfile(args.profile)) {
+    const payload = {
+      error: 'PROFILE-INVALID',
+      message: `Unsupported profile: ${args.profile}`,
+      supported_profiles: ['local', 'ci', 'production']
+    };
+    if (args.output === 'text') {
+      console.error(payload.message);
+    } else {
+      console.log(JSON.stringify(payload, null, 2));
+    }
+    process.exit(1);
+  }
 
-  const gate = evaluateGate(args.profile, health, compatWindow, deprecations);
-  const certificationPath = createCertification(gate);
+  const health = loadFreshHealthReport({ noWrite: args.noWrite });
+  const { policy, claims } = loadFreshPolicyArtifacts(args.profile, {
+    noWrite: args.noWrite,
+    healthReport: health
+  });
+  const readmeCheck = checkReadmeManaged();
+  const gate = evaluateGate(args.profile, health, policy, claims, readmeCheck);
+  const certificationPath = createCertification(gate, { noWrite: args.noWrite });
 
   const report = {
     metadata: {
@@ -203,13 +335,16 @@ function main() {
     certification_path: certificationPath
   };
 
-  writeReport('.claude/Framework/reports/hardening/latest/release_gate_report.json', report);
+  if (!args.noWrite) {
+    writeReport('.claude/Framework/reports/hardening/latest/release_gate_report.json', report);
+  }
 
   if (args.output === 'text') {
     console.log(`Release Gate: ${gate.status}`);
     console.log(`Profile: ${args.profile}`);
     console.log(`Findings: ${gate.findings.length}`);
     console.log(`Certification: ${certificationPath}`);
+    console.log(`Canonical write: ${args.noWrite ? 'suppressed' : 'enabled'}`);
   } else {
     console.log(JSON.stringify(report, null, 2));
   }
@@ -225,5 +360,5 @@ if (require.main === module) {
 
 module.exports = {
   evaluateGate,
-  validateDeprecations
+  validateHealthReport
 };

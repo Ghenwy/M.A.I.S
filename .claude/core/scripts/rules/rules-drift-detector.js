@@ -18,11 +18,19 @@ const path = require('path');
 const crypto = require('crypto');
 const { readFile, fileExists } = require('../shared/file-utils');
 const { generateHash } = require('../shared/sequence-manager');
+const {
+  emitGateResult,
+  emitGateFailure,
+  GATE_RESULT_SCHEMA,
+  GATE_RESULT_VERSION
+} = require('../shared/gate-emitter');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const RULES_DIR = path.join(PROJECT_ROOT, '.claude', 'rules');
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude', 'agents');
 const CANONICAL_FILE = path.join(RULES_DIR, 'rules.md');
+const GATE_ID = 'rules-drift';
+const TARGET_SCOPE = '.claude/rules/**/*.md + .claude/agents/**/*.md';
 
 const COPY_TARGETS = [
   path.join(AGENTS_DIR, 'shared', 'rules.md'),
@@ -48,7 +56,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = no drift, 1 = drift detected'
   ].join('\n');
-
+  console.log(help);
 }
 
 function parseArgs(argv) {
@@ -183,11 +191,8 @@ function scanForHighPriority(filePath, fileContent, canonicalSections) {
 }
 
 function run(argv) {
-  const args = parseArgs(argv);
-
   if (!fileExists(CANONICAL_FILE)) {
-    console.error('Canonical rules.md not found: ' + CANONICAL_FILE);
-    process.exit(1);
+    throw new Error(`Canonical rules.md not found: ${CANONICAL_FILE}`);
   }
 
   const canonicalContent = readFile(CANONICAL_FILE);
@@ -230,36 +235,74 @@ function run(argv) {
 
   const hasDrift = drifts.some(d => d.drift);
 
-  const result = {
-    version: '1.0.0',
+  return {
+    gate_id: GATE_ID,
+    status: hasDrift ? 'FAIL' : 'PASS',
+    exit_code: hasDrift ? 1 : 0,
+    version: GATE_RESULT_VERSION,
     scanned_at: new Date().toISOString(),
     canonical_sections: canonicalSections.length,
     copies_found: drifts.length,
     drifts,
-    pass: !hasDrift
-  };
-
-  if (args.output === 'text') {
-
-
-
-
-    if (drifts.length > 0) {
-      for (const d of drifts) {
-        const status = d.drift ? 'DRIFT' : 'OK';
-
+    pass: !hasDrift,
+    summary: {
+      message: hasDrift
+        ? `${drifts.filter(d => d.drift).length} rule drift(s) detected`
+        : `No rules drift detected across ${drifts.length} matched copies/snippets`,
+      totals: {
+        canonical_sections: canonicalSections.length,
+        copies_found: drifts.length,
+        drifts: drifts.filter(d => d.drift).length
       }
-    }
-  } else {
-
-  }
-
-  return result;
+    },
+    evidence: {
+      generated_at: new Date().toISOString(),
+      producer: 'rules-drift-detector',
+      target_scope: TARGET_SCOPE,
+      files_scanned: drifts.length,
+      violations_count: drifts.filter(d => d.drift).length
+    },
+    schema: GATE_RESULT_SCHEMA,
+    text_lines: drifts.map(drift => {
+      const status = drift.drift ? 'DRIFT' : 'OK';
+      return `${status} ${drift.copy_file} :: ${drift.section_title}`;
+    })
+  };
 }
 
 if (require.main === module) {
-  const result = run(process.argv);
-  process.exit(result.pass ? 0 : 1);
+  const args = parseArgs(process.argv);
+  try {
+    const result = run(process.argv);
+    emitGateResult(result, { format: args.output });
+    process.exit(result.exit_code);
+  } catch (error) {
+    emitGateFailure({
+      gateId: GATE_ID,
+      format: args.output,
+      exitCode: 1,
+      message: 'Rules drift detector failed before producing a valid result',
+      errorMessage: error.message,
+      errorDetails: {
+        stack: error.stack
+      },
+      producer: 'rules-drift-detector',
+      targetScope: TARGET_SCOPE,
+      legacy: {
+        pass: false,
+        drifts: [],
+        summary: {
+          message: 'Rules drift detector failed before producing a valid result',
+          totals: {
+            canonical_sections: 0,
+            copies_found: 0,
+            drifts: 0
+          }
+        }
+      }
+    });
+    process.exit(1);
+  }
 }
 
 module.exports = { run, parseH2Sections, contentHash, normalize };

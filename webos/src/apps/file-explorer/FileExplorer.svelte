@@ -572,7 +572,7 @@
   .inline-input-bar { display: flex; align-items: center; gap: var(--os-space-2); padding: var(--os-space-2) var(--os-space-3); border-bottom: 1px solid var(--os-border-subtle); background-color: var(--os-surface-raised); }
   .inline-label { font-size: var(--os-text-sm); color: var(--os-text-secondary); white-space: nowrap; }
   .inline-input { flex: 1; padding: var(--os-space-1) var(--os-space-2); border: 1px solid var(--os-border-focus); border-radius: var(--os-radius-sm); background-color: var(--os-surface-sunken); color: var(--os-text-primary); font-family: var(--os-font-ui); font-size: var(--os-text-sm); outline: none; }
-  .context-menu { position: absolute; z-index: 9999; min-width: 160px; background-color: var(--os-surface-raised); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.35); padding: var(--os-space-1) 0; overflow: hidden; }
+  .context-menu { position: absolute; z-index: var(--z-popover); min-width: 160px; background-color: var(--os-surface-raised); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.35); padding: var(--os-space-1) 0; overflow: hidden; }
   .context-item { display: block; width: 100%; padding: var(--os-space-2) var(--os-space-4); background: transparent; border: none; color: var(--os-text-primary); font-size: var(--os-text-sm); text-align: left; cursor: pointer; transition: background-color var(--os-dur-fast); }
   .context-item:hover { background-color: var(--os-accent-subtle); }
   .context-item-danger { color: var(--os-error); }

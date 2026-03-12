@@ -12,17 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  blue: '\x1b[34m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
+const { pass, fail, warn, info, summarize, getCounts } = createCounters();
 
 
 
@@ -418,10 +410,5 @@ try {
 
 
 
-if (failed === 0) {
-
-  process.exit(0);
-} else {
-
-  process.exit(1);
-}
+summarize('CLI SCRIPTS');
+process.exit(getCounts().failed === 0 ? 0 : 1);

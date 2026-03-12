@@ -691,7 +691,7 @@
     border-bottom: 1px solid var(--db-border-sub);
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: var(--z-sticky);
     white-space: nowrap;
     user-select: none;
   }
@@ -795,7 +795,7 @@
 
   .status-dropdown {
     position: absolute;
-    z-index: 200;
+    z-index: var(--z-dropdown);
     background: var(--mais-bg-elevated, #1a1a2e);
     border: 1px solid var(--db-card-border, rgba(255,255,255,0.1));
     border-radius: 8px;

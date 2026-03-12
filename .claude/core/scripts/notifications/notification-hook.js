@@ -371,20 +371,12 @@ function getMemoryPath() {
  * Load existing memory from file or create default structure.
  */
 function loadExistingMemory(memoryPath) {
-  const fs = require('fs');
+  const { readVersionedJsonFile } = require('../shared/versioned-persistence');
+  const { normalizeAgentMemory } = require('../shared/memory-normalizers');
   const defaultMemory = { memory_bank: { version: '1.0', entries: [] } };
 
-  if (!fs.existsSync(memoryPath)) return defaultMemory;
-
   try {
-    const raw = fs.readFileSync(memoryPath, 'utf8');
-    const memory = JSON.parse(raw);
-    return {
-      memory_bank: {
-        version: '1.0',
-        entries: memory.memory_bank?.entries || []
-      }
-    };
+    return normalizeAgentMemory(readVersionedJsonFile(memoryPath, defaultMemory));
   } catch (_e) {
     return defaultMemory;
   }
@@ -411,7 +403,8 @@ function isDuplicateEntry(memory, entry, agentId) {
  * Write memory entry to file with size limit.
  */
 function writeMemoryEntry(memory, entry, memoryPath) {
-  const fs = require('fs');
+  const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
+  const { normalizeAgentMemory } = require('../shared/memory-normalizers');
 
   // Add entry and enforce size limit
   memory.memory_bank.entries.unshift(entry);
@@ -421,7 +414,10 @@ function writeMemoryEntry(memory, entry, memoryPath) {
   memory.memory_bank.last_modified = new Date().toISOString();
 
   // Write back to file
-  fs.writeFileSync(memoryPath, JSON.stringify(memory, null, 2));
+  writeVersionedJsonFile(memoryPath, normalizeAgentMemory(memory), {
+    schema: 'agent-memory.v1',
+    producer: 'notification-hook'
+  });
 }
 
 /**

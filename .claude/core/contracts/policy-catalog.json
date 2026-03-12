@@ -1,0 +1,108 @@
+{
+  "schema": "policy-catalog.v1",
+  "version": "v1",
+  "producer": "issue-92-bootstrap",
+  "generated_at": "2026-03-12T12:00:00.000Z",
+  "checksum": "3c4cb02d4e1b601398f79a7c08bd1a60be0ec6a4e8b7fc6106749a937a44b65d",
+  "data": {
+    "updated_at": "2026-03-12T12:00:00.000Z",
+    "policies": [
+      {
+        "id": "missing_runtime_reference",
+        "description": "Block command/runtime references that do not resolve to a real script.",
+        "inputs": ["drift-detector", "commands-corpus"],
+        "condition": "DRIFT-MISSING-RUNTIME-SCRIPT present",
+        "severity": "CRITICAL",
+        "action": "block",
+        "mode": "enforced",
+        "exception_path": null,
+        "waiver_allowed": false,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "gate_without_evidence",
+        "description": "Block gates that do not emit schema, version, and generated evidence metadata.",
+        "inputs": ["framework-health", "gate-artifacts"],
+        "condition": "required gate missing schema/version/evidence.generated_at",
+        "severity": "CRITICAL",
+        "action": "block",
+        "mode": "enforced",
+        "exception_path": null,
+        "waiver_allowed": false,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "deprecated_but_still_referenced",
+        "description": "Block deprecated artifacts that still have live consumers outside the allowed shim path.",
+        "inputs": ["runtime-portfolio", "deprecations", "script-usage-audit"],
+        "condition": "lifecycle=deprecated and active references remain",
+        "severity": "CRITICAL",
+        "action": "block",
+        "mode": "enforced",
+        "exception_path": "waiver_ttl_30d_with_replacement",
+        "waiver_allowed": true,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "unknown_owner",
+        "description": "Warn when an artifact has no accountable owner.",
+        "inputs": ["runtime-portfolio", "script-usage-audit"],
+        "condition": "owner missing or unknown_owner",
+        "severity": "MEDIUM",
+        "action": "warn",
+        "mode": "advisory",
+        "exception_path": "temporary_waiver_ttl_30d",
+        "waiver_allowed": true,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "orphan_script_age",
+        "description": "Mark orphan scripts as archive/remove candidates once age thresholds are crossed.",
+        "inputs": ["script-usage-audit", "git-history"],
+        "condition": "status=ORPHAN and age>=30d",
+        "severity": "MEDIUM",
+        "action": "archive-candidate",
+        "mode": "advisory",
+        "exception_path": "waiver_with_retention_reason",
+        "waiver_allowed": true,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "stub_on_operational_surface",
+        "description": "Warn when a public or operational artifact is still a stub and invalidate readiness.",
+        "inputs": ["runtime-portfolio", "stub-detector"],
+        "condition": "surface in {public,operational} and implementation_status=stub",
+        "severity": "HIGH",
+        "action": "warn",
+        "mode": "advisory",
+        "exception_path": "waiver_ttl_14d",
+        "waiver_allowed": true,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "certification_expired",
+        "description": "Invalidate certifications when TTL expires or the certified state hash changes.",
+        "inputs": ["certification-records", "policy-report", "health-report"],
+        "condition": "now>expires_at or state_hash mismatch or failed prerequisite",
+        "severity": "HIGH",
+        "action": "invalidate-cert",
+        "mode": "always_enforced",
+        "exception_path": null,
+        "waiver_allowed": false,
+        "owner": "mais_tech_excell"
+      },
+      {
+        "id": "public_contract_without_tests",
+        "description": "Warn when a public/operational artifact has no explicit test trace.",
+        "inputs": ["runtime-portfolio", "test-corpus"],
+        "condition": "public_contract=true and tests empty or unresolved",
+        "severity": "MEDIUM",
+        "action": "warn",
+        "mode": "advisory",
+        "exception_path": "waiver_ttl_30d",
+        "waiver_allowed": true,
+        "owner": "mais_tech_excell"
+      }
+    ]
+  }
+}

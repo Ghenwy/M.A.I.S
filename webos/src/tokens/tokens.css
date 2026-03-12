@@ -91,16 +91,16 @@
   /* --- Accent --- */
   --os-accent:              var(--mais-blue);
   --os-accent-hover:        var(--mais-blue-dark);
-  --os-accent-pressed:      #0F5CAD;
+  --os-accent-pressed:      var(--mais-blue-dark);
   --os-accent-subtle:       rgba(30, 144, 255, 0.10);
   --os-accent-on:           var(--mais-white);          /* text on accent bg */
 
   /* --- Semantic Colors --- */
-  --os-success:             #32CD32;
+  --os-success:             var(--mais-success);
   --os-success-subtle:      rgba(50, 205, 50, 0.10);
-  --os-warning:             #F5A623;
+  --os-warning:             var(--mais-warning);
   --os-warning-subtle:      rgba(245, 166, 35, 0.10);
-  --os-error:               #E63946;
+  --os-error:               var(--mais-error);
   --os-error-subtle:        rgba(230, 57, 70, 0.10);
   --os-info:                var(--mais-blue);
   --os-info-subtle:         var(--os-accent-subtle);
@@ -163,6 +163,13 @@
    ============================================================ */
 :root.dark,
 [data-theme="dark"] {
+  /* --- Dark Mode Brand Overrides (semantic variants for accessibility) --- */
+  --os-dark-blue-hover:         #7EC8FF;    /* lighter blue for dark mode hover/active states */
+  --os-dark-blue-pressed:       #4A9FE8;    /* medium blue for dark mode pressed states */
+  --os-dark-success:            #3CB371;    /* medium sea green for dark mode success */
+  --os-dark-warning:            #D4A017;    /* dark goldenrod for dark mode warning */
+  --os-dark-error:              #F87171;    /* light red for dark mode error */
+
   /* --- Surfaces --- */
   --os-surface-base:        rgba(10, 10, 28, 1.0);      /* near-black desktop */
   --os-surface-raised:      rgba(22, 22, 48, 0.95);     /* windows, cards */
@@ -192,21 +199,21 @@
   --os-text-inverse:        rgba(11, 11, 69, 0.95);
   --os-text-accent:         var(--mais-blue-light);
   --os-text-link:           var(--mais-blue-light);
-  --os-text-link-hover:     #7EC8FF;
+  --os-text-link-hover:     var(--os-dark-blue-hover);
 
   /* --- Accent --- */
   --os-accent:              var(--mais-blue-light);
-  --os-accent-hover:        #7EC8FF;
-  --os-accent-pressed:      #4A9FE8;
+  --os-accent-hover:        var(--os-dark-blue-hover);
+  --os-accent-pressed:      var(--os-dark-blue-pressed);
   --os-accent-subtle:       rgba(90, 176, 255, 0.12);
   --os-accent-on:           rgba(11, 11, 69, 0.95);
 
   /* --- Semantic Colors --- */
-  --os-success:             #3CB371;
+  --os-success:             var(--os-dark-success);
   --os-success-subtle:      rgba(60, 179, 113, 0.12);
-  --os-warning:             #D4A017;
+  --os-warning:             var(--os-dark-warning);
   --os-warning-subtle:      rgba(212, 160, 23, 0.12);
-  --os-error:               #F87171;
+  --os-error:               var(--os-dark-error);
   --os-error-subtle:        rgba(248, 113, 113, 0.12);
   --os-info:                var(--mais-blue-light);
   --os-info-subtle:         var(--os-accent-subtle);
@@ -268,6 +275,17 @@
    4. STRUCTURAL TOKENS (mode-invariant)
    ============================================================ */
 :root {
+  /* --- Z-Index Scale (stacking context) --- */
+  --z-dropdown:             100;     /* dropdowns, context menus */
+  --z-sticky:               200;     /* sticky headers, sidebars */
+  --z-fixed:                500;     /* fixed nav, persistent overlays */
+  --z-modal-backdrop:       900;     /* modal scrim background */
+  --z-modal:                1000;    /* modals, dialogs */
+  --z-popover:              1200;    /* popovers, tooltips with backdrop */
+  --z-tooltip:              1300;    /* floating tooltips */
+  --z-notification:         1400;    /* toast notifications, alerts */
+  --z-debug:                9999;    /* debug overlays (scanlines, etc.) */
+
   /* --- Border Radius --- */
   --os-radius-xs:           3px;
   --os-radius-sm:           6px;

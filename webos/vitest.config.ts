@@ -19,7 +19,7 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.ts'],
-    exclude: ['e2e/**', 'node_modules/**', 'dist/**'],
+    exclude: ['e2e/**', 'src/__tests__/e2e/**', 'node_modules/**', 'dist/**'],
     environment: 'jsdom',
     globals: true,
     coverage: {

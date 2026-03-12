@@ -4,18 +4,14 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import {
+    mapHealthFindingsToRemediationIssues,
+    type HealthReportLike,
+    type RemediationIssue
+  } from '../report-mappers';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
-
-  interface RemediationIssue {
-    id: string;
-    severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-    type: string;
-    description: string;
-    file?: string;
-    status: 'open' | 'in_progress' | 'resolved';
-  }
 
   let issues = $state<RemediationIssue[]>([]);
   let loading = $state(true);
@@ -37,8 +33,8 @@
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(reportPath)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
-        const report = JSON.parse(json.data) as { issues?: { id: string; severity: string; type: string; description: string; file?: string }[] };
-        issues = (report.issues ?? []).map(i => ({ ...i, status: 'open' } as RemediationIssue));
+        const report = JSON.parse(json.data) as HealthReportLike;
+        issues = mapHealthFindingsToRemediationIssues(report);
       }
     } catch { /* no issues file */ }
     loading = false;

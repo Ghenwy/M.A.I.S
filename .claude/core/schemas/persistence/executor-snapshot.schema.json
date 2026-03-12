@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/executor-snapshot.schema.json",
+  "title": "Executor Snapshot",
+  "type": "object",
+  "required": ["subphase_id", "timestamp", "phase", "agent"],
+  "properties": {
+    "subphase_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "phase": { "type": "string", "minLength": 1 },
+    "agent": { "type": "string", "minLength": 1 },
+    "duration_seconds": { "type": "number" },
+    "result": { "type": "string" },
+    "dod_verified": { "type": "array", "items": { "type": "string" } },
+    "dod_missing": { "type": "array", "items": { "type": "string" } },
+    "evidence_paths": { "type": "array", "items": { "type": "string" } },
+    "files_modified": { "type": "array", "items": { "type": "string" } },
+    "tests_affected": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": "string" }
+  },
+  "additionalProperties": true
+}

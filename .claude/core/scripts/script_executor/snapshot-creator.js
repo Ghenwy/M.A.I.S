@@ -13,7 +13,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
+const { readJson, writeJson } = require('../shared/file-utils');
+const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -118,7 +119,10 @@ function createSnapshot(options) {
   const snapshotPath = path.join(snapshotsDir, `${subphaseId}.json`);
 
   try {
-    fs.writeFileSync(snapshotPath, JSON.stringify(snapshot, null, 2));
+    writeVersionedJsonFile(snapshotPath, snapshot, {
+      schema: 'executor-snapshot.v1',
+      producer: 'snapshot-creator'
+    });
   } catch (e) {
     return {
       success: false,
@@ -145,6 +149,8 @@ function createSnapshot(options) {
       // Check for existing snapshot entry
       const existingIndex = progress.snapshots.findIndex(s => s.subphase_id === subphaseId);
       const snapshotRef = {
+        schema: 'progress-snapshot-ref.v1',
+        version: 'v1',
         subphase_id: subphaseId,
         timestamp: timestamp,
         snapshot_path: path.relative(PROJECT_ROOT, snapshotPath).replace(/\\/g, '/')
@@ -155,8 +161,7 @@ function createSnapshot(options) {
       } else {
         progress.snapshots.push(snapshotRef);
       }
-
-      fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
+      writeJson(progressPath, progress, true);
     } catch (e) {
       // Non-fatal: snapshot created but progress not updated
       console.error(`Warning: Could not update progress file: ${e.message}`);
@@ -405,4 +410,3 @@ module.exports = {
   listSnapshots,
   extractPhase
 };
-

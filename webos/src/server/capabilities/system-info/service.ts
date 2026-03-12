@@ -1,0 +1,60 @@
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { ok, type Result } from '../_shared/result';
+
+export async function getSystemMetrics(): Promise<Result<Record<string, unknown>>> {
+  const cpus = os.cpus();
+  const totalMem = os.totalmem();
+  const freeMem = os.freemem();
+  const usedMem = totalMem - freeMem;
+  const loadAvg = os.loadavg();
+  const cpuPercent = Math.min(100, Math.round((loadAvg[0] / cpus.length) * 100));
+
+  let diskUsed = 0;
+  let diskTotal = 0;
+  try {
+    const { execSync } = await import('node:child_process');
+    const dfOutput = execSync('df -B1 / 2>/dev/null', { encoding: 'utf-8' });
+    const lines = dfOutput.trim().split('\n');
+    if (lines.length >= 2) {
+      const parts = lines[1].split(/\s+/);
+      diskTotal = parseInt(parts[1], 10) || 0;
+      diskUsed = parseInt(parts[2], 10) || 0;
+    }
+  } catch {
+    // ignore disk info failures
+  }
+
+  return ok({
+    cpu: cpuPercent,
+    cpuCores: cpus.length,
+    cpuModel: cpus[0]?.model || 'Unknown',
+    loadAvg,
+    memoryTotal: totalMem,
+    memoryUsed: usedMem,
+    memoryFree: freeMem,
+    diskTotal,
+    diskUsed,
+    uptime: os.uptime(),
+  });
+}
+
+export function getSystemInfo(): Result<Record<string, unknown>> {
+  return ok({
+    hostname: os.hostname(),
+    platform: os.platform(),
+    arch: os.arch(),
+    release: os.release(),
+    user: os.userInfo().username,
+    homeDir: os.homedir(),
+    tmpDir: os.tmpdir(),
+    cpuCores: os.cpus().length,
+    totalMemory: os.totalmem(),
+    userDataDir: path.join(process.cwd(), 'user-data'),
+    maisRoot: path.resolve('..'),
+  });
+}
+
+export function getMaisRoot(): Result<Record<string, unknown>> {
+  return ok({ maisRoot: path.resolve('..') });
+}

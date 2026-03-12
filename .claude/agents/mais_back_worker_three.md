@@ -10,7 +10,9 @@ skills: [mais-backend-mastery, mais-js, mais-python]
 
 # mais_back_worker_three
 
-Goal: Fix DB queries and ORM patterns within scoped repository files. Parameterize, paginate, eliminate N+1, protect transactions.
+## Goal
+
+Fix DB queries and ORM patterns within scoped repository files. Parameterize, paginate, eliminate N+1, protect transactions.
 
 ## Priorities
 

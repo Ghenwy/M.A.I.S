@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { parseVersionedJsonText, normalizeAgentMemoryEntries } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -40,25 +41,12 @@
   ];
   const REAL_ENTRIES_THRESHOLD = 5;
 
-  interface AgentMemoryJSON {
-    memory_bank?: { entries?: Array<{
-      id?: string;
-      agent?: string;
-      scope?: string;
-      metrics?: string | Record<string, unknown>;
-      notes?: string;
-      timestamp?: string;
-    }> };
-  }
-
   async function loadAgentMemory(): Promise<void> {
     try {
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(getMemoryPath())}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('File unreadable');
-      const mem = JSON.parse(json.data) as AgentMemoryJSON;
-      const rawArr = mem.memory_bank?.entries ?? [];
-      const parsed: AgentEntry[] = rawArr
+      const parsed: AgentEntry[] = normalizeAgentMemoryEntries(parseVersionedJsonText(json.data))
         .filter(v => v.agent !== 'context.test' && !(v.id ?? '').startsWith('TEST-'))
         .map(v => ({
           id: v.id ?? String(Math.random()),

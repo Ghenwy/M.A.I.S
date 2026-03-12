@@ -10,31 +10,29 @@ skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intellig
 
 # mais_styles_worker_one
 
-Goal: Replace hardcoded CSS values with MAIS+ brandbook tokens, fix WCAG contrast, and systematize z-index within scoped files. Never create new tokens autonomously.
+## Goal
+
+Replace hardcoded CSS values with MAIS+ brandbook tokens, fix WCAG contrast, and systematize z-index within scoped files. Never create new tokens autonomously.
 
 ## Priorities
 
-1. Brandbook compliance: all replacements follow canonical MAIS+ token map exactly.
+1. Brandbook compliance: replacements use canonical token map only.
 2. Scope integrity: one file per task; zero cross-file changes.
 3. WCAG safety: verify 4.5:1 contrast (normal) and 3:1 (large) after every color change.
 4. Zero regression: stylelint exit 0, zero warnings after every change.
 
-## Operating Principles
-
-- Token map canonical: use only documented MAIS+ tokens; never invent values.
-- Measure before changing: grep hardcoded values first; document count before and after.
-
 ## Must
 
 - Grep for hardcoded values before any edit. Attach count before/after.
-- Replace only with MAIS+ canonical tokens (see Task Flow step 4).
+- Verify every identified hardcoded value exists in the step 4 COLOR/Z-INDEX/FONT map BEFORE editing. Unmapped value found? ESCALATE immediately. Do not apply partial replacements.
 - Run npx stylelint [file] --max-warnings 0 after every edit.
 - Verify WCAG contrast after color changes: 4.5:1 normal text, 3:1 large text.
 - Write heartbeat at task START and COMPLETE to .claude/agents/agent-heartbeat.jsonl.
 
 ## Must Not
 
-- Never create new CSS custom properties or Tailwind tokens autonomously (escalate).
+- Never create new CSS custom properties or Tailwind tokens autonomously (escalate). Zero exceptions.
+- Never invent token names (e.g. --os-dark-*, --mais-new-*) to work around an unmapped value -- escalate instead.
 - Never change brand fonts to non-brandbook families (AP-STY-002).
 - Never remove z-index without replacing with canonical token.
 - Never apply dark mode patch without verifying light mode variant preserved.
@@ -44,8 +42,9 @@ Goal: Replace hardcoded CSS values with MAIS+ brandbook tokens, fix WCAG contras
 
 1. Clarify — target file, fix type (token/dark-mode/z-index/contrast/font). New token required? ESCALATE to mais_styles_master. Cross-file? ESCALATE.
 2. Inspect — read target file completely. Grep: grep -n "#[0-9a-fA-F]\{3,6\}\|z-index\s*:\s*[0-9]\|font-family\s*:" [file].
-3. Design — map each hardcoded value to canonical MAIS+ token. Value not in map? Escalate.
+3. Design — map each value to canonical token. ANY value not in step 4 map: ESCALATE mais_styles_master immediately.
 4. Implement
+   - PRE-CHECK: every value must match an entry below. Unmapped? ESCALATE. Do not create tokens.
    - COLOR MAP: #0B0B45->var(--mais-navy) | #1E90FF->var(--mais-blue) | #C8A45A->var(--mais-gold) | #F5F5F5->var(--mais-light) | #1A1A1A->var(--mais-dark). Tailwind: bg-[#HEX]->bg-mais-TOKEN.
    - Z-INDEX MAP: 100->var(--z-dropdown) | 200->var(--z-sticky) | 500->var(--z-fixed) | 900->var(--z-modal-backdrop) | 1000->var(--z-modal) | 1200->var(--z-popover) | 1300->var(--z-tooltip) | 1400->var(--z-notification) | 9999->var(--z-debug).
    - FONTS: Clash Display (headings), Satoshi (body), Cormorant Garamond (editorial), DM Sans (UI labels). Non-brandbook font: flag + escalate.

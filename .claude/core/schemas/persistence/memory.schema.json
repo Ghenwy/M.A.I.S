@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/memory.schema.json",
+  "title": "Memory Documents",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["memory_bank"],
+      "properties": {
+        "memory_bank": {
+          "type": "object",
+          "required": ["entries"],
+          "properties": {
+            "version": { "type": "string" },
+            "compact_count": { "type": "number" },
+            "entries": {
+              "type": "array",
+              "items": { "type": "object" }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["knowledge_base"],
+      "properties": {
+        "knowledge_base": {
+          "type": "object",
+          "required": ["entries"],
+          "properties": {
+            "version": { "type": "string" },
+            "entries": {
+              "type": "array",
+              "items": { "type": "object" }
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "required": ["behaviors"],
+      "properties": {
+        "behaviors": {
+          "type": "object",
+          "required": ["sections"],
+          "properties": {
+            "version": { "type": "string" },
+            "sections": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "description": { "type": "string" },
+                  "positive": { "type": "array", "items": {} },
+                  "negative": { "type": "array", "items": {} }
+                },
+                "additionalProperties": true
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "learning": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": true
+    }
+  ]
+}

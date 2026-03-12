@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { normalizeAgentMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -50,8 +51,7 @@
       // Try to extract skill usage from agentMemory
       const memJson = await readMaisFile('.claude/Memory/agentMemory.json');
       if (memJson.ok && memJson.data) {
-        const mem = JSON.parse(memJson.data) as { entries?: Record<string, { scope?: string; notes?: string }> };
-        const entries = Object.values(mem.entries ?? {});
+        const entries = normalizeAgentMemoryEntries(parseVersionedJsonText(memJson.data));
         // Count skill mentions in scope/notes fields
         const counts: Record<string, number> = {};
         for (const e of entries) {

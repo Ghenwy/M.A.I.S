@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/history-line.schema.json",
+  "title": "History JSONL Line",
+  "type": "object",
+  "required": ["timestamp", "session_id", "agents"],
+  "properties": {
+    "timestamp": { "type": "string", "format": "date-time" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["agent"],
+        "properties": {
+          "agent": { "type": "string", "minLength": 1 },
+          "tier": { "type": "string" },
+          "scores": { "type": "object" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

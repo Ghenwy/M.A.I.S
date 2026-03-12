@@ -226,13 +226,13 @@ function main() {
 
     switch (params.output) {
       case 'json':
-
+        console.log(formatJSON(result));
         break;
       case 'markdown':
-
+        console.log(formatMarkdown(result));
         break;
       default:
-
+        console.log(formatText(result));
     }
   } catch (e) {
     console.error(`ERROR: ${e.message}`);

@@ -22,7 +22,7 @@
     state,
     isResizable = true,
     isDraggable = true,
-    zIndex = 1000,
+    zIndex,
     children,
   }: Props = $props();
 
@@ -52,7 +52,7 @@
     `top: ${isMaximized ? 0 : bounds.y}px`,
     `width: ${isMaximized ? '100vw' : `${bounds.width}px`}`,
     `height: ${isMaximized ? '100vh' : `${bounds.height}px`}`,
-    `z-index: ${zIndex}`,
+    `z-index: ${zIndex ?? 'var(--z-modal)'}`,
     `display: ${isVisible ? 'flex' : 'none'}`,
   ].join(';'));
 
@@ -128,7 +128,7 @@
 
   .resize-handle {
     position: absolute;
-    z-index: 10;
+    z-index: var(--z-fixed);
   }
 
   .resize-n  { top: 0;    left: 4px;   right: 4px;  height: 4px; }

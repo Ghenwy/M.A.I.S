@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { normalizeFrameworkMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -48,13 +49,7 @@
       );
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('unreadable');
-      interface FrameworkMemoryJSON {
-        knowledge_base?: { entries?: Array<{
-          id?: string; trigger?: string; details?: string; decision_rule?: string;
-        }> };
-      }
-      const mem = JSON.parse(json.data) as FrameworkMemoryJSON;
-      const rawEntries = mem.knowledge_base?.entries ?? [];
+      const rawEntries = normalizeFrameworkMemoryEntries(parseVersionedJsonText(json.data));
       const source = rawEntries.length < REAL_ENTRIES_THRESHOLD ? FIXTURE_ENTRIES : rawEntries;
 
       // Group by trigger field (becomes category)

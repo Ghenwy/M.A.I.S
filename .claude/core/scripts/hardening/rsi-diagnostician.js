@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readVersionedJsonFile, writeVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // --- Project root ---
 let searchDir = __dirname;
@@ -35,16 +36,17 @@ const ELIGIBLE_GRADES = ['B', 'C', 'D', 'CR'];
 
 function readJson(filePath, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return readVersionedJsonFile(filePath, fallback);
   } catch (e) {
     return fallback !== undefined ? fallback : null;
   }
 }
 
 function writeJson(filePath, data) {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  writeVersionedJsonFile(filePath, data, {
+    schema: 'rsi-diagnosis.v1',
+    producer: 'rsi-diagnostician'
+  });
 }
 
 function nowIso() {

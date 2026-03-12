@@ -123,7 +123,7 @@
   .search-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 5000;
+    z-index: var(--z-modal-backdrop);
     background: rgba(0, 0, 0, 0.40);
     display: flex;
     align-items: flex-start;

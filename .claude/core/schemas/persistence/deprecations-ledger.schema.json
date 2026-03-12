@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/deprecations-ledger.schema.json",
+  "title": "Deprecations Ledger",
+  "type": "object",
+  "required": ["deprecations"],
+  "properties": {
+    "updated_at": { "type": "string", "format": "date-time" },
+    "deprecations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "owner", "status", "replacement_path", "introduced_at", "remove_after"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "minLength": 1 },
+          "alias_shim": { "type": "boolean" },
+          "replacement_path": { "type": "string", "minLength": 1 },
+          "introduced_at": { "type": "string", "format": "date-time" },
+          "remove_after": { "type": "string", "format": "date-time" },
+          "backward_compatibility_test": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

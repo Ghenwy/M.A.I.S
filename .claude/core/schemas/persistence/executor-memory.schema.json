@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/executor-memory.schema.json",
+  "title": "Executor Memory",
+  "type": "object",
+  "required": ["failure_patterns", "session_history", "learning_stats"],
+  "properties": {
+    "sessions_analyzed": { "type": "number" },
+    "sessions_since_sync": { "type": "number" },
+    "failure_patterns": { "type": "array", "items": { "type": "object" } },
+    "escalation_history": { "type": "array", "items": { "type": "object" } },
+    "session_history": { "type": "array", "items": { "type": "object" } },
+    "learning_stats": { "type": "object" },
+    "agent_performance": { "type": "object" },
+    "graph_optimization": { "type": "object" },
+    "effort_tracking": { "type": "array", "items": { "type": "object" } },
+    "last_updated": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

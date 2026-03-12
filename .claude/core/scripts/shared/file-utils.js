@@ -10,6 +10,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const {
+  inferSchemaFromPath,
+  readVersionedJsonFile,
+  writeVersionedJsonFile
+} = require('./versioned-persistence');
 
 /**
  * @owner mais_tech_excell
@@ -19,17 +24,8 @@ const path = require('path');
  * @param {any} defaultValue - Value to return if file doesn't exist or fails to parse
  * @returns {any} Parsed JSON content or defaultValue
  */
-function readJson(filePath, defaultValue = null) {
-  try {
-    if (fs.existsSync(filePath)) {
-      const content = fs.readFileSync(filePath, 'utf8');
-      return JSON.parse(content);
-    }
-    return defaultValue;
-  } catch (e) {
-    if (defaultValue !== null) return defaultValue;
-    throw new Error(`Failed to read ${filePath}: ${e.message}`);
-  }
+function readJson(filePath, defaultValue = null, options = {}) {
+  return readVersionedJsonFile(filePath, defaultValue, options);
 }
 
 /**
@@ -47,15 +43,25 @@ function writeJson(filePath, data, atomic = true) {
     fs.mkdirSync(dir, { recursive: true });
   }
 
+  const schema = inferSchemaFromPath(filePath);
+  if (schema !== 'generic-document.v1') {
+    writeVersionedJsonFile(filePath, data, {
+      schema,
+      producer: 'file-utils.writeJson',
+      atomic
+    });
+    return;
+  }
+
   const jsonContent = JSON.stringify(data, null, 2);
 
   if (atomic) {
     const tempPath = `${filePath}.tmp`;
     fs.writeFileSync(tempPath, jsonContent, 'utf8');
     fs.renameSync(tempPath, filePath);
-  } else {
-    fs.writeFileSync(filePath, jsonContent, 'utf8');
+    return;
   }
+  fs.writeFileSync(filePath, jsonContent, 'utf8');
 }
 
 /**

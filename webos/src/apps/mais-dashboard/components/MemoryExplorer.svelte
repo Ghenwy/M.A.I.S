@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { flattenMemoryTierEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -103,12 +104,8 @@
     try {
       const json = await readMaisFile(tiers[tierIdx].path);
       if (!json.ok || !json.data) throw new Error('unreadable');
-      const parsed = JSON.parse(json.data) as Record<string, unknown>;
-      // Flatten to entries array
-      const entriesRaw = Object.values(parsed).find(v => v && typeof v === 'object' && !Array.isArray(v));
-      const entries = entriesRaw
-        ? Object.entries(entriesRaw as Record<string, unknown>).map(([k, v]) => ({ key: k, value: v }))
-        : Object.entries(parsed).map(([k, v]) => ({ key: k, value: v }));
+      const parsed = parseVersionedJsonText(json.data) as Record<string, unknown>;
+      const entries = flattenMemoryTierEntries(key as 'agent' | 'framework' | 'mais', parsed);
       tiers[tierIdx] = { ...tiers[tierIdx], entries, entryCount: entries.length, status: 'loaded' };
     } catch (e) {
       tiers[tierIdx] = { ...tiers[tierIdx], status: 'error', error: e instanceof Error ? e.message : 'read error' };

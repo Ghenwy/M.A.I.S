@@ -33,6 +33,6 @@
     }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],
-  "exclude": ["src/server/**/*.ts"],
+  "exclude": ["src/server/**/*.ts", "src/__tests__/e2e/**/*.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

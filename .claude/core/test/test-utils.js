@@ -54,15 +54,22 @@ function createCounters() {
 
   function warn(msg) {
     warnings++;
+    console.log(`${colors.yellow}[WARN]${colors.reset} ${msg}`);
   }
 
   function info(msg) {
+    console.log(`${colors.blue}[INFO]${colors.reset} ${msg}`);
+  }
+
+  function section(msg) {
+    console.log(`\n${colors.cyan}>>>${colors.reset} ${msg}`);
   }
 
   function summarize(label) {
     label = label || 'TEST';
 
     if (failed === 0) {
+      console.log(`${colors.green}[OK]${colors.reset} ${label} passed`);
     } else {
       console.log(colors.red + `[FAILURE] ${failed} test(s) failed` + colors.reset);
     }
@@ -74,7 +81,7 @@ function createCounters() {
     return { passed, failed, warnings };
   }
 
-  return { pass, fail, warn, info, summarize, getCounts };
+  return { pass, fail, warn, info, section, summarize, getCounts };
 }
 
 // ============================================================
