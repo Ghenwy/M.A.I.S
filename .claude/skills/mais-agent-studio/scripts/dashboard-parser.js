@@ -102,7 +102,8 @@ function parseWorkspaceIterations(workspacePath) {
       timestamp: parsed.metadata.timestamp || '',
       skillVersion: parsed.metadata.skill_version || parsed.metadata.skill_name || 'unknown',
       runs: parsed.runs || [],
-      runSummary: parsed.run_summary || {}
+      runSummary: parsed.run_summary || {},
+      agentsEvaluated: parsed.metadata.agents_evaluated || {}
     });
   }
 
@@ -151,30 +152,87 @@ function parseBenchmarkFile(benchmarkPath) {
 }
 
 /**
+ * Reads evals.json from the workspace and builds a Map<evalId, agentName>.
+ * Fix A fallback: extracts agent name from prompt text using regex mais_[a-z_]+.
+ * Returns empty Map if evals.json is missing or invalid.
+ *
+ * @param {string} workspacePath - Absolute path to workspace directory
+ * @returns {Map<number, string>} Map of eval ID to agent name
+ */
+function parseEvalsJson(workspacePath) {
+  const evalsPath = path.join(workspacePath, 'evals', 'evals.json');
+  if (!fs.existsSync(evalsPath)) return new Map();
+
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(evalsPath, 'utf8'));
+  } catch (err) {
+    process.stderr.write(`[dashboard-parser] Cannot parse evals.json: ${err.message}\n`);
+    return new Map();
+  }
+
+  const result = new Map();
+  const evals = parsed.evals || [];
+  for (const ev of evals) {
+    const agentName = extractAgentFromPrompt(ev.prompt || '');
+    if (agentName) result.set(ev.id, agentName);
+  }
+  return result;
+}
+
+/**
+ * Extracts an agent name (mais_xxx pattern) from a prompt string.
+ * Returns null if no MAIS agent name found.
+ *
+ * @param {string} prompt - Eval prompt text
+ * @returns {string|null} Agent name or null
+ */
+function extractAgentFromPrompt(prompt) {
+  const match = prompt.match(/\bmais_[a-z_]+\b/);
+  return match ? match[0] : null;
+}
+
+/**
+ * Resolves the agent name for a single run, using Fix B then Fix A then fallback.
+ * Fix B: run.agent_name || metadata.agents_evaluated[evalId]
+ * Fix A: evalsMap from evals.json
+ *
+ * @param {Object} run - Single run object from benchmark.json
+ * @param {Object} iterMetadata - metadata.agents_evaluated map (may be undefined)
+ * @param {Map<number, string>} evalsMap - From parseEvalsJson()
+ * @returns {string} Resolved agent name
+ */
+function resolveAgentName(run, iterMetadata, evalsMap) {
+  // Fix B — per-run field
+  if (run.agent_name && run.agent_name !== 'unknown') return run.agent_name;
+
+  // Fix B — metadata map
+  const evalKey = String(run.eval_id);
+  if (iterMetadata && iterMetadata[evalKey]) return iterMetadata[evalKey];
+
+  // Fix A — evals.json fallback
+  const fromEvals = evalsMap.get(run.eval_id);
+  if (fromEvals) return fromEvals;
+
+  return 'unknown';
+}
+
+/**
  * Extracts the primary agent name from a runs array.
- * Looks for metadata.agent_name first, then falls back to 'unknown'.
- * The agent name is the skill being evaluated (not the configuration key).
+ * Delegates to resolveAgentName for eval_id 1 as a convenience wrapper.
  *
  * @param {Object[]} runs - Array of run objects from benchmark.json
- * @param {Object} [metadata] - Benchmark metadata object (may contain agent_name)
+ * @param {Object} [metadata] - Benchmark metadata object
  * @returns {string} Agent name or 'unknown'
  */
 function detectAgentName(runs, metadata) {
-  if (metadata && metadata.agent_name) {
-    return metadata.agent_name;
+  if (metadata && metadata.agent_name) return metadata.agent_name;
+  const firstRun = runs.find(r => r.configuration && r.configuration.startsWith('with_skill'));
+  if (!firstRun) return 'unknown';
+  const agentsEval = metadata && metadata.agents_evaluated;
+  if (agentsEval && agentsEval[String(firstRun.eval_id)]) {
+    return agentsEval[String(firstRun.eval_id)];
   }
-
-  // Look for with_skill* run to extract skill identity
-  const withSkillRun = runs.find(r =>
-    r.configuration && r.configuration.startsWith('with_skill')
-  );
-
-  if (!withSkillRun) {
-    return 'unknown';
-  }
-
-  // Configuration: with_skill_v1.2.2 -> skill is the studio itself; no separate agent name
-  // If metadata has skill_name, use it
   return 'unknown';
 }
 
@@ -245,50 +303,50 @@ function extractWithSkillKey(runSummary) {
 
 /**
  * Aggregates per-agent stats from all iterations.
- * For mais-agent-studio workspace, the "agent" being tracked is the skill itself
- * across iterations; agent names come from metadata.agent_name if present,
- * otherwise from runs configuration keys.
+ * Resolves each run's agent name via the Fix B -> Fix A -> fallback chain.
+ * Each unique agent name becomes a separate AgentStats entry.
  *
  * @param {IterationData[]} iterations - Parsed iteration data array
+ * @param {string} workspacePath - Absolute path to workspace (for Fix A evals.json lookup)
  * @returns {AgentStats[]} Array of agent stats, one per unique agent found
  */
-function buildAgentStats(iterations) {
+function buildAgentStats(iterations, workspacePath) {
   const agentMap = new Map();
+  const evalsMap = workspacePath ? parseEvalsJson(workspacePath) : new Map();
 
   for (const iter of iterations) {
-    const runSummary = iter.runSummary || {};
-    const withSkillKey = extractWithSkillKey(runSummary);
-    if (!withSkillKey) continue;
-
-    const passRateMean = extractWithSkillPassRate(runSummary);
-    if (passRateMean === null) continue;
-
-    // Derive agent name from key or metadata
-    // For mais-agent-studio, the agent name is embedded in configuration keys
-    // Use the skill version as part of the identity
-    const skillVersionKey = iter.skillVersion || withSkillKey.replace('with_skill_', '') || 'mais-agent-studio';
-    const agentName = 'mais-agent-studio';
-
-    if (!agentMap.has(agentName)) {
-      agentMap.set(agentName, {
-        name: agentName,
-        tier: detectAgentTier(agentName),
-        evalCount: 0,
-        passRateHistory: [],
-        lastPassRate: 0,
-        lastGrade: 'D',
-        iterationsEvaluated: []
-      });
-    }
-
-    const stats = agentMap.get(agentName);
-    stats.passRateHistory.push(passRateMean);
-    stats.lastPassRate = passRateMean;
-    stats.lastGrade = computeGrade(passRateMean);
-    stats.iterationsEvaluated.push(iter.iteration);
-    stats.evalCount += (iter.runs || []).filter(r =>
+    const agentsEvaluated = iter.agentsEvaluated || {};
+    const withSkillRuns = (iter.runs || []).filter(r =>
       r.configuration && r.configuration.startsWith('with_skill')
-    ).length;
+    );
+
+    for (const run of withSkillRuns) {
+      const agentName = resolveAgentName(run, agentsEvaluated, evalsMap);
+      const passRate = run.result && typeof run.result.pass_rate === 'number'
+        ? run.result.pass_rate : null;
+      if (passRate === null) continue;
+
+      if (!agentMap.has(agentName)) {
+        agentMap.set(agentName, {
+          name: agentName,
+          tier: detectAgentTier(agentName),
+          evalCount: 0,
+          passRateHistory: [],
+          lastPassRate: 0,
+          lastGrade: 'D',
+          iterationsEvaluated: []
+        });
+      }
+
+      const stats = agentMap.get(agentName);
+      stats.passRateHistory.push(passRate);
+      stats.lastPassRate = passRate;
+      stats.lastGrade = computeGrade(passRate);
+      if (!stats.iterationsEvaluated.includes(iter.iteration)) {
+        stats.iterationsEvaluated.push(iter.iteration);
+      }
+      stats.evalCount++;
+    }
   }
 
   return Array.from(agentMap.values());
@@ -385,7 +443,7 @@ function countTotalEvals(iterations) {
  */
 function buildDashboardData(workspacePath) {
   const iterations = parseWorkspaceIterations(workspacePath);
-  const agents = buildAgentStats(iterations);
+  const agents = buildAgentStats(iterations, workspacePath);
   const modeUsage = computeModeUsage(workspacePath, iterations);
   const globalPassRate = computeGlobalPassRate(iterations);
   const totalEvals = countTotalEvals(iterations);
@@ -414,6 +472,9 @@ function buildDashboardData(workspacePath) {
 module.exports = {
   parseWorkspaceIterations,
   parseBenchmarkFile,
+  parseEvalsJson,
+  extractAgentFromPrompt,
+  resolveAgentName,
   detectAgentName,
   detectAgentTier,
   computeGrade,

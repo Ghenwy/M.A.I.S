@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-12 00:52 UTC                                                                   Total Commits: 518  
+|  Generated: 2026-03-12 01:05 UTC                                                                   Total Commits: 519  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 518 commits | 171 features | 142 fixes | Last: 12 mar 2026
+[R] 519 commits | 172 features | 142 fixes | Last: 12 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   317 commits  (45.3/day)
-|     Last 30d:  518 commits  (17.3/day)
-|     Last 90d:  518 commits  (5.8/day)
+|     Last 7d:   318 commits  (45.4/day)
+|     Last 30d:  519 commits  (17.3/day)
+|     Last 90d:  519 commits  (5.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (98)
 |   ------------------------------------------------------------------------
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
@@ -125,6 +125,7 @@
 |   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
 |   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
 |   [c52b5ca5] 12/03 - feat(skills): upgrade mais-agent-studio to v1.2.2 with token-center targeting
+|   [3566d11b] 12/03 - feat(mais-agent-studio): add DASHBOARD mode with visual tracking
 |
 |   [!] FIX (103)
 |   ------------------------------------------------------------------------
@@ -433,7 +434,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 440/1000
+|                                   Auto-generated from git log | Lines: 441/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
