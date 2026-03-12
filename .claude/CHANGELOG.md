@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-12 01:05 UTC                                                                   Total Commits: 519  
+|  Generated: 2026-03-12 07:36 UTC                                                                   Total Commits: 524  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 519 commits | 172 features | 142 fixes | Last: 12 mar 2026
+[R] 524 commits | 175 features | 143 fixes | Last: 12 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   318 commits  (45.4/day)
-|     Last 30d:  519 commits  (17.3/day)
-|     Last 90d:  519 commits  (5.8/day)
+|     Last 7d:   319 commits  (45.6/day)
+|     Last 30d:  524 commits  (17.5/day)
+|     Last 90d:  524 commits  (5.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (98)
+|   [*] NEW (101)
 |   ------------------------------------------------------------------------
 |   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
 |   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
@@ -126,11 +126,12 @@
 |   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
 |   [c52b5ca5] 12/03 - feat(skills): upgrade mais-agent-studio to v1.2.2 with token-center targeting
 |   [3566d11b] 12/03 - feat(mais-agent-studio): add DASHBOARD mode with visual tracking
+|   [1caaab91] 12/03 - feat(agents): migrate 9 Emerald worker agents to skeleton format within token budget
+|   [bad42679] 12/03 - feat(auth): implement JWT authentication middleware (BACK-04)
+|   [fffbceac] 12/03 - feat(Modal): add accessible dialog component with a11y fixes
 |
-|   [!] FIX (103)
+|   [!] FIX (102)
 |   ------------------------------------------------------------------------
-|   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
-|   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
 |   [513416ee] 04/03 - fix(agents): v2.1.6 — Sprint 2 remediation 3 weakest Emeralds to ENTERPRISE
 |   [45b57c13] 04/03 - fix(agents): standardize Masters post-LOC-reduction -- Emerald recovery + contract placem...
 |   [98c33815] 04/03 - fix(agents): micro-fix LOW findings post audit -- mais_front_two + mais_back_two
@@ -232,6 +233,7 @@
 |   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
 |   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
 |   [45562024] 11/03 - fix(benchmark): eliminate Phase 1 double-counting, add bridge CLI and JSON extraction
+|   [bb07b75a] 12/03 - fix(dashboard): resolve agent name placeholder in dashboard parser
 |
 |   [?] REFACTOR (20)
 |   ------------------------------------------------------------------------
@@ -278,7 +280,7 @@
 |   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
 |   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
 |
-|   [+] TEST (7)
+|   [+] TEST (8)
 |   ------------------------------------------------------------------------
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
@@ -287,15 +289,14 @@
 |   [aea83f3a] 09/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
+|   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (58)
 |   ------------------------------------------------------------------------
-|   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
-|   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
 |   [7a5e28fd] 04/03 - chore(agents): regenerate agents.json index post v2.1.6 upgrade
 |   [3cdfda48] 04/03 - chore(changelog): update CHANGELOG + metrics post Phase 5
 |   [af5484d4] 04/03 - chore(audit): Third Audit MAIS+ Agents v2.1.6 post Phase 1-5
@@ -372,8 +373,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Wed, Mar 4 - 1 commit(s)
-|       [!] FIX: 1
+|   [CAL] Wed, Mar 4 - 5 commit(s)
+|       [!] FIX: 3
+|       [~] CHORE: 2
 |
 |   [CAL] Tue, Mar 3 - 35 commit(s)
 |       [=] OTHER: 4
@@ -434,7 +436,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 441/1000
+|                                   Auto-generated from git log | Lines: 443/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
