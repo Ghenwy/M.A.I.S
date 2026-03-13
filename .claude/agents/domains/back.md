@@ -41,5 +41,30 @@ Node.js 20+ / Python 3.11+ / Java 21 | Express / FastAPI / Spring Boot 3 | Postg
 - Input validation: zod / pydantic / joi at system boundaries
 - JWT: HS256/RS256, exp mandatory, refresh token rotation
 
+## Message Queue Patterns
+- BullMQ (Node.js): Redis-backed, reliable jobs, rate limiting, concurrency control
+- RabbitMQ: AMQP 0-9-1, exchanges (direct/topic/fanout), dead-letter queues mandatory
+- Kafka: event streaming, partitioned topics, consumer groups, at-least-once semantics
+- All queues: explicit retry policy, DLQ for failed messages, idempotent consumers
+- Message schema: versioned (v1/v2), backward-compatible, JSON Schema validation
+
+## Distributed Transaction Patterns
+- SAGA pattern: orchestration (central coordinator) or choreography (event-driven)
+- Transactional outbox: write event + data in same DB transaction, relay async
+- Compensating transactions: define rollback action for each SAGA step
+- No distributed locks unless absolutely required (prefer optimistic concurrency)
+
+## API Lifecycle and Versioning
+- Deprecation cycle: announce -> deprecation header (Sunset: date) -> 6-month window -> remove
+- API versioning: URL path (/v1/) preferred, Accept header for content negotiation
+- Breaking change: requires new version, migration guide, consumer notification
+- Zero-downtime migration: expand-contract pattern (add new -> migrate consumers -> remove old)
+
+## Connection Pool Governance
+- Pool size: min 2, max 10 (configurable via DB_POOL_MIN / DB_POOL_MAX env vars)
+- Idle timeout: 10s. Max lifetime: 30min. Eviction on validation failure
+- Startup: validate pool connectivity. Fail fast if DB unreachable
+- Monitoring: log pool exhaustion events, track wait times
+
 ---
 *MAIS+ Framework v2.1 | Domain Pack: Backend*

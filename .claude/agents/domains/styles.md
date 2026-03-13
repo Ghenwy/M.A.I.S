@@ -47,5 +47,46 @@
 - no-invalid-at-rules: error | color-no-invalid-hex: error
 - declaration-no-important: warning (usar en MAIS+ tokens solamente si necesario)
 
+## Animation Gating (5 checks before approval)
+1. prefers-reduced-motion respetado (fallback: opacity-only or no animation)
+2. Duration within token limits (micro: 100-200ms, page: 300-500ms)
+3. No parpadeo >3Hz (riesgo fotosensibilidad, WCAG 2.3.1)
+4. No animation >1s sin opcion de pausa/skip
+5. GPU-accelerated properties only (transform, opacity) — no animate width/height/top/left
+
+## Animation Duration/Easing Tokens
+- --mais-duration-micro: 100ms (hover, focus, small state changes)
+- --mais-duration-sm: 200ms (button press, toggle, dropdown)
+- --mais-duration-md: 300ms (panel slide, accordion expand)
+- --mais-duration-lg: 500ms (page transitions, modal enter/exit)
+- --mais-ease-default: cubic-bezier(0.4, 0, 0.2, 1) (material standard)
+- --mais-ease-in: cubic-bezier(0.4, 0, 1, 1) (exit only)
+- --mais-ease-out: cubic-bezier(0, 0, 0.2, 1) (enter only)
+
+## CSS @layer Order
+```css
+@layer reset, tokens, base, components, utilities, overrides;
+```
+- reset: normalize/reset styles
+- tokens: CSS custom properties from brandbook
+- base: element-level styles (body, h1-h6, a, p)
+- components: BEM blocks, scoped component styles
+- utilities: Tailwind utilities
+- overrides: emergency overrides (must be documented)
+
+## Token Deprecation Protocol
+- Announce: add /* DEPRECATED: use --mais-{new-token} instead */ comment
+- Migration window: 2 sprints minimum
+- Audit: grep for deprecated token usage across all consumers
+- Remove: only after zero usage confirmed + mais_front_master notified
+- ADR required for any token removal affecting >3 components
+
+## Framer Motion / Animation Library Guidelines
+- Prefer CSS transitions for simple state changes (hover, focus, active)
+- Framer Motion: only for complex orchestrated animations (stagger, layout, shared)
+- AnimatePresence: required for exit animations (mount/unmount cycles)
+- Variants: define named states (initial, animate, exit) for consistency
+- Performance: will-change on animated elements, no forced reflow in animation callbacks
+
 ---
 *MAIS+ Framework v2.1 | Domain Pack: Styles*

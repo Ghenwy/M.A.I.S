@@ -44,6 +44,41 @@
 - pip-audit para Python projects
 - Pin versions en lock files (package-lock.json / poetry.lock)
 - No dependencies con CRITICAL CVE sin parche disponible
+- SBOM generation: npm sbom / cyclonedx-node para inventario de dependencias
+
+## CVE Triage SLA
+- CRITICAL (CVSS >=9.0): P0, remediation <24h, feature freeze until patched
+- HIGH (CVSS 7.0-8.9): P1, remediation <72h
+- MEDIUM (CVSS 4.0-6.9): P2, remediation <2 weeks
+- LOW (CVSS <4.0): P3, batch with next maintenance cycle
+- Unpatched CRITICAL: escalate mais_cto, block all deploys to affected services
+
+## Incident Response Protocol (P0-SEQ)
+- Sequence: Detect -> Revoke -> Isolate -> Escalate -> Contain -> Investigate -> Remediate -> Report
+- Revoke BEFORE clean: exposed credential = immediate revocation, then git history cleanup
+- 15min response window for P0. Incident channel mandatory
+- Post-mortem within 48h. Include: timeline, root cause, remediation, prevention measures
+- Credential rotation: all secrets in same scope as compromised credential
+
+## Periodic Audit Cadence
+- Weekly: automated dependency scan (npm audit / pip-audit in CI)
+- Monthly: manual secrets sweep (grep -r patterns for hardcoded tokens)
+- Quarterly: OWASP Top 10 posture review per service
+- Per-release: security review for new auth endpoints, PII fields, external integrations
+
+## Secrets Detection Patterns
+- grep -rn "password\s*=\s*['\"]" --include="*.{js,ts,py}" .
+- grep -rn "api_key\s*=\s*['\"]" --include="*.{js,ts,py}" .
+- grep -rn "secret\s*=\s*['\"]" --include="*.{js,ts,py}" .
+- grep -rn "ghp_\|gho_\|github_pat_" --include="*.{js,ts,py,json}" .
+- Automated: eslint-plugin-no-secrets, detect-secrets (Python)
+
+## Input Validation Standards
+- System boundaries only: API endpoints, webhook handlers, external data consumers
+- Schema-first: zod (TS), pydantic (Python), joi (Node.js)
+- Reject early: invalid input returns 400 with typed error, never reaches business logic
+- Sanitize before storage: trim, normalize Unicode, reject control characters
+- Never trust client-side validation alone
 
 ---
 *MAIS+ Framework v2.1 | Domain Pack: Security*
