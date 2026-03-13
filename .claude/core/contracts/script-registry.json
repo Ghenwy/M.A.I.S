@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-03-13T10:29:20.508Z",
-  "checksum": "e4422aa8c165a84136cd21e468af8fb76fb0137aa33568991ddc86b0ceb267d5",
+  "generated_at": "2026-03-13T10:39:53.205Z",
+  "checksum": "64dc87892baca63e1bcc6df060029b54bdd8006f483debdd2c0517a6232f4728",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-03-13T10:29:20.495Z",
+    "updated_at": "2026-03-13T10:39:53.182Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",

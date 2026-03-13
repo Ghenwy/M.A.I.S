@@ -64,7 +64,7 @@ function stripVolatileFields(value) {
 
   const copy = {};
   for (const [key, nested] of Object.entries(value)) {
-    if (key === 'updated_at' || key === 'generated_at') {
+    if (key === 'updated_at' || key === 'generated_at' || key === 'age_days') {
       continue;
     }
     copy[key] = stripVolatileFields(nested);
