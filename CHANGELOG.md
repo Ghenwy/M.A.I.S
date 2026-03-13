@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 10:11 UTC                                                                   Total Commits: 544  
+|  Generated: 2026-03-13 10:32 UTC                                                                   Total Commits: 547  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 544 commits | 187 features | 150 fixes | Last: 13 mar 2026
+[R] 547 commits | 189 features | 150 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  544 commits  (18.1/day)
-|     Last 90d:  544 commits  (6.0/day)
+|     Last 7d:   277 commits  (39.6/day)
+|     Last 30d:  547 commits  (18.2/day)
+|     Last 90d:  547 commits  (6.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
@@ -122,6 +122,8 @@
 |   [8627bf45] 12/03 - feat: Add comprehensive integration test reports for authentication service
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
+|   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
+|   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |
 |   [!] FIX (90)
 |   ------------------------------------------------------------------------
@@ -267,7 +269,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (44)
+|   [~] CHORE (45)
 |   ------------------------------------------------------------------------
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
@@ -313,6 +315,7 @@
 |   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
 |   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
+|   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
 |
 |   [=] OTHER (7)
 |   ------------------------------------------------------------------------
@@ -395,7 +398,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 402/1000
+|                                   Auto-generated from git log | Lines: 405/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

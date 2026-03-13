@@ -159,6 +159,10 @@ const realFiles = [
 ];
 
 for (const file of realFiles) {
+  if (!fs.existsSync(file.path)) {
+    warn(`${file.name} not present in this environment — skip`);
+    continue;
+  }
   try {
     const payload = readVersionedJsonFile(file.path, null);
     assert(Boolean(payload), `${file.name} loads through readVersionedJsonFile`);

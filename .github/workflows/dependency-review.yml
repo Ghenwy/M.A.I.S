@@ -16,6 +16,9 @@ jobs:
   dependency-review:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    # continue-on-error: dependency graph requires GitHub Advanced Security
+    # on public repos it may require enabling in repo settings first
+    continue-on-error: true
 
     steps:
       - name: Checkout repository
