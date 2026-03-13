@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 14:27 UTC                                                                   Total Commits: 556  
+|  Generated: 2026-03-13 14:36 UTC                                                                   Total Commits: 557  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 556 commits | 192 features | 154 fixes | Last: 13 mar 2026
+[R] 557 commits | 192 features | 155 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   275 commits  (39.3/day)
-|     Last 30d:  556 commits  (18.5/day)
-|     Last 90d:  556 commits  (6.2/day)
+|     Last 30d:  557 commits  (18.6/day)
+|     Last 90d:  557 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -127,7 +127,6 @@
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [c9de33ce] 05/03 - fix(webos): rate limiter 429 + theme toggle + MetricsService singleton
 |   [5db7417b] 05/03 - fix(mais-dashboard): 9 boss-feedback fixes -- greens, data keys, terminal, layout
 |   [4998a301] 05/03 - fix(mais-dashboard): round2 -- donut math, agent-usage widget, heatmap layout, telegram a...
 |   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
@@ -219,6 +218,7 @@
 |   [8f063a9b] 13/03 - fix(ci): strip age_days from portfolio sync comparison
 |   [c4b159c0] 13/03 - fix(ci): regenerate script-registry without settings.local.json references
 |   [e448e7ad] 13/03 - fix(ci): resolve policy-portfolio-sync in_sync:false on CI
+|   [366446e7] 13/03 - fix(skills): replace node -e with heredoc in mais-git-sync JSON validator
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -329,9 +329,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 24 commit(s)
+|   [CAL] Thu, Mar 5 - 25 commit(s)
 |       [*] NEW: 5
-|       [!] FIX: 7
+|       [!] FIX: 8
 |       [~] CHORE: 6
 |       [=] OTHER: 3
 |       [#] DOCS: 2

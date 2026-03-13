@@ -1,5 +1,10 @@
 ---
 description: QA testing rules for scope matrix gates (PoC/MVP/Production), minimum coverage gates, excellence targets, test pyramid distribution, mocks, flaky test zero tolerance, and a11y requirements
+id: RULE-QA-001
+domain: qa
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # QA Testing Rules -- MAIS+ v10.3.2
 

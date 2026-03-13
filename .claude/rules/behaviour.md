@@ -1,5 +1,10 @@
 ---
 description: AI-first behaviour rules for contracts/lists/decisions, mandatory evidence, no-simulation verification, response format, subagent dispatch (+3 steps mandatory), structured decision process (+4 steps mandatory), and error memory protocol
+id: RULE-ALL-002
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # Behaviour Rules -- MAIS+ v10.3.2
 
