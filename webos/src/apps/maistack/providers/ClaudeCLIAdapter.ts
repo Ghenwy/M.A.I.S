@@ -34,9 +34,12 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     this.abortControllers.set(conversationId, abortController);
 
     // Build claude CLI args
-    const args: string[] = ['--output-format', 'stream-json', '--print'];
+    const args: string[] = ['--dangerously-skip-permissions', '--output-format', 'stream-json', '--print'];
     if (opts?.model) {
       args.push('--model', opts.model);
+    }
+    if (opts?.resumeId) {
+      args.push('--resume', opts.resumeId);
     }
     args.push('--', message);
 
@@ -74,9 +77,15 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const stdout = json.stdout ?? '';
       const lines = stdout.split('\n').filter((l) => l.trim().length > 0);
 
+      let extractedSessionId: string | undefined;
+
       for (const line of lines) {
         try {
           const parsed = JSON.parse(line.trim()) as Record<string, unknown>;
+          // Capture session_id from any event that carries it
+          if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
+            extractedSessionId = parsed['session_id'] as string;
+          }
           const chunk = this.parseCliChunk(parsed);
           if (chunk) yield chunk;
         } catch {
@@ -93,7 +102,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      yield { type: 'done' };
+      yield { type: 'done', sessionId: extractedSessionId };
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
         yield { type: 'done' };

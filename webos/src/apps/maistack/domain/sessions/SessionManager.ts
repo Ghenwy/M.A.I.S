@@ -12,6 +12,7 @@ export interface SessionMeta {
   providerId: string;
   model?: string;
   messageCount: number;
+  claudeSessionId?: string;  // Claude CLI session ID for --resume
 }
 
 export interface Session extends SessionMeta {
@@ -115,6 +116,12 @@ export class SessionManager {
       this.deleteRaw(this.sessionPath(sessionId)),
       this.deleteRaw(this.metaPath(sessionId)),
     ]);
+  }
+
+  async updateMeta(sessionId: string, patch: Partial<SessionMeta>): Promise<void> {
+    const meta = await this.loadMeta(sessionId);
+    if (!meta) return;
+    await this.writeMeta({ ...meta, ...patch, id: meta.id });
   }
 
   private async loadMeta(sessionId: string): Promise<SessionMeta | null> {

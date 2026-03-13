@@ -7,6 +7,7 @@ import { mountTopPanel } from './TopPanel';
 import { mountDock, BUILT_IN_APPS } from './Dock';
 import { mountDesktopIcons } from './DesktopIcons';
 import { getMaisRoot } from '../services/MaisPathService';
+import { fetchWithCsrf } from '../services/CsrfService';
 import SearchOverlay from '../components/SearchOverlay.svelte';
 import Toast from '../components/Toast.svelte';
 import { NotificationService } from '../services/NotificationService';
@@ -159,7 +160,7 @@ export async function initShell(
       if (existsJson.data) return;
 
       // Launch daemon
-      await fetch('/api/shell/exec', {
+      await fetchWithCsrf('/api/shell/exec', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

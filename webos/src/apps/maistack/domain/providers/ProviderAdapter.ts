@@ -5,6 +5,7 @@ export interface SendOptions {
   model?: string;
   systemPrompt?: string;
   temperature?: number;
+  resumeId?: string;  // Claude CLI --resume <session-id>
 }
 
 export interface StreamChunk {
@@ -13,6 +14,7 @@ export interface StreamChunk {
   toolName?: string;
   toolInput?: unknown;
   error?: string;
+  sessionId?: string;  // Only for type: 'done' -- Claude CLI session ID
 }
 
 export interface HealthStatus {

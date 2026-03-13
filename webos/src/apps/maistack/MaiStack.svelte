@@ -99,6 +99,16 @@
         streamingMessageId = null;
         if (activeSessionId) {
           sessionMgr.saveMessage(activeSessionId, event.message).catch(() => {/* best-effort */});
+          // Persist Claude CLI session ID for future --resume
+          if (event.sessionId) {
+            const idx = sessions.findIndex((s) => s.id === activeSessionId);
+            if (idx !== -1 && !sessions[idx].claudeSessionId) {
+              sessions = sessions.map((s, i) =>
+                i === idx ? { ...s, claudeSessionId: event.sessionId } : s,
+              );
+              sessionMgr.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch(() => {/* best-effort */});
+            }
+          }
         }
       } else if (event.type === 'message:error') {
         streamingMessageId = null;
@@ -199,8 +209,12 @@
       }
     }
 
+    // Pass resumeId if the active session has a claudeSessionId from a prior exchange
+    const activeMeta = sessions.find((s) => s.id === convId);
+    const sendOpts = activeMeta?.claudeSessionId ? { resumeId: activeMeta.claudeSessionId } : undefined;
+
     try {
-      await engine.sendMessage(text, convId);
+      await engine.sendMessage(text, convId, sendOpts);
     } catch {
       // Error already emitted via message:error event
     }

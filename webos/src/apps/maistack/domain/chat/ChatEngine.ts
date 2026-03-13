@@ -13,6 +13,7 @@ export interface ChatEvent {
   chunk?: StreamChunk;
   conversationId?: string;
   error?: string;
+  sessionId?: string;  // Claude CLI session ID, present on message:done
 }
 
 export type ChatEventCallback = (event: ChatEvent) => void;
@@ -61,6 +62,7 @@ export class ChatEngine {
 
     const assistantId = randomUUID();
     let assistantContent = '';
+    let doneSessionId: string | undefined;
 
     const assistantMessage: Message = {
       id: assistantId,
@@ -84,6 +86,7 @@ export class ChatEngine {
           this.emit({ type: 'message:error', error: chunk.error, conversationId });
           throw new Error(chunk.error ?? 'Provider error');
         } else if (chunk.type === 'done') {
+          doneSessionId = chunk.sessionId;
           break;
         }
       }
@@ -97,7 +100,7 @@ export class ChatEngine {
     history.push(assistantMessage);
     this.history.set(conversationId, history);
 
-    this.emit({ type: 'message:done', message: assistantMessage, conversationId });
+    this.emit({ type: 'message:done', message: assistantMessage, conversationId, sessionId: doneSessionId });
     return assistantMessage;
   }
 
