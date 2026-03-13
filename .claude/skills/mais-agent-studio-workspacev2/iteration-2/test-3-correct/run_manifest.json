@@ -1,0 +1,13 @@
+{
+  "run_id": "iteration-2-test-3-correct",
+  "iteration": 2,
+  "origin": "v1-import",
+  "mode": "correct",
+  "eval_id": 3,
+  "eval_name": "correct-qa-worker-two",
+  "agent_name": "mais_qa_worker_two",
+  "configurations": [
+    "with_skill"
+  ],
+  "workspace_version": "2.0.0"
+}

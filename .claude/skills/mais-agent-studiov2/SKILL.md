@@ -44,6 +44,7 @@ Load only what you need:
 
 - `v1` stays untouched. All work lives under `.claude/skills/mais-agent-studiov2` and `.claude/skills/mais-agent-studio-workspacev2`.
 - Contract first. If docs, runtime, tests, or examples drift from `runtime/studio-contract.json`, fail parity before continuing.
+- Tier/model map is fixed by contract: emerald=`haiku/sonnet`, diamond=`sonnet`, master=`opus/sonnet`, challenger=`opus`.
 - Keep the external shape familiar: `SKILL.md`, `references/`, `scripts/`, `runtime/`, `workspace`.
 - Prefer compact outputs. Reliability comes from manifests, schemas, and checks, not verbose narration.
 

@@ -14,7 +14,7 @@ const {
   computeGrade,
   assembleBenchmarkReport,
   extractTaskGradingFromText
-} = require('../../scripts/hardening/grade-report-bridge');
+} = require('../runtime/grade-report-bridge');
 
 let passed = 0;
 let failed = 0;
@@ -206,6 +206,9 @@ check(computeGrade(49)  === 'D',  'computeGrade(49) = D');
   check(result.report.phase2_score === 78, 'assembleBenchmarkReport report.phase2_score = 78');
   check(typeof result.report.final_score === 'number', 'assembleBenchmarkReport report.final_score is a number');
   check(typeof result.report.grade === 'string', 'assembleBenchmarkReport report.grade is a string');
+  check(result.report.confidence && typeof result.report.confidence.score === 'number',
+    'assembleBenchmarkReport report.confidence.score is a number');
+  check(Array.isArray(result.report.learning_events), 'assembleBenchmarkReport report.learning_events is an array');
   check(Array.isArray(result.taskResults), 'assembleBenchmarkReport result.taskResults is an array');
 }
 

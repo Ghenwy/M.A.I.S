@@ -4,7 +4,7 @@
  *
  * This module handles infrastructure (loading tasks, filtering by tier/domain,
  * computing weights, generating JSON reports). The INTELLIGENCE of grading is
- * performed by the LLM examiner via mais-agent-studio skill using grading-protocol.md.
+ * performed by the LLM examiner via mais-agent-studiov2 using grading-protocol.md.
  *
  * RUNNABILITY_GAP: Real agent execution (executeTask) requires an active claude CLI session.
  * Use this module via subagent dispatch -- not as a standalone CLI in script context.
@@ -23,6 +23,7 @@ const { gradeTask, applyAntiInflation, classifyDefects } = require('./agent-grad
 const { CONTRACT, SKILL_DIR, WORKSPACE_DIR, REPORTS_DIR, AUTO_DEFENSE_TASKS_PATH } = require('./studio-contract');
 const { computeConfidence } = require('./confidence-scoring');
 const { applyLearningLoop } = require('./learning-loop');
+const { recordWorkspaceBenchmark } = require('./workspace-benchmark-recorder');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -449,6 +450,9 @@ if (require.main === module) {
   const benchmarkResult = runBenchmark({ agentName, tier, domain, tasks, agentManifest });
   const agg = aggregateResults(benchmarkResult.taskResults);
   const report = generateReport({ agentName, tier, domain, phase3Result: agg });
+  const workspaceRecord = process.env.MAIS_V2_RECORD_WORKSPACE === '0'
+    ? null
+    : recordWorkspaceBenchmark({ report, workspaceDir: WORKSPACE_DIR, mode: 'benchmark', evalName: 'native benchmark' });
 
   console.log(JSON.stringify({
     status: 'DONE',
@@ -457,7 +461,8 @@ if (require.main === module) {
     domain,
     score: agg.score,
     defects: agg.defects.length,
-    reportPath: path.join(REPORTS_DIR, report.filename || '')
+    reportPath: path.join(REPORTS_DIR, report.filename || ''),
+    workspaceRecord
   }, null, 2));
 }
 

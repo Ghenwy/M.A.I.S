@@ -1,4 +1,4 @@
-# Benchmark Tasks -- mais-agent-studio v2.0.0
+# Benchmark Tasks -- mais-agent-studiov2 v2.0.0
 
 Built-in task library for real agent execution benchmarks.
 Tasks are designed to reveal real strengths and weaknesses -- not to pass by default.

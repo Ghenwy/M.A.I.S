@@ -1,5 +1,5 @@
 'use strict';
-// @owner mais_back_one | @module dashboard-template | @domain mais-agent-studio
+// @owner mais_back_one | @module dashboard-template | @domain mais-agent-studiov2
 // Pure presentation layer: takes dashboard data object, returns complete HTML string.
 // No I/O, no side effects. Single export: generateDashboardHTML(data).
 // External deps: Google Fonts CDN (2 calls) + Chart.js 4.x CDN (1 call).
@@ -170,10 +170,12 @@ function buildRecentEvalsTable(iterations) {
       const gradeHex = gradeColor(grade);
       const confidence = iter.confidence && typeof iter.confidence.score === 'number' ? iter.confidence.score : '--';
       const origin = iter.origin || 'unknown';
+      const manifest = iter.runManifests && iter.runManifests.get(String(run.eval_id));
+      const agentLabel = run.agent_name || (manifest && manifest.agent_name) || iter.skillName || 'unknown';
 
       rows.push(`<tr>
         <td class="mono">${iter.iteration}</td>
-        <td>${escapeHtml(iter.skillVersion || 'unknown')}</td>
+        <td>${escapeHtml(agentLabel)}</td>
         <td>BENCHMARK</td>
         <td class="mono">${formatRate(pr)}</td>
         <td><span class="inline-grade" style="color:${gradeHex}">${grade}</span></td>

@@ -41,6 +41,16 @@ function extractApCodes(text) {
   return unique((text.match(/\bAP-[A-Z_]+-\d+\b/g) || []));
 }
 
+function extractMarkdownSection(body, header) {
+  const pattern = new RegExp('^##\\s+' + header.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'm');
+  const match = body.match(pattern);
+  if (!match) return '';
+  const start = match.index + match[0].length;
+  const rest = body.slice(start);
+  const nextHeader = rest.search(/^##\s+/m);
+  return (nextHeader === -1 ? rest : rest.slice(0, nextHeader)).trim();
+}
+
 function buildIntentFingerprint(filePath) {
   const content = fs.readFileSync(filePath, 'utf8');
   const { frontmatter, body } = parseFrontmatter(content);
@@ -48,9 +58,9 @@ function buildIntentFingerprint(filePath) {
   const agentName = path.basename(filePath, '.md');
   const tier = lib.detectTier(agentName);
   const description = parseDescription(fm.description || '');
-  const taskFlow = (body.match(/^##\s+Task Flow[\s\S]*?(?=^##\s+|\Z)/m) || [''])[0];
-  const mustNot = (body.match(/^##\s+Must Not[\s\S]*?(?=^##\s+|\Z)/m) || [''])[0];
-  const escalation = (body.match(/^##\s+Escalation[\s\S]*?(?=^##\s+|\Z)/m) || [''])[0];
+  const taskFlow = extractMarkdownSection(body, 'Task Flow');
+  const mustNot = extractMarkdownSection(body, 'Must Not');
+  const escalation = extractMarkdownSection(body, 'Escalation');
 
   return {
     agent_name: agentName,

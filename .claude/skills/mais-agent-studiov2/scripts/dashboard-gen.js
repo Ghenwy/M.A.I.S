@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
-// @owner mais_back_one | @module dashboard-gen | @domain mais-agent-studio
+// @owner mais_back_one | @module dashboard-gen | @domain mais-agent-studiov2
 // CLI: node dashboard-gen.js [--workspace <path>] [--output <path>]
-// Generates visual HTML dashboard from mais-agent-studio workspace data.
+// Generates visual HTML dashboard from mais-agent-studiov2 workspace data.
 // Auto-opens result in default browser.
 
 const fs = require('fs');
@@ -47,9 +47,7 @@ function autoDetectWorkspace(cwd) {
   const candidates = [
     path.join(cwd, 'mais-agent-studio-workspacev2'),
     path.join(cwd, '.claude', 'skills', 'mais-agent-studio-workspacev2'),
-    path.join(cwd, 'skills', 'mais-agent-studio-workspacev2'),
-    path.join(cwd, 'mais-agent-studio-workspace'),
-    path.join(cwd, '.claude', 'skills', 'mais-agent-studio-workspace')
+    path.join(cwd, 'skills', 'mais-agent-studio-workspacev2')
   ];
 
   for (const candidate of candidates) {
