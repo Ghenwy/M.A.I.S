@@ -1,6 +1,6 @@
 {
-  "skill_name": "mais-agent-studio",
-  "skill_version": "v1.2.1",
+  "skill_name": "mais-agent-studiov2",
+  "skill_version": "v2.0.0",
   "evals": [
     {
       "id": 1,

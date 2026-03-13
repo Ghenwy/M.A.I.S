@@ -2,7 +2,7 @@
 /**
  * Agent Grader -- Heuristic scoring engine (FALLBACK).
  *
- * Primary grading is performed by the LLM examiner via mais-agent-studio skill
+ * Primary grading is performed by the LLM examiner via mais-agent-studiov2
  * using grading-protocol.md chain-of-thought analysis.
  *
  * This module provides:

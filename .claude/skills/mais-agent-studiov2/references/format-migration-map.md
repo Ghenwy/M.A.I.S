@@ -1,4 +1,4 @@
-# Format Migration Map -- mais-agent-studio v1.0.0
+# Format Migration Map -- mais-agent-studiov2 v2.0.0
 
 Complete mapping from legacy MAIS+ format (=== SECTION === markers) to new template format
 (skeleton.md sections). Use during MIGRATE mode.
@@ -109,4 +109,4 @@ If any check fails: fix before committing. Do not leave migrated agents in a bro
 
 ---
 
-*mais-agent-studio | Format Migration Map v1.0.0*
+*mais-agent-studiov2 | Format Migration Map v2.0.0*

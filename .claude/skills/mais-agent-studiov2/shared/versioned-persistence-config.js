@@ -38,16 +38,16 @@ const ISSUE_89_TARGETS = [
   { schema: 'mais-memory.v1', relativePath: '.claude/Memory/maisMemory.json', kind: 'json' },
   { schema: 'executor-memory.v1', relativePath: '.claude/Framework/commands/mais_executor/executor_memory.json', kind: 'json' },
   { schema: 'progress-executor.v1', relativePath: '.claude/Framework/commands/mais_executor/progress_executor.json', kind: 'json', optional: true },
-  { schema: 'history-line.v1', relativePath: '.claude/Framework/reports/agent-eval/history.jsonl', kind: 'jsonl' },
-  { schema: 'rsi-history.v1', relativePath: '.claude/Framework/reports/agent-eval/rsi-history.json', kind: 'json' },
-  { schema: 'eval-baseline.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-baseline.json', kind: 'json' },
-  { schema: 'eval-static.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-static.json', kind: 'json' },
-  { schema: 'eval-contracts.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-contracts.json', kind: 'json' },
-  { schema: 'eval-quality.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-quality.json', kind: 'json' },
-  { schema: 'eval-benchmark.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-benchmark.json', kind: 'json' },
-  { schema: 'eval-real-benchmark.v1', relativePath: '.claude/Framework/reports/agent-eval/eval-real-benchmark.json', kind: 'json' },
-  { schema: 'rsi-diagnosis.v1', relativePath: '.claude/Framework/reports/agent-eval/rsi-diagnosis.json', kind: 'json' },
-  { schema: 'rsi-diagnosis-ai.v1', relativePath: '.claude/Framework/reports/agent-eval/rsi-diagnosis-ai.json', kind: 'json' }
+  { schema: 'history-line.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/history.jsonl', kind: 'jsonl' },
+  { schema: 'rsi-history.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/rsi-history.json', kind: 'json' },
+  { schema: 'eval-baseline.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-baseline.json', kind: 'json' },
+  { schema: 'eval-static.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-static.json', kind: 'json' },
+  { schema: 'eval-contracts.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-contracts.json', kind: 'json' },
+  { schema: 'eval-quality.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-quality.json', kind: 'json' },
+  { schema: 'eval-benchmark.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-benchmark.json', kind: 'json' },
+  { schema: 'eval-real-benchmark.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/eval-real-benchmark.json', kind: 'json' },
+  { schema: 'rsi-diagnosis.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/rsi-diagnosis.json', kind: 'json' },
+  { schema: 'rsi-diagnosis-ai.v1', relativePath: '.claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/rsi-diagnosis-ai.json', kind: 'json' }
 ];
 
 module.exports = {

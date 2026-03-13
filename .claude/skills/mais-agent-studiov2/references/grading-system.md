@@ -303,6 +303,25 @@ P2 defects: log and monitor.
 
 ---
 
+## Task Grading JSON Schema
+
+```json
+{
+  "taskId": "BACK-01",
+  "scores": { "BF": 0, "SD": 0, "TE": 0, "TX": 0, "OQ": 0, "EH": 0, "AP": 0 },
+  "evidence": { "BF": "specific excerpt or file/path proof" },
+  "defects": [
+    { "priority": "P0", "dimension": "SD", "description": "...", "fix": "..." }
+  ],
+  "agentOutput": "raw agent output excerpt",
+  "durationMs": 1500
+}
+```
+
+Required keys: `taskId`, `scores`, `evidence`, `defects`, `agentOutput`, `durationMs`.
+
+---
+
 ## Report JSON Schema
 
 ```json
@@ -385,4 +404,4 @@ P2 defects: log and monitor.
 
 ---
 
-*mais-agent-studio | Grading System v2.0.0 | Per-tier weights: emerald(7 dims) diamond(6 dims) master(8 dims) challenger(8 dims)*
+*mais-agent-studiov2 | Grading System v2.0.0 | Per-tier weights: emerald(7 dims) diamond(6 dims) master(8 dims) challenger(8 dims)*

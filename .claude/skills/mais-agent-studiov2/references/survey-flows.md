@@ -141,4 +141,4 @@ Examples of quality conflicts to flag:
 
 ---
 
-*mais-agent-studio | Survey Flows v1.0.0*
+*mais-agent-studiov2 | Survey Flows v2.0.0*

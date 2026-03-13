@@ -41,6 +41,17 @@ function detectAgentName(prompt) {
   return match ? match[0] : 'unknown';
 }
 
+function extractWithSkillScore(runSummary) {
+  if (!runSummary || typeof runSummary !== 'object') return null;
+  for (const [key, value] of Object.entries(runSummary)) {
+    if (!key.startsWith('with_skill')) continue;
+    if (value && value.pass_rate && typeof value.pass_rate.mean === 'number') {
+      return value.pass_rate.mean;
+    }
+  }
+  return null;
+}
+
 function buildRunManifest(iteration, testDirName, metadata) {
   const configurations = fs.readdirSync(path.join(WORKSPACE_DIR, 'iteration-' + iteration, testDirName), { withFileTypes: true })
     .filter(entry => entry.isDirectory())
@@ -62,10 +73,7 @@ function enrichBenchmark(iterationDirName) {
   const benchmarkPath = path.join(WORKSPACE_DIR, iterationDirName, 'benchmark.json');
   const benchmark = readJson(benchmarkPath, null);
   if (!benchmark) return;
-
-  const currentScore = benchmark.run_summary && benchmark.run_summary.with_skill_v1_legacy
-    ? benchmark.run_summary.with_skill_v1_legacy.pass_rate.mean
-    : null;
+  const currentScore = extractWithSkillScore(benchmark.run_summary);
 
   benchmark.origin = 'v1-import';
   benchmark.contract_version = CONTRACT.version;
@@ -95,6 +103,7 @@ function bootstrap() {
   ensureDir(WORKSPACE_DIR);
   const suiteManifest = {
     skill_name: CONTRACT.skill_name,
+    skill_version: 'v' + CONTRACT.version,
     contract_version: CONTRACT.version,
     baseline_origin: 'v1-import',
     imported_iterations: [],

@@ -1,11 +1,12 @@
 'use strict';
-// @owner mais_back_one | @module dashboard-parser | @domain mais-agent-studio
+// @owner mais_back_one | @module dashboard-parser | @domain mais-agent-studiov2
 // Pure data layer: reads workspace iteration dirs, parses benchmark.json files,
 // computes agent stats, mode usage, and builds the full dashboard data object.
 // No HTML, no child_process, no network. Only fs.readFileSync for I/O.
 
 const fs = require('fs');
 const path = require('path');
+const { CONTRACT } = require('../runtime/studio-contract');
 
 /**
  * @typedef {Object} IterationData
@@ -101,6 +102,7 @@ function parseWorkspaceIterations(workspacePath) {
     results.push({
       iteration: parsed.metadata.iteration || iterNum,
       timestamp: parsed.metadata.timestamp || '',
+      skillName: parsed.metadata.skill_name || 'unknown',
       skillVersion: parsed.metadata.skill_version || parsed.metadata.skill_name || 'unknown',
       runs: parsed.runs || [],
       runSummary: parsed.run_summary || {},
@@ -375,12 +377,12 @@ function buildAgentStats(iterations, workspacePath) {
       stats.passRateHistory.push(passRate);
       stats.lastPassRate = passRate;
       stats.lastGrade = computeGrade(passRate);
-       stats.originHistory.push(iter.origin || 'unknown');
-       stats.lastOrigin = iter.origin || 'unknown';
-       if (iter.confidence && typeof iter.confidence.score === 'number') {
-         stats.confidenceHistory.push(iter.confidence.score);
-         stats.lastConfidence = iter.confidence.score;
-       }
+      stats.originHistory.push(iter.origin || 'unknown');
+      stats.lastOrigin = iter.origin || 'unknown';
+      if (iter.confidence && typeof iter.confidence.score === 'number') {
+        stats.confidenceHistory.push(iter.confidence.score);
+        stats.lastConfidence = iter.confidence.score;
+      }
       if (!stats.iterationsEvaluated.includes(iter.iteration)) {
         stats.iterationsEvaluated.push(iter.iteration);
       }
@@ -502,6 +504,39 @@ function computeMeanConfidence(iterations) {
   return Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
 }
 
+function readWorkspaceIdentity(workspacePath) {
+  const suiteManifestPath = path.join(workspacePath, 'suite_manifest.json');
+  if (fs.existsSync(suiteManifestPath)) {
+    try {
+      const suite = JSON.parse(fs.readFileSync(suiteManifestPath, 'utf8'));
+      return {
+        skillName: suite.skill_name || CONTRACT.skill_name,
+        currentVersion: suite.skill_version || ('v' + (suite.contract_version || CONTRACT.version))
+      };
+    } catch (_error) {
+      // fall through
+    }
+  }
+
+  const evalsPath = path.join(workspacePath, 'evals', 'evals.json');
+  if (fs.existsSync(evalsPath)) {
+    try {
+      const evals = JSON.parse(fs.readFileSync(evalsPath, 'utf8'));
+      return {
+        skillName: evals.skill_name || CONTRACT.skill_name,
+        currentVersion: evals.skill_version || ('v' + CONTRACT.version)
+      };
+    } catch (_error) {
+      // fall through
+    }
+  }
+
+  return {
+    skillName: CONTRACT.skill_name,
+    currentVersion: 'v' + CONTRACT.version
+  };
+}
+
 /**
  * Orchestrates all parsers and returns the full dashboard data object.
  *
@@ -516,14 +551,11 @@ function buildDashboardData(workspacePath) {
   const totalEvals = countTotalEvals(iterations);
   const originStats = computeOriginStats(iterations);
   const meanConfidence = computeMeanConfidence(iterations);
+  const workspaceIdentity = readWorkspaceIdentity(workspacePath);
 
   const latestIter = iterations.length > 0 ? iterations[iterations.length - 1] : null;
-  const skillName = latestIter
-    ? (latestIter.skillVersion || 'mais-agent-studiov2')
-    : 'mais-agent-studiov2';
-  const currentVersion = latestIter
-    ? (latestIter.skillVersion || 'unknown')
-    : 'unknown';
+  const skillName = workspaceIdentity.skillName;
+  const currentVersion = workspaceIdentity.currentVersion || (latestIter ? latestIter.skillVersion : 'unknown');
 
   return {
     skillName,

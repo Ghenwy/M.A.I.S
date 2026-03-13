@@ -62,6 +62,8 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
 .metric{flex:1;text-align:center}
 .metric-label{display:block;font-size:9px;color:var(--slate-500);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
 .metric-value{font-size:13px;font-weight:600;color:var(--slate-700)}
+.meta-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.meta-pill{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--slate-100);color:var(--slate-700);font-family:var(--font-mono)}
 .sparkline-wrap{margin-top:12px;display:flex;justify-content:flex-end}
 .chart-card{padding:24px}
 .chart-controls{margin-bottom:12px;display:flex;align-items:center;gap:12px}
@@ -97,7 +99,7 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
     <div class="logo-block">
       <span class="logo-mark">MAIS+</span>
       <span class="logo-sub">Agent Studio</span>
-      <span class="version-badge">v1.2.2</span>
+      <span class="version-badge">v2.0.0</span>
     </div>
     <div class="hero-metrics">
       <div class="hero-metric card-inset">
@@ -111,6 +113,14 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
       <div class="hero-metric card-inset">
         <span class="hero-value mono" id="hero-pass-rate">94.8%</span>
         <span class="hero-label">Global Pass Rate</span>
+      </div>
+      <div class="hero-metric card-inset">
+        <span class="hero-value mono">2/0</span>
+        <span class="hero-label">Imported/Native</span>
+      </div>
+      <div class="hero-metric card-inset">
+        <span class="hero-value mono">65</span>
+        <span class="hero-label">Mean Confidence</span>
       </div>
     </div>
   </div>
@@ -151,12 +161,16 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
         <span class="metric-value mono">2</span>
       </div>
     </div>
+    <div class="meta-row">
+      <span class="meta-pill">v1-import</span>
+      <span class="meta-pill">conf 65</span>
+    </div>
     <div class="sparkline-wrap"><svg width="60" height="24" viewBox="0 0 60 24" aria-hidden="true"><polyline points="3,3 57,6" fill="none" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   </div>
 
-  <div class="agent-card card-active" data-tier="unknown" data-agent="mais_qa_back_reviewer" style="opacity:0;transform:translateY(16px)" onclick="toggleAgentChart('mais_qa_back_reviewer', this)">
+  <div class="agent-card card-active" data-tier="unknown" data-agent="unknown" style="opacity:0;transform:translateY(16px)" onclick="toggleAgentChart('unknown', this)">
     <div class="card-header">
-      <span class="agent-name">mais_qa_back_reviewer</span>
+      <span class="agent-name">unknown</span>
       <span class="tier-badge" style="background:#64748B20;color:#64748B;border:1px solid #64748B40">unknown</span>
     </div>
     <div class="grade-badge" style="background:#0EA5E918;color:#0EA5E9;border:1px solid #0EA5E930">
@@ -175,6 +189,10 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
         <span class="metric-label">Iterations</span>
         <span class="metric-value mono">2</span>
       </div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-pill">v1-import</span>
+      <span class="meta-pill">conf 65</span>
     </div>
     <div class="sparkline-wrap"><svg width="60" height="24" viewBox="0 0 60 24" aria-hidden="true"><polyline points="3,6 57,3" fill="none" stroke="#16A34A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   </div>
@@ -200,6 +218,10 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
         <span class="metric-label">Iterations</span>
         <span class="metric-value mono">2</span>
       </div>
+    </div>
+    <div class="meta-row">
+      <span class="meta-pill">v1-import</span>
+      <span class="meta-pill">conf 65</span>
     </div>
     <div class="sparkline-wrap"><svg width="60" height="24" viewBox="0 0 60 24" aria-hidden="true"><polyline points="3,3 57,3" fill="none" stroke="#16A34A" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
   </div>
@@ -240,62 +262,76 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
                 <th>Grade</th>
                 <th>Tokens</th>
                 <th>Time</th>
+                <th>Origin</th>
+                <th>Confidence</th>
               </tr>
             </thead>
             <tbody>
               <tr>
         <td class="mono">2</td>
-        <td>v1.2.2</td>
+        <td>mais_back_worker_one</td>
         <td>BENCHMARK</td>
         <td class="mono">85.7%</td>
         <td><span class="inline-grade" style="color:#2563EB">A</span></td>
         <td class="mono">80,139</td>
         <td class="mono">311.3s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
 <tr>
         <td class="mono">2</td>
-        <td>v1.2.2</td>
+        <td>unknown</td>
         <td>BENCHMARK</td>
         <td class="mono">100.0%</td>
         <td><span class="inline-grade" style="color:#0EA5E9">S+</span></td>
         <td class="mono">83,450</td>
         <td class="mono">543.5s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
 <tr>
         <td class="mono">2</td>
-        <td>v1.2.2</td>
+        <td>mais_qa_worker_two</td>
         <td>BENCHMARK</td>
         <td class="mono">100.0%</td>
         <td><span class="inline-grade" style="color:#0EA5E9">S+</span></td>
         <td class="mono">99,017</td>
         <td class="mono">674.5s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
 <tr>
         <td class="mono">1</td>
-        <td>mais-agent-studio</td>
+        <td>mais_back_worker_one</td>
         <td>BENCHMARK</td>
         <td class="mono">100.0%</td>
         <td><span class="inline-grade" style="color:#0EA5E9">S+</span></td>
         <td class="mono">79,164</td>
         <td class="mono">269.7s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
 <tr>
         <td class="mono">1</td>
-        <td>mais-agent-studio</td>
+        <td>unknown</td>
         <td>BENCHMARK</td>
         <td class="mono">83.3%</td>
         <td><span class="inline-grade" style="color:#2563EB">A</span></td>
         <td class="mono">75,986</td>
         <td class="mono">460.8s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
 <tr>
         <td class="mono">1</td>
-        <td>mais-agent-studio</td>
+        <td>mais_qa_worker_two</td>
         <td>BENCHMARK</td>
         <td class="mono">100.0%</td>
         <td><span class="inline-grade" style="color:#0EA5E9">S+</span></td>
         <td class="mono">84,403</td>
         <td class="mono">478.3s</td>
+        <td>v1-import</td>
+        <td class="mono">65</td>
       </tr>
             </tbody>
           </table>
@@ -306,14 +342,14 @@ body{font-family:var(--font-ui);background:var(--page-bg);color:var(--slate-900)
 </main>
 
 <footer class="site-footer">
-  Generated by mais-agent-studio &nbsp;|&nbsp; 2026-03-12T01:05:09.645Z
+  Generated by mais-agent-studiov2 &nbsp;|&nbsp; 2026-03-13T06:17:37.510Z
 </footer>
 
 <script>
 
 'use strict';
-const AGENT_NAMES = ["mais_back_worker_one","mais_qa_back_reviewer","mais_qa_worker_two"];
-const AGENT_HISTORIES = [{"name":"mais_back_worker_one","history":[1,0.8571],"iterations":[1,2]},{"name":"mais_qa_back_reviewer","history":[0.8333,1],"iterations":[1,2]},{"name":"mais_qa_worker_two","history":[1,1],"iterations":[1,2]}];
+const AGENT_NAMES = ["mais_back_worker_one","unknown","mais_qa_worker_two"];
+const AGENT_HISTORIES = [{"name":"mais_back_worker_one","history":[1,0.8571],"iterations":[1,2]},{"name":"unknown","history":[0.8333,1],"iterations":[1,2]},{"name":"mais_qa_worker_two","history":[1,1],"iterations":[1,2]}];
 const ITER_LABELS = ["Iter 1","Iter 2"];
 const MODE_USAGE = {"benchmark":2,"create":2,"correct":2,"migrate":0};
 const GLOBAL_PASS_RATE = 0.9484;

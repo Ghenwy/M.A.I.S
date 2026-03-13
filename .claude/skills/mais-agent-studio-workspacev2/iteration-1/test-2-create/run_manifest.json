@@ -1,0 +1,14 @@
+{
+  "run_id": "iteration-1-test-2-create",
+  "iteration": 1,
+  "origin": "v1-import",
+  "mode": "create",
+  "eval_id": 2,
+  "eval_name": "create-qa-emerald-agent",
+  "agent_name": "unknown",
+  "configurations": [
+    "with_skill",
+    "without_skill"
+  ],
+  "workspace_version": "2.0.0"
+}

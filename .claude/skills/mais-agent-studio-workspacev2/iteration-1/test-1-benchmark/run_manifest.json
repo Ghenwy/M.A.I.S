@@ -1,0 +1,14 @@
+{
+  "run_id": "iteration-1-test-1-benchmark",
+  "iteration": 1,
+  "origin": "v1-import",
+  "mode": "benchmark",
+  "eval_id": 1,
+  "eval_name": "benchmark-back-worker",
+  "agent_name": "mais_back_worker_one",
+  "configurations": [
+    "with_skill",
+    "without_skill"
+  ],
+  "workspace_version": "2.0.0"
+}

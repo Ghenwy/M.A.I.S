@@ -3,7 +3,7 @@
 // Bridge: LLM examiner output -> report pipeline.
 // Validates LLM grading, computes composite score, assembles full report.
 //
-// Primary grading is performed by the LLM examiner via mais-agent-studio skill
+// Primary grading is performed by the LLM examiner via mais-agent-studiov2
 // using grading-protocol.md chain-of-thought analysis.
 // This bridge connects that LLM output to the existing report pipeline.
 
@@ -15,6 +15,7 @@ const { aggregateResults, generateReport } = require('./agent-benchmark-runner')
 const { REPORTS_DIR, WORKSPACE_DIR } = require('./studio-contract');
 const { computeConfidence } = require('./confidence-scoring');
 const { applyLearningLoop } = require('./learning-loop');
+const { recordWorkspaceBenchmark } = require('./workspace-benchmark-recorder');
 
 // Generic evidence strings that provide no real proof.
 const GENERIC_EVIDENCE_PATTERNS = [
@@ -381,14 +382,20 @@ if (require.main === module) {
     try {
       fs.mkdirSync(outputDir, { recursive: true });
       fs.writeFileSync(outFile, JSON.stringify(report, null, 2), 'utf8');
+      const workspaceRecord = process.env.MAIS_V2_RECORD_WORKSPACE === '0'
+        ? null
+        : recordWorkspaceBenchmark({ report, workspaceDir: WORKSPACE_DIR, mode: 'benchmark', evalName: 'assembled benchmark' });
       console.log('[OK] Report written: ' + outFile);
       console.log('[OK] Grade: ' + composite.grade + ' (' + composite.finalScore + '/100)');
+      if (workspaceRecord) {
+        console.log('[OK] Workspace iteration recorded: ' + workspaceRecord.benchmarkPath);
+      }
     } catch (e) {
       console.error('[ERROR] Cannot write report: ' + e.message);
       process.exit(1);
     }
   } else {
-    console.log('grade-report-bridge.js -- LLM grading bridge for mais-agent-studio');
+    console.log('grade-report-bridge.js -- LLM grading bridge for mais-agent-studiov2');
     console.log('');
     console.log('Modes:');
     console.log('  --assemble   Assemble full benchmark report from LLM task gradings JSON');
@@ -398,6 +405,6 @@ if (require.main === module) {
     console.log('    --agent mais_back_worker_one --tier emerald --domain back \\');
     console.log('    --p1 92 --p2 78 \\');
     console.log('    --task-gradings /tmp/gradings.json \\');
-    console.log('    --output .claude/Framework/reports/agent-eval/');
+    console.log('    --output .claude/skills/mais-agent-studio-workspacev2/reports/agent-eval/');
   }
 }

@@ -337,7 +337,7 @@ function validateSections(body, tier, agentName) {
     return { valid: missing.length === 0, found, missing, duplicates, empty, format };
   }
 
-  // New skeleton format (mais-agent-studio template)
+  // New skeleton format (mais-agent-studiov2 template)
   const required = NEW_REQUIRED_SECTIONS[tier] || NEW_REQUIRED_SECTIONS.emerald;
   const found = extractNewSections(body);
   const foundSet = new Set(found);

@@ -1,4 +1,4 @@
-# Grading Protocol -- mais-agent-studio v1.0.0
+# Grading Protocol -- mais-agent-studiov2 v2.0.0
 
 Protocol for LLM-driven Phase 3 grading. The examiner follows this
 document dimension-by-dimension for each task output.
@@ -687,5 +687,5 @@ Defects: none (all dims >= 70).
 
 ---
 
-*mais-agent-studio | Grading Protocol v1.0.0 | Tier-aware chain-of-thought examination framework*
+*mais-agent-studiov2 | Grading Protocol v2.0.0 | Tier-aware chain-of-thought examination framework*
 *Consumed by: SKILL.md Phase 3 Path A | grade-report-bridge.js | CORRECT mode C*

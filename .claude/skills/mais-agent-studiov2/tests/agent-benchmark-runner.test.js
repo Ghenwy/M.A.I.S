@@ -1,8 +1,10 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 const runner = require('../runtime/agent-benchmark-runner');
 const evalLib = require('../runtime/agent-eval-lib');
+const { AUTO_DEFENSE_TASKS_PATH } = require('../runtime/studio-contract');
 
 const {
   loadTasks,
@@ -17,6 +19,7 @@ const {
 } = runner;
 
 const { detectTier } = evalLib;
+const originalAutoDefenseBank = fs.readFileSync(AUTO_DEFENSE_TASKS_PATH, 'utf8');
 
 let passed = 0;
 let failed = 0;
@@ -73,26 +76,30 @@ const benchResult = runBenchmark({
 });
 assert(Array.isArray(benchResult.taskResults) && benchResult.taskResults.length === 2, 'runBenchmark returns task results');
 
-const report = generateReport({
-  agentName: 'mais_back_one',
-  tier: 'emerald',
-  domain: 'back',
-  phase3Result: {
-    score: 72,
-    defects: [{ priority: 'P1', dimension: 'BF', description: 'weak behavior', fix: 'tighten task flow' }],
-    gradableCount: 1,
-    totalCount: 1,
-    taskResults: [{
-      taskId: 'BACK-ADV-01',
-      gradedResult: { task_score: 72, evidence: {}, defects: [] }
-    }]
-  }
-});
-assert(report.agent_name === 'mais_back_one', 'generateReport returns report object');
-assert(report.origin === 'v2-native', 'generateReport tags report as v2-native');
-assert(report.contract_version === '2.0.0', 'generateReport includes contract version');
-assert(report.confidence && typeof report.confidence.score === 'number', 'generateReport includes confidence');
-assert(Array.isArray(report.learning_events), 'generateReport includes learning_events');
+try {
+  const report = generateReport({
+    agentName: 'mais_back_one',
+    tier: 'emerald',
+    domain: 'back',
+    phase3Result: {
+      score: 72,
+      defects: [{ priority: 'P1', dimension: 'BF', description: 'weak behavior', fix: 'tighten task flow' }],
+      gradableCount: 1,
+      totalCount: 1,
+      taskResults: [{
+        taskId: 'BACK-ADV-01',
+        gradedResult: { task_score: 72, evidence: {}, defects: [] }
+      }]
+    }
+  });
+  assert(report.agent_name === 'mais_back_one', 'generateReport returns report object');
+  assert(report.origin === 'v2-native', 'generateReport tags report as v2-native');
+  assert(report.contract_version === '2.0.0', 'generateReport includes contract version');
+  assert(report.confidence && typeof report.confidence.score === 'number', 'generateReport includes confidence');
+  assert(Array.isArray(report.learning_events), 'generateReport includes learning_events');
+} finally {
+  fs.writeFileSync(AUTO_DEFENSE_TASKS_PATH, originalAutoDefenseBank, 'utf8');
+}
 
 console.log('');
 console.log('Tests: ' + (passed + failed) + ' | Passed: ' + passed + ' | Failed: ' + failed);
