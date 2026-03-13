@@ -1,0 +1,256 @@
+{
+  "version": "1.1.0",
+  "generated_at": "2026-03-12T00:00:00.000Z",
+  "schemas": [
+    {
+      "id": "agent-memory.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["agentMemory.json"],
+      "validator": "agent-memory",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "memory.schema.json"
+    },
+    {
+      "id": "framework-memory.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["frameworkMemory.json"],
+      "validator": "framework-memory",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "memory.schema.json"
+    },
+    {
+      "id": "mais-memory.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["maisMemory.json"],
+      "validator": "mais-memory",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "memory.schema.json"
+    },
+    {
+      "id": "executor-memory.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["executor_memory.json"],
+      "validator": "executor-memory",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "executor-memory.schema.json"
+    },
+    {
+      "id": "history-line.v1",
+      "version": "v1",
+      "kind": "append-log",
+      "file_patterns": ["history.jsonl"],
+      "validator": "history-line",
+      "migrators_from": ["legacy"],
+      "read_strategy": "jsonl-line",
+      "schema_path": "history-line.schema.json"
+    },
+    {
+      "id": "rsi-history.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["rsi-history.json"],
+      "validator": "rsi-history",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "rsi-history.schema.json"
+    },
+    {
+      "id": "eval-static.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-static.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "eval-contracts.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-contracts.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "eval-quality.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-quality.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "eval-benchmark.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-benchmark.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "eval-baseline.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-baseline.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "eval-real-benchmark.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["eval-real-benchmark.json"],
+      "validator": "eval-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "eval-report.schema.json"
+    },
+    {
+      "id": "rsi-diagnosis.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["rsi-diagnosis.json"],
+      "validator": "rsi-diagnosis",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "rsi-diagnosis.schema.json"
+    },
+    {
+      "id": "rsi-diagnosis-ai.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["rsi-diagnosis-ai.json"],
+      "validator": "rsi-diagnosis",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "rsi-diagnosis.schema.json"
+    },
+    {
+      "id": "executor-snapshot.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["snapshots/*/*.json"],
+      "validator": "executor-snapshot",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "executor-snapshot.schema.json"
+    },
+    {
+      "id": "progress-snapshot-ref.v1",
+      "version": "v1",
+      "kind": "embedded-record",
+      "file_patterns": ["progress_executor.json#snapshots[]"],
+      "validator": "progress-snapshot-ref",
+      "migrators_from": ["legacy"],
+      "read_strategy": "embedded",
+      "schema_path": "progress-snapshot-ref.schema.json"
+    },
+    {
+      "id": "progress-executor.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["progress_executor.json"],
+      "validator": "progress-executor",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "progress-executor.schema.json"
+    },
+    {
+      "id": "runtime-portfolio.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["script-registry.json"],
+      "validator": "runtime-portfolio",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "runtime-portfolio.schema.json"
+    },
+    {
+      "id": "deprecations-ledger.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["deprecations.json"],
+      "validator": "deprecations-ledger",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "deprecations-ledger.schema.json"
+    },
+    {
+      "id": "policy-catalog.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["policy-catalog.json"],
+      "validator": "policy-catalog",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "policy-catalog.schema.json"
+    },
+    {
+      "id": "policy-waivers.v1",
+      "version": "v1",
+      "kind": "canonical-state",
+      "file_patterns": ["policy-waivers.json"],
+      "validator": "policy-waivers",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "policy-waivers.schema.json"
+    },
+    {
+      "id": "policy-report.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["policy_report.json"],
+      "validator": "policy-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "policy-report.schema.json"
+    },
+    {
+      "id": "lifecycle-report.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["lifecycle_report.json"],
+      "validator": "lifecycle-report",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "lifecycle-report.schema.json"
+    },
+    {
+      "id": "policy-claims.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["claims.json"],
+      "validator": "policy-claims",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "policy-claims.schema.json"
+    },
+    {
+      "id": "certification-record.v1",
+      "version": "v1",
+      "kind": "derived-projection",
+      "file_patterns": ["framework-health-*.json", "release-ready-*.json", "production-ready-*.json", "CERT-*.json"],
+      "validator": "certification-record",
+      "migrators_from": ["legacy"],
+      "read_strategy": "json-document",
+      "schema_path": "certification-record.schema.json"
+    }
+  ]
+}

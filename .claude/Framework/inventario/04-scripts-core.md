@@ -208,7 +208,7 @@ bot-daemon.js (bidirectional)
 | Script | Proposito |
 |--------|-----------|
 | tui-dashboard.js | Dashboard TUI real-time |
-| launch-tui.js | Launcher dashboard |
+| launch-tui.sh / launch-tui.ps1 | Launcher dashboard |
 | dashboard/dashboard-server.js | Servidor web SSE puerto 3333 |
 | dashboard/dashboard-events.js | Event bus dashboard |
 | dashboard/dashboard-state.js | State manager |

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/runtime-portfolio.schema.json",
+  "title": "Runtime Portfolio",
+  "type": "object",
+  "required": ["scripts"],
+  "properties": {
+    "updated_at": { "type": "string", "format": "date-time" },
+    "status_enum": { "type": "array", "items": { "type": "string" } },
+    "lifecycle_enum": { "type": "array", "items": { "type": "string" } },
+    "surface_enum": { "type": "array", "items": { "type": "string" } },
+    "implementation_status_enum": { "type": "array", "items": { "type": "string" } },
+    "owners_by_prefix": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "owner", "status", "lifecycle", "surface", "implementation_status"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "owner": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "minLength": 1 },
+          "lifecycle": { "type": "string", "minLength": 1 },
+          "surface": { "type": "string", "minLength": 1 },
+          "public_contract": { "type": "boolean" },
+          "consumers": { "type": "array", "items": { "type": "string" } },
+          "tests": { "type": "array", "items": { "type": "string" } },
+          "implementation_status": { "type": "string", "minLength": 1 },
+          "replacement": { "type": ["string", "null"] },
+          "deprecated_at": { "type": ["string", "null"], "format": "date-time" },
+          "remove_after": { "type": ["string", "null"], "format": "date-time" },
+          "compatibility_test": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

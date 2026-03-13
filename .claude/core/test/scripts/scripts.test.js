@@ -12,17 +12,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  blue: '\x1b[34m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
+const { pass, fail, warn, info, summarize, getCounts } = createCounters();
 
 
 
@@ -39,6 +31,12 @@ const TEMP_DIR = path.join(PROJECT_ROOT, '.claude/Framework/temp/scripts-tests')
 // Ensure temp directory
 if (!fs.existsSync(TEMP_DIR)) {
   fs.mkdirSync(TEMP_DIR, { recursive: true });
+}
+
+function ensureTempDir() {
+  if (!fs.existsSync(TEMP_DIR)) {
+    fs.mkdirSync(TEMP_DIR, { recursive: true });
+  }
 }
 
 /**
@@ -166,6 +164,7 @@ if (fs.existsSync(gateRunnerPath)) {
   };
 
   const testPlanPath = path.join(TEMP_DIR, 'gate-test-plan.json');
+  ensureTempDir();
   fs.writeFileSync(testPlanPath, JSON.stringify(testPlan));
 
   const gateResult = runScript(gateRunnerPath, `--plan "${testPlanPath}"`);
@@ -418,10 +417,5 @@ try {
 
 
 
-if (failed === 0) {
-
-  process.exit(0);
-} else {
-
-  process.exit(1);
-}
+summarize('CLI SCRIPTS');
+process.exit(getCounts().failed === 0 ? 0 : 1);

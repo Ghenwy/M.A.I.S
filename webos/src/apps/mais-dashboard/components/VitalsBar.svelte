@@ -60,13 +60,13 @@
   const cpuColor = $derived(
     cpuPercent === null ? 'rgba(255,255,255,.4)' :
     cpuPercent < 30 ? 'var(--mais-green)' :
-    cpuPercent < 70 ? 'var(--mais-sky)' : '#FF4444',
+    cpuPercent < 70 ? 'var(--mais-sky)' : 'var(--os-error)',
   );
 
   const memColor = $derived(
     memPercent === null ? 'rgba(255,255,255,.4)' :
     memPercent < 60 ? 'var(--mais-sky)' :
-    memPercent < 85 ? 'var(--mais-lime)' : '#FF4444',
+    memPercent < 85 ? 'var(--mais-lime)' : 'var(--os-error)',
   );
 
   const unsubMetrics = MetricsService.subscribe((m) => {
@@ -258,7 +258,7 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
-  .pill-warn { background: rgba(255, 170, 0, 0.12); }
+  .pill-warn { background: var(--os-warning-subtle); }
   .pill-lbl { color: var(--db-text-mute); }
   .pill-val { font-weight: 600; color: var(--db-text); }
 
@@ -297,7 +297,7 @@
     flex-shrink: 0;
   }
   .health-dot.healthy { background: var(--mais-green); box-shadow: 0 0 5px rgba(50, 205, 50, 0.55); }
-  .health-dot.degraded { background: #FF4444; }
+  .health-dot.degraded { background: var(--os-error); }
   .health-dot.checking { background: var(--mais-sky); animation: pulse 1.4s ease-in-out infinite; }
   .health-lbl { color: var(--db-text-mute); }
 

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/lifecycle-report.schema.json",
+  "title": "Lifecycle Report",
+  "type": "object",
+  "required": ["summary", "artifacts"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "summary": { "type": "object" },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "lifecycle", "surface"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "lifecycle": { "type": "string", "minLength": 1 },
+          "surface": { "type": "string", "minLength": 1 },
+          "policy_actions": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

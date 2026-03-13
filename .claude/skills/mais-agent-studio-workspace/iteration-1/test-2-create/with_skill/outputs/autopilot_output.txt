@@ -1,0 +1,151 @@
+# Autopilot Output - mais_qa_worker_back_review
+# Generated: 2026-03-11T23:37:58.537Z
+# Command: node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent mais_qa_worker_back_review --verbose
+# cwd: /home/eco-user/projects/M.A.I.S
+
+## Summary JSON (stdout)
+{
+  "generated": "2026-03-11T23:37:58.537Z",
+  "iterations": 4,
+  "agents": 1,
+  "globalAvg": 36,
+  "criticalIssues": 1,
+  "reportsDir": "/home/eco-user/projects/M.A.I.S/.claude/Framework/reports/agent-eval"
+}
+
+## eval-report.md
+# MAIS+ Agent Evaluation Report
+
+- Generated: 2026-03-11T23:37:58.537Z
+- Agents evaluated: 1
+- Global average: 36
+
+## Tier Summary
+
+| Tier | Count | Avg Score |
+|------|-------|-----------|
+| challenger | 0 | 0 |
+| master | 0 | 0 |
+| diamond | 0 | 0 |
+| emerald | 0 | 0 |
+
+## Top 5 Agents
+
+| Agent | Score | Grade | Classification |
+|-------|-------|-------|----------------|
+| mais_qa_worker_back_review | 36 | D | CRITICAL |
+
+## Bottom 5 Agents
+
+| Agent | Score | Grade | Classification |
+|-------|-------|-------|----------------|
+| mais_qa_worker_back_review | 36 | D | CRITICAL |
+
+## Domain Summary
+
+| Domain | Count | Avg Score |
+|--------|-------|-----------|
+| unknown | 1 | 36 |
+
+## Regressions
+No regressions detected.
+
+## Issues Summary
+- Critical (CR grade): 1
+- Warning (D grade): 0
+- Regressions: 0
+- Improvements: 0
+
+## eval-static.json (Iteration 1 - Structural)
+{
+  "generated": "2026-03-11T23:37:58.537Z",
+  "iteration": 1,
+  "agents": [
+    {
+      "name": "mais_qa_worker_back_review",
+      "tier": "emerald",
+      "fm": { "valid": true, "errors": [], "warnings": [] },
+      "sections": {
+        "valid": true,
+        "found": ["Goal","Priorities","Operating Principles","Must","Must Not","Task Flow","Definition of Done","Escalation","Output Expectations","Context Discipline"],
+        "missing": [],
+        "duplicates": [],
+        "empty": [],
+        "format": "new"
+      },
+      "loc": {
+        "valid": false,
+        "blocked": false,
+        "withinTolerance": true,
+        "actual": 1112,
+        "budgetMin": 950,
+        "budgetMax": 1100,
+        "delta": 87,
+        "percent": 116
+      },
+      "hierarchy": { "parentOk": false, "childrenOk": false, "errors": ["Agent \"mais_qa_worker_back_review\" not in metadata"] },
+      "skills": { "valid": true, "invalid": [] },
+      "crossSource": { "consistent": false, "mismatches": ["Agent \"mais_qa_worker_back_review\" not in metadata"] },
+      "version": { "valid": false, "hasTier": false, "hasCodename": false, "hasModel": false, "hasAgentName": false },
+      "spanishRegression": { "clean": true, "found": [] }
+    }
+  ]
+}
+
+## eval-contracts.json (Iteration 2 - Contracts)
+{
+  "generated": "2026-03-11T23:37:58.537Z",
+  "iteration": 2,
+  "agents": [
+    {
+      "name": "mais_qa_worker_back_review",
+      "tier": "emerald",
+      "preflight": { "level": "MINIMAL", "stepsFound": 0, "stepsRequired": 3, "complete": false },
+      "outputFormat": { "present": false, "fields": [], "missing": ["error_type"] },
+      "memoryProtocol": { "present": false, "tierFields": [], "missing": ["agent-heartbeat.jsonl"] },
+      "errorClass": { "required": true, "present": false, "types": [] },
+      "diamondGates": { "required": false, "present": false, "stages": [] },
+      "heartbeat": { "present": false, "validJson": false, "hasRequiredFields": false },
+      "lintGate": { "required": true, "present": false },
+      "peerReview": { "isReviewer": false, "mentionsTarget": false, "correct": true },
+      "escalation": { "mentions": false, "targetCorrect": false, "errors": ["Agent \"mais_qa_worker_back_review\" not in metadata"] },
+      "hardRules": { "referenced": [], "missing": ["AP-BACK-001","AP-BACK-002","AP-BACK-003","AP-BACK-004"] }
+    }
+  ]
+}
+
+## eval-quality.json (Iteration 3 - Content Quality)
+{
+  "generated": "2026-03-11T23:37:58.537Z",
+  "iteration": 3,
+  "agents": [
+    {
+      "name": "mais_qa_worker_back_review",
+      "tier": "emerald",
+      "description": { "score": 80, "triggers": true, "doNotUse": true, "caps": true, "delegate": true },
+      "specialization": { "score": 0, "keywordsFound": 0, "density": 0 },
+      "crossrefs": { "total": 2, "valid": 2, "broken": [] },
+      "antipatterns": { "score": 0, "found": [], "missing": ["AP-BACK-001","AP-BACK-002","AP-BACK-003","AP-BACK-004"] },
+      "codenameCheck": { "match": false, "bodyCodename": null, "metaCodename": null }
+    }
+  ]
+}
+
+## eval-benchmark.json (Iteration 4 - Benchmark)
+{
+  "generated": "2026-03-11T23:37:58.537Z",
+  "iteration": 4,
+  "agents": [
+    {
+      "agent": "mais_qa_worker_back_review",
+      "tier": "unknown",
+      "sc": 55,
+      "cq": 44,
+      "td": 10,
+      "op": 30,
+      "total": 36,
+      "grade": "D",
+      "classification": "CRITICAL"
+    }
+  ]
+}

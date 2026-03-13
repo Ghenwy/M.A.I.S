@@ -11,6 +11,17 @@
   --crt-warning: #ffcc00;
   --crt-info: #00ccff;
 
+  /* Z-Index Scale (stacking context) */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 500;
+  --z-modal-backdrop: 900;
+  --z-modal: 1000;
+  --z-popover: 1200;
+  --z-tooltip: 1300;
+  --z-notification: 1400;
+  --z-debug: 9999;
+
   /* Grade colors */
   --grade-s-plus: #00ff41;
   --grade-s: #00cc33;

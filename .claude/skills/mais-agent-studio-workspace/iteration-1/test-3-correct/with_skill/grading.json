@@ -1,0 +1,29 @@
+{
+  "expectations": [
+    {
+      "text": "autopilot_run_before_correction",
+      "passed": true,
+      "evidence": "change_summary.md confirms autopilot run: 'Ran autopilot: 66/100, HARD BLOCK (2684 tokens vs 1200, legacy format)'. autopilot_output.txt present. Phase 1 analysis completed before any content changes."
+    },
+    {
+      "text": "phase2_scored_before_correction",
+      "passed": true,
+      "evidence": "phase2_scores.md contains 'BEFORE Correction' table: Description precision 62/100, Rule quality 35/100, Task Flow depth 72/100, Escalation specificity 38/100, Phase 2 Total 52.8/100. Scoring complete before improvement."
+    },
+    {
+      "text": "change_summary_with_delta",
+      "passed": true,
+      "evidence": "change_summary.md has Phase 2 Delta table: Desc +26 (62->88), Rule quality +52 (35->87), Task Flow +10 (72->82), Escalation +47 (38->85), Total +32.95 (52.8->85.75, +62.4%). Token delta also documented: -1280 tokens (-47.7%)."
+    },
+    {
+      "text": "improved_description_has_specific_triggers",
+      "passed": true,
+      "evidence": "phase2_scores.md AFTER: 'Four specific MUST triggers: (1) independent peer review... before PR approval -- context-specific. (2) flaky test detection on a specific .test.ts or .spec.ts file -- file-type explicit. (3) BDD/AAA pattern compliance check on a scoped test file. (4) mock validation: confirm jest.mock/jest.fn targets external I/O.' Description improved from 62 to 88."
+    },
+    {
+      "text": "improved_must_not_has_concrete_examples",
+      "passed": true,
+      "evidence": "phase2_scores.md AFTER: 'Each Must Not includes a concrete code example: AP-QA-001 example: expect(result).toBeDefined() alone on a business rule. AP-QA-002 example: let user; at module scope mutated between tests. AP-QA-003 example: jest.mock(./pricingEngine) when pricingEngine is pure.' Rule quality improved from 35 to 87."
+    }
+  ]
+}

@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readVersionedJsonFile, writeVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // --- Project root ---
 let searchDir = __dirname;
@@ -34,16 +35,17 @@ const ARCHIVE_THRESHOLD = 500;
 
 function readJson(filePath, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return readVersionedJsonFile(filePath, fallback);
   } catch (e) {
     return fallback !== undefined ? fallback : null;
   }
 }
 
 function writeJson(filePath, data) {
-  var dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  writeVersionedJsonFile(filePath, data, {
+    schema: filePath === HISTORY_PATH ? 'rsi-history.v1' : 'rsi-history.v1',
+    producer: 'rsi-memory-pruner'
+  });
 }
 
 function nowIso() {

@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { normalizeAgentMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -36,10 +37,10 @@
     { name: 'mais-frontend-design-patterns', count: 32, color: 'var(--mais-cyan)' },
     { name: 'mais-learn',             count: 28, color: 'var(--mais-sky)' },
     { name: 'mais-typescript',        count: 21, color: 'var(--mais-lime)' },
-    { name: 'mais-deepresearch',      count: 18, color: 'rgba(50,205,50,.7)' },
-    { name: 'mais-github-actions',    count: 14, color: 'rgba(0,191,255,.7)' },
+    { name: 'mais-deepresearch',      count: 18, color: 'var(--mais-green)' },
+    { name: 'mais-github-actions',    count: 14, color: 'var(--mais-cyan)' },
     { name: 'changelog',              count: 12, color: 'var(--mais-sky)' },
-    { name: 'mais-quality-tools',     count: 9,  color: 'rgba(127,255,0,.7)' },
+    { name: 'mais-quality-tools',     count: 9,  color: 'var(--mais-lime)' },
   ];
 
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
@@ -50,8 +51,7 @@
       // Try to extract skill usage from agentMemory
       const memJson = await readMaisFile('.claude/Memory/agentMemory.json');
       if (memJson.ok && memJson.data) {
-        const mem = JSON.parse(memJson.data) as { entries?: Record<string, { scope?: string; notes?: string }> };
-        const entries = Object.values(mem.entries ?? {});
+        const entries = normalizeAgentMemoryEntries(parseVersionedJsonText(memJson.data));
         // Count skill mentions in scope/notes fields
         const counts: Record<string, number> = {};
         for (const e of entries) {

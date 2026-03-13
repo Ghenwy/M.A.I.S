@@ -1,0 +1,12 @@
+{
+  "eval_id": 3,
+  "eval_name": "correct-qa-worker-two",
+  "prompt": "mejora mais_qa_worker_two. La descripcion es vaga y los Must Not son genericos. Quiero triggers especificos y Must Not con ejemplos concretos.",
+  "assertions": [
+    { "name": "autopilot_run_before_correction", "description": "autopilot_output.txt exists and is non-empty" },
+    { "name": "phase2_scored_before_correction", "description": "phase2_scores.md has pre-correction scores for description precision and rule quality" },
+    { "name": "change_summary_with_delta", "description": "change_summary.md references token estimate before and after" },
+    { "name": "improved_description_has_specific_triggers", "description": "Description has 'MUST BE USED automatically ONLY when' with >=2 specific conditions" },
+    { "name": "improved_must_not_has_concrete_examples", "description": "Must Not section has >=3 rules with concrete examples" }
+  ]
+}

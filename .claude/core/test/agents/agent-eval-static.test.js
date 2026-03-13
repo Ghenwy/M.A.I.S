@@ -393,12 +393,12 @@ section('LOC Budgets');
   else assertFail(`${budgetBreaches} agents exceed their LOC budget`);
 }
 
-// Test 19: Total 34 agents loaded and processed
+// Test 19: Total 35 agents loaded and processed
 {
-  if (agents.length === 34) {
-    assertPass(`Total agents loaded and processed: ${agents.length} (expected 34)`);
+  if (agents.length === 35) {
+    assertPass(`Total agents loaded and processed: ${agents.length} (expected 35)`);
   } else {
-    assertFail(`Expected 34 agents, loaded ${agents.length}`);
+    assertFail(`Expected 35 agents, loaded ${agents.length}`);
   }
 }
 

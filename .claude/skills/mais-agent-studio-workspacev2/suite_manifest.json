@@ -1,0 +1,12 @@
+{
+  "skill_name": "mais-agent-studiov2",
+  "skill_version": "v2.0.0",
+  "contract_version": "2.0.0",
+  "baseline_origin": "v1-import",
+  "imported_iterations": [
+    1,
+    2
+  ],
+  "native_start_iteration": 3,
+  "auto_defense_bank": "references/auto-defense-tasks.json"
+}

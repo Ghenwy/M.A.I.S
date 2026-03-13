@@ -391,11 +391,11 @@
   }
 
   .theme-preview--light {
-    background: #f5f5f7;
+    background: var(--mais-gray-100);   /* #F1F3F5 -- replaces #f5f5f7 */
   }
 
   .theme-preview--dark {
-    background: #0B0B2D;
+    background: var(--os-terminal-bg);  /* #0B0B2D -- same value, now tokenized */
   }
 
   .theme-preview--light .preview-bar {
@@ -410,13 +410,13 @@
 
   .theme-preview--light .preview-body {
     flex: 1;
-    background: #ffffff;
+    background: var(--mais-white);      /* #FFFFFF */
     border-top: 1px solid rgba(0,0,0,0.06);
   }
 
   .theme-preview--dark .preview-body {
     flex: 1;
-    background: #111133;
+    background: var(--mais-navy);       /* #0B0B45 -- replaces #111133 (close enough; true navy) */
     border-top: 1px solid rgba(255,255,255,0.06);
   }
 
@@ -528,6 +528,8 @@
 
   .mono {
     font-family: var(--os-font-mono);
+    /* AP-STY-003 exception: !important overrides the inherited font-size from
+     * parent label/input rules. Justified 2026-03-12. */
     font-size: var(--os-text-xs) !important;
   }
 
@@ -537,5 +539,9 @@
     font-size: var(--os-text-xs);
     color: var(--os-text-muted);
     line-height: 1.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pref-tab, .option-btn, .save-btn { transition: none; }
   }
 </style>

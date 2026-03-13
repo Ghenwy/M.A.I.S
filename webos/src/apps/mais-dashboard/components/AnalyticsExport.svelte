@@ -167,8 +167,8 @@
     display: flex;
     align-items: center;
     gap: 5px;
-    background: rgba(30, 144, 255, 0.10);
-    border: 1px solid rgba(30, 144, 255, 0.22);
+    background: var(--os-accent-subtle);
+    border: 1px solid var(--os-wash-accent);
     color: var(--mais-blue);
     font-family: 'DM Sans', sans-serif;
     font-size: 10px;
@@ -180,7 +180,7 @@
     line-height: 1.5;
   }
 
-  .btn-export:hover { background: rgba(30, 144, 255, 0.18); }
+  .btn-export:hover { background: var(--os-accent-subtle); filter: brightness(1.15); }
   .btn-export:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   .card-body {
@@ -230,7 +230,7 @@
   .data-table thead {
     position: sticky;
     top: 0;
-    z-index: 1;
+    z-index: var(--z-sticky);
     background: rgba(0, 0, 0, 0.30);
   }
 

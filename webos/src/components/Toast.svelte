@@ -187,4 +187,8 @@
     color: var(--os-accent-on);
     border-color: var(--os-accent);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-action-btn { transition: none; }
+  }
 </style>

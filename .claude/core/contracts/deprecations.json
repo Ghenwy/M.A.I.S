@@ -1,17 +1,12 @@
 {
-  "version": "1.0.0",
-  "updated_at": "2026-02-24T00:00:00Z",
-  "deprecations": [
-    {
-      "path": ".claude/core/scripts/quality/snippet-quality-scorer.js",
-      "owner": "mais_quality_assurance",
-      "status": "active_deprecation",
-      "alias_shim": true,
-      "replacement_path": ".claude/core/scripts/snippets/snippet-quality-scorer.js",
-      "introduced_at": "2026-02-24T00:00:00Z",
-      "remove_after": "2026-04-25T00:00:00Z",
-      "changelog_ref": ".claude/CHANGELOG.md",
-      "backward_compatibility_test": ".claude/core/test/structure/structure-validator.test.js"
-    }
-  ]
+  "schema": "deprecations-ledger.v1",
+  "version": "v1",
+  "producer": "policy-portfolio-sync",
+  "generated_at": "2026-03-13T11:33:33.020Z",
+  "checksum": "2e6b7714a016170921444274734292ede9d3f1d711fec11ccaa7bef5357e31e7",
+  "data": {
+    "version": "2.0.0",
+    "updated_at": "2026-03-13T11:33:32.998Z",
+    "deprecations": []
+  }
 }

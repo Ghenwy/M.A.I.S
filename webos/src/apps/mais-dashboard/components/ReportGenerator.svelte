@@ -170,8 +170,8 @@
   }
   .type-option:hover { background: rgba(255, 255, 255, 0.05); color: var(--db-text); }
   .type-option.selected {
-    background: rgba(50, 205, 50, 0.10);
-    border-color: rgba(50, 205, 50, 0.25);
+    background: var(--os-success-subtle);
+    border-color: var(--os-wash-success);
     color: var(--mais-green);
     font-weight: 600;
   }
@@ -215,8 +215,8 @@
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
-    background: rgba(50, 205, 50, 0.10);
-    border: 1px solid rgba(50, 205, 50, 0.25);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
@@ -227,12 +227,12 @@
     width: fit-content;
     transition: background 0.12s;
   }
-  .btn-run:hover { background: rgba(50, 205, 50, 0.18); }
+  .btn-run:hover { background: var(--os-success-subtle); filter: brightness(1.1); }
   .btn-run:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   .done-msg { font-size: var(--mais-text-xs); color: var(--mais-green); margin: 0; }
   .done-msg code { font-family: 'Courier New', monospace; }
-  .err-msg { font-size: var(--mais-text-xs); color: #FF6B6B; margin: 0; }
+  .err-msg { font-size: var(--mais-text-xs); color: var(--os-error); margin: 0; }
 
   @media (prefers-reduced-motion: reduce) { .type-option, .icon-btn, .btn-run { transition: none; } }
 </style>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/versioned-document.schema.json",
+  "title": "VersionedDocument",
+  "type": "object",
+  "required": ["schema", "version", "producer", "generated_at", "data"],
+  "properties": {
+    "schema": { "type": "string", "pattern": "^[a-z0-9-]+\\.v[0-9]+$" },
+    "version": { "type": "string", "pattern": "^v[0-9]+$" },
+    "producer": { "type": "string", "minLength": 1 },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "checksum": { "type": "string", "minLength": 16 },
+    "data": {}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/policy-claims.schema.json",
+  "title": "Policy Claims",
+  "type": "object",
+  "required": ["generated_at", "managed_block", "status"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "minLength": 1 },
+    "managed_block": { "type": "string", "minLength": 1 },
+    "readme_managed": { "type": "boolean" },
+    "certification_path": { "type": ["string", "null"] },
+    "policy_report_path": { "type": ["string", "null"] }
+  },
+  "additionalProperties": true
+}

@@ -204,16 +204,10 @@ function loadMemoryEntries(type = null) {
  * Build TF-IDF index
  */
 function buildIndex() {
-
-
   // Load all entries
   const entries = loadMemoryEntries();
-
-
   // Calculate IDF
   const idf = calculateIDF(entries);
-
-
   // Calculate TF-IDF for each document
   const documents = [];
   for (const entry of entries) {
@@ -264,8 +258,6 @@ function buildIndex() {
   }
 
   fs.writeFileSync(INDEX_PATH, JSON.stringify(index), 'utf8');
-
-
   return index;
 }
 
@@ -449,24 +441,24 @@ function main() {
   const args = process.argv.slice(2);
 
   if (args.length === 0) {
-
-
-
-
-
+    console.error('Usage: node tfidf-search.js <query> [--type=agent|framework|mais] | --index | --status');
     process.exit(1);
   }
 
   // Handle --index
   if (args.includes('--index')) {
-    buildIndex();
+    const index = buildIndex();
+    console.log('=== TF-IDF INDEX BUILD ===');
+    console.log(`Loaded ${index.stats.documents} entries`);
+    console.log(`Computed ${index.stats.terms} terms`);
+    console.log(`Index saved to ${INDEX_PATH}`);
     process.exit(0);
   }
 
   // Handle --status
   if (args.includes('--status')) {
     const status = getStatus();
-
+    console.log(formatStatus(status));
     process.exit(0);
   }
 
@@ -484,7 +476,6 @@ function main() {
   // Load or build index
   let index = loadIndex();
   if (!index) {
-
     index = buildIndex();
   }
 
@@ -494,8 +485,7 @@ function main() {
     maxResults: CONFIG.max_results,
     minScore: CONFIG.min_score
   });
-
-
+  console.log(formatResults(results, query));
 }
 
 if (require.main === module) {

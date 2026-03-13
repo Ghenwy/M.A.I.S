@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { mapHealthFindingsToRemediationIssues } from '../report-mappers';
 
 // ---------------------------------------------------------------------------
 // Replicated from: AgentObservatory.svelte -> agentColor(agent: string)
@@ -271,6 +272,68 @@ describe('getHealthLabel', () => {
   it('should return Alerta for score below 25', () => {
     expect(getHealthLabel(10)).toBe('Alerta');
     expect(getHealthLabel(0)).toBe('Alerta');
+  });
+});
+
+describe('mapHealthFindingsToRemediationIssues', () => {
+  it('should map framework health findings into remediation issues', () => {
+    const issues = mapHealthFindingsToRemediationIssues({
+      findings: [
+        {
+          source: 'rules-frontmatter',
+          code: 'RULES-FRONTMATTER-INVALID',
+          severity: 'MEDIUM',
+          message: 'README.md: Missing required field: id',
+          details: { file: 'README.md' }
+        }
+      ]
+    });
+
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({
+      id: 'RULES-FRONTMATTER-INVALID',
+      severity: 'MEDIUM',
+      type: 'rules-frontmatter',
+      description: 'README.md: Missing required field: id',
+      file: 'README.md',
+      status: 'open'
+    });
+  });
+
+  it('should extract alternative file fields from finding details', () => {
+    const issues = mapHealthFindingsToRemediationIssues({
+      findings: [
+        {
+          source: 'rules-drift',
+          code: 'RULES-DRIFT-DETECTED',
+          severity: 'HIGH',
+          message: 'Rule drift in shared copy',
+          details: { copy_file: '.claude/agents/shared/rules.md' }
+        }
+      ]
+    });
+
+    expect(issues[0]?.file).toBe('.claude/agents/shared/rules.md');
+  });
+
+  it('should normalize invalid severities to LOW and tolerate missing findings', () => {
+    expect(mapHealthFindingsToRemediationIssues({})).toEqual([]);
+
+    const issues = mapHealthFindingsToRemediationIssues({
+      findings: [
+        {
+          source: 'health',
+          severity: 'warn',
+          message: 'Unknown severity example'
+        }
+      ]
+    });
+
+    expect(issues[0]).toMatchObject({
+      severity: 'LOW',
+      type: 'health',
+      description: 'Unknown severity example'
+    });
   });
 });
 

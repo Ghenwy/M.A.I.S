@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/policy-report.schema.json",
+  "title": "Policy Report",
+  "type": "object",
+  "required": ["profile", "summary", "verdicts", "actions"],
+  "properties": {
+    "generated_at": { "type": "string", "format": "date-time" },
+    "profile": { "type": "string", "minLength": 1 },
+    "summary": { "type": "object" },
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["policy_id", "target", "status", "severity", "action"],
+        "properties": {
+          "policy_id": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "minLength": 1 },
+          "severity": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1 },
+          "message": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target", "action", "policy_id"],
+        "properties": {
+          "target": { "type": "string", "minLength": 1 },
+          "action": { "type": "string", "minLength": 1 },
+          "policy_id": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

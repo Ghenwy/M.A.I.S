@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/eval-report.schema.json",
+  "title": "Evaluation Reports",
+  "type": "object",
+  "properties": {
+    "generated": { "type": "string", "format": "date-time" },
+    "iteration": { "type": "number" },
+    "agents": { "type": "array", "items": { "type": "object" } },
+    "scores": { "type": "array", "items": { "type": "object" } },
+    "byTier": { "type": "object" },
+    "regression": { "type": "object" },
+    "meta": { "type": "object" }
+  },
+  "anyOf": [
+    { "required": ["generated"] },
+    { "required": ["meta"] }
+  ],
+  "additionalProperties": true
+}

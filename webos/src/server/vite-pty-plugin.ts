@@ -110,7 +110,7 @@ export function vitePtyPlugin(): Plugin {
                 }
               } else {
                 // Invalid schema: send error but don't close connection
-                ws.send(`\r\n[PTY] Invalid message format: ${validated.error.errors.map(e => e.message).join(', ')}\r\n`);
+                ws.send(`\r\n[PTY] Invalid message format: ${validated.error.issues.map((e: { message: string }) => e.message).join(', ')}\r\n`);
               }
             } catch {
               // Non-JSON: legacy support - treat as raw input (backward compatibility)

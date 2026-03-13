@@ -1,73 +1,105 @@
 <script lang="ts">
-  // BenchmarkScoreboard.svelte — Sortable agent score table (subcomponent of AgentBenchmarkPanel)
-  interface AgentScore {
-    agent: string;
-    tier: string;
-    sc: number;
-    cq: number;
-    td: number;
-    op: number;
-    total: number;
-    grade: string;
-    classification: string;
-  }
+  // BenchmarkScoreboard.svelte — Sortable agent score table (LLM benchmark: P1/P2/P3/Final)
+  import {
+    SCOREBOARD_PAGE_SIZE,
+    clampScoreboardPage,
+    getScoreboardPageRows,
+    getTotalScoreboardPages,
+    type BenchmarkAgentRow as AgentScore,
+  } from '../benchmark-scoreboard-pagination';
 
   interface Props {
     agents: AgentScore[];
   }
 
   const { agents }: Props = $props();
+  let currentPage = $state(1);
 
   const GRADE_COLORS: Record<string, string> = {
-    'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
-    C: '#eab308', D: '#f97316', CR: '#ef4444',
+    'S+': 'var(--mais-gold)', S: 'var(--mais-purple)', A: 'var(--mais-green)', B: 'var(--mais-blue)',
+    C: 'var(--mais-amber)', D: 'var(--mais-orange)', CR: 'var(--os-error)',
   };
 
   const TIER_COLORS: Record<string, string> = {
-    challenger: '#ef4444', master: '#8b5cf6', diamond: '#3b82f6', emerald: '#22c55e',
+    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
+
+  const totalPages = $derived(getTotalScoreboardPages(agents, SCOREBOARD_PAGE_SIZE));
+  const visibleAgents = $derived(getScoreboardPageRows(agents, currentPage, SCOREBOARD_PAGE_SIZE));
+
+  $effect(() => {
+    currentPage = clampScoreboardPage(currentPage, agents, SCOREBOARD_PAGE_SIZE);
+  });
+
+  function goToPreviousPage(): void {
+    currentPage = clampScoreboardPage(currentPage - 1, agents, SCOREBOARD_PAGE_SIZE);
+  }
+
+  function goToNextPage(): void {
+    currentPage = clampScoreboardPage(currentPage + 1, agents, SCOREBOARD_PAGE_SIZE);
+  }
 </script>
 
 <div class="table-scroll">
-  <table class="scoreboard-table" aria-label="Agent benchmark scores sorted by total descending">
+  <table class="scoreboard-table" aria-label="Agent LLM benchmark scores sorted by final descending">
     <thead>
       <tr>
         <th scope="col">Agent</th>
         <th scope="col">Tier</th>
-        <th scope="col">Score</th>
+        <th scope="col">Final</th>
         <th scope="col">Grade</th>
-        <th scope="col" title="Spec Compliance">sc</th>
-        <th scope="col" title="Code Quality">cq</th>
-        <th scope="col" title="Task Depth">td</th>
-        <th scope="col" title="Operational Practice">op</th>
+        <th scope="col" title="Phase 1 — Static analysis">P1</th>
+        <th scope="col" title="Phase 2 — Content review">P2</th>
+        <th scope="col" title="Phase 3 — Task execution">P3</th>
       </tr>
     </thead>
     <tbody>
-      {#each agents as agent}
+      {#each visibleAgents as agent}
         <tr>
           <td class="agent-name">{agent.agent}</td>
           <td>
             <span class="tier-badge"
-              style="color: {TIER_COLORS[agent.tier] ?? '#888'}; background: {TIER_COLORS[agent.tier] ?? '#888'}1a">
+              style="color: {TIER_COLORS[agent.tier] ?? 'var(--os-text-muted)'}; background: {TIER_COLORS[agent.tier] ? TIER_COLORS[agent.tier] + '1a' : 'var(--os-wash-neutral)'}">
               {agent.tier}
             </span>
           </td>
-          <td class="score-cell">{agent.total}</td>
+          <td class="score-cell">{agent.final}</td>
           <td>
             <span class="grade-badge"
-              style="color: {GRADE_COLORS[agent.grade] ?? '#888'}; background: {GRADE_COLORS[agent.grade] ?? '#888'}1a">
+              style="color: {GRADE_COLORS[agent.grade] ?? 'var(--os-text-muted)'}; background: {GRADE_COLORS[agent.grade] ? GRADE_COLORS[agent.grade] + '1a' : 'var(--os-wash-neutral)'}">
               {agent.grade}
             </span>
           </td>
-          <td class="sub-score">{agent.sc}</td>
-          <td class="sub-score">{agent.cq}</td>
-          <td class="sub-score">{agent.td}</td>
-          <td class="sub-score">{agent.op}</td>
+          <td class="sub-score">{agent.p1}</td>
+          <td class="sub-score">{agent.p2}</td>
+          <td class="sub-score">{agent.p3}</td>
         </tr>
       {/each}
     </tbody>
   </table>
 </div>
+
+{#if agents.length > SCOREBOARD_PAGE_SIZE}
+  <div class="pagination-bar" aria-label="Scoreboard pagination">
+    <button
+      class="pagination-btn"
+      type="button"
+      onclick={goToPreviousPage}
+      disabled={currentPage <= 1}
+    >
+      Previous
+    </button>
+    <span class="pagination-status">Page {currentPage} of {totalPages}</span>
+    <button
+      class="pagination-btn"
+      type="button"
+      onclick={goToNextPage}
+      disabled={currentPage >= totalPages}
+    >
+      Next
+    </button>
+  </div>
+{/if}
 
 <style>
   .table-scroll {
@@ -134,7 +166,50 @@
     letter-spacing: 0.04em;
   }
 
+  .pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .pagination-btn {
+    background: none;
+    border: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
+    border-radius: 4px;
+    color: var(--db-text-dim, rgba(255,255,255,0.7));
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: var(--db-hover, rgba(255, 255, 255, 0.05));
+    color: var(--mais-green, #22c55e);
+  }
+
+  .pagination-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .pagination-status {
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.62));
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .scoreboard-table tbody tr { transition: none; }
+    .pagination-btn { transition: none; }
+  }
+
+  @media (max-width: 640px) {
+    .pagination-bar {
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
   }
 </style>

@@ -15,6 +15,7 @@ import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { runTask } from './task-harness.js';
 import { evaluate } from './output-evaluator.js';
+import { writeVersionedJsonFile } from './server/versioned-storage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -136,7 +137,10 @@ async function main() {
   }
 
   const reportPath = resolve(REPORTS_DIR, 'eval-real-benchmark.json');
-  writeFileSync(reportPath, JSON.stringify(results, null, 2), 'utf8');
+  writeVersionedJsonFile(reportPath, results, {
+    schema: 'eval-real-benchmark.v1',
+    producer: 'benchmark-runner'
+  });
 
   if (opts.outputFormat === 'json') {
     process.stdout.write(JSON.stringify(results, null, 2) + '\n');

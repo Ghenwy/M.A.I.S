@@ -7,19 +7,21 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
 
 // Paths
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'script_dev_team');
-const TEST_TEMP_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'test_dev_team');
+const TEST_TEMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-dev-team-'));
 
 // Test utilities
 let testsRun = 0;
 let testsPassed = 0;
 let testsFailed = 0;
 const failures = [];
+let tempArgCounter = 0;
 
 function assert(condition, message) {
   if (!condition) {
@@ -44,7 +46,12 @@ function runScript(scriptName, args) {
   const scriptPath = path.join(SCRIPTS_DIR, scriptName);
   const cmd = `node "${scriptPath}" ${args} --output json 2>&1`;
   try {
-    const output = execSync(cmd, { encoding: 'utf8', timeout: 30000, shell: true });
+    const output = execSync(cmd, {
+      encoding: 'utf8',
+      timeout: 30000,
+      shell: true,
+      cwd: PROJECT_ROOT
+    });
     return { success: true, output, json: tryParseJson(output) };
   } catch (e) {
     return { success: false, output: e.stdout || e.message, json: tryParseJson(e.stdout || '{}') };
@@ -53,7 +60,8 @@ function runScript(scriptName, args) {
 
 // Helper to write JSON to temp file and return path for --data argument
 function writeJsonArg(jsonData, name) {
-  const tempFile = path.join(TEST_TEMP_DIR, `arg_${name}_${Date.now()}.json`);
+  tempArgCounter++;
+  const tempFile = path.join(TEST_TEMP_DIR, `arg_${name}_${process.pid}_${tempArgCounter}.json`);
   if (!fs.existsSync(TEST_TEMP_DIR)) {
     fs.mkdirSync(TEST_TEMP_DIR, { recursive: true });
   }
@@ -107,6 +115,10 @@ function cleanupTestEnv() {
       // Ignore cleanup errors
     }
   }
+}
+
+function ensureStateParent(filePath) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
 }
 
 // ============================================================
@@ -401,6 +413,7 @@ function testPipelineResume() {
   };
 
   runTest('--detect-step returns resume point', () => {
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(testState));
     const result = runScript('pipeline-resume.js', `--detect-step --state-path "${statePath}"`);
     assert(result.json, 'Should return JSON');
@@ -411,6 +424,7 @@ function testPipelineResume() {
 
   runTest('VERIFY_FAILED resumes to D4', () => {
     testState.state.current_step = 'VERIFY_FAILED';
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(testState));
     const result = runScript('pipeline-resume.js', `--detect-step --state-path "${statePath}"`);
     assert(result.json.resume_step === 'D4', 'VERIFY_FAILED should resume to D4');
@@ -427,6 +441,7 @@ function testPipelineResume() {
   runTest('--validate-resumable checks state', () => {
     testState.state.can_resume = true;
     testState.state.current_step = 'ANALYST_RUNNING';
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(testState));
     const result = runScript('pipeline-resume.js', `--validate-resumable --state-path "${statePath}"`);
     assert(result.json, 'Should return JSON');
@@ -509,6 +524,7 @@ function testPipelineFinalize() {
   };
 
   runTest('--check-dod validates DoD', () => {
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(completeState));
     const result = runScript('pipeline-finalize.js', `--check-dod --state-path "${statePath}"`);
     assert(result.json, 'Should return JSON');
@@ -518,6 +534,7 @@ function testPipelineFinalize() {
   });
 
   runTest('--generate-summary creates summary', () => {
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(completeState));
     const result = runScript('pipeline-finalize.js', `--generate-summary --state-path "${statePath}"`);
     assert(result.json, 'Should return JSON');
@@ -528,6 +545,7 @@ function testPipelineFinalize() {
   });
 
   runTest('--complete-pipeline updates state', () => {
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(completeState));
     const result = runScript('pipeline-finalize.js', `--complete-pipeline --state-path "${statePath}"`);
     assert(result.json, 'Should return JSON');
@@ -536,6 +554,7 @@ function testPipelineFinalize() {
   });
 
   runTest('--abort-pipeline sets aborted state', () => {
+    ensureStateParent(statePath);
     fs.writeFileSync(statePath, JSON.stringify(completeState));
     const result = runScript('pipeline-finalize.js', `--abort-pipeline --state-path "${statePath}" --reason "Test abort"`);
     assert(result.json, 'Should return JSON');

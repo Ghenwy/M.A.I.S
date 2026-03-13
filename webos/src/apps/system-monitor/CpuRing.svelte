@@ -72,7 +72,7 @@
 
   .cpu-text {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-dropdown);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -92,5 +92,9 @@
     font-weight: var(--os-weight-medium);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cpu-ring-track, .cpu-ring-fill { transition: none; }
   }
 </style>

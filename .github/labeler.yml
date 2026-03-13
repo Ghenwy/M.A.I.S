@@ -26,3 +26,11 @@ security:
 - changed-files:
   - any-glob-to-any-file: '.claude/rules/security.md'
   - any-glob-to-any-file: '**/security/**'
+
+webos:
+- changed-files:
+  - any-glob-to-any-file: 'webos/**'
+
+ci:
+- changed-files:
+  - any-glob-to-any-file: '.github/**'

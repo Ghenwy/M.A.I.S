@@ -1,0 +1,83 @@
+name: Test Strategy - MAIS+ v2.0
+
+on:
+  push:
+    branches: [master, feature/**, bugfix/**]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+env:
+  # Node 22 aligns with test.yml and health.yml.
+  NODE_VERSION: '22'
+  TEST_TIMEOUT_UNIT: 10000
+
+jobs:
+  # UNIT TESTS (4 parallel shards)
+  # Integration and E2E jobs are omitted until vitest.int.config.ts,
+  # webos/e2e/ dir, and detect-flaky/coverage scripts are implemented.
+  unit-tests:
+    name: Unit Tests (Vitest shard ${{ matrix.shard }}/${{ matrix.shard-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+        shard-total: [4]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install webos dependencies
+        run: npm ci --prefer-offline --no-audit
+        working-directory: webos
+
+      - name: Run unit tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
+        run: |
+          npx vitest run \
+            --reporter=verbose \
+            --pool=forks \
+            --shard=${{ matrix.shard }}/${{ matrix.shard-total }} \
+            --testTimeout=${{ env.TEST_TIMEOUT_UNIT }}
+        working-directory: webos
+        env:
+          NODE_ENV: test
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-results-shard-${{ matrix.shard }}
+          path: webos/test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  # FINAL GATE
+  test-gate:
+    name: Test Gate (All Passed)
+    needs: [unit-tests]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check unit tests passed
+        run: |
+          if [[ "${{ needs.unit-tests.result }}" != "success" ]]; then
+            echo "Unit tests failed: ${{ needs.unit-tests.result }}"
+            exit 1
+          fi
+          echo "Test gate PASSED"

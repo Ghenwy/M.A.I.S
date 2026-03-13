@@ -81,23 +81,23 @@
 
   // ── Domain color palette ─────────────────────────────────────────────────
   const DOMAIN_COLOR: Record<string, string> = {
-    'back':         '#3b82f6',
-    'front':        '#a855f7',
-    'qa':           '#22c55e',
-    'security':     '#ef4444',
-    'styles':       '#ec4899',
-    'tech_excell':  '#f59e0b',
-    'ops_docs':     '#06b6d4',
-    'research':     '#f97316',
-    'cross-domain': '#6366f1',
+    'back':         'var(--mais-blue)',
+    'front':        'var(--mais-purple)',
+    'qa':           'var(--mais-green)',
+    'security':     'var(--os-error)',
+    'styles':       'var(--mais-pink)',
+    'tech_excell':  'var(--os-warning)',
+    'ops_docs':     'var(--mais-cyan)',
+    'research':     'var(--mais-orange)',
+    'cross-domain': 'var(--mais-indigo)',
   };
 
   // ── Tier config ───────────────────────────────────────────────────────────
   const TIER_CFG: Record<Tier, { label: string; color: string }> = {
-    challenger: { label: 'Challenger', color: '#f59e0b' },
-    master:     { label: 'Masters',    color: '#a855f7' },
-    diamond:    { label: 'Diamonds',   color: '#60a5fa' },
-    emerald:    { label: 'Emeralds',   color: '#22c55e' },
+    challenger: { label: 'Challenger', color: 'var(--os-warning)' },
+    master:     { label: 'Masters',    color: 'var(--mais-purple)' },
+    diamond:    { label: 'Diamonds',   color: 'var(--mais-blue)' },
+    emerald:    { label: 'Emeralds',   color: 'var(--mais-green)' },
   };
 
   const TIERS: Tier[] = ['challenger', 'master', 'diamond', 'emerald'];
@@ -186,7 +186,7 @@
             <div class="chips-row" aria-label="{cfg.label} agents">
               {#each agents as agent}
                 {@const used = usedSet.has(agent.name)}
-                {@const dc = DOMAIN_COLOR[agent.domain] ?? '#888'}
+                {@const dc = DOMAIN_COLOR[agent.domain] ?? 'var(--os-border-default)'}
                 <button
                   class="agent-chip"
                   class:used
@@ -207,7 +207,7 @@
       <!-- Hover info bar -->
       {#if getHoverAgent()}
         {@const ag = getHoverAgent()!}
-        {@const dc = DOMAIN_COLOR[ag.domain] ?? '#888'}
+        {@const dc = DOMAIN_COLOR[ag.domain] ?? 'var(--os-border-default)'}
         {@const isUsed = usedSet.has(ag.name)}
         <div class="info-bar" role="tooltip" transition:fade={{ duration: 80 }}>
           <span class="ib-name">{ag.name}</span>
@@ -337,7 +337,7 @@
     padding: 4px 8px;
     border-radius: 4px;
     border: 1px solid rgba(255,255,255,.07);
-    border-left: 2px solid var(--dc, #888);
+    border-left: 2px solid var(--dc, var(--os-border-default));
     background: rgba(255,255,255,.03);
     color: var(--db-text);
     cursor: default;
@@ -348,7 +348,7 @@
   .agent-chip.used {
     background: rgba(255,255,255,.06);
     border-color: rgba(255,255,255,.10);
-    border-left: 2px solid var(--dc, #888);
+    border-left: 2px solid var(--dc, var(--os-border-default));
   }
   .agent-chip.unused {
     opacity: 0.42;
@@ -357,7 +357,7 @@
   .agent-chip:focus-visible {
     opacity: 1;
     background: rgba(255,255,255,.10);
-    box-shadow: 0 0 0 1px var(--dc, #888);
+    box-shadow: 0 0 0 1px var(--dc, var(--os-border-default));
     outline: none;
   }
 
@@ -373,7 +373,7 @@
     gap: 6px;
     font-size: 10px;
     pointer-events: none;
-    z-index: 5;
+    z-index: var(--z-dropdown);
     white-space: nowrap;
     overflow: hidden;
   }
@@ -398,7 +398,7 @@
     margin-left: auto;
     flex-shrink: 0;
   }
-  .ib-active { background: rgba(34,197,94,.15); color: var(--mais-green); }
+  .ib-active { background: var(--os-success-subtle); color: var(--mais-green); }
   .ib-idle   { background: rgba(255,255,255,.06); color: var(--db-text-faint); }
 
   @media (prefers-reduced-motion: reduce) {

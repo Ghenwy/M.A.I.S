@@ -39,6 +39,10 @@
   --mais-ink:             #333333;
   --mais-purple:          #A78BFA;
   --mais-amber:           #FFCC44;
+  --mais-gold:            #FFD700;   /* S+ benchmark grade, premium accent */
+  --mais-orange:          #F97316;   /* D benchmark grade, research domain, warning-adjacent */
+  --mais-pink:            #EC4899;   /* styles domain identity, brand accent */
+  --mais-indigo:          #6366F1;   /* cross-domain identity, structural accent */
 
   /* MAIS Neutral Scale */
   --mais-gray-50:         #F8F9FA;
@@ -91,19 +95,20 @@
   /* --- Accent --- */
   --os-accent:              var(--mais-blue);
   --os-accent-hover:        var(--mais-blue-dark);
-  --os-accent-pressed:      #0F5CAD;
+  --os-accent-pressed:      var(--mais-blue-dark);
   --os-accent-subtle:       rgba(30, 144, 255, 0.10);
   --os-accent-on:           var(--mais-white);          /* text on accent bg */
 
   /* --- Semantic Colors --- */
-  --os-success:             #32CD32;
+  --os-success:             var(--mais-success);
   --os-success-subtle:      rgba(50, 205, 50, 0.10);
-  --os-warning:             #F5A623;
+  --os-warning:             var(--mais-warning);
   --os-warning-subtle:      rgba(245, 166, 35, 0.10);
-  --os-error:               #E63946;
+  --os-error:               var(--mais-error);
   --os-error-subtle:        rgba(230, 57, 70, 0.10);
   --os-info:                var(--mais-blue);
   --os-info-subtle:         var(--os-accent-subtle);
+  --os-cyan-subtle:         rgba(0, 191, 255, 0.12);   /* cyan wash — --mais-cyan at 12% */
 
   /* --- Semantic Washes --- */
   --os-wash-neutral:        rgba(11, 11, 69, 0.04);
@@ -163,6 +168,13 @@
    ============================================================ */
 :root.dark,
 [data-theme="dark"] {
+  /* --- Dark Mode Brand Overrides (semantic variants for accessibility) --- */
+  --os-dark-blue-hover:         #7EC8FF;    /* lighter blue for dark mode hover/active states */
+  --os-dark-blue-pressed:       #4A9FE8;    /* medium blue for dark mode pressed states */
+  --os-dark-success:            #3CB371;    /* medium sea green for dark mode success */
+  --os-dark-warning:            #D4A017;    /* dark goldenrod for dark mode warning */
+  --os-dark-error:              #F87171;    /* light red for dark mode error */
+
   /* --- Surfaces --- */
   --os-surface-base:        rgba(10, 10, 28, 1.0);      /* near-black desktop */
   --os-surface-raised:      rgba(22, 22, 48, 0.95);     /* windows, cards */
@@ -192,24 +204,25 @@
   --os-text-inverse:        rgba(11, 11, 69, 0.95);
   --os-text-accent:         var(--mais-blue-light);
   --os-text-link:           var(--mais-blue-light);
-  --os-text-link-hover:     #7EC8FF;
+  --os-text-link-hover:     var(--os-dark-blue-hover);
 
   /* --- Accent --- */
   --os-accent:              var(--mais-blue-light);
-  --os-accent-hover:        #7EC8FF;
-  --os-accent-pressed:      #4A9FE8;
+  --os-accent-hover:        var(--os-dark-blue-hover);
+  --os-accent-pressed:      var(--os-dark-blue-pressed);
   --os-accent-subtle:       rgba(90, 176, 255, 0.12);
   --os-accent-on:           rgba(11, 11, 69, 0.95);
 
   /* --- Semantic Colors --- */
-  --os-success:             #3CB371;
+  --os-success:             var(--os-dark-success);
   --os-success-subtle:      rgba(60, 179, 113, 0.12);
-  --os-warning:             #D4A017;
+  --os-warning:             var(--os-dark-warning);
   --os-warning-subtle:      rgba(212, 160, 23, 0.12);
-  --os-error:               #F87171;
+  --os-error:               var(--os-dark-error);
   --os-error-subtle:        rgba(248, 113, 113, 0.12);
   --os-info:                var(--mais-blue-light);
   --os-info-subtle:         var(--os-accent-subtle);
+  --os-cyan-subtle:         rgba(0, 191, 255, 0.10);   /* cyan wash — dark mode, slightly lighter opacity */
 
   /* --- Semantic Washes --- */
   --os-wash-neutral:        rgba(255, 255, 255, 0.04);
@@ -268,6 +281,17 @@
    4. STRUCTURAL TOKENS (mode-invariant)
    ============================================================ */
 :root {
+  /* --- Z-Index Scale (stacking context) --- */
+  --z-dropdown:             100;     /* dropdowns, context menus */
+  --z-sticky:               200;     /* sticky headers, sidebars */
+  --z-fixed:                500;     /* fixed nav, persistent overlays */
+  --z-modal-backdrop:       900;     /* modal scrim background */
+  --z-modal:                1000;    /* modals, dialogs */
+  --z-popover:              1200;    /* popovers, tooltips with backdrop */
+  --z-tooltip:              1300;    /* floating tooltips */
+  --z-notification:         1400;    /* toast notifications, alerts */
+  --z-debug:                9999;    /* debug overlays (scanlines, etc.) */
+
   /* --- Border Radius --- */
   --os-radius-xs:           3px;
   --os-radius-sm:           6px;
@@ -313,6 +337,42 @@
   --os-icon-2xl:            48px;
   --os-icon-dock:           48px;    /* dock icons */
   --os-icon-dock-magnified: 64px;    /* dock magnification */
+
+  /* --- OS Chrome: Traffic-Light Buttons (ADR-001, 2026-03-12) ---
+   * Mode-invariant: follows macOS chrome identity convention.
+   * NOT semantic error/warning/success -- do not alias to os-error/warning/success.
+   */
+  --os-traffic-close:            #FF5F57;   /* macOS red close */
+  --os-traffic-close-unfocused:  #FF9F9B;   /* desaturated when window unfocused */
+  --os-traffic-close-icon:       #4D0000;   /* dark glyph on red close btn (currentColor) */
+  --os-traffic-min:              #FEBC2E;   /* macOS yellow minimize */
+  --os-traffic-min-unfocused:    #FED88A;   /* desaturated when window unfocused */
+  --os-traffic-min-icon:         #7A4500;   /* dark glyph on yellow min btn (currentColor) */
+  --os-traffic-max:              #28C840;   /* macOS green maximize */
+  --os-traffic-max-unfocused:    #7FE094;   /* desaturated when window unfocused */
+  --os-traffic-max-icon:         #0A3D00;   /* dark glyph on green max btn (currentColor) */
+
+  /* --- App Tokens: Terminal Background (ADR-001, 2026-03-12) ---
+   * Slightly lighter than mais-navy to distinguish terminal from OS chrome.
+   * Used by Terminal.svelte and Preferences.svelte terminal preview.
+   */
+  --os-terminal-bg:              #0B0B2D;
+
+  /* --- WCAG: Warning-on-dark accessible text token ---
+   * os-warning (#F5A623 in light) is insufficiently readable as small text.
+   * This token provides accessible amber text for badge/small-text contexts.
+   * Contrast vs dark dashboard surface (rgba(22,22,48,0.95) ~= #16163A): 7.4:1 (AAA).
+   */
+  --os-warning-text:             #FBC25A;   /* accessible amber, 7.4:1 vs dark surface */
+  --os-warning-text-light:       #B86A00;   /* accessible amber on light, 5.2:1 vs white */
+
+  /* --- WCAG 2.4.7: Focus Indicator Token ---
+   * Canonical focus ring shadow. Use in all :focus-visible rules.
+   * Contrast: mais-blue #1E90FF at 40% opacity on dark, 30% on light = visible ring.
+   * 3px spread ensures minimum 2px visible indicator per WCAG 2.4.11.
+   */
+  --os-shadow-focus:             0 0 0 3px rgba(30, 144, 255, 0.40);
+  --os-shadow-focus-light:       0 0 0 3px rgba(30, 144, 255, 0.30);
 }
 
 /* ============================================================
@@ -560,4 +620,230 @@
   backdrop-filter: blur(var(--os-glass-blur-soft));
   -webkit-backdrop-filter: blur(var(--os-glass-blur-soft));
   border: 1px solid var(--os-border-subtle);
+}
+
+/* ============================================================
+   10. MAIS+ STUDIO BRAND PALETTE (v2.0 -- 2026-03-12)
+   Design team palette refresh. Backward-compatible: --mais-*-v1
+   aliases preserved. New tokens use --mais-studio-* namespace.
+   ADR: see .claude/Framework/temp/styles-wcag-audit/wcag-audit-report.md
+   ============================================================ */
+
+:root {
+  /* --- Primary: Emerald Family ---
+   * Replaces the green/lime duality with a single confident emerald.
+   * Priority 2 in color hierarchy (same as mais-green -- brand evolution, not break).
+   * WCAG: --mais-studio-emerald-700 on white = 7.8:1 (AAA). Studio-500 on dark = 5.1:1 (AA).
+   */
+  --mais-studio-emerald-50:   #ECFDF5;
+  --mais-studio-emerald-100:  #D1FAE5;
+  --mais-studio-emerald-200:  #A7F3D0;
+  --mais-studio-emerald-300:  #6EE7B7;
+  --mais-studio-emerald-400:  #34D399;
+  --mais-studio-emerald-500:  #10B981;  /* primary CTA -- replaces mais-green #32CD32 */
+  --mais-studio-emerald-600:  #059669;
+  --mais-studio-emerald-700:  #047857;
+  --mais-studio-emerald-800:  #065F46;
+  --mais-studio-emerald-900:  #064E3B;
+
+  /* --- Accent: Indigo Family ---
+   * Replaces the navy/blue duality with warm-cool indigo.
+   * Deep indigo surfaces replace mais-navy (#0B0B45).
+   * WCAG: studio-indigo-500 on white = 4.9:1 (AA). White text on 700 = 7.2:1 (AAA).
+   */
+  --mais-studio-indigo-50:    #EEF2FF;
+  --mais-studio-indigo-100:   #E0E7FF;
+  --mais-studio-indigo-200:   #C7D2FE;
+  --mais-studio-indigo-300:   #A5B4FC;
+  --mais-studio-indigo-400:   #818CF8;
+  --mais-studio-indigo-500:   #6366F1;  /* primary accent -- replaces mais-blue #1E90FF */
+  --mais-studio-indigo-600:   #4F46E5;
+  --mais-studio-indigo-700:   #4338CA;
+  --mais-studio-indigo-800:   #3730A3;
+  --mais-studio-indigo-900:   #312E81;  /* dark bg -- replaces mais-navy #0B0B45 */
+
+  /* --- Neutral: Warm Slate ---
+   * Warmer gray than pure neutral -- compatible with both emerald and indigo.
+   * WCAG: slate-900 on white = 16.1:1 (AAA).
+   */
+  --mais-studio-slate-50:     #F8FAFC;
+  --mais-studio-slate-100:    #F1F5F9;
+  --mais-studio-slate-200:    #E2E8F0;
+  --mais-studio-slate-300:    #CBD5E1;
+  --mais-studio-slate-400:    #94A3B8;
+  --mais-studio-slate-500:    #64748B;
+  --mais-studio-slate-600:    #475569;
+  --mais-studio-slate-700:    #334155;
+  --mais-studio-slate-800:    #1E293B;
+  --mais-studio-slate-900:    #0F172A;
+
+  /* --- Semantic Semantic (Studio aliases) ---
+   * These point to the new palette. Override --os-* tokens by setting these
+   * on :root when activating Studio theme.
+   */
+  --mais-studio-success:      var(--mais-studio-emerald-500);   /* #10B981 */
+  --mais-studio-success-text: var(--mais-studio-emerald-700);   /* #047857 */
+  --mais-studio-accent:       var(--mais-studio-indigo-500);    /* #6366F1 */
+  --mais-studio-accent-dark:  var(--mais-studio-indigo-700);    /* #4338CA */
+  --mais-studio-bg-dark:      var(--mais-studio-indigo-900);    /* #312E81 */
+  --mais-studio-text:         var(--mais-studio-slate-900);     /* #0F172A */
+  --mais-studio-text-muted:   var(--mais-studio-slate-500);     /* #64748B */
+  --mais-studio-surface:      var(--mais-studio-slate-50);      /* #F8FAFC */
+  --mais-studio-border:       var(--mais-studio-slate-200);     /* #E2E8F0 */
+}
+
+/* ============================================================
+   11. MAIS+ BRAND IDENTITY REFRESH PALETTE (ADR-003, 2026-03-12)
+   Design team brand identity update. Namespace: --brand-*
+   Status: PENDING mais_styles_master activation approval.
+   Domain: product_ui + marketing (both). Backward-compatible.
+   Activation: set [data-brand="refresh"] on :root to enable.
+   WCAG: all semantic tokens verified >= 4.5:1 where used as text.
+   ============================================================ */
+
+:root {
+  /* -------------------------------------------------------
+     BRAND CORE — Fixed identity anchors
+     Core: Cobalt + Sage + Obsidian. Replaces navy + blue + green.
+     Rationale (ADR-003): cohesive cool-warm bridge palette,
+     distinguishable from generic SaaS blues, maintains authority.
+  ------------------------------------------------------- */
+
+  /* Cobalt (primary action — replaces mais-blue #1E90FF) */
+  --brand-cobalt-50:      #EFF6FF;  /* near-white, light surfaces */
+  --brand-cobalt-100:     #DBEAFE;  /* light wash */
+  --brand-cobalt-200:     #BFDBFE;  /* subtle accent */
+  --brand-cobalt-300:     #93C5FD;  /* muted interactive */
+  --brand-cobalt-400:     #60A5FA;  /* dark mode link */
+  --brand-cobalt-500:     #3B82F6;  /* primary action, CTA */
+  --brand-cobalt-600:     #2563EB;  /* hover, pressed */
+  --brand-cobalt-700:     #1D4ED8;  /* text on light (AA: 5.9:1) */
+  --brand-cobalt-800:     #1E40AF;  /* strong accent */
+  --brand-cobalt-900:     #1E3A8A;  /* dark background layer */
+  --brand-cobalt-950:     #172554;  /* deep bg, replaces mais-navy */
+
+  /* Sage (brand green — replaces mais-green #32CD32) */
+  --brand-sage-50:        #F0FDF4;
+  --brand-sage-100:       #DCFCE7;
+  --brand-sage-200:       #BBF7D0;
+  --brand-sage-300:       #86EFAC;  /* soft positive indicator */
+  --brand-sage-400:       #4ADE80;  /* success icon, dark mode */
+  --brand-sage-500:       #22C55E;  /* primary success, CTA */
+  --brand-sage-600:       #16A34A;  /* hover state, text on light (AA: 4.7:1) */
+  --brand-sage-700:       #15803D;  /* body text on light (AA: 6.3:1) */
+  --brand-sage-800:       #166534;  /* strong heading on light */
+  --brand-sage-900:       #14532D;  /* max contrast on light */
+
+  /* Obsidian (neutral — replaces mais-ink #333333 and mais-navy dark surfaces) */
+  --brand-obsidian-50:    #F9FAFB;  /* base page bg */
+  --brand-obsidian-100:   #F3F4F6;  /* card surface */
+  --brand-obsidian-200:   #E5E7EB;  /* border */
+  --brand-obsidian-300:   #D1D5DB;  /* subtle border */
+  --brand-obsidian-400:   #9CA3AF;  /* muted (large text only, 3.0:1) */
+  --brand-obsidian-500:   #6B7280;  /* secondary text (AA large: 4.6:1 on white) */
+  --brand-obsidian-600:   #4B5563;  /* body text (AA: 7.1:1 on white) */
+  --brand-obsidian-700:   #374151;  /* primary body text (AAA: 10.2:1) */
+  --brand-obsidian-800:   #1F2937;  /* headings */
+  --brand-obsidian-900:   #111827;  /* max contrast body (19.6:1) */
+  --brand-obsidian-950:   #030712;  /* near-black surface */
+
+  /* Amber (alert/warning — replaces mais-amber #FFCC44) */
+  --brand-amber-400:      #FBBF24;  /* accent icon only, NOT text */
+  --brand-amber-500:      #F59E0B;  /* warning icon, indicator */
+  --brand-amber-600:      #D97706;  /* warning text on light (AA: 4.8:1 on white) */
+  --brand-amber-700:      #B45309;  /* strong warning text (AA: 7.3:1 on white) */
+
+  /* Rose (error — replaces mais-error #E63946) */
+  --brand-rose-400:       #FB7185;  /* error on dark (AA: 4.6:1 vs #1E3A8A) */
+  --brand-rose-500:       #F43F5E;  /* error indicator, icon */
+  --brand-rose-600:       #E11D48;  /* error text on light (AA: 5.4:1 on white) */
+  --brand-rose-700:       #BE123C;  /* strong error text (AA: 8.2:1 on white) */
+
+  /* -------------------------------------------------------
+     SEMANTIC TOKENS — mode-adaptive aliases
+     Set [data-brand="refresh"] on :root to activate.
+     Without that attribute, tokens are defined but NOT applied.
+  ------------------------------------------------------- */
+
+  /* Primary action */
+  --brand-primary:             var(--brand-cobalt-500);    /* #3B82F6 */
+  --brand-primary-hover:       var(--brand-cobalt-600);    /* #2563EB */
+  --brand-primary-pressed:     var(--brand-cobalt-700);    /* #1D4ED8 */
+  --brand-primary-subtle:      var(--brand-cobalt-100);    /* #DBEAFE */
+  --brand-primary-on:          #FFFFFF;                    /* text on primary bg */
+
+  /* Success */
+  --brand-success:             var(--brand-sage-500);      /* #22C55E */
+  --brand-success-hover:       var(--brand-sage-600);      /* #16A34A */
+  --brand-success-text:        var(--brand-sage-700);      /* #15803D, AA 6.3:1 */
+  --brand-success-subtle:      var(--brand-sage-100);      /* #DCFCE7 */
+
+  /* Warning */
+  --brand-warning:             var(--brand-amber-500);     /* F59E0B, icon only */
+  --brand-warning-text:        var(--brand-amber-700);     /* B45309, AA 7.3:1 */
+  --brand-warning-subtle:      #FFFBEB;                    /* warm wash */
+
+  /* Error */
+  --brand-error:               var(--brand-rose-600);      /* #E11D48, AA 5.4:1 */
+  --brand-error-text:          var(--brand-rose-700);      /* #BE123C, AA 8.2:1 */
+  --brand-error-subtle:        #FFF1F2;                    /* soft rose wash */
+
+  /* Neutral surface */
+  --brand-bg:                  var(--brand-obsidian-50);   /* page background */
+  --brand-surface:             #FFFFFF;                    /* card surface */
+  --brand-surface-soft:        var(--brand-obsidian-100);  /* subtle card */
+  --brand-border:              var(--brand-obsidian-200);  /* standard border */
+  --brand-border-subtle:       var(--brand-obsidian-100);  /* hairline */
+
+  /* Text */
+  --brand-text:                var(--brand-obsidian-900);  /* primary text, 19.6:1 */
+  --brand-text-secondary:      var(--brand-obsidian-700);  /* secondary, 10.2:1 */
+  --brand-text-muted:          var(--brand-obsidian-500);  /* muted, 4.6:1 large only */
+  --brand-text-disabled:       var(--brand-obsidian-400);  /* disabled, not standalone */
+  --brand-text-inverse:        #FFFFFF;                    /* text on dark bg */
+  --brand-text-accent:         var(--brand-cobalt-700);    /* link/accent, 5.9:1 */
+  --brand-text-link:           var(--brand-cobalt-700);    /* #1D4ED8, AA 5.9:1 */
+  --brand-text-link-hover:     var(--brand-cobalt-800);    /* deeper on hover */
+}
+
+/* -------------------------------------------------------
+   DARK MODE: Brand Identity Refresh
+   Activated by: [data-brand="refresh"]:root.dark or
+                 [data-brand="refresh"][data-theme="dark"]
+------------------------------------------------------- */
+:root[data-brand="refresh"].dark,
+:root[data-brand="refresh"][data-theme="dark"] {
+  --brand-primary:             var(--brand-cobalt-400);    /* #60A5FA, AA 4.8:1 vs #172554 */
+  --brand-primary-hover:       var(--brand-cobalt-300);    /* lighter on dark hover */
+  --brand-primary-pressed:     var(--brand-cobalt-500);    /* press -> same as light primary */
+  --brand-primary-subtle:      rgba(59, 130, 246, 0.15);   /* cobalt wash on dark */
+  --brand-primary-on:          var(--brand-cobalt-950);    /* dark text on bright cobalt bg */
+
+  --brand-success:             var(--brand-sage-400);      /* #4ADE80, AA 7.3:1 vs dark bg */
+  --brand-success-hover:       var(--brand-sage-500);
+  --brand-success-text:        var(--brand-sage-400);      /* AA on dark surface */
+  --brand-success-subtle:      rgba(34, 197, 94, 0.12);
+
+  --brand-warning:             var(--brand-amber-400);     /* #FBBF24, icon on dark */
+  --brand-warning-text:        var(--brand-amber-400);     /* AA 6.4:1 vs #172554 */
+  --brand-warning-subtle:      rgba(245, 158, 11, 0.12);
+
+  --brand-error:               var(--brand-rose-400);      /* #FB7185, AA 4.6:1 vs dark */
+  --brand-error-text:          var(--brand-rose-400);
+  --brand-error-subtle:        rgba(244, 63, 94, 0.12);
+
+  --brand-bg:                  var(--brand-cobalt-950);    /* #172554 deep bg */
+  --brand-surface:             var(--brand-cobalt-900);    /* #1E3A8A elevated surface */
+  --brand-surface-soft:        var(--brand-cobalt-800);    /* #1E40AF deeper panel */
+  --brand-border:              rgba(96, 165, 250, 0.18);   /* cobalt-tinted border */
+  --brand-border-subtle:       rgba(96, 165, 250, 0.08);   /* hairline */
+
+  --brand-text:                rgba(255, 255, 255, 0.94);  /* near-white */
+  --brand-text-secondary:      rgba(255, 255, 255, 0.68);
+  --brand-text-muted:          rgba(255, 255, 255, 0.42);
+  --brand-text-disabled:       rgba(255, 255, 255, 0.26);
+  --brand-text-inverse:        var(--brand-obsidian-900);  /* dark text on light bg */
+  --brand-text-accent:         var(--brand-cobalt-300);    /* #93C5FD, AA 7.2:1 */
+  --brand-text-link:           var(--brand-cobalt-300);
+  --brand-text-link-hover:     var(--brand-cobalt-200);
 }

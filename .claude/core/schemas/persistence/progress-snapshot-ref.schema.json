@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/progress-snapshot-ref.schema.json",
+  "title": "Progress Snapshot Reference",
+  "type": "object",
+  "required": ["subphase_id", "timestamp", "snapshot_path"],
+  "properties": {
+    "schema": { "type": "string" },
+    "version": { "type": "string" },
+    "subphase_id": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "snapshot_path": { "type": "string", "minLength": 1 }
+  },
+  "additionalProperties": true
+}

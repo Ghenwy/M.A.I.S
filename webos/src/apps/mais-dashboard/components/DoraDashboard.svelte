@@ -15,18 +15,18 @@
     const map: Record<GradeLevel, string> = {
       Elite: 'var(--mais-green)',
       High: 'var(--mais-cyan)',
-      Medium: '#F59E0B',
-      Low: '#EF4444',
+      Medium: 'var(--os-warning)',
+      Low: 'var(--os-error)',
     };
     return map[grade as GradeLevel] ?? 'var(--db-text-mute)';
   }
 
   function gradeBackground(grade: string): string {
     const map: Record<GradeLevel, string> = {
-      Elite: 'rgba(34, 197, 94, 0.12)',
-      High: 'rgba(0, 191, 255, 0.12)',
-      Medium: 'rgba(245, 158, 11, 0.12)',
-      Low: 'rgba(239, 68, 68, 0.12)',
+      Elite: 'var(--os-success-subtle)',
+      High: 'var(--os-cyan-subtle)',
+      Medium: 'var(--os-warning-subtle)',
+      Low: 'var(--os-error-subtle)',
     };
     return map[grade as GradeLevel] ?? 'rgba(255,255,255,0.06)';
   }

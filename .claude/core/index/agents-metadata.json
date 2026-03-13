@@ -193,6 +193,13 @@
     "children": [],
     "domain": "qa"
   },
+  "mais_qa_back_reviewer": {
+    "tier": null,
+    "codename": "qa_back_rev",
+    "parent": "mais_qa_one",
+    "children": [],
+    "domain": "qa"
+  },
   "mais_qa_worker_two": {
     "tier": "emerald",
     "codename": "qa_w_2",

@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readVersionedJsonFile } = require('../shared/versioned-persistence');
 
 // --- Project root ---
 let searchDir = __dirname;
@@ -36,7 +37,7 @@ const AGENT_MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'agent-memory');
 
 function readJson(filePath, fallback) {
   try {
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    return readVersionedJsonFile(filePath, fallback);
   } catch (e) {
     return fallback !== undefined ? fallback : null;
   }

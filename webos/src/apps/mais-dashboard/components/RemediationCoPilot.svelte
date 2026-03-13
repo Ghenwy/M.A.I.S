@@ -4,25 +4,21 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import {
+    mapHealthFindingsToRemediationIssues,
+    type HealthReportLike,
+    type RemediationIssue
+  } from '../report-mappers';
 
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
-
-  interface RemediationIssue {
-    id: string;
-    severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-    type: string;
-    description: string;
-    file?: string;
-    status: 'open' | 'in_progress' | 'resolved';
-  }
 
   let issues = $state<RemediationIssue[]>([]);
   let loading = $state(true);
 
   const SEV_COLOR: Record<string, string> = {
-    CRITICAL: '#FF4444',
-    HIGH: '#FF8C00',
+    CRITICAL: 'var(--os-error)',
+    HIGH: 'var(--os-warning)',
     MEDIUM: 'var(--mais-lime)',
     LOW: 'var(--mais-sky)',
   };
@@ -37,8 +33,8 @@
       const res = await fetch(`/api/fs/read?path=${encodeURIComponent(reportPath)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
-        const report = JSON.parse(json.data) as { issues?: { id: string; severity: string; type: string; description: string; file?: string }[] };
-        issues = (report.issues ?? []).map(i => ({ ...i, status: 'open' } as RemediationIssue));
+        const report = JSON.parse(json.data) as HealthReportLike;
+        issues = mapHealthFindingsToRemediationIssues(report);
       }
     } catch { /* no issues file */ }
     loading = false;
@@ -145,7 +141,7 @@
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
   .badge-green { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
-  .count-chip { font-size: 11px; font-weight: 600; color: #FF8C00; background: rgba(255, 140, 0, 0.12); padding: 1px 8px; border-radius: 100px; }
+  .count-chip { font-size: 11px; font-weight: 600; color: var(--os-warning); background: var(--os-warning-subtle); padding: 1px 8px; border-radius: 100px; }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
@@ -181,8 +177,8 @@
   .empty-hint { font-size: var(--mais-text-xs); color: var(--db-text-faint); margin: 0; line-height: 1.5; }
   .empty-hint code { font-family: 'Courier New', monospace; color: var(--mais-cyan); }
   .btn-action {
-    background: rgba(50, 205, 50, 0.10);
-    border: 1px solid rgba(50, 205, 50, 0.25);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
@@ -211,6 +207,11 @@
   .issue-desc { color: var(--db-text-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .issue-file { font-family: 'Courier New', monospace; color: var(--db-text-faint); font-size: 10px; }
   .issue-status { font-size: 10px; white-space: nowrap; }
-  .issue-status.open { color: #FF8C00; }
+  .issue-status.open { color: var(--os-warning); }
   .issue-status.resolved { color: var(--mais-green); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
+    .btn-action { transition: none; }
+  }
 </style>

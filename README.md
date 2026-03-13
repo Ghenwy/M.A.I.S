@@ -15,7 +15,9 @@
 <p align="center">
   <a href="https://github.com/Ghenwy/M.A.I.S/actions/workflows/test.yml"><img src="https://github.com/Ghenwy/M.A.I.S/actions/workflows/test.yml/badge.svg?branch=master" alt="Tests"></a>
   <a href="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml"><img src="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml/badge.svg" alt="Health"></a>
-  <img src="https://img.shields.io/badge/STATUS-PRODUCTION%20READY-6DBE45?style=for-the-badge&labelColor=0B0B45" alt="Status">
+<!-- POLICY_STATUS_START -->
+  <a href=".claude/Framework/reports/policy/latest/claims.md"><img src="https://img.shields.io/badge/STATUS-POLICY%20GOVERNED-0E76BC?style=for-the-badge&labelColor=0B0B45" alt="Policy Governed"></a>
+<!-- POLICY_STATUS_END -->
   <img src="https://img.shields.io/badge/Claude-4.5%20%7C%204.6-0E76BC?style=for-the-badge&labelColor=0B0B45" alt="Claude">
   <img src="https://img.shields.io/badge/Node-%3E%3D18-1E90FF?style=for-the-badge&labelColor=0B0B45" alt="Node">
 </p>

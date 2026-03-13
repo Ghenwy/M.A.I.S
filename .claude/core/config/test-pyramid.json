@@ -1,0 +1,316 @@
+{
+  "version": "2.0",
+  "description": "Test pyramid distribution targets per module and scope",
+  "scope_matrix": {
+    "poc": {
+      "unit_percent": 95,
+      "integration_percent": 5,
+      "e2e_percent": 0,
+      "coverage_min_lines": 40,
+      "coverage_min_branches": 15,
+      "duration_limit_sec": 150
+    },
+    "mvp": {
+      "unit_percent": 70,
+      "integration_percent": 20,
+      "e2e_percent": 10,
+      "coverage_min_lines": 60,
+      "coverage_min_branches": 25,
+      "duration_limit_sec": 300
+    },
+    "mvp_plus": {
+      "unit_percent": 65,
+      "integration_percent": 20,
+      "e2e_percent": 15,
+      "coverage_min_lines": 70,
+      "coverage_min_branches": 30,
+      "duration_limit_sec": 500
+    },
+    "production": {
+      "unit_percent": 60,
+      "integration_percent": 25,
+      "e2e_percent": 15,
+      "coverage_min_lines": 80,
+      "coverage_min_branches": 40,
+      "duration_limit_sec": 1200
+    },
+    "enterprise": {
+      "unit_percent": 60,
+      "integration_percent": 30,
+      "e2e_percent": 10,
+      "coverage_min_lines": 85,
+      "coverage_min_branches": 45,
+      "duration_limit_sec": 3000
+    }
+  },
+  "module_tiers": {
+    "tier_1_core": {
+      "name": "Core Business Logic (Auth, Token, API)",
+      "modules": [
+        "src/api/token-routes.ts",
+        "src/services/AuthService.ts",
+        "src/services/SettingsService.ts"
+      ],
+      "unit_coverage_target": 80,
+      "integration_coverage_target": 60,
+      "e2e_paths_required": 3,
+      "critical": true
+    },
+    "tier_2_services": {
+      "name": "API Routes & Services (CRUD endpoints)",
+      "modules": [
+        "src/api/**/*.ts",
+        "src/services/**/*.ts"
+      ],
+      "unit_coverage_target": 70,
+      "integration_coverage_target": 50,
+      "e2e_paths_required": 2,
+      "critical": true
+    },
+    "tier_3_ui": {
+      "name": "UI Components & Utilities",
+      "modules": [
+        "src/components/**/*.svelte",
+        "src/apps/**/*.svelte",
+        "src/lib/**/*.ts"
+      ],
+      "unit_coverage_target": 60,
+      "integration_coverage_target": 30,
+      "e2e_paths_required": 1,
+      "critical": false
+    },
+    "tier_4_infra": {
+      "name": "Infrastructure & Config",
+      "modules": [
+        "src/server/**/*.ts",
+        "src/vfs/**/*.ts",
+        "src/ipc/**/*.ts"
+      ],
+      "unit_coverage_target": 50,
+      "integration_coverage_target": 20,
+      "e2e_paths_required": 1,
+      "critical": false
+    }
+  },
+  "layer_definitions": {
+    "unit": {
+      "description": "Pure functions, services, utilities. No external deps.",
+      "frameworks": ["vitest"],
+      "environment": "jsdom",
+      "timeout_ms": 10000,
+      "max_concurrency": 10,
+      "max_duration_per_test_ms": 500,
+      "location_pattern": "**/*.test.ts",
+      "isolation": "module-level",
+      "mocking_required": true
+    },
+    "integration": {
+      "description": "API boundaries, DB integration, service mocking",
+      "frameworks": ["vitest", "testcontainers", "nock", "msw"],
+      "environment": "node",
+      "timeout_ms": 30000,
+      "max_concurrency": 1,
+      "max_duration_per_test_ms": 2000,
+      "location_pattern": "**/*.integration.test.ts",
+      "isolation": "transaction-level",
+      "mocking_required": "external-only"
+    },
+    "e2e": {
+      "description": "Critical user journeys across full stack",
+      "frameworks": ["playwright"],
+      "environment": "browser",
+      "timeout_ms": 30000,
+      "max_concurrency": 4,
+      "max_duration_per_test_ms": 5000,
+      "location_pattern": "e2e/**/*.spec.ts",
+      "isolation": "test-account",
+      "mocking_required": false
+    }
+  },
+  "assertions_per_layer": {
+    "unit": {
+      "min_assertions_per_test": 1,
+      "assertion_types": [
+        "return_value",
+        "throw_error",
+        "side_effect"
+      ],
+      "forbidden": [
+        "toBeDefined()",
+        "toEqual(true)",
+        "hardcoded_values"
+      ]
+    },
+    "integration": {
+      "min_assertions_per_test": 2,
+      "assertion_types": [
+        "response_status",
+        "response_schema",
+        "db_select_post_act",
+        "mock_call_count",
+        "mock_call_args"
+      ],
+      "mandatory": [
+        "1 SELECT per test post-Act with field-level assertions",
+        "mock.isDone() === true",
+        "transaction.rollback() in afterEach"
+      ],
+      "forbidden": [
+        "toBeDefined() as DB assertion",
+        "sleep/setTimeout",
+        "shared_db_state"
+      ]
+    },
+    "e2e": {
+      "min_assertions_per_test": 1,
+      "assertion_types": [
+        "navigation",
+        "visual_state",
+        "element_visibility",
+        "data_in_dom"
+      ],
+      "mandatory": [
+        "screenshot on failure",
+        "explicit waits, not arbitrary sleep"
+      ],
+      "forbidden": [
+        "hardcoded_delays",
+        "brittle_css_selectors"
+      ]
+    }
+  },
+  "ci_parallelization": {
+    "sharding_strategy": "3-dimensional",
+    "dimensions": {
+      "dimension_1": {
+        "name": "test-type",
+        "values": [
+          "unit",
+          "integration",
+          "e2e"
+        ],
+        "workers": {
+          "unit": 10,
+          "integration": 1,
+          "e2e": 4
+        }
+      },
+      "dimension_2": {
+        "name": "module",
+        "trigger": "if unit tests > 50",
+        "values": [
+          "api",
+          "shell",
+          "apps",
+          "services",
+          "lib"
+        ]
+      },
+      "dimension_3": {
+        "name": "test-file",
+        "trigger": "if single test file > 30 tests",
+        "strategy": "split by file + run with matrix"
+      }
+    },
+    "github_actions_config": {
+      "unit_workers": 10,
+      "integration_workers": 1,
+      "e2e_workers": 4,
+      "e2e_shards": 4,
+      "timeout_per_shard_sec": 1800,
+      "artifact_retention_days": 30
+    }
+  },
+  "flaky_test_policy": {
+    "detection": {
+      "run_count": 5,
+      "pass_rate_threshold": 0.8,
+      "classification": "flaky if pass_rate < 0.8"
+    },
+    "quarantine": {
+      "automated": true,
+      "action": "rename to *.flaky.test.ts and skip in CI",
+      "record": ".claude/Framework/quarantine/flaky-tests.json",
+      "issue_creation": true,
+      "label": "flaky-test"
+    },
+    "remediation": {
+      "diagnosis_timeout_sec": 1800,
+      "fix_strategy": "root-cause analysis before retry",
+      "allowed_fixes": [
+        "waitFor() instead of sleep",
+        "explicit navigation waits",
+        "event-driven assertions",
+        "network mocking setup",
+        "transaction isolation"
+      ],
+      "forbidden_fixes": [
+        "arbitrary timeouts",
+        "retry without diagnosis",
+        "sleep/setTimeout"
+      ],
+      "re_enable_condition": "pass_rate >= 0.95 in 5 runs"
+    },
+    "escalation": {
+      "diagnosis_timeout_sec": 1800,
+      "escalate_to": "mais_qa_one",
+      "escalate_to_master_if": "affects > 3 tests or critical path"
+    }
+  },
+  "contracts": {
+    "test_output_schema": {
+      "type": "object",
+      "required": [
+        "testFile",
+        "results",
+        "coverage",
+        "teardown"
+      ],
+      "properties": {
+        "testFile": {
+          "type": "string",
+          "description": "Path to test file"
+        },
+        "results": {
+          "type": "object",
+          "properties": {
+            "total": { "type": "number" },
+            "passed": { "type": "number" },
+            "failed": { "type": "number" },
+            "skipped": { "type": "number" },
+            "duration": { "type": "string" }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "properties": {
+            "lines": { "type": "number" },
+            "branches": { "type": "number" },
+            "functions": { "type": "number" },
+            "statements": { "type": "number" }
+          }
+        },
+        "flaky": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "testName": { "type": "string" },
+              "passRate": { "type": "number" }
+            }
+          }
+        },
+        "teardown": {
+          "type": "object",
+          "properties": {
+            "rollback": { "type": "string", "enum": ["PASS", "FAIL"] },
+            "clearMocks": { "type": "string", "enum": ["PASS", "FAIL"] },
+            "connectionClose": { "type": "string", "enum": ["PASS", "FAIL"] },
+            "serverStop": { "type": "string", "enum": ["PASS", "FAIL"] },
+            "filesCleanup": { "type": "string", "enum": ["PASS", "FAIL"] }
+          }
+        }
+      }
+    }
+  }
+}

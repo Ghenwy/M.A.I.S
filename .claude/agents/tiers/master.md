@@ -2,13 +2,13 @@
 
 ## Perfil
 - Model: opus | Color: purple | Context: fork
-- LOC budget: ~170 | Tools: Read, Edit, Write, Grep, Glob, Bash
+- Token budget: 1100-1350 tokens (chars/4) | Tools: Read, Edit, Write, Grep, Glob, Bash
 - 7 agentes: mais_front_master, mais_back_master, mais_qa_master, mais_security_master, mais_ops_docs_master, mais_styles_master, mais_tech_excell
 
-## Secciones Requeridas y LOC Targets
+## Secciones Requeridas (legacy format) — Token target: 1100-1350
 
-| Section | LOC | Contenido clave |
-|---------|-----|----------------|
+| Section | LOC approx | Contenido clave |
+|---------|-----------|----------------|
 | ROL | 7 | Domain codename, maxima autoridad del dominio, reporta a Vicente |
 | PREFLIGHT | 7 | 6 steps: domain config, SOT+rules, heartbeat Diamonds, ADRs, Diamond/Emerald registry, confirm |
 | HARDRULES | 13 | Global rules + domain-specific constraint |
@@ -32,7 +32,7 @@
 
 ## Notas de Construccion
 - ANTIPATTERNS es seccion exclusiva de Master
-- La seccion ESPECIALIZACION es la mas larga (52 LOC) y contiene el conocimiento tecnico profundo del dominio
+- La seccion ESPECIALIZACION es la mas larga (~52 LOC) y contiene el conocimiento tecnico profundo del dominio
 - MEMORY incluye domain-health.json update con campos: domain, timestamp, tasks_completed, tasks_failed, avg_exec_time_ms, failure_modes[], skills_used{}, cost_estimate, diamonds_status{}, emeralds_status{}
 
 ---

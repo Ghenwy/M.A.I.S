@@ -100,24 +100,26 @@ describe('Component Chaos Tests', () => {
     });
 
     it('should detect race conditions in async operations', async () => {
-      // Arrange
+      // Arrange: use fake timers (consistent with beforeEach) to make async
+      // operations deterministic. Replacing vi.useRealTimers() mid-test which
+      // breaks fake-timer isolation and causes AP-QA-005 flakiness on CI.
       const state = { value: 0 };
       const updates = [1, 2, 3, 4, 5];
 
       const updateState = async (val: number) => {
         const current = state.value;
-        await new Promise(r => setTimeout(r, 10));
+        // Deterministic yield: microtask tick instead of a real timer.
+        // This models async state update without real wall-clock dependency.
+        await Promise.resolve();
         state.value = current + val;
       };
 
-      vi.useRealTimers();
-
-      // Act - sequential to avoid race (in real code, would need locking)
+      // Act - sequential updates so each sees the prior committed value
       for (const val of updates) {
         await updateState(val);
       }
 
-      // Assert
+      // Assert: 1+2+3+4+5 = 15
       expect(state.value).toBe(15);
     });
 

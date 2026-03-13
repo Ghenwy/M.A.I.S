@@ -55,8 +55,8 @@ node .claude/core/scripts/hardening/release-gate.js --profile production --outpu
 node .claude/core/scripts/changelog/generate.js
 
 # Dashboard
-node .claude/core/scripts/executor/launch-tui.js
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/launch-tui.js
+.claude/core/scripts/executor/launch-tui.sh
+MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 
 # One-time setup
 node .claude/core/scripts/setup/mcp-setup.js --install

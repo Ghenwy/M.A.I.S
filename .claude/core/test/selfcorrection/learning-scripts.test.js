@@ -13,16 +13,10 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
+const { readVersionedJsonFile } = require('../../scripts/shared/versioned-persistence');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
+const { pass, fail, warn, getCounts } = createCounters();
 
 
 
@@ -269,7 +263,7 @@ if (fs.existsSync(executorMemoryPath)) {
   pass('executor_memory.json exists');
 
   try {
-    const memory = JSON.parse(fs.readFileSync(executorMemoryPath, 'utf8'));
+    const memory = readVersionedJsonFile(executorMemoryPath, {});
 
     // Check structure
     if (memory.failure_patterns !== undefined) {
@@ -336,7 +330,7 @@ try {
 
 
 
-if (failed === 0) {
+if (getCounts().failed === 0) {
 
   process.exit(0);
 } else {

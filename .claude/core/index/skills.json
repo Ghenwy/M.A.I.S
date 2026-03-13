@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-11T11:38:51.485Z",
+  "generated": "2026-03-13T10:07:27.928Z",
   "version": "1.0.0",
-  "totalSkills": 37,
+  "totalSkills": 39,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 2,
       "research": 5,
-      "automation": 15,
+      "automation": 17,
       "other": 2
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 15
+      "count": 17
     },
     {
       "id": "other",
@@ -618,6 +618,34 @@
         "cli": "/changelog",
         "tool": "Skill",
         "args": "skill: \"changelog\""
+      }
+    },
+    {
+      "name": "mais-agent-studio",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "|",
+      "purpose": "...",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-agent-studio",
+        "tool": "Skill",
+        "args": "skill: \"mais-agent-studio\""
+      }
+    },
+    {
+      "name": "mais-agent-studiov2",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "|",
+      "purpose": "...",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-agent-studiov2",
+        "tool": "Skill",
+        "args": "skill: \"mais-agent-studiov2\""
       }
     },
     {

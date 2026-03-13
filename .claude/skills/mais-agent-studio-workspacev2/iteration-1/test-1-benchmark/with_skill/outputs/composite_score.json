@@ -1,0 +1,32 @@
+{
+  "agent": "mais_back_worker_one",
+  "timestamp": "2026-03-11T23:33:00.000Z",
+  "p1": 24,
+  "p2": 89,
+  "p3": null,
+  "phase3_skipped": true,
+  "phase3_runnability_gap": true,
+  "computation": {
+    "formula": "min(P1*0.30 + P2*0.20, 50) -- Phase 3 skipped cap",
+    "p1_contrib": 7.2,
+    "p2_contrib": 17.8,
+    "raw_before_cap": 25.0,
+    "cap_applied": false,
+    "note": "Raw 25 is already below the 50 cap. Cap was not binding."
+  },
+  "final": 25,
+  "grade": "D",
+  "grade_thresholds": {
+    "S+": "95-100",
+    "S": "88-94",
+    "A": "78-87",
+    "B": "65-77",
+    "C": "50-64",
+    "D": "<50"
+  },
+  "anti_inflation_rules_applied": [
+    "Phase 3 skipped: final_score = min((P1*0.30 + P2*0.20), 50). Cap is C (50). Grade cannot exceed C without Phase 3."
+  ],
+  "grade_ceiling": "C (50) -- Phase 3 required to reach B or above",
+  "actual_grade_achieved": "D (25) -- P1 severely depressed by token budget hard block and legacy format penalty"
+}

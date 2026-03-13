@@ -398,7 +398,7 @@ cd mais-framework
 node .claude/core/scripts/setup/mcp-setup.js --install
 
 # Execute commands directly
-node .claude/core/scripts/executor/launch-tui.js
+.claude/core/scripts/executor/launch-tui.sh
 ```
 
 ---
