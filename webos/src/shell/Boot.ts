@@ -142,7 +142,7 @@ export async function initShell(
     const MAIS_ROOT = getMaisRoot();
     try {
       const settingsRes = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/settings.local.json`)}`
+        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/settings.local.json`)}`
       );
       const settingsJson = await settingsRes.json() as { ok: boolean; data?: string };
       if (!settingsJson.ok || !settingsJson.data) return;

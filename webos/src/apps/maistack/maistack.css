@@ -81,6 +81,20 @@
   /* Shadows legacy */
   --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.08);
   --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+  /* ── Glassmorphism tokens ─────────────────────────────────────────────── */
+  --ms-glass-sidebar: rgba(244,244,245,0.82);
+  --ms-glass-surface: rgba(255,255,255,0.80);
+  --ms-glass-input: rgba(255,255,255,0.88);
+  --ms-glass-blur-sm: blur(8px);
+  --ms-glass-blur: blur(12px);
+  --ms-glass-blur-lg: blur(16px);
+  --ms-glass-border: rgba(255,255,255,0.6);
+
+  /* ── Neumorphism tokens ───────────────────────────────────────────────── */
+  --ms-neuro-raised: 3px 3px 8px rgba(0,0,0,0.07), -2px -2px 6px rgba(255,255,255,0.85);
+  --ms-neuro-pressed: inset 2px 2px 5px rgba(0,0,0,0.06), inset -2px -2px 5px rgba(255,255,255,0.8);
+  --ms-neuro-subtle: 2px 2px 6px rgba(0,0,0,0.05), -1px -1px 4px rgba(255,255,255,0.8);
 }
 
 /* ── Dark mode overrides via .dark on .maistack-app ─────────────────────── */
@@ -115,6 +129,17 @@
   /* Shadows -- dark mode */
   --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.32);
   --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.48);
+
+  /* ── Glass dark overrides ─────────────────────────────────────────────── */
+  --ms-glass-sidebar: rgba(20,20,22,0.75);
+  --ms-glass-surface: rgba(26,26,29,0.80);
+  --ms-glass-input: rgba(18,18,20,0.85);
+  --ms-glass-border: rgba(255,255,255,0.08);
+
+  /* ── Neuro dark overrides ─────────────────────────────────────────────── */
+  --ms-neuro-raised: 3px 3px 8px rgba(0,0,0,0.4), -2px -2px 6px rgba(60,60,65,0.3);
+  --ms-neuro-pressed: inset 2px 2px 5px rgba(0,0,0,0.5), inset -2px -2px 5px rgba(60,60,65,0.2);
+  --ms-neuro-subtle: 2px 2px 6px rgba(0,0,0,0.35), -1px -1px 4px rgba(60,60,65,0.25);
 }
 
 /* ── Base reset scoped to .maistack-app ─────────────────────────────────── */

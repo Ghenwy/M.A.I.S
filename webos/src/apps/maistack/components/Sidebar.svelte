@@ -174,10 +174,13 @@
     flex-direction: column;
     width: var(--ms-sidebar-width, 260px);
     min-width: 200px;
-    background: var(--ms-sidebar-bg, #F4F4F5);
-    border-right: 1px solid var(--ms-border, #E4E4E7);
+    background: var(--ms-glass-sidebar, rgba(244,244,245,0.82));
+    backdrop-filter: var(--ms-glass-blur, blur(12px));
+    -webkit-backdrop-filter: var(--ms-glass-blur, blur(12px));
+    border-right: 1px solid var(--ms-glass-border, rgba(255,255,255,0.6));
     overflow: hidden;
     flex-shrink: 0;
+    isolation: isolate;
   }
 
   /* Brand header */
@@ -299,6 +302,7 @@
     background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
     color: var(--ms-orange, #F26522);
     font-weight: 600;
+    box-shadow: var(--ms-neuro-pressed, inset 2px 2px 5px rgba(0,0,0,0.06), inset -2px -2px 5px rgba(255,255,255,0.8));
   }
 
   .sidebar-nav-item--active::before {
@@ -437,6 +441,7 @@
 
   .sidebar-session-btn--active {
     background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
+    box-shadow: var(--ms-neuro-pressed, inset 2px 2px 5px rgba(0,0,0,0.06), inset -2px -2px 5px rgba(255,255,255,0.8));
   }
 
   .sidebar-session-btn--active::before {

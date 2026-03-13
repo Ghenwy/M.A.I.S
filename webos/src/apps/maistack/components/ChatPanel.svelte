@@ -134,7 +134,10 @@
     flex-direction: column;
     gap: 14px;
     position: relative;
-    background: var(--ms-bg, #F9FAFB);
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(242,101,34,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(100,150,255,0.03) 0%, transparent 60%),
+      var(--ms-bg, #F9FAFB);
     scroll-behavior: smooth;
   }
 
@@ -180,19 +183,22 @@
   .chat-panel-empty-chip {
     display: inline-block;
     padding: 5px 12px;
-    background: var(--ms-surface, #fff);
-    border: 1px solid var(--ms-border, #E4E4E7);
+    background: var(--ms-glass-surface, rgba(255,255,255,0.80));
+    backdrop-filter: var(--ms-glass-blur-sm, blur(8px));
+    -webkit-backdrop-filter: var(--ms-glass-blur-sm, blur(8px));
+    border: 1px solid var(--ms-glass-border, rgba(255,255,255,0.6));
     border-radius: 20px;
     font-size: 11.5px;
     color: var(--ms-text-secondary, #71717A);
     cursor: default;
-    transition: border-color 0.15s, color 0.15s;
-    box-shadow: var(--ms-shadow-xs);
+    transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    box-shadow: var(--ms-neuro-subtle, 2px 2px 6px rgba(0,0,0,0.07), -1px -1px 4px rgba(255,255,255,0.85));
   }
 
   .chat-panel-empty-chip:hover {
     border-color: var(--ms-orange-border, rgba(242,101,34,0.25));
     color: var(--ms-orange, #F26522);
+    box-shadow: var(--ms-neuro-pressed, inset 1px 1px 3px rgba(0,0,0,0.08), inset -1px -1px 2px rgba(255,255,255,0.6));
   }
 
   .chat-panel-messages {

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 17:51 UTC                                                                   Total Commits: 561  
+|  Generated: 2026-03-13 18:18 UTC                                                                   Total Commits: 562  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 561 commits | 193 features | 157 fixes | Last: 13 mar 2026
+[R] 562 commits | 193 features | 158 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   275 commits  (39.3/day)
-|     Last 30d:  561 commits  (18.7/day)
-|     Last 90d:  561 commits  (6.2/day)
+|     Last 30d:  562 commits  (18.7/day)
+|     Last 90d:  562 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -128,7 +128,6 @@
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
 |   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
 |   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
 |   [aaf9d231] 06/03 - fix(rules): correct "Task tool" -> "Agent tool" in 4 files (P0 contradiction)
@@ -220,6 +219,7 @@
 |   [366446e7] 13/03 - fix(skills): replace node -e with heredoc in mais-git-sync JSON validator
 |   [c95a4d53] 13/03 - fix(rules,plan-creator): add frontmatter to rules files + fix prd-detector silent failure
 |   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
+|   [f85f1bc0] 13/03 - fix(maistack): resolve 400 Bad Request on /api/shell/exec
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -326,9 +326,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 29 commit(s)
+|   [CAL] Thu, Mar 5 - 30 commit(s)
 |       [*] NEW: 5
-|       [!] FIX: 10
+|       [!] FIX: 11
 |       [~] CHORE: 6
 |       [=] OTHER: 3
 |       [#] DOCS: 3

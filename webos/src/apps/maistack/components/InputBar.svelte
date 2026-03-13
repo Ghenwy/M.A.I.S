@@ -122,23 +122,27 @@
 <style>
   .input-bar {
     padding: 10px 14px 12px;
-    background: var(--ms-bg, #F9FAFB);
-    border-top: 1px solid var(--ms-border, #E4E4E7);
+    background: transparent;
+    border-top: 1px solid var(--ms-glass-border, rgba(255,255,255,0.6));
+    backdrop-filter: var(--ms-glass-blur, blur(12px));
+    -webkit-backdrop-filter: var(--ms-glass-blur, blur(12px));
     flex-shrink: 0;
   }
 
   .input-bar-card {
-    background: var(--ms-surface, #fff);
-    border: 1.5px solid var(--ms-border, #E4E4E7);
+    background: var(--ms-glass-input, rgba(255,255,255,0.88));
+    backdrop-filter: var(--ms-glass-blur-lg, blur(16px));
+    -webkit-backdrop-filter: var(--ms-glass-blur-lg, blur(16px));
+    border: 1.5px solid var(--ms-glass-border, rgba(255,255,255,0.8));
     border-radius: 12px;
-    box-shadow: var(--ms-shadow-input, 0 2px 12px rgba(0,0,0,0.06));
+    box-shadow: var(--ms-neuro-raised, 3px 3px 8px rgba(0,0,0,0.07), -2px -2px 6px rgba(255,255,255,0.85));
     transition: border-color 0.15s, box-shadow 0.15s;
     overflow: hidden;
   }
 
   .input-bar-card--focused {
     border-color: var(--ms-orange, #F26522);
-    box-shadow: var(--ms-shadow-input, 0 2px 12px rgba(0,0,0,0.06)), 0 0 0 3px rgba(242, 101, 34, 0.10);
+    box-shadow: 0 0 0 3px rgba(242,101,34,0.12), 4px 4px 10px rgba(0,0,0,0.08), -2px -2px 6px rgba(255,255,255,0.9);
   }
 
   .input-bar-textarea {
@@ -198,7 +202,7 @@
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    box-shadow: 0 2px 6px rgba(242, 101, 34, 0.30);
+    box-shadow: 3px 3px 8px rgba(194,65,12,0.4), -1px -1px 4px rgba(255,130,50,0.3);
     transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
     white-space: nowrap;
   }
