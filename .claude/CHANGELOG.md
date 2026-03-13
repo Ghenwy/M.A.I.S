@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 12:37 UTC                                                                   Total Commits: 553  
+|  Generated: 2026-03-13 13:29 UTC                                                                   Total Commits: 554  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 553 commits | 189 features | 154 fixes | Last: 13 mar 2026
+[R] 554 commits | 190 features | 154 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   281 commits  (40.1/day)
-|     Last 30d:  553 commits  (18.4/day)
-|     Last 90d:  553 commits  (6.1/day)
+|     Last 7d:   280 commits  (40.0/day)
+|     Last 30d:  554 commits  (18.5/day)
+|     Last 90d:  554 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (95)
 |   ------------------------------------------------------------------------
-|   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
@@ -123,6 +122,7 @@
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
 |   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
 |   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
+|   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
 |
 |   [!] FIX (94)
 |   ------------------------------------------------------------------------
@@ -239,9 +239,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (15)
+|   [#] DOCS (14)
 |   ------------------------------------------------------------------------
-|   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
 |   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
@@ -335,11 +334,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 15 commit(s)
-|       [*] NEW: 3
+|   [CAL] Thu, Mar 5 - 17 commit(s)
+|       [*] NEW: 4
 |       [!] FIX: 5
 |       [~] CHORE: 4
 |       [=] OTHER: 3
+|       [#] DOCS: 1
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
