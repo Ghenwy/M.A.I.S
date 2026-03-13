@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 05:37 UTC                                                                   Total Commits: 540  
+|  Generated: 2026-03-13 08:44 UTC                                                                   Total Commits: 542  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 540 commits | 187 features | 147 fixes | Last: 13 mar 2026
+[R] 542 commits | 187 features | 148 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   273 commits  (39.0/day)
-|     Last 30d:  540 commits  (18.0/day)
-|     Last 90d:  540 commits  (6.0/day)
+|     Last 30d:  542 commits  (18.1/day)
+|     Last 90d:  542 commits  (6.0/day)
 |
 +======================================================================================================================
 
@@ -124,7 +124,7 @@
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
 |
-|   [!] FIX (87)
+|   [!] FIX (88)
 |   ------------------------------------------------------------------------
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
@@ -213,6 +213,7 @@
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
 |   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
 |   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
+|   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -265,10 +266,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (45)
+|   [~] CHORE (44)
 |   ------------------------------------------------------------------------
-|   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
-|   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
 |   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
@@ -312,6 +311,7 @@
 |   [72227d3b] 11/03 - chore(infra): sync skills index and changelog after mais-agent-studio
 |   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
 |   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
+|   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |
 |   [=] OTHER (7)
 |   ------------------------------------------------------------------------
@@ -327,10 +327,10 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 10 commit(s)
+|   [CAL] Thu, Mar 5 - 12 commit(s)
 |       [*] NEW: 1
 |       [!] FIX: 5
-|       [~] CHORE: 2
+|       [~] CHORE: 4
 |       [=] OTHER: 2
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
