@@ -44,16 +44,16 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | Critical | No Simulation, Contract Integrity, Context Reading, Root Garbage Prevention | Non-negotiable |
 | Integrity | ASCII 7-bit encoding, Portable paths, Operational output format | Security |
 | Operation | AI-first work mode, Evidence required, Canonical locations, No duplicates, Directory verification | Quality |
-| Spec | Technical Spanish, DevFamily trio (P0-P3/CRITICAL-LOW/NOW-LATER) | Consistency |
+| Spec | Contextual language, DevFamily trio (P0-P3/CRITICAL-LOW/NOW-LATER) | Consistency |
 | MCP | desktopCommander + playwright required, availability check protocol | Infrastructure |
 | GitHub | Mandatory `/mais-git-sync` usage, issue sync protocol | Operations |
 | Slash | HR-001 recognition, HR-002 invocation, HR-003 no simulation | Command handling |
 | Auto-Commit | Commit after verified changes, pre-commit evidence gate, no push by default | Workflow |
 | Behaviour | AI-first mode, evidence, memory reading, response format | Consistency |
-| Develop Basics | CleanCode gates, architecture patterns, error handling | Quality |
+| Develop Basics | CleanCode gates, deterministic architecture/method selection, error handling | Quality |
 | Security | Code prohibitions, secrets management, HTTP, TypeScript strict | Security |
-| Frontend | DOM security, React components, a11y, performance | Frontend |
-| Backend | External calls, DB, service boundaries, logging, lifecycle | Backend |
+| Frontend | DOM security, generic UI boundaries, a11y, performance | Frontend |
+| Backend | External calls, persistence, boundary contracts, observability, lifecycle | Backend |
 | QA Testing | Scope matrix gates, pyramid, coverage thresholds, mocks | Testing |
 | Commands/Skills | Contracts, invocation rules, output routing, simulation prohibition | Operations |
 | Documentation | Language, comments, ADRs, changelog, API contracts | Docs |

@@ -1,5 +1,5 @@
 ---
-description: QA testing rules for scope matrix gates (PoC/MVP/Production), test pyramid distribution, coverage thresholds (lines 40%, branch 25%), mocks, flaky test zero tolerance, and a11y testing requirements
+description: QA testing rules for scope matrix gates (PoC/MVP/Production), minimum coverage gates, excellence targets, test pyramid distribution, mocks, flaky test zero tolerance, and a11y requirements
 ---
 # QA Testing Rules -- MAIS+ v10.3.2
 
@@ -10,10 +10,10 @@ description: QA testing rules for scope matrix gates (PoC/MVP/Production), test 
 - Production: + MANUAL + LOG + A11Y (if UI present).
 - Enterprise: same as Production.
 
-## Coverage Thresholds (source: testing.yaml)
-- Lines coverage: min 40%. Target: 60%.
-- Branch coverage: min 25%.
-- Mutation score: min 10%.
+## Coverage Gates and Excellence (source: testing.yaml)
+- Minimum gate: lines >= 40%, branches >= 25%, mutation >= 10%, flaky = 0.
+- Excellence target for critical modules or non-trivial changes: lines >= 70%, branches >= 50%, mutation >= 20%.
+- Coverage alone is not quality. Excellence = deterministic tests + error paths + mutation + contract validation.
 - All SUCCESS_CRITERIA validated before marking task COMPLETED.
 
 ## Test Pyramid
@@ -28,6 +28,7 @@ description: QA testing rules for scope matrix gates (PoC/MVP/Production), test 
 - No snapshots on core business logic. Use field-specific assertions (TST-SNAP-001).
 - No flaky tests: fix root cause before merging. Zero tolerance (TST-FLK-001).
 - Each critical use case: must include at least one error/timeout path test.
+- Contracts for public APIs, queues, and adapters: test them explicitly when present.
 
 ## Naming and Structure
 - BDD format: describe('context') + it('should behavior').
