@@ -1,5 +1,10 @@
 ---
 description: Commands and skills rules for contracts (inputs/outputs/error_codes), invocation (Skill tool mandatory), output routing (<10K tokens Skill, >=10K Agent tool), evidence storage (.claude/Framework/), and simulation prohibition
+id: RULE-ALL-004
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # Commands and Skills Rules -- MAIS+ v10.3.2
 
