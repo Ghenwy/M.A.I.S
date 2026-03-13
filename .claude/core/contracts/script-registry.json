@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-03-13T11:00:56.224Z",
-  "checksum": "0f51caec3a0e63e540a12b3567221fde42530afa852c7346c89a86296bdcc6fa",
+  "generated_at": "2026-03-13T11:33:33.013Z",
+  "checksum": "32286880399fab965f8b33227f52cf539f424d2c9dfa348e1dcbe9fddb2206c0",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-03-13T11:00:56.208Z",
+    "updated_at": "2026-03-13T11:33:32.998Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -4093,9 +4093,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_change.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 0
       },

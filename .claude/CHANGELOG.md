@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 10:32 UTC                                                                   Total Commits: 547  
+|  Generated: 2026-03-13 11:31 UTC                                                                   Total Commits: 551  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 547 commits | 189 features | 150 fixes | Last: 13 mar 2026
+[R] 551 commits | 189 features | 153 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   277 commits  (39.6/day)
-|     Last 30d:  547 commits  (18.2/day)
-|     Last 90d:  547 commits  (6.1/day)
+|     Last 7d:   280 commits  (40.0/day)
+|     Last 30d:  551 commits  (18.4/day)
+|     Last 90d:  551 commits  (6.1/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (95)
 |   ------------------------------------------------------------------------
-|   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
@@ -125,7 +124,7 @@
 |   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
 |   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |
-|   [!] FIX (90)
+|   [!] FIX (93)
 |   ------------------------------------------------------------------------
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
@@ -217,6 +216,9 @@
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
 |   [d60e8bae] 13/03 - fix(ci): resolve P0/P1 workflow issues + add dependency-review
+|   [c4fea5eb] 13/03 - fix(ci): resolve 4 failing checks blocking PR merge
+|   [8f063a9b] 13/03 - fix(ci): strip age_days from portfolio sync comparison
+|   [c4b159c0] 13/03 - fix(ci): regenerate script-registry without settings.local.json references
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -269,7 +271,7 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (45)
+|   [~] CHORE (46)
 |   ------------------------------------------------------------------------
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
@@ -316,6 +318,7 @@
 |   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
+|   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
 |
 |   [=] OTHER (7)
 |   ------------------------------------------------------------------------
@@ -331,8 +334,8 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 13 commit(s)
-|       [*] NEW: 2
+|   [CAL] Thu, Mar 5 - 14 commit(s)
+|       [*] NEW: 3
 |       [!] FIX: 5
 |       [~] CHORE: 4
 |       [=] OTHER: 2
@@ -398,7 +401,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 405/1000
+|                                   Auto-generated from git log | Lines: 408/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

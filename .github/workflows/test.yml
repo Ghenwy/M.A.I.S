@@ -48,6 +48,10 @@ jobs:
         if: always()
         run: node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output json --strict
 
+      - name: Remove test-generated settings.local.json
+        if: always()
+        run: rm -f .claude/settings.local.json
+
       - name: Sync policy portfolio
         if: always()
         run: node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json
