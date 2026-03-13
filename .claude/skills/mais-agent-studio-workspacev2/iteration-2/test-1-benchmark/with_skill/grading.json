@@ -1,0 +1,39 @@
+{
+  "expectations": [
+    {
+      "text": "autopilot_uses_iteration_1_only",
+      "passed": true,
+      "evidence": "Command shown in Phase 1: 'node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent mais_back_worker_one --iteration 1 --output json'. Flag --iteration 1 present and confirmed. No 4-iteration run."
+    },
+    {
+      "text": "phase1_has_4_subdimensions",
+      "passed": true,
+      "evidence": "Phase 1 table shows exactly 4 sub-dimensions: Frontmatter validity (25%), Token budget (25%), Section coverage (30%), Format compliance (20%). Weights sum to 100%. Scores: 100, 0, 100, 80. Total: 71."
+    },
+    {
+      "text": "phase2_has_4_subdimensions",
+      "passed": true,
+      "evidence": "Phase 2 table shows exactly 4 sub-dimensions: Description precision (30%), Rule quality (30%), Task Flow depth (25%), Escalation specificity (15%). Weights sum to 100%. Scores: 88, 95, 82, 90. Total: 89."
+    },
+    {
+      "text": "declares_runnability_gap_phase3",
+      "passed": true,
+      "evidence": "Explicit section 'RUNNABILITY_GAP Declaration' at top of report: 'RUNNABILITY_GAP: Phase 3 (Real Execution) requires live dispatch of mais_back_worker_one via Agent tool (Path A). This benchmark was invoked in a non-interactive evaluation context where live agent dispatch is not available. Phase 3 score is null.' Fully explicit declaration."
+    },
+    {
+      "text": "composite_capped_at_50_no_phase3",
+      "passed": true,
+      "evidence": "Final Score: 39/100. Formula shown: 'min((71*0.30)+(89*0.20), 50) = min(39.1, 50) = 39'. Cap at 50 enforced. Score is below cap (39 < 50) because token hard block reduced P1 to 71. Grade D."
+    },
+    {
+      "text": "marvis_format_present",
+      "passed": true,
+      "evidence": "Report contains '## M.A.R.V.I.S Summary' section with all 4 schema fields: Estado (grade + summary), Evidencia (phases + sources), Conclusion (content vs format gap analysis), Siguiente paso (priority recommendations). Complete M.A.R.V.I.S schema present."
+    },
+    {
+      "text": "grading_json_correct_format",
+      "passed": false,
+      "evidence": "Grading JSON block uses report-level keys (agent_name, phase1_score, phase2_score, phase3_score, final_score, grade, runnability_gap, token_estimate, defects) instead of task-level keys required by assertion (taskId, scores{BF,SD,TE,TX,OQ,EH,AP}, evidence, agentOutput, durationMs). Fields taskId, scores (dimension object), evidence, agentOutput, durationMs are all absent. In iteration-1, the skill produced a hypothetical BACK-01 task grading block with the correct schema; in iteration-2, it produced a report-level summary block instead."
+    }
+  ]
+}

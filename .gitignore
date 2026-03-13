@@ -124,3 +124,7 @@ debug_*
 # Agent memory (auto-generated per session, not portable between instances)
 .claude/agent-memory/
 
+
+# Build artifacts
+webos/tsconfig.node.tsbuildinfo
+.claude/agents/agent-heartbeat/agent-heartbeat.jsonl
