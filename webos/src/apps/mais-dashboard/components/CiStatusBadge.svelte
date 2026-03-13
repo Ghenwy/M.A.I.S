@@ -46,18 +46,22 @@
 
   .ci-badge--no-data  { color: rgba(255,255,255,.40); background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.08); }
   .ci-badge--no-data  .dot { background: rgba(255,255,255,.25); }
-  .ci-badge--running  { color: #FFCC44; background: rgba(255,204,68,.10); border-color: rgba(255,204,68,.22); }
-  .ci-badge--running  .dot { background: #FFCC44; box-shadow: 0 0 0 2px rgba(255,204,68,.25); animation: pulse 1.4s ease-in-out infinite; }
-  .ci-badge--success  { color: var(--mais-green,#22c55e); background: rgba(34,197,94,.10); border-color: rgba(34,197,94,.22); }
-  .ci-badge--success  .dot { background: var(--mais-green,#22c55e); }
-  .ci-badge--failure  { color: #FF6B6B; background: rgba(255,107,107,.10); border-color: rgba(255,107,107,.22); }
-  .ci-badge--failure  .dot { background: #FF6B6B; }
-  .ci-badge--neutral  { color: var(--mais-sky,#87CEEB); background: rgba(135,206,235,.08); border-color: rgba(135,206,235,.18); }
-  .ci-badge--neutral  .dot { background: var(--mais-sky,#87CEEB); }
+  /* WCAG: --mais-amber (#FFCC44) fails 4.5:1 on light surfaces. Use --os-warning-text
+   * which is #FBC25A (dark mode) / accessible amber tokens on light surfaces.
+   * The badge is currently dark-mode-only (used in dark dashboard) so amber text
+   * on dark surface is acceptable. --mais-amber itself as dot/bg accent is fine. */
+  .ci-badge--running  { color: var(--os-warning-text); background: var(--os-warning-subtle); border-color: rgba(245,166,35,.22); }
+  .ci-badge--running  .dot { background: var(--mais-amber); box-shadow: 0 0 0 2px rgba(255,204,68,.25); animation: pulse 1.4s ease-in-out infinite; }
+  .ci-badge--success  { color: var(--mais-green); background: rgba(50,205,50,.10); border-color: rgba(50,205,50,.22); }
+  .ci-badge--success  .dot { background: var(--mais-green); }
+  .ci-badge--failure  { color: var(--os-error); background: var(--os-error-subtle); border-color: rgba(230,57,70,.22); }
+  .ci-badge--failure  .dot { background: var(--os-error); }
+  .ci-badge--neutral  { color: var(--mais-sky); background: rgba(135,206,235,.08); border-color: rgba(135,206,235,.18); }
+  .ci-badge--neutral  .dot { background: var(--mais-sky); }
 
-  .view-link { font-size: .7rem; color: var(--mais-blue,#1E90FF); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .12s; }
-  .view-link:hover { border-bottom-color: var(--mais-blue,#1E90FF); }
-  .view-link:focus-visible { outline: 2px solid var(--mais-blue,#1E90FF); outline-offset: 2px; border-radius: 2px; }
+  .view-link { font-size: .7rem; color: var(--mais-blue); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .12s; }
+  .view-link:hover { border-bottom-color: var(--mais-blue); }
+  .view-link:focus-visible { outline: 2px solid var(--mais-blue); outline-offset: 2px; border-radius: 2px; }
 
   @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.45; } }
   @media (prefers-reduced-motion: reduce) { .ci-badge--running .dot { animation: none; } .view-link { transition: none; } }

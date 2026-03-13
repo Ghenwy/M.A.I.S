@@ -25,7 +25,7 @@
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
-        <path d="M1 1l4 4M5 1L1 5" stroke="#4D0000" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M1 1l4 4M5 1L1 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
       </svg>
     {/if}
   </button>
@@ -37,7 +37,7 @@
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
-        <path d="M1 3h4" stroke="#7A4500" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M1 3h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
       </svg>
     {/if}
   </button>
@@ -49,7 +49,7 @@
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
-        <path d="M1 3.5L3 1.5L5 3.5M1 2.5L3 4.5L5 2.5" stroke="#0A3D00" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M1 3.5L3 1.5L5 3.5M1 2.5L3 4.5L5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     {/if}
   </button>
@@ -82,9 +82,10 @@
     outline-offset: 2px;
   }
 
-  .tl-close    { background: #FF5F57; }
-  .tl-minimize { background: #FEBC2E; }
-  .tl-maximize { background: #28C840; }
+  /* color sets SVG glyph stroke via currentColor (macOS-style dark icon marks) */
+  .tl-close    { background: var(--os-traffic-close);    color: var(--os-traffic-close-icon); }
+  .tl-minimize { background: var(--os-traffic-min);      color: var(--os-traffic-min-icon); }
+  .tl-maximize { background: var(--os-traffic-max);      color: var(--os-traffic-max-icon); }
 
   .tl-btn:hover {
     filter: brightness(0.9);
@@ -92,5 +93,9 @@
 
   .tl-btn:active {
     filter: brightness(0.75);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tl-btn { transition: none; }
   }
 </style>

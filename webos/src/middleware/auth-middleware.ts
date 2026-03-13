@@ -115,10 +115,10 @@ export function authMiddleware(
   }
 
   // 4. Verify and decode token
-  // - algorithm must match signing (typically HS256 or RS256)
+  // - HS256 + RS256 signature verification (no unsigned tokens)
   // - expiry checked by jwt.verify (claims: exp, iat, nbf)
   const verifyOptions: VerifyOptions = {
-    algorithms: ['HS256', 'RS256'], // Restrict to secure algorithms
+    algorithms: ['HS256', 'RS256'],
   };
 
   try {

@@ -81,6 +81,8 @@
       lineHeight: 1.2,
       scrollback: 5000,
       allowProposedApi: true,
+      // xterm.js ITheme requires static hex — CSS var() not parsed by xterm renderer.
+      // background=#0B0B2D matches --mais-navy, blue=#1E90FF matches --mais-blue.
       theme: {
         background: '#0B0B2D',
         foreground: '#00ff00',
@@ -190,7 +192,7 @@
     height: 100%;
     overflow: hidden;
     padding: 4px;
-    background: #0B0B2D;
+    background: var(--os-terminal-bg);
     box-sizing: border-box;
   }
 
@@ -199,6 +201,9 @@
   }
 
   .xterm-container :global(.xterm-viewport) {
+    /* AP-STY-003 exception: !important required to override xterm.js internal
+     * stylesheet which sets overflow-y with high specificity. Third-party lib --
+     * no other mechanism available. Justified 2026-03-12. */
     overflow-y: auto !important;
   }
 </style>

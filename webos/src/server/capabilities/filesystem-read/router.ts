@@ -69,5 +69,9 @@ export const handleFsExists: RouteHandler = async (ctx) => {
     return sendJSON(ctx.res, { ok: false, data: false }, 403);
   }
   const result = exists(filePath);
+  if (!result.ok) {
+    sendJSON(ctx.res, { ok: true, data: false });
+    return;
+  }
   sendJSON(ctx.res, { ok: true, data: result.value });
 };

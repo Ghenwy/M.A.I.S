@@ -90,7 +90,9 @@ function loadFreshHealthReport(options = {}) {
   if (options.noWrite) {
     args.push('--no-write');
   }
-  const run = runNodeScript('.claude/core/scripts/hardening/framework-health.js', args);
+  const run = runNodeScript('.claude/core/scripts/hardening/framework-health.js', args, {
+    timeoutMs: 480000
+  });
   const parsed = parseJsonOutput(run.stdout);
   if (parsed) {
     return parsed;
@@ -117,54 +119,92 @@ function checkReadmeManaged() {
   };
 }
 
+function createGateFinding(severity, code, message, details) {
+  return {
+    severity,
+    code,
+    message,
+    ...(details ? { details } : {})
+  };
+}
+
+function getMissingHealthResultFields(result) {
+  const missing = [];
+  if (!result?.gate_id) missing.push('gate_id');
+  if (!result?.status) missing.push('status');
+  if (!result?.schema) missing.push('schema');
+  if (!result?.version) missing.push('version');
+  if (!result?.evidence?.generated_at) missing.push('evidence.generated_at');
+  return missing;
+}
+
 function validateHealthReport(health) {
   const issues = [];
   if (!health || typeof health !== 'object') {
-    issues.push({
-      severity: 'CRITICAL',
-      code: 'HEALTH-REPORT-MISSING',
-      message: 'Framework health report is missing or unreadable'
-    });
+    issues.push(createGateFinding('CRITICAL', 'HEALTH-REPORT-MISSING', 'Framework health report is missing or unreadable'));
     return issues;
   }
 
   if (!health.metadata || !health.gate || !health.summary || !health.results || !Array.isArray(health.findings)) {
-    issues.push({
-      severity: 'CRITICAL',
-      code: 'HEALTH-REPORT-INVALID-SHAPE',
-      message: 'Framework health report is missing required top-level fields'
-    });
+    issues.push(createGateFinding('CRITICAL', 'HEALTH-REPORT-INVALID-SHAPE', 'Framework health report is missing required top-level fields'));
     return issues;
   }
 
   const resultEntries = Object.entries(health.results || {});
   if (resultEntries.length === 0) {
-    issues.push({
-      severity: 'CRITICAL',
-      code: 'HEALTH-REPORT-NO-RESULTS',
-      message: 'Framework health report contains no per-check results'
-    });
+    issues.push(createGateFinding('CRITICAL', 'HEALTH-REPORT-NO-RESULTS', 'Framework health report contains no per-check results'));
   }
 
   for (const [checkName, result] of resultEntries) {
-    const missing = [];
-    if (!result?.gate_id) missing.push('gate_id');
-    if (!result?.status) missing.push('status');
-    if (!result?.schema) missing.push('schema');
-    if (!result?.version) missing.push('version');
-    if (!result?.evidence?.generated_at) missing.push('evidence.generated_at');
+    const missing = getMissingHealthResultFields(result);
     if (missing.length === 0) {
       continue;
     }
-    issues.push({
-      severity: 'CRITICAL',
-      code: 'HEALTH-RESULT-MISSING-EVIDENCE',
-      message: `Health result "${checkName}" is missing ${missing.join(', ')}`,
-      details: { check: checkName }
-    });
+    issues.push(createGateFinding(
+      'CRITICAL',
+      'HEALTH-RESULT-MISSING-EVIDENCE',
+      `Health result "${checkName}" is missing ${missing.join(', ')}`,
+      { check: checkName }
+    ));
   }
 
   return issues;
+}
+
+function evaluatePolicyArtifacts(findings, policy) {
+  if (!policy || !policy.summary || !Array.isArray(policy.verdicts)) {
+    findings.push(createGateFinding('CRITICAL', 'POLICY-REPORT-MISSING', 'Policy report is missing or unreadable'));
+    return;
+  }
+
+  if (policy.summary.status === 'BLOCK') {
+    findings.push(createGateFinding(
+      'CRITICAL',
+      'POLICY-GATE-BLOCK',
+      `Policy report is BLOCK with ${policy.summary.enforced_failures || 0} enforced failures`,
+      { enforced_failures: policy.summary.enforced_failures || 0 }
+    ));
+  }
+}
+
+function evaluateClaimsAndReadme(findings, prerequisites, claims, readmeCheck) {
+  if (!claims || typeof claims.status !== 'string') {
+    findings.push(createGateFinding('HIGH', 'POLICY-CLAIMS-MISSING', 'Policy claims artifact is missing or invalid'));
+  }
+
+  prerequisites.readme_managed = Boolean(
+    readmeCheck &&
+    readmeCheck.managed_block_present &&
+    readmeCheck.legacy_production_ready_removed
+  );
+  if (!prerequisites.readme_managed) {
+    findings.push(createGateFinding(
+      'HIGH',
+      'README-POLICY-CLAIMS-DRIFT',
+      'README still contains unmanaged readiness claims or missing policy-managed block',
+      readmeCheck
+    ));
+  }
 }
 
 function evaluateGate(profile, health, policy, claims, readmeCheck) {
@@ -187,51 +227,15 @@ function evaluateGate(profile, health, policy, claims, readmeCheck) {
     findings.push(...healthIssues);
   }
 
-  if (!policy || !policy.summary || !Array.isArray(policy.verdicts)) {
-    findings.push({
-      severity: 'CRITICAL',
-      code: 'POLICY-REPORT-MISSING',
-      message: 'Policy report is missing or unreadable'
-    });
-  } else if (policy.summary.status === 'BLOCK') {
-    findings.push({
-      severity: 'CRITICAL',
-      code: 'POLICY-GATE-BLOCK',
-      message: `Policy report is BLOCK with ${policy.summary.enforced_failures || 0} enforced failures`,
-      details: {
-        enforced_failures: policy.summary.enforced_failures || 0
-      }
-    });
-  }
-
-  if (!claims || typeof claims.status !== 'string') {
-    findings.push({
-      severity: 'HIGH',
-      code: 'POLICY-CLAIMS-MISSING',
-      message: 'Policy claims artifact is missing or invalid'
-    });
-  }
-
-  prerequisites.readme_managed = Boolean(
-    readmeCheck &&
-    readmeCheck.managed_block_present &&
-    readmeCheck.legacy_production_ready_removed
-  );
-  if (!prerequisites.readme_managed) {
-    findings.push({
-      severity: 'HIGH',
-      code: 'README-POLICY-CLAIMS-DRIFT',
-      message: 'README still contains unmanaged readiness claims or missing policy-managed block',
-      details: readmeCheck
-    });
-  }
+  evaluatePolicyArtifacts(findings, policy);
+  evaluateClaimsAndReadme(findings, prerequisites, claims, readmeCheck);
 
   if (health?.gate?.status === 'BLOCK') {
-    findings.push({
-      severity: 'CRITICAL',
-      code: 'HEALTH-GATE-BLOCK',
-      message: `Framework health gate is BLOCK (${health.gate.reason || 'no reason provided'})`
-    });
+    findings.push(createGateFinding(
+      'CRITICAL',
+      'HEALTH-GATE-BLOCK',
+      `Framework health gate is BLOCK (${health.gate.reason || 'no reason provided'})`
+    ));
   }
 
   const status = findings.some((finding) => finding.severity === 'CRITICAL' || finding.severity === 'HIGH')

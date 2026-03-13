@@ -11,9 +11,12 @@
 const { execSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/script_analyst');
+const ANALYST_TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-analyst-suite-'));
+const ANALYST_SEQUENCE_FILE = path.join(ANALYST_TEST_ROOT, 'analyst.sequence.json');
 
 // Test runner state
 let passed = 0;
@@ -44,7 +47,14 @@ function runScript(scriptName, args) {
   const scriptPath = path.join(SCRIPTS_DIR, scriptName);
   const command = `node "${scriptPath}" ${args} 2>&1`;
   try {
-    return execSync(command, { encoding: 'utf8', cwd: PROJECT_ROOT });
+    return execSync(command, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      env: {
+        ...process.env,
+        MAIS_ANALYST_SEQUENCE_FILE: ANALYST_SEQUENCE_FILE
+      }
+    });
   } catch (error) {
     // Return stdout/stderr even on non-zero exit code
     return error.stdout || error.stderr || error.message;
@@ -401,6 +411,7 @@ console.log(`Results: ${passed} passed, ${failed} failed`);
 
 
 if (failed > 0) {
+  fs.rmSync(ANALYST_TEST_ROOT, { recursive: true, force: true });
   results.filter(r => r.status === 'FAIL').forEach(r => {
     console.error(`  FAIL: ${r.name}: ${r.error}`);
   });
@@ -408,4 +419,5 @@ if (failed > 0) {
 }
 
 
+fs.rmSync(ANALYST_TEST_ROOT, { recursive: true, force: true });
 process.exit(0);

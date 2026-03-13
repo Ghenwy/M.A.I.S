@@ -93,4 +93,8 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cpu-ring-track, .cpu-ring-fill { transition: none; }
+  }
 </style>

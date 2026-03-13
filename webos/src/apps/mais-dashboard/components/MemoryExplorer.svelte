@@ -173,7 +173,7 @@
 
   const STATUS_COLOR: Record<string, string> = {
     available: 'var(--mais-green)',
-    gap: '#FF6B6B',
+    gap: 'var(--os-error)',
     checking: 'var(--mais-sky)',
   };
 </script>
@@ -225,7 +225,7 @@
                 {#if tier.status === 'loading'}
                   <span class="tier-spin" aria-hidden="true"></span>
                 {:else if tier.status === 'error'}
-                  <span style="color:#FF6B6B">{tier.error}</span>
+                  <span style="color:var(--os-error)">{tier.error}</span>
                 {:else}
                   <span style="color:{tier.color}">{tier.entryCount}</span> entries / <span class="tier-badge-code">{tier.badge}</span>
                 {/if}
@@ -285,7 +285,7 @@
       <!-- Detail panel -->
       <aside class="entry-detail" aria-label="Entry detail">
         {#if selectedTier === 'agentKb' && selectedAgentMd}
-          <h4 class="detail-id" style="color:var(--mais-purple, #a78bfa)">{selectedAgentMd.agentName}</h4>
+          <h4 class="detail-id" style="color:var(--mais-purple)">{selectedAgentMd.agentName}</h4>
           {#if selectedAgentMd.loading}
             <p class="state-msg">Loading&hellip;</p>
           {:else}
@@ -423,7 +423,7 @@
   .tier-spin {
     display: inline-block;
     width: 10px; height: 10px;
-    border: 1.5px solid rgba(50,205,50,.20);
+    border: 1.5px solid var(--os-success-subtle);
     border-top-color: var(--mais-green);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
@@ -455,11 +455,11 @@
     padding: 4px 8px;
     outline: none;
   }
-  .search-input:focus { border-color: rgba(30,144,255,.40); box-shadow: var(--mais-shadow-focus); }
+  .search-input:focus { border-color: var(--os-accent); box-shadow: var(--mais-shadow-focus); }
   .entry-count { font-size: 10px; color: var(--db-text-faint); white-space: nowrap; flex-shrink: 0; }
 
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); padding: var(--mais-space-4); margin: 0; }
-  .state-err { color: #FF6B6B; }
+  .state-err { color: var(--os-error); }
 
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }
@@ -501,7 +501,7 @@
     transition: background 0.1s;
   }
   .entry-btn:hover { background: rgba(255,255,255,.04); }
-  .entry-btn.selected { background: rgba(50,205,50,.08); }
+  .entry-btn.selected { background: var(--os-wash-success); }
   .entry-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-green); }
   .entry-key { font-family: 'Courier New', monospace; font-size: 10px; font-weight: 600; }
   .entry-preview { font-size: 10px; color: var(--db-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
@@ -567,7 +567,7 @@
   .mini-spin {
     display: inline-block;
     width: 9px; height: 9px;
-    border: 1.5px solid rgba(135,206,235,.20);
+    border: 1.5px solid var(--os-success-subtle);
     border-top-color: var(--mais-sky);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;

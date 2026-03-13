@@ -16,6 +16,18 @@
 # Temporary context files (search results, session data)
 /context.json
 
+# Cryptographic key material and environment secrets (F-008 / SEC-B05)
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+.env
+.env.*
+!.env.example
+!.env.template
+
 # OS
 .DS_Store
 Thumbs.db

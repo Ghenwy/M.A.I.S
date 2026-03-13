@@ -134,7 +134,11 @@ export function viteFilesystemPlugin(): Plugin {
         }
 
         if (url.pathname === '/api/agent-eval/summary' && agentEvalSummaryHandler) {
-          try { await agentEvalSummaryHandler(ctx); } catch (e) { sendJSON(res, { error: String(e) }, 500); }
+          try { await agentEvalSummaryHandler(ctx); } catch (e) {
+            // F-007: never leak internal error details to client (A09 logging)
+            console.error('[FS-API] /api/agent-eval/summary error:', e);
+            sendJSON(res, { error: 'Internal server error' }, 500);
+          }
           return;
         }
 
@@ -146,8 +150,9 @@ export function viteFilesystemPlugin(): Plugin {
         try {
           await handler(ctx);
         } catch (error) {
+          // F-007: log full error server-side; return generic message to client
           console.error('[FS-API]', error);
-          sendJSON(res, { error: String(error) }, 500);
+          sendJSON(res, { error: 'Internal server error' }, 500);
         }
       });
     },

@@ -92,3 +92,13 @@ Do not narrate; list findings with evidence only.
 - Read only the assigned test file and its direct source module.
 - Targeted reads only; no full repository sweeps.
 - Summarize large files by listing test names and flagged lines.
+
+## Memory Behavior
+
+- Write a heartbeat to `.claude/agents/agent-heartbeat.jsonl` at START and COMPLETE.
+- Store recurring QA review patterns only when they generalize beyond one file; include `command`, `cwd`, and `output` for blocking evidence.
+- Escalate to `mais_qa_one` for multi-file or repeated backend test review defects before persisting summary memory.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | qa_back_rev | mais_qa_back_reviewer

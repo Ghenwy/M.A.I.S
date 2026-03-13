@@ -1,11 +1,74 @@
 'use strict';
 
+const crypto = require('crypto');
+
 function sortByTimestamp(entries) {
   return [...entries].sort((left, right) => {
     const leftTs = left.timestamp || left.date || '';
     const rightTs = right.timestamp || right.date || '';
-    return String(leftTs).localeCompare(String(rightTs));
+    return String(rightTs).localeCompare(String(leftTs));
   });
+}
+
+function buildHash(input) {
+  return crypto.createHash('sha256').update(input, 'utf8').digest('hex');
+}
+
+function normalizeAgentMemoryEntry(entry, index) {
+  const source = entry && typeof entry === 'object' && !Array.isArray(entry) ? { ...entry } : {};
+  const id = typeof source.id === 'string' && source.id.length > 0
+    ? source.id
+    : `MB-LEGACY-${String(index + 1).padStart(3, '0')}`;
+  const timestamp = source.timestamp || source.date || new Date(0).toISOString();
+  const agent = typeof source.agent === 'string' && source.agent.length > 0 ? source.agent : 'legacy';
+  const scope = typeof source.scope === 'string' && source.scope.length > 0
+    ? source.scope
+    : (typeof source.type === 'string' && source.type.length > 0 ? source.type : 'legacy');
+  const metrics = source.metrics && typeof source.metrics === 'object' && !Array.isArray(source.metrics)
+    ? source.metrics
+    : { legacy: true, type: source.type || 'unknown' };
+  const refs = Array.isArray(source.refs) ? source.refs : [];
+  const notes = typeof source.notes === 'string' ? source.notes : '';
+  const refsMissing = typeof source.refs_missing === 'boolean' ? source.refs_missing : false;
+  const agentId = typeof source.agent_id === 'string' && source.agent_id.length > 0 ? source.agent_id : null;
+  const contentHash = typeof source.content_hash === 'string' && source.content_hash.length > 0
+    ? source.content_hash
+    : buildHash(`${JSON.stringify(metrics)}|${refs.join(',')}|${notes}`).substring(0, 16);
+  const entryHash = typeof source.entry_hash === 'string' && source.entry_hash.length > 0
+    ? source.entry_hash
+    : buildHash(`${scope}|${JSON.stringify(metrics)}|${refs.join(',')}|${notes}`);
+
+  const canonical = {
+    id,
+    timestamp,
+    agent,
+    scope,
+    metrics,
+    refs,
+    refs_missing: refsMissing,
+    notes,
+    entry_hash: entryHash,
+    content_hash: contentHash
+  };
+
+  if (agentId) {
+    canonical.agent_id = agentId;
+  }
+
+  const legacyPayload = {};
+  for (const [key, value] of Object.entries(source)) {
+    if (!['id', 'timestamp', 'date', 'agent', 'scope', 'type', 'metrics', 'refs', 'refs_missing', 'notes', 'entry_hash', 'content_hash', 'agent_id'].includes(key)) {
+      legacyPayload[key] = value;
+    }
+  }
+  if (source.date && source.timestamp === undefined) legacyPayload.date = source.date;
+  if (source.type && source.scope === undefined) legacyPayload.type = source.type;
+
+  if (Object.keys(legacyPayload).length > 0) {
+    canonical.legacy_payload = legacyPayload;
+  }
+
+  return canonical;
 }
 
 function normalizeAgentMemory(raw) {
@@ -19,14 +82,14 @@ function normalizeAgentMemory(raw) {
       memory_bank: {
         version: raw.memory_bank.version || '1.0',
         compact_count: typeof raw.memory_bank.compact_count === 'number' ? raw.memory_bank.compact_count : 0,
-        entries: raw.memory_bank.entries
+        entries: sortByTimestamp(raw.memory_bank.entries.map(normalizeAgentMemoryEntry))
       }
     };
   }
 
   const entries = Object.entries(raw)
     .filter(([key, value]) => key.startsWith('MB-') && value && typeof value === 'object' && !Array.isArray(value))
-    .map(([key, value]) => ({ id: value.id || key, ...value }));
+    .map(([key, value], index) => normalizeAgentMemoryEntry({ id: value.id || key, ...value }, index));
 
   return {
     memory_bank: {

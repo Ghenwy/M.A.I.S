@@ -88,13 +88,9 @@ function parseArgs() {
  * Get tracking file path for project
  */
 function getTrackingFile(projectId) {
-  const frameworkRoot = getFrameworkRoot();
-  const trackingDir = path.join(
-    frameworkRoot,
-    'commands',
-    'mais_plan_creator_atdd',
-    projectId
-  );
+  const trackingRoot = process.env.MAIS_ATDD_TRACKING_ROOT ||
+    path.join(getFrameworkRoot(), 'commands', 'mais_plan_creator_atdd');
+  const trackingDir = path.join(trackingRoot, projectId);
   return path.join(trackingDir, 'atdd-tracking.json');
 }
 

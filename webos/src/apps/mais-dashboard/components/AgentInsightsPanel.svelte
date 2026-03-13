@@ -116,10 +116,10 @@
       <div class="card">
         <div class="card-header">
           <h4 class="card-title">
-            <span class="icon" style="color:var(--mais-purple, #a855f7)">&#9674;</span>
+            <span class="icon" style="color:var(--mais-purple)">&#9674;</span>
             Leaderboard
           </h4>
-          <span class="badge" style="background:rgba(168,85,247,0.15);color:var(--mais-purple,#a855f7)">
+          <span class="badge" style="background:rgba(167,139,250,0.15);color:var(--mais-purple)">
             {workload.length}
           </span>
         </div>
@@ -135,7 +135,7 @@
                   <div class="lb-bar-wrap" aria-hidden="true">
                     <div
                       class="lb-bar-fill"
-                      style="width:{Math.round((entry.completed_plans / maxCompleted()) * 100)}%;background:var(--mais-purple,#a855f7)"
+                      style="width:{Math.round((entry.completed_plans / maxCompleted()) * 100)}%;background:var(--mais-purple)"
                     ></div>
                   </div>
                   <span class="lb-count">{entry.completed_plans}</span>
@@ -156,7 +156,7 @@
             <span class="icon" style="color:var(--mais-cyan)">&#9632;</span>
             Domain Health
           </h4>
-          <span class="badge" style="background:rgba(0,191,255,0.15);color:var(--mais-cyan)">6 domains</span>
+          <span class="badge" style="background:var(--os-cyan-subtle);color:var(--mais-cyan)">6 domains</span>
         </div>
         <div class="card-body">
           <div class="domain-grid" role="list" aria-label="Domain health overview">

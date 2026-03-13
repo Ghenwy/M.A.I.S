@@ -30,12 +30,12 @@
   let isInitialLoad = $state(true);
 
   const GRADE_COLORS: Record<string, string> = {
-    'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
-    C: '#eab308', D: '#f97316', CR: '#ef4444',
+    'S+': 'var(--mais-gold)', S: 'var(--mais-purple)', A: 'var(--mais-green)', B: 'var(--mais-blue)',
+    C: 'var(--mais-amber)', D: 'var(--mais-orange)', CR: 'var(--os-error)',
   };
 
   const TIER_COLORS: Record<string, string> = {
-    challenger: '#ef4444', master: '#8b5cf6', diamond: '#3b82f6', emerald: '#22c55e',
+    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
 
   const TIER_ORDER = ['challenger', 'master', 'diamond', 'emerald'];
@@ -164,9 +164,9 @@
             {@const stat = byTier[tier]}
             {#if stat}
               <div class="tier-card"
-                style="border-color: {TIER_COLORS[tier] ?? '#888'}44"
+                style="border-color: {TIER_COLORS[tier] ?? 'var(--os-border-default)'}44"
                 aria-label="{tier}: avg {stat.avg}, {stat.count} agents">
-                <span class="tier-name" style="color: {TIER_COLORS[tier] ?? '#888'}">{tier}</span>
+                <span class="tier-name" style="color: {TIER_COLORS[tier] ?? 'var(--os-text-muted)'}">{tier}</span>
                 <span class="tier-avg">{stat.avg}</span>
                 <span class="tier-grade" style="color: {GRADE_COLORS[gradeForScore(stat.avg)]}">{gradeForScore(stat.avg)}</span>
                 <span class="tier-count">{stat.count} agents</span>
@@ -184,7 +184,7 @@
             {#if count > 0}
               <div
                 class="grade-segment"
-                style="width: {totalAgents > 0 ? (count / totalAgents) * 100 : 0}%; background: {GRADE_COLORS[grade] ?? '#888'}"
+                style="width: {totalAgents > 0 ? (count / totalAgents) * 100 : 0}%; background: {GRADE_COLORS[grade] ?? 'var(--os-text-muted)'}"
                 title="Grade {grade}: {count} agents"
               ></div>
             {/if}
@@ -194,7 +194,7 @@
           {#each Object.entries(gradeCounts) as [grade, count]}
             {#if count > 0}
               <span class="legend-item">
-                <span class="legend-dot" style="background: {GRADE_COLORS[grade] ?? '#888'}"></span>
+                <span class="legend-dot" style="background: {GRADE_COLORS[grade] ?? 'var(--os-text-muted)'}"></span>
                 {grade}: {count}
               </span>
             {/if}
@@ -237,10 +237,10 @@
   .sk-grade-bar { height: 12px; width: 100%; border-radius: 6px; }
   .sk-score-row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 0.5rem; align-items: center; }
   .state-overlay { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 2rem; gap: 0.75rem; font-size: 0.875rem; color: var(--db-text-mute, rgba(255,255,255,0.62)); text-align: center; }
-  .state-err { color: #ef4444; }
+  .state-err { color: var(--os-error); }
   .state-icon { font-size: 1.5rem; font-weight: 700; }
   .hint { font-size: 0.75rem; color: var(--db-text-faint, rgba(255,255,255,0.5)); font-family: 'Courier New', monospace; }
-  .btn-retry { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; font-size: 0.75rem; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: 4px; cursor: pointer; }
+  .btn-retry { background: var(--os-error-subtle); border: 1px solid rgba(230, 57, 70, 0.30); color: var(--os-error); font-size: 0.75rem; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: 4px; cursor: pointer; }
   .btn-retry:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus, 0 0 0 3px rgba(30,144,255,0.4)); }
   .panel-body { display: flex; flex-direction: column; gap: 1.25rem; }
   .section-label { margin: 0 0 0.5rem; font-size: 0.6875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--db-text-mute, rgba(255,255,255,0.62)); }
@@ -255,5 +255,9 @@
   .grade-legend { display: flex; gap: 0.75rem; margin-top: 0.375rem; flex-wrap: wrap; }
   .legend-item { display: flex; align-items: center; gap: 0.25rem; font-size: 0.6875rem; color: var(--db-text-mute, rgba(255,255,255,0.62)); }
   .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-  @media (prefers-reduced-motion: reduce) { .refresh-btn { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .refresh-btn { transition: none; }
+    /* Disable skeleton shimmer animation for reduced-motion users */
+    .sk-block { animation: none; background: var(--db-border-sub); }
+  }
 </style>

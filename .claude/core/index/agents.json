@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-12T12:57:55.076Z",
+  "generated": "2026-03-12T18:35:24.216Z",
   "version": "3.0.0",
   "totalAgents": 35,
   "summary": {
@@ -17,7 +17,7 @@
       "cross-domain": 1,
       "front": 6,
       "ops_docs": 3,
-      "qa": 6,
+      "qa": 7,
       "security": 5,
       "styles": 3,
       "tech_excell": 3,
@@ -26,9 +26,9 @@
     "byPrimaryScope": {
       "backend": 5,
       "orchestration": 1,
-      "frontend": 8,
+      "frontend": 9,
       "sre": 3,
-      "qa": 9,
+      "qa": 8,
       "security": 5,
       "architecture": 2,
       "research": 1,
@@ -38,7 +38,7 @@
   "agents": [
     {
       "name": "mais_back_master",
-      "description": "Technical Leader for Backend domain. MUST BE USED automatically ONLY when: (1) backend API contract decision required: versioning strategy, breaking change approval, or DB migration risk; (2) P0/P1 ba...",
+      "description": "Technical Leader for Backend domain. MUST BE USED when: (1) backend API contract decision: versioning, breaking change, DB migration risk; (2) P0/P1: service outage, security boundary, data loss, cont...",
       "tier": "master",
       "codename": "SupervisorB",
       "domain": "back",
@@ -60,11 +60,11 @@
       "scope": {
         "primary": {
           "domain": "backend",
-          "score": 9
+          "score": 5
         },
         "secondary": {
           "domain": "architecture",
-          "score": 4
+          "score": 3
         }
       },
       "useCases": [],
@@ -108,7 +108,7 @@
     },
     {
       "name": "mais_front_master",
-      "description": "Technical Leader for Frontend domain. MUST BE USED automatically ONLY when: (1) frontend architectural decision required: component API contract, design system strategy, or bundle budget change; (2) P...",
+      "description": "Technical Leader for Frontend domain. MUST BE USED when: (1) frontend architecture decision: component API contract, design system, bundle budget; (2) P0/P1: CWV regression, bundle bloat, a11y breach,...",
       "tier": "master",
       "codename": "SupervisorF",
       "domain": "front",
@@ -130,11 +130,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 12
+          "score": 7
         },
         "secondary": {
           "domain": "architecture",
-          "score": 5
+          "score": 3
         }
       },
       "useCases": [],
@@ -143,7 +143,7 @@
     },
     {
       "name": "mais_ops_docs_master",
-      "description": "Technical Leader for Ops & Docs domain. MUST BE USED automatically ONLY when: (1) deployment strategy or release protocol decision required: new environment, rollback procedure, or SLO/SLI definition;...",
+      "description": "Technical Leader for Ops & Docs domain. MUST BE USED when: (1) deployment strategy or release protocol decision: new environment, rollback, SLO/SLI; (2) P0 incident: production outage, SLO breach, irr...",
       "tier": "master",
       "codename": "SupervisorOD",
       "domain": "ops_docs",
@@ -175,7 +175,7 @@
     },
     {
       "name": "mais_qa_master",
-      "description": "Technical Leader for QA domain. MUST BE USED automatically ONLY when: (1) test strategy decision required: pyramid restructure, new tooling selection, or coverage threshold change; (2) P0/P1 QA task: ...",
+      "description": "Technical Leader for QA domain. MUST BE USED when: (1) test strategy decision: pyramid restructure, tooling selection, coverage threshold; (2) P0/P1: coverage regression, systematic flaky on main, E2E...",
       "tier": "master",
       "codename": "SupervisorQ",
       "domain": "qa",
@@ -197,11 +197,11 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 11
+          "score": 9
         },
         "secondary": {
           "domain": "backend",
-          "score": 2
+          "score": 1
         }
       },
       "useCases": [],
@@ -210,7 +210,7 @@
     },
     {
       "name": "mais_security_master",
-      "description": "Technical Leader for Security domain. ALL cross-domain security issues route THROUGH this agent — mandatory. MUST BE USED automatically ONLY when: (1) security architecture decision required: auth str...",
+      "description": "Technical Leader for Security domain. ALL cross-domain security routes THROUGH this agent. MUST BE USED when: (1) security architecture decision: auth strategy, secrets policy, OWASP posture; (2) P0 i...",
       "tier": "master",
       "codename": "SupervisorSec",
       "domain": "security",
@@ -244,7 +244,7 @@
     },
     {
       "name": "mais_styles_master",
-      "description": "Technical Leader for Styles & Design System domain. MUST BE USED automatically ONLY when: (1) design system architectural decision required: new design token, brandbook change, or WCAG 2.1 compliance ...",
+      "description": "Technical Leader for Styles & Design System domain. MUST BE USED when: (1) design system architecture: new token, brandbook change, WCAG 2.1 policy; (2) P0/P1: brandbook violation in production, WCAG ...",
       "tier": "master",
       "codename": "SupervisorSty",
       "domain": "styles",
@@ -263,11 +263,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 14
+          "score": 9
         },
         "secondary": {
           "domain": "backend",
-          "score": 4
+          "score": 3
         }
       },
       "useCases": [],
@@ -276,7 +276,7 @@
     },
     {
       "name": "mais_tech_excell",
-      "description": "Technical Leader for Technical Excellence domain. MUST BE USED automatically ONLY when: (1) code quality threshold decision required: CCN budget change, LOC limits, or TypeScript strict policy across ...",
+      "description": "Technical Leader for Technical Excellence domain. MUST BE USED when: (1) code quality threshold decision: CCN budget, LOC limits, TS strict policy across domains; (2) P0/P1 quality alert: CCN >15, cov...",
       "tier": "master",
       "codename": "SupervisorTech",
       "domain": "tech_excell",
@@ -330,7 +330,7 @@
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 3
+          "score": 4
         }
       },
       "useCases": [],
@@ -471,11 +471,11 @@
       "scope": {
         "primary": {
           "domain": "frontend",
-          "score": 8
+          "score": 10
         },
         "secondary": {
-          "domain": "performance",
-          "score": 2.7
+          "domain": "orchestration",
+          "score": 3
         }
       },
       "useCases": [],
@@ -500,12 +500,12 @@
       },
       "scope": {
         "primary": {
-          "domain": "qa",
-          "score": 5
+          "domain": "frontend",
+          "score": 4
         },
         "secondary": {
-          "domain": "i18n",
-          "score": 4.5
+          "domain": "qa",
+          "score": 4
         }
       },
       "useCases": [],
@@ -658,9 +658,9 @@
       "name": "mais_qa_back_reviewer",
       "description": "MUST BE USED automatically ONLY when: (1) peer review of backend unit tests is required to verify BDD/AAA pattern compliance or detect fragile mocks; (2) a backend test file must be audited for anti-p...",
       "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
+      "codename": "qa_back_rev",
+      "domain": "qa",
+      "parent": "mais_qa_one",
       "children": [],
       "loc_budget": null,
       "invocation": {
@@ -702,11 +702,11 @@
       "scope": {
         "primary": {
           "domain": "qa",
-          "score": 10
+          "score": 12
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 3
+          "score": 4
         }
       },
       "useCases": [],
@@ -871,11 +871,11 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 6
+          "score": 5
         },
         "secondary": {
           "domain": "orchestration",
-          "score": 3
+          "score": 5
         }
       },
       "useCases": [],
@@ -901,7 +901,7 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 8
+          "score": 7
         },
         "secondary": {
           "domain": "qa",
@@ -929,11 +929,11 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 5
+          "score": 6
         },
         "secondary": {
-          "domain": "qa",
-          "score": 2
+          "domain": "sre",
+          "score": 3
         }
       },
       "useCases": [],
@@ -957,11 +957,11 @@
       "scope": {
         "primary": {
           "domain": "security",
-          "score": 4
+          "score": 5
         },
         "secondary": {
           "domain": "frontend",
-          "score": 2
+          "score": 3
         }
       },
       "useCases": [],

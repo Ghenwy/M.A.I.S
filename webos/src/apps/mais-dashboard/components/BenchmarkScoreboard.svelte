@@ -18,12 +18,12 @@
   const { agents }: Props = $props();
 
   const GRADE_COLORS: Record<string, string> = {
-    'S+': '#ffd700', S: '#c084fc', A: '#22c55e', B: '#3b82f6',
-    C: '#eab308', D: '#f97316', CR: '#ef4444',
+    'S+': 'var(--mais-gold)', S: 'var(--mais-purple)', A: 'var(--mais-green)', B: 'var(--mais-blue)',
+    C: 'var(--mais-amber)', D: 'var(--mais-orange)', CR: 'var(--os-error)',
   };
 
   const TIER_COLORS: Record<string, string> = {
-    challenger: '#ef4444', master: '#8b5cf6', diamond: '#3b82f6', emerald: '#22c55e',
+    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
 </script>
 
@@ -46,14 +46,14 @@
           <td class="agent-name">{agent.agent}</td>
           <td>
             <span class="tier-badge"
-              style="color: {TIER_COLORS[agent.tier] ?? '#888'}; background: {TIER_COLORS[agent.tier] ?? '#888'}1a">
+              style="color: {TIER_COLORS[agent.tier] ?? 'var(--os-text-muted)'}; background: {TIER_COLORS[agent.tier] ? TIER_COLORS[agent.tier] + '1a' : 'var(--os-wash-neutral)'}">
               {agent.tier}
             </span>
           </td>
           <td class="score-cell">{agent.final}</td>
           <td>
             <span class="grade-badge"
-              style="color: {GRADE_COLORS[agent.grade] ?? '#888'}; background: {GRADE_COLORS[agent.grade] ?? '#888'}1a">
+              style="color: {GRADE_COLORS[agent.grade] ?? 'var(--os-text-muted)'}; background: {GRADE_COLORS[agent.grade] ? GRADE_COLORS[agent.grade] + '1a' : 'var(--os-wash-neutral)'}">
               {agent.grade}
             </span>
           </td>

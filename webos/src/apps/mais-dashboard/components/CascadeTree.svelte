@@ -254,7 +254,7 @@
 
   .card-body { flex: 1; overflow: hidden; }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); padding: var(--mais-space-4); margin: 0; }
-  .state-err { color: #FF6B6B; }
+  .state-err { color: var(--os-error); }
 
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }
@@ -329,7 +329,7 @@
     transition: background 0.1s;
   }
   .entry-item:hover { background: rgba(255,255,255,.04); }
-  .entry-item.selected { background: rgba(0,191,255,.08); }
+  .entry-item.selected { background: var(--os-cyan-subtle); }
   .entry-item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-cyan); }
   .entry-id { font-family: 'Courier New', monospace; font-size: 10px; color: var(--mais-cyan); }
   .entry-title { color: var(--db-text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

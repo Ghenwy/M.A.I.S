@@ -1,11 +1,14 @@
 # HTTP 500 Production Incident Runbook
 
-**Service**: Production API services
-**Severity**: P1 - Production Down
+**Service**: Production API services (api-service in production namespace)
+**Severity**: P1 Critical
 **MTTR Target**: < 15 minutes
 **MTTD Target**: < 2 minutes
 **SLO Target**: 99.9% availability (0.1% daily error budget)
 **Burn Rate**: error_rate_1h / 0.001 (at SLO limit)
+**Owner**: On-call SRE (escalate to service owner after 15 min)
+**Status**: VERIFIED (2026-03-12)
+**Last Verified**: 2026-03-12
 
 ---
 
@@ -113,6 +116,7 @@ curl -s "https://monitoring.example.com/api/v1/alerts/active" \
 **Action**: Determine incident severity by collecting error rate, affected services, and user impact data.
 
 **Command**:
+
 ```bash
 # Collect error rate from last 5 minutes
 curl -s "https://metrics.example.com/api/query" \
@@ -152,6 +156,7 @@ kubectl get pods -n production -l app=api-service --field-selector=status.phase=
 **Action**: Inspect recent application logs to categorize root cause (database, memory, network, code regression, dependency).
 
 **Command**:
+
 ```bash
 # Fetch last 200 log lines from all pods, filter for errors in last 10 minutes
 kubectl logs -n production -l app=api-service --tail=200 --timestamps=true \
@@ -196,6 +201,7 @@ kubectl logs -n production -l app=api-service --tail=5 --timestamps=true --since
 **Action**: Based on root cause category, choose mitigation: rollback, scale up, or restart.
 
 **Command**:
+
 ```bash
 # Check recent deployments (last 5)
 kubectl rollout history deployment/api-service -n production --revision=5 --max=5
@@ -250,6 +256,7 @@ kubectl rollout status deployment/api-service -n production
 **Action**: Perform rolling restart of service to clear transient faults (memory leaks, stuck connections).
 
 **Command**:
+
 ```bash
 # Trigger rolling restart (zero-downtime)
 kubectl rollout restart deployment/api-service -n production
@@ -282,6 +289,7 @@ timeout 120 kubectl rollout status deployment/api-service -n production
 **Action**: Rollback to previous deployment revision if restart fails or logs indicate new code issue.
 
 **Command**:
+
 ```bash
 # Rollback to previous revision
 kubectl rollout undo deployment/api-service -n production --to-revision=0
@@ -320,6 +328,7 @@ curl -s "https://api.production.example.com/health" \
 **Action**: Verify service is healthy and error rate has returned to normal.
 
 **Command**:
+
 ```bash
 # Check pod status
 kubectl get pods -n production -l app=api-service -o wide
@@ -372,6 +381,7 @@ error_rate=$(curl -s "https://metrics.example.com/api/query" \
 **Action**: Document incident timeline, root cause, and remediation steps for post-incident review.
 
 **Command**:
+
 ```bash
 # Create incident report file with timestamp
 incident_id="INC-$(date +%Y%m%d-%H%M%S)"

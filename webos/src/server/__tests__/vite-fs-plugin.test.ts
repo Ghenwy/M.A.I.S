@@ -308,7 +308,7 @@ describe('Plugin middleware integration', () => {
     // Simulate body parsing
     req.on = vi.fn((event: string, cb: Function) => {
       if (event === 'end') cb();
-    });
+    }) as unknown as typeof req.on;
 
     const res = {
       writeHead(code: number) { capturedStatus = code; },

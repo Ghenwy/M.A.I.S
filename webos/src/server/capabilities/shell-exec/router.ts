@@ -12,7 +12,8 @@ export function createShellExecHandler(validateCsrf: (req: Parameters<RouteHandl
 
     const validated = await validateShellRequest(ctx);
     if ('error' in validated) {
-      return sendCapabilityError(ctx.res, validated.error);
+      // validated.error is always defined when 'error' key is present in the discriminated union
+      return sendCapabilityError(ctx.res, validated.error!);
     }
 
     const result = await executeShell(validated.data.cmd, validated.data.rawArgs, validated.data.cwd);

@@ -21,7 +21,11 @@ const { getProjectRoot } = require('../shared/project-root');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
-const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_fixer/.sequence');
+const DEFAULT_SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_fixer/.sequence');
+
+function getSequenceFile() {
+  return process.env.MAIS_FIXER_SEQUENCE_FILE || DEFAULT_SEQUENCE_FILE;
+}
 
 /**
  * @owner mais_tech_one
@@ -29,7 +33,7 @@ const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_f
  * @returns {Object} Sequence data
  */
 function readSequence() {
-  return readJson(SEQUENCE_FILE, {
+  return readJson(getSequenceFile(), {
     last_sequence: 0,
     by_project: {},
     updated: null
@@ -42,8 +46,9 @@ function readSequence() {
  * @param {Object} data - Sequence data to write
  */
 function writeSequence(data) {
-  ensureDir(path.dirname(SEQUENCE_FILE));
-  writeJson(SEQUENCE_FILE, data);
+  const sequenceFile = getSequenceFile();
+  ensureDir(path.dirname(sequenceFile));
+  writeJson(sequenceFile, data);
 }
 
 /**
@@ -116,7 +121,8 @@ function getSequenceStatus() {
  * @returns {Object} Initialization result
  */
 function initSequence() {
-  ensureDir(path.dirname(SEQUENCE_FILE));
+  const sequenceFile = getSequenceFile();
+  ensureDir(path.dirname(sequenceFile));
 
   const initialData = {
     last_sequence: 0,
@@ -124,12 +130,12 @@ function initSequence() {
     updated: new Date().toISOString()
   };
 
-  writeJson(SEQUENCE_FILE, initialData);
+  writeJson(sequenceFile, initialData);
 
   return {
     success: true,
     message: 'Sequence file initialized',
-    path: path.relative(PROJECT_ROOT, SEQUENCE_FILE).replace(/\\/g, '/'),
+    path: path.relative(PROJECT_ROOT, sequenceFile).replace(/\\/g, '/'),
     initialized_at: new Date().toISOString()
   };
 }

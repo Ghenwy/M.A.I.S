@@ -159,11 +159,18 @@
     flex: 1;
     background: none;
     border: none;
+    /* outline suppressed: parent container provides focus context visually */
     outline: none;
     font-family: var(--os-font-ui);
     font-size: var(--os-text-lg);
     color: var(--os-text-primary);
     caret-color: var(--os-accent);
+  }
+
+  .search-input:focus-visible {
+    /* Minimal inner highlight on the text input itself */
+    outline: none;
+    box-shadow: inset 0 -2px 0 var(--os-border-focus);
   }
 
   .search-input::placeholder {
@@ -256,5 +263,10 @@
     font-family: var(--os-font-ui);
     font-size: var(--os-text-sm);
     color: var(--os-text-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-result { transition: none; }
+    .search-input { transition: none; }
   }
 </style>

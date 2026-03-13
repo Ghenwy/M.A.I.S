@@ -33,6 +33,12 @@ if (!fs.existsSync(TEMP_DIR)) {
   fs.mkdirSync(TEMP_DIR, { recursive: true });
 }
 
+function ensureTempDir() {
+  if (!fs.existsSync(TEMP_DIR)) {
+    fs.mkdirSync(TEMP_DIR, { recursive: true });
+  }
+}
+
 /**
  * Execute a script and return result
  */
@@ -158,6 +164,7 @@ if (fs.existsSync(gateRunnerPath)) {
   };
 
   const testPlanPath = path.join(TEMP_DIR, 'gate-test-plan.json');
+  ensureTempDir();
   fs.writeFileSync(testPlanPath, JSON.stringify(testPlan));
 
   const gateResult = runScript(gateRunnerPath, `--plan "${testPlanPath}"`);

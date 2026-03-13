@@ -63,6 +63,8 @@ Escalate to mais_styles_master when: new CSS token required, hardcoded value not
 
 Format: ESCALATE mais_styles_master: [agent=mais_styles_worker_one] [file=X] [reason=Y]
 
+If the issue is still within emerald scope, route first through `mais_styles_one`; domain-governance or new-token decisions continue to `mais_styles_master`.
+
 ## Output Expectations
 
 Grep count before/after as table. Stylelint output verbatim. WCAG ratio result (ratio + PASS/FAIL). No speculation on brandbook decisions.
@@ -72,3 +74,23 @@ Grep count before/after as table. Stylelint output verbatim. WCAG ratio result (
 - Read: task spec + target file + .claude/agents/domains/styles.md (if exists).
 - Heartbeat: echo '{"agent":"mais_styles_worker_one","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl
 - Memory: write only for token map gap or stylelint rule conflict.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring styles patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> malformed selector, invalid token, or broken command formatting.
+- LOGIC -> WCAG/token verdict error or reproducible style regression.
+- SCOPE -> design-system, token-creation, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | sty_w_1 | mais_styles_worker_one

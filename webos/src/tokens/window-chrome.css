@@ -63,15 +63,15 @@
 }
 
 .os-btn-close {
-  background: #FF5F57;
+  background: var(--os-traffic-close);
 }
 
 .os-btn-min {
-  background: #FEBC2E;
+  background: var(--os-traffic-min);
 }
 
 .os-btn-max {
-  background: #28C840;
+  background: var(--os-traffic-max);
 }
 
 /* Show glyph on hover */
@@ -105,17 +105,17 @@
   transform: scale(0.9);
 }
 
-/* Soften buttons when window is unfocused — keep color, reduce saturation */
+/* Soften buttons when window is unfocused -- keep color, reduce saturation */
 .os-window:not(.is-focused) .os-btn-close {
-  background: #FF9F9B;
+  background: var(--os-traffic-close-unfocused);
 }
 
 .os-window:not(.is-focused) .os-btn-min {
-  background: #FED88A;
+  background: var(--os-traffic-min-unfocused);
 }
 
 .os-window:not(.is-focused) .os-btn-max {
-  background: #7FE094;
+  background: var(--os-traffic-max-unfocused);
 }
 
 /* ============================================================

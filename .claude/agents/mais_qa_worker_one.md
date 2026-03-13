@@ -97,3 +97,23 @@ Precise outputs. Test output verbatim (pass/fail + timing). Coverage delta as be
 - Heartbeat: echo '{"agent":"mais_qa_worker_one","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl
 - Memory: write only for effective test pattern, recurring anti-pattern, or flaky root cause.
 - No cross-session state retention.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring QA patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> malformed test, invalid matcher, or broken fixture setup.
+- LOGIC -> flaky behavior, weak assertion, or AP-QA-001/AP-QA-003/AP-QA-005 violation.
+- SCOPE -> multi-file, strategy, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | qa_w_1 | mais_qa_worker_one

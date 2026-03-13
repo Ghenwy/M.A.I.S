@@ -92,3 +92,23 @@ Evidence-first. Raw grep lines before each finding. Verdict table: finding | lin
 - Read: task spec + front_w_1 output + .claude/agents/domains/front-anti-patterns.md.
 - Heartbeat: `echo '{"agent":"mais_front_worker_two","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl`
 - Memory: only for recurring anti-patterns from front_w_1.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring frontend review patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> parser, import, schema, or command formatting failure.
+- LOGIC -> review defect or AP-FRONT-001/AP-FRONT-003/AP-FRONT-005 violation found in reviewed output.
+- SCOPE -> cross-file, design-system, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | front_w_2 | mais_front_worker_two

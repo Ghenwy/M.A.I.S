@@ -57,7 +57,7 @@ export const handlePlanStatusPatch: RouteHandler = async (ctx) => {
     const body = await parseBody(ctx.req);
     const parsed = planStatusPatchSchema.safeParse(body);
     if (!parsed.success) {
-      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.errors }, 400);
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.issues }, 400);
     }
     await writeStatusOverride(getMaisRoot(), parsed.data.planId, parsed.data.status);
     sendJSON(ctx.res, { ok: true });
@@ -78,7 +78,7 @@ export const handlePlanArchiveStale: RouteHandler = async (ctx) => {
     const body = await parseBody(ctx.req);
     const parsed = planArchiveStaleSchema.safeParse(body);
     if (!parsed.success) {
-      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.errors }, 400);
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.issues }, 400);
     }
     sendJSON(ctx.res, { ok: true, ...(await archiveStalePlans(getMaisRoot(), parsed.data.thresholdDays)) });
   } catch (error) {
@@ -104,7 +104,7 @@ export const handlePlanDelete: RouteHandler = async (ctx) => {
     const body = await parseBody(ctx.req);
     const parsed = planDeleteSchema.safeParse(body);
     if (!parsed.success) {
-      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.errors }, 400);
+      return sendJSON(ctx.res, { ok: false, error: 'Validation failed', details: parsed.error.issues }, 400);
     }
     await deletePlan(getMaisRoot(), parsed.data.planId);
     sendJSON(ctx.res, { ok: true, planId: parsed.data.planId });

@@ -284,4 +284,8 @@
     word-break: break-word;
     padding: 0 var(--os-space-2);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar-item, .nav-item { transition: none; }
+  }
 </style>

@@ -163,4 +163,8 @@
     text-align: right;
     min-width: 50px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .memory-bar-fill { transition: none; }
+  }
 </style>

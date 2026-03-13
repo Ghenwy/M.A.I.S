@@ -33,6 +33,17 @@ function makeFetchMock(payload: unknown, ok = true): typeof fetch {
   } as unknown as Response);
 }
 
+// Drain the microtask queue deterministically.
+// MetricsService.poll() is an async function called with void — it queues
+// as a microtask chain. Draining 8 Promise ticks is sufficient to settle
+// a single fetch().then().then() chain without relying on real wall-clock time.
+// This replaces the previous setTimeout(50ms) pattern (AP-QA-005).
+async function flushPromises(): Promise<void> {
+  for (let i = 0; i < 10; i++) {
+    await Promise.resolve();
+  }
+}
+
 // ===========================================================================
 // MetricsService: singleton contract
 // ===========================================================================
@@ -40,11 +51,13 @@ function makeFetchMock(payload: unknown, ok = true): typeof fetch {
 describe('MetricsService singleton', () => {
   beforeEach(() => {
     MetricsService.stop(); // ensure clean state
+    vi.useFakeTimers();
     vi.stubGlobal('fetch', makeFetchMock({ ok: true, data: MOCK_METRICS }));
   });
 
   afterEach(() => {
     MetricsService.stop();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -68,19 +81,19 @@ describe('MetricsService singleton', () => {
   });
 
   it('should call subscriber immediately with last known metrics if available', async () => {
-    // Use real timers to let the one immediate poll() promise resolve
+    // Arrange: start service and flush the immediate poll microtask chain
     MetricsService.start();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await flushPromises();
     MetricsService.stop();
-    // After first poll the service is online with data
+
+    // After the immediate poll resolves the service has data
     const listener = vi.fn();
     const unsub = MetricsService.subscribe(listener);
-    // If lastMetrics is set, listener should have been called immediately
     if (MetricsService.current !== null) {
       expect(listener).toHaveBeenCalledTimes(1);
       expect(listener).toHaveBeenCalledWith(expect.objectContaining({ cpu: 23 }));
     } else {
-      // poll may not have resolved yet in CI — assert subscribe returns a fn
+      // poll microtask may not have settled — verify subscribe contract is met
       expect(typeof unsub).toBe('function');
     }
     unsub();
@@ -90,7 +103,6 @@ describe('MetricsService singleton', () => {
     MetricsService.start();
     MetricsService.start(); // second call must be no-op (no extra timer)
     // Both calls should not throw; the guard `if (this.timer !== null) return` protects
-    // We verify by stopping cleanly
     MetricsService.stop();
     expect(MetricsService.isOnline === true || MetricsService.isOnline === false).toBe(true);
   });
@@ -103,36 +115,37 @@ describe('MetricsService singleton', () => {
 describe('MetricsService subscribe/unsubscribe', () => {
   beforeEach(() => {
     MetricsService.stop();
+    vi.useFakeTimers();
     vi.stubGlobal('fetch', makeFetchMock({ ok: true, data: MOCK_METRICS }));
   });
 
   afterEach(() => {
     MetricsService.stop();
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
   it('should notify subscriber when metrics arrive after first poll', async () => {
+    // Arrange: subscribe before start so listener is registered before poll fires
     const listener = vi.fn();
     MetricsService.subscribe(listener);
     MetricsService.start();
-    // Wait for the immediate void this.poll() to resolve
-    await new Promise(resolve => setTimeout(resolve, 50));
+    // Drain the microtask chain from the immediate void poll() call (AP-QA-005)
+    await flushPromises();
     MetricsService.stop();
     expect(listener).toHaveBeenCalledWith(expect.objectContaining({ cpu: 23 }));
   });
 
   it('should not notify unsubscribed listener after unsubscribe', async () => {
-    // Subscribe then immediately unsubscribe — the listener might get the immediate
-    // "last known value" call on subscribe() itself, but must NOT be called again
-    // by any subsequent poll after unsubscribe.
+    // Subscribe then immediately unsubscribe before poll starts.
     const listener = vi.fn();
     const unsub = MetricsService.subscribe(listener);
     unsub(); // unsubscribe before poll starts
     const callCountAfterUnsub = listener.mock.calls.length;
     MetricsService.start();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    // Drain microtasks — listener must not be called after unsubscribe
+    await flushPromises();
     MetricsService.stop();
-    // No additional calls should have occurred after unsubscribing
     expect(listener.mock.calls.length).toBe(callCountAfterUnsub);
   });
 
@@ -142,7 +155,7 @@ describe('MetricsService subscribe/unsubscribe', () => {
     const u1 = MetricsService.subscribe(l1);
     const u2 = MetricsService.subscribe(l2);
     MetricsService.start();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await flushPromises();
     MetricsService.stop();
     expect(l1).toHaveBeenCalled();
     expect(l2).toHaveBeenCalled();
@@ -152,7 +165,7 @@ describe('MetricsService subscribe/unsubscribe', () => {
   it('should set isOnline=false when fetch fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network down')));
     MetricsService.start();
-    await new Promise(resolve => setTimeout(resolve, 50));
+    await flushPromises();
     MetricsService.stop();
     expect(MetricsService.isOnline).toBe(false);
   });

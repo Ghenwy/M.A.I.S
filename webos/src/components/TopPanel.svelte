@@ -138,4 +138,8 @@
     outline: 2px solid var(--os-border-focus);
     outline-offset: 2px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-toggle { transition: none; }
+  }
 </style>

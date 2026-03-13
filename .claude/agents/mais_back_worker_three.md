@@ -74,3 +74,23 @@ BEFORE/AFTER query blocks with line numbers. EXPLAIN ANALYZE first 6 lines as fe
 - Read: task spec + target repository file + .claude/agents/domains/back.md.
 - Heartbeat: echo '{"agent":"mais_back_worker_three","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl
 - Memory: write only for new query anti-pattern, N+1 detected, or incorrect pool config.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring backend risk patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> parser, import, schema, or command formatting failure.
+- LOGIC -> wrong invariant, query regression, or AP-BACK-001/AP-BACK-002/AP-BACK-004 violation.
+- SCOPE -> cross-file, schema, or architectural request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | back_w_3 | mais_back_worker_three

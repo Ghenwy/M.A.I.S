@@ -4,15 +4,27 @@
  *
  * Runtime responsibilities:
  * - create Express app
- * - mount capability routers
+ * - mount capability routers under /api/v2/ (current) and /api/ (deprecated v1)
  * - attach SSE / WS gateways
  * - serve static dist build
+ *
+ * Versioning strategy:
+ *   /api/v2/  — current stable surface (launched 2026-03-12)
+ *   /api/     — deprecated v1, sunset 2026-09-12 (6-month window)
+ *               All v1 responses carry Deprecation + Sunset headers.
+ *
+ * Breaking changes in v2:
+ *   BC-001: user.role (string) removed -> user.permissions (array) added.
+ *           Consumers MUST replace data.role checks with data.permissions.includes().
+ *
+ * Rollback: remove /api/v2/ mount lines and redeploy. v1 remains intact.
  */
 
 import express from 'express';
 import { createServer } from 'http';
 import { resolve } from 'path';
 import { usersRouter } from './routes/users.js';
+import { usersV2Router } from './routes/users-v2.js';
 import { RUNTIME } from './server/runtime.js';
 import { createBenchmarkRouter } from './server/capabilities/benchmark-api/router.js';
 import { createEvalRouter } from './server/capabilities/eval-api/router.js';
@@ -21,19 +33,36 @@ import { createPipelineRouter } from './server/capabilities/pipeline-api/router.
 import { createRsiRouter } from './server/capabilities/rsi-api/router.js';
 import { mountStaticApp } from './server/capabilities/static-app/router.js';
 import { createTerminalGateway } from './server/capabilities/terminal-gateway/gateway.js';
+import { deprecationMiddleware } from './server/middleware/deprecation.js';
+import { createOAuthApiRouter } from './server/capabilities/oauth-api/router.js';
 
 const app = express();
 app.use(express.json());
-app.use('/api', usersRouter);
 
 const terminalGateway = createTerminalGateway(RUNTIME.cleanEnv);
 const eventsGateway = createEventsGateway(terminalGateway.broadcastTerminal);
 
-app.use('/api/eval', createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
-app.use('/api/rsi', createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
-app.use('/api/benchmark', createBenchmarkRouter(RUNTIME, eventsGateway));
-app.use('/api/pipeline', createPipelineRouter(RUNTIME, eventsGateway, terminalGateway));
-app.get('/api/events', eventsGateway.handleEventsRoute);
+// ---------------------------------------------------------------------------
+// v2 routes — current stable surface (no deprecation headers)
+// ---------------------------------------------------------------------------
+app.use('/api/v2/oauth', createOAuthApiRouter());
+app.use('/api/v2', usersV2Router);
+app.use('/api/v2/eval', createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
+app.use('/api/v2/rsi', createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
+app.use('/api/v2/benchmark', createBenchmarkRouter(RUNTIME, eventsGateway));
+app.use('/api/v2/pipeline', createPipelineRouter(RUNTIME, eventsGateway, terminalGateway));
+app.get('/api/v2/events', eventsGateway.handleEventsRoute);
+
+// ---------------------------------------------------------------------------
+// v1 routes — DEPRECATED, sunset 2026-09-12
+// All responses carry Deprecation + Sunset + Link + Warning headers.
+// ---------------------------------------------------------------------------
+app.use('/api', deprecationMiddleware, usersRouter);
+app.use('/api/eval', deprecationMiddleware, createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
+app.use('/api/rsi', deprecationMiddleware, createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
+app.use('/api/benchmark', deprecationMiddleware, createBenchmarkRouter(RUNTIME, eventsGateway));
+app.use('/api/pipeline', deprecationMiddleware, createPipelineRouter(RUNTIME, eventsGateway, terminalGateway));
+app.get('/api/events', deprecationMiddleware, eventsGateway.handleEventsRoute);
 
 const server = createServer(app);
 terminalGateway.attach(server);

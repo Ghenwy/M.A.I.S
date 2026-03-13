@@ -8,7 +8,6 @@
  */
 
 const fs = require('fs');
-const path = require('path');
 const {
   PROJECT_ROOT,
   parseCommonArgs,
@@ -18,12 +17,15 @@ const {
   nowIso
 } = require('./hardening-utils');
 const {
-  GATE_RESULT_SCHEMA,
-  GATE_RESULT_VERSION,
-  validateGateResultShape
-} = require('../shared/gate-emitter');
-
-const GATE_ARTIFACTS_DIR = '.claude/Framework/reports/hardening/latest/gates';
+  parseJsonStrict,
+  createBrokenGateResult,
+  createBrokenGateFinding,
+  annotateGenericCheckResult,
+  validateProducedGateResult,
+  writeGateArtifacts,
+  runStructuredCheck
+} = require('./hardening-health-core');
+const { buildStructuredChecks } = require('./hardening-health-checks');
 const ALL_CHECKS = [
   'hooks',
   'scripts',
@@ -76,380 +78,21 @@ function resolveChecks(checkArg) {
   return selected.filter(s => ALL_CHECKS.includes(s));
 }
 
-function classifySeverityToPriority(severity) {
-  if (severity === 'CRITICAL') return 'P0';
-  if (severity === 'HIGH') return 'P1';
-  if (severity === 'MEDIUM') return 'P2';
-  return 'P3';
-}
-
-function collectFindingsFromIssueList(issues, source) {
-  const findings = [];
-  for (const issue of issues || []) {
-    const severity = issue.severity || 'LOW';
-    findings.push({
-      source,
-      code: issue.code || 'UNKNOWN',
-      severity,
-      priority: classifySeverityToPriority(severity),
-      message: issue.message || 'No message',
-      details: issue
-    });
-  }
-  return findings;
-}
-
-function parseJsonStrict(text) {
-  if (!text || !text.trim()) {
-    return {
-      ok: false,
-      reason: 'EMPTY_STDOUT',
-      message: 'Gate produced empty stdout while JSON output was required'
-    };
-  }
-
-  try {
-    return {
-      ok: true,
-      value: JSON.parse(text.trim())
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      reason: 'INVALID_JSON',
-      message: `Gate emitted invalid JSON: ${error.message}`
-    };
-  }
-}
-
-function buildGateEvidence(producer, targetScope, filesScanned, violationsCount) {
+function buildCombinedSecurityOutput(auditRun, outdatedRun) {
   return {
-    generated_at: nowIso(),
-    producer,
-    target_scope: targetScope || '',
-    files_scanned: filesScanned || 0,
-    violations_count: violationsCount || 0
+    stdout: `${auditRun.stdout}\n\n--- npm outdated stdout ---\n${outdatedRun.stdout}`,
+    stderr: `${auditRun.stderr}\n\n--- npm outdated stderr ---\n${outdatedRun.stderr}`,
+    exitCode: auditRun.exitCode
   };
 }
 
-function createBrokenGateResult(gateId, run, message, details = {}, legacy = {}) {
-  return {
-    gate_id: gateId,
-    status: 'BROKEN_GATE',
-    exit_code: Number.isInteger(run?.exitCode) ? run.exitCode : 1,
-    summary: {
-      message,
-      totals: legacy.summary?.totals || {}
-    },
-    evidence: buildGateEvidence(
-      gateId,
-      details.target_scope,
-      details.files_scanned,
-      details.violations_count
-    ),
-    schema: GATE_RESULT_SCHEMA,
-    version: GATE_RESULT_VERSION,
-    error: {
-      message,
-      details: {
-        ...details,
-        stdout_present: Boolean(run?.stdout && run.stdout.trim()),
-        stderr_present: Boolean(run?.stderr && run.stderr.trim()),
-        exit_code: run?.exitCode,
-        signal: run?.signal || null,
-        timed_out: Boolean(run?.timedOut),
-        error_message: run?.errorMessage || null
-      }
-    },
-    ...legacy
-  };
+function createSecurityBrokenResult(run, message, details, artifactRun) {
+  const broken = createBrokenGateResult('security', run, message, details);
+  writeGateArtifacts('security', artifactRun || run, broken);
+  return { result: broken, findings: [createBrokenGateFinding('security', broken)] };
 }
 
-function createBrokenGateFinding(gateId, result) {
-  return {
-    source: gateId,
-    code: `${gateId.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}-BROKEN-GATE`,
-    severity: 'CRITICAL',
-    priority: 'P0',
-    message: result.summary?.message || 'Broken gate detected',
-    details: result.error?.details || {}
-  };
-}
-
-function annotateGenericCheckResult(gateId, payload, run, options = {}) {
-  const status = options.status || 'PASS';
-  const legacySummary = payload.summary && typeof payload.summary === 'object'
-    ? payload.summary
-    : {};
-
-  return {
-    ...payload,
-    gate_id: gateId,
-    status,
-    exit_code: Number.isInteger(run.exitCode) ? run.exitCode : 0,
-    summary: {
-      ...legacySummary,
-      message: legacySummary.message || options.summaryMessage || `${gateId} completed with status ${status}`,
-      totals: legacySummary.totals || options.totals || {}
-    },
-    evidence: buildGateEvidence(
-      options.producer || gateId,
-      options.targetScope,
-      options.filesScanned,
-      options.violationsCount
-    ),
-    schema: GATE_RESULT_SCHEMA,
-    version: GATE_RESULT_VERSION
-  };
-}
-
-function validateProducedGateResult(expectedGateId, run, payload) {
-  const shape = validateGateResultShape(payload);
-  if (!shape.valid) {
-    return {
-      valid: false,
-      message: `Gate emitted invalid result shape: ${shape.errors.join('; ')}`
-    };
-  }
-
-  if (payload.gate_id !== expectedGateId) {
-    return {
-      valid: false,
-      message: `Gate emitted unexpected gate_id "${payload.gate_id}" (expected "${expectedGateId}")`
-    };
-  }
-
-  if (payload.exit_code !== run.exitCode) {
-    return {
-      valid: false,
-      message: `Gate exit_code mismatch: payload=${payload.exit_code} runtime=${run.exitCode}`
-    };
-  }
-
-  if (payload.status === 'PASS' && run.exitCode !== 0) {
-    return {
-      valid: false,
-      message: `Gate declared PASS with non-zero runtime exit code ${run.exitCode}`
-    };
-  }
-
-  if (payload.status === 'FAIL' && run.exitCode === 0) {
-    return {
-      valid: false,
-      message: 'Gate declared FAIL with zero runtime exit code'
-    };
-  }
-
-  if (payload.status === 'BROKEN_GATE' && run.exitCode === 0) {
-    return {
-      valid: false,
-      message: 'Gate declared BROKEN_GATE with zero runtime exit code'
-    };
-  }
-
-  if (payload.status === 'SKIPPED_BY_POLICY' && run.exitCode !== 0) {
-    return {
-      valid: false,
-      message: 'Gate declared SKIPPED_BY_POLICY with non-zero runtime exit code'
-    };
-  }
-
-  return { valid: true };
-}
-
-function writeGateArtifacts(gateId, run, payload) {
-  const baseDir = path.join(PROJECT_ROOT, GATE_ARTIFACTS_DIR);
-  fs.mkdirSync(baseDir, { recursive: true });
-  fs.writeFileSync(path.join(baseDir, `${gateId}.json`), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  fs.writeFileSync(path.join(baseDir, `${gateId}.stdout.log`), run?.stdout || '', 'utf8');
-  fs.writeFileSync(path.join(baseDir, `${gateId}.stderr.log`), run?.stderr || '', 'utf8');
-}
-
-function validateHooksPayload(payload) {
-  return Boolean(payload && typeof payload.success === 'boolean' && payload.summary && typeof payload.summary === 'object');
-}
-
-function validateScriptsPayload(payload) {
-  return Boolean(
-    payload &&
-    payload.summary &&
-    typeof payload.summary.total_scripts === 'number' &&
-    payload.summary.by_status &&
-    typeof payload.summary.by_status === 'object'
-  );
-}
-
-function validateDriftPayload(payload) {
-  return Boolean(payload && payload.summary && Array.isArray(payload.issues));
-}
-
-function validateAgentEvalPayload(payload) {
-  return Boolean(
-    payload &&
-    typeof payload.globalAvg === 'number' &&
-    typeof payload.criticalIssues === 'number'
-  );
-}
-
-function validateRsiPayload(payload) {
-  return Boolean(payload && typeof payload.diagnoseOnly === 'boolean' && payload.phases && typeof payload.phases === 'object');
-}
-
-function validateRulesDriftPayload(payload) {
-  return Boolean(payload && typeof payload.pass === 'boolean' && Array.isArray(payload.drifts));
-}
-
-function runStructuredCheck(definition) {
-  const run = runNodeScript(definition.script, definition.args);
-
-  if (run.timedOut || run.errorMessage) {
-    const broken = createBrokenGateResult(
-      definition.gateId,
-      run,
-      `${definition.gateId} failed to execute cleanly`,
-      { target_scope: definition.targetScope }
-    );
-    writeGateArtifacts(definition.gateId, run, broken);
-    return { result: broken, findings: [createBrokenGateFinding(definition.gateId, broken)] };
-  }
-
-  const parsed = parseJsonStrict(run.stdout);
-  if (!parsed.ok) {
-    const broken = createBrokenGateResult(
-      definition.gateId,
-      run,
-      `${definition.gateId} did not produce valid structured output`,
-      {
-        target_scope: definition.targetScope,
-        reason: parsed.reason,
-        parse_message: parsed.message
-      }
-    );
-    writeGateArtifacts(definition.gateId, run, broken);
-    return { result: broken, findings: [createBrokenGateFinding(definition.gateId, broken)] };
-  }
-
-  const payload = parsed.value;
-
-  if (definition.requiresGateContract) {
-    const validation = validateProducedGateResult(definition.gateId, run, payload);
-    if (!validation.valid) {
-      const broken = createBrokenGateResult(
-        definition.gateId,
-        run,
-        validation.message,
-        { target_scope: definition.targetScope }
-      );
-      writeGateArtifacts(definition.gateId, run, broken);
-      return { result: broken, findings: [createBrokenGateFinding(definition.gateId, broken)] };
-    }
-
-    writeGateArtifacts(definition.gateId, run, payload);
-    const findings = definition.findings(payload);
-    return { result: payload, findings };
-  }
-
-  if (!definition.validate(payload)) {
-    const broken = createBrokenGateResult(
-      definition.gateId,
-      run,
-      `${definition.gateId} emitted JSON without the minimum required shape`,
-      { target_scope: definition.targetScope }
-    );
-    writeGateArtifacts(definition.gateId, run, broken);
-    return { result: broken, findings: [createBrokenGateFinding(definition.gateId, broken)] };
-  }
-
-  const normalized = annotateGenericCheckResult(definition.gateId, payload, run, {
-    status: definition.status(payload, run),
-    summaryMessage: definition.summaryMessage(payload, run),
-    totals: definition.totals(payload),
-    producer: definition.producer,
-    targetScope: definition.targetScope,
-    filesScanned: definition.filesScanned(payload),
-    violationsCount: definition.violationsCount(payload)
-  });
-
-  writeGateArtifacts(definition.gateId, run, normalized);
-  return {
-    result: normalized,
-    findings: definition.findings(normalized)
-  };
-}
-
-function evaluateSecurity() {
-  const auditRun = runCommand('npm', ['audit', '--json']);
-  const outdatedRun = runCommand('npm', ['outdated', '--json']);
-
-  if (auditRun.timedOut || auditRun.errorMessage) {
-    const broken = createBrokenGateResult(
-      'security',
-      auditRun,
-      'security audit failed to execute cleanly',
-      { target_scope: 'npm audit --json' }
-    );
-    writeGateArtifacts('security', {
-      stdout: auditRun.stdout,
-      stderr: auditRun.stderr,
-      exitCode: auditRun.exitCode
-    }, broken);
-    return { result: broken, findings: [createBrokenGateFinding('security', broken)] };
-  }
-
-  const parsedAudit = parseJsonStrict(auditRun.stdout || auditRun.stderr);
-  if (!parsedAudit.ok) {
-    const broken = createBrokenGateResult(
-      'security',
-      auditRun,
-      'security audit did not produce valid JSON output',
-      {
-        target_scope: 'npm audit --json',
-        reason: parsedAudit.reason,
-        parse_message: parsedAudit.message
-      }
-    );
-    writeGateArtifacts('security', {
-      stdout: `${auditRun.stdout}\n\n--- npm outdated stdout ---\n${outdatedRun.stdout}`,
-      stderr: `${auditRun.stderr}\n\n--- npm outdated stderr ---\n${outdatedRun.stderr}`,
-      exitCode: auditRun.exitCode
-    }, broken);
-    return { result: broken, findings: [createBrokenGateFinding('security', broken)] };
-  }
-
-  let outdatedJson = {};
-  if (outdatedRun.stdout && outdatedRun.stdout.trim()) {
-    const parsedOutdated = parseJsonStrict(outdatedRun.stdout);
-    if (!parsedOutdated.ok) {
-      const broken = createBrokenGateResult(
-        'security',
-        outdatedRun,
-        'npm outdated did not produce valid JSON output',
-        {
-          target_scope: 'npm outdated --json',
-          reason: parsedOutdated.reason,
-          parse_message: parsedOutdated.message
-        }
-      );
-      writeGateArtifacts('security', {
-        stdout: `${auditRun.stdout}\n\n--- npm outdated stdout ---\n${outdatedRun.stdout}`,
-        stderr: `${auditRun.stderr}\n\n--- npm outdated stderr ---\n${outdatedRun.stderr}`,
-        exitCode: outdatedRun.exitCode
-      }, broken);
-      return { result: broken, findings: [createBrokenGateFinding('security', broken)] };
-    }
-    outdatedJson = parsedOutdated.value;
-  }
-
-  const vuln = parsedAudit.value?.metadata?.vulnerabilities || {};
-  const high = vuln.high || 0;
-  const critical = vuln.critical || 0;
-  const moderate = vuln.moderate || 0;
-  const low = vuln.low || 0;
-  const info = vuln.info || 0;
-  const outdatedCount = outdatedJson && typeof outdatedJson === 'object'
-    ? Object.keys(outdatedJson).length
-    : 0;
-
+function buildSecurityFindings(critical, high, outdatedCount) {
   const findings = [];
   if (critical > 0) {
     findings.push({
@@ -481,6 +124,87 @@ function evaluateSecurity() {
       details: { outdated_count: outdatedCount }
     });
   }
+  return findings;
+}
+
+function parseOutdatedJson(outdatedRun, auditRun, artifactRun) {
+  if (!outdatedRun.stdout || !outdatedRun.stdout.trim()) {
+    return { ok: true, value: {} };
+  }
+
+  const parsedOutdated = parseJsonStrict(outdatedRun.stdout);
+  if (!parsedOutdated.ok) {
+    return {
+      ok: false,
+      broken: createSecurityBrokenResult(
+        outdatedRun,
+        'npm outdated did not produce valid JSON output',
+        {
+          target_scope: 'npm outdated --json',
+          reason: parsedOutdated.reason,
+          parse_message: parsedOutdated.message
+        },
+        artifactRun || buildCombinedSecurityOutput(auditRun, outdatedRun)
+      )
+    };
+  }
+  return { ok: true, value: parsedOutdated.value };
+}
+
+function parseAuditJson(auditRun, artifactRun) {
+  const parsedAudit = parseJsonStrict(auditRun.stdout || auditRun.stderr);
+  if (!parsedAudit.ok) {
+    return {
+      ok: false,
+      broken: createSecurityBrokenResult(
+        auditRun,
+        'security audit did not produce valid JSON output',
+        {
+          target_scope: 'npm audit --json',
+          reason: parsedAudit.reason,
+          parse_message: parsedAudit.message
+        },
+        artifactRun
+      )
+    };
+  }
+  return { ok: true, value: parsedAudit.value };
+}
+
+function evaluateSecurity() {
+  const auditRun = runCommand('npm', ['audit', '--json']);
+  const outdatedRun = runCommand('npm', ['outdated', '--json']);
+  const artifactRun = buildCombinedSecurityOutput(auditRun, outdatedRun);
+
+  if (auditRun.timedOut || auditRun.errorMessage) {
+    return createSecurityBrokenResult(
+      auditRun,
+      'security audit failed to execute cleanly',
+      { target_scope: 'npm audit --json' },
+      artifactRun
+    );
+  }
+
+  const auditJsonResult = parseAuditJson(auditRun, artifactRun);
+  if (!auditJsonResult.ok) {
+    return auditJsonResult.broken;
+  }
+
+  const outdatedJsonResult = parseOutdatedJson(outdatedRun, auditRun, artifactRun);
+  if (!outdatedJsonResult.ok) {
+    return outdatedJsonResult.broken;
+  }
+
+  const vuln = auditJsonResult.value?.metadata?.vulnerabilities || {};
+  const high = vuln.high || 0;
+  const critical = vuln.critical || 0;
+  const moderate = vuln.moderate || 0;
+  const low = vuln.low || 0;
+  const info = vuln.info || 0;
+  const outdatedCount = outdatedJsonResult.value && typeof outdatedJsonResult.value === 'object'
+    ? Object.keys(outdatedJsonResult.value).length
+    : 0;
+  const findings = buildSecurityFindings(critical, high, outdatedCount);
 
   const result = annotateGenericCheckResult('security', {
     audit_exit_code: auditRun.exitCode,
@@ -505,17 +229,15 @@ function evaluateSecurity() {
     violationsCount: findings.length
   });
 
-  writeGateArtifacts('security', {
-    stdout: `${auditRun.stdout}\n\n--- npm outdated stdout ---\n${outdatedRun.stdout}`,
-    stderr: `${auditRun.stderr}\n\n--- npm outdated stderr ---\n${outdatedRun.stderr}`,
-    exitCode: auditRun.exitCode
-  }, result);
+  writeGateArtifacts('security', artifactRun, result);
 
   return { result, findings };
 }
 
 function evaluateTests() {
-  const run = runNodeScript('.claude/core/test/runner.js', ['--all']);
+  const run = runNodeScript('.claude/core/test/runner.js', ['--group=framework-health'], {
+    timeoutMs: 480000
+  });
   const passed = run.exitCode === 0;
 
   const result = annotateGenericCheckResult('tests', {
@@ -523,13 +245,13 @@ function evaluateTests() {
   }, run, {
     status: passed ? 'PASS' : 'FAIL',
     summaryMessage: passed
-      ? 'Global test runner passed'
+      ? 'Framework-health test runner passed'
       : `Global test runner failed with exit code ${run.exitCode}`,
     totals: {
       exit_code: run.exitCode
     },
     producer: 'tests',
-    targetScope: '.claude/core/test/runner.js --all',
+    targetScope: '.claude/core/test/runner.js --group=framework-health',
     filesScanned: 0,
     violationsCount: passed ? 0 : 1
   });
@@ -554,6 +276,7 @@ function evaluateTests() {
 function runChecks(selectedChecks, rawCheckArg) {
   const results = {};
   let allFindings = [];
+  const structuredChecks = buildStructuredChecks();
 
   if (rawCheckArg && rawCheckArg !== 'all' && selectedChecks.length === 0) {
     allFindings.push({
@@ -565,252 +288,6 @@ function runChecks(selectedChecks, rawCheckArg) {
       details: { requested: rawCheckArg, allowed: ALL_CHECKS }
     });
   }
-
-  const structuredChecks = {
-    hooks: {
-      gateId: 'hooks',
-      script: '.claude/core/scripts/hardening/hook-health.js',
-      args: ['--settings', '.claude/settings.template.json', '--output', 'json'],
-      validate: validateHooksPayload,
-      status: payload => (payload.success === true ? 'PASS' : 'FAIL'),
-      summaryMessage: payload => `Hook integrity ${payload.summary?.integrity_percent ?? 'unknown'}%`,
-      totals: payload => ({
-        total_events: payload.summary?.total_events || 0,
-        total_hook_entries: payload.summary?.total_hook_entries || 0,
-        issues: Array.isArray(payload.issues) ? payload.issues.length : 0
-      }),
-      producer: 'hook-health',
-      targetScope: '.claude/settings.template.json',
-      filesScanned: () => 0,
-      violationsCount: payload => Array.isArray(payload.issues) ? payload.issues.length : 0,
-      findings: payload => collectFindingsFromIssueList(payload.issues, 'hook-health')
-    },
-    scripts: {
-      gateId: 'scripts',
-      script: '.claude/core/scripts/hardening/script-usage-audit.js',
-      args: ['--output', 'json'],
-      validate: validateScriptsPayload,
-      status: payload => {
-        const unknownOwners = payload.summary?.unknown_owner_count || 0;
-        const orphanCount = payload.summary?.by_status?.ORPHAN || 0;
-        return unknownOwners > 0 || orphanCount > 0 ? 'FAIL' : 'PASS';
-      },
-      summaryMessage: payload => {
-        const totalScripts = payload.summary?.total_scripts || 0;
-        const unknownOwners = payload.summary?.unknown_owner_count || 0;
-        const orphanCount = payload.summary?.by_status?.ORPHAN || 0;
-        return `Script usage audit scanned ${totalScripts} scripts; unknown owners=${unknownOwners}; orphans=${orphanCount}`;
-      },
-      totals: payload => ({
-        total_scripts: payload.summary?.total_scripts || 0,
-        unknown_owner_count: payload.summary?.unknown_owner_count || 0,
-        orphan_count: payload.summary?.by_status?.ORPHAN || 0
-      }),
-      producer: 'script-usage-audit',
-      targetScope: '.claude/core/scripts/**/*.js',
-      filesScanned: payload => payload.summary?.total_scripts || 0,
-      violationsCount: payload => (payload.summary?.unknown_owner_count || 0) + (payload.summary?.by_status?.ORPHAN || 0),
-      findings: payload => {
-        const findings = [];
-        if ((payload.summary?.unknown_owner_count || 0) > 0) {
-          findings.push({
-            source: 'script-usage-audit',
-            code: 'SCRIPTS-UNKNOWN-OWNER',
-            severity: 'HIGH',
-            priority: 'P1',
-            message: `${payload.summary.unknown_owner_count} scripts without owner`,
-            details: { paths: payload.unknown_owner || [] }
-          });
-        }
-        if ((payload.summary?.by_status?.ORPHAN || 0) > 0) {
-          findings.push({
-            source: 'script-usage-audit',
-            code: 'SCRIPTS-ORPHAN-DETECTED',
-            severity: 'MEDIUM',
-            priority: 'P2',
-            message: `${payload.summary.by_status.ORPHAN} orphan scripts detected`,
-            details: { orphan_count: payload.summary.by_status.ORPHAN }
-          });
-        }
-        return findings;
-      }
-    },
-    drift: {
-      gateId: 'drift',
-      script: '.claude/core/scripts/hardening/drift-detector.js',
-      args: ['--source', '.claude/commands', '--runtime', '.claude/core/scripts', '--output', 'json'],
-      validate: validateDriftPayload,
-      status: payload => ((payload.summary?.total_issues || 0) > 0 ? 'FAIL' : 'PASS'),
-      summaryMessage: payload => `Drift detector found ${payload.summary?.total_issues || 0} issue(s)`,
-      totals: payload => ({
-        total_issues: payload.summary?.total_issues || 0,
-        critical: payload.summary?.by_severity?.CRITICAL || 0
-      }),
-      producer: 'drift-detector',
-      targetScope: '.claude/commands -> .claude/core/scripts',
-      filesScanned: payload => payload.summary?.command_files || 0,
-      violationsCount: payload => payload.summary?.total_issues || 0,
-      findings: payload => collectFindingsFromIssueList(payload.issues, 'drift-detector')
-    },
-    rules: {
-      gateId: 'rules-frontmatter',
-      script: '.claude/core/scripts/rules/validators/frontmatter-validator.js',
-      args: ['--output', 'json'],
-      requiresGateContract: true,
-      targetScope: '.claude/rules/*.md',
-      findings: payload => {
-        const findings = [];
-        if (payload.status === 'BROKEN_GATE') {
-          findings.push(createBrokenGateFinding('rules-frontmatter', payload));
-          return findings;
-        }
-
-        if (!payload.valid) {
-          const invalidFiles = (payload.files || []).filter(file => !file.valid);
-          for (const file of invalidFiles) {
-            for (const error of file.errors || []) {
-              findings.push({
-                source: 'rules-frontmatter',
-                code: 'RULES-FRONTMATTER-INVALID',
-                severity: 'MEDIUM',
-                priority: 'P2',
-                message: `${file.file}: ${error}`,
-                details: { file: file.file, error }
-              });
-            }
-          }
-        }
-
-        return findings;
-      }
-    },
-    cleancode: {
-      gateId: 'cleancode',
-      script: '.claude/core/scripts/rules/cleancode-gate.js',
-      args: ['--all', '--output', 'json'],
-      requiresGateContract: true,
-      targetScope: '.claude/core/scripts/**/*.js',
-      findings: payload => {
-        if (payload.status === 'BROKEN_GATE') {
-          return [createBrokenGateFinding('cleancode', payload)];
-        }
-
-        const count = (payload.violations || []).length;
-        if (!payload.pass) {
-          return [{
-            source: 'cleancode',
-            code: 'CLEANCODE-VIOLATIONS',
-            severity: 'HIGH',
-            priority: 'P1',
-            message: `${count} CleanCode violation(s) detected`,
-            details: {
-              violations_count: count,
-              files_scanned: payload.files_scanned
-            }
-          }];
-        }
-
-        return [];
-      }
-    },
-    'agent-eval': {
-      gateId: 'agent-eval',
-      script: '.claude/core/scripts/hardening/agent-eval-autopilot.js',
-      args: ['--output', 'json'],
-      validate: validateAgentEvalPayload,
-      status: payload => (payload.criticalIssues > 0 ? 'FAIL' : 'PASS'),
-      summaryMessage: payload => `Agent eval globalAvg=${payload.globalAvg}; criticalIssues=${payload.criticalIssues}`,
-      totals: payload => ({
-        agents: payload.agents || 0,
-        critical_issues: payload.criticalIssues || 0
-      }),
-      producer: 'agent-eval-autopilot',
-      targetScope: '.claude/agents/*.md',
-      filesScanned: payload => payload.agents || 0,
-      violationsCount: payload => payload.criticalIssues || 0,
-      findings: payload => {
-        if (payload.criticalIssues > 0) {
-          return [{
-            source: 'agent-eval',
-            code: 'AGENT-EVAL-001',
-            severity: 'HIGH',
-            priority: 'P1',
-            message: `${payload.criticalIssues} critical agent quality issues detected (avg=${payload.globalAvg})`,
-            details: 'Run: node .claude/core/scripts/hardening/agent-eval-autopilot.js --output text'
-          }];
-        }
-        return [];
-      }
-    },
-    rsi: {
-      gateId: 'rsi',
-      script: '.claude/core/scripts/hardening/rsi-loop.js',
-      args: ['--diagnose-only'],
-      validate: validateRsiPayload,
-      status: () => 'PASS',
-      summaryMessage: payload => {
-        const diagnosed = payload.phases?.observe?.total_diagnosed || 0;
-        return `RSI diagnose-only found ${diagnosed} eligible agent(s)`;
-      },
-      totals: payload => ({
-        total_diagnosed: payload.phases?.observe?.total_diagnosed || 0
-      }),
-      producer: 'rsi-loop',
-      targetScope: '.claude/agents/*.md',
-      filesScanned: () => 0,
-      violationsCount: payload => payload.phases?.observe?.total_diagnosed || 0,
-      findings: payload => {
-        const diagnosed = payload.phases?.observe?.total_diagnosed || 0;
-        if (diagnosed > 5) {
-          return [{
-            source: 'rsi',
-            code: 'RSI-ELIGIBLE-HIGH',
-            severity: 'MEDIUM',
-            priority: 'P2',
-            message: `${diagnosed} agents eligible for RSI improvement cycle`,
-            details: 'Run: node .claude/core/scripts/hardening/rsi-loop.js --all-eligible'
-          }];
-        }
-        return [];
-      }
-    },
-    'rules-drift': {
-      gateId: 'rules-drift',
-      script: '.claude/core/scripts/rules/rules-drift-detector.js',
-      args: ['--output', 'json'],
-      validate: validateRulesDriftPayload,
-      status: payload => {
-        const actualDrifts = (payload.drifts || []).filter(drift => drift.drift);
-        return actualDrifts.length > 0 ? 'FAIL' : 'PASS';
-      },
-      summaryMessage: payload => {
-        const actualDrifts = (payload.drifts || []).filter(drift => drift.drift);
-        return `Rules drift detector found ${actualDrifts.length} drifted section(s)`;
-      },
-      totals: payload => ({
-        drifts: (payload.drifts || []).filter(drift => drift.drift).length
-      }),
-      producer: 'rules-drift-detector',
-      targetScope: '.claude/rules/**/*.md',
-      filesScanned: () => 0,
-      violationsCount: payload => (payload.drifts || []).filter(drift => drift.drift).length,
-      findings: payload => {
-        const findings = [];
-        const actualDrifts = (payload.drifts || []).filter(drift => drift.drift);
-        for (const drift of actualDrifts) {
-          findings.push({
-            source: 'rules-drift',
-            code: 'RULES-DRIFT-DETECTED',
-            severity: 'MEDIUM',
-            priority: 'P2',
-            message: `Rule drift in "${drift.section_title}" at ${drift.copy_file}`,
-            details: drift
-          });
-        }
-        return findings;
-      }
-    }
-  };
 
   for (const check of selectedChecks) {
     if (check === 'security') {

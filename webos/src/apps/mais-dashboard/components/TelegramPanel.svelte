@@ -234,7 +234,7 @@
 <style>
   .card {
     background: var(--mais-bg-elevated-soft);
-    border: 1px solid rgba(255, 170, 0, 0.15);
+    border: 1px solid var(--os-warning-subtle);
     border-radius: var(--mais-radius-md);
     overflow: hidden;
   }
@@ -256,7 +256,7 @@
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
-  .badge-warn { background: rgba(255, 170, 0, 0.15); color: #FFAA00; }
+  .badge-warn { background: var(--os-warning-subtle); color: var(--os-warning-text); }
 
   /* State chips */
   .state-chip, .gap-chip {
@@ -266,11 +266,11 @@
     border-radius: 100px;
     letter-spacing: 0.04em;
   }
-  .gap-chip { background: rgba(255, 170, 0, 0.12); color: #FFAA00; }
+  .gap-chip { background: var(--os-warning-subtle); color: var(--os-warning-text); }
   .chip-checking { background: rgba(135, 206, 235, 0.12); color: var(--mais-sky); }
   .chip-connected { background: rgba(50, 205, 50, 0.15); color: var(--mais-green); }
-  .chip-stopped { background: rgba(255, 107, 107, 0.15); color: #FF6B6B; }
-  .chip-error { background: rgba(255, 107, 107, 0.15); color: #FF6B6B; }
+  .chip-stopped { background: var(--os-error-subtle); color: var(--os-error); }
+  .chip-error { background: var(--os-error-subtle); color: var(--os-error); }
 
   .card-body {
     padding: var(--mais-space-3) var(--mais-space-4);
@@ -303,20 +303,20 @@
     line-height: 1.4;
   }
   .status-connected { color: var(--mais-green); background: rgba(50,205,50,.07); }
-  .status-stopped { color: #FF6B6B; background: rgba(255,107,107,.07); }
+  .status-stopped { color: var(--os-error); background: var(--os-error-subtle); }
   .status-starting { color: var(--mais-sky); background: rgba(135,206,235,.07); }
-  .status-error { color: #FF6B6B; background: rgba(255,107,107,.07); }
+  .status-error { color: var(--os-error); background: var(--os-error-subtle); }
 
   /* Gap notice */
   .gap-notice {
     font-size: var(--mais-text-xs);
     color: var(--db-text);
-    background: rgba(180, 140, 60, 0.10);
+    background: var(--os-warning-subtle);
     border-radius: var(--mais-radius-sm);
     padding: var(--mais-space-2) var(--mais-space-3);
     line-height: 1.5;
   }
-  .gap-notice strong { color: #E0C060; }
+  .gap-notice strong { color: var(--os-warning-text); }
   .gap-notice code { font-family: 'Courier New', monospace; color: var(--db-text-dim); }
 
   /* Buttons */
@@ -324,8 +324,8 @@
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
-    background: rgba(50, 205, 50, 0.10);
-    border: 1px solid rgba(50, 205, 50, 0.25);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
@@ -336,15 +336,15 @@
     width: fit-content;
     transition: background 0.12s;
   }
-  .btn-start:hover { background: rgba(50, 205, 50, 0.18); }
+  .btn-start:hover { background: var(--os-success-subtle); filter: brightness(1.1); }
   .btn-start:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   .btn-terminal {
     display: flex;
     align-items: center;
     gap: var(--mais-space-2);
-    background: rgba(50,205,50,.10);
-    border: 1px solid rgba(50,205,50,.25);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
@@ -355,7 +355,7 @@
     width: fit-content;
     transition: background 0.12s;
   }
-  .btn-terminal:hover { background: rgba(50,205,50,.18); }
+  .btn-terminal:hover { background: var(--os-success-subtle); filter: brightness(1.1); }
   .btn-terminal:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   /* Command block */
@@ -392,10 +392,10 @@
     font-family: 'Courier New', monospace;
     font-size: 10px;
     color: var(--mais-cyan);
-    background: rgba(0,191,255,.08);
+    background: var(--os-cyan-subtle);
     padding: 2px 6px;
     border-radius: 3px;
-    border: 1px solid rgba(0,191,255,.15);
+    border: 1px solid var(--os-cyan-subtle);
   }
 
   .skill-hint { font-size: 10px; color: var(--db-text-faint); margin: 0; }
