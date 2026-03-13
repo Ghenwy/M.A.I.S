@@ -3,6 +3,7 @@
   // Initial bundle reduction: ~500KB JS by deferring 16 heavy panel components.
   // Only VitalsBar (always visible) and 4 small Overview widgets remain eager.
   import type { EventBus } from '../../ipc/types';
+  import type { Component } from 'svelte';
   import { onDestroy } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
   // Eager: always rendered (VitalsBar) + small Overview widgets (<15KB each)
@@ -67,70 +68,73 @@
   // Each dynamic import() produces a separate Vite chunk (named via vite.config.ts manualChunks).
   // Promises are cached in a Map so re-selecting a tab does not re-fetch the chunk.
 
-  type SvelteComponent = Record<string, unknown>;
+  type SvelteComponentModule = { default: Component<any> };
 
-  const panelCache = new Map<string, Promise<SvelteComponent>>();
+  const panelCache = new Map<string, Promise<SvelteComponentModule>>();
 
-  function loadPanel(panel: string): Promise<SvelteComponent> {
+  function loadPanel(panel: string): Promise<SvelteComponentModule> {
     if (!panelCache.has(panel)) {
-      let p: Promise<SvelteComponent>;
+      let p: Promise<SvelteComponentModule>;
       switch (panel) {
         case 'overview-observatory':
-          p = import('./components/AgentObservatory.svelte') as Promise<SvelteComponent>;
+          p = import('./components/AgentObservatory.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'memory-explorer':
-          p = import('./components/MemoryExplorer.svelte') as Promise<SvelteComponent>;
+          p = import('./components/MemoryExplorer.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'memory-cascade':
-          p = import('./components/CascadeTree.svelte') as Promise<SvelteComponent>;
+          p = import('./components/CascadeTree.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'memory-economics':
-          p = import('./components/UsageEconomics.svelte') as Promise<SvelteComponent>;
+          p = import('./components/UsageEconomics.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'agents-roster':
-          p = import('./components/AgentRoster.svelte') as Promise<SvelteComponent>;
+          p = import('./components/AgentRoster.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'agents-insights':
-          p = import('./components/AgentInsightsPanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/AgentInsightsPanel.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'agents-activity':
-          p = import('./components/ActivityTriPanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/ActivityTriPanel.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'plans-analytics':
-          p = import('./components/PlanAnalytics.svelte') as Promise<SvelteComponent>;
+          p = import('./components/PlanAnalytics.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'intel-engine':
-          p = import('./components/IntelligenceEngine.svelte') as Promise<SvelteComponent>;
+          p = import('./components/IntelligenceEngine.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'intel-remediation':
-          p = import('./components/RemediationCoPilot.svelte') as Promise<SvelteComponent>;
+          p = import('./components/RemediationCoPilot.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'intel-session':
-          p = import('./components/SessionIntelligence.svelte') as Promise<SvelteComponent>;
+          p = import('./components/SessionIntelligence.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'intel-report':
-          p = import('./components/ReportGenerator.svelte') as Promise<SvelteComponent>;
+          p = import('./components/ReportGenerator.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'quality-cleancode':
-          p = import('./components/CleanCodePanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/CleanCodePanel.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'quality-benchmark':
-          p = import('./components/AgentBenchmarkPanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/AgentBenchmarkPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'quality-studio':
+          p = import('./components/AgentStudioPanel.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'tools-terminal':
-          p = import('./components/TerminalOverlay.svelte') as Promise<SvelteComponent>;
+          p = import('./components/TerminalOverlay.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'tools-telegram':
-          p = import('./components/TelegramPanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/TelegramPanel.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'tools-alerts':
-          p = import('./components/AlertThresholds.svelte') as Promise<SvelteComponent>;
+          p = import('./components/AlertThresholds.svelte') as Promise<SvelteComponentModule>;
           break;
         case 'github-panel':
-          p = import('./components/GithubPanel.svelte') as Promise<SvelteComponent>;
+          p = import('./components/GithubPanel.svelte') as Promise<SvelteComponentModule>;
           break;
         default:
-          p = Promise.resolve({} as SvelteComponent);
+          p = Promise.resolve({ default: null as unknown as Component<any> });
       }
       panelCache.set(panel, p);
     }
@@ -153,6 +157,7 @@
   const intelReportP          = $derived(activePanel === 'intelligence'  ? loadPanel('intel-report') : null);
   const qualityCleanCodeP     = $derived(activePanel === 'quality'       ? loadPanel('quality-cleancode') : null);
   const qualityBenchmarkP     = $derived(activePanel === 'quality'       ? loadPanel('quality-benchmark') : null);
+  const qualityStudioP        = $derived(activePanel === 'quality'       ? loadPanel('quality-studio') : null);
   const toolsTerminalP        = $derived(activePanel === 'tools'         ? loadPanel('tools-terminal') : null);
   const toolsTelegramP        = $derived(activePanel === 'tools'         ? loadPanel('tools-telegram') : null);
   const toolsAlertsP          = $derived(activePanel === 'tools'         ? loadPanel('tools-alerts') : null);
@@ -335,6 +340,15 @@
               <svelte:component this={mod.default} {bus} />
             {:catch}
               <p class="panel-error">Failed to load Benchmark Panel.</p>
+            {/await}
+          {/if}
+          {#if qualityStudioP}
+            {#await qualityStudioP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Agent Studio Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Agent Studio Panel.</p>
             {/await}
           {/if}
         </div>
