@@ -98,7 +98,9 @@ For MAIS+ Framework projects, validate critical files before committing:
 
 ```bash
 # Check for JSON corruption in .claude/
-node -e "
+# NOTE: heredoc with single-quoted delimiter ('JSEOF') prevents bash
+# from expanding ! or $ inside the JS code (history expansion bug fix).
+node << 'JSEOF'
 const fs = require('fs');
 const path = require('path');
 
@@ -139,7 +141,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log('JSON_VALIDATION_PASSED: ' + jsons.length + ' files OK');
-"
+JSEOF
 ```
 
 **Validation Checks**:

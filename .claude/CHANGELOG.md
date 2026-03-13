@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 14:25 UTC                                                                   Total Commits: 555  
+|  Generated: 2026-03-13 14:27 UTC                                                                   Total Commits: 556  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 555 commits | 191 features | 154 fixes | Last: 13 mar 2026
+[R] 556 commits | 192 features | 154 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  555 commits  (18.5/day)
-|     Last 90d:  555 commits  (6.2/day)
+|     Last 7d:   275 commits  (39.3/day)
+|     Last 30d:  556 commits  (18.5/day)
+|     Last 90d:  556 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (95)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
@@ -123,6 +123,7 @@
 |   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
 |   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
+|   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
@@ -397,7 +398,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 404/1000
+|                                   Auto-generated from git log | Lines: 405/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
