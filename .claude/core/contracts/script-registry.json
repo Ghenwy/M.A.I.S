@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-03-13T10:39:53.205Z",
-  "checksum": "64dc87892baca63e1bcc6df060029b54bdd8006f483debdd2c0517a6232f4728",
+  "generated_at": "2026-03-13T11:00:56.224Z",
+  "checksum": "0f51caec3a0e63e540a12b3567221fde42530afa852c7346c89a86296bdcc6fa",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-03-13T10:39:53.182Z",
+    "updated_at": "2026-03-13T11:00:56.208Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -560,7 +560,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -2472,7 +2471,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -2553,7 +2551,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -2641,7 +2638,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -2907,7 +2903,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3244,7 +3239,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3699,7 +3693,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3726,7 +3719,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3752,7 +3744,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3778,7 +3769,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -3804,7 +3794,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -4059,7 +4048,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
@@ -6368,7 +6356,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/age/file-age-analyzer.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/token-audit/age/risk-indicators.js",
