@@ -322,6 +322,61 @@ describe('Plugin middleware integration', () => {
     expect(capturedStatus).toBe(403);
     expect(body.ok).toBe(false);
   });
+
+  it('should return ok:true for GET /api/agent-studio/summary', async () => {
+    vi.resetModules();
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const plugin = viteFilesystemPlugin();
+
+    let handler: Function | null = null;
+    (plugin.configureServer as Function)({
+      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
+    });
+
+    const chunks: string[] = [];
+    let capturedStatus = 200;
+    const req = makeReq('GET', '/api/agent-studio/summary');
+    const res = {
+      writeHead(code: number) { capturedStatus = code; },
+      setHeader: vi.fn(),
+      end(data?: string) { if (data) chunks.push(data); },
+      statusCode: 200,
+    } as unknown as ServerResponse;
+
+    await handler!(req, res, vi.fn());
+    const body = JSON.parse(chunks.join(''));
+    expect(capturedStatus).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.data).toHaveProperty('workspaces');
+    expect(body.data.workspaces).toHaveProperty('v1');
+    expect(body.data.workspaces).toHaveProperty('v2');
+  });
+
+  it('should ignore client path params for /api/agent-studio/summary', async () => {
+    vi.resetModules();
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const plugin = viteFilesystemPlugin();
+
+    let handler: Function | null = null;
+    (plugin.configureServer as Function)({
+      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
+    });
+
+    const chunks: string[] = [];
+    const req = makeReq('GET', '/api/agent-studio/summary?path=/tmp/evil');
+    const res = {
+      writeHead: vi.fn(),
+      setHeader: vi.fn(),
+      end(data?: string) { if (data) chunks.push(data); },
+      statusCode: 200,
+    } as unknown as ServerResponse;
+
+    await handler!(req, res, vi.fn());
+    const body = JSON.parse(chunks.join(''));
+    expect(body.ok).toBe(true);
+    expect(body.data.workspaces.v1.workspacePath).not.toBe('/tmp/evil');
+    expect(body.data.workspaces.v2.workspacePath).not.toBe('/tmp/evil');
+  });
 });
 
 // ─── Shell command allowlist ──────────────────────────────────────────────────

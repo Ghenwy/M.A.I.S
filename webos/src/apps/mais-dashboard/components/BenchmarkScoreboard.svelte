@@ -1,21 +1,19 @@
 <script lang="ts">
   // BenchmarkScoreboard.svelte — Sortable agent score table (LLM benchmark: P1/P2/P3/Final)
-  interface AgentScore {
-    agent: string;
-    tier: string;
-    domain: string;
-    p1: number;
-    p2: number;
-    p3: number;
-    final: number;
-    grade: string;
-  }
+  import {
+    SCOREBOARD_PAGE_SIZE,
+    clampScoreboardPage,
+    getScoreboardPageRows,
+    getTotalScoreboardPages,
+    type BenchmarkAgentRow as AgentScore,
+  } from '../benchmark-scoreboard-pagination';
 
   interface Props {
     agents: AgentScore[];
   }
 
   const { agents }: Props = $props();
+  let currentPage = $state(1);
 
   const GRADE_COLORS: Record<string, string> = {
     'S+': 'var(--mais-gold)', S: 'var(--mais-purple)', A: 'var(--mais-green)', B: 'var(--mais-blue)',
@@ -25,6 +23,21 @@
   const TIER_COLORS: Record<string, string> = {
     challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
+
+  const totalPages = $derived(getTotalScoreboardPages(agents, SCOREBOARD_PAGE_SIZE));
+  const visibleAgents = $derived(getScoreboardPageRows(agents, currentPage, SCOREBOARD_PAGE_SIZE));
+
+  $effect(() => {
+    currentPage = clampScoreboardPage(currentPage, agents, SCOREBOARD_PAGE_SIZE);
+  });
+
+  function goToPreviousPage(): void {
+    currentPage = clampScoreboardPage(currentPage - 1, agents, SCOREBOARD_PAGE_SIZE);
+  }
+
+  function goToNextPage(): void {
+    currentPage = clampScoreboardPage(currentPage + 1, agents, SCOREBOARD_PAGE_SIZE);
+  }
 </script>
 
 <div class="table-scroll">
@@ -41,7 +54,7 @@
       </tr>
     </thead>
     <tbody>
-      {#each agents as agent}
+      {#each visibleAgents as agent}
         <tr>
           <td class="agent-name">{agent.agent}</td>
           <td>
@@ -65,6 +78,28 @@
     </tbody>
   </table>
 </div>
+
+{#if agents.length > SCOREBOARD_PAGE_SIZE}
+  <div class="pagination-bar" aria-label="Scoreboard pagination">
+    <button
+      class="pagination-btn"
+      type="button"
+      onclick={goToPreviousPage}
+      disabled={currentPage <= 1}
+    >
+      Previous
+    </button>
+    <span class="pagination-status">Page {currentPage} of {totalPages}</span>
+    <button
+      class="pagination-btn"
+      type="button"
+      onclick={goToNextPage}
+      disabled={currentPage >= totalPages}
+    >
+      Next
+    </button>
+  </div>
+{/if}
 
 <style>
   .table-scroll {
@@ -131,7 +166,50 @@
     letter-spacing: 0.04em;
   }
 
+  .pagination-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .pagination-btn {
+    background: none;
+    border: 1px solid var(--db-border, rgba(255, 255, 255, 0.12));
+    border-radius: 4px;
+    color: var(--db-text-dim, rgba(255,255,255,0.7));
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+  }
+
+  .pagination-btn:hover:not(:disabled) {
+    background: var(--db-hover, rgba(255, 255, 255, 0.05));
+    color: var(--mais-green, #22c55e);
+  }
+
+  .pagination-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+
+  .pagination-status {
+    color: var(--db-text-mute, rgba(255, 255, 255, 0.62));
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .scoreboard-table tbody tr { transition: none; }
+    .pagination-btn { transition: none; }
+  }
+
+  @media (max-width: 640px) {
+    .pagination-bar {
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
   }
 </style>

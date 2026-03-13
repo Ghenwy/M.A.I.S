@@ -25,6 +25,7 @@ import {
   handleFsStat,
 } from './capabilities/filesystem-read/router';
 import { createFilesystemWriteHandlers } from './capabilities/filesystem-write/router';
+import { handleAgentStudioSummary } from './capabilities/agent-studio/router';
 import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router';
 import { handleSessionIntelligence } from './capabilities/sessions/router';
 import { createShellExecHandler } from './capabilities/shell-exec/router';
@@ -99,6 +100,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/archive-stale', handlePlanArchiveStale],
   ['/api/plan/delete', handlePlanDelete],
   ['/api/plan/executor-status', handleExecutorStatus],
+  ['/api/agent-studio/summary', handleAgentStudioSummary],
   ['/api/users', handleCreateUser],
 ]);
 
