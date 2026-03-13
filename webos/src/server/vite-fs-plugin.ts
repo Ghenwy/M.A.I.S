@@ -73,7 +73,7 @@ function handleAgentEvalSummary(maisRoot: string) {
 
 const csrfProtection = createCsrfProtection();
 const rateLimiter = createRateLimiter(500, 60_000);
-const { handleFsWrite, handleFsMkdir, handleFsDelete } = createFilesystemWriteHandlers(
+const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend } = createFilesystemWriteHandlers(
   csrfProtection.validate
 );
 const { handleShellExec } = createShellExecHandler(csrfProtection.validate);
@@ -86,6 +86,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/exists', handleFsExists],
   ['/api/csrf-token', async (ctx) => sendJSON(ctx.res, { ok: true, token: csrfProtection.token })],
   ['/api/fs/write', handleFsWrite],
+  ['/api/fs/append', handleFsAppend],
   ['/api/fs/mkdir', handleFsMkdir],
   ['/api/fs/delete', handleFsDelete],
   ['/api/shell/exec', handleShellExec],

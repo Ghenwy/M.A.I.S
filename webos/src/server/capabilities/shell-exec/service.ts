@@ -16,8 +16,8 @@ export async function executeShell(
         args,
         {
           cwd,
-          timeout: 10_000,
-          maxBuffer: 512 * 1024,
+          timeout: 120_000,
+          maxBuffer: 4 * 1024 * 1024,
           env: { ...cleanEnv, TERM: 'dumb' },
         },
         (error, stdout, stderr) => {

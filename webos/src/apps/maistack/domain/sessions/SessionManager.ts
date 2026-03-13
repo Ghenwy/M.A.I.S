@@ -18,6 +18,8 @@ export interface Session extends SessionMeta {
   messages: Message[];
 }
 
+import { fetchWithCsrf } from '../../../../services/CsrfService';
+
 // Base API path for filesystem operations — served by the WebOS Express server.
 const FS_API_BASE = '/api/fs';
 
@@ -141,7 +143,7 @@ export class SessionManager {
   }
 
   private async writeRaw(path: string, content: string): Promise<void> {
-    await fetch(`${FS_API_BASE}/write`, {
+    await fetchWithCsrf(`${FS_API_BASE}/write`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path, content }),
@@ -149,7 +151,7 @@ export class SessionManager {
   }
 
   private async appendRaw(path: string, content: string): Promise<void> {
-    await fetch(`${FS_API_BASE}/append`, {
+    await fetchWithCsrf(`${FS_API_BASE}/append`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path, content }),
@@ -157,7 +159,7 @@ export class SessionManager {
   }
 
   private async deleteRaw(path: string): Promise<void> {
-    await fetch(`${FS_API_BASE}/delete`, {
+    await fetchWithCsrf(`${FS_API_BASE}/delete`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path }),

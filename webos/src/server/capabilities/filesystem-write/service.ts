@@ -26,6 +26,20 @@ export async function mkdir(dirPath: string): Promise<Result<{ ok: true }>> {
   }
 }
 
+export async function appendFile(
+  filePath: string,
+  content: string
+): Promise<Result<{ ok: true }>> {
+  try {
+    const dir = path.dirname(filePath);
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.appendFile(filePath, content);
+    return ok({ ok: true });
+  } catch (error) {
+    return err(capabilityError('FS_APPEND_FAILED', 500, String(error), { path: filePath }));
+  }
+}
+
 export async function remove(filePath: string): Promise<Result<{ ok: true }>> {
   try {
     await fsp.rm(filePath, { recursive: true, force: true });
