@@ -369,21 +369,17 @@ function main() {
   const command = args[0];
 
   if (!command) {
-
-
-
-
-
+    console.error('Usage: node incremental-updater.js <append|compact|status|pending> [args]');
     process.exit(1);
   }
 
   if (command === 'status') {
-
+    console.log(formatOutput(getStats(), 'status'));
     return;
   }
 
   if (command === 'pending') {
-
+    console.log(formatOutput(loadDeltas(), 'pending'));
     return;
   }
 
@@ -399,13 +395,12 @@ function main() {
     try {
       const entry = JSON.parse(entryJson);
       const result = appendDelta(type, entry);
-
+      console.log(JSON.stringify(result, null, 2));
 
       // Auto-compact if triggered
       if (result.auto_compact_triggered) {
-
         const compactResult = compact(true);
-
+        console.log(JSON.stringify(compactResult, null, 2));
       }
     } catch (error) {
       console.error('Error:', error.message);
@@ -417,7 +412,7 @@ function main() {
   if (command === 'compact') {
     const force = args.includes('--force');
     const result = compact(force);
-
+    console.log(JSON.stringify(result, null, 2));
     process.exit(result.success ? 0 : 1);
     return;
   }

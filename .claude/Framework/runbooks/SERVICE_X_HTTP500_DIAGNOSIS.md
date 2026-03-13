@@ -1,9 +1,12 @@
 # Service X HTTP 500 Error Diagnosis Runbook
 
-**Severity**: P1 (Critical)
-**Owner**: On-call SRE
-**Last Updated**: 2026-03-12
-**Verified**: 2026-03-12
+**Service**: Service X (production API)
+**Severity**: P1 Critical
+**MTTR Target**: < 15 minutes
+**MTTD Target**: < 2 minutes
+**Owner**: On-call SRE (escalate to Service X owner after 30 min)
+**Status**: DRAFT (commands reference service-x.prod hostname - verify before production use)
+**Last Verified**: 2026-03-12
 
 ---
 
@@ -641,6 +644,12 @@ curl -X POST -H 'Content-type: application/json' \
 
 **On Success**: Rollback complete. Service X returned to stable state.
 
+**On Failure**:
+
+- If checklist items are not all met: Do not declare RESOLVED. Identify outstanding item and escalate.
+- If dashboards show degraded (not green): Continue monitoring. Notify incident channel of partial recovery.
+- If escalation not called off: Contact incident commander to formally close the incident.
+
 **Next**: Proceed to Post-Incident Review section below.
 
 ---
@@ -673,6 +682,12 @@ ghi9012 refactor: extract utility functions
 
 **Document findings** in incident ticket with specific file/line changes.
 
+**On Failure**:
+
+- If git diff unavailable: Use GitHub PR diff or CI artifact for comparison.
+- If version tags not found: Use commit hashes from deployment manifests.
+- If root cause remains unclear after analysis: Declare RUNNABILITY_GAP, schedule 60-min deep-dive with service owner.
+
 ---
 
 ## STEP-202: Create Follow-Up Items
@@ -686,6 +701,12 @@ ghi9012 refactor: extract utility functions
 3. **Deployment**: Add health check validation before marking deployment complete
 4. **Monitoring**: Set alert for > 100 HTTP 500/min
 
+**On Failure**:
+
+- If ticket tracker unavailable: Document follow-up items in incident channel thread and email team lead.
+- If no owner assigned within 24h: Escalate to engineering manager.
+- If action items exceed 10: Prioritize by severity (P0-P3), address top 3 first.
+
 ---
 
 ## STEP-203: Update Runbook
@@ -697,6 +718,11 @@ Example updates:
 - Add specific error signatures if seen again
 - Update dependency health check steps if dependencies were problematic
 - Add new verification steps based on investigation findings
+
+**On Failure**:
+
+- If runbook update cannot be completed before incident closure: File a chore ticket with [RUNBOOK-UPDATE] tag and assign to on-call rotation.
+- If update conflicts with existing steps: Escalate to mais_ops_docs_one for review before merging.
 
 ---
 

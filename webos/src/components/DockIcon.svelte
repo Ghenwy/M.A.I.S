@@ -71,6 +71,7 @@
     align-items: center;
     gap: 3px;
     cursor: pointer;
+    /* outline suppressed; :focus-visible replaces with box-shadow ring below */
     outline: none;
   }
 
@@ -130,5 +131,12 @@
     height: 4px;
     border-radius: var(--os-radius-full);
     background: var(--os-text-primary);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock-icon { transition: none; }
+    .dock-icon:hover { transform: none; }
+    .dock-icon.bouncing { animation: none; }
+    .dock-icon-name { transition: none; }
   }
 </style>

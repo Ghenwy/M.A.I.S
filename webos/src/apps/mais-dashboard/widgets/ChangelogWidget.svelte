@@ -168,7 +168,7 @@
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
 
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
-  .state-err { color: #FF6B6B; }
+  .state-err { color: var(--os-error); }
 
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }
@@ -220,5 +220,9 @@
     font-size: 10px;
     color: var(--db-text-faint);
     flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
   }
 </style>

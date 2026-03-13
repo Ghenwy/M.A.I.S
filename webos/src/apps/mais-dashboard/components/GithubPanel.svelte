@@ -781,17 +781,17 @@
   /* Config / error / loading / empty notices */
   .config-notice {
     font-size: 0.8rem;
-    color: #D4A017;
-    background: rgba(255, 170, 0, 0.12);
-    border: 1px solid rgba(255, 170, 0, 0.22);
+    color: var(--os-warning-text);
+    background: var(--os-warning-subtle);
+    border: 1px solid var(--os-wash-warning);
     border-radius: var(--mais-radius-sm, 4px);
     padding: 10px 14px;
     line-height: 1.5;
   }
   .config-notice code {
     font-family: 'Courier New', monospace;
-    color: #5BA3C9;
-    background: rgba(91, 163, 201, 0.12);
+    color: var(--mais-blue);
+    background: var(--os-accent-subtle);
     padding: 1px 4px;
     border-radius: 3px;
   }
@@ -805,8 +805,8 @@
   .error-state {
     font-size: 0.8rem;
     color: var(--mais-error, #E63946);
-    background: rgba(230, 57, 70, 0.10);
-    border: 1px solid rgba(230, 57, 70, 0.22);
+    background: var(--os-error-subtle);
+    border: 1px solid var(--os-wash-error);
     border-radius: var(--mais-radius-sm, 4px);
     padding: 10px 14px;
   }
@@ -883,8 +883,8 @@
   .mono {
     font-family: 'Courier New', monospace;
     font-size: 0.72rem;
-    color: var(--mais-cyan, #00BFFF);
-    background: rgba(0, 191, 255, 0.08);
+    color: var(--mais-cyan);
+    background: var(--os-cyan-subtle);
     padding: 1px 5px;
     border-radius: 3px;
   }
@@ -938,7 +938,7 @@
   }
   .btn-new-issue {
     background: var(--mais-blue, #1E90FF);
-    color: #fff;
+    color: var(--mais-white);
     border: none;
     border-radius: var(--mais-radius-sm, 4px);
     font-family: 'DM Sans', sans-serif;
@@ -981,8 +981,8 @@
   .modal-error {
     font-size: 0.75rem;
     color: var(--mais-error, #E63946);
-    background: rgba(230, 57, 70, 0.10);
-    border: 1px solid rgba(230, 57, 70, 0.22);
+    background: var(--os-error-subtle);
+    border: 1px solid var(--os-wash-error);
     border-radius: 4px;
     padding: 6px 10px;
     margin: 0;
@@ -1007,7 +1007,7 @@
     box-sizing: border-box;
     transition: border-color 0.12s;
   }
-  .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--mais-blue, #1E90FF); }
+  .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--mais-blue); }
   .form-input:disabled, .form-textarea:disabled { opacity: 0.5; cursor: not-allowed; }
   .form-textarea { resize: vertical; min-height: 80px; }
   .modal-actions {
@@ -1032,7 +1032,7 @@
   .btn-submit {
     background: var(--mais-blue, #1E90FF);
     border: none;
-    color: #fff;
+    color: var(--mais-white);
     border-radius: 4px;
     font-family: 'DM Sans', sans-serif;
     font-size: 0.75rem;
@@ -1058,6 +1058,6 @@
     cursor: pointer;
     transition: background 0.15s;
   }
-  .btn-rerun:hover:not(:disabled) { background: var(--os-info, #1e90ff); color: #fff; }
+  .btn-rerun:hover:not(:disabled) { background: var(--os-info, #1e90ff); color: var(--mais-white); }
   .btn-rerun:disabled { opacity: 0.5; cursor: not-allowed; }
 </style>

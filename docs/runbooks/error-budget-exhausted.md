@@ -6,6 +6,9 @@
 **MTTR Target**: Immediate postmortem initiation
 **Response**: Freezing non-critical changes, reliability-first operations
 **Change Management**: Deployment freeze until reliability improves
+**Owner**: mais_ops_docs_master (SLO breach policy - director level decision)
+**Status**: VERIFIED (2026-03-12)
+**Last Verified**: 2026-03-12
 
 ---
 
@@ -45,7 +48,8 @@ fi
 **Error Budget Exhausted** = Actual error rate has consumed 100% or more of the monthly error budget.
 
 ### Example
-```
+
+```text
 Service: API Gateway
 SLO Target: 99.5% availability
 Monthly Error Budget: 216 minutes of downtime
@@ -75,6 +79,7 @@ Status: CRITICAL - In SLO breach
 ### STEP-001: Verify Budget Exhaustion in Prometheus
 
 **Command**:
+
 ```bash
 # Calculate actual error rate over 30 days
 MONTHLY_ERROR_RATE=$(curl -s "${PROMETHEUS_URL}/api/v1/query?query=sum%28increase%28http_requests_total%7Bstatus%3D~%225%5B0-9%5D%7B2%7D%22%2Cservice%3D%22${AFFECTED_SERVICE}%22%7D%5B30d%5D%29%29%2Fsum%28increase%28http_requests_total%7Bservice%3D%22${AFFECTED_SERVICE}%22%7D%5B30d%5D%29%29" | jq -r '.data.result[0].value[1] // "0"')
@@ -102,6 +107,7 @@ fi
 ```
 
 **Expected**:
+
 - 30-day error rate is >= SLO target
 - Calculation confirms budget exhaustion
 - Service is in SLO breach state
@@ -109,6 +115,7 @@ fi
 **Verify**: All metrics align showing definitive breach.
 
 **On Failure**:
+
 - If calculation shows budget remaining: False alarm, escalate to monitoring team
 - If Prometheus unavailable: Use backup metrics from Grafana or billing system
 - If ambiguous: ESCALATE to VP Engineering
@@ -118,6 +125,7 @@ fi
 ### STEP-002: Trigger All-Hands Notification
 
 **Command**:
+
 ```bash
 # Send critical alert to Slack
 curl -X POST "${SLACK_CRITICAL_CHANNEL}" \
@@ -151,6 +159,7 @@ echo "Body: See #critical Slack channel for details and join immediate incident 
 **Verify**: Slack message posted and executives are notified.
 
 **On Failure**:
+
 - If Slack fails: Use phone tree to notify executives
 - If email unavailable: Manual call to VP Engineering
 
@@ -159,6 +168,7 @@ echo "Body: See #critical Slack channel for details and join immediate incident 
 ### STEP-003: Establish Incident War Room
 
 **Command**:
+
 ```bash
 # Create dedicated Slack channel for incident
 echo "Creating dedicated incident channel: #slo-breach-${AFFECTED_SERVICE}"
@@ -202,6 +212,7 @@ echo "5. Postmortem scheduling (2 min)"
 ### STEP-004: Assign Incident Commander
 
 **Command**:
+
 ```bash
 # Identify available manager (rotate if needed)
 echo "Assigning incident commander for ${AFFECTED_SERVICE}"
@@ -252,6 +263,7 @@ curl -X POST "${SLACK_CRITICAL_CHANNEL}" \
 ### STEP-005: Assess Current Service State
 
 **Command**:
+
 ```bash
 # Get real-time metrics
 echo "=== CURRENT SERVICE STATE ==="
@@ -287,6 +299,7 @@ kubectl rollout history deployment/${AFFECTED_SERVICE} -n production 2>/dev/null
 ### STEP-006: Review Incidents Contributing to Budget Exhaustion
 
 **Command**:
+
 ```bash
 # Get list of incidents in past 30 days
 echo "=== INCIDENTS CONTRIBUTING TO SLO BREACH ==="
@@ -334,6 +347,7 @@ echo "Remaining: 0 minutes (EXHAUSTED)"
 **Precondition**: Error budget exhausted AND instability ongoing
 
 **Command**:
+
 ```bash
 # Decision: Implement change freeze
 echo "=== CHANGE FREEZE DECISION ==="
@@ -407,6 +421,7 @@ echo "Change freeze declared and posted to Slack"
 ### STEP-008: Notify Stakeholders of Change Freeze
 
 **Command**:
+
 ```bash
 # Email to all team leads
 echo "=== STAKEHOLDER NOTIFICATION ==="
@@ -479,6 +494,7 @@ curl -X POST "#all-hands" \
 ### STEP-009: Monitor Continuously During Freeze Period
 
 **Command**:
+
 ```bash
 # Set up continuous monitoring loop during freeze
 echo "Starting continuous monitoring during change freeze..."
@@ -520,6 +536,7 @@ echo "Monitoring period complete. Ready for postmortem."
 ```
 
 **Expected**:
+
 - Metrics improve continuously over 24+ hours
 - No new incidents during freeze
 - No unauthorized deployments
@@ -527,6 +544,7 @@ echo "Monitoring period complete. Ready for postmortem."
 **Verify**: Service is stabilizing and approaching normal state.
 
 **On Failure**:
+
 - If error rate remains high: Additional stabilization needed
 - If new incidents occur: Resume PHASE 2 diagnostics
 - If instability continues: Extend freeze period
@@ -538,6 +556,7 @@ echo "Monitoring period complete. Ready for postmortem."
 ### STEP-010: Schedule Blameless Postmortem
 
 **Command**:
+
 ```bash
 # Schedule postmortem meeting within 24 hours of breach detection
 POSTMORTEM_TIME=$(date -d 'tomorrow 14:00 UTC' -u +%Y-%m-%dT%H:%M:%SZ)
@@ -617,6 +636,7 @@ echo "Postmortem meeting invite drafted. Send via calendar system."
 ### STEP-011: Implement Prevention Plan
 
 **Command**:
+
 ```bash
 # Create action items to prevent recurrence
 echo "=== PREVENTION PLAN TEMPLATE ==="
@@ -682,6 +702,7 @@ echo "Prevention plan template created. To be filled during postmortem."
 ### STEP-012: Plan Lift of Change Freeze
 
 **Command**:
+
 ```bash
 # Decision criteria for lifting freeze
 echo "=== CHANGE FREEZE LIFT CRITERIA ==="
@@ -751,6 +772,7 @@ curl -X POST "${SLACK_CRITICAL_CHANNEL}" \
 ### STEP-013: Monitor Post-Freeze Period (Next 2 Weeks)
 
 **Command**:
+
 ```bash
 # Continue monitoring for recurrence
 echo "=== POST-FREEZE MONITORING (2 WEEKS) ==="
@@ -783,6 +805,7 @@ echo "Post-freeze monitoring complete. Escalate if any regressions detected."
 **Verify**: No regression back to SLO breach.
 
 **On Failure**:
+
 - If error rate rises: Declare new incident
 - If new issues emerge: Re-freeze may be required
 - ESCALATE to VP Engineering if regression occurs
@@ -837,7 +860,7 @@ Do not skip steps or try to work around escalation path.
 
 ---
 
-*End of Error Budget Exhausted Runbook*
+End of Error Budget Exhausted Runbook
 
 **Last Updated**: 2026-03-12
 **Owner**: mais_ops_docs_worker_one

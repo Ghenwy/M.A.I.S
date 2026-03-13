@@ -6,6 +6,9 @@
 **MTTR Target**: < 15 minutes to mitigation
 **MTTD Target**: < 2 minutes (automated alert)
 **Burn Rate Threshold**: > 5x for >= 5 minutes
+**Owner**: mais_ops_docs_one (SLO policy -> mais_ops_docs_master)
+**Status**: VERIFIED (2026-03-12)
+**Last Verified**: 2026-03-12
 
 ---
 
@@ -55,7 +58,7 @@ echo "CRITICAL: Configuration loaded. Verify service: $AFFECTED_SERVICE, Namespa
 
 ## Severity Classification
 
-### This runbook applies when:
+### This runbook applies when
 
 1. **Fast Burn Alert fires**: Error rate > 5x normal for 5+ minutes
    - Example: 99.9% SLO, error rate jumps from 0.1% to 0.5%+ for 5 minutes
@@ -83,6 +86,7 @@ echo "CRITICAL: Configuration loaded. Verify service: $AFFECTED_SERVICE, Namespa
 ### STEP-001: Confirm Alert Authenticity
 
 **Command**:
+
 ```bash
 curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.service == "'${AFFECTED_SERVICE}'") | {alertname: .labels.alertname, severity: .labels.severity, state: .state, activeAt: .activeAt}'
 ```
@@ -92,6 +96,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.
 **Verify**: Alert has been firing for at least 2 minutes (activeAt timestamp is recent).
 
 **On Failure**:
+
 - If alert does not appear: Check Prometheus is operational (`curl -s $PROMETHEUS_URL/-/healthy`)
 - If alert is old: May be stale alert, check application logs directly
 - ESCALATE to monitoring team if Prometheus is down
@@ -101,6 +106,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.
 ### STEP-002: Classify SLO Breach Severity
 
 **Command**:
+
 ```bash
 # Get current error rate for affected service
 curl -s "${PROMETHEUS_URL}/api/v1/query?query=rate(http_requests_total%7Bstatus%3D~%225%5B0-9%5D%7B2%7D%22%2Cservice%3D%22${AFFECTED_SERVICE}%22%7D%5B5m%5D)" | jq '.data.result[0].value[1]'
@@ -110,14 +116,17 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=100*%28sum%28rate%28http_requests_
 ```
 
 **Expected**:
+
 - Error rate value (decimal, e.g., "0.05" = 5%)
 - Availability value (0-100, e.g., "95.2")
 
 **Verify**:
+
 - Error rate > 0.5% indicates critical issue
 - Availability < 95% indicates critical issue
 
 **On Failure**:
+
 - If query returns no data: Service may have zero traffic (check separately)
 - If query times out: Prometheus may be slow, use fallback check (STEP-003)
 - ESCALATE to SRE if cannot determine current state
@@ -127,6 +136,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=100*%28sum%28rate%28http_requests_
 ### STEP-003: Start Incident in PagerDuty
 
 **Command**:
+
 ```bash
 # Create incident via PagerDuty API
 curl -X POST "https://api.pagerduty.com/incidents" \
@@ -154,6 +164,7 @@ curl -X POST "https://api.pagerduty.com/incidents" \
 **Verify**: Incident appears in PagerDuty console with P1 priority and on-call engineer assigned.
 
 **On Failure**:
+
 - If auth token invalid: Check PAGERDUTY_TOKEN environment variable
 - If service ID invalid: Verify PAGERDUTY_SERVICE_ID is correct UUID
 - Manual fallback: Page on-call manually via phone
@@ -163,6 +174,7 @@ curl -X POST "https://api.pagerduty.com/incidents" \
 ### STEP-004: Notify Incident Channel
 
 **Command**:
+
 ```bash
 curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
   -H "Content-Type: application/json" \
@@ -189,6 +201,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 **Verify**: All team members see the incident notification.
 
 **On Failure**:
+
 - If webhook URL invalid: Check SLACK_INCIDENT_CHANNEL variable
 - Manual fallback: Send message manually to #incidents channel
 
@@ -199,6 +212,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 ### STEP-005: Check Service Health Endpoint
 
 **Command**:
+
 ```bash
 curl -v -w "\nHTTP Status: %{http_code}\n" \
   --connect-timeout 5 \
@@ -207,6 +221,7 @@ curl -v -w "\nHTTP Status: %{http_code}\n" \
 ```
 
 **Expected**: HTTP 200 with health status JSON:
+
 ```json
 {
   "status": "healthy",
@@ -219,11 +234,13 @@ curl -v -w "\nHTTP Status: %{http_code}\n" \
 ```
 
 **Verify**:
+
 - Status code is 200 (not 500, 503, etc.)
 - All dependencies report connected/healthy
 - Response time < 1 second
 
 **On Failure**:
+
 - If HTTP 500 or 503: Service is in distress, go to STEP-010 (emergency mitigation)
 - If timeout: Network connectivity issue or service is hung, go to STEP-010
 - If dependency unhealthy: Investigate that dependency first (check its runbook)
@@ -233,6 +250,7 @@ curl -v -w "\nHTTP Status: %{http_code}\n" \
 ### STEP-006: Check Application Logs for Errors
 
 **Command**:
+
 ```bash
 # For Kubernetes deployment
 kubectl logs -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} \
@@ -245,11 +263,13 @@ docker logs --since 5m --timestamps=true ${AFFECTED_SERVICE} 2>&1 | grep -i "err
 **Expected**: Recent error logs showing when issue started (within last 5 minutes).
 
 **Verify**:
+
 - Error messages are relevant to current incident
 - Error frequency increased in last 5 minutes
 - Specific error types are identifiable
 
 **On Failure**:
+
 - If no error logs: Issue may be in upstream dependency or network
 - If logs truncated: Increase `--since` time window and re-run
 - Continue diagnosis with STEP-007
@@ -259,6 +279,7 @@ docker logs --since 5m --timestamps=true ${AFFECTED_SERVICE} 2>&1 | grep -i "err
 ### STEP-007: Check Resource Utilization
 
 **Command**:
+
 ```bash
 # CPU and Memory
 kubectl top pod -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} --sort-by=memory
@@ -270,15 +291,18 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=container_memory_usage_bytes%7Bpod
 ```
 
 **Expected**:
+
 - CPU < 80% for non-overloaded service
 - Memory < 85% of limit
 - Memory growth rate normal (not rapidly increasing)
 
 **Verify**:
+
 - No pods are OOMKilled or CPU-throttled
 - Resource consumption is reasonable for current traffic
 
 **On Failure**:
+
 - If CPU > 90%: Service is compute-bound, go to STEP-011 (scale up or optimize)
 - If Memory > 90%: Possible memory leak, go to STEP-012 (restart or debug)
 - If memory rapidly growing: Memory leak confirmed, restart service immediately (STEP-015)
@@ -288,6 +312,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=container_memory_usage_bytes%7Bpod
 ### STEP-008: Check Database Health
 
 **Command**:
+
 ```bash
 # Test database connectivity and performance
 psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
@@ -301,16 +326,19 @@ mongo --host ${MONGODB_HOST}:${MONGODB_PORT} \
 ```
 
 **Expected**:
+
 - Database version and info returned
 - Active connection count < 100
 - Max transaction age < 5 minutes
 
 **Verify**:
+
 - Database is responding (< 1 second)
 - No long-running transactions (age < 5 min)
 - Connection pool not exhausted
 
 **On Failure**:
+
 - If database unreachable: Network or database down, go to STEP-013 (check DB status)
 - If connection pool exhausted: Service may have connection leak, go to STEP-012
 - If long-running transactions: Query is stalled, investigate query logs
@@ -320,6 +348,7 @@ mongo --host ${MONGODB_HOST}:${MONGODB_PORT} \
 ### STEP-009: Check Upstream Dependencies
 
 **Command**:
+
 ```bash
 # Check if this service depends on other services
 cat docs/runbooks/service-dependencies.yaml | grep -A 10 "service: ${AFFECTED_SERVICE}" | grep "depends_on:"
@@ -334,10 +363,12 @@ done
 **Expected**: All listed dependencies report "healthy" status.
 
 **Verify**:
+
 - All upstream services are responding
 - No cascading failures from other services
 
 **On Failure**:
+
 - If dependency is unhealthy: Notify its on-call team and investigate separately
 - If dependency is the bottleneck: May be causing timeout/retry storms
 - This explains the SLO breach but does not excuse current service
@@ -350,7 +381,7 @@ done
 
 Based on diagnostics from STEP-005 through STEP-009, classify the root cause:
 
-```
+```text
 ┌─ Health endpoint returns 500?
 │  └─ YES → Service is crashing (STEP-010)
 │  └─ NO  → Continue below
@@ -386,6 +417,7 @@ Based on diagnostics from STEP-005 through STEP-009, classify the root cause:
 **Precondition**: Service health endpoint returns 5xx or is unreachable AND logs show crash pattern
 
 **Command**:
+
 ```bash
 # Kubernetes
 kubectl rollout restart deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
@@ -397,6 +429,7 @@ kubectl rollout status deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
 **Expected**: Service pods restart and become healthy within 2-3 minutes.
 
 **Verify**:
+
 ```bash
 # Check pod status
 kubectl get pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE}
@@ -406,6 +439,7 @@ curl -s "${SERVICE_HEALTH_URL}" | jq '.status'
 ```
 
 **On Failure**:
+
 - If pods fail to start: Check events and logs (`kubectl describe pod`)
 - If health still fails: Do not proceed, escalate to platform team
 - ESCALATE to infra team if restart does not resolve
@@ -417,6 +451,7 @@ curl -s "${SERVICE_HEALTH_URL}" | jq '.status'
 **Precondition**: CPU or memory > 90% AND no error logs indicating crash
 
 **Command**:
+
 ```bash
 # Get current replica count
 CURRENT_REPLICAS=$(kubectl get deployment ${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE} -o jsonpath='{.spec.replicas}')
@@ -436,6 +471,7 @@ kubectl rollout status deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
 **Expected**: New replicas become ready within 2-3 minutes.
 
 **Verify**:
+
 ```bash
 # Check resource utilization after scaling
 kubectl top pod -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE}
@@ -445,6 +481,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=rate(http_requests_total%7Bstatus%
 ```
 
 **On Failure**:
+
 - If pods do not become ready: Issue is not just resources, restart instead (STEP-010)
 - If error rate does not drop: Root cause is not resource exhaustion
 - Continue investigation with resource debug
@@ -456,6 +493,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=rate(http_requests_total%7Bstatus%
 **Precondition**: Memory usage > 90% AND memory is growing continuously
 
 **Command**:
+
 ```bash
 # Get heap dump from running service (Java example)
 kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
@@ -473,6 +511,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
 **Verify**: Memory is allocated proportionally to data structures.
 
 **On Failure**:
+
 - If heap shows growth in unexpected structures: Likely memory leak
 - If connection count is very high (> 5000): Possible connection leak
 - Immediate action: Restart service and enable memory monitoring
@@ -485,6 +524,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
 **Precondition**: Database connectivity or performance issue detected
 
 **Command**:
+
 ```bash
 # Check database replication status
 psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
@@ -501,6 +541,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 ```
 
 **Expected**:
+
 - Replication is active (if applicable)
 - No extremely slow queries (mean_time < 100ms)
 - Recent autovacuum activity
@@ -508,6 +549,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 **Verify**: Database is operational and not the bottleneck.
 
 **On Failure**:
+
 - If replication is down: Page database team immediately
 - If slow queries exist: Optimize those queries or escalate to database team
 - If autovacuum stalled: Manually trigger or investigate autovacuum settings
@@ -520,6 +562,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 **Precondition**: SLO breach timeline matches recent deployment
 
 **Command**:
+
 ```bash
 # Get recent deployment history
 kubectl rollout history deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
@@ -545,6 +588,7 @@ git diff ${PREVIOUS_REVISION}...${LATEST_REVISION}
 **Verify**: Changes in latest deployment are relevant to error spike.
 
 **On Failure**:
+
 - If no recent deployment: Root cause is not code change
 - If deployment is older: Issue is unrelated to latest change
 - Continue root cause analysis
@@ -558,6 +602,7 @@ git diff ${PREVIOUS_REVISION}...${LATEST_REVISION}
 **Precondition**: Root cause is identified as recent deployment AND health/logs confirm this
 
 **Command**:
+
 ```bash
 # Get previous stable revision
 CURRENT_REVISION=$(kubectl rollout history deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE} | tail -1 | awk '{print $1}')
@@ -577,11 +622,13 @@ curl -s "${SERVICE_HEALTH_URL}" | jq '.status'
 ```
 
 **Expected**:
+
 - Deployment rolls back within 2-3 minutes
 - Service health returns to healthy
 - Error rate drops to normal levels
 
 **Verify**:
+
 ```bash
 # Confirm error rate has dropped
 curl -s "${PROMETHEUS_URL}/api/v1/query?query=rate(http_requests_total%7Bstatus%3D~%225%5B0-9%5D%7B2%7D%22%2Cservice%3D%22${AFFECTED_SERVICE}%22%7D%5B5m%5D)" | jq '.data.result[0].value[1]'
@@ -591,6 +638,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=100*%28sum%28rate%28http_requests_
 ```
 
 **On Failure**:
+
 - If rollback does not restore health: Issue is not in the deployment
 - Previous version may also be experiencing issue
 - ESCALATE to engineering lead if rollback fails to resolve
@@ -602,6 +650,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query?query=100*%28sum%28rate%28http_requests_
 ### STEP-016: Confirm SLO Breach Resolution
 
 **Command**:
+
 ```bash
 # Check current error rate (should be < 0.5% for Tier 1/2 services)
 CURRENT_ERROR_RATE=$(curl -s "${PROMETHEUS_URL}/api/v1/query?query=rate(http_requests_total%7Bstatus%3D~%225%5B0-9%5D%7B2%7D%22%2Cservice%3D%22${AFFECTED_SERVICE}%22%7D%5B5m%5D)" | jq -r '.data.result[0].value[1] // "0"')
@@ -617,6 +666,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.
 ```
 
 **Expected**:
+
 - Error rate < 0.5% for Tier 1/2 services
 - Availability > 99% for Tier 1/2 services
 - Fast burn alert has cleared (no firing alerts)
@@ -624,6 +674,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.
 **Verify**: SLO breach is resolved and service is stable.
 
 **On Failure**:
+
 - If metrics still show high error rate: Mitigation was not effective
 - If alert still firing: Automate alert resolution or ESCALATE
 - Continue debugging with previous steps
@@ -633,6 +684,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/alerts" | jq '.data.alerts[] | select(.labels.
 ### STEP-017: Verify All Health Checks Pass
 
 **Command**:
+
 ```bash
 # Check service health
 curl -s "${SERVICE_HEALTH_URL}" | jq '.'
@@ -649,6 +701,7 @@ curl -s -X GET "http://${AFFECTED_SERVICE}.production:8080/api/v1/health-check" 
 ```
 
 **Expected**:
+
 - Service health: `{ "status": "healthy" }`
 - All dependencies: `"healthy"`
 - Synthetic tests: All pass (HTTP 200)
@@ -656,6 +709,7 @@ curl -s -X GET "http://${AFFECTED_SERVICE}.production:8080/api/v1/health-check" 
 **Verify**: Service and all dependencies are operationally normal.
 
 **On Failure**:
+
 - If health still shows issues: Restart required
 - If any dependency unhealthy: Investigate that service separately
 - ESCALATE if health does not return to normal
@@ -665,6 +719,7 @@ curl -s -X GET "http://${AFFECTED_SERVICE}.production:8080/api/v1/health-check" 
 ### STEP-018: Monitor for 10 Minutes Post-Recovery
 
 **Command**:
+
 ```bash
 # Set up monitoring loop for 10 minutes
 for i in {1..10}; do
@@ -687,6 +742,7 @@ done
 ```
 
 **Expected**:
+
 - Error rate consistently < 0.5%
 - P95 latency consistently < 200ms (for Tier 1) or 300ms (for Tier 2)
 - No new firing alerts
@@ -694,6 +750,7 @@ done
 **Verify**: Service remains stable for full 10-minute monitoring window.
 
 **On Failure**:
+
 - If metrics degrade again: Mitigation was incomplete or temporary
 - If error rate spikes: Service may have unstable fix
 - ESCALATE to engineering lead if stability cannot be maintained
@@ -705,6 +762,7 @@ done
 ### STEP-019: Close Incident in PagerDuty
 
 **Command**:
+
 ```bash
 # Get incident ID from alert
 INCIDENT_ID=$(curl -s "https://api.pagerduty.com/incidents?service_ids[]=${PAGERDUTY_SERVICE_ID}&limit=1" \
@@ -732,6 +790,7 @@ curl -X PUT "https://api.pagerduty.com/incidents/${INCIDENT_ID}" \
 **Verify**: Incident appears as resolved in PagerDuty console.
 
 **On Failure**:
+
 - If incident ID not found: Manually close in PagerDuty console
 - If API call fails: Check token validity
 
@@ -740,6 +799,7 @@ curl -X PUT "https://api.pagerduty.com/incidents/${INCIDENT_ID}" \
 ### STEP-020: Post Incident Timeline to Slack
 
 **Command**:
+
 ```bash
 curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
   -H "Content-Type: application/json" \
@@ -767,6 +827,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 **Verify**: Team receives notification of incident closure.
 
 **On Failure**:
+
 - If webhook fails: Manually post message to #incidents
 
 ---
@@ -774,6 +835,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 ### STEP-021: Schedule Post-Incident Review (Within 24 Hours)
 
 **Command**:
+
 ```bash
 # Create calendar invitation for postmortem
 cat > /tmp/postmortem-meeting.ics << 'EOF'
@@ -816,6 +878,7 @@ echo "Send calendar invite manually or via your calendar system"
 **Verify**: Engineering lead and service owner receive meeting invitation.
 
 **On Failure**:
+
 - Manually create calendar event and send invites
 - Email engineering lead with postmortem scheduling request
 
@@ -845,7 +908,7 @@ For this incident, record:
 
 ### Error Budget Impact
 
-```
+```text
 Monthly Budget for Tier 1 (99.9%): 43.2 minutes
 Duration of this incident: ~10 minutes
 Error Budget Consumed: 10 minutes + 5 minutes fast burn = ~15 minutes
@@ -863,11 +926,11 @@ Status: HEALTHY - Budget not yet exhausted, but close
 - **Architecture Decision Records**: `.claude/Framework/docs/adr/`
 - **Service Dependencies**: `docs/runbooks/service-dependencies.yaml`
 - **Deployment Rollback**: `docs/runbooks/deployment-rollback.md`
-- **Status Page**: https://status.company.com
+- **Status Page**: <https://status.company.com>
 
 ---
 
-*End of SLO Breach (P1 Critical) Runbook*
+End of SLO Breach (P1 Critical) Runbook
 
 **Last Updated**: 2026-03-12
 **Owner**: mais_ops_docs_worker_one

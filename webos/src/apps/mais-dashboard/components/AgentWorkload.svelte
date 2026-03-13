@@ -222,7 +222,7 @@
   .summary-val {
     font-size: var(--mais-text-lg);
     font-weight: 700;
-    color: #a855f7;
+    color: var(--mais-purple);
   }
   .summary-lbl {
     font-size: 10px;

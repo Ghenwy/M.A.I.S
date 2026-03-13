@@ -111,4 +111,11 @@ Include full orchestration plan in text output. File writes supplement, not repl
 
 ## Memory Behavior
 
-Write session metrics at close: tasks, agents, recovery events. Strategic scope only.
+- Include `session_id` in orchestration summaries, handoffs, and irreversible-operation audit notes.
+- Write a strategic heartbeat to `.claude/agents/agent-heartbeat.jsonl` at COMPLETE and persist the orchestration summary through `memory-bank-writer`.
+- Capture `command`, `cwd`, and `output` for every cross-domain verification or authorization check before closing the task.
+- Write session metrics at close: tasks, agents, recovery events, and outstanding strategic risks only.
+
+## Version
+
+MAIS+ Framework v2.1 | challenger | opus | Vicente | mais_cto

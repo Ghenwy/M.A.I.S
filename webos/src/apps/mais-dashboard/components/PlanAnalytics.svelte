@@ -246,7 +246,7 @@
     margin: 0;
   }
   .badge { font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 100px; }
-  .badge-purple { background: rgba(147, 51, 234, 0.15); color: #a855f7; }
+  .badge-purple { background: rgba(167, 139, 250, 0.15); color: var(--mais-purple); }
 
   .refresh-btn {
     background: transparent;
@@ -285,8 +285,8 @@
   }
   .sub-tab:hover { color: var(--db-text); background: var(--db-hover); }
   .sub-tab.active {
-    color: #a855f7;
-    border-bottom-color: #a855f7;
+    color: var(--mais-purple);
+    border-bottom-color: var(--mais-purple);
     font-weight: 600;
   }
   .sub-tab:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
@@ -318,4 +318,9 @@
   .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-3); }
   .sk-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--mais-space-3); }
   .sk-stat-card { display: flex; flex-direction: column; gap: 4px; padding: var(--mais-space-2); background: var(--mais-bg-elevated); border-radius: var(--mais-radius-sm); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
+    .refresh-btn, .sub-tab { transition: none; }
+  }
 </style>

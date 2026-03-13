@@ -15,9 +15,9 @@ const path = require('path');
 const fs = require('fs');
 const { getProjectRoot } = require('../shared/project-root');
 const { parseFrontmatter } = require('../shared/frontmatter-parser');
-const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const { readJson, ensureDir } = require('../shared/file-utils');
 const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
-const { writeReport, nowIso, parseCommonArgs } = require('./hardening-utils');
+const { nowIso, parseCommonArgs } = require('./hardening-utils');
 const lib = require('./agent-eval-lib');
 
 // ============================================================
@@ -185,63 +185,76 @@ function runIteration3(agents, metadata, tierMap) {
 // ITERATION 4: BENCHMARK + REGRESSION
 // ============================================================
 
-function runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBaseline) {
-  const scoresList = [];
+function findAgentResult(results, name) {
+  return results.find(result => result.name === name) || {};
+}
 
+function buildStaticScoreInput(result) {
+  return {
+    fm: result.fm || {},
+    sections: result.sections || {},
+    loc: result.loc || {},
+    hierarchy: result.hierarchy || {},
+    skills: result.skills || {},
+    version: result.version || {}
+  };
+}
+
+function buildContractScoreInput(result) {
+  return {
+    preflight: result.preflight || {},
+    outputFormat: result.outputFormat || {},
+    memoryProtocol: result.memoryProtocol || {},
+    diamondGates: result.diamondGates || {},
+    hardRules: result.hardRules || {},
+    heartbeat: result.heartbeat || {},
+    escalation: result.escalation || {}
+  };
+}
+
+function buildQualityScoreInput(result) {
+  return {
+    description: result.description || {},
+    specialization: result.specialization || {},
+    crossrefs: result.crossrefs || {},
+    antipatterns: result.antipatterns || {}
+  };
+}
+
+function buildAgentScore(agentName, iter1, iter2, iter3, metadata, tierMap) {
+  const staticResult = buildStaticScoreInput(findAgentResult(iter1, agentName));
+  const contractResult = buildContractScoreInput(findAgentResult(iter2, agentName));
+  const qualityResult = buildQualityScoreInput(findAgentResult(iter3, agentName));
+  const scores = lib.computeDimensionScores(staticResult, contractResult, qualityResult);
+  const grade = lib.computeGrade(scores.total);
+  const classification = lib.classifyAgent(scores.total);
+  const tier = tierMap[agentName] || (metadata[agentName] && metadata[agentName].tier) || 'unknown';
+  return { agent: agentName, tier, ...scores, grade, classification };
+}
+
+function buildScoreList(agents, iter1, iter2, iter3, metadata, tierMap) {
+  const scoresList = [];
   for (const agent of agents) {
     try {
-      const name = agent.name;
-      const s1 = iter1.find(r => r.name === name) || {};
-      const s2 = iter2.find(r => r.name === name) || {};
-      const s3 = iter3.find(r => r.name === name) || {};
-
-      const staticResult = {
-        fm: s1.fm || {},
-        sections: s1.sections || {},
-        loc: s1.loc || {},
-        hierarchy: s1.hierarchy || {},
-        skills: s1.skills || {},
-        version: s1.version || {}
-      };
-
-      const contractResult = {
-        preflight: s2.preflight || {},
-        outputFormat: s2.outputFormat || {},
-        memoryProtocol: s2.memoryProtocol || {},
-        diamondGates: s2.diamondGates || {},
-        hardRules: s2.hardRules || {},
-        heartbeat: s2.heartbeat || {},
-        escalation: s2.escalation || {}
-      };
-
-      const qualityResult = {
-        description: s3.description || {},
-        specialization: s3.specialization || {},
-        crossrefs: s3.crossrefs || {},
-        antipatterns: s3.antipatterns || {}
-      };
-
-      const scores = lib.computeDimensionScores(staticResult, contractResult, qualityResult);
-      const grade = lib.computeGrade(scores.total);
-      const classification = lib.classifyAgent(scores.total);
-      const tier = tierMap[name] || (metadata[name] && metadata[name].tier) || 'unknown';
-
-      scoresList.push({ agent: name, tier, ...scores, grade, classification });
+      scoresList.push(buildAgentScore(agent.name, iter1, iter2, iter3, metadata, tierMap));
     } catch (err) {
       console.warn('[WARN] Iteration 4 error for ' + agent.name + ': ' + err.message);
     }
   }
+  return scoresList;
+}
 
-  // Load baseline
+function loadBaselineScores() {
   const baselinePath = path.join(REPORTS_DIR, 'eval-baseline.json');
   const baseline = readJson(baselinePath, null);
-  const baselineScores = baseline ? (baseline.scores || []) : null;
+  return {
+    baselinePath,
+    baseline,
+    baselineScores: baseline ? (baseline.scores || []) : null
+  };
+}
 
-  const regression = lib.detectRegression(scoresList, baselineScores);
-  const byTier = lib.aggregateByTier(scoresList, metadata);
-  const byDomain = lib.aggregateByDomain(scoresList, metadata);
-
-  // Save baseline if missing or --update-baseline
+function writeBaselineIfNeeded(baselinePath, baseline, updateBaseline, scoresList) {
   if (!baseline || updateBaseline) {
     try {
       writeVersionedJsonFile(baselinePath, {
@@ -255,6 +268,15 @@ function runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBas
       console.warn('[WARN] Could not write baseline: ' + err.message);
     }
   }
+}
+
+function runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBaseline) {
+  const scoresList = buildScoreList(agents, iter1, iter2, iter3, metadata, tierMap);
+  const { baselinePath, baseline, baselineScores } = loadBaselineScores();
+  const regression = lib.detectRegression(scoresList, baselineScores);
+  const byTier = lib.aggregateByTier(scoresList, metadata);
+  const byDomain = lib.aggregateByDomain(scoresList, metadata);
+  writeBaselineIfNeeded(baselinePath, baseline, updateBaseline, scoresList);
 
   return { scores: scoresList, regression, byTier, byDomain };
 }
@@ -337,155 +359,158 @@ function generateMarkdownReport(iter4, agents, generated) {
 // MAIN
 // ============================================================
 
-function main() {
-  const argv = process.argv.slice(2);
+function printHelp() {
+  console.log([
+    'Usage: node agent-eval-autopilot.js [OPTIONS]',
+    '',
+    'Options:',
+    '  --agent NAME       Filter evaluation to a single agent (H-001)',
+    '  --iteration N      Run only iteration N (1-4)',
+    '  --strict           Exit code 1 if any CRITICAL issues found',
+    '  --output json|text Output format (default: json)',
+    '  --update-baseline  Update baseline after run',
+    '  --help             Show this help'
+  ].join('\n'));
+}
+
+function parseAutopilotOptions(argv) {
   const args = parseCommonArgs(argv);
-
-  if (args.help) {
-    console.log([
-      'Usage: node agent-eval-autopilot.js [OPTIONS]',
-      '',
-      'Options:',
-      '  --agent NAME       Filter evaluation to a single agent (H-001)',
-      '  --iteration N      Run only iteration N (1-4)',
-      '  --strict           Exit code 1 if any CRITICAL issues found',
-      '  --output json|text Output format (default: json)',
-      '  --update-baseline  Update baseline after run',
-      '  --help             Show this help'
-    ].join('\n'));
-    process.exit(0);
-  }
-
-  // Parse --iteration
   const iterIdx = argv.findIndex(a => a === '--iteration');
   const onlyIteration = iterIdx >= 0 ? parseInt(argv[iterIdx + 1], 10) : null;
-
-  // Parse --update-baseline
-  const updateBaseline = argv.includes('--update-baseline');
-
-  // Parse --agent (H-001 fix: filter to single agent for targeted re-eval)
   const agentIdx = argv.findIndex(a => a === '--agent');
-  const agentFilter = agentIdx >= 0 ? argv[agentIdx + 1] : null;
+  return {
+    args,
+    onlyIteration,
+    updateBaseline: argv.includes('--update-baseline'),
+    agentFilter: agentIdx >= 0 ? argv[agentIdx + 1] : null
+  };
+}
 
-  ensureDir(REPORTS_DIR);
-
-  // Load phase
-  let agents = loadAgents();
-  if (agentFilter) {
-    agents = agents.filter(a => a.name === agentFilter);
-    if (agents.length === 0) {
-      console.warn('[WARN] Agent not found for filter: ' + agentFilter);
-    }
+function filterAgents(agents, agentFilter) {
+  if (!agentFilter) {
+    return agents;
   }
+  const filtered = agents.filter(agent => agent.name === agentFilter);
+  if (filtered.length === 0) {
+    console.warn('[WARN] Agent not found for filter: ' + agentFilter);
+  }
+  return filtered;
+}
+
+function warnIfNoAgents(agents) {
   if (agents.length === 0) {
     console.warn('[WARN] No agents found in ' + AGENTS_DIR);
   }
+}
 
-  const { metadata, agentsIdx, skillsIndex } = loadMetadata();
-  const tierMap = buildAgentTierMap(agentsIdx);
-
-  // Attach tierMap to agentsIdx for iteration 1 access
+function attachTierMap(agentsIdx, tierMap) {
   agentsIdx._tierMap = tierMap;
+}
 
-  const generated = nowIso();
-  let criticalCount = 0;
-
-  // Iteration 1
-  let iter1 = [];
-  if (!onlyIteration || onlyIteration === 1) {
-    iter1 = runIteration1(agents, metadata, agentsIdx, skillsIndex);
-    const report1 = { generated, iteration: 1, agents: iter1 };
-    try {
-      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-static.json'), report1, {
-        schema: 'eval-static.v1',
-        producer: 'agent-eval-autopilot'
-      });
-    } catch (err) {
-      console.warn('[WARN] Could not write eval-static.json: ' + err.message);
-    }
+function writeEvalReport(fileName, payload, schema) {
+  try {
+    writeVersionedJsonFile(path.join(REPORTS_DIR, fileName), payload, {
+      schema,
+      producer: 'agent-eval-autopilot'
+    });
+  } catch (err) {
+    console.warn('[WARN] Could not write ' + fileName + ': ' + err.message);
   }
+}
 
-  // Iteration 2
-  let iter2 = [];
-  if (!onlyIteration || onlyIteration === 2) {
-    iter2 = runIteration2(agents, metadata, tierMap);
-    const report2 = { generated, iteration: 2, agents: iter2 };
-    try {
-      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-contracts.json'), report2, {
-        schema: 'eval-contracts.v1',
-        producer: 'agent-eval-autopilot'
-      });
-    } catch (err) {
-      console.warn('[WARN] Could not write eval-contracts.json: ' + err.message);
-    }
+function loadStoredIterationResults() {
+  return {
+    iter1: (readJson(path.join(REPORTS_DIR, 'eval-static.json'), { agents: [] }).agents || []),
+    iter2: (readJson(path.join(REPORTS_DIR, 'eval-contracts.json'), { agents: [] }).agents || []),
+    iter3: (readJson(path.join(REPORTS_DIR, 'eval-quality.json'), { agents: [] }).agents || [])
+  };
+}
+
+function buildEmptyIteration4() {
+  return { scores: [], regression: { regressions: [], improvements: [], stable: [] }, byTier: {}, byDomain: {} };
+}
+
+function runSelectedIteration1(context) {
+  if (context.onlyIteration && context.onlyIteration !== 1) {
+    return [];
   }
+  const iter1 = runIteration1(context.agents, context.metadata, context.agentsIdx, context.skillsIndex);
+  writeEvalReport('eval-static.json', { generated: context.generated, iteration: 1, agents: iter1 }, 'eval-static.v1');
+  return iter1;
+}
 
-  // Iteration 3
-  let iter3 = [];
-  if (!onlyIteration || onlyIteration === 3) {
-    iter3 = runIteration3(agents, metadata, tierMap);
-    const report3 = { generated, iteration: 3, agents: iter3 };
-    try {
-      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-quality.json'), report3, {
-        schema: 'eval-quality.v1',
-        producer: 'agent-eval-autopilot'
-      });
-    } catch (err) {
-      console.warn('[WARN] Could not write eval-quality.json: ' + err.message);
-    }
+function runSelectedIteration2(context) {
+  if (context.onlyIteration && context.onlyIteration !== 2) {
+    return [];
   }
+  const iter2 = runIteration2(context.agents, context.metadata, context.tierMap);
+  writeEvalReport('eval-contracts.json', { generated: context.generated, iteration: 2, agents: iter2 }, 'eval-contracts.v1');
+  return iter2;
+}
 
-  // Iteration 4
-  let iter4 = { scores: [], regression: { regressions: [], improvements: [], stable: [] }, byTier: {}, byDomain: {} };
-  if (!onlyIteration || onlyIteration === 4) {
-    // Load existing iteration results if only running iter 4
-    if (onlyIteration === 4) {
-      const s1 = readJson(path.join(REPORTS_DIR, 'eval-static.json'), { agents: [] });
-      const s2 = readJson(path.join(REPORTS_DIR, 'eval-contracts.json'), { agents: [] });
-      const s3 = readJson(path.join(REPORTS_DIR, 'eval-quality.json'), { agents: [] });
-      iter1 = s1.agents || [];
-      iter2 = s2.agents || [];
-      iter3 = s3.agents || [];
-    }
-
-    iter4 = runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBaseline);
-
-    const report4 = {
-      generated,
-      iteration: 4,
-      agents: iter4.scores,
-      regression: iter4.regression,
-      byTier: iter4.byTier,
-      byDomain: iter4.byDomain
-    };
-
-    try {
-      writeVersionedJsonFile(path.join(REPORTS_DIR, 'eval-benchmark.json'), report4, {
-        schema: 'eval-benchmark.v1',
-        producer: 'agent-eval-autopilot'
-      });
-    } catch (err) {
-      console.warn('[WARN] Could not write eval-benchmark.json: ' + err.message);
-    }
-
-    // Generate markdown report
-    const mdReport = generateMarkdownReport(iter4, agents, generated);
-    try {
-      fs.writeFileSync(path.join(REPORTS_DIR, 'eval-report.md'), mdReport, 'utf8');
-    } catch (err) {
-      console.warn('[WARN] Could not write eval-report.md: ' + err.message);
-    }
-
-    // Count critical issues
-    criticalCount = iter4.scores.filter(s => s.total < 70).length;
-    criticalCount += iter4.regression.regressions.length;
+function runSelectedIteration3(context) {
+  if (context.onlyIteration && context.onlyIteration !== 3) {
+    return [];
   }
+  const iter3 = runIteration3(context.agents, context.metadata, context.tierMap);
+  writeEvalReport('eval-quality.json', { generated: context.generated, iteration: 3, agents: iter3 }, 'eval-quality.v1');
+  return iter3;
+}
 
-  // Output
-  const globalAvg = iter4.scores.length > 0
-    ? Math.round(iter4.scores.reduce((s, a) => s + a.total, 0) / iter4.scores.length)
-    : 0;
+function writeMarkdownReport(iter4, agents, generated) {
+  try {
+    fs.writeFileSync(path.join(REPORTS_DIR, 'eval-report.md'), generateMarkdownReport(iter4, agents, generated), 'utf8');
+  } catch (err) {
+    console.warn('[WARN] Could not write eval-report.md: ' + err.message);
+  }
+}
 
+function countCriticalIssues(iter4) {
+  return iter4.scores.filter(score => score.total < 70).length + iter4.regression.regressions.length;
+}
+
+function runSelectedIteration4(context, iter1, iter2, iter3) {
+  if (context.onlyIteration && context.onlyIteration !== 4) {
+    return { iter4: buildEmptyIteration4(), criticalCount: 0 };
+  }
+  let nextIter1 = iter1;
+  let nextIter2 = iter2;
+  let nextIter3 = iter3;
+  if (context.onlyIteration === 4) {
+    const stored = loadStoredIterationResults();
+    nextIter1 = stored.iter1;
+    nextIter2 = stored.iter2;
+    nextIter3 = stored.iter3;
+  }
+  const iter4 = runIteration4(
+    context.agents,
+    nextIter1,
+    nextIter2,
+    nextIter3,
+    context.metadata,
+    context.tierMap,
+    context.updateBaseline
+  );
+  writeEvalReport('eval-benchmark.json', {
+    generated: context.generated,
+    iteration: 4,
+    agents: iter4.scores,
+    regression: iter4.regression,
+    byTier: iter4.byTier,
+    byDomain: iter4.byDomain
+  }, 'eval-benchmark.v1');
+  writeMarkdownReport(iter4, context.agents, context.generated);
+  return { iter4, criticalCount: countCriticalIssues(iter4) };
+}
+
+function computeGlobalAverage(iter4) {
+  if (iter4.scores.length === 0) {
+    return 0;
+  }
+  return Math.round(iter4.scores.reduce((sum, score) => sum + score.total, 0) / iter4.scores.length);
+}
+
+function writeSummaryOutput(args, generated, onlyIteration, agents, iter4, criticalCount) {
   if (args.output === 'text') {
     const mdPath = path.join(REPORTS_DIR, 'eval-report.md');
     if (fs.existsSync(mdPath)) {
@@ -493,17 +518,42 @@ function main() {
     } else {
       console.log('[INFO] No markdown report available. Run full evaluation first.');
     }
-  } else {
-    const summary = {
-      generated,
-      iterations: onlyIteration || 4,
-      agents: agents.length,
-      globalAvg,
-      criticalIssues: criticalCount,
-      reportsDir: REPORTS_DIR
-    };
-    console.log(JSON.stringify(summary, null, 2));
+    return;
   }
+  console.log(JSON.stringify({
+    generated,
+    iterations: onlyIteration || 4,
+    agents: agents.length,
+    globalAvg: computeGlobalAverage(iter4),
+    criticalIssues: criticalCount,
+    reportsDir: REPORTS_DIR
+  }, null, 2));
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  const { args, onlyIteration, updateBaseline, agentFilter } = parseAutopilotOptions(argv);
+
+  if (args.help) {
+    printHelp();
+    process.exit(0);
+  }
+
+  ensureDir(REPORTS_DIR);
+  let agents = filterAgents(loadAgents(), agentFilter);
+  warnIfNoAgents(agents);
+
+  const { metadata, agentsIdx, skillsIndex } = loadMetadata();
+  const tierMap = buildAgentTierMap(agentsIdx);
+  attachTierMap(agentsIdx, tierMap);
+
+  const generated = nowIso();
+  const context = { agents, metadata, agentsIdx, skillsIndex, tierMap, generated, onlyIteration, updateBaseline };
+  const iter1 = runSelectedIteration1(context);
+  const iter2 = runSelectedIteration2(context);
+  const iter3 = runSelectedIteration3(context);
+  const { iter4, criticalCount } = runSelectedIteration4(context, iter1, iter2, iter3);
+  writeSummaryOutput(args, generated, onlyIteration, agents, iter4, criticalCount);
 
   if (args.strict && criticalCount > 0) {
     process.exit(1);

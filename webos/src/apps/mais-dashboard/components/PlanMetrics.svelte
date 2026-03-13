@@ -28,8 +28,8 @@
 <div class="metrics-grid">
   <!-- Total Plans -->
   <div class="metric-card">
-    <div class="metric-icon" style="background: rgba(147, 51, 234, 0.15);">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+    <div class="metric-icon" style="background: rgba(167, 139, 250, 0.15); color: var(--mais-purple);">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
         <polyline points="14 2 14 8 20 8"/>
       </svg>
@@ -42,7 +42,7 @@
 
   <!-- Approval Rate -->
   <div class="metric-card">
-    <div class="metric-icon" style="background: rgba(34, 197, 94, 0.15);">
+    <div class="metric-icon" style="background: var(--os-success-subtle);">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--mais-green)" stroke-width="2">
         <polyline points="20 6 9 17 4 12"/>
       </svg>
@@ -55,7 +55,7 @@
 
   <!-- Avg Confidence -->
   <div class="metric-card">
-    <div class="metric-icon" style="background: rgba(30, 144, 255, 0.15);">
+    <div class="metric-icon" style="background: var(--os-accent-subtle);">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--mais-blue)" stroke-width="2">
         <path d="M12 2a10 10 0 1 0 10 10"/>
         <path d="M12 12l4-4"/>
@@ -70,8 +70,8 @@
 
   <!-- Avg Time to Plan -->
   <div class="metric-card">
-    <div class="metric-icon" style="background: rgba(251, 191, 36, 0.15);">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2">
+    <div class="metric-icon" style="background: rgba(251, 191, 36, 0.15); color: var(--mais-amber);">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="12" cy="12" r="10"/>
         <polyline points="12 6 12 12 16 14"/>
       </svg>
@@ -254,7 +254,11 @@
 
   .agent-count {
     font-size: var(--mais-text-xs);
-    color: #a855f7;
+    color: var(--mais-purple);
     font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
   }
 </style>

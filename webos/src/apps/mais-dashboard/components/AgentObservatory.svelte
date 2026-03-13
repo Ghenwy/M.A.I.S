@@ -131,10 +131,10 @@
   }
 
   function agentColor(agent: string): string {
-    if (agent.includes('cto') || agent === 'mais_cto') return '#FFD700';      // Challenger gold
-    if (agent.includes('master')) return '#C41E3A';                            // Master burgundy
-    if (agent.includes('worker')) return '#50C878';                            // Emerald green
-    return '#B8C8D8';                                                          // Diamond silver
+    if (agent.includes('cto') || agent === 'mais_cto') return 'var(--mais-gold)';   // Challenger gold
+    if (agent.includes('master')) return 'var(--mais-purple)';                       // Master — tier token
+    if (agent.includes('worker')) return 'var(--mais-green)';                        // Emerald green
+    return 'var(--mais-sky)';                                                        // Diamond — tier token
   }
 </script>
 
@@ -341,11 +341,11 @@
     padding: var(--mais-space-6);
     text-align: center;
   }
-  .state-err { color: #FF6B6B; }
+  .state-err { color: var(--os-error); }
   .hint { font-size: var(--mais-text-xs); color: var(--db-text-faint); }
   .btn-retry {
-    background: rgba(50, 205, 50, 0.12);
-    border: 1px solid rgba(50, 205, 50, 0.30);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-size: var(--mais-text-xs);
     font-weight: 600;
@@ -387,7 +387,7 @@
     transition: background 0.1s;
   }
   .feed-item:hover { background: var(--db-hover); }
-  .feed-item.selected { background: rgba(50, 205, 50, 0.08); }
+  .feed-item.selected { background: var(--os-wash-success); }
   .feed-item:focus-visible { outline: none; box-shadow: inset 0 0 0 1px var(--mais-green); }
 
   .feed-agent { font-weight: 600; white-space: nowrap; }
@@ -422,6 +422,9 @@
   .detail-metrics {
     font-family: 'Courier New', monospace;
     font-size: 10px;
+    /* AP-STY-003 exception: !important overrides inherited text color set by
+     * ancestor .agent-detail panel. Pre-formatted metric text requires fixed
+     * sky-blue for readability. Justified 2026-03-12. */
     color: var(--mais-sky) !important;
     white-space: pre-wrap;
     word-break: break-all;
@@ -430,7 +433,7 @@
   .spinner {
     width: 18px;
     height: 18px;
-    border: 2px solid rgba(50, 205, 50, 0.20);
+    border: 2px solid var(--os-success-subtle);
     border-top-color: var(--mais-green);
     border-radius: 50%;
     animation: spin 0.8s linear infinite;

@@ -5,16 +5,27 @@
 
 const assert = require('assert');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execSync } = require('child_process');
 
+const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPT_PATH = path.join(__dirname, '..', '..', 'scripts', 'script_plan_creator_atdd', 'atdd-cycle-tracker.js');
-const TEMP_DIR = path.join(__dirname, '..', '..', '..', 'Framework', 'commands', 'mais_plan_creator_atdd', 'test-project-atdd');
+const ATDD_TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-atdd-suite-'));
+const PROJECT_ID = `test-project-atdd-${process.pid}`;
+const TEMP_DIR = path.join(ATDD_TEST_ROOT, PROJECT_ID);
 
 // Helper to run script
 function run(args) {
   try {
-    const output = execSync(`node "${SCRIPT_PATH}" ${args}`, { encoding: 'utf8' });
+    const output = execSync(`node "${SCRIPT_PATH}" ${args}`, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      env: {
+        ...process.env,
+        MAIS_ATDD_TRACKING_ROOT: ATDD_TEST_ROOT
+      }
+    });
     return { success: true, output };
   } catch (e) {
     return { success: false, output: e.stdout || e.message };
@@ -23,8 +34,8 @@ function run(args) {
 
 // Clean up test data
 function cleanup() {
-  if (fs.existsSync(TEMP_DIR)) {
-    fs.rmSync(TEMP_DIR, { recursive: true, force: true });
+  if (fs.existsSync(ATDD_TEST_ROOT)) {
+    fs.rmSync(ATDD_TEST_ROOT, { recursive: true, force: true });
   }
 }
 
@@ -37,7 +48,7 @@ let failed = 0;
 
 cleanup();
 try {
-  const result = run('--init --project-id test-project-atdd --tests 5 --output json');
+  const result = run(`--init --project-id ${PROJECT_ID} --tests 5 --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.success, true, 'Init should succeed');
   assert.strictEqual(data.cycle.total_tests, 5, 'Should have 5 tests');
@@ -52,7 +63,7 @@ try {
 // Test 2: Update test state RED -> GREEN
 
 try {
-  const result = run('--update --project-id test-project-atdd --test-id AT-CORE-001 --state GREEN --output json');
+  const result = run(`--update --project-id ${PROJECT_ID} --test-id AT-CORE-001 --state GREEN --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.success, true, 'Update should succeed');
   assert.strictEqual(data.new_state, 'GREEN', 'State should be GREEN');
@@ -67,7 +78,7 @@ try {
 
 try {
   // Try to go directly from RED to REFACTOR (invalid)
-  const result = run('--update --project-id test-project-atdd --test-id AT-CORE-002 --state REFACTOR --output json');
+  const result = run(`--update --project-id ${PROJECT_ID} --test-id AT-CORE-002 --state REFACTOR --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.success, false, 'Invalid transition should fail');
 
@@ -80,7 +91,7 @@ try {
 // Test 4: Get status
 
 try {
-  const result = run('--status --project-id test-project-atdd --output json');
+  const result = run(`--status --project-id ${PROJECT_ID} --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.success, true, 'Status should succeed');
   assert.strictEqual(data.cycle.green, 1, 'Should have 1 GREEN test');
@@ -95,7 +106,7 @@ try {
 // Test 5: Validate incomplete cycle
 
 try {
-  const result = run('--validate --project-id test-project-atdd --output json');
+  const result = run(`--validate --project-id ${PROJECT_ID} --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.valid, false, 'Cycle should be incomplete');
   assert.ok(data.issues.length > 0, 'Should have issues');
@@ -113,11 +124,11 @@ try {
   for (let i = 2; i <= 5; i++) {
     const testId = `AT-CORE-00${i}`;
     // First need to add the test, then update
-    run(`--add-test --project-id test-project-atdd --test-id ${testId} --output json`);
-    run(`--update --project-id test-project-atdd --test-id ${testId} --state GREEN --output json`);
+    run(`--add-test --project-id ${PROJECT_ID} --test-id ${testId} --output json`);
+    run(`--update --project-id ${PROJECT_ID} --test-id ${testId} --state GREEN --output json`);
   }
 
-  const result = run('--validate --project-id test-project-atdd --output json');
+  const result = run(`--validate --project-id ${PROJECT_ID} --output json`);
   const data = JSON.parse(result.output.trim());
   // Note: may still have issues due to test setup, just check validation runs
   assert.ok(data.valid !== undefined, 'Validation should return valid field');
@@ -131,7 +142,7 @@ try {
 // Test 7: Add test dynamically
 
 try {
-  const result = run('--add-test --project-id test-project-atdd --test-id AT-NICE-001 --type E2E --output json');
+  const result = run(`--add-test --project-id ${PROJECT_ID} --test-id AT-NICE-001 --type E2E --output json`);
   const data = JSON.parse(result.output.trim());
   assert.strictEqual(data.success, true, 'Add test should succeed');
 

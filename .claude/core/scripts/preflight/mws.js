@@ -476,6 +476,14 @@ function main() {
     const typeArg = args.find(a => a.startsWith('--type='));
     const type = typeArg ? typeArg.split('=')[1] : null;
     const result = runSearch(query, type);
+    if (result.success) {
+      process.stdout.write(result.output);
+      if (!String(result.output).endsWith('\n')) {
+        process.stdout.write('\n');
+      }
+    } else {
+      console.error(result.error);
+    }
 
     process.exit(result.success ? 0 : 1);
     return;
@@ -484,6 +492,14 @@ function main() {
   // Build search index if requested
   if (doIndex) {
     const result = buildSearchIndex();
+    if (result.success) {
+      process.stdout.write(result.output);
+      if (!String(result.output).endsWith('\n')) {
+        process.stdout.write('\n');
+      }
+    } else {
+      console.error(result.error);
+    }
 
     process.exit(result.success ? 0 : 1);
     return;
@@ -521,7 +537,7 @@ function main() {
     results.search_index = searchStatus;
   }
 
-
+  console.log(formatOutput(results, format));
 
   // Exit code based on status
   process.exit(results.status === 'ok' ? 0 : results.status === 'degraded' ? 1 : 2);

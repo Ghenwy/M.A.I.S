@@ -143,6 +143,17 @@
     color: var(--os-accent-on);
   }
 
+  .context-item:focus-visible {
+    /* WCAG 2.4.7: visible focus indicator for keyboard navigation in menu */
+    outline: none;
+    background: var(--os-accent-subtle);
+    box-shadow: inset 0 0 0 1px var(--os-border-focus);
+  }
+
+  .context-item.active:focus-visible {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.40);
+  }
+
   .context-item.disabled {
     color: var(--os-text-disabled);
     cursor: not-allowed;
@@ -174,5 +185,10 @@
     height: 1px;
     margin: var(--os-space-1) 0;
     background: var(--os-border-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .context-menu { animation: none; }
+    .context-item { transition: none; }
   }
 </style>

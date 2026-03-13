@@ -74,3 +74,23 @@ Before/after table (CCN|any|LOC). Eslint verbatim. Test output (pass count + dur
 - Read: task spec + target file + .claude/core/cleanCode/general.yaml.
 - Heartbeat: echo '{"agent":"mais_tech_worker_one","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl
 - Memory: write only for CCN pattern requiring architecture change (escalation reason).
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring tech-excellence patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> malformed config, broken import, or invalid command formatting.
+- LOGIC -> CleanCode verdict error, complexity regression, or reproducible framework-quality defect.
+- SCOPE -> multi-file architecture, policy, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | tec_w_1 | mais_tech_worker_one

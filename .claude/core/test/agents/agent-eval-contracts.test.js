@@ -81,6 +81,11 @@ const agents = loadAgents();
 // Helpers to filter agents by tier
 function agentsByTier(tier) { return agents.filter(a => agentTierMap[a.name] === tier); }
 
+function extractSectionBlock(body, legacyName, newName) {
+  void newName;
+  return lib.getSectionContent(body, legacyName).join('\n').trim();
+}
+
 // ============================================================
 // SECTION: Preflight Protocol
 // ============================================================
@@ -235,22 +240,16 @@ section('Memory Protocol');
 {
   let issues = 0;
   for (const agent of agents) {
-    // Check MEMORY section via section validation result
-    const hasMemory = /^#\s*===\s*SECTION:\s*MEMORY\s*===/m.test(agent.body);
-    if (!hasMemory) {
+    const memContent = extractSectionBlock(agent.body, 'MEMORY', 'Memory Behavior');
+    if (!memContent) {
       assertWarn(`${agent.file}: MEMORY section missing`);
       issues++;
       continue;
     }
-    // Extract content between MEMORY section and next section
-    const memMatch = agent.body.match(/# === SECTION: MEMORY ===([\s\S]*?)(?=# === SECTION:|$)/);
-    if (memMatch) {
-      const memContent = memMatch[1].trim();
-      const lineCount = memContent.split('\n').filter(l => l.trim().length > 0).length;
-      if (lineCount < 3) {
-        assertWarn(`${agent.file}: MEMORY section has only ${lineCount} non-empty lines (<3)`);
-        issues++;
-      }
+    const lineCount = memContent.split('\n').filter(l => l.trim().length > 0).length;
+    if (lineCount < 3) {
+      assertWarn(`${agent.file}: MEMORY section has only ${lineCount} non-empty lines (<3)`);
+      issues++;
     }
   }
   if (issues === 0) assertPass('All agents MEMORY section exists and has >3 lines of content');
@@ -268,13 +267,13 @@ section('Error Classification');
   const REQUIRED_ERROR_TYPES = ['SYNTAX', 'LOGIC', 'SCOPE', 'AMBIGUITY', 'UNKNOWN'];
   let issues = 0;
   for (const agent of emeralds) {
-    const hasSection = /^#\s*===\s*SECTION:\s*ERROR_CLASS\s*===/m.test(agent.body);
-    if (!hasSection) {
+    const errorContent = extractSectionBlock(agent.body, 'ERROR_CLASS', 'Error Classification');
+    if (!errorContent) {
       assertWarn(`${agent.file}: ERROR_CLASS section missing`);
       issues++;
       continue;
     }
-    const missingTypes = REQUIRED_ERROR_TYPES.filter(t => !agent.body.includes(t));
+    const missingTypes = REQUIRED_ERROR_TYPES.filter(t => !errorContent.includes(t));
     if (missingTypes.length > 0) {
       assertWarn(`${agent.file}: ERROR_CLASS missing types: ${missingTypes.join(', ')}`);
       issues++;

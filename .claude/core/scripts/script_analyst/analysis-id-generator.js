@@ -19,8 +19,12 @@ const crypto = require('crypto');
 // Import shared utilities
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 
-const SEQUENCE_FILE = '.claude/Framework/commands/mais_analyst_debug/.sequence';
+const DEFAULT_SEQUENCE_FILE = '.claude/Framework/commands/mais_analyst_debug/.sequence';
 const DEFAULT_SEQUENCE = { last_sequence: 0, by_project: {}, updated: null };
+
+function getSequenceFile() {
+  return process.env.MAIS_ANALYST_SEQUENCE_FILE || DEFAULT_SEQUENCE_FILE;
+}
 
 /**
  * @owner mais_tech_one
@@ -84,7 +88,7 @@ function generateProjectSlug(projectPath) {
  * Load sequence file using shared utilities
  */
 function loadSequence() {
-  return readJson(SEQUENCE_FILE, DEFAULT_SEQUENCE);
+  return readJson(getSequenceFile(), DEFAULT_SEQUENCE);
 }
 
 /**
@@ -92,9 +96,10 @@ function loadSequence() {
  * Save sequence file using shared utilities
  */
 function saveSequence(sequence) {
-  ensureDir(path.dirname(SEQUENCE_FILE));
+  const sequenceFile = getSequenceFile();
+  ensureDir(path.dirname(sequenceFile));
   sequence.updated = new Date().toISOString();
-  writeJson(SEQUENCE_FILE, sequence);
+  writeJson(sequenceFile, sequence);
 }
 
 /**

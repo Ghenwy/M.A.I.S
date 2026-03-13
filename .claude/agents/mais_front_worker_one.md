@@ -95,3 +95,23 @@ Evidence-first. Grep results (5 lines max) before each AP verdict. Fenced code b
 - Read: task spec + target file + .claude/agents/domains/front.md.
 - Heartbeat: `echo '{"agent":"mais_front_worker_one","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl`
 - Memory: only for recurring anti-pattern or frequent escalation trigger.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring frontend risk patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> parser, import, schema, or command formatting failure.
+- LOGIC -> state/render defect or AP-FRONT-001/AP-FRONT-003/AP-FRONT-005 violation.
+- SCOPE -> cross-file, design-system, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | front_w_1 | mais_front_worker_one

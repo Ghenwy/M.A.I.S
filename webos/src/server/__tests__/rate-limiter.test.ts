@@ -338,8 +338,12 @@ describe('Rate Limiter Middleware', () => {
       expect(counter).toBe(3);
     });
 
-    it('should expire old requests from window', async () => {
-      const windowMs = 100; // 100ms window
+    it('should expire old requests from window', () => {
+      // Arrange: use fake timers so window expiry is deterministic regardless
+      // of CI CPU load (replaces real setTimeout(fn, 150ms) — AP-QA-005).
+      vi.useFakeTimers();
+
+      const windowMs = 60000; // 1 minute window
       const middleware = rateLimitMiddleware({
         maxRequests: 1,
         windowMs
@@ -347,56 +351,58 @@ describe('Rate Limiter Middleware', () => {
 
       const ip = '192.168.1.302';
 
-      // First request
+      // Act: first request — allowed
       const req1 = createMockRequest(ip);
       const res1 = createMockResponse();
       const next1 = vi.fn();
       middleware(req1, res1, next1);
       expect(next1).toHaveBeenCalled();
 
-      // Second request should be rejected
+      // Act: second request immediately — should be rejected (within window)
       const req2 = createMockRequest(ip);
       const res2 = createMockResponse();
       const next2 = vi.fn();
       middleware(req2, res2, next2);
       expect(res2.statusCode).toBe(429);
 
-      // Wait for window to expire
-      await new Promise<void>((resolve) => {
-        setTimeout(() => {
-        // Reset store and retry
-          store.clear();
+      // Act: advance time past the full window so timestamps expire
+      vi.advanceTimersByTime(windowMs + 1);
 
-          const req3 = createMockRequest(ip);
-          const res3 = createMockResponse();
-          const next3 = vi.fn();
-          middleware(req3, res3, next3);
-          expect(next3).toHaveBeenCalled();
-          expect(res3.statusCode).not.toBe(429);
-          resolve();
-        }, windowMs + 50);
-      });
+      // Act: third request after window expiry — sliding window should allow it
+      const req3 = createMockRequest(ip);
+      const res3 = createMockResponse();
+      const next3 = vi.fn();
+      middleware(req3, res3, next3);
+
+      // Assert: expired window entries are pruned by recordRequest; new request passes
+      expect(next3).toHaveBeenCalled();
+      expect(res3.statusCode).not.toBe(429);
+
+      vi.useRealTimers();
     });
   });
 
   describe('Performance and Edge Cases', () => {
-    it('should execute synchronously with minimal latency', () => {
+    it('should execute synchronously — all 100 requests allowed under limit', () => {
+      // Arrange
       const middleware = rateLimitMiddleware({
         maxRequests: 100,
         windowMs: 60000
       });
+      const nextCalls: number[] = [];
 
-      const start = Date.now();
+      // Act — wall-clock timing assertions are AP-QA-005 flakiness source under CI load.
+      // The real contract is: synchronous middleware allows all requests below the limit.
       for (let i = 0; i < 100; i++) {
         const req = createMockRequest();
         const res = createMockResponse();
         const next = vi.fn();
         middleware(req, res, next);
+        if (next.mock.calls.length === 1) nextCalls.push(i);
       }
-      const duration = Date.now() - start;
 
-      // Keep a small latency budget without making the assertion machine-fragile.
-      expect(duration).toBeLessThan(30);
+      // Assert: all 100 requests passed (synchronous contract, not wall-clock latency)
+      expect(nextCalls.length).toBe(100);
     });
 
     it('should handle high request volume efficiently', () => {
@@ -524,6 +530,9 @@ describe('Rate Limiter Middleware', () => {
     });
 
     it('should initialize with default 15-minute window', () => {
+      // Arrange: snapshot time BEFORE middleware call so the window calculation
+      // is anchored on the same clock tick. Avoids AP-QA-005 race on loaded CI.
+      const beforeMs = Date.now();
       const middleware = rateLimitMiddleware({
         maxRequests: 100
         // windowMs not provided - should default to 15 minutes
@@ -534,13 +543,15 @@ describe('Rate Limiter Middleware', () => {
       const next = vi.fn();
 
       middleware(req, res, next);
+      const afterMs = Date.now();
 
-      // Check that reset time is roughly 15 minutes from now
+      // Assert: reset time is within the [before + window, after + window] range
       const resetTime = parseInt(res.getHeader('x-ratelimit-reset') as string, 10);
-      const now = Date.now();
       const expectedWindow = 15 * 60 * 1000;
-      expect(resetTime - now).toBeGreaterThan(expectedWindow - 1000);
-      expect(resetTime - now).toBeLessThanOrEqual(expectedWindow);
+      // Lower bound: recorded before the call, so resetTime must be >= beforeMs + window
+      expect(resetTime).toBeGreaterThanOrEqual(beforeMs + expectedWindow);
+      // Upper bound: recorded after the call, so resetTime must be <= afterMs + window
+      expect(resetTime).toBeLessThanOrEqual(afterMs + expectedWindow);
     });
 
     it('should support zero-limit configuration (reject all)', () => {

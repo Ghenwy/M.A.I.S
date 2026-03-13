@@ -32,6 +32,12 @@ if (!fs.existsSync(TEMP_DIR)) {
   fs.mkdirSync(TEMP_DIR, { recursive: true });
 }
 
+function ensureTempDir() {
+  if (!fs.existsSync(TEMP_DIR)) {
+    fs.mkdirSync(TEMP_DIR, { recursive: true });
+  }
+}
+
 /**
  * Execute a script and return result
  */
@@ -294,6 +300,7 @@ if (fs.existsSync(commitGatePath)) {
 
   // Test 5.1: Valid commit message file
   const validCommitFile = path.join(TEMP_DIR, 'valid-commit.txt');
+  ensureTempDir();
   fs.writeFileSync(validCommitFile, 'feat: add new authentication system for users');
 
   const validResult = runScript(commitGatePath, `"${validCommitFile}"`);
@@ -305,6 +312,7 @@ if (fs.existsSync(commitGatePath)) {
 
   // Test 5.2: Invalid commit message file
   const invalidCommitFile = path.join(TEMP_DIR, 'invalid-commit.txt');
+  ensureTempDir();
   fs.writeFileSync(invalidCommitFile, 'this is not a conventional commit message');
 
   const invalidResult = runScript(commitGatePath, `"${invalidCommitFile}"`);
@@ -316,6 +324,7 @@ if (fs.existsSync(commitGatePath)) {
 
   // Test 5.3: Empty commit file
   const emptyCommitFile = path.join(TEMP_DIR, 'empty-commit.txt');
+  ensureTempDir();
   fs.writeFileSync(emptyCommitFile, '');
 
   const emptyResult = runScript(commitGatePath, `"${emptyCommitFile}"`);
@@ -394,6 +403,7 @@ if (fs.existsSync(learningPath)) {
   };
 
   const testSpecPath = path.join(TEMP_DIR, 'test-learning-spec.json');
+  fs.mkdirSync(path.dirname(testSpecPath), { recursive: true });
   fs.writeFileSync(testSpecPath, JSON.stringify(testSpec, null, 2));
 
   const recordResult = runScript(learningPath, `--record --spec "${testSpecPath}"`, 15000);
@@ -475,6 +485,7 @@ if (fs.existsSync(gateRunnerPath)) {
     };
 
     const retryPlanPath = path.join(TEMP_DIR, 'retry-plan.json');
+    ensureTempDir();
     fs.writeFileSync(retryPlanPath, JSON.stringify(retryPlan));
 
     // Load gates and check retry parameter

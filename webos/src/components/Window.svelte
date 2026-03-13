@@ -139,4 +139,10 @@
   .resize-nw { top: 0;    left: 0;     width: 8px;  height: 8px; }
   .resize-se { bottom: 0; right: 0;    width: 8px;  height: 8px; }
   .resize-sw { bottom: 0; left: 0;     width: 8px;  height: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .window-frame { animation: none !important; /* AP-STY-003 exception: !important required to override
+                    inline animation assignments from the window manager JS. Justified: no other
+                    mechanism can override dynamic animation class without modifying TS wm code. */ }
+  }
 </style>

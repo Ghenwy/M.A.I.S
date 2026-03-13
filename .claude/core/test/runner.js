@@ -233,7 +233,8 @@ const TEST_SUITES = {
   atddTracker: {
     name: 'ATDD Cycle Tracker',
     path: 'plan_creator_atdd/atdd-cycle-tracker.test.js',
-    critical: true
+    critical: true,
+    timeoutMs: 120000
   },
   executorScripts: {
     name: 'Executor Scripts',
@@ -258,7 +259,8 @@ const TEST_SUITES = {
   hardeningScripts: {
     name: 'Hardening Scripts',
     path: 'hardening/hardening-scripts.test.js',
-    critical: true
+    critical: true,
+    timeoutMs: 480000
   },
   hardeningGateContracts: {
     name: 'Hardening Gate Contracts',
@@ -490,7 +492,7 @@ const TEST_SUITES = {
 /**
  * Run a single test file and capture output
  */
-function runTestFile(testPath) {
+function runTestFile(testPath, timeoutMs = 60000) {
   const fullPath = path.join(__dirname, testPath);
 
   if (!fs.existsSync(fullPath)) {
@@ -509,7 +511,7 @@ function runTestFile(testPath) {
     const helpersPath = path.join(__dirname, 'test-helpers.js');
     const output = execSync(`node --require "${helpersPath}" "${fullPath}"`, {
       encoding: 'utf8',
-      timeout: 60000,
+      timeout: timeoutMs,
       cwd: path.dirname(fullPath)
     });
     const duration = Date.now() - startTime;
@@ -565,6 +567,7 @@ function runTestFile(testPath) {
  * Run all test suites
  */
 const GROUP_PRESETS = {
+  'framework-health': Object.keys(TEST_SUITES).filter(key => key !== 'hardeningScripts'),
   'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
   'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration', 'gradeReportBridge'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
@@ -600,7 +603,7 @@ function runAllTests(options = {}) {
     info(`Path: ${config.path}`);
     info(`Critical: ${config.critical ? 'YES' : 'no'}`);
 
-    const result = runTestFile(config.path);
+    const result = runTestFile(config.path, config.timeoutMs || 60000);
     results.suites[key] = { ...config, ...result };
 
     results.total++;

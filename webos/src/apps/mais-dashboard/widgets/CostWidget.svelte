@@ -135,6 +135,8 @@
   }
   .cost-label { color: var(--db-text-mute); }
   .cost-value { font-weight: 600; color: var(--db-text); }
+  /* AP-STY-003 exception: !important overrides inherited .cost-value color on dimmed
+   * secondary figures. Component nesting creates specificity conflict. Justified 2026-03-12. */
   .cost-dim { color: var(--db-text-faint) !important; }
   .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
@@ -155,4 +157,9 @@
   }
   .sk-wrap { display: flex; flex-direction: column; gap: var(--mais-space-2); }
   .sk-row-pair { display: flex; justify-content: space-between; align-items: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
+    .refresh-btn { transition: none; }
+  }
 </style>

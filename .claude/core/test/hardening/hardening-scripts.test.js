@@ -60,7 +60,8 @@ function runNodeScriptAt(scriptRelativePath, args = '') {
     const output = execSync(`node "${fullPath}" ${args}`, {
       cwd: PROJECT_ROOT,
       encoding: 'utf8',
-      timeout: 120000,
+      // policy-engine / release-gate walk the full governance graph and can legitimately exceed 2 minutes
+      timeout: 300000,
       shell: true
     });
     return {

@@ -1,6 +1,6 @@
 # SLO Breach Response Runbook
 
-**MAIS+ Production SLO Incident Response Guide**
+MAIS+ Production SLO Incident Response Guide
 
 Severity: P1-P3 (depends on service and breach magnitude)
 Last Updated: 2026-03-12
@@ -11,6 +11,7 @@ Status: Production-Ready
 ## Quick Reference
 
 **When to use this runbook**:
+
 - Any service breaching its SLO target for > 5 minutes
 - Error rate > 0.5% (for 99.9% SLO services)
 - Latency p95 > 500ms (for dashboard SLO)
@@ -19,6 +20,7 @@ Status: Production-Ready
 - Error budget < 10% remaining
 
 **Escalation Path**:
+
 1. (0-5 min) On-call SRE - execute STEP-001 through STEP-005
 2. (5-15 min) Service owner - join incident, provide context
 3. (15+ min) Engineering manager - if mitigation stalled
@@ -45,6 +47,7 @@ Status: Production-Ready
 **Action**: Receive and acknowledge alert from PagerDuty/Prometheus.
 
 **Expected Alert Information**:
+
 ```json
 {
   "alert": "HighErrorRate|HighLatency|HighTimeoutRate|ErrorBudgetLow",
@@ -56,6 +59,7 @@ Status: Production-Ready
 ```
 
 **Command**: Check Grafana dashboard for confirmation.
+
 ```bash
 # Open dashboard in browser
 open "http://localhost:3000/d/slo-overview"
@@ -69,6 +73,7 @@ curl -s "https://prometheus:9090/api/v1/query" \
 **Expected Output**: Current value matching alert threshold.
 
 **Verify**: Confirm alert is not flapping (recent similar alerts).
+
 ```bash
 # Check alert history (last 10 minutes)
 curl -s "https://prometheus:9090/api/v1/query" \
@@ -78,6 +83,7 @@ curl -s "https://prometheus:9090/api/v1/query" \
 ```
 
 **On Failure**:
+
 - If alert received but metric shows normal: Alert may be stale, proceed with STEP-002 anyway
 - If metric unavailable: Assume alert is accurate, proceed to STEP-002
 
@@ -88,6 +94,7 @@ curl -s "https://prometheus:9090/api/v1/query" \
 **Action**: Determine severity level using SEV matrix above.
 
 **Command**: Gather incident data.
+
 ```bash
 # Get current error rate
 ERROR_RATE=$(curl -s "https://prometheus:9090/api/v1/query" \
@@ -108,13 +115,15 @@ echo "Burn Rate: ${BURN_RATE}x"
 ```
 
 **Expected Output**:
-```
+
+```text
 Error Rate: 0.75%
 30-day Availability: 99.88%
 Burn Rate: 7.50x
 ```
 
 **Classify Severity**:
+
 - If error rate > 0.5% OR burn rate > 5x: **P1 CRITICAL** -> Escalate immediately
 - If error rate 0.1-0.5% OR burn rate 2-5x: **P2 HIGH** -> Page service owner
 - If error rate < 0.1% OR burn rate < 2x: **P3 MEDIUM** -> Slack notification only
@@ -122,6 +131,7 @@ Burn Rate: 7.50x
 **Verify**: Confirm classification matches SEV matrix.
 
 **On Failure**:
+
 - If metrics unavailable: Classify as P1 (assume worst case)
 - If multiple services affected: Use highest severity
 
@@ -134,6 +144,7 @@ Burn Rate: 7.50x
 **Command**: Notify via PagerDuty, Slack, and email.
 
 **For P1 Critical (0 minutes)**:
+
 ```bash
 # Escalate to all on-call
 curl -X POST "https://events.pagerduty.com/v2/enqueue" \
@@ -166,6 +177,7 @@ curl -X POST -d "payload={\"channel\":\"#incidents\",\"text\":\"$slack_msg\"}" \
 ```
 
 **For P2 High (5-10 minutes)**:
+
 ```bash
 # Notify via Slack + email
 slack_msg="@on-call P2 HIGH: Dashboard SLO Breach\\n
@@ -186,6 +198,7 @@ EOF
 ```
 
 **For P3 Medium (Slack only)**:
+
 ```bash
 slack_msg="P3 MEDIUM: Agent Lab offline for 15 minutes\\n
 - Service: Agent Lab\\n
@@ -202,6 +215,7 @@ curl -X POST -d "payload={\"channel\":\"#incidents\",\"text\":\"$slack_msg\"}" \
 **Verify**: Confirm team acknowledged in Slack/PagerDuty.
 
 **On Failure**:
+
 - If Slack unavailable: Try email directly
 - If PagerDuty unavailable: Page manually via phone
 
@@ -214,6 +228,7 @@ curl -X POST -d "payload={\"channel\":\"#incidents\",\"text\":\"$slack_msg\"}" \
 **Action**: Perform rapid diagnostics to identify root cause category.
 
 **Command**: Run diagnostic suite.
+
 ```bash
 #!/bin/bash
 # SLO Breach Diagnostic Suite
@@ -244,7 +259,8 @@ done
 ```
 
 **Expected Output**:
-```
+
+```text
 === SERVICE HEALTH ===
 NAME                 READY   STATUS    RESTARTS   AGE
 api-service-5d8b4f2k 1/1     Running   0          2h
@@ -275,6 +291,7 @@ OK
 | "High CPU/Memory" | Resource exhaustion | STEP-005E: Scale up pods |
 
 **On Failure**:
+
 - If logs unavailable: Check if logging is disabled
 - If kubectl unavailable: Use SSH to check directly
 - If diagnostics inconclusive: Escalate to STEP-005
@@ -292,6 +309,7 @@ OK
 **Trigger**: "Connection pool exhausted" in logs OR connection usage > 95%
 
 **Command**: Increase connection pool or restart service.
+
 ```bash
 # Check current pool size
 curl -s "https://prometheus:9090/api/v1/query" \
@@ -318,6 +336,7 @@ fi
 **Expected Output**: Service recovers within 2 minutes.
 
 **Verify**:
+
 ```bash
 # Check connection pool usage drops below 60%
 timeout 120 bash -c 'while true; do
@@ -341,6 +360,7 @@ done'
 **Trigger**: "OOMKilled" in events OR memory growing consistently
 
 **Command**: Perform rolling restart.
+
 ```bash
 # Confirm memory pressure
 kubectl describe node -l role=worker | grep -A 5 "MemoryPressure"
@@ -355,6 +375,7 @@ timeout 120 kubectl rollout status deployment/api-service -n production
 **Expected Output**: All pods restarted, error rate returns to normal.
 
 **Verify**:
+
 ```bash
 # Check error rate dropped
 curl -s "https://prometheus:9090/api/v1/query" \
@@ -372,6 +393,7 @@ curl -s "https://prometheus:9090/api/v1/query" \
 **Trigger**: "503 Service Unavailable" or "connection refused" in logs
 
 **Command**: Check upstream service and activate fallback.
+
 ```bash
 # Verify upstream is actually down
 curl -s -w "Status: %{http_code}\n" http://upstream-service:3000/health
@@ -392,6 +414,7 @@ curl -X POST -d "payload={\"channel\":\"#incidents\",\"text\":\"$slack_msg\"}" \
 **Expected Output**: Requests route to fallback service.
 
 **Verify**:
+
 ```bash
 # Check error rate with fallback
 curl -s "https://prometheus:9090/api/v1/query" \
@@ -409,6 +432,7 @@ curl -s "https://prometheus:9090/api/v1/query" \
 **Trigger**: "NullPointerException" or "TypeError" in logs AND recent deployment within 1 hour
 
 **Command**: Check recent deployments and rollback if needed.
+
 ```bash
 # Check deployment history
 kubectl rollout history deployment/api-service -n production | head -5
@@ -430,6 +454,7 @@ fi
 **Expected Output**: Service rolls back to previous stable version.
 
 **Verify**:
+
 ```bash
 # Confirm error rate drops
 curl -s "https://prometheus:9090/api/v1/query" \
@@ -459,6 +484,7 @@ curl -X POST "https://jira.example.com/rest/api/3/issue" \
 **Trigger**: CPU > 80% OR Memory > 85% for > 5 minutes
 
 **Command**: Scale up replicas.
+
 ```bash
 # Check current replica count
 REPLICAS=$(kubectl get deployment/api-service -n production --no-headers | awk '{print $2}')
@@ -475,6 +501,7 @@ timeout 180 kubectl rollout status deployment/api-service -n production
 **Expected Output**: Additional pods created and become ready.
 
 **Verify**:
+
 ```bash
 # Monitor error rate as new pods come online
 watch -n 5 'curl -s "https://prometheus:9090/api/v1/query" \
@@ -494,6 +521,7 @@ watch -n 5 'curl -s "https://prometheus:9090/api/v1/query" \
 **Action**: Confirm service is healthy and SLO target is being met.
 
 **Command**: Run comprehensive health check.
+
 ```bash
 #!/bin/bash
 # SLO Recovery Verification
@@ -552,7 +580,8 @@ echo "✓ ALL CHECKS PASSED - SLO RECOVERED"
 ```
 
 **Expected Output**:
-```
+
+```text
 === STEP 1: Error Rate Check ===
 ✓ Error rate OK: 0.05%
 
@@ -569,12 +598,14 @@ echo "✓ ALL CHECKS PASSED - SLO RECOVERED"
 ```
 
 **Verify**: Monitor for 5-10 minutes to ensure stability.
+
 ```bash
 # Set alarm to check again in 5 minutes
 (sleep 300; echo "Verify SLO recovery") | espeak
 ```
 
 **On Failure**:
+
 - If error rate still > 0.1%: ESCALATE to secondary (service owner)
 - If pods still failing: Check logs for startup errors
 - If latency still high: Check database and cache status
@@ -586,6 +617,7 @@ echo "✓ ALL CHECKS PASSED - SLO RECOVERED"
 **Action**: Document incident details and timeline.
 
 **Command**: Create incident report.
+
 ```bash
 #!/bin/bash
 # Create incident report
@@ -626,11 +658,13 @@ echo "Incident report: /tmp/incident-reports/${INCIDENT_ID}.json"
 ```
 
 **Expected Output**:
-```
+
+```text
 Incident report: /tmp/incident-reports/INC-20260312-102800.json
 ```
 
 **Verify**: Confirm report is valid JSON.
+
 ```bash
 jq . /tmp/incident-reports/${INCIDENT_ID}.json > /dev/null && echo "Valid JSON" || echo "Invalid JSON"
 ```
@@ -646,6 +680,7 @@ jq . /tmp/incident-reports/${INCIDENT_ID}.json > /dev/null && echo "Valid JSON" 
 **Action**: Schedule post-incident review and document learnings.
 
 **Command**: Create post-mortem ticket.
+
 ```bash
 # Create post-mortem ticket in Jira
 curl -X POST "https://jira.example.com/rest/api/3/issue" \
@@ -720,6 +755,12 @@ Database connection pool exhausted due to:
 - Circuit breaker pattern for slow dependencies
 ```
 
+**On Failure**:
+
+- If RCA cannot be completed within 24h: Notify engineering manager, request 48h extension with justification.
+- If root cause remains unknown after 48h: Escalate to mais_ops_docs_master for blameless postmortem facilitation.
+- If contributing factors unresolvable (third-party dependency): Document as accepted risk with monitoring improvement.
+
 ---
 
 ## Escalation & Communication
@@ -742,7 +783,7 @@ Database connection pool exhausted due to:
 
 ### Slack Notification Template
 
-```
+```text
 :warning: P1 CRITICAL: API Gateway SLO Breach
 Service: API Gateway
 Severity: P1 Critical
@@ -771,7 +812,7 @@ Incident Commander: @on-call-sre
 
 ## Rollback Decision Tree
 
-```
+```text
 IF (error_rate > 0.5% OR latency_p95 > 1000ms) AND
    (recent_deployment within 1 hour) AND
    (logs show NullPointerException OR TypeError)

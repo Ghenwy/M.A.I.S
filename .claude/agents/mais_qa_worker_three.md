@@ -75,3 +75,23 @@ Test output verbatim (pass/fail + duration). DB assertion results (SELECT rows +
 - Read: task spec + target endpoint spec + .claude/agents/domains/qa.md.
 - Heartbeat: echo '{"agent":"mais_qa_worker_three","status":"starting"}' >> .claude/agents/agent-heartbeat.jsonl
 - Memory: write only for integration test failure, flaky pattern, or blocking infra config.
+
+## Memory Behavior
+
+- Write heartbeat at START and COMPLETE to `.claude/agents/agent-heartbeat.jsonl`.
+- Persist only recurring QA patterns, not one-off task narration.
+- Include `command`, `cwd`, and `output` when a repeated blocker becomes memory-worthy.
+
+## Error Classification
+
+Report every emerald blocker with `error_type`.
+- SYNTAX -> malformed test, invalid matcher, or broken fixture setup.
+- LOGIC -> integration defect, flaky behavior, or AP-QA-001/AP-QA-003/AP-QA-005 violation.
+- SCOPE -> multi-file, strategy, or orchestration request outside emerald scope.
+- AMBIGUITY -> missing ACs or conflicting dispatcher instructions.
+- UNKNOWN -> reproducible issue without bounded root cause yet.
+- Include lint gate status when validation runs.
+
+## Version
+
+MAIS+ Framework v2.1 | emerald | haiku | qa_w_3 | mais_qa_worker_three

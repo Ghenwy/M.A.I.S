@@ -154,4 +154,8 @@
     min-width: 36px;
     padding: var(--os-space-2);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .find-btn, .replace-btn, .toggle-btn, .close-btn { transition: none; }
+  }
 </style>

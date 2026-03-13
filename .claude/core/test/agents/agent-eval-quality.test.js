@@ -80,6 +80,11 @@ function loadAgents() {
 
 const agents = loadAgents();
 
+function extractVersionContent(body) {
+  const content = lib.getSectionContent(body, 'VERSION');
+  return content.length > 0 ? content.join('\n') : null;
+}
+
 // ============================================================
 // SECTION: Description Quality
 // ============================================================
@@ -261,13 +266,12 @@ section('Codename Consistency');
     }
     const expectedCodename = metaEntry.codename;
     // Search for codename in VERSION section content
-    const versionMatch = agent.body.match(/# === SECTION: VERSION ===([\s\S]*?)(?=# === SECTION:|$)/);
-    if (!versionMatch) {
+    const versionContent = extractVersionContent(agent.body);
+    if (!versionContent) {
       assertWarn(`${agent.file}: VERSION section missing for codename check`);
       issues++;
       continue;
     }
-    const versionContent = versionMatch[1];
     if (!versionContent.includes(expectedCodename)) {
       assertWarn(`${agent.file}: codename "${expectedCodename}" not found in VERSION section`);
       issues++;

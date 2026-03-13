@@ -60,11 +60,11 @@
 
   // Color mapping for grades
   const gradeColors: Record<string, string> = {
-    A: '#22c55e', // green
-    B: '#84cc16', // lime
-    C: '#eab308', // yellow
-    D: '#f97316', // orange
-    F: '#ef4444', // red
+    A: 'var(--mais-green)',
+    B: 'var(--mais-lime)',
+    C: 'var(--mais-amber)',
+    D: 'var(--mais-orange)',
+    F: 'var(--os-error)',
   };
 
   // Health ring SVG parameters
@@ -77,12 +77,14 @@
     return RING_CIRCUMFERENCE - (score / 100) * RING_CIRCUMFERENCE;
   }
 
+  // SVG stroke colors — CSS var() not valid in SVG stroke attribute.
+  // Values match --mais-* brand tokens: green / lime / amber / orange / error.
   function getHealthColor(score: number): string {
-    if (score >= 90) return '#22c55e';
-    if (score >= 75) return '#84cc16';
-    if (score >= 50) return '#eab308';
-    if (score >= 25) return '#f97316';
-    return '#ef4444';
+    if (score >= 90) return '#32CD32'; // --mais-green
+    if (score >= 75) return '#7FFF00'; // --mais-lime
+    if (score >= 50) return '#FFCC44'; // --mais-amber
+    if (score >= 25) return '#F97316'; // --mais-orange
+    return '#E63946';                  // --os-error (light)
   }
 
   function getHealthLabel(score: number): string {
@@ -250,7 +252,7 @@
             </svg>
             <div class="health-score-text">
               <span class="score-value">{health.score}</span>
-              <span class="score-grade" style="color: {gradeColors[health.grade] || '#888'}">
+              <span class="score-grade" style="color: {gradeColors[health.grade] || 'var(--os-text-muted)'}">
                 {health.grade}
               </span>
               <span class="score-label">{getHealthLabel(health.score)}</span>
@@ -606,13 +608,13 @@
   }
 
   .trend-badge.positive {
-    background: rgba(34, 197, 94, 0.2);
-    color: #22c55e;
+    background: var(--os-success-subtle);
+    color: var(--os-success);
   }
 
   .trend-badge.negative {
-    background: rgba(239, 68, 68, 0.2);
-    color: #ef4444;
+    background: var(--os-error-subtle);
+    color: var(--os-error);
   }
 
   .violations-list {
@@ -652,11 +654,11 @@
     text-transform: uppercase;
   }
 
-  .severity-critical { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
-  .severity-high { background: rgba(249, 115, 22, 0.2); color: #f97316; }
-  .severity-medium { background: rgba(234, 179, 8, 0.2); color: #eab308; }
-  .severity-low { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
-  .severity-info { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+  .severity-critical { background: var(--os-error-subtle); color: var(--os-error); }
+  .severity-high { background: var(--os-warning-subtle); color: var(--os-warning); }
+  .severity-medium { background: var(--os-warning-subtle); color: var(--os-warning-text); }
+  .severity-low { background: var(--os-success-subtle); color: var(--os-success); }
+  .severity-info { background: var(--os-info-subtle); color: var(--os-info); }
 
   .no-data {
     color: var(--db-text-mute, rgba(255, 255, 255, 0.62));
@@ -682,4 +684,8 @@
   }
   .sk-card { padding: 1rem; }
   .sk-ring { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 1rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
+  }
 </style>

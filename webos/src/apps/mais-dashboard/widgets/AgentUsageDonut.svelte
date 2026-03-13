@@ -11,7 +11,9 @@
   const CIRCUMFERENCE = 2 * Math.PI * R;
   const GAP_PX = 3;
 
-  const AGENT_COLORS = ['#00BFFF', '#32CD32', '#FFD700', '#FF6B6B', '#87CEEB'];
+  // SVG stroke colors for donut segments — must be static hex (CSS var() not valid in SVG attribute).
+  // Values derived from --mais-* brand tokens: cyan / green / amber / purple / sky.
+  const AGENT_COLORS = ['#00BFFF', '#32CD32', '#FFCC44', '#A78BFA', '#87CEEB'];
 
   interface AgentEntry { name: string; count: number; color: string; }
   interface Segment { agent: AgentEntry; dasharray: string; dashoffset: number; }
@@ -24,8 +26,8 @@
   const FIXTURE_AGENTS: AgentEntry[] = [
     { name: 'mais_front_one',    count: 42, color: '#00BFFF' },
     { name: 'mais_back_one',     count: 35, color: '#32CD32' },
-    { name: 'mais_qa_one',       count: 28, color: '#FFD700' },
-    { name: 'mais_sec_one',      count: 19, color: '#FF6B6B' },
+    { name: 'mais_qa_one',       count: 28, color: '#FFCC44' },
+    { name: 'mais_sec_one',      count: 19, color: '#A78BFA' },
     { name: 'mais_tech_excell',  count: 14, color: '#87CEEB' },
   ];
   const REAL_DATA_THRESHOLD = 5; // min entries before hiding fixture
@@ -230,4 +232,8 @@
     white-space: nowrap;
   }
   .agent-count { font-weight: 700; color: var(--db-text); text-align: right; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-block { animation: none; }
+  }
 </style>

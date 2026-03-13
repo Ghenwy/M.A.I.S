@@ -37,10 +37,10 @@
     { name: 'mais-frontend-design-patterns', count: 32, color: 'var(--mais-cyan)' },
     { name: 'mais-learn',             count: 28, color: 'var(--mais-sky)' },
     { name: 'mais-typescript',        count: 21, color: 'var(--mais-lime)' },
-    { name: 'mais-deepresearch',      count: 18, color: 'rgba(50,205,50,.7)' },
-    { name: 'mais-github-actions',    count: 14, color: 'rgba(0,191,255,.7)' },
+    { name: 'mais-deepresearch',      count: 18, color: 'var(--mais-green)' },
+    { name: 'mais-github-actions',    count: 14, color: 'var(--mais-cyan)' },
     { name: 'changelog',              count: 12, color: 'var(--mais-sky)' },
-    { name: 'mais-quality-tools',     count: 9,  color: 'rgba(127,255,0,.7)' },
+    { name: 'mais-quality-tools',     count: 9,  color: 'var(--mais-lime)' },
   ];
 
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback

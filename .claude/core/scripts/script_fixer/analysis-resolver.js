@@ -124,6 +124,14 @@ function validateAnalysisReport(reportPath) {
     };
   }
 
+  if (!reportContent || typeof reportContent !== 'object' || Array.isArray(reportContent)) {
+    return {
+      valid: false,
+      error: 'REPORT-INVALID-JSON',
+      message: 'Report JSON must be a non-null object'
+    };
+  }
+
   const errors = [];
 
   // Check required fields

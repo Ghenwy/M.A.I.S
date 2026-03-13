@@ -7,7 +7,20 @@
  * @version 1.0.0
  */
 
-import type { RedisClient } from './middleware/rate-limiter';
+/**
+ * RedisClient interface: contract for atomic Redis operations used by rate limiter.
+ * Defined here to avoid circular dependency with rate-limiter.ts.
+ */
+export interface RedisClient {
+  incr(key: string): Promise<{ current: number; isNew: boolean; ttl: number }>;
+  setex(key: string, seconds: number, value: string): Promise<void>;
+  get(key: string): Promise<string | null>;
+  del(key: string): Promise<number>;
+  ping(): Promise<boolean>;
+  isConnected(): boolean;
+  connect(): Promise<void>;
+  disconnect(): Promise<void>;
+}
 
 /**
  * Redis client configuration.
@@ -53,8 +66,10 @@ export class RedisClientImpl implements RedisClient {
    */
   async connect(): Promise<void> {
     try {
-      // Dynamic import to allow mock in tests
-      const redis = await import('redis');
+      // Dynamic import to allow mock in tests.
+      // @ts-ignore -- redis is an optional runtime dependency; types not installed.
+      // Install with: npm install redis @types/redis (optional for production use)
+      const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => Record<string, unknown> };
 
       const options: any = {
         host: this.config.host,

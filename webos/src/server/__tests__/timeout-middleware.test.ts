@@ -65,14 +65,14 @@ describe('createTimeoutMiddleware', () => {
     mockRes = {
       headersSent: false,
       statusCode: 200,
-      status: vi.fn(function(code) {
+      status: vi.fn(function(this: Record<string, unknown>, code: unknown) {
         this.statusCode = code;
         return this;
       }),
-      json: vi.fn(function(body) {
+      json: vi.fn(function(this: Record<string, unknown>, _body: unknown) {
         return this;
       }),
-      on: vi.fn(function(event, callback) {
+      on: vi.fn(function(this: Record<string, unknown>, event: string, callback: unknown) {
         if (event === 'finish') mockRes._finishCallback = callback;
         if (event === 'close') mockRes._closeCallback = callback;
         return this;
@@ -205,11 +205,11 @@ describe('createErrorHandler', () => {
 
     mockRes = {
       statusCode: 200,
-      status: vi.fn(function(code) {
+      status: vi.fn(function(this: Record<string, unknown>, code: unknown) {
         this.statusCode = code;
         return this;
       }),
-      json: vi.fn(function(body) {
+      json: vi.fn(function(this: Record<string, unknown>, _body: unknown) {
         return this;
       })
     };

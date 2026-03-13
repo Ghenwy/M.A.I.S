@@ -6,6 +6,9 @@
 **MTTR Target**: < 1 hour to investigation
 **MTTD Target**: < 15 minutes (automated alert)
 **Burn Rate Threshold**: > 2x for >= 60 minutes
+**Owner**: mais_ops_docs_one (SLO policy -> mais_ops_docs_master)
+**Status**: VERIFIED (2026-03-12)
+**Last Verified**: 2026-03-12
 
 ---
 
@@ -47,7 +50,7 @@ echo "Configuration loaded. Verify service: $AFFECTED_SERVICE"
 
 ## Severity Classification
 
-### This runbook applies when:
+### This runbook applies when
 
 1. **Slow Burn Alert fires**: Error rate > 2x normal for 60+ minutes
    - Example: 99.9% SLO, error rate stays at 0.2% for > 60 minutes
@@ -57,7 +60,7 @@ echo "Configuration loaded. Verify service: $AFFECTED_SERVICE"
 
 3. **SLO will be breached in 10-14 days**: At current burn rate, monthly budget exhausted
 
-### Decision: Use P2 if:
+### Decision: Use P2 if
 
 - Error rate 1-5% (or 0.5-2% for Tier 1)
 - Service is partially degraded but not completely down
@@ -65,6 +68,7 @@ echo "Configuration loaded. Verify service: $AFFECTED_SERVICE"
 - Issue has been ongoing for > 5 minutes but < 60 minutes
 
 ### If breach is MORE severe, use: **slo-breach-critical.md** (P1)
+
 ### If breach is LESS severe, use: **slo-compliance-medium.md** (P3)
 
 ---
@@ -74,6 +78,7 @@ echo "Configuration loaded. Verify service: $AFFECTED_SERVICE"
 ### STEP-001: Create Incident Ticket
 
 **Command**:
+
 ```bash
 # Create ticket in issue tracker (example: GitHub)
 ISSUE_BODY="**Title**: SLO Breach - ${AFFECTED_SERVICE} - Slow Burn Rate\n\n
@@ -98,6 +103,7 @@ echo "Manual action: Create ticket in your issue tracker"
 **Verify**: Ticket appears in project backlog and is assigned to service owner.
 
 **On Failure**:
+
 - If issue tracker unavailable: Continue with investigation, create ticket later
 - Manual fallback: Create Slack thread in #incidents with same information
 
@@ -106,6 +112,7 @@ echo "Manual action: Create ticket in your issue tracker"
 ### STEP-002: Notify Service Owner
 
 **Command**:
+
 ```bash
 curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
   -H "Content-Type: application/json" \
@@ -132,6 +139,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 **Verify**: Service owner and on-call engineer see the alert.
 
 **On Failure**:
+
 - If Slack webhook fails: Continue investigation, communicate manually
 
 ---
@@ -141,6 +149,7 @@ curl -X POST "${SLACK_INCIDENT_CHANNEL}" \
 ### STEP-003: Check Current Error Rate and Availability
 
 **Command**:
+
 ```bash
 # Get error rate over different time windows
 echo "=== ERROR RATE TREND ==="
@@ -158,6 +167,7 @@ done
 ```
 
 **Expected**:
+
 - Error rate between 0.5% and 5%
 - Availability between 95% and 99.5%
 - Consistent trend over time windows (not random spikes)
@@ -165,6 +175,7 @@ done
 **Verify**: Error rate is elevated but not critical.
 
 **On Failure**:
+
 - If error rate > 5%: Escalate to P1 Critical runbook (slo-breach-critical.md)
 - If error rate < 0.1%: May be false alarm, investigate alert rules
 
@@ -173,6 +184,7 @@ done
 ### STEP-004: Identify When SLO Breach Started
 
 **Command**:
+
 ```bash
 # Query Prometheus to find start time of elevated error rate
 curl -s "${PROMETHEUS_URL}/api/v1/query_range?query=rate(http_requests_total%7Bstatus%3D~%225%5B0-9%5D%7B2%7D%22%2Cservice%3D%22${AFFECTED_SERVICE}%22%7D%5B5m%5D)&start=$(date -d '2 hours ago' -u +%s)&end=$(date -u +%s)&step=60" | jq -r '.data.result[0].values[] | "\(.[0] | tonumber | todate): \(.[1])"' | head -20
@@ -187,6 +199,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query_range?query=rate(http_requests_total%7Bs
 **Verify**: Timeline matches with recent events (deployment, traffic spike, etc.).
 
 **On Failure**:
+
 - If query returns no data: Prometheus may be down or service has zero traffic
 - If timestamp is stale (> 2 hours): Issue may have resolved already, check current state
 
@@ -195,6 +208,7 @@ curl -s "${PROMETHEUS_URL}/api/v1/query_range?query=rate(http_requests_total%7Bs
 ### STEP-005: Check Service Logs for Error Messages
 
 **Command**:
+
 ```bash
 # Get logs from affected service (last 60 minutes)
 kubectl logs -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} \
@@ -215,6 +229,7 @@ kubectl get pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} -o custom
 **Verify**: Error types are identifiable and correlate with SLO breach timeline.
 
 **On Failure**:
+
 - If no error logs: Issue may be upstream or network-related
 - If logs show OOMKilled: Memory issue detected, go to STEP-009
 - Continue diagnosis with remaining steps
@@ -224,6 +239,7 @@ kubectl get pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} -o custom
 ### STEP-006: Check Service Health Status
 
 **Command**:
+
 ```bash
 # Query service health endpoint
 curl -s -w "\nHTTP Status: %{http_code}\nResponse Time: %{time_total}s\n" \
@@ -240,6 +256,7 @@ kubectl get endpoints -n ${DEPLOYMENT_NAMESPACE} | grep -E "database|cache|queue
 ```
 
 **Expected**:
+
 - Health endpoint returns 200 OK
 - Health status shows "healthy" or "degraded" (not "down")
 - Dependencies are reachable
@@ -247,6 +264,7 @@ kubectl get endpoints -n ${DEPLOYMENT_NAMESPACE} | grep -E "database|cache|queue
 **Verify**: Service is operational but experiencing elevated error rate.
 
 **On Failure**:
+
 - If health endpoint returns 5xx: Service is in distress, go to critical runbook
 - If dependencies show 0 endpoints: Dependency is down, investigate separately
 
@@ -255,6 +273,7 @@ kubectl get endpoints -n ${DEPLOYMENT_NAMESPACE} | grep -E "database|cache|queue
 ### STEP-007: Analyze Request Latency
 
 **Command**:
+
 ```bash
 # Get latency percentiles
 echo "=== LATENCY PERCENTILES ==="
@@ -270,6 +289,7 @@ echo " requests/sec"
 ```
 
 **Expected**:
+
 - P95 latency < 500ms (acceptable for sustained period)
 - P99 latency < 2s
 - Request volume consistent (not spiking)
@@ -277,6 +297,7 @@ echo " requests/sec"
 **Verify**: Latency degradation correlates with error rate increase.
 
 **On Failure**:
+
 - If latency is high: May indicate resource exhaustion or downstream issue
 - If request volume spiked: May indicate legitimate traffic increase
 - Continue root cause analysis
@@ -286,6 +307,7 @@ echo " requests/sec"
 ### STEP-008: Check Database Performance
 
 **Command**:
+
 ```bash
 # Connect to database and check query performance
 psql -h ${DB_HOST:-localhost} -p ${DB_PORT:-5432} -d ${DB_NAME:-main} -U ${DB_USER:-postgres} \
@@ -306,6 +328,7 @@ psql -h ${DB_HOST:-localhost} -p ${DB_PORT:-5432} -d ${DB_NAME:-main} -U ${DB_US
 ```
 
 **Expected**:
+
 - No extremely slow queries (mean_time < 1000ms)
 - Active connections < 100
 - No transactions older than 5 minutes
@@ -313,6 +336,7 @@ psql -h ${DB_HOST:-localhost} -p ${DB_PORT:-5432} -d ${DB_NAME:-main} -U ${DB_US
 **Verify**: Database is responsive and not the bottleneck.
 
 **On Failure**:
+
 - If queries are slow: Optimize or escalate to database team
 - If connections are high: Connection pool exhaustion, likely cause identified
 - If transactions are old: Blocked query, investigate and kill if safe
@@ -322,6 +346,7 @@ psql -h ${DB_HOST:-localhost} -p ${DB_PORT:-5432} -d ${DB_NAME:-main} -U ${DB_US
 ### STEP-009: Check Resource Utilization
 
 **Command**:
+
 ```bash
 # CPU utilization by pod
 echo "=== CPU USAGE ==="
@@ -345,6 +370,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
 ```
 
 **Expected**:
+
 - CPU < 80%
 - Memory < 85% of limit
 - Disk > 20% free
@@ -353,6 +379,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
 **Verify**: No resource constraints causing the error rate increase.
 
 **On Failure**:
+
 - If CPU > 90%: Optimize code or scale horizontally (STEP-011)
 - If Memory > 90%: Memory leak or insufficient allocation (STEP-012)
 - If Disk < 10%: Critical, free disk space immediately
@@ -363,6 +390,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} \
 ### STEP-010: Check Recent Deployments or Configuration Changes
 
 **Command**:
+
 ```bash
 # Get recent deployment history
 echo "=== RECENT DEPLOYMENTS ==="
@@ -382,6 +410,7 @@ git log --oneline --since="24 hours ago" 2>/dev/null | grep -i "${AFFECTED_SERVI
 ```
 
 **Expected**:
+
 - Recent deployment timestamp (within last 60 minutes) OR no recent deployments
 - Configuration changes are intentional and documented
 - Git commits show service-related changes if deployment is recent
@@ -389,6 +418,7 @@ git log --oneline --since="24 hours ago" 2>/dev/null | grep -i "${AFFECTED_SERVI
 **Verify**: Recent changes correlate with SLO breach timeline.
 
 **On Failure**:
+
 - If no recent changes: Issue may be environmental or external
 - If changes look unrelated: Investigate further
 - If deployment timing matches breach: Likely cause identified (consider rollback)
@@ -401,7 +431,7 @@ git log --oneline --since="24 hours ago" 2>/dev/null | grep -i "${AFFECTED_SERVI
 
 Based on diagnostics from STEP-003 through STEP-010:
 
-```
+```text
 ┌─ Service health endpoint returns 5xx?
 │  └─ YES → Service is in distress, escalate to P1 runbook
 │  └─ NO  → Continue
@@ -453,6 +483,7 @@ Based on diagnostics from STEP-003 through STEP-010:
 **Precondition**: CPU > 80% for 10+ minutes AND error rate correlates with CPU spike
 
 **Command**:
+
 ```bash
 # Get current replica count
 CURRENT_REPLICAS=$(kubectl get deployment ${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE} -o jsonpath='{.spec.replicas}' 2>/dev/null)
@@ -476,11 +507,13 @@ kubectl top pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} --sort-by
 **Expected**: New replicas become ready within 3-5 minutes and CPU usage drops per pod.
 
 **Verify**:
+
 - All new pods are in "Running" state
 - CPU per pod is now < 60%
 - Error rate begins to drop
 
 **On Failure**:
+
 - If pods fail to start: Resource quota may be hit, check cluster resources
 - If CPU still high: Issue is not just resource exhaustion, investigate further
 - Continue with root cause analysis
@@ -492,6 +525,7 @@ kubectl top pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} --sort-by
 **Precondition**: Memory > 85% AND memory is growing or near limit
 
 **Command**:
+
 ```bash
 # Get current memory allocation
 kubectl get pods -n ${DEPLOYMENT_NAMESPACE} -l app=${AFFECTED_SERVICE} -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.spec.containers[0].resources.limits.memory}{"\t"}{.spec.containers[0].resources.requests.memory}{"\n"}{end}'
@@ -516,6 +550,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} ${POD} -- ps aux | grep node 2>/dev/null
 ```
 
 **Expected**:
+
 - Memory allocation shows reasonable limits (1-4 GB typical)
 - Memory usage is stable (not continuously growing)
 - Heap structure is normal (if Java)
@@ -523,6 +558,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} ${POD} -- ps aux | grep node 2>/dev/null
 **Verify**: Memory is stable or growing slowly.
 
 **On Failure**:
+
 - If memory continuously growing: Memory leak likely, restart service (STEP-013)
 - If memory is stable at 90%: Increase memory limit or optimize
 - If cannot determine: ESCALATE to development team
@@ -534,6 +570,7 @@ kubectl exec -n ${DEPLOYMENT_NAMESPACE} ${POD} -- ps aux | grep node 2>/dev/null
 **Precondition**: Service is unstable OR memory leak suspected AND quick restart is safe
 
 **Command**:
+
 ```bash
 # Rolling restart (zero downtime)
 echo "Executing rolling restart of ${AFFECTED_SERVICE}"
@@ -554,6 +591,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 ```
 
 **Expected**:
+
 - Pods restart successfully (rolling update)
 - Service health returns to "healthy"
 - Error rate drops to normal levels within 2 minutes
@@ -561,6 +599,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 **Verify**: Service is stable post-restart.
 
 **On Failure**:
+
 - If pods fail to start: Deployment issue, check events
 - If health still fails: Restart did not resolve issue
 - ESCALATE to platform team if pods are stuck
@@ -572,6 +611,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 **Precondition**: Recent deployment (< 60 min) timeline matches SLO breach
 
 **Command**:
+
 ```bash
 # Get current and previous deployment revisions
 echo "=== DEPLOYMENT HISTORY ==="
@@ -599,6 +639,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 ```
 
 **Expected**:
+
 - Rollback completes in 2-3 minutes
 - Service health returns to "healthy"
 - Error rate drops significantly
@@ -606,6 +647,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 **Verify**: Rollback resolved the SLO breach.
 
 **On Failure**:
+
 - If error rate still high: Issue is not in the latest deployment
 - If rollback fails: Infrastructure issue, ESCALATE
 - Continue root cause analysis with other potential causes
@@ -617,6 +659,7 @@ echo "Error Rate: ${ERROR_RATE}%"
 **Precondition**: Database slow queries or connection pool exhaustion identified
 
 **Command**:
+
 ```bash
 # Kill long-running queries (CAREFUL: do this only if safe)
 psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
@@ -641,6 +684,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 ```
 
 **Expected**:
+
 - Long-running queries are terminated
 - Query performance is analyzed
 - Connection pool is managed
@@ -648,6 +692,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 **Verify**: Database performance improves.
 
 **On Failure**:
+
 - If cannot kill queries: Database is locked, requires restart
 - If performance still poor: Escalate to database team
 - ESCALATE if database restart is required
@@ -659,6 +704,7 @@ psql -h ${DB_HOST} -p ${DB_PORT} -d ${DB_NAME} -U ${DB_USER} \
 **Precondition**: Request volume increased 2-3x AND legitimate traffic increase is expected
 
 **Command**:
+
 ```bash
 # Check current request rate
 CURRENT_RATE=$(curl -s "${PROMETHEUS_URL}/api/v1/query?query=sum%28rate%28http_requests_total%7Bservice%3D%22${AFFECTED_SERVICE}%22%7D%5B5m%5D%29%29" | jq -r '.data.result[0].value[1]')
@@ -682,15 +728,18 @@ kubectl rollout status deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
 ```
 
 **Expected**:
+
 - Rate limit applied to service configuration
 - Service restarts with new limit
 - Excess traffic is rejected with 429 status (not 5xx)
 
 **Verify**:
+
 - Error rate decreases (429 does not count as SLO failure)
 - Service remains stable under new limit
 
 **On Failure**:
+
 - If rate limiting causes more errors: Limit too low, increase
 - If no improvement: Traffic spike is not the issue
 - Continue root cause analysis
@@ -702,6 +751,7 @@ kubectl rollout status deployment/${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE}
 **Precondition**: Upstream service is slow/down AND is causing cascading failures
 
 **Command**:
+
 ```bash
 # Implement circuit breaker or fallback (temporary)
 kubectl patch deployment ${AFFECTED_SERVICE} -n ${DEPLOYMENT_NAMESPACE} \
@@ -739,6 +789,7 @@ echo "Error rate after isolation: ${ERROR_RATE}%"
 ```
 
 **Expected**:
+
 - Circuit breaker is enabled
 - Service no longer propagates upstream failures
 - Error rate may decrease or stabilize
@@ -746,6 +797,7 @@ echo "Error rate after isolation: ${ERROR_RATE}%"
 **Verify**: Downstream service is protected from upstream issue.
 
 **On Failure**:
+
 - If circuit breaker does not work: Configuration issue
 - If errors still high: Multiple issues, continue investigation
 - ESCALATE to upstream service team
@@ -757,6 +809,7 @@ echo "Error rate after isolation: ${ERROR_RATE}%"
 ### STEP-018: Verify SLO Metrics Have Improved
 
 **Command**:
+
 ```bash
 # Compare error rate before and after mitigation
 echo "=== SLO METRICS POST-MITIGATION ==="
@@ -789,6 +842,7 @@ fi
 ```
 
 **Expected**:
+
 - Error rate < 0.5% (Tier 1/2 target)
 - Availability > 99% (minimum for any service)
 - P95 latency < 200-300ms (service-dependent)
@@ -796,6 +850,7 @@ fi
 **Verify**: SLO metrics are improving.
 
 **On Failure**:
+
 - If metrics still poor: Mitigation was incomplete
 - If only partially improved: Multiple issues, continue debugging
 - ESCALATE if cannot achieve acceptable metrics
@@ -805,6 +860,7 @@ fi
 ### STEP-019: Monitor for 30 Minutes Post-Mitigation
 
 **Command**:
+
 ```bash
 # Continuous monitoring loop (30 minutes)
 echo "Starting 30-minute post-mitigation monitoring..."
@@ -830,6 +886,7 @@ echo "Monitoring complete. Review metrics above."
 ```
 
 **Expected**:
+
 - Metrics remain stable throughout 30-minute window
 - Error rate consistently < 0.5%
 - No new alerts firing
@@ -837,6 +894,7 @@ echo "Monitoring complete. Review metrics above."
 **Verify**: Service is stable and SLO breach is resolved.
 
 **On Failure**:
+
 - If metrics degrade again: Mitigation is not permanent
 - If alerts fire again: Issue not fully resolved
 - ESCALATE if instability continues
@@ -846,6 +904,7 @@ echo "Monitoring complete. Review metrics above."
 ### STEP-020: Close Incident and Schedule Postmortem
 
 **Command**:
+
 ```bash
 # Close incident ticket
 echo "Closing incident for ${AFFECTED_SERVICE}"
@@ -906,7 +965,7 @@ echo "Agenda: Timeline → Root cause → Prevention"
 
 ---
 
-*End of SLO Breach (P2 High) Runbook*
+End of SLO Breach (P2 High) Runbook
 
 **Last Updated**: 2026-03-12
 **Owner**: mais_ops_docs_worker_one

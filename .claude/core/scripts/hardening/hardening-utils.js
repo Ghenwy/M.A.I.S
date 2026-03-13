@@ -78,13 +78,14 @@ function listFilesRecursive(baseDir, options = {}) {
   return out;
 }
 
-function runNodeScript(scriptRelPath, args = []) {
+function runNodeScript(scriptRelPath, args = [], options = {}) {
   const scriptPath = resolveRepoPath(scriptRelPath);
   const result = spawnSync(process.execPath, [scriptPath, ...args], {
     cwd: PROJECT_ROOT,
     encoding: 'utf8',
-    timeout: 30000,
-    maxBuffer: 10 * 1024 * 1024
+    timeout: options.timeoutMs || 30000,
+    maxBuffer: options.maxBuffer || (10 * 1024 * 1024),
+    env: options.env ? { ...process.env, ...options.env } : process.env
   });
 
   return {
@@ -97,13 +98,14 @@ function runNodeScript(scriptRelPath, args = []) {
   };
 }
 
-function runCommand(command, args = []) {
+function runCommand(command, args = [], options = {}) {
   const result = spawnSync(command, args, {
     cwd: PROJECT_ROOT,
     encoding: 'utf8',
     shell: false,
-    timeout: 30000,
-    maxBuffer: 10 * 1024 * 1024
+    timeout: options.timeoutMs || 30000,
+    maxBuffer: options.maxBuffer || (10 * 1024 * 1024),
+    env: options.env ? { ...process.env, ...options.env } : process.env
   });
 
   return {

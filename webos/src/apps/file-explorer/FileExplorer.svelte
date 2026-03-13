@@ -578,4 +578,8 @@
   .context-item-danger { color: var(--os-error); }
   .context-item-danger:hover { background-color: var(--os-error-subtle); }
   .context-separator { height: 1px; background-color: var(--os-border-subtle); margin: var(--os-space-1) 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-btn, .breadcrumb-segment, .toolbar-btn, .context-item { transition: none; }
+  }
 </style>

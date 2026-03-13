@@ -12,7 +12,7 @@ export async function requireValidatedBody(
   const validated = schema.safeParse(body);
   if (!validated.success) {
     return {
-      error: capabilityError('FS_INVALID_INPUT', 400, 'Validation failed', validated.error.errors),
+      error: capabilityError('FS_INVALID_INPUT', 400, 'Validation failed', validated.error.issues),
     };
   }
 

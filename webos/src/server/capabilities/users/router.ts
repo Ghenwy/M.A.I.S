@@ -48,8 +48,8 @@ export const handleCreateUser: RouteHandler = async (ctx) => {
     const validation = CreateUserSchema.safeParse(requestBody);
 
     if (!validation.success) {
-      const validationErrors = (validation.error.errors || []).map((err) => ({
-        field: err.path.join('.') || 'unknown',
+      const validationErrors = validation.error.issues.map((err) => ({
+        field: err.path.map(String).join('.') || 'unknown',
         message: err.message,
       }));
 
