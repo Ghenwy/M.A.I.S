@@ -1,4 +1,4 @@
-# Survey Flows -- mais-agent-studio v1.0.0
+# Survey Flows -- mais-agent-studiov2 v2.0.0
 
 Interactive survey definitions for each mode.
 Load this file when skill invoked without explicit mode or with incomplete args.
@@ -19,12 +19,13 @@ Ask in order. Stop when all required fields collected. Skip optional if user is 
 | C5 | "Skills a adjuntar? (separadas por coma, o 'default')" | NO | Default: domain-standard skills |
 | C6 | "Tools necesarias? (o 'standard')" | NO | Default: Read,Edit,Write,Grep,Glob,Bash |
 | C7 | "Reglas Must Not especificas para este agente?" | NO | Domain AP codes added automatically |
-| C8 | "Ejecutar benchmark tras la creacion? (si/no)" | NO | Ask after creation if not answered here |
+| C8 | "Ejecutar benchmark extendido tras la creacion? (si/no)" | NO | Smoke benchmark es obligatorio siempre; esto controla el benchmark completo |
 
 Decision gates before generating:
 - Model/tier mismatch: WARN before generating. "Tier X normalmente usa modelo Y. Confirmar Z?"
 - Name conflict with existing agent: show conflict. "El agente <name> ya existe. Sobreescribir?"
 - Tier=challenger + model=haiku: BLOCK. Cannot proceed without correction.
+- CREATE always runs smoke benchmark before marking success. No opt-out.
 
 ---
 
@@ -34,13 +35,14 @@ Decision gates before generating:
 |----|----------|----------|-------|
 | R1 | "Que agente(s) corregir? (nombre, 'listar' para ver todos, o dominio)" | YES | Can accept list |
 | R2 | "Tipo de correccion? A=estructural / B=contenido / C=reescritura-completa-con-benchmark" | YES | Default: A |
-| R3 | "Problemas especificos observados? (o 'ejecutar diagnostico')" | NO | Default: run static eval |
+| R3 | "Problemas especificos observados? (o 'ejecutar diagnostico')" | NO | Default: run static eval + semantic lint |
 | R4 | "Para tipo C: ejecutar benchmark real ahora? (si/no)" | If C | Default: yes |
 
 Decision gates:
 - Type C selected: automatically trigger BENCHMARK before rewrite. Do not ask again.
 - Multiple agents selected: run sequentially. Show progress per agent.
 - If user says "all agents in domain X": confirm list before proceeding.
+- CORRECT emits intent fingerprint + differential diagnosis before any write.
 
 ---
 
@@ -49,7 +51,7 @@ Decision gates:
 | Q# | Question | Required | Notes |
 |----|----------|----------|-------|
 | B1 | "Que agente(s) evaluar? (nombre, 'listar', o dominio)" | YES | Can accept list |
-| B2 | "Ejecutar Phase 3 (ejecucion real)? ~5-10min por agente, consume tokens. (si/no) -- Para grading de maxima calidad, usar modelo opus." | YES | Must be explicit |
+| B2 | "Ejecutar Phase 3 (ejecucion real)? ~5-10min por agente, consume tokens. (si/no) -- Confidence alta requiere Phase 3 y manifests completos." | YES | Must be explicit |
 | B3 | "Usar tareas built-in del dominio, propias, o ambas? (builtin/custom/ambas)" | NO | Default: builtin |
 | B4 | "Si builtin: todas las tareas o IDs especificos? (todas/IDs)" | NO | Default: all |
 | B5 | "Comparar con benchmark anterior si existe? (si/no)" | NO | Default: yes |
@@ -61,6 +63,7 @@ Decision gates:
 - Multiple agents with Phase 3: WARN about total token cost and time estimate.
   "~X agentes x ~5min = ~Y min total. Continuar?"
 - Custom tasks provided: validate format before running (task_id, prompt, domain required).
+- Every BENCHMARK report includes confidence, stability and grader_divergence.
 
 ---
 

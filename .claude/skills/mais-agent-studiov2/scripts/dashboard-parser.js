@@ -95,6 +95,7 @@ function parseWorkspaceIterations(workspacePath) {
     const benchmarkPath = path.join(workspacePath, dir.name, 'benchmark.json');
     const parsed = parseBenchmarkFile(benchmarkPath);
     if (!parsed) continue;
+    const runManifests = parseIterationRunManifests(path.join(workspacePath, dir.name));
 
     const iterNum = parseInt(dir.name.split('-')[1], 10);
     results.push({
@@ -103,7 +104,13 @@ function parseWorkspaceIterations(workspacePath) {
       skillVersion: parsed.metadata.skill_version || parsed.metadata.skill_name || 'unknown',
       runs: parsed.runs || [],
       runSummary: parsed.run_summary || {},
-      agentsEvaluated: parsed.metadata.agents_evaluated || {}
+      agentsEvaluated: parsed.metadata.agents_evaluated || {},
+      runManifests,
+      origin: parsed.origin || (parsed.metadata && parsed.metadata.import_origin) || 'unknown',
+      confidence: parsed.confidence || null,
+      stability: parsed.stability || null,
+      graderDivergence: parsed.grader_divergence || null,
+      learningEvents: parsed.learning_events || []
     });
   }
 
@@ -151,6 +158,24 @@ function parseBenchmarkFile(benchmarkPath) {
   return parsed;
 }
 
+function parseIterationRunManifests(iterationDir) {
+  const manifests = new Map();
+  if (!fs.existsSync(iterationDir)) return manifests;
+  const entries = fs.readdirSync(iterationDir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith('test-')) continue;
+    const manifestPath = path.join(iterationDir, entry.name, 'run_manifest.json');
+    if (!fs.existsSync(manifestPath)) continue;
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      manifests.set(String(manifest.eval_id), manifest);
+    } catch (_error) {
+      continue;
+    }
+  }
+  return manifests;
+}
+
 /**
  * Reads evals.json from the workspace and builds a Map<evalId, agentName>.
  * Fix A fallback: extracts agent name from prompt text using regex mais_[a-z_]+.
@@ -174,7 +199,7 @@ function parseEvalsJson(workspacePath) {
   const result = new Map();
   const evals = parsed.evals || [];
   for (const ev of evals) {
-    const agentName = extractAgentFromPrompt(ev.prompt || '');
+    const agentName = ev.agent_name || extractAgentFromPrompt(ev.prompt || '');
     if (agentName) result.set(ev.id, agentName);
   }
   return result;
@@ -202,9 +227,12 @@ function extractAgentFromPrompt(prompt) {
  * @param {Map<number, string>} evalsMap - From parseEvalsJson()
  * @returns {string} Resolved agent name
  */
-function resolveAgentName(run, iterMetadata, evalsMap) {
+function resolveAgentName(run, iterMetadata, evalsMap, runManifests) {
   // Fix B — per-run field
   if (run.agent_name && run.agent_name !== 'unknown') return run.agent_name;
+
+  const manifest = runManifests && runManifests.get(String(run.eval_id));
+  if (manifest && manifest.agent_name) return manifest.agent_name;
 
   // Fix B — metadata map
   const evalKey = String(run.eval_id);
@@ -316,12 +344,13 @@ function buildAgentStats(iterations, workspacePath) {
 
   for (const iter of iterations) {
     const agentsEvaluated = iter.agentsEvaluated || {};
+    const runManifests = iter.runManifests || new Map();
     const withSkillRuns = (iter.runs || []).filter(r =>
       r.configuration && r.configuration.startsWith('with_skill')
     );
 
     for (const run of withSkillRuns) {
-      const agentName = resolveAgentName(run, agentsEvaluated, evalsMap);
+      const agentName = resolveAgentName(run, agentsEvaluated, evalsMap, runManifests);
       const passRate = run.result && typeof run.result.pass_rate === 'number'
         ? run.result.pass_rate : null;
       if (passRate === null) continue;
@@ -334,7 +363,11 @@ function buildAgentStats(iterations, workspacePath) {
           passRateHistory: [],
           lastPassRate: 0,
           lastGrade: 'D',
-          iterationsEvaluated: []
+          iterationsEvaluated: [],
+          originHistory: [],
+          lastOrigin: 'unknown',
+          confidenceHistory: [],
+          lastConfidence: null
         });
       }
 
@@ -342,6 +375,12 @@ function buildAgentStats(iterations, workspacePath) {
       stats.passRateHistory.push(passRate);
       stats.lastPassRate = passRate;
       stats.lastGrade = computeGrade(passRate);
+       stats.originHistory.push(iter.origin || 'unknown');
+       stats.lastOrigin = iter.origin || 'unknown';
+       if (iter.confidence && typeof iter.confidence.score === 'number') {
+         stats.confidenceHistory.push(iter.confidence.score);
+         stats.lastConfidence = iter.confidence.score;
+       }
       if (!stats.iterationsEvaluated.includes(iter.iteration)) {
         stats.iterationsEvaluated.push(iter.iteration);
       }
@@ -387,13 +426,23 @@ function computeModeUsage(workspacePath, iterations) {
 
     for (const entry of iterEntries) {
       if (!entry.isDirectory()) continue;
-      const nameParts = entry.name.split('-');
-      // Pattern: test-N-<mode>[-description...]
-      if (nameParts.length >= 3 && nameParts[0] === 'test') {
-        const mode = nameParts[2].toLowerCase();
-        if (Object.prototype.hasOwnProperty.call(usage, mode)) {
-          usage[mode]++;
+      const manifestPath = path.join(iterPath, entry.name, 'run_manifest.json');
+      let mode = null;
+      if (fs.existsSync(manifestPath)) {
+        try {
+          mode = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).mode || null;
+        } catch (_error) {
+          mode = null;
         }
+      }
+      if (!mode) {
+        const nameParts = entry.name.split('-');
+        if (nameParts.length >= 3 && nameParts[0] === 'test') {
+          mode = nameParts[2].toLowerCase();
+        }
+      }
+      if (mode && Object.prototype.hasOwnProperty.call(usage, mode)) {
+        usage[mode]++;
       }
     }
   }
@@ -435,6 +484,24 @@ function countTotalEvals(iterations) {
   return total;
 }
 
+function computeOriginStats(iterations) {
+  const stats = { imported: 0, native: 0, unknown: 0 };
+  for (const iter of iterations) {
+    if (iter.origin === 'v1-import') stats.imported++;
+    else if (iter.origin === 'v2-native') stats.native++;
+    else stats.unknown++;
+  }
+  return stats;
+}
+
+function computeMeanConfidence(iterations) {
+  const scores = iterations
+    .map(iter => iter.confidence && iter.confidence.score)
+    .filter(score => typeof score === 'number');
+  if (scores.length === 0) return null;
+  return Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
+}
+
 /**
  * Orchestrates all parsers and returns the full dashboard data object.
  *
@@ -447,11 +514,13 @@ function buildDashboardData(workspacePath) {
   const modeUsage = computeModeUsage(workspacePath, iterations);
   const globalPassRate = computeGlobalPassRate(iterations);
   const totalEvals = countTotalEvals(iterations);
+  const originStats = computeOriginStats(iterations);
+  const meanConfidence = computeMeanConfidence(iterations);
 
   const latestIter = iterations.length > 0 ? iterations[iterations.length - 1] : null;
   const skillName = latestIter
-    ? (latestIter.skillVersion || 'mais-agent-studio')
-    : 'mais-agent-studio';
+    ? (latestIter.skillVersion || 'mais-agent-studiov2')
+    : 'mais-agent-studiov2';
   const currentVersion = latestIter
     ? (latestIter.skillVersion || 'unknown')
     : 'unknown';
@@ -465,6 +534,8 @@ function buildDashboardData(workspacePath) {
     iterations,
     modeUsage,
     globalPassRate,
+    originStats,
+    meanConfidence,
     generatedAt: new Date().toISOString()
   };
 }
@@ -484,5 +555,7 @@ module.exports = {
   // Internal helpers exported for testing
   extractWithSkillPassRate,
   computeGlobalPassRate,
-  countTotalEvals
+  countTotalEvals,
+  computeOriginStats,
+  computeMeanConfidence
 };

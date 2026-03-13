@@ -37,7 +37,7 @@ function parseArgs(argv) {
 }
 
 /**
- * Auto-detects workspace path by looking for mais-agent-studio-workspace/
+ * Auto-detects workspace path by looking for mais-agent-studio-workspacev2/
  * directory relative to the current working directory and common project roots.
  *
  * @param {string} cwd - Current working directory
@@ -45,9 +45,11 @@ function parseArgs(argv) {
  */
 function autoDetectWorkspace(cwd) {
   const candidates = [
+    path.join(cwd, 'mais-agent-studio-workspacev2'),
+    path.join(cwd, '.claude', 'skills', 'mais-agent-studio-workspacev2'),
+    path.join(cwd, 'skills', 'mais-agent-studio-workspacev2'),
     path.join(cwd, 'mais-agent-studio-workspace'),
-    path.join(cwd, '.claude', 'skills', 'mais-agent-studio-workspace'),
-    path.join(cwd, 'skills', 'mais-agent-studio-workspace')
+    path.join(cwd, '.claude', 'skills', 'mais-agent-studio-workspace')
   ];
 
   for (const candidate of candidates) {

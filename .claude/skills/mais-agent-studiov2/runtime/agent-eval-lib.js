@@ -245,8 +245,9 @@ function validateModelField(fm, tier, errors, warnings) {
     warnings.push(`Unknown tier "${tier}" - cannot validate model`);
     return;
   }
-  if (fm.model !== expected) {
-    errors.push(`model "${fm.model}" expected "${expected}" for tier "${tier}"`);
+  const allowed = Array.isArray(expected) ? expected : [expected];
+  if (!allowed.includes(fm.model)) {
+    errors.push(`model "${fm.model}" expected one of "${allowed.join(', ')}" for tier "${tier}"`);
   }
 }
 
@@ -419,11 +420,13 @@ function validateVersionSection(body, tier, agentName, metadata) {
   const content = getSectionContent(body, 'VERSION').join(' ').toLowerCase();
   const meta = metadata[agentName] || {};
   const codename = (meta.codename || '').toLowerCase();
-  const model = (TIER_MODEL[normalizedTier] || '').toLowerCase();
+  const models = Array.isArray(TIER_MODEL[normalizedTier])
+    ? TIER_MODEL[normalizedTier].map(model => String(model).toLowerCase())
+    : [String(TIER_MODEL[normalizedTier] || '').toLowerCase()];
   const hasVersionContent = content.length > 0;
   const hasTier = hasVersionContent && content.includes(normalizedTier);
   const hasCodename = codename ? content.includes(codename) : false;
-  const hasModel = model ? content.includes(model) : false;
+  const hasModel = models.some(model => model && content.includes(model));
   const hasAgentName = hasVersionContent && content.includes(agentName.toLowerCase());
   const valid = hasVersionContent && hasTier && hasAgentName && hasModel;
   let reason = null;

@@ -7,7 +7,7 @@
 
 const { gradeTask, applyAntiInflation, classifyDefects,
   scoreBF, scoreSD, scoreTE, scoreOQ, scoreEH, scoreAP,
-  scoreDQ, scoreRA, scoreCO, scoreTX } = require('../../scripts/hardening/agent-grader');
+  scoreDQ, scoreRA, scoreCO, scoreTX } = require('../runtime/agent-grader');
 
 let passed = 0;
 let failed = 0;
