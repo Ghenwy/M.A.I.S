@@ -1,5 +1,37 @@
 # MAIS+ Brandbook (AI-First, Claude-Code-First)
 
+---
+## !! AI DEFAULT MODE -- READ THIS FIRST !!
+---
+
+```
+DEFAULT MODE = LIGHT. Always. Unless explicitly instructed otherwise.
+
+LIGHT palette:
+  bg        = #FFFFFF / #F7FBFF / #FAFAFA
+  text      = #212121
+  CTA       = #6DBE45  (green -- PRIMARY action color)
+  link      = #0E76BC  (blue -- links and states ONLY)
+  border    = #E8E8E8
+  surface   = #FFFFFF
+
+DARK palette -- ONLY when user says "dark mode":
+  bg        = #0B0B45 (mais-navy)   <- DARK MODE BG, NOT light
+  elevated  = #15155C
+  text      = #FFFFFF
+
+SURFACE RATIOS (general/default variant):
+  White / Neutral = 80%  <- dominant, always
+  Green           = 15%  <- CTAs, accents, icons
+  Blue            =  5%  <- links, borders, states only
+
+WRONG: navy background + white text (that is dark mode -- do not use by default)
+WRONG: blue as dominant surface color in any variant except "systems"
+RIGHT: white canvas + green CTA + blue links
+```
+
+---
+
 > **Machine-readable SOT**: `./tokens.json` -- This markdown is human documentation.
 > To rebuild derived outputs: `node .claude/core/scripts/assets/build-tokens.js`
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 13:29 UTC                                                                   Total Commits: 554  
+|  Generated: 2026-03-13 14:25 UTC                                                                   Total Commits: 555  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 554 commits | 190 features | 154 fixes | Last: 13 mar 2026
+[R] 555 commits | 191 features | 154 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   280 commits  (40.0/day)
-|     Last 30d:  554 commits  (18.5/day)
-|     Last 90d:  554 commits  (6.2/day)
+|     Last 7d:   274 commits  (39.1/day)
+|     Last 30d:  555 commits  (18.5/day)
+|     Last 90d:  555 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (95)
 |   ------------------------------------------------------------------------
-|   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
 |   [4aaaf948] 06/03 - feat(github): Phase 1 foundation hardening — hexagonal modularization + 11 features
@@ -123,11 +122,10 @@
 |   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
 |   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
+|   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
 |
-|   [!] FIX (94)
+|   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
-|   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
 |   [c9de33ce] 05/03 - fix(webos): rate limiter 429 + theme toggle + MetricsService singleton
 |   [5db7417b] 05/03 - fix(mais-dashboard): 9 boss-feedback fixes -- greens, data keys, terminal, layout
 |   [4998a301] 05/03 - fix(mais-dashboard): round2 -- donut math, agent-usage widget, heatmap layout, telegram a...
@@ -239,9 +237,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (14)
+|   [#] DOCS (13)
 |   ------------------------------------------------------------------------
-|   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
@@ -256,9 +253,8 @@
 |   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
 |   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
 |
-|   [+] TEST (8)
+|   [+] TEST (7)
 |   ------------------------------------------------------------------------
-|   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
 |   [488d82e2] 06/03 - test(dashboard): harden N-02 WCAG assertions post-audit-remediation
 |   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
@@ -271,10 +267,8 @@
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (46)
+|   [~] CHORE (44)
 |   ------------------------------------------------------------------------
-|   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
-|   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
 |   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
 |   [6e8938be] 05/03 - chore(framework): sync 2026-03-05 session -- metrics, reports, sequences, cache
 |   [49dd004e] 05/03 - chore(gitignore): untrack 50 auto-generated runtime artifacts
@@ -334,12 +328,13 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 17 commit(s)
-|       [*] NEW: 4
-|       [!] FIX: 5
-|       [~] CHORE: 4
+|   [CAL] Thu, Mar 5 - 24 commit(s)
+|       [*] NEW: 5
+|       [!] FIX: 7
+|       [~] CHORE: 6
 |       [=] OTHER: 3
-|       [#] DOCS: 1
+|       [#] DOCS: 2
+|       [+] TEST: 1
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
@@ -402,7 +397,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 409/1000
+|                                   Auto-generated from git log | Lines: 404/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
