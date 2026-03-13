@@ -2,9 +2,12 @@ name: Test Strategy - MAIS+ v2.0
 
 on:
   push:
-    branches: [main, feature/**, bugfix/**]
+    branches: [master, feature/**, bugfix/**]
   pull_request:
-    branches: [main]
+    branches: [master]
+
+permissions:
+  contents: read
 
 env:
   # Node 22 aligns with test.yml and health.yml.
@@ -18,6 +21,7 @@ jobs:
   unit-tests:
     name: Unit Tests (Vitest shard ${{ matrix.shard }}/${{ matrix.shard-total }})
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +36,9 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
 
       - name: Install root dependencies
         run: npm ci --prefer-offline --no-audit
