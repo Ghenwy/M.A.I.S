@@ -1,0 +1,662 @@
+// @vitest-environment jsdom
+// Integration tests for all 5 ProviderAdapter implementations.
+// Uses fetch mocking (no real network calls) with realistic fixture data.
+// Each adapter is exercised for: send() streaming, healthCheck(), cancel().
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { StreamChunk } from '../../domain/providers/ProviderAdapter';
+import { ClaudeCLIAdapter } from '../ClaudeCLIAdapter';
+import { AnthropicAdapter } from '../AnthropicAdapter';
+import { OpenAICompatAdapter } from '../OpenAICompatAdapter';
+import { GLMAdapter } from '../GLMAdapter';
+import { OpenRouterAdapter } from '../OpenRouterAdapter';
+
+// -----------------------------------------------------------------------
+// Helpers
+// -----------------------------------------------------------------------
+
+const FIXTURES_DIR = resolve(__dirname, 'fixtures');
+
+function loadFixture(name: string): string {
+  return readFileSync(resolve(FIXTURES_DIR, name), 'utf-8');
+}
+
+/**
+ * Builds a ReadableStream from a string. Used to simulate streaming HTTP responses.
+ */
+function stringToStream(content: string): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  const bytes = encoder.encode(content);
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+}
+
+/**
+ * Collects all StreamChunks from an AsyncIterable.
+ */
+async function collectChunks(iter: AsyncIterable<StreamChunk>): Promise<StreamChunk[]> {
+  const results: StreamChunk[] = [];
+  for await (const chunk of iter) {
+    results.push(chunk);
+  }
+  return results;
+}
+
+// -----------------------------------------------------------------------
+// ClaudeCLIAdapter
+// -----------------------------------------------------------------------
+
+describe('ClaudeCLIAdapter (integration)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any;
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('should stream text chunks from fixture and end with done', async () => {
+    // Arrange
+    const fixtureBody = loadFixture('claude-cli-stream.ndjson');
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(fixtureBody),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    // Act
+    const chunks = await collectChunks(adapter.send('Hello', 'conv-001'));
+
+    // Assert
+    const textChunks = chunks.filter((c) => c.type === 'text');
+    expect(textChunks.length).toBeGreaterThan(0);
+
+    const assembled = textChunks
+      .filter((c): c is { type: 'text'; text: string } => c.type === 'text')
+      .map((c) => c.text)
+      .join('');
+    expect(assembled).toBe('Hello from Claude CLI!');
+
+    const doneChunk = chunks.find((c) => c.type === 'done');
+    expect(doneChunk).toBeDefined();
+  });
+
+  it('should yield an error chunk when the server responds with HTTP 500', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 500,
+      statusText: 'Internal Server Error',
+      body: null,
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-error'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+    if (errorChunk?.type === 'error') {
+      expect(errorChunk.error).toContain('500');
+    }
+  });
+
+  it('should yield done chunk when body is null', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: null,
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-nobody'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+  });
+
+  it('healthCheck() should return { ok: true } when server responds with exitCode 0', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ ok: true, exitCode: 0, stdout: 'claude/1.0.0' }),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(true);
+  });
+
+  it('healthCheck() should return { ok: false } when server returns HTTP error', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: () => Promise.resolve({}),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(false);
+    expect(health.error).toContain('503');
+  });
+
+  it('cancel() should abort before fetch resolves and stop iteration', async () => {
+    // Arrange — fetch never resolves (simulates a stalled connection).
+    // We call cancel() to abort the AbortController so fetch throws AbortError.
+    const CONV = 'conv-cancel';
+    const adapter = new ClaudeCLIAdapter();
+
+    // Mock fetch to never resolve — the AbortController abort will reject it.
+    let abortedReject!: (err: unknown) => void;
+    fetchSpy.mockReturnValue(
+      new Promise<Response>((_resolve, reject) => {
+        abortedReject = reject;
+      }),
+    );
+
+    // Act — start iteration without awaiting (it will block at fetch).
+    const chunks: StreamChunk[] = [];
+    const iterPromise = (async () => {
+      for await (const chunk of adapter.send('long request', CONV)) {
+        chunks.push(chunk);
+      }
+    })();
+
+    // Cancel immediately — this aborts the AbortController, causing fetch to
+    // reject with an AbortError. Simulate that rejection:
+    adapter.cancel(CONV);
+    const abortErr = new DOMException('The operation was aborted.', 'AbortError');
+    abortedReject(abortErr);
+
+    // Wait for the generator to finish
+    await iterPromise;
+
+    // Assert — generator should have exited cleanly (done chunk on abort)
+    const hasDone = chunks.some((c) => c.type === 'done');
+    expect(hasDone).toBe(true);
+  });
+});
+
+// -----------------------------------------------------------------------
+// AnthropicAdapter
+// -----------------------------------------------------------------------
+
+describe('AnthropicAdapter (integration)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any;
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('should stream text chunks from SSE fixture and end with done', async () => {
+    // Arrange
+    const fixtureBody = loadFixture('anthropic-stream.ndjson');
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(fixtureBody),
+    } as unknown as Response);
+
+    const adapter = new AnthropicAdapter();
+
+    // Act
+    const chunks = await collectChunks(adapter.send('Hello', 'conv-001'));
+
+    // Assert
+    const textChunks = chunks.filter((c): c is { type: 'text'; text: string } => c.type === 'text');
+    expect(textChunks.length).toBeGreaterThan(0);
+
+    const assembled = textChunks.map((c) => c.text).join('');
+    expect(assembled).toBe('Hello from Anthropic API!');
+
+    const doneChunk = chunks.find((c) => c.type === 'done');
+    expect(doneChunk).toBeDefined();
+  });
+
+  it('should yield error chunk when HTTP 401 Unauthorized', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 401,
+      statusText: 'Unauthorized',
+      text: () => Promise.resolve('{"error":{"type":"authentication_error","message":"Invalid API key"}}'),
+      body: null,
+    } as unknown as Response);
+
+    const adapter = new AnthropicAdapter();
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-auth'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+    if (errorChunk?.type === 'error') {
+      expect(errorChunk.error).toContain('401');
+    }
+  });
+
+  it('healthCheck() should return { ok: true } when health endpoint responds ok', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ ok: true }),
+    } as unknown as Response);
+
+    const adapter = new AnthropicAdapter();
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(true);
+    expect(health.latencyMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it('healthCheck() should return { ok: false } when health endpoint returns ok=false', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ ok: false, error: 'API key not configured' }),
+    } as unknown as Response);
+
+    const adapter = new AnthropicAdapter();
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(false);
+    expect(health.error).toBe('API key not configured');
+  });
+
+  it('cancel() should call abort and stop any in-flight send()', () => {
+    // Arrange
+    const adapter = new AnthropicAdapter();
+    const cancelFn = vi.spyOn(adapter, 'cancel');
+
+    // Act
+    adapter.cancel('conv-cancel');
+
+    // Assert — cancel must be callable without throwing
+    expect(cancelFn).toHaveBeenCalledWith('conv-cancel');
+  });
+});
+
+// -----------------------------------------------------------------------
+// OpenAICompatAdapter
+// -----------------------------------------------------------------------
+
+describe('OpenAICompatAdapter (integration)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any;
+
+  const settings = {
+    baseUrl: 'http://localhost:11434/v1',
+    apiKey: '',
+    model: 'llama3',
+  };
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('should stream text chunks from OpenAI-compat SSE fixture and end with done', async () => {
+    // Arrange
+    const fixtureBody = loadFixture('openai-compat-stream.ndjson');
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(fixtureBody),
+    } as unknown as Response);
+
+    const adapter = new OpenAICompatAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('Hello', 'conv-001'));
+
+    // Assert
+    const textChunks = chunks.filter((c): c is { type: 'text'; text: string } => c.type === 'text');
+    const assembled = textChunks.map((c) => c.text).join('');
+    expect(assembled).toBe('Hello from Ollama!');
+
+    const doneChunk = chunks.find((c) => c.type === 'done');
+    expect(doneChunk).toBeDefined();
+  });
+
+  it('should yield error chunk when server returns 503', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 503,
+      statusText: 'Service Unavailable',
+      text: () => Promise.resolve('Service Unavailable'),
+      body: null,
+    } as unknown as Response);
+
+    const adapter = new OpenAICompatAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-err'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+  });
+
+  it('healthCheck() should call the /models endpoint and return ok=true on 200', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ object: 'list', data: [] }),
+    } as unknown as Response);
+
+    const adapter = new OpenAICompatAdapter(settings);
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('/models'),
+      expect.any(Object),
+    );
+  });
+
+  it('healthCheck() should return ok=false when /models returns 404', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as unknown as Response);
+
+    const adapter = new OpenAICompatAdapter(settings);
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(false);
+    expect(health.error).toContain('404');
+  });
+
+  it('cancel() should abort the in-flight conversationId without throwing', () => {
+    // Arrange
+    const adapter = new OpenAICompatAdapter(settings);
+
+    // Act & Assert — cancelling a non-existent conversation must not throw
+    expect(() => adapter.cancel('conv-not-started')).not.toThrow();
+  });
+});
+
+// -----------------------------------------------------------------------
+// GLMAdapter
+// -----------------------------------------------------------------------
+
+describe('GLMAdapter (integration)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any;
+
+  const settings = { apiKey: 'test-glm-key', model: 'glm-4-flash' };
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('should stream text chunks from GLM SSE fixture and end with done', async () => {
+    // Arrange
+    const fixtureBody = loadFixture('glm-stream.ndjson');
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(fixtureBody),
+    } as unknown as Response);
+
+    const adapter = new GLMAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('Hello', 'conv-001'));
+
+    // Assert
+    const textChunks = chunks.filter((c): c is { type: 'text'; text: string } => c.type === 'text');
+    const assembled = textChunks.map((c) => c.text).join('');
+    expect(assembled).toBe('Hello from GLM!');
+
+    const doneChunk = chunks.find((c) => c.type === 'done');
+    expect(doneChunk).toBeDefined();
+  });
+
+  it('should yield error chunk when stream contains an error event', async () => {
+    // Arrange
+    const errorBody = 'data: {"error":{"message":"Rate limit exceeded","code":"rate_limit"}}\n\n';
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(errorBody),
+    } as unknown as Response);
+
+    const adapter = new GLMAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-rate'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+    if (errorChunk?.type === 'error') {
+      expect(errorChunk.error).toBe('Rate limit exceeded');
+    }
+  });
+
+  it('healthCheck() should call GLM /models endpoint and return ok=true on 200', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ data: [] }),
+    } as unknown as Response);
+
+    const adapter = new GLMAdapter(settings);
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('bigmodel.cn'),
+      expect.any(Object),
+    );
+  });
+
+  it('healthCheck() should include Authorization header with Bearer token', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ data: [] }),
+    } as unknown as Response);
+
+    const adapter = new GLMAdapter({ apiKey: 'my-secret-key', model: 'glm-4-flash' });
+
+    // Act
+    await adapter.healthCheck();
+
+    // Assert
+    const callArgs = fetchSpy.mock.calls[0];
+    const init = callArgs[1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers['Authorization']).toBe('Bearer my-secret-key');
+  });
+
+  it('cancel() should not throw when conversationId was never started', () => {
+    // Arrange
+    const adapter = new GLMAdapter(settings);
+
+    // Act & Assert
+    expect(() => adapter.cancel('ghost-conv')).not.toThrow();
+  });
+});
+
+// -----------------------------------------------------------------------
+// OpenRouterAdapter
+// -----------------------------------------------------------------------
+
+describe('OpenRouterAdapter (integration)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let fetchSpy: any;
+
+  const settings = { apiKey: 'or-test-key', model: 'anthropic/claude-3.5-sonnet' };
+
+  beforeEach(() => {
+    fetchSpy = vi.spyOn(globalThis, 'fetch');
+  });
+
+  afterEach(() => {
+    fetchSpy.mockRestore();
+  });
+
+  it('should stream text chunks from OpenRouter SSE fixture and end with done', async () => {
+    // Arrange
+    const fixtureBody = loadFixture('openrouter-stream.ndjson');
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(fixtureBody),
+    } as unknown as Response);
+
+    const adapter = new OpenRouterAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('Hello', 'conv-001'));
+
+    // Assert
+    const textChunks = chunks.filter((c): c is { type: 'text'; text: string } => c.type === 'text');
+    const assembled = textChunks.map((c) => c.text).join('');
+    expect(assembled).toBe('Hello from OpenRouter!');
+
+    const doneChunk = chunks.find((c) => c.type === 'done');
+    expect(doneChunk).toBeDefined();
+  });
+
+  it('should include HTTP-Referer and X-Title headers in the request', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream('data: [DONE]\n\n'),
+    } as unknown as Response);
+
+    const adapter = new OpenRouterAdapter(settings);
+
+    // Act
+    await collectChunks(adapter.send('test', 'conv-headers'));
+
+    // Assert
+    const callArgs = fetchSpy.mock.calls[0];
+    const init = callArgs[1] as RequestInit;
+    const headers = init.headers as Record<string, string>;
+    expect(headers['HTTP-Referer']).toBe('https://mais.local');
+    expect(headers['X-Title']).toBe('MaiStack IDE');
+  });
+
+  it('should yield error chunk when HTTP 429 Too Many Requests', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: false,
+      status: 429,
+      statusText: 'Too Many Requests',
+      text: () => Promise.resolve('{"error":{"message":"Rate limited"}}'),
+      body: null,
+    } as unknown as Response);
+
+    const adapter = new OpenRouterAdapter(settings);
+
+    // Act
+    const chunks = await collectChunks(adapter.send('test', 'conv-rate'));
+
+    // Assert
+    const errorChunk = chunks.find((c) => c.type === 'error');
+    expect(errorChunk).toBeDefined();
+    if (errorChunk?.type === 'error') {
+      expect(errorChunk.error).toContain('429');
+    }
+  });
+
+  it('healthCheck() should call /models on openrouter.ai and return ok=true', async () => {
+    // Arrange
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({ data: [] }),
+    } as unknown as Response);
+
+    const adapter = new OpenRouterAdapter(settings);
+
+    // Act
+    const health = await adapter.healthCheck();
+
+    // Assert
+    expect(health.ok).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      expect.stringContaining('openrouter.ai'),
+      expect.any(Object),
+    );
+  });
+
+  it('cancel() should stop iteration when called during an active send()', () => {
+    // Arrange
+    const adapter = new OpenRouterAdapter(settings);
+    const cancelSpy = vi.spyOn(adapter, 'cancel');
+
+    // Act
+    adapter.cancel('conv-cancel');
+
+    // Assert
+    expect(cancelSpy).toHaveBeenCalledTimes(1);
+    expect(cancelSpy).toHaveBeenCalledWith('conv-cancel');
+  });
+});

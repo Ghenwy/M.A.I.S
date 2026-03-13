@@ -29,8 +29,8 @@ describe('DesktopIcons', () => {
     const icons = new DesktopIcons(parent, bus);
     const container = parent.querySelector('#os-desktop-icons');
     const items = container?.querySelectorAll('[data-desktop-icon]');
-    // 8 shortcuts defined in DESKTOP_SHORTCUTS (includes mais-dashboard)
-    expect(items?.length).toBe(8);
+    // 10 shortcuts defined in DESKTOP_SHORTCUTS (includes maistack + maistack-git added in SP-04)
+    expect(items?.length).toBe(10);
     icons.destroy();
     document.body.removeChild(parent);
   });

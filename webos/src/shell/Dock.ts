@@ -96,6 +96,30 @@ export const BUILT_IN_APPS: AppManifest[] = [
     permissions: { vfs: 'read', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
     keywords: ['dashboard', 'monitoring', 'agents', 'memory', 'mais', 'executor'],
   },
+  {
+    id: 'maistack',
+    name: 'MaiStack',
+    version: '1.0.0',
+    description: 'AI-first IDE chat app -- chat with Claude, manage sessions, browse project files',
+    icon: 'maistack',
+    category: 'productivity',
+    entrypoint: 'apps/maistack/index',
+    windowDefaults: { width: 1100, height: 750, minWidth: 700, minHeight: 500, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
+    keywords: ['ai', 'chat', 'ide', 'claude', 'maistack', 'assistant'],
+  },
+  {
+    id: 'maistack-git',
+    name: 'MaiStack Git',
+    version: '1.0.0',
+    description: 'Git operations window -- status, diff, log, branches, commit, push, pull',
+    icon: 'maistack-git',
+    category: 'productivity',
+    entrypoint: 'apps/maistack/git-index',
+    windowDefaults: { width: 680, height: 600, minWidth: 480, minHeight: 400, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', ipc: ['theme:change', 'window:focus'] },
+    keywords: ['git', 'version-control', 'maistack', 'diff', 'commit'],
+  },
 ];
 
 export const ICON_SVG: Record<string, string> = {
@@ -107,6 +131,8 @@ export const ICON_SVG: Record<string, string> = {
   monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  'maistack': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>`,
+  'maistack-git': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`,
 };
 
 export class ShellDock {

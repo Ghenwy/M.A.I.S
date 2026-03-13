@@ -1,0 +1,30 @@
+// PORT-001: ProviderAdapter - hexagonal port for AI provider adapters.
+// Pure domain interface - no infrastructure imports.
+
+export interface SendOptions {
+  model?: string;
+  systemPrompt?: string;
+  temperature?: number;
+}
+
+export interface StreamChunk {
+  type: 'text' | 'tool_use' | 'tool_result' | 'error' | 'done';
+  text?: string;
+  toolName?: string;
+  toolInput?: unknown;
+  error?: string;
+}
+
+export interface HealthStatus {
+  ok: boolean;
+  latencyMs?: number;
+  error?: string;
+}
+
+export interface ProviderAdapter {
+  readonly id: string;
+  readonly name: string;
+  send(message: string, conversationId: string, opts?: SendOptions): AsyncIterable<StreamChunk>;
+  healthCheck(): Promise<HealthStatus>;
+  cancel(conversationId: string): void;
+}

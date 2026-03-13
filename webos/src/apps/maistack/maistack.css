@@ -1,0 +1,183 @@
+/*
+ * MaiStack IDE — Brandbook CSS
+ * Light mode default. Dark toggle via .dark class on .maistack-app container.
+ * All colors via CSS custom properties — never hardcoded in component styles.
+ * Extends WebOS base tokens (--os-*) with MaiStack-specific IDE tokens (--ms-*).
+ */
+
+/* ── MaiStack IDE tokens (light mode defaults) ───────────────────────────── */
+.maistack-app {
+  /* Layout */
+  --ms-sidebar-width: 250px;
+  --ms-run-panel-height: 200px;
+  --ms-toolbar-height: 40px;
+  --ms-input-height: auto;
+
+  /* Typography */
+  --ms-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'Cascadia Code', monospace;
+  --ms-font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ms-font-size-code: 13px;
+  --ms-font-size-ui: 13px;
+
+  /* Motion */
+  --ms-transition: 150ms ease;
+
+  /* Bubble tokens — light mode */
+  --ms-bubble-user-bg: var(--os-accent, #3b82f6);
+  --ms-bubble-user-text: #fff;
+  --ms-bubble-ai-bg: var(--os-surface, #f8f9fa);
+  --ms-bubble-ai-text: var(--os-text, #111827);
+  --ms-bubble-border: var(--os-border, #e5e7eb);
+
+  /* Code block — light mode */
+  --ms-code-bg: #f4f4f5;
+  --ms-code-text: #18181b;
+  --ms-code-header-bg: #e4e4e7;
+  --ms-code-border: #d4d4d8;
+
+  /* Toolbar */
+  --ms-toolbar-bg: var(--os-surface, #f8f9fa);
+  --ms-toolbar-border: var(--os-border, #e5e7eb);
+
+  /* Input area */
+  --ms-input-bg: var(--os-bg, #fff);
+  --ms-input-border: var(--os-border, #e5e7eb);
+  --ms-input-focus-border: var(--os-accent, #3b82f6);
+
+  /* Sidebar */
+  --ms-sidebar-bg: var(--os-surface, #f8f9fa);
+  --ms-sidebar-border: var(--os-border, #e5e7eb);
+  --ms-sidebar-item-hover: color-mix(in srgb, var(--os-accent, #3b82f6) 8%, transparent);
+  --ms-sidebar-item-active: color-mix(in srgb, var(--os-accent, #3b82f6) 14%, transparent);
+
+  /* Status badge */
+  --ms-badge-running: var(--os-info, #3b82f6);
+  --ms-badge-success: var(--os-success, #22c55e);
+  --ms-badge-error: var(--os-error, #ef4444);
+
+  /* Shadows */
+  --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.08);
+  --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+/* ── Dark mode overrides via .dark on .maistack-app ─────────────────────── */
+.maistack-app.dark {
+  /* Bubble tokens — dark mode */
+  --ms-bubble-user-bg: hsl(221, 83%, 53%);
+  --ms-bubble-user-text: #fff;
+  --ms-bubble-ai-bg: hsl(220, 13%, 18%);
+  --ms-bubble-ai-text: hsl(220, 10%, 90%);
+  --ms-bubble-border: hsl(220, 10%, 26%);
+
+  /* Code block — dark mode */
+  --ms-code-bg: hsl(220, 14%, 13%);
+  --ms-code-text: hsl(220, 10%, 88%);
+  --ms-code-header-bg: hsl(220, 14%, 10%);
+  --ms-code-border: hsl(220, 10%, 22%);
+
+  /* Toolbar — dark mode */
+  --ms-toolbar-bg: hsl(220, 13%, 14%);
+  --ms-toolbar-border: hsl(220, 10%, 22%);
+
+  /* Input — dark mode */
+  --ms-input-bg: hsl(220, 13%, 12%);
+  --ms-input-border: hsl(220, 10%, 24%);
+
+  /* Sidebar — dark mode */
+  --ms-sidebar-bg: hsl(220, 13%, 14%);
+  --ms-sidebar-border: hsl(220, 10%, 22%);
+
+  /* Shadows — dark mode */
+  --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.32);
+  --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.48);
+}
+
+/* ── Base reset scoped to .maistack-app ─────────────────────────────────── */
+.maistack-app *,
+.maistack-app *::before,
+.maistack-app *::after {
+  box-sizing: border-box;
+}
+
+.maistack-app {
+  font-family: var(--ms-font-ui);
+  font-size: var(--ms-font-size-ui);
+  line-height: 1.5;
+  color: var(--os-text, #111827);
+  background: var(--os-bg, #fff);
+}
+
+/* ── Code / monospace elements ───────────────────────────────────────────── */
+.maistack-app code,
+.maistack-app pre,
+.maistack-app kbd,
+.maistack-app samp {
+  font-family: var(--ms-font-mono);
+  font-size: var(--ms-font-size-code);
+}
+
+.maistack-app pre {
+  margin: 0;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+/* ── Scrollbar styling (scoped, subtle) ─────────────────────────────────── */
+.maistack-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.maistack-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.maistack-app ::-webkit-scrollbar-thumb {
+  background: var(--os-border, #d1d5db);
+  border-radius: 3px;
+}
+
+.maistack-app ::-webkit-scrollbar-thumb:hover {
+  background: var(--os-text-secondary, #9ca3af);
+}
+
+/* ── Focus-visible baseline — all interactive elements in MaiStack ───────── */
+.maistack-app :focus-visible {
+  outline: 2px solid var(--os-accent, #3b82f6);
+  outline-offset: 2px;
+}
+
+/* Buttons and inputs reset inherited outline suppression */
+.maistack-app button:focus:not(:focus-visible),
+.maistack-app input:focus:not(:focus-visible),
+.maistack-app textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ── Reduced motion: disable all animations inside .maistack-app ─────────── */
+@media (prefers-reduced-motion: reduce) {
+  .maistack-app *,
+  .maistack-app *::before,
+  .maistack-app *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Link baseline ───────────────────────────────────────────────────────── */
+.maistack-app a {
+  color: var(--os-accent, #3b82f6);
+  text-decoration: underline;
+}
+
+.maistack-app a:hover {
+  opacity: 0.85;
+}
+
+/* ── Selection color ─────────────────────────────────────────────────────── */
+.maistack-app ::selection {
+  background: color-mix(in srgb, var(--os-accent, #3b82f6) 30%, transparent);
+  color: var(--os-text, #111827);
+}

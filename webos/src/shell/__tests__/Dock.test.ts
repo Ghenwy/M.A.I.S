@@ -14,8 +14,8 @@ function makeEventBus(): EventBus {
 }
 
 describe('BUILT_IN_APPS', () => {
-  it('should have exactly 8 entries', () => {
-    expect(BUILT_IN_APPS).toHaveLength(8);
+  it('should have exactly 10 entries (includes maistack + maistack-git added in SP-04)', () => {
+    expect(BUILT_IN_APPS).toHaveLength(10);
   });
 
   it('should include terminal app', () => {
