@@ -1,5 +1,10 @@
 ---
 description: Backend rules for external calls, persistence, module boundaries, async/concurrency, observability, lifecycle, and config validation across services, libraries, and scripts
+id: RULE-BACK-001
+domain: backend
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # Backend Rules -- MAIS+ v10.3.2
 

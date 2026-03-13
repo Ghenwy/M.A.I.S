@@ -1,5 +1,10 @@
 ---
 description: Documentation rules for language selection, ASCII 7-bit operational output, code comments (WHY not WHAT), ADRs, changelog, API contracts, and evidence requirements
+id: RULE-ALL-005
+domain: all
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # Documentation Rules -- MAIS+ v10.3.2
 
