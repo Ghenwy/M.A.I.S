@@ -20,6 +20,9 @@ const { parseFrontmatter } = require('../shared/frontmatter-parser');
 const { ensureDir } = require('../shared/file-utils');
 const { detectTier, PHASE3_WEIGHTS, TIER_ACTIVE_DIMENSIONS } = require('./agent-eval-lib');
 const { gradeTask, applyAntiInflation, classifyDefects } = require('./agent-grader');
+const { CONTRACT, SKILL_DIR, WORKSPACE_DIR, REPORTS_DIR, AUTO_DEFENSE_TASKS_PATH } = require('./studio-contract');
+const { computeConfidence } = require('./confidence-scoring');
+const { applyLearningLoop } = require('./learning-loop');
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -30,17 +33,9 @@ const TIER_TIMEOUTS = {
   challenger: 300000
 };
 
-const TASKS_PATH = path.join(
-  getProjectRoot(),
-  '.claude/skills/mais-agent-studio/references/benchmark-tasks.md'
-);
+const TASKS_PATH = path.join(SKILL_DIR, 'references', 'benchmark-tasks.md');
 
 const AGENTS_DIR = path.join(getProjectRoot(), '.claude/agents');
-
-const REPORTS_DIR = path.join(
-  getProjectRoot(),
-  '.claude/Framework/reports/agent-eval'
-);
 
 // ─── readFileSafe ─────────────────────────────────────────────────────────────
 
@@ -65,7 +60,7 @@ function readFileSafe(filePath) {
  */
 function loadTasks() {
   const content = readFileSafe(TASKS_PATH);
-  if (!content) { return []; }
+  if (!content) { return loadAutoDefenseTasks(); }
 
   const blocks = content.split(/^### /m).slice(1);
   const tasks = [];
@@ -75,7 +70,18 @@ function loadTasks() {
     if (task) { tasks.push(task); }
   }
 
-  return tasks;
+  return tasks.concat(loadAutoDefenseTasks());
+}
+
+function loadAutoDefenseTasks() {
+  const raw = readFileSafe(AUTO_DEFENSE_TASKS_PATH);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed.tasks) ? parsed.tasks : [];
+  } catch (_error) {
+    return [];
+  }
 }
 
 /**
@@ -371,6 +377,8 @@ function generateReport({ agentName, tier, domain, phase3Result, previousReport 
     domain,
     timestamp:        generatedAt,
     generated_at:     generatedAt,
+    origin:           'v2-native',
+    contract_version: CONTRACT.version,
     phase1_score:     null,
     phase2_score:     null,
     phase3_score:     phase3Result.score,
@@ -382,6 +390,10 @@ function generateReport({ agentName, tier, domain, phase3Result, previousReport 
     token_budget_max: null,
     token_compliant:  null,
     tasks:            phase3Result.taskResults || [],
+    confidence:       null,
+    stability:        null,
+    grader_divergence: null,
+    learning_events:  [],
     filename,
     phase3: {
       score:         phase3Result.score,
@@ -393,6 +405,26 @@ function generateReport({ agentName, tier, domain, phase3Result, previousReport 
     comparison
   };
 
+  const suiteManifestPath = path.join(WORKSPACE_DIR, 'suite_manifest.json');
+  const confidence = computeConfidence({
+    currentScore: phase3Result.score,
+    previousScore: previousReport && previousReport.phase3 ? previousReport.phase3.score : null,
+    deltas: [],
+    taskGradings: (phase3Result.taskResults || []).map(taskResult => ({
+      evidence: (taskResult.gradedResult && taskResult.gradedResult.evidence) || {}
+    })),
+    validationErrorsCount: 0,
+    report,
+    runManifestPresent: false,
+    suiteManifestPresent: fs.existsSync(suiteManifestPath)
+  });
+  report.confidence = confidence;
+  report.stability = confidence.factors.stability;
+  report.grader_divergence = confidence.factors.grader_divergence;
+
+  fs.writeFileSync(filePath, JSON.stringify(report, null, 2), 'utf8');
+  const learning = applyLearningLoop({ report, workspaceDir: WORKSPACE_DIR });
+  report.learning_events = learning.learningEvents;
   fs.writeFileSync(filePath, JSON.stringify(report, null, 2), 'utf8');
   return report;
 }
@@ -433,6 +465,7 @@ if (require.main === module) {
 
 module.exports = {
   loadTasks,
+  loadAutoDefenseTasks,
   filterTasks,
   loadAgentManifest,
   detectDomain,

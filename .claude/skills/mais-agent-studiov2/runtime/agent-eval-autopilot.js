@@ -18,6 +18,7 @@ const { parseFrontmatter } = require('../shared/frontmatter-parser');
 const { readJson, ensureDir } = require('../shared/file-utils');
 const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
 const { nowIso, parseCommonArgs } = require('./hardening-utils');
+const { REPORTS_DIR } = require('./studio-contract');
 const lib = require('./agent-eval-lib');
 
 // ============================================================
@@ -26,7 +27,6 @@ const lib = require('./agent-eval-lib');
 
 const PROJECT_ROOT = getProjectRoot();
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude', 'agents');
-const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval');
 
 // ============================================================
 // LOAD PHASE

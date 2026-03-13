@@ -1,9 +1,10 @@
-# Grading System -- mais-agent-studio v2.0.0
+# Grading System -- mais-agent-studiov2 v2.0.0
 
 Robust, realistic, multi-dimensional agent quality scoring.
 
 Design principle: an agent that only passes static checks but fails real execution should score
 C or lower. S+ must be earned with evidence across all dimensions -- never by structure alone.
+Confidence is reported separately from grade and reflects trust in the benchmark process itself.
 
 ---
 
@@ -232,6 +233,24 @@ If Phase 3 skipped:
   -- Mathematical ceiling: 30 + 20 = 50. Cap is grade C.
   -- Phase 3 is required to reach B or above.
 ```
+
+## Confidence Scoring
+
+Confidence does not change the grade directly. It tells you how much to trust the run.
+
+Inputs:
+- Stability between comparable runs
+- Divergence between heuristic and LLM grading
+- Artifact integrity (report + manifests + contract metadata)
+- Grading consistency (evidence completeness + validation errors)
+
+Bands:
+- High: 85-100
+- Medium: 65-84
+- Guarded: 45-64
+- Low: 0-44
+
+Low confidence means: inspect the benchmark before using it as rewrite input.
 
 ---
 

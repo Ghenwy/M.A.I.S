@@ -7,9 +7,14 @@
 // using grading-protocol.md chain-of-thought analysis.
 // This bridge connects that LLM output to the existing report pipeline.
 
+const fs = require('fs');
+const path = require('path');
 const { PHASE3_WEIGHTS, TIER_ACTIVE_DIMENSIONS } = require('./agent-eval-lib');
-const { applyAntiInflation, classifyDefects } = require('./agent-grader');
+const { gradeTask, applyAntiInflation, classifyDefects } = require('./agent-grader');
 const { aggregateResults, generateReport } = require('./agent-benchmark-runner');
+const { REPORTS_DIR, WORKSPACE_DIR } = require('./studio-contract');
+const { computeConfidence } = require('./confidence-scoring');
+const { applyLearningLoop } = require('./learning-loop');
 
 // Generic evidence strings that provide no real proof.
 const GENERIC_EVIDENCE_PATTERNS = [
@@ -109,10 +114,16 @@ function computeTaskScore(scores, tier) {
  * @param {string} tier
  * @returns {object} taskResult
  */
-function buildTaskResultFromLLM(taskGrading, taskDef, tier) {
+function buildTaskResultFromLLM(taskGrading, taskDef, tier, agentManifest = {}) {
   const scores = taskGrading.scores || {};
   const task_score = computeTaskScore(scores, tier);
   const defects = classifyDefects(scores, tier);
+  const heuristic = gradeTask({
+    agentOutput: taskGrading.agentOutput || '',
+    taskDef: taskDef || { prompt: '', goodOutput: '', primaryDimensions: [] },
+    agentManifest,
+    tier
+  });
 
   const gradedResult = {
     scores,
@@ -130,7 +141,8 @@ function buildTaskResultFromLLM(taskGrading, taskDef, tier) {
     timedOut: false,
     runnabilityGap: false,
     durationMs: taskGrading.durationMs || 0,
-    gradedResult: adjusted
+    gradedResult: adjusted,
+    heuristicScore: heuristic.task_score
   };
 }
 
@@ -200,6 +212,7 @@ function assembleBenchmarkReport({
   previousReport
 }) {
   const taskResults = [];
+  let validationErrorsCount = 0;
 
   for (let i = 0; i < taskGradings.length; i++) {
     const grading = taskGradings[i];
@@ -207,8 +220,9 @@ function assembleBenchmarkReport({
 
     const validation = validateTaskGrading(grading, tier);
     const normalizedGrading = validation.normalized;
+    validationErrorsCount += validation.errors.length;
 
-    const taskResult = buildTaskResultFromLLM(normalizedGrading, taskDef, tier);
+    const taskResult = buildTaskResultFromLLM(normalizedGrading, taskDef, tier, {});
     taskResults.push(taskResult);
   }
 
@@ -227,6 +241,26 @@ function assembleBenchmarkReport({
   report.phase2_score = phase2Score;
   report.final_score  = composite.finalScore;
   report.grade        = composite.grade;
+  const deltas = taskResults
+    .filter(taskResult => typeof taskResult.heuristicScore === 'number' && taskResult.gradedResult)
+    .map(taskResult => Math.abs(taskResult.heuristicScore - taskResult.gradedResult.task_score));
+  report.confidence = computeConfidence({
+    currentScore: phase3Result.score,
+    previousScore: previousReport && previousReport.phase3 ? previousReport.phase3.score : null,
+    deltas,
+    taskGradings,
+    validationErrorsCount,
+    report,
+    runManifestPresent: false,
+    suiteManifestPresent: fs.existsSync(path.join(WORKSPACE_DIR, 'suite_manifest.json'))
+  });
+  report.stability = report.confidence.factors.stability;
+  report.grader_divergence = report.confidence.factors.grader_divergence;
+  const learning = applyLearningLoop({ report, workspaceDir: WORKSPACE_DIR });
+  report.learning_events = learning.learningEvents;
+  if (report.filename) {
+    fs.writeFileSync(path.join(REPORTS_DIR, report.filename), JSON.stringify(report, null, 2), 'utf8');
+  }
 
   return { report, composite, taskResults };
 }
@@ -294,9 +328,6 @@ module.exports = {
 
 /* istanbul ignore next */
 if (require.main === module) {
-  const fs   = require('fs');
-  const path = require('path');
-
   const argv = process.argv.slice(2);
 
   function getArg(flag) {
