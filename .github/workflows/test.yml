@@ -6,9 +6,13 @@ name: Tests
 
 on:
   push:
-    branches: [master, main, feature/*, develop]
+    branches: [master, main, feature/*, bugfix/*, develop]
   pull_request:
     branches: [master, main, develop]
+
+permissions:
+  contents: read
+  security-events: write
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -16,6 +20,7 @@ concurrency:
 
 jobs:
   test:
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -75,6 +80,7 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     name: Security Scan
 
     steps:
@@ -94,7 +100,7 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@0.28.0
         continue-on-error: true
         with:
           scan-type: 'fs'
@@ -122,6 +128,7 @@ jobs:
 
   bundle-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: Bundle Size Check
 
     steps:
@@ -133,6 +140,9 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -143,30 +153,44 @@ jobs:
 
       - name: Check bundle size
         run: |
-          # Define max bundle size (1MB = 1048576 bytes)
-          MAX_SIZE=1048576
+          # PERF-001: total JS budget + per-chunk budget (700KB from vite.config.ts)
+          MAX_TOTAL_JS=1572864   # 1.5MB total JS budget (current: ~442KB)
+          MAX_SINGLE_JS=716800   # 700KB per-chunk (PERF-001 goal in vite.config.ts:42)
 
-          # Find the main bundle file (adjust path based on your build output)
-          BUNDLE_PATH=$(find webos/dist -name "*.js" -type f | head -1)
-
-          if [ -z "$BUNDLE_PATH" ]; then
-            echo "ERROR: No bundle file found in webos/dist"
+          JS_DIR="webos/dist/assets"
+          if [ ! -d "$JS_DIR" ]; then
+            echo "FAIL: Build output directory $JS_DIR not found"
             exit 1
           fi
 
-          # Get actual size in bytes
-          BUNDLE_SIZE=$(stat -f%z "$BUNDLE_PATH" 2>/dev/null || stat -c%s "$BUNDLE_PATH" 2>/dev/null)
+          # Tally every JS chunk and flag oversized ones
+          TOTAL_JS=0
+          OVERSIZED=""
+          for f in "$JS_DIR"/*.js; do
+            [ -f "$f" ] || continue
+            SIZE=$(stat -c%s "$f" 2>/dev/null || stat -f%z "$f" 2>/dev/null)
+            TOTAL_JS=$((TOTAL_JS + SIZE))
+            BASENAME=$(basename "$f")
+            echo "  $BASENAME: $SIZE bytes"
+            if [ "$SIZE" -gt "$MAX_SINGLE_JS" ]; then
+              OVERSIZED="${OVERSIZED}  OVER: $BASENAME ($SIZE bytes > ${MAX_SINGLE_JS} limit)\n"
+            fi
+          done
 
-          echo "Bundle: $BUNDLE_PATH"
-          echo "Size: $BUNDLE_SIZE bytes"
-          echo "Limit: $MAX_SIZE bytes"
-          echo "Percentage: $(echo "scale=2; $BUNDLE_SIZE * 100 / $MAX_SIZE" | bc)%"
+          echo ""
+          echo "Total JS: $TOTAL_JS bytes (limit: $MAX_TOTAL_JS)"
+          echo "Budget used: $(echo "scale=1; $TOTAL_JS * 100 / $MAX_TOTAL_JS" | bc)%"
 
-          if [ "$BUNDLE_SIZE" -gt "$MAX_SIZE" ]; then
-            echo "FAIL: Bundle exceeds 1MB limit"
-            echo "Over by: $((BUNDLE_SIZE - MAX_SIZE)) bytes"
-            exit 1
+          FAILED=0
+          if [ "$TOTAL_JS" -gt "$MAX_TOTAL_JS" ]; then
+            echo "FAIL: Total JS ($TOTAL_JS bytes) exceeds $MAX_TOTAL_JS byte limit"
+            FAILED=1
           fi
+          if [ -n "$OVERSIZED" ]; then
+            printf "FAIL: Oversized chunks:\n%b" "$OVERSIZED"
+            FAILED=1
+          fi
+          [ "$FAILED" -eq 1 ] && exit 1
 
           echo "PASS: Bundle within size limits"
 
