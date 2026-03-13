@@ -1,0 +1,10 @@
+{
+  "schema": "rsi-history.v1",
+  "version": "v1",
+  "producer": "manual-repair",
+  "generated_at": "2026-03-12T18:05:00.000Z",
+  "checksum": "d801aa1fb7ddcc330a5e3173372ea6af4a3d08ec58074478e85aa5603e926658",
+  "data": {
+    "entries": []
+  }
+}

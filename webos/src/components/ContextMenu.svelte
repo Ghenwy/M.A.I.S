@@ -108,7 +108,7 @@
   .context-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 5000;
+    z-index: var(--z-modal-backdrop);
   }
 
   .context-menu {
@@ -117,7 +117,7 @@
     padding: var(--os-space-1) 0;
     border-radius: var(--os-radius-md);
     outline: none;
-    z-index: 5001;
+    z-index: var(--z-popover);
     animation: os-panel-slide-down var(--os-dur-fast) var(--os-ease-decelerate);
   }
 
@@ -141,6 +141,17 @@
   .context-item.active {
     background: var(--os-accent);
     color: var(--os-accent-on);
+  }
+
+  .context-item:focus-visible {
+    /* WCAG 2.4.7: visible focus indicator for keyboard navigation in menu */
+    outline: none;
+    background: var(--os-accent-subtle);
+    box-shadow: inset 0 0 0 1px var(--os-border-focus);
+  }
+
+  .context-item.active:focus-visible {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.40);
   }
 
   .context-item.disabled {
@@ -174,5 +185,10 @@
     height: 1px;
     margin: var(--os-space-1) 0;
     background: var(--os-border-subtle);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .context-menu { animation: none; }
+    .context-item { transition: none; }
   }
 </style>

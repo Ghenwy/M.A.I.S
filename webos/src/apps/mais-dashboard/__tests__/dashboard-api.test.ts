@@ -74,6 +74,12 @@ async function fetchPlanWorkload(): Promise<unknown> {
   return res.json();
 }
 
+/** Replicated from: AgentStudioPanel.svelte -> loadData() */
+async function fetchAgentStudioSummary(): Promise<unknown> {
+  const res = await fetch('/api/agent-studio/summary');
+  return res.json();
+}
+
 /** Replicated from TokenTrendsWidget.svelte -> fetchData() */
 async function fetchTokenTrends(period: string): Promise<unknown> {
   const res = await fetch(`/api/token/usage-trends?period=${period}`);
@@ -232,6 +238,22 @@ describe('fetchPlanWorkload', () => {
     await fetchPlanWorkload();
     const calledUrl = (fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
     expect(calledUrl).toBe('/api/plan/workload');
+  });
+});
+
+describe('fetchAgentStudioSummary', () => {
+  beforeEach(() => { vi.stubGlobal('fetch', makeFetchMock({ ok: true, data: { workspaces: {} } })); });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('should call /api/agent-studio/summary', async () => {
+    await fetchAgentStudioSummary();
+    const calledUrl = (fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
+    expect(calledUrl).toBe('/api/agent-studio/summary');
+  });
+
+  it('should return the response json body', async () => {
+    const result = await fetchAgentStudioSummary();
+    expect(result).toEqual({ ok: true, data: { workspaces: {} } });
   });
 });
 

@@ -33,18 +33,12 @@ function cleanupTestDb() {
   }
 }
 
-/**
- * Sleep helper for async tests
- */
-function sleep(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
 describe('trends-store - SQLite Operations', async (t) => {
   before(async () => {
     cleanupTestDb();
+    // init() configures WAL mode synchronously (better-sqlite3) or via promise
+    // (sqlite3). Either way, awaiting it is sufficient — no sleep needed.
     await init();
-    await sleep(100); // Give WAL time to initialize
   });
 
   after(async () => {
@@ -91,9 +85,11 @@ describe('trends-store - SQLite Operations', async (t) => {
   });
 
   await test('getLatest - should retrieve latest snapshot per category', async () => {
-    // Add a new category to avoid conflicts
+    // Add a new category to avoid conflicts.
+    // getLatest() uses MAX(id) per category — no sleep needed between inserts:
+    // AUTOINCREMENT guarantees the second insert gets a higher id regardless
+    // of wall-clock time (AP-QA-005: removed sleep(10)).
     await saveSnapshot({ category: 'sessions', tokens: 25000, files_count: 5 });
-    await sleep(10);
     await saveSnapshot({ category: 'sessions', tokens: 26000, files_count: 5 });
 
     const latest = await getLatest();

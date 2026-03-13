@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-11 11:57 UTC                                                                   Total Commits: 488  
+|  Generated: 2026-03-13 10:32 UTC                                                                   Total Commits: 547  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 488 commits | 160 features | 134 fixes | Last: 11 mar 2026
+[R] 547 commits | 189 features | 150 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   315 commits  (45.0/day)
-|     Last 30d:  488 commits  (16.3/day)
-|     Last 90d:  488 commits  (5.4/day)
+|     Last 7d:   277 commits  (39.6/day)
+|     Last 30d:  547 commits  (18.2/day)
+|     Last 90d:  547 commits  (6.1/day)
 |
 +======================================================================================================================
 
@@ -26,38 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (96)
 |   ------------------------------------------------------------------------
-|   [b3f7de16] 03/03 - feat(prompts): library enhancement epic — 97 to 184 prompts
-|   [e2ee4dce] 03/03 - feat(skills): add mais-gitlab-actions skill + GitLab API playbook
-|   [9d839d4a] 03/03 - feat(agents): add v2 agent hierarchy vision + 10x strategic analysis
-|   [5ceff0ea] 03/03 - feat(agents): complete v2 tier templates + composition architecture
-|   [06a57870] 03/03 - feat(agents): update COMPOSICION DE AGENTES to v2.1 with corrected LOC budgets
-|   [a7676513] 03/03 - feat(agents): implement MAIS+ v2.1 agent hierarchy — 34 agents in 4 tiers
-|   [e9477416] 03/03 - feat(agents): rewrite mais_front_two (Validation Diamond SSR/a11y/i18n) + mais_back_two (...
-|   [a3abf74a] 03/03 - feat(agents): D1-D2 enterprise elevation — mais_cto CDIS + 7 Masters diamond selection + ADR
-|   [14a8077c] 03/03 - feat(agents): D3 enterprise elevation — 10 Diamonds heartbeat check + performance gates
-|   [6b53a4e8] 03/03 - feat(agents): D4 enterprise elevation — 14 Emeralds heartbeat write + lint gates
-|   [d2895d3a] 03/03 - feat(agents): D+E -- Master ENTERPRISE elevation (68-76 -> 80+) + sec_two OWASP/pentest/c...
-|   [cc00c54f] 04/03 - feat(agents): upgrade mais_cto frontmatter to MUST BE USED pattern v2.1.6
-|   [94bb32e7] 04/03 - feat(agents): translate mais_cto body to English — 11% token savings
-|   [d6c8c3d6] 04/03 - feat(agents): translate all 33 agents to English + apply H5/H7 patterns
-|   [0e7f68f9] 04/03 - feat(agents): upgrade 7 Masters frontmatter to Technical Leader pattern v2.1.6
-|   [ccca6f7b] 04/03 - feat(agents): upgrade 12 Diamonds frontmatter to Senior Engineer pattern v2.1.6
-|   [0d51830c] 04/03 - feat(agents): upgrade 14 Emeralds frontmatter to Specialist pattern v2.1.6
-|   [b18a6b8b] 04/03 - feat(agents): Masters LOC reduction Phase 1+2+3 — 7 Masters 246-282 -> 205-238 LOC
-|   [5094eeb1] 04/03 - feat(agents): Diamond LOC reduction Phase 4 -- 8 Diamonds to target
-|   [500e2fa7] 04/03 - feat(agents): Emerald LOC reduction Phase 5 -- 14 Emeralds to target
-|   [11b2f986] 04/03 - feat(commands): migrate agent refs to v2.1.1 -- no functional changes
-|   [2515cf67] 04/03 - feat(framework): migrate agent refs to v2.1.1 -- skills, tests, templates, prompts
-|   [1fbd382b] 04/03 - feat(agents): remove mais-learn from all 34 agents + 37-skill audit
-|   [0dbe1fc0] 04/03 - feat(audit): enrich skills-agent audit with fitness analysis, evidence, decision matrix
-|   [d3496a02] 04/03 - feat(tokens): create tokens.json SOT + build-tokens.js + cascade updates (GC1)
-|   [51cf6be1] 04/03 - feat(icons): add Svelte 5 icon component library 24 icons (GC2)
-|   [38d920ca] 04/03 - feat(pipeline): add asset optimization build pipeline with SVGO+sharp (GC3)
-|   [c1f2c992] 04/03 - feat(design-system): brand token pipeline + living style guide (#31)
-|   [bb7ef8b1] 05/03 - feat(rules): MAIS+ Rules Engine — Issue #32 (14 features, 3 phases)
-|   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
@@ -125,36 +95,38 @@
 |   [9cd2cc11] 10/03 - feat(agent-lab): extend server API, UI polish + sync agent specs
 |   [62c7ef58] 10/03 - feat(memory): add MEMORY.md for mais_back_one architecture and testing details
 |   [3a611502] 10/03 - feat(agent-lab): pipeline history UI, routes + benchmark refinements
+|   [837c7a29] 11/03 - feat: Agent Lab RSI pipeline, Dashboard redesign, CI green, ESM/CJS fix
+|   [20455534] 11/03 - feat(skills): add mais-agent-studio skill with full benchmark system
+|   [7529ec9a] 11/03 - feat(hardening): migrate agent validation from LOC to token budgets
+|   [1e3d64b7] 11/03 - feat(hardening): add tier detection and Phase 3 weight tables
+|   [fef521b5] 11/03 - feat(benchmark): re-tag emerald tasks and fix escalation language
+|   [91ab8807] 11/03 - feat(grading): implement tier-aware grading system v2.0
+|   [867a0a3d] 11/03 - feat(grading): implement tier-aware agent grader with 10 dimensions
+|   [e90b6bd2] 11/03 - feat(benchmark): implement tier-aware benchmark runner
+|   [5536756b] 11/03 - feat(skill): update mais-agent-studio Phase 3 with tier detection
+|   [e9f36aa4] 11/03 - feat(benchmark): implement LLM-driven intelligent grading protocol
+|   [c52b5ca5] 12/03 - feat(skills): upgrade mais-agent-studio to v1.2.2 with token-center targeting
+|   [3566d11b] 12/03 - feat(mais-agent-studio): add DASHBOARD mode with visual tracking
+|   [1caaab91] 12/03 - feat(agents): migrate 9 Emerald worker agents to skeleton format within token budget
+|   [bad42679] 12/03 - feat(auth): implement JWT authentication middleware (BACK-04)
+|   [fffbceac] 12/03 - feat(Modal): add accessible dialog component with a11y fixes
+|   [993425ae] 12/03 - feat(agents): migrate remaining 5 Emerald workers to skeleton v10.3.2
+|   [ac4c6234] 12/03 - feat(agents): correct mais_front_worker_one and mais_front_worker_two (CORRECT mode C/B)
+|   [d0975bf8] 12/03 - feat(backend): add bulk insert endpoint with transaction support (BACK-W3-03)
+|   [e7e8e0f3] 12/03 - feat(middleware): implement in-memory rate limiter (100 req / 15 min per IP)
+|   [de18529e] 12/03 - feat(agents): CORRECT cycle Equipo 3 -- back_worker_one P2, ops_docs P0(gap), qa_w2 P0(gap)
+|   [35bccddd] 12/03 - feat(agents): promote mais_qa_worker_two and mais_ops_docs_worker_one to sonnet
+|   [9186c431] 12/03 - feat(agents): promote and correct mais_qa_worker_two + mais_ops_docs_worker_one
+|   [d1961e2f] 12/03 - feat(webos): replace autopilot scores with LLM benchmark grades in dashboard
+|   [3f24aae6] 12/03 - feat: MAIS+ v10.3.2 — framework hardening, webOS capabilities, agent-lab refactor, policy...
+|   [8627bf45] 12/03 - feat: Add comprehensive integration test reports for authentication service
+|   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
+|   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
+|   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
+|   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |
-|   [!] FIX (101)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
-|   [551db62b] 03/03 - fix(agents): P0 — escalation-matrix routing loop + qa->security + children bidirectionality
-|   [b606fd30] 03/03 - fix(agents): deduplicate mais_tech_excell Performance Profiling + TypeScript sections
-|   [bdf6d690] 03/03 - fix(agents): P0 -- ADR dedup (4 Masters) + front_one ownership + sec_two shared pool
-|   [7f0d34dc] 03/03 - fix(agents): P1 -- Prisma fix + ADR path + E2E removal + taxonomy conflicts + PASO numbering
-|   [8245119b] 03/03 - fix(agents): GAP -- LOC enforcement + escalation symmetry + @axe-core + AP-SEC-006/007/008
-|   [be5620d8] 04/03 - fix(agents): v2.1.3 — 10 P1 resolved + BLOCK-002 + operational artifacts
-|   [8e6a9ec4] 04/03 - fix(agents): v2.1.4 — Sprint 1 audit remediation (7 findings + indexer bugfix)
-|   [c58ec9c3] 04/03 - fix(agents): v2.1.5 — 5 P1 audit remediation for ENTERPRISE tier
-|   [513416ee] 04/03 - fix(agents): v2.1.6 — Sprint 2 remediation 3 weakest Emeralds to ENTERPRISE
-|   [45b57c13] 04/03 - fix(agents): standardize Masters post-LOC-reduction -- Emerald recovery + contract placem...
-|   [98c33815] 04/03 - fix(agents): micro-fix LOW findings post audit -- mais_front_two + mais_back_two
-|   [558a4f2d] 04/03 - fix(agents): Phase 6 -- resolve NEW-F1 to NEW-F6 across 20 agents
-|   [ee9e9d5c] 04/03 - fix(agents): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
-|   [5fbd23e2] 04/03 - fix(commands): close GAP-A/B/C in mais_council -- hierarchy alignment
-|   [5a29bfc4] 04/03 - fix(commands): close GAP-001/002/003/004/005 -- HB_CMD + AP-QA-005 + ZT5
-|   [321e2806] 04/03 - fix(core/scripts): migrate agent refs to v2.1.1 -- 8 scripts, no logic changes
-|   [49c5f5e4] 04/03 - fix(scripts): migrate agent refs to v2.1.1 -- build + plan-creator scripts
-|   [4dbd40ce] 04/03 - fix(playbooks): update gitlab.md version from v10.2.1 to v10.3.2
-|   [fde7a711] 04/03 - fix(mais_start): install framework deps in .claude/core/ instead of PROJECT_ROOT
-|   [734c6385] 04/03 - fix(skills): remediate 12 findings from skills-agent-audit v2.0
-|   [32e948eb] 04/03 - fix(assets): add WCAG a11y to all SVGs, remove hardcoded dimensions (MR3+Gem4)
-|   [382a68c2] 04/03 - fix(assets): add wallpaper sync script, verify webos/public in sync (GC3-partial)
-|   [2c2af327] 05/03 - fix(rules-engine): cascade-config.js Gem7+GC2 modules + evidence-collector PROJECT_ROOT
-|   [9da380b4] 05/03 - fix(cleancode-gate): eliminate false positives in extractFunctions + nesting
-|   [1dc87f16] 05/03 - fix(audit): MAIS+ Full Technical Audit — 17 findings resolved
-|   [f7af310f] 05/03 - fix(audit): MAIS+ Full Technical Audit — 9 findings resolved
-|   [6c244a37] 05/03 - fix(ci): restore required master-tier sections in mais_front_master + rename ext sidecar
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
 |   [c9de33ce] 05/03 - fix(webos): rate limiter 429 + theme toggle + MetricsService singleton
@@ -229,18 +201,25 @@
 |   [d3312f02] 11/03 - fix(ci): repair failing test suites — guard deleted scripts, add skip helper, fix RSI CI ...
 |   [3dda614b] 11/03 - fix(ci): guard negative age in file-age-analyzer for CI clock skew
 |   [e89e9896] 11/03 - fix(ci): resolve bundle-check script and trivy SARIF upload failures
+|   [0941619d] 11/03 - fix(plan-creator): replace deleted stack-to-cleancode.js with yaml-loader in F2
+|   [3488c1c9] 11/03 - fix(infra): resolve broken launch-tui refs, vitest excludes, gitignore gaps
+|   [95f893e3] 11/03 - fix(infra): correct remaining launch-tui.js refs + REMED-10 WEBOS_ROOT warning
+|   [90ca5b36] 11/03 - fix(webos): resolve CORS port mismatch and hardcoded localhost in MemoryExplorer
+|   [04be5a77] 11/03 - fix(infra): remove launch-tui.sh from orphan cleanup list
+|   [36338d2e] 11/03 - fix(hardening): tighten TOKEN_HARD_BLOCK ranges to realistic agent sizes
+|   [9eaacd9e] 11/03 - fix(benchmark): correct tier inheritance, schema drift, escalation numbering, and cap for...
+|   [45562024] 11/03 - fix(benchmark): eliminate Phase 1 double-counting, add bridge CLI and JSON extraction
+|   [bb07b75a] 12/03 - fix(dashboard): resolve agent name placeholder in dashboard parser
+|   [5f2760bb] 12/03 - fix(agents): strengthen mais_ops_docs_worker_one SCOPE GATE step 0
+|   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
+|   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
+|   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
+|   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
+|   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
+|   [d60e8bae] 13/03 - fix(ci): resolve P0/P1 workflow issues + add dependency-review
 |
-|   [?] REFACTOR (24)
+|   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
-|   [4aa3d330] 03/03 - refactor(agents): backup v1 agents for v2 hierarchy migration
-|   [6f697a3a] 03/03 - refactor(agents): expand Emerald QA workers to 99-137 LOC with detailed execution specs
-|   [0ee325ee] 03/03 - refactor(agents): expand 6 Master agents to budget LOC (153-188)
-|   [f2e62bfc] 03/03 - refactor(agents): E/F spec alignment — shared/rules.md refs + LOC budgets + diamond.md v2...
-|   [0f6114c2] 04/03 - refactor(agents): v2.2 — frontmatter cleanup + backup consolidation + LOC budgets
-|   [f4d19d46] 04/03 - refactor(agents): mais_cto LOC reduction — 211 -> 200 body lines
-|   [b26bf4ad] 04/03 - refactor(agents): mais_cto frontmatter upgrade — MUST BE USED + skills pack
-|   [a867fe28] 04/03 - refactor(agents): hook/agent dedup — H2+H5+H7 mais_cto
-|   [c6849770] 04/03 - refactor(brandbook): restructure for density + hierarchy clarity (413 -> 346 LOC, -16.2%)
 |   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
 |   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
@@ -257,13 +236,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (17)
+|   [#] DOCS (15)
 |   ------------------------------------------------------------------------
-|   [9ad140f0] 03/03 - docs(agents): resolve registry + audit decisions in ReworkAgents.md v2.1
-|   [a5f84d15] 04/03 - docs(context): surgical update -- 9 stale refs fixed across 6 files
-|   [2b9f95b5] 04/03 - docs(inventario): surgical update v2026-03-04 -- 34 agents, 12 commands, skills 38
-|   [29578e57] 04/03 - docs(brandbook): add pre-built components reference — AI agents directed to template catalog
-|   [b804aca3] 04/03 - docs(brandbook): expand H) section with explicit snippets-utilizables catalog
 |   [dcbf4c8e] 05/03 - docs(output-styles): upgrade mais-marvis to v1.0 with 9 improvements
 |   [82eeebd6] 05/03 - docs(webos): update mais_webOS command -- add mais-dashboard + fix test counts
 |   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
@@ -276,8 +250,11 @@
 |   [8bcb1a80] 10/03 - docs(root): expand CLAUDE.md with anti-patterns, agent routing table, and WebOS context
 |   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
 |   [ce072f37] 10/03 - docs(prd): add Enterprise PRD for Agent Lab + RSI Loop (cli-agent-lab-0025)
+|   [4e93a73a] 11/03 - docs(templates): add Soft Warn Zone + Hard Block columns to decision-matrix
+|   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
+|   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
 |
-|   [+] TEST (6)
+|   [+] TEST (8)
 |   ------------------------------------------------------------------------
 |   [f6e19e75] 05/03 - test(webos): add mais-dashboard unit + E2E tests -- fix Dock.test length assertion
 |   [6fcd0c0c] 06/03 - test(e2e): add github dashboard full audit spec + fix A-05/A-06 selector bug
@@ -285,35 +262,15 @@
 |   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
 |   [aea83f3a] 09/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
+|   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
+|   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
 |   [$] STYLE (1)
 |   ------------------------------------------------------------------------
 |   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
-|   [~] CHORE (60)
+|   [~] CHORE (45)
 |   ------------------------------------------------------------------------
-|   [deffd777] 03/03 - chore(cache): gitignore tfidf-index.json + compact JSON output
-|   [20b785e5] 03/03 - chore(agents): stage remaining v2 artifacts — tech_worker + changelog + skills index
-|   [ab05010c] 03/03 - chore(framework): v2.1.1 operational artifacts — sequences, metrics, certifications
-|   [63a3f0df] 03/03 - chore(agents): F -- sync loc_budget post-remediation all 34 agents
-|   [e80e4709] 03/03 - chore(framework): v2.1.2 operational artifacts — CHANGELOG, metrics, certifications, skil...
-|   [3ab9d9be] 04/03 - chore(reports): v2.1.5 tripartite audit reports + operational metrics
-|   [2cf78202] 04/03 - chore(index): regenerate agents.json — production certification v2.1.5
-|   [7a5e28fd] 04/03 - chore(agents): regenerate agents.json index post v2.1.6 upgrade
-|   [3cdfda48] 04/03 - chore(changelog): update CHANGELOG + metrics post Phase 5
-|   [af5484d4] 04/03 - chore(audit): Third Audit MAIS+ Agents v2.1.6 post Phase 1-5
-|   [8c3185f6] 04/03 - chore(audit): final audit v2.1.7 -- 34 agents ENTERPRISE 87.6 + issue #21 fourth entry
-|   [4237d37e] 04/03 - chore(metrics): embed audit v2.1.7 results in daily aggregate 2026-03-04
-|   [1edfd3a9] 04/03 - chore(context): surgical update context_tree v1.0.0->v1.1.0 -- 17 stale fields
-|   [3aced7a0] 04/03 - chore(metrics): update daily aggregate timestamp + remove ReworkAgents.md
-|   [6bde1dc2] 04/03 - chore(metrics): update daily aggregate 2026-03-04 + CHANGELOG sync
-|   [a016fed5] 04/03 - chore(release): version bump 10.2.2 -> 10.3.2 across 196 files
-|   [83f29c84] 04/03 - chore(framework): sync state, cleanup legacy software specs, add 10x research docs
-|   [705e9892] 04/03 - chore(assets): unify brand color palette across 69 SVGs (Gem7+MR1)
-|   [535e05ab] 05/03 - chore(framework): update indexes, reports, metrics post-issues-30-31-32
-|   [c288835d] 05/03 - chore(framework): update indexes and metrics post-audit-2026-03-05
-|   [28503184] 05/03 - chore(framework): update runtime state + metrics post-PR-34
-|   [1af8b9a2] 05/03 - chore(merge): integrate post-PR-34 runtime state from feature/agents-refactor
 |   [dee57487] 05/03 - chore(metrics): update self-correction aggregate metrics 2026-03-05
 |   [0c5cb698] 05/03 - chore(framework): sync runtime state + docs + mais-start improvements -- post dashboard s...
 |   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
@@ -352,28 +309,49 @@
 |   [dd86a081] 10/03 - chore(infra): OOM guard + agent frontmatter sync + changelog
 |   [8849bb90] 10/03 - chore(agent-lab): add E2E report and test-results artifacts
 |   [3152e261] 11/03 - chore(config): sync settings.template.json with local configuration
+|   [cb460e11] 11/03 - chore(infra): sync auto-generated indexes and add agent prompt templates
+|   [2b7025a9] 11/03 - chore(webos): remove dead code — manifests, widgets, legacy terminal, seed scripts
+|   [72227d3b] 11/03 - chore(infra): sync skills index and changelog after mais-agent-studio
+|   [0a63ea1a] 11/03 - chore(infra): sync CHANGELOG and settings template post-issue-85
+|   [d599b79c] 11/03 - chore(infra): sync CHANGELOG, indexes, and checkpoints post-benchmark-v2
+|   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
+|   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
 |
-|   [=] OTHER (9)
+|   [=] OTHER (7)
 |   ------------------------------------------------------------------------
-|   [d7d86bae] 03/03 - Merge branch 'feature/issue-18-prompts-library-enhancement'
-|   [414debfd] 04/03 - security(rules): add SEC-TOKEN-001 hard rule for token exposure prevention
-|   [42ab18ee] 05/03 - Merge remote-tracking branch 'origin/master' into feature/assets-pipeline
-|   [a667cee5] 05/03 - Merge PR #34
 |   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
 |   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
 |   [9e1160e9] 10/03 - revert(vite): remove allowedHosts:true — security concern with tunnel exposure
 |   [3e688d7a] 10/03 - Merge branch 'worktree-agent-a28db944' into feature/dashboard
+|   [cfbb452c] 11/03 - Refactor code structure for improved readability and maintainability
+|   [00c940b6] 11/03 - Add grading system documentation and survey flows for mais-agent-studio
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Tue, Mar 3 - 8 commit(s)
-|       [=] OTHER: 3
-|       [~] CHORE: 2
-|       [!] FIX: 1
+|   [CAL] Thu, Mar 5 - 13 commit(s)
 |       [*] NEW: 2
+|       [!] FIX: 5
+|       [~] CHORE: 4
+|       [=] OTHER: 2
+|
+|   [CAL] Wed, Mar 4 - 57 commit(s)
+|       [!] FIX: 17
+|       [~] CHORE: 13
+|       [?] REFACTOR: 5
+|       [*] NEW: 17
+|       [=] OTHER: 1
+|       [#] DOCS: 4
+|
+|   [CAL] Tue, Mar 3 - 35 commit(s)
+|       [=] OTHER: 4
+|       [~] CHORE: 7
+|       [!] FIX: 6
+|       [*] NEW: 13
+|       [?] REFACTOR: 4
+|       [#] DOCS: 1
 |
 |   [CAL] Mon, Mar 2 - 57 commit(s)
 |       [+] TEST: 6
@@ -416,17 +394,11 @@
 |       [#] DOCS: 2
 |       [~] CHORE: 6
 |
-|   [CAL] Thu, Feb 12 - 17 commit(s)
-|       [=] OTHER: 10
-|       [*] NEW: 5
-|       [?] REFACTOR: 1
-|       [#] DOCS: 1
-|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 433/1000
+|                                   Auto-generated from git log | Lines: 405/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

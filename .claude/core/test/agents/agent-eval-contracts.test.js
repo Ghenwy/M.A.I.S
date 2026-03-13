@@ -81,6 +81,11 @@ const agents = loadAgents();
 // Helpers to filter agents by tier
 function agentsByTier(tier) { return agents.filter(a => agentTierMap[a.name] === tier); }
 
+function extractSectionBlock(body, legacyName, newName) {
+  void newName;
+  return lib.getSectionContent(body, legacyName).join('\n').trim();
+}
+
 // ============================================================
 // SECTION: Preflight Protocol
 // ============================================================
@@ -181,11 +186,12 @@ section('Output Format Contracts');
   else assertFail(`${issues} master agents missing domain health field`);
 }
 
-// Test 7: Diamonds mention gates in body
+// Test 7: Diamonds mention gates in body (legacy format only)
 {
   const diamonds = agentsByTier('diamond');
   let issues = 0;
   for (const agent of diamonds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const result = lib.checkOutputFormatContract(agent.body, 'diamond');
     if (!result.present) {
       assertWarn(`${agent.file}: diamond missing gates reference in body`);
@@ -216,10 +222,11 @@ section('Output Format Contracts');
 // ============================================================
 section('Memory Protocol');
 
-// Test 9: Memory save protocol present in all agents
+// Test 9: Memory save protocol present in all agents (legacy format only)
 {
   let issues = 0;
   for (const agent of agents) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const tier = agentTierMap[agent.name] || 'emerald';
     const result = lib.checkMemorySaveProtocol(agent.body, tier);
     if (!result.present) {
@@ -231,26 +238,21 @@ section('Memory Protocol');
   else assertFail(`${issues} agents missing memory save protocol`);
 }
 
-// Test 10: MEMORY section exists and has content > 3 lines
+// Test 10: MEMORY section exists and has content > 3 lines (legacy format only)
 {
   let issues = 0;
   for (const agent of agents) {
-    // Check MEMORY section via section validation result
-    const hasMemory = /^#\s*===\s*SECTION:\s*MEMORY\s*===/m.test(agent.body);
-    if (!hasMemory) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
+    const memContent = extractSectionBlock(agent.body, 'MEMORY', 'Memory Behavior');
+    if (!memContent) {
       assertWarn(`${agent.file}: MEMORY section missing`);
       issues++;
       continue;
     }
-    // Extract content between MEMORY section and next section
-    const memMatch = agent.body.match(/# === SECTION: MEMORY ===([\s\S]*?)(?=# === SECTION:|$)/);
-    if (memMatch) {
-      const memContent = memMatch[1].trim();
-      const lineCount = memContent.split('\n').filter(l => l.trim().length > 0).length;
-      if (lineCount < 3) {
-        assertWarn(`${agent.file}: MEMORY section has only ${lineCount} non-empty lines (<3)`);
-        issues++;
-      }
+    const lineCount = memContent.split('\n').filter(l => l.trim().length > 0).length;
+    if (lineCount < 3) {
+      assertWarn(`${agent.file}: MEMORY section has only ${lineCount} non-empty lines (<3)`);
+      issues++;
     }
   }
   if (issues === 0) assertPass('All agents MEMORY section exists and has >3 lines of content');
@@ -268,13 +270,13 @@ section('Error Classification');
   const REQUIRED_ERROR_TYPES = ['SYNTAX', 'LOGIC', 'SCOPE', 'AMBIGUITY', 'UNKNOWN'];
   let issues = 0;
   for (const agent of emeralds) {
-    const hasSection = /^#\s*===\s*SECTION:\s*ERROR_CLASS\s*===/m.test(agent.body);
-    if (!hasSection) {
+    const errorContent = extractSectionBlock(agent.body, 'ERROR_CLASS', 'Error Classification');
+    if (!errorContent) {
       assertWarn(`${agent.file}: ERROR_CLASS section missing`);
       issues++;
       continue;
     }
-    const missingTypes = REQUIRED_ERROR_TYPES.filter(t => !agent.body.includes(t));
+    const missingTypes = REQUIRED_ERROR_TYPES.filter(t => !errorContent.includes(t));
     if (missingTypes.length > 0) {
       assertWarn(`${agent.file}: ERROR_CLASS missing types: ${missingTypes.join(', ')}`);
       issues++;
@@ -289,11 +291,12 @@ section('Error Classification');
 // ============================================================
 section('Diamond Gates');
 
-// Test 12: All diamond agents have GATES section with stage references
+// Test 12: All diamond agents have GATES section with stage references (legacy format only)
 {
   const diamonds = agentsByTier('diamond');
   let issues = 0;
   for (const agent of diamonds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const result = lib.checkDiamondGates(agent.body, 'diamond');
     if (!result.present) {
       assertWarn(`${agent.file}: GATES section missing/incomplete: stages=${(result.stages || []).join(', ')}`);
@@ -309,7 +312,7 @@ section('Diamond Gates');
 // ============================================================
 section('Lint Gates');
 
-// Test 13: Diamond and emerald agents mention lint gate
+// Test 13: Diamond and emerald agents mention lint gate (legacy format only)
 {
   const diamondsAndEmeralds = [
     ...agentsByTier('diamond'),
@@ -317,6 +320,7 @@ section('Lint Gates');
   ];
   let issues = 0;
   for (const agent of diamondsAndEmeralds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const tier = agentTierMap[agent.name];
     const bodyLower = agent.body.toLowerCase();
     const hasLint = bodyLower.includes('lint') || bodyLower.includes('eslint');

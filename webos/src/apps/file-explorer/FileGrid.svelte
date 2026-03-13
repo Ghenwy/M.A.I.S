@@ -128,4 +128,8 @@
     color: var(--os-text-muted);
     margin-top: var(--os-space-1);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .grid-item { transition: none; }
+  }
 </style>

@@ -483,4 +483,11 @@
     color: var(--os-text-primary);
     font-weight: var(--os-weight-semibold);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .calculator.shake { animation: none; }
+    .btn, .btn-function, .mode-toggle, .history-btn { transition: none; }
+    .btn:hover, .btn-function:hover { transform: none; }
+    .btn:active, .btn-function:active { transform: none; }
+  }
 </style>

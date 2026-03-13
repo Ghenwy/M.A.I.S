@@ -204,4 +204,8 @@
     font-size: var(--os-text-sm);
     text-align: right;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .file-row { transition: none; }
+  }
 </style>

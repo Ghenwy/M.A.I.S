@@ -30,7 +30,27 @@ jobs:
         run: npm ci
 
       - name: Framework Health (strict)
-        run: node .claude/core/scripts/hardening/framework-health.js --check all --output text --strict
+        run: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+
+      - name: Sync policy portfolio
+        run: node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json
+
+      - name: Policy Engine (production)
+        run: node .claude/core/scripts/hardening/policy-engine.js --profile production --output json --strict
+
+      - name: Sync policy claims
+        run: node .claude/core/scripts/hardening/policy-claims-sync.js --check --output json
 
       - name: Release Gate (production)
-        run: node .claude/core/scripts/hardening/release-gate.js --profile production --output text --strict
+        run: node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+
+      - name: Upload hardening artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardening-health-artifacts
+          path: |
+            .claude/Framework/reports/hardening/latest
+            .claude/Framework/reports/policy/latest
+            .claude/Framework/certifications
+          retention-days: 7

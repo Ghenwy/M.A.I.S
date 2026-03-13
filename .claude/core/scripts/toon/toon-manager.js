@@ -21,6 +21,7 @@
 const { encode, decode } = require('@toon-format/toon');
 const fs = require('fs');
 const path = require('path');
+const { unwrapVersionedDocument } = require('../shared/versioned-persistence');
 
 const PROJECT_ROOT = process.cwd();
 
@@ -43,7 +44,7 @@ class ToonManager {
 
     // Fallback: read JSON
     const jsonContent = fs.readFileSync(absolutePath, 'utf8');
-    const data = JSON.parse(jsonContent);
+    const data = unwrapVersionedDocument(JSON.parse(jsonContent));
 
     // Generate TOON cache for next time (async, non-blocking)
     this._generateCacheAsync(absolutePath, data);
@@ -57,7 +58,7 @@ class ToonManager {
     const toonStat = fs.statSync(toonPath);
     if (toonStat.mtime < jsonStat.mtime) return null;
     try {
-      return decode(fs.readFileSync(toonPath, 'utf8'));
+      return unwrapVersionedDocument(decode(fs.readFileSync(toonPath, 'utf8')));
     } catch (e) {
       console.warn(`[ToonManager] TOON decode error, falling back to JSON: ${e.message}`);
       return null;

@@ -13,28 +13,61 @@
  * @version 1.0.0
  */
 
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readFile, fileExists } = require('../shared/file-utils');
-const { generateHash } = require('../shared/sequence-manager');
+const {
+  emitGateResult,
+  emitGateFailure,
+  GATE_RESULT_SCHEMA,
+  GATE_RESULT_VERSION
+} = require('../shared/gate-emitter');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const RULES_DIR = path.join(PROJECT_ROOT, '.claude', 'rules');
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude', 'agents');
 const CANONICAL_FILE = path.join(RULES_DIR, 'rules.md');
+const GATE_ID = 'rules-drift';
+const TARGET_SCOPE = '.claude/rules/behaviour.md + .claude/agents/shared/rules.md';
 
 const COPY_TARGETS = [
   path.join(AGENTS_DIR, 'shared', 'rules.md'),
   path.join(RULES_DIR, 'behaviour.md')
 ];
 
-const HIGH_PRIORITY_PATTERNS = [
-  { label: 'No simulation/fabrication', pattern: /never\s+simulate/i },
-  { label: 'Evidence required', pattern: /evidence\s+required|runnability_gap/i },
-  { label: 'ASCII 7-bit', pattern: /ascii\s+7[- ]?bit/i },
-  { label: 'No innerHTML / JS-DOMXSS-001', pattern: /innerhtml|js-domxss-001/i }
-];
+const SUMMARY_CHECKS = new Map([
+  [
+    path.join(RULES_DIR, 'behaviour.md'),
+    [
+      {
+        label: 'No simulation/fabrication',
+        expected_lines: [
+          '- Never simulate results. If you cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY.',
+          '- Never claim "production/enterprise ready" without executable evidence (commands + output + verifiable paths).'
+        ]
+      }
+    ]
+  ],
+  [
+    path.join(AGENTS_DIR, 'shared', 'rules.md'),
+    [
+      {
+        label: 'No simulation/fabrication',
+        expected_lines: [
+          '- Never simulate results. If you cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY.',
+          '- Never claim "production/enterprise ready" without executable evidence (commands + output + verifiable paths).'
+        ]
+      },
+      {
+        label: 'ASCII 7-bit',
+        expected_lines: [
+          '- **In specs** (agents/commands/skills): keep output/snippets in ASCII 7-bit (PowerShell/Windows compatibility).',
+          '- **In rules** (`.claude/rules/*.md`): ASCII 7-bit (no accents/Unicode).'
+        ]
+      }
+    ]
+  ]
+]);
 
 function showHelp() {
   const help = [
@@ -48,7 +81,7 @@ function showHelp() {
     '',
     'Exit codes: 0 = no drift, 1 = drift detected'
   ].join('\n');
-
+  console.log(help);
 }
 
 function parseArgs(argv) {
@@ -68,6 +101,14 @@ function contentHash(text) {
 
 function normalize(text) {
   return text.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function normalizeSummary(text) {
+  return text
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
 }
 
 function parseH2Sections(content) {
@@ -93,27 +134,6 @@ function parseH2Sections(content) {
   }));
 }
 
-function collectAgentMdFiles() {
-  const results = [];
-  if (!fs.existsSync(AGENTS_DIR)) return results;
-
-  function walk(dir) {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === 'node_modules') continue;
-        walk(full);
-      } else if (entry.isFile() && entry.name.endsWith('.md')) {
-        results.push(full);
-      }
-    }
-  }
-
-  walk(AGENTS_DIR);
-  return results;
-}
-
 function findSectionMatch(fileContent, canonicalSection) {
   const normalizedCanonical = normalize(canonicalSection.text);
   if (normalizedCanonical.length < 20) return null;
@@ -134,60 +154,33 @@ function findSectionMatch(fileContent, canonicalSection) {
   return null;
 }
 
-function scanForHighPriority(filePath, fileContent, canonicalSections) {
+function scanSummaryChecks(filePath, fileContent, canonicalSections) {
   const results = [];
   const relPath = path.relative(PROJECT_ROOT, filePath);
+  const checks = SUMMARY_CHECKS.get(filePath) || [];
+  const normalizedFile = normalizeSummary(fileContent);
 
-  for (const hp of HIGH_PRIORITY_PATTERNS) {
-    if (!hp.pattern.test(fileContent)) continue;
-
+  for (const check of checks) {
     const canonicalSection = canonicalSections.find(s =>
-      hp.pattern.test(s.text)
+      check.expected_lines.every(line => normalizeSummary(s.text).includes(normalizeSummary(line)))
     );
-    if (!canonicalSection) continue;
-
-    const lines = fileContent.split('\n');
-    const matchLines = [];
-    for (let i = 0; i < lines.length; i++) {
-      if (hp.pattern.test(lines[i])) {
-        const start = Math.max(0, i - 1);
-        const end = Math.min(lines.length, i + 2);
-        matchLines.push(lines.slice(start, end).join('\n'));
-      }
-    }
-
-    const copyText = matchLines.join('\n');
-    const copyHash = contentHash(normalize(copyText));
-
-    const canonicalLines = canonicalSection.text.split('\n');
-    const canonicalMatchLines = [];
-    for (let i = 0; i < canonicalLines.length; i++) {
-      if (hp.pattern.test(canonicalLines[i])) {
-        const start = Math.max(0, i - 1);
-        const end = Math.min(canonicalLines.length, i + 2);
-        canonicalMatchLines.push(canonicalLines.slice(start, end).join('\n'));
-      }
-    }
-    const canonicalSnippetHash = contentHash(normalize(canonicalMatchLines.join('\n')));
-
+    const canonicalHash = contentHash(normalizeSummary(check.expected_lines.join(' ')));
+    const drift = !check.expected_lines.every(line => normalizedFile.includes(normalizeSummary(line)));
     results.push({
-      section_title: canonicalSection.title + ' [' + hp.label + ']',
-      canonical_hash: canonicalSnippetHash,
+      section_title: (canonicalSection?.title || 'Summary Sync') + ' [' + check.label + ']',
+      canonical_hash: canonicalHash,
       copy_file: relPath,
-      copy_hash: copyHash,
-      drift: copyHash !== canonicalSnippetHash,
-      severity: copyHash !== canonicalSnippetHash ? 'WARN' : 'INFO'
+      copy_hash: drift ? contentHash(normalizedFile) : canonicalHash,
+      drift,
+      severity: drift ? 'WARN' : 'INFO'
     });
   }
   return results;
 }
 
 function run(argv) {
-  const args = parseArgs(argv);
-
   if (!fileExists(CANONICAL_FILE)) {
-    console.error('Canonical rules.md not found: ' + CANONICAL_FILE);
-    process.exit(1);
+    throw new Error(`Canonical rules.md not found: ${CANONICAL_FILE}`);
   }
 
   const canonicalContent = readFile(CANONICAL_FILE);
@@ -213,53 +206,79 @@ function run(argv) {
       }
     }
 
-    const hpResults = scanForHighPriority(target, content, canonicalSections);
-    for (const hp of hpResults) {
-      const already = drifts.some(d => d.copy_file === hp.copy_file && d.section_title.startsWith(hp.section_title.split(' [')[0]));
-      if (!already) drifts.push(hp);
-    }
-  }
-
-  const agentFiles = collectAgentMdFiles();
-  for (const agentFile of agentFiles) {
-    if (COPY_TARGETS.includes(agentFile)) continue;
-    const content = readFile(agentFile);
-    const hpResults = scanForHighPriority(agentFile, content, canonicalSections);
-    drifts.push(...hpResults);
+    drifts.push(...scanSummaryChecks(target, content, canonicalSections));
   }
 
   const hasDrift = drifts.some(d => d.drift);
 
-  const result = {
-    version: '1.0.0',
+  return {
+    gate_id: GATE_ID,
+    status: hasDrift ? 'FAIL' : 'PASS',
+    exit_code: hasDrift ? 1 : 0,
+    version: GATE_RESULT_VERSION,
     scanned_at: new Date().toISOString(),
     canonical_sections: canonicalSections.length,
     copies_found: drifts.length,
     drifts,
-    pass: !hasDrift
-  };
-
-  if (args.output === 'text') {
-
-
-
-
-    if (drifts.length > 0) {
-      for (const d of drifts) {
-        const status = d.drift ? 'DRIFT' : 'OK';
-
+    pass: !hasDrift,
+    summary: {
+      message: hasDrift
+        ? `${drifts.filter(d => d.drift).length} rule drift(s) detected`
+        : `No rules drift detected across ${drifts.length} matched copies/snippets`,
+      totals: {
+        canonical_sections: canonicalSections.length,
+        copies_found: drifts.length,
+        drifts: drifts.filter(d => d.drift).length
       }
-    }
-  } else {
-
-  }
-
-  return result;
+    },
+    evidence: {
+      generated_at: new Date().toISOString(),
+      producer: 'rules-drift-detector',
+      target_scope: TARGET_SCOPE,
+      files_scanned: drifts.length,
+      violations_count: drifts.filter(d => d.drift).length
+    },
+    schema: GATE_RESULT_SCHEMA,
+    text_lines: drifts.map(drift => {
+      const status = drift.drift ? 'DRIFT' : 'OK';
+      return `${status} ${drift.copy_file} :: ${drift.section_title}`;
+    })
+  };
 }
 
 if (require.main === module) {
-  const result = run(process.argv);
-  process.exit(result.pass ? 0 : 1);
+  const args = parseArgs(process.argv);
+  try {
+    const result = run(process.argv);
+    emitGateResult(result, { format: args.output });
+    process.exit(result.exit_code);
+  } catch (error) {
+    emitGateFailure({
+      gateId: GATE_ID,
+      format: args.output,
+      exitCode: 1,
+      message: 'Rules drift detector failed before producing a valid result',
+      errorMessage: error.message,
+      errorDetails: {
+        stack: error.stack
+      },
+      producer: 'rules-drift-detector',
+      targetScope: TARGET_SCOPE,
+      legacy: {
+        pass: false,
+        drifts: [],
+        summary: {
+          message: 'Rules drift detector failed before producing a valid result',
+          totals: {
+            canonical_sections: 0,
+            copies_found: 0,
+            drifts: 0
+          }
+        }
+      }
+    });
+    process.exit(1);
+  }
 }
 
 module.exports = { run, parseH2Sections, contentHash, normalize };

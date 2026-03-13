@@ -1,0 +1,97 @@
+import * as fs from 'node:fs';
+import * as fsp from 'node:fs/promises';
+import * as path from 'node:path';
+import { capabilityError } from '../_shared/errors';
+import { err, ok, type Result } from '../_shared/result';
+
+export async function listDirectory(dirPath: string): Promise<Result<unknown[]>> {
+  try {
+    const entries = await fsp.readdir(dirPath, { withFileTypes: true });
+    const data = await Promise.all(
+      entries.map(async (entry) => {
+        const fullPath = path.join(dirPath, entry.name);
+        let size = 0;
+        let mtime = Date.now();
+        try {
+          const stat = await fsp.stat(fullPath);
+          size = stat.size;
+          mtime = stat.mtimeMs;
+        } catch {
+          // ignore per-entry stat failures
+        }
+
+        return {
+          name: entry.name,
+          path: fullPath,
+          type: entry.isDirectory() ? 'directory' : 'file',
+          size,
+          mtime,
+        };
+      })
+    );
+    return ok(data);
+  } catch (error) {
+    return err(capabilityError('FS_NOT_FOUND', 404, String(error), { path: dirPath }));
+  }
+}
+
+export async function readTextFile(filePath: string): Promise<Result<string>> {
+  try {
+    return ok(await fsp.readFile(filePath, 'utf-8'));
+  } catch (error) {
+    return err(capabilityError('FS_NOT_FOUND', 404, String(error), { path: filePath }));
+  }
+}
+
+export async function statFile(filePath: string): Promise<Result<unknown>> {
+  try {
+    const stat = await fsp.stat(filePath);
+    return ok({
+      name: path.basename(filePath),
+      path: filePath,
+      type: stat.isDirectory() ? 'directory' : 'file',
+      size: stat.size,
+      mtime: stat.mtimeMs,
+    });
+  } catch (error) {
+    return err(capabilityError('FS_NOT_FOUND', 404, String(error), { path: filePath }));
+  }
+}
+
+export function exists(filePath: string): Result<boolean> {
+  return ok(fs.existsSync(filePath));
+}
+
+export async function readRawFile(filePath: string): Promise<
+  Result<{ stat: fs.Stats; contentType: string; stream: fs.ReadStream }>
+> {
+  try {
+    const stat = await fsp.stat(filePath);
+    if (stat.isDirectory()) {
+      return err(
+        capabilityError('FS_IS_DIRECTORY', 400, 'Cannot serve directory as raw', { path: filePath })
+      );
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const mimeMap: Record<string, string> = {
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.webp': 'image/webp',
+      '.svg': 'image/svg+xml',
+      '.bmp': 'image/bmp',
+      '.ico': 'image/x-icon',
+      '.pdf': 'application/pdf',
+    };
+
+    return ok({
+      stat,
+      contentType: mimeMap[ext] || 'application/octet-stream',
+      stream: fs.createReadStream(filePath),
+    });
+  } catch (error) {
+    return err(capabilityError('FS_NOT_FOUND', 404, String(error), { path: filePath }));
+  }
+}

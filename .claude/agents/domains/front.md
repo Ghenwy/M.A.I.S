@@ -41,5 +41,23 @@ React 18+ / Vue 3 / Angular 17+ | TypeScript strict | Vite / Next.js | Tailwind 
 - Clash Display, Satoshi, Cormorant Garamond, DM Sans
 - PROHIBIDO: Inter, Roboto, Arial, system-ui como fuente principal
 
+## SSR/SSG Patterns
+- Next.js App Router: server components by default, 'use client' only when needed
+- Data fetching: server-side for initial data, client-side for interactive updates
+- Hydration: avoid mismatches (no Date.now() or Math.random() in render)
+- Streaming: Suspense boundaries for progressive loading of heavy components
+
+## Error Boundary Strategy
+- Top-level ErrorBoundary: catches unhandled component errors, shows fallback UI
+- Route-level boundaries: isolate failures to current page, nav remains functional
+- Async error handling: every fetch/mutation has loading + error + success states
+- Error reporting: structured log (component, error, stack, user action context)
+
+## Performance Monitoring
+- Core Web Vitals: LCP <2.5s, FID <100ms, CLS <0.1 (mandatory targets)
+- Bundle analysis: npx vite-bundle-visualizer or webpack-bundle-analyzer
+- Lighthouse CI: run on every PR, fail if score drops >5 points
+- Runtime: React DevTools Profiler for re-render detection, why-did-you-render for debug
+
 ---
 *MAIS+ Framework v2.1 | Domain Pack: Frontend*

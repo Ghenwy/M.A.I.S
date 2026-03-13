@@ -44,5 +44,41 @@ AAA pattern: // Arrange — // Act — // Assert
 - No variables globales entre tests
 - DB tests: transacciones rollback-on-cleanup
 
+## BDD Enforcement Details
+- describe: noun (component/module/function name)
+- context/describe nested: prepositional phrase ("when logged in", "with invalid input")
+- it: "should [verb] [expected outcome] when [condition]"
+- Bad: it('works') / it('test 1') / it('should be correct')
+- Good: it('should return 404 when user does not exist')
+- AAA separation: blank line between Arrange, Act, Assert blocks
+
+## Test Data Management
+- Factories: faker.js / @faker-js/faker for realistic data generation
+- Factory pattern: createUser({ overrides }) returns complete valid entity
+- No hardcoded IDs, emails, or dates in test data (fragile, order-dependent)
+- Fixtures: JSON files for complex structures, co-located with tests
+- Sensitive data: NEVER use real PII in fixtures (AP-QA-006 violation)
+
+## Mutation Score Governance
+- Min threshold: 10% (baseline for critical modules)
+- Target: 25% for core business logic
+- Tools: stryker-mutator (JS/TS), mutmut (Python)
+- Low mutation score indicates: tests pass but do not actually verify behavior
+- Review: quarterly mutation score trend per domain
+
+## E2E Timing Gate
+- Max suite duration: 15min total. If exceeded: investigate, do not increase timeout
+- Individual test timeout: 30s (Playwright default). Override only with documented reason
+- Parallel execution: --workers=4 minimum for CI pipeline
+- Flaky threshold: test failing >2% of runs = quarantine immediately
+- CI gate: E2E suite must pass 3/3 consecutive runs before un-quarantine
+
+## QA Governance Metrics (tracked monthly)
+- Coverage trend: lines/branch/mutation per domain (must be non-decreasing)
+- Flaky test count: target zero on main branch
+- Pyramid balance: unit/integration/E2E ratio (alert if deviation >15 points)
+- Test execution time: total suite duration trend (alert if >10% increase)
+- Bug escape rate: production bugs found after QA pass (target: decreasing trend)
+
 ---
 *MAIS+ Framework v2.1 | Domain Pack: QA*

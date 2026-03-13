@@ -1,0 +1,217 @@
+import { spawn, execSync } from 'child_process';
+import { resolve } from 'path';
+import { appendHistory, loadPipelineHistory, persistPipelineRun } from '../history-repository/service.js';
+
+export function getPipelineHistory() {
+  return loadPipelineHistory();
+}
+
+export async function runPipeline(runtime, eventsGateway, terminalGateway, agent) {
+  const MAX_LOOPS = 3;
+  let loop = 0;
+  let baselineScore = null;
+
+  terminalGateway.broadcastTerminal(`\r\n[PIPELINE] Starting 5-step pipeline for ${agent}\r\n`);
+  eventsGateway.broadcastSSE({ type: 'pipeline:start', data: { agent }, timestamp: new Date().toISOString() });
+
+  while (loop < MAX_LOOPS) {
+    loop += 1;
+    terminalGateway.broadcastTerminal(`\r\n[PIPELINE] Loop ${loop}/${MAX_LOOPS}\r\n`);
+
+    terminalGateway.broadcastTerminal('\r\n[PIPELINE:1] ANALYZE — running real benchmark...\r\n');
+    eventsGateway.broadcastSSE({ type: 'pipeline:step', data: { step: 1, name: 'ANALYZE', loop }, timestamp: new Date().toISOString() });
+
+    let analyzeResult = null;
+    try {
+      const rawBench = execSync(`node benchmark-runner.js --agent ${agent} --output json`, {
+        cwd: runtime.appRoot,
+        env: runtime.cleanEnv,
+        encoding: 'utf8',
+        timeout: 120_000,
+      });
+      const parsed = JSON.parse(rawBench);
+      analyzeResult = parsed.agents && parsed.agents[0];
+      if (baselineScore === null) baselineScore = analyzeResult?.task_score ?? 0;
+      terminalGateway.broadcastTerminal(`[PIPELINE:1] task_score=${analyzeResult?.task_score} doc_score=${analyzeResult?.doc_score} elapsed=${analyzeResult?.task_evidence?.elapsed_ms}ms\r\n`);
+      eventsGateway.broadcastSSE({ type: 'pipeline:analyze', data: { agent, result: analyzeResult }, timestamp: new Date().toISOString() });
+      if (analyzeResult) {
+        appendHistory({
+          agents: [
+            {
+              agent: analyzeResult.agent ?? agent,
+              tier: analyzeResult.tier ?? 'unknown',
+              sc: 0,
+              cq: 0,
+              td: 0,
+              total: analyzeResult.task_score ?? 0,
+              phase: 'pre-rsi',
+              loop,
+            },
+          ],
+        });
+      }
+    } catch (error) {
+      terminalGateway.broadcastTerminal(`[PIPELINE:1] ERROR: benchmark failed — ${error.message}\r\n`);
+    }
+
+    if (!analyzeResult) {
+      terminalGateway.broadcastTerminal('[PIPELINE] ABORT: no benchmark result — cannot proceed\r\n');
+      eventsGateway.broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore: 0, finalScore: 0, delta: 0, loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+      return;
+    }
+
+    terminalGateway.broadcastTerminal('\r\n[PIPELINE:2] DIAGNOSE — root cause analysis...\r\n');
+    eventsGateway.broadcastSSE({ type: 'pipeline:step', data: { step: 2, name: 'DIAGNOSE', loop }, timestamp: new Date().toISOString() });
+
+    const missed = analyzeResult?.task_evidence?.patterns_missed ?? [];
+    const antiFound = analyzeResult?.task_evidence?.anti_found ?? [];
+    const evidence = analyzeResult?.task_evidence?.evidence ?? '';
+    const diagnosis = {
+      agent,
+      patterns_missed: missed,
+      anti_found: antiFound,
+      evidence_preview: evidence.slice(0, 500),
+      root_causes: missed.map((pattern) => `Pattern "${pattern}" not produced — agent .md may lack explicit instruction or example for this pattern`),
+    };
+    terminalGateway.broadcastTerminal(`[PIPELINE:2] missed=${missed.length} patterns, anti=${antiFound.length}\r\n`);
+    eventsGateway.broadcastSSE({ type: 'pipeline:diagnose', data: { agent, diagnosis }, timestamp: new Date().toISOString() });
+
+    terminalGateway.broadcastTerminal('\r\n[PIPELINE:3] RSI — patching agent based on diagnosis...\r\n');
+    eventsGateway.broadcastSSE({ type: 'pipeline:step', data: { step: 3, name: 'RSI', loop }, timestamp: new Date().toISOString() });
+
+    const agentFilePath = resolve(runtime.projectRoot, '.claude', 'agents', `${agent}.md`);
+    let agentBackup = null;
+    try {
+      if (runtime.existsSync(agentFilePath)) {
+        agentBackup = runtime.readTextFile(agentFilePath);
+        terminalGateway.broadcastTerminal(`[PIPELINE:3] Agent backup saved (${agentBackup.length} chars)\r\n`);
+      }
+    } catch {
+      // non-fatal
+    }
+
+    if (missed.length > 0 || antiFound.length > 0) {
+      const pipelinePromptPath = resolve(runtime.promptsDir, 'rsi-pipeline-prompt.md');
+      const fallbackPromptPath = resolve(runtime.promptsDir, 'rsi-prompt.md');
+      const rawTemplate =
+        runtime.readTextFile(pipelinePromptPath) ??
+        runtime.readTextFile(fallbackPromptPath) ??
+        'Run RSI cycle.';
+      const promptTemplate = rawTemplate.replace(/\{target_agent\}/g, agent);
+      const fullPrompt = promptTemplate + JSON.stringify({
+        target_agent: agent,
+        patterns_missed: missed,
+        anti_found: antiFound,
+        evidence: evidence.slice(0, 1200),
+      });
+
+      await new Promise((resolveChild) => {
+        const child = spawn(runtime.claudeBin, [
+          '-p', fullPrompt,
+          '--allowed-tools', 'Read,Edit,Write,Bash',
+          '--output-format', 'stream-json',
+          '--verbose',
+        ], { cwd: runtime.projectRoot, env: runtime.cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+        child.on('close', resolveChild);
+        eventsGateway.streamToTerminalAndParseIter(child, false);
+      });
+    } else {
+      terminalGateway.broadcastTerminal('[PIPELINE:3] No patterns missed — skipping RSI patch\r\n');
+    }
+
+    terminalGateway.broadcastTerminal('\r\n[PIPELINE:4] RE-EVAL — same benchmark suite...\r\n');
+    eventsGateway.broadcastSSE({ type: 'pipeline:step', data: { step: 4, name: 'RE-EVAL', loop }, timestamp: new Date().toISOString() });
+
+    let reEvalResult = null;
+    try {
+      const rawReEval = execSync(`node benchmark-runner.js --agent ${agent} --output json`, {
+        cwd: runtime.appRoot,
+        env: runtime.cleanEnv,
+        encoding: 'utf8',
+        timeout: 120_000,
+      });
+      const parsedRe = JSON.parse(rawReEval);
+      reEvalResult = parsedRe.agents && parsedRe.agents[0];
+      terminalGateway.broadcastTerminal(`[PIPELINE:4] re-eval task_score=${reEvalResult?.task_score}\r\n`);
+      eventsGateway.broadcastSSE({ type: 'pipeline:reeval', data: { agent, result: reEvalResult }, timestamp: new Date().toISOString() });
+
+      const reEvalScore = reEvalResult?.task_score ?? 0;
+      const analyzeScore = analyzeResult?.task_score ?? 0;
+      if (agentBackup && reEvalScore < analyzeScore) {
+        terminalGateway.broadcastTerminal(`[PIPELINE:4] REGRESSION: ${analyzeScore} -> ${reEvalScore} — reverting agent to pre-RSI state\r\n`);
+        try {
+          runtime.writeTextFile(agentFilePath, agentBackup);
+          terminalGateway.broadcastTerminal('[PIPELINE:4] Agent reverted OK\r\n');
+        } catch {
+          // non-fatal
+        }
+      }
+
+      if (reEvalResult) {
+        appendHistory({
+          agents: [
+            {
+              agent: reEvalResult.agent ?? agent,
+              tier: reEvalResult.tier ?? 'unknown',
+              sc: 0,
+              cq: 0,
+              td: 0,
+              total: reEvalResult.task_score ?? 0,
+              phase: 'post-rsi',
+              loop,
+            },
+          ],
+        });
+      }
+    } catch (error) {
+      terminalGateway.broadcastTerminal(`[PIPELINE:4] WARN: re-eval failed — ${error.message}\r\n`);
+    }
+
+    terminalGateway.broadcastTerminal('\r\n[PIPELINE:5] GATE — evaluating improvement...\r\n');
+    eventsGateway.broadcastSSE({ type: 'pipeline:step', data: { step: 5, name: 'GATE', loop }, timestamp: new Date().toISOString() });
+
+    const scoreBefore = analyzeResult?.task_score ?? 0;
+    const scoreAfter = reEvalResult?.task_score ?? 0;
+    const delta = scoreAfter - scoreBefore;
+    const newAnti = (reEvalResult?.task_evidence?.anti_found ?? []).length;
+    const degradedBelowBaseline = scoreAfter < (baselineScore ?? 0);
+    const passed = delta > 0 && newAnti === 0 && !degradedBelowBaseline;
+
+    terminalGateway.broadcastTerminal(`[PIPELINE:5] before=${scoreBefore} after=${scoreAfter} delta=${delta > 0 ? '+' : ''}${delta} anti=${newAnti} → ${passed ? 'PASS' : 'FAIL'}\r\n`);
+    eventsGateway.broadcastSSE({ type: 'pipeline:gate', data: { agent, scoreBefore, scoreAfter, delta, newAnti, passed, loop }, timestamp: new Date().toISOString() });
+
+    if (passed) {
+      terminalGateway.broadcastTerminal(`\r\n[PIPELINE] DONE — ${agent} improved +${delta} points after ${loop} loop(s)\r\n`);
+      eventsGateway.broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - baselineScore, loops: loop, status: 'IMPROVED' }, timestamp: new Date().toISOString() });
+      persistPipelineRun({
+        timestamp: new Date().toISOString(),
+        agent,
+        loop,
+        baselineScore,
+        finalScore: scoreAfter,
+        delta: scoreAfter - (baselineScore ?? 0),
+        status: 'IMPROVED',
+        task_evidence: reEvalResult?.task_evidence ?? null,
+      });
+      return;
+    }
+
+    if (loop >= MAX_LOOPS) {
+      terminalGateway.broadcastTerminal(`\r\n[PIPELINE] MAX LOOPS reached — no improvement after ${MAX_LOOPS} attempts\r\n`);
+      eventsGateway.broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore, finalScore: scoreAfter, delta: scoreAfter - (baselineScore ?? 0), loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+      persistPipelineRun({
+        timestamp: new Date().toISOString(),
+        agent,
+        loop,
+        baselineScore,
+        finalScore: scoreAfter ?? baselineScore,
+        delta: (scoreAfter ?? baselineScore ?? 0) - (baselineScore ?? 0),
+        status: 'NO_IMPROVEMENT',
+        task_evidence: reEvalResult?.task_evidence ?? null,
+      });
+      return;
+    }
+
+    terminalGateway.broadcastTerminal(`[PIPELINE:5] FAIL — looping back to DIAGNOSE (attempt ${loop + 1}/${MAX_LOOPS})\r\n`);
+  }
+}

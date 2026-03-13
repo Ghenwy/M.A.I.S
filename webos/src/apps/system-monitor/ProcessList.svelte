@@ -163,7 +163,7 @@
     top: 0;
     background-color: var(--os-surface-base);
     border-bottom: 1px solid var(--os-border-subtle);
-    z-index: 1;
+    z-index: var(--z-sticky);
   }
 
   th {
@@ -246,17 +246,17 @@
   }
 
   .status-running {
-    background-color: rgba(76, 175, 80, 0.2);
+    background-color: var(--os-success-subtle);
     color: var(--os-success);
   }
 
   .status-sleeping {
-    background-color: rgba(33, 150, 243, 0.2);
+    background-color: var(--os-accent-subtle);
     color: var(--os-info);
   }
 
   .status-stopped {
-    background-color: rgba(244, 67, 54, 0.2);
+    background-color: var(--os-error-subtle);
     color: var(--os-error);
   }
 
@@ -286,5 +286,9 @@
   .no-kill {
     color: var(--os-text-muted);
     font-size: 14px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kill-btn, .process-row { transition: none; }
   }
 </style>

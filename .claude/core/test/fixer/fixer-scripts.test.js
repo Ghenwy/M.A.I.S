@@ -15,6 +15,12 @@ const os = require('os');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/script_fixer');
+const FIXER_TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-fixer-suite-'));
+const FIXER_SEQUENCE_FILE = path.join(FIXER_TEST_ROOT, 'fixer.sequence.json');
+
+function getTempFile(name) {
+  return path.join(FIXER_TEST_ROOT, name);
+}
 
 // Test runner state
 let passed = 0;
@@ -45,7 +51,14 @@ function runScript(scriptName, args) {
   const scriptPath = path.join(SCRIPTS_DIR, scriptName);
   const command = `node "${scriptPath}" ${args} 2>&1`;
   try {
-    return execSync(command, { encoding: 'utf8', cwd: PROJECT_ROOT });
+    return execSync(command, {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      env: {
+        ...process.env,
+        MAIS_FIXER_SEQUENCE_FILE: FIXER_SEQUENCE_FILE
+      }
+    });
   } catch (error) {
     // Return stdout/stderr even on non-zero exit code
     return error.stdout || error.stderr || error.message;
@@ -117,7 +130,7 @@ function testAnalysisResolver() {
   // --- CRAPPY / RAINY ---
 
   test('[rainy] --validate valid JSON but wrong report structure returns REPORT-VALIDATION-FAILED', () => {
-    const tmpPath = path.join(os.tmpdir(), 'mais-test-fake-report.json');
+    const tmpPath = getTempFile('fake-report.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ version: '1.0', not_a_report: true }));
     const output = runScript('analysis-resolver.js', `--validate --path ${tmpPath}`);
     const result = parseJsonOutput(output);
@@ -313,7 +326,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --sort on minimal valid report preserves findings array', () => {
-    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
+    const tmpPath = getTempFile('sort-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--sort --path ${tmpPath}`);
     const result = parseJsonOutput(output);
@@ -326,7 +339,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --process with invalid severity filter returns empty findings, no crash', () => {
-    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
+    const tmpPath = getTempFile('process-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--process --path ${tmpPath} --severity nonexistent_level`);
     const result = parseJsonOutput(output);
@@ -342,7 +355,7 @@ function testFindingsFilter() {
   });
 
   test('[rainy] --count on valid report returns counts with total field', () => {
-    const tmpPath = path.join(os.tmpdir(), 'mais-test-findings.json');
+    const tmpPath = getTempFile('count-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));
     const output = runScript('findings-filter.js', `--count --path ${tmpPath}`);
     const result = parseJsonOutput(output);
@@ -522,13 +535,12 @@ function runAllTests() {
   testFindingsFilter();
   testFixMetrics();
 
-
-
-
-
   if (failed > 0) {
+    fs.rmSync(FIXER_TEST_ROOT, { recursive: true, force: true });
     process.exit(1);
   }
+
+  fs.rmSync(FIXER_TEST_ROOT, { recursive: true, force: true });
 }
 
 // Execute

@@ -1,0 +1,49 @@
+import * as os from 'node:os';
+import type { RequestContext } from '../_shared/context';
+import { capabilityError } from '../_shared/errors';
+import { parseBody } from '../_shared/http';
+import { ensurePathAllowed } from '../filesystem-read/policy';
+import { shellExecSchema } from './schema';
+
+export const ALLOWED_SHELL_COMMANDS = [
+  'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc',
+];
+
+export async function validateShellRequest(ctx: RequestContext) {
+  const body = await parseBody(ctx.req);
+  const parsed = shellExecSchema.safeParse(body);
+  if (!parsed.success) {
+    return {
+      error: capabilityError(
+        'SHELL_INVALID_INPUT',
+        400,
+        parsed.error.issues[0]?.message || 'Invalid input'
+      ),
+    };
+  }
+
+  if (!ALLOWED_SHELL_COMMANDS.includes(parsed.data.cmd)) {
+    return {
+      error: capabilityError(
+        'SHELL_COMMAND_NOT_ALLOWED',
+        403,
+        `Command '${parsed.data.cmd}' is not in allowlist`,
+        { allowed: ALLOWED_SHELL_COMMANDS }
+      ),
+    };
+  }
+
+  const cwd = parsed.data.cwd || os.homedir();
+  const denied = ensurePathAllowed(cwd);
+  if (denied) {
+    return { error: capabilityError('SHELL_CWD_FORBIDDEN', 403, 'Working directory not allowed') };
+  }
+
+  return {
+    data: {
+      cmd: parsed.data.cmd,
+      rawArgs: parsed.data.args || '',
+      cwd,
+    },
+  };
+}

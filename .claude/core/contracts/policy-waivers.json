@@ -1,0 +1,11 @@
+{
+  "schema": "policy-waivers.v1",
+  "version": "v1",
+  "producer": "issue-92-bootstrap",
+  "generated_at": "2026-03-12T12:00:00.000Z",
+  "checksum": "5fd364a90e42a84ad5efffef1e8164f618456c68f667c7d57331f306b7e1607e",
+  "data": {
+    "updated_at": "2026-03-12T12:00:00.000Z",
+    "waivers": []
+  }
+}

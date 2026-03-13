@@ -52,5 +52,49 @@ Ubicacion: .claude/Framework/docs/ o docs/adr/
 - [ ] Performance: sin O(n^2) nuevos en paths criticos sin justificacion
 - [ ] Dead code eliminado: no codigo comentado en commits
 
+## CCN Measurement Commands
+- Node.js: npx complexity-report --format json src/
+- Python: radon cc -s -a src/
+- Generic: lizard --CCN 15 --length 125 src/
+- Quick check: grep -c "if\|else\|for\|while\|case\|catch\|&&\|||" <file>
+- Threshold: <=10 ideal, <=15 acceptable, >15 blocks merge (AP-TECH-001)
+
+## Refactor Priority Scoring
+- Formula: (CCN_delta * 0.3) + (test_coverage * 0.3) + (change_frequency * 0.2) + (bug_density * 0.2)
+- CCN_delta: current CCN - target (15). Higher delta = higher priority
+- test_coverage: inverse (low coverage = high priority for safety net first)
+- change_frequency: git log --oneline <file> | wc -l (hot files = higher priority)
+- bug_density: issues linked to file in last 3 months
+- Score >7: immediate P1 refactor. Score 4-7: P2 next sprint. Score <4: backlog
+
+## Dead Code Detection
+- TypeScript: ts-prune --project tsconfig.json (unused exports)
+- JavaScript: npx unimported (unused files and dependencies)
+- CSS: purgecss --content src/**/*.{ts,tsx,svelte} --css src/**/*.css
+- Verification: always run tests after dead code removal to confirm no breakage
+- Commented-out code: PROHIBITED in commits. Git history is the archive
+
+## Sprint Debt Budget
+- Max 20% of sprint capacity allocated to tech debt resolution
+- Debt >6 sprints old without action: escalate to mais_cto
+- Debt tracking: GitHub issues with label tech-debt + estimated effort
+- Debt review: quarterly prioritization session with domain Masters
+- No new debt without issue creation (implicit debt prohibited)
+
+## Performance Regression SLA
+- P95 latency increase >10%: P1 investigation, remediation <48h
+- Memory usage increase >20%: P2 investigation, profiling required
+- Bundle size increase >5% without justification: blocks merge
+- Baseline: always measure BEFORE optimization. No blind refactoring
+- Benchmark on production-like data volume, not toy datasets
+
+## Refactoring ROI Gate
+- Required before approving any refactor >2h estimated effort:
+  1. CCN/LOC baseline of affected modules (measured, not estimated)
+  2. Test coverage >=40% on affected code (safety net exists)
+  3. Business justification (bug rate, velocity impact, or onboarding friction)
+  4. Expected improvement (quantified: CCN from X to Y, LOC from X to Y)
+- No speculative refactors: concrete evidence of pain required
+
 ---
 *MAIS+ Framework v2.1 | Domain Pack: Technical Excellence*

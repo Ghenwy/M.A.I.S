@@ -1,10 +1,11 @@
 ---
-description: Documentation rules for language (Spanish technical, ASCII 7-bit), code comments (WHY not WHAT), ADRs, changelog (Conventional Commits), API contracts (OpenAPI/JSON Schema), and evidence requirements
+description: Documentation rules for language selection, ASCII 7-bit operational output, code comments (WHY not WHAT), ADRs, changelog, API contracts, and evidence requirements
 ---
 # Documentation Rules -- MAIS+ v10.3.2
 
 ## Language and Encoding
-- Technical Spanish for all project docs. ASCII 7-bit for rules and operational output.
+- Use the dominant language of the target module or artifact. Do not mix languages inside one file unless required by the source material or interface.
+- ASCII 7-bit for rules and operational output.
 - No emojis, no smart quotes, no BOM in any documentation file.
 
 ## Code Comments

@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { readJson } = require('../shared/file-utils');
+const { readJson, writeJson } = require('../shared/file-utils');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -350,7 +350,7 @@ function runExtraction() {
   console.log(`Auto-recoverable: ${memory.failure_patterns.filter(p => p.auto_recoverable).length}`);
 
   if (!dryRun) {
-    fs.writeFileSync(EXECUTOR_MEMORY_PATH, JSON.stringify(memory, null, 2));
+    writeJson(EXECUTOR_MEMORY_PATH, memory);
     console.log('\nMemory updated.');
   } else {
     console.log('\n[DRY RUN] No changes written.');

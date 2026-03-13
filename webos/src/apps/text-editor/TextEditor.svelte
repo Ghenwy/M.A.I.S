@@ -693,7 +693,7 @@
     white-space: pre-wrap;
     word-wrap: break-word;
     tab-size: 2;
-    z-index: 1;
+    z-index: var(--z-dropdown);
   }
 
   .editor-textarea:focus {
@@ -750,11 +750,18 @@
     color: var(--os-text-primary);
     font-family: var(--os-font-mono);
     font-size: var(--os-text-sm);
+    /* outline suppressed: :focus-visible provides box-shadow ring below (WCAG 2.4.7) */
     outline: none;
   }
 
   .goto-input:focus {
     border-color: var(--os-accent);
+  }
+
+  .goto-input:focus-visible {
+    /* WCAG 2.4.7: visible focus indicator for keyboard users */
+    border-color: var(--os-accent);
+    box-shadow: var(--os-shadow-focus);
   }
 
   /* ── Close confirmation overlay ── */
@@ -765,7 +772,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 10;
+    z-index: var(--z-modal-backdrop);
   }
 
   .confirm-dialog {
@@ -792,10 +799,17 @@
   }
 
   .confirm-btn--danger {
+    /* AP-STY-003 exception: !important required to override .confirm-btn background
+     * set by the shared confirm dialog pattern. Specificity increase not viable
+     * without HTML restructure. Justified 2026-03-12. */
     background: var(--os-error, #e53e3e) !important;
   }
 
   .confirm-btn--danger:hover {
     opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab, .toolbar-btn, .confirm-btn { transition: none; }
   }
 </style>

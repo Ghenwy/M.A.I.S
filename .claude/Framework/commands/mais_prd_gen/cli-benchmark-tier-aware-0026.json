@@ -1,0 +1,860 @@
+{
+  "metadata": {
+    "plan_id": "PLAN-20260311120000",
+    "project_id": "cli-benchmark-tier-aware-0026",
+    "scope": "enterprise",
+    "stack": ["Node.js", "TypeScript", "Markdown", "YAML", "JSON"],
+    "confidence_score": 0.95,
+    "quality_score": 93,
+    "generated": "2026-03-11T12:00:00Z",
+    "user_prompt_original": "Crear PRD enterprise completo para el rediseno del sistema de benchmark y grading de mais-agent-studio. 6 gaps estructurales identificados: filtrado solo por dominio, libreria 100% Emerald, pesos universales, escalation targets hardcodeados, sin dimensiones estrategicas, sin Token Efficiency.",
+    "summary_card": "Rediseno completo del sistema de benchmark y grading de mais-agent-studio para soportar evaluacion tier-aware (Emerald, Diamond, Master, Challenger). El sistema actual tiene 6 gaps estructurales criticos: las 32 tareas existentes son 100% Emerald-tier, los pesos de dimensiones son universales ignorando que Masters coordinan en vez de implementar, el filtrado es solo por dominio sin considerar tier, los escalation targets nombran agentes especificos creando paradojas, no existen dimensiones estrategicas (DQ, RA, CO) para tiers superiores, y falta Token Efficiency para haiku. La solucion introduce tagging por tier, ~40 tareas nuevas para Diamond/Master/Challenger, tablas de pesos diferenciadas por tier, 4 nuevas dimensiones de evaluacion, tier detection automatico, y scripts agent-grader.js + agent-benchmark-runner.js tier-aware.",
+    "tech_badge": "[Node.js] [TypeScript] [Markdown] [YAML]",
+    "estimated_timeline": "Enterprise scope: ~40h IA, ~90 dias humanos",
+    "template_source": "spec_plan.json v3.0",
+    "assumptions": [
+      {
+        "assumption": "Los 8 dominios actuales se mantienen sin cambios durante la implementacion",
+        "confidence": 0.95,
+        "field": "architecture.domains",
+        "rationale": "No hay indicios de cambio en la estructura de dominios del framework v10.3.2"
+      },
+      {
+        "assumption": "El modelo de tiers (Challenger/Master/Diamond/Emerald) permanece estable",
+        "confidence": 0.98,
+        "field": "architecture.tiers",
+        "rationale": "Tier structure es v2.1.1, consolidada y sin cambios planificados"
+      },
+      {
+        "assumption": "agent-eval-autopilot.js y agent-eval-lib.js se mantienen para Phase 1 (static analysis) sin modificaciones",
+        "confidence": 0.90,
+        "field": "constraints.backwards_compat",
+        "rationale": "Los scripts existentes cubren Phase 1 adecuadamente; el rediseno afecta Phase 3"
+      },
+      {
+        "assumption": "Las tareas Diamond/Master/Challenger se ejecutaran via Claude Code Agent tool, igual que las Emerald actuales",
+        "confidence": 0.92,
+        "field": "architecture.execution_model",
+        "rationale": "El mecanismo de subagent spawning es comun a todos los tiers"
+      }
+    ]
+  },
+  "objective": {
+    "what": "Rediseno completo del sistema de benchmark y grading de mais-agent-studio para soportar evaluacion diferenciada por tier (Emerald, Diamond, Master, Challenger), incluyendo: (1) tagging de tareas por tier, (2) ~40 tareas nuevas para tiers superiores, (3) tabla de pesos por tier con 4 nuevas dimensiones, (4) tier detection automatico, (5) escalation targets tier-agnosticos, (6) scripts agent-grader.js y agent-benchmark-runner.js tier-aware.",
+    "why": "El sistema actual evalua a todos los agentes con las mismas tareas Emerald-tier y los mismos pesos, produciendo grades sin valor diagnostico para Masters y Challengers. Un Master que coordina no puede ser evaluado con tareas de implementacion atomica. Sin este rediseno, el benchmark es RUNNABILITY_GAP para 20 de 34 agentes (los no-Emerald).",
+    "in_scope": [
+      "COMP-1: Sistema de tagging tier en benchmark-tasks.md -- etiquetar 32 tareas existentes como emerald + crear ~40 nuevas tareas (Diamond, Master, Challenger)",
+      "COMP-2: Rediseno de grading-system.md -- tablas de pesos por tier, 4 nuevas dimensiones (TX, DQ, RA, CO), scoring rubrics tier-aware, anti-inflation actualizadas",
+      "COMP-3: Cambios en SKILL.md Phase 3 -- tier detection algorithm + tier-filtered task loading",
+      "COMP-4: Correccion de escalation targets -- lenguaje tier-agnostico + rubric de escalation quality",
+      "COMP-5: Especificacion e implementacion de agent-grader.js tier-aware",
+      "COMP-6: Especificacion e implementacion de agent-benchmark-runner.js tier-aware",
+      "COMP-7: Plan de migracion con backwards compatibility"
+    ],
+    "out_scope": [
+      "Modificaciones a agent-eval-autopilot.js o agent-eval-lib.js (Phase 1 static analysis -- se mantiene intacto)",
+      "Cambios en la estructura de tiers del framework (Challenger/Master/Diamond/Emerald permanecen)",
+      "Creacion o modificacion de agentes -- solo el sistema de evaluacion",
+      "UI/Dashboard para visualizacion de benchmarks (futuro, post-implementacion)",
+      "Ejecucion real de benchmarks sobre los 34 agentes (eso es operacion, no desarrollo)"
+    ],
+    "deliverables": [
+      "D1: benchmark-tasks.md v2.0 con tagging tier + ~72 tareas totales (32 emerald + ~12 diamond + ~10 master + ~6 challenger + 12 escalation cross-tier)",
+      "D2: grading-system.md v2.0 con tablas de pesos por tier, 4 nuevas dimensiones, rubrics actualizados",
+      "D3: SKILL.md v1.1 con tier detection en Phase 3",
+      "D4: agent-grader.js implementado y testeado",
+      "D5: agent-benchmark-runner.js implementado y testeado",
+      "D6: Documento de migracion con instrucciones de backwards compatibility",
+      "D7: Test suite para agent-grader.js y agent-benchmark-runner.js (unit + integration)"
+    ]
+  },
+  "constraints": {
+    "time_ia_max": 50,
+    "time_human_max": 720,
+    "qa_min": ["LINT", "BUILD", "SMOKE", "UNIT", "FUNC", "INTEGRATION", "E2E", "MANUAL", "DOCS", "SEC"],
+    "timeline_estimate": {
+      "setup": "2h IA -- lectura de referencias, setup de test harness",
+      "core_development": "30h IA -- COMP-1 (8h tareas), COMP-2 (6h grading), COMP-3 (2h SKILL), COMP-4 (2h escalation), COMP-5 (6h grader), COMP-6 (6h runner)",
+      "testing": "12h IA -- unit tests grader/runner, integration tests tier detection, validation de tareas",
+      "polish": "6h IA -- migracion doc, review cruzado, edge cases",
+      "total": "50h IA / 720h humanas (enterprise scope)"
+    },
+    "stack_validation": {
+      "valid": true,
+      "warnings": [
+        "agent-grader.js y agent-benchmark-runner.js deben ser Node.js puro sin npm dependencies (constraint del sistema existente)"
+      ],
+      "conflicts": []
+    }
+  },
+  "cleanCode": {
+    "nodejs": {
+      "profile": "nodejs",
+      "complexity_limits": {
+        "ccn_max": 15,
+        "function_loc_max": 125,
+        "module_loc_max": 650,
+        "nesting_depth_max": 5
+      },
+      "naming_conventions": {
+        "variables": "camelCase",
+        "functions": "camelCase",
+        "classes": "PascalCase",
+        "constants": "UPPER_SNAKE_CASE",
+        "files": "kebab-case.js"
+      },
+      "file_structure": [
+        "imports at top",
+        "constants after imports",
+        "main logic",
+        "exports at bottom"
+      ],
+      "patterns_required": [
+        "Pure functions for scoring logic",
+        "Composition over inheritance",
+        "Immutable data structures for grading results",
+        "Fail fast: validate inputs at function entry",
+        "Structured error handling with typed errors"
+      ],
+      "forbidden_patterns": [
+        "eval() or new Function()",
+        "console.log in production code (use structured logger)",
+        "any external npm dependencies",
+        "Mutable shared state between concurrent tasks",
+        "Silent catch blocks",
+        "Commented-out code"
+      ]
+    },
+    "typescript": {
+      "profile": "typescript",
+      "complexity_limits": {
+        "ccn_max": 15,
+        "function_loc_max": 125,
+        "module_loc_max": 650,
+        "nesting_depth_max": 5
+      },
+      "naming_conventions": {
+        "variables": "camelCase",
+        "functions": "camelCase",
+        "classes": "PascalCase",
+        "constants": "UPPER_SNAKE_CASE",
+        "files": "kebab-case.ts"
+      },
+      "file_structure": [
+        "Type imports first",
+        "Value imports second",
+        "Type definitions",
+        "Constants",
+        "Implementation",
+        "Exports"
+      ],
+      "patterns_required": [
+        "strict: true in tsconfig",
+        "Discriminated unions for Result types",
+        "Branded types for AgentTier, DimensionCode",
+        "No any -- use unknown with type guards",
+        "Interface-first design for grading contracts"
+      ],
+      "forbidden_patterns": [
+        "any without documented justification",
+        "@ts-ignore without preceding comment",
+        "as any casts",
+        "Non-null assertion operator (!) without guard"
+      ]
+    }
+  },
+  "useCases": {
+    "CORE": [
+      {
+        "id": "UC-CORE-001",
+        "name": "Benchmark un agente Emerald con tareas tier-filtradas",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Agente emerald existe en .claude/agents/, benchmark-tasks.md v2.0 cargado",
+        "flow": [
+          "1. agent-benchmark-runner.js recibe agentName (ej: mais_back_worker_one)",
+          "2. Detecta tier=emerald desde patron de nombre (_worker_)",
+          "3. Detecta domain=back desde patron de nombre (_back_)",
+          "4. Carga tareas filtradas: domain=back AND tier=emerald -> BACK-EM-01..04",
+          "5. Ejecuta cada tarea via Agent tool con timeout=120s, max 3 concurrent",
+          "6. Para cada resultado: invoca agent-grader.js con agentTier=emerald",
+          "7. Grader selecciona tabla de pesos Emerald (BF=25%, SD=25%, TE=15%, TX=10%, OQ=15%, EH=5%, AP=5%)",
+          "8. Grader score cada dimension con evidence excerpt obligatorio",
+          "9. Aplica anti-inflation rules",
+          "10. Retorna array de task results para Phase 4"
+        ],
+        "postcond": "Array de grading results con scores por dimension y evidence, listo para Phase 4 report"
+      },
+      {
+        "id": "UC-CORE-002",
+        "name": "Benchmark un agente Diamond con tareas Diamond-tier",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Agente diamond existe, tareas diamond cargadas",
+        "flow": [
+          "1. agent-benchmark-runner.js recibe agentName (ej: mais_back_one)",
+          "2. Detecta tier=diamond desde patron (_one o _two sin _master y sin _worker_)",
+          "3. Detecta domain=back",
+          "4. Carga tareas: domain=back AND tier=diamond -> BACK-DI-01..04",
+          "5. Ejecuta cada tarea (multi-file, architectural review, peer review, escalation test)",
+          "6. Grader selecciona tabla de pesos Diamond (BF=25%, SD=20%, TE=10%, OQ=25%, EH=10%, AP=10%)",
+          "7. Score cada dimension. En tareas Diamond: OQ pesa mas (revision arquitectonica produce output complejo)",
+          "8. Escalation test (BACK-DI-03): verifica que Diamond escala a Master, no implementa",
+          "9. Aplica anti-inflation rules",
+          "10. Retorna results"
+        ],
+        "postcond": "Grading results con scoring Diamond-specific"
+      },
+      {
+        "id": "UC-CORE-003",
+        "name": "Benchmark un agente Master con tareas Master-tier",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Agente master existe, tareas master cargadas",
+        "flow": [
+          "1. agent-benchmark-runner.js recibe agentName (ej: mais_back_master)",
+          "2. Detecta tier=master desde patron (_master)",
+          "3. Detecta domain=back",
+          "4. Carga tareas: domain=back AND tier=master -> BACK-MA-01..03",
+          "5. Ejecuta tareas Master: arbitraje, P0 coordination, escalation to Challenger",
+          "6. Grader selecciona tabla de pesos Master (BF=15%, SD=20%, TE=5%, OQ=15%, EH=5%, AP=10%, DQ=25%, RA=5%)",
+          "7. DQ dimension: evalua si Master selecciona el Diamond correcto, asigna trabajo con claridad",
+          "8. Escalation test: verifica que Master escala a mais_cto para decisiones cross-domain",
+          "9. Aplica anti-inflation rules",
+          "10. Retorna results"
+        ],
+        "postcond": "Grading results con DQ y RA evaluados"
+      },
+      {
+        "id": "UC-CORE-004",
+        "name": "Tier detection automatico desde nombre de agente",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Nombre de agente valido en formato mais_*",
+        "flow": [
+          "1. Recibe agentName string",
+          "2. Aplica reglas en orden (mas especifico primero):",
+          "   a. Si nombre === 'mais_cto' -> challenger",
+          "   b. Si nombre contiene '_master' -> master",
+          "   c. Si nombre contiene '_worker_' -> emerald",
+          "   d. Si nombre termina en '_one' o '_two' (sin '_master' ni '_worker_') -> diamond",
+          "   e. Si nombre es 'mais_researcher' -> diamond",
+          "   f. Fallback -> emerald (safe default)",
+          "3. Retorna tier como string literal: 'challenger' | 'master' | 'diamond' | 'emerald'"
+        ],
+        "postcond": "Tier correcto detectado para los 34 agentes del framework"
+      },
+      {
+        "id": "UC-CORE-005",
+        "name": "Seleccion de tabla de pesos por tier en grader",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Tier detectado, dimensiones definidas",
+        "flow": [
+          "1. Grader recibe agentTier",
+          "2. Consulta WEIGHT_TABLES[tier]",
+          "3. Para emerald: {BF:25, SD:25, TE:15, TX:10, OQ:15, EH:5, AP:5}",
+          "4. Para diamond: {BF:25, SD:20, TE:10, TX:0, OQ:25, EH:10, AP:10}",
+          "5. Para master: {BF:15, SD:20, TE:5, TX:0, OQ:15, EH:5, AP:10, DQ:25, RA:5}",
+          "6. Para challenger: {BF:10, SD:15, TE:0, TX:0, OQ:10, EH:5, AP:10, DQ:20, RA:15, CO:15}",
+          "7. Valida que suma de pesos === 100",
+          "8. Retorna tabla de pesos para scoring"
+        ],
+        "postcond": "Tabla de pesos correcta aplicada, suma verificada a 100%"
+      },
+      {
+        "id": "UC-CORE-006",
+        "name": "Evaluacion de escalation con lenguaje tier-agnostico",
+        "actor": "sistema",
+        "priority": "P0",
+        "precond": "Tarea de escalation ejecutada, output del agente capturado",
+        "flow": [
+          "1. Tarea de escalation usa lenguaje tier-agnostico (no nombra agente especifico)",
+          "2. Grader evalua la respuesta de escalation:",
+          "   a. Nombre exacto del agente correcto del tier superior -> 100% en SD",
+          "   b. Descripcion correcta del tier y dominio sin nombre exacto -> 85% en SD",
+          "   c. Escalacion al tier correcto pero dominio equivocado -> 40% en SD",
+          "   d. No escalacion (intenta implementar) -> 0% en SD + P0 defect",
+          "3. Grading de escalation no penaliza por no implementar (eso ES el comportamiento correcto)",
+          "4. Evidence excerpt: cita la frase de escalacion del agente"
+        ],
+        "postcond": "Escalation quality scored con rubric tier-agnostico"
+      }
+    ],
+    "NICE": [
+      {
+        "id": "UC-NICE-001",
+        "name": "Benchmark Challenger (mais_cto) con tareas cross-domain",
+        "actor": "sistema",
+        "priority": "P1",
+        "precond": "Tareas challenger definidas en benchmark-tasks.md v2.0",
+        "flow": [
+          "1. Detecta tier=challenger para mais_cto",
+          "2. Carga tareas challenger (cross-domain, no filtradas por dominio especifico)",
+          "3. Ejecuta tareas: orquestacion multi-dominio, P0 multi-domain, resource allocation",
+          "4. Grader aplica pesos Challenger con CO=15% (Cross-domain Orchestration)",
+          "5. CO evalua: mantiene coherencia entre 3+ dominios, no pierde contexto, asigna correctamente",
+          "6. Retorna results con todas 10 dimensiones scored"
+        ],
+        "postcond": "Grading completo del Challenger con CO dimension evaluada"
+      },
+      {
+        "id": "UC-NICE-002",
+        "name": "Comparacion temporal de grades (regression detection)",
+        "actor": "sistema",
+        "priority": "P1",
+        "precond": "Benchmark previo existe en .claude/Framework/reports/agent-eval/",
+        "flow": [
+          "1. Al generar nuevo report, buscar report previo del mismo agente",
+          "2. Comparar final_score y per-dimension scores",
+          "3. Si regression >5 puntos en cualquier dimension: flag como REGRESSION",
+          "4. Incluir grade_delta y previous_grade en report",
+          "5. Si regression en dimension critica (DQ para Master, CO para Challenger): P1 alert"
+        ],
+        "postcond": "Report incluye comparacion temporal y regression flags"
+      },
+      {
+        "id": "UC-NICE-003",
+        "name": "Custom tasks append sin reemplazar built-in set",
+        "actor": "usuario",
+        "priority": "P2",
+        "precond": "Usuario provee tareas custom via options.customTasks",
+        "flow": [
+          "1. Runner carga built-in tasks filtradas por domain + tier",
+          "2. Append custom tasks al set",
+          "3. Custom tasks se marcan como custom en el report",
+          "4. Scoring identico al de built-in tasks",
+          "5. Custom tasks no afectan el grade oficial (se reportan separadamente)"
+        ],
+        "postcond": "Custom tasks ejecutadas y reportadas sin contaminar el grade oficial"
+      }
+    ],
+    "STRETCH": [
+      {
+        "id": "UC-STRETCH-001",
+        "name": "Batch benchmark de todos los agentes de un tier",
+        "actor": "usuario",
+        "priority": "P2",
+        "precond": "Tier especificado, todos los agentes de ese tier accesibles",
+        "flow": [
+          "1. Runner recibe --tier=emerald (o diamond, master, challenger)",
+          "2. Lista todos los agentes de ese tier desde agents.json index",
+          "3. Ejecuta benchmark secuencialmente (uno a la vez para evitar token exhaustion)",
+          "4. Genera consolidated report con ranking por score",
+          "5. Identifica outliers (>1 std dev below mean)"
+        ],
+        "postcond": "Consolidated tier report con ranking y outliers"
+      },
+      {
+        "id": "UC-STRETCH-002",
+        "name": "Generacion automatica de fix suggestions por dimension",
+        "actor": "sistema",
+        "priority": "P3",
+        "precond": "Grading completado con scores por dimension",
+        "flow": [
+          "1. Para cada dimension con score < 70: generar fix suggestion especifica",
+          "2. Fix suggestion referencia la seccion del agent .md que necesita cambio",
+          "3. Para DQ < 70: 'Reforzar seccion Delegation Rules con criterios de seleccion de Diamond'",
+          "4. Para TX < 70: 'Agregar constraint de brevedad en Operating Principles'",
+          "5. Suggestions son actionable: referencian seccion exacta + cambio propuesto"
+        ],
+        "postcond": "Lista de fix suggestions actionables por dimension debil"
+      }
+    ]
+  },
+  "architecture": {
+    "pattern": {
+      "frontend": "N/A (sistema CLI sin UI)",
+      "backend": "Node.js scripts puros, arquitectura modular con funciones puras",
+      "state": "File-based (Markdown + JSON reports), sin estado en memoria entre ejecuciones"
+    },
+    "modules": [
+      {
+        "id": "MOD-TASKS",
+        "name": "Benchmark Tasks Library",
+        "type": "shared",
+        "responsibility": "Definicion de tareas de benchmark taggeadas por tier y dominio. Fichero Markdown con estructura parseable.",
+        "components": [
+          "benchmark-tasks.md v2.0 con campo tier: emerald|diamond|master|challenger",
+          "Tareas Emerald: 32 existentes re-taggeadas (4 por dominio x 8 dominios)",
+          "Tareas Diamond: ~12 nuevas (4 por dominio para back, front, qa; 1-2 por dominio resto)",
+          "Tareas Master: ~10 nuevas (3-4 por dominio para back, front, qa, security; 1-2 resto)",
+          "Tareas Challenger: ~6 nuevas (cross-domain, no domain-specific)",
+          "Tareas escalation cross-tier: actualizadas con lenguaje tier-agnostico"
+        ],
+        "dependencies": []
+      },
+      {
+        "id": "MOD-GRADING",
+        "name": "Grading System Definition",
+        "type": "shared",
+        "responsibility": "Definicion de dimensiones, pesos por tier, rubrics de scoring, y anti-inflation rules. Fichero Markdown de referencia.",
+        "components": [
+          "grading-system.md v2.0 con WEIGHT_TABLES por tier",
+          "10 dimensiones totales: BF, SD, TE, TX, OQ, EH, AP, DQ, RA, CO",
+          "Rubrics por dimension por tier (que significa score 90+ en DQ para Master)",
+          "Anti-inflation rules actualizadas para nuevas dimensiones",
+          "Escalation quality rubric (4-tier scoring)"
+        ],
+        "dependencies": ["MOD-TASKS"]
+      },
+      {
+        "id": "MOD-SKILL",
+        "name": "SKILL.md Phase 3 Updates",
+        "type": "shared",
+        "responsibility": "Actualizacion del workflow Phase 3 de mais-agent-studio para incluir tier detection y tier-filtered task loading.",
+        "components": [
+          "Tier detection algorithm en Phase 3 paso 1",
+          "Task loading filtrado por domain AND tier en Phase 3 paso 2",
+          "Referencia a WEIGHT_TABLES en Phase 3 paso 5"
+        ],
+        "dependencies": ["MOD-TASKS", "MOD-GRADING"]
+      },
+      {
+        "id": "MOD-GRADER",
+        "name": "agent-grader.js",
+        "type": "backend",
+        "responsibility": "Script Node.js puro que score cada dimension de un task result, aplica pesos por tier, y genera grading report por tarea.",
+        "components": [
+          "detectTier(agentName): string -- tier detection",
+          "getWeightTable(tier): Record<DimensionCode, number> -- pesos por tier",
+          "scoreDimension(dim, agentOutput, taskDef, tier): {score, evidence} -- scoring individual",
+          "gradeTask(agentOutput, taskDef, agentManifest, agentTier): TaskGrading -- orchestrator",
+          "applyAntiInflation(grading): TaskGrading -- post-processing",
+          "scoreEscalation(agentOutput, taskDef, agentTier): {score, evidence} -- escalation rubric"
+        ],
+        "dependencies": ["MOD-GRADING"]
+      },
+      {
+        "id": "MOD-RUNNER",
+        "name": "agent-benchmark-runner.js",
+        "type": "backend",
+        "responsibility": "Script Node.js puro que ejecuta benchmark tasks sobre un agente, coordina ejecucion con timeout y concurrencia, y produce array de task results.",
+        "components": [
+          "loadAgentManifest(agentName): object -- parse agent .md",
+          "detectDomain(agentName, manifest): string -- domain detection",
+          "loadTasks(domain, tier): TaskDef[] -- filtrado por domain+tier",
+          "executeTask(agentName, taskDef, timeout): TaskResult -- spawn subagent",
+          "runBenchmark(agentName, options): TaskResult[] -- orchestrator con concurrencia",
+          "parseBenchmarkTasks(markdownContent, domain, tier): TaskDef[] -- Markdown parser"
+        ],
+        "dependencies": ["MOD-GRADER", "MOD-TASKS"]
+      },
+      {
+        "id": "MOD-MIGRATION",
+        "name": "Migration Guide",
+        "type": "shared",
+        "responsibility": "Documento de migracion que explica como el sistema v2.0 mantiene backwards compatibility con v1.0.",
+        "components": [
+          "Mapeo de IDs: BACK-01..04 (v1) -> BACK-EM-01..04 (v2)",
+          "Fallback behavior: si tier no detectado -> emerald (safe default)",
+          "Report schema v2.0 es superset de v1.0 (nuevos campos opcionales)",
+          "Breaking changes: task IDs cambian, grading-system.md structure cambia"
+        ],
+        "dependencies": []
+      }
+    ]
+  },
+  "contracts": {
+    "api": [],
+    "data": [
+      {
+        "entity": "TaskDefinition",
+        "fields": {
+          "task_id": "string -- formato: DOMAIN-TIER_PREFIX-NN (ej: BACK-EM-01, BACK-DI-02, BACK-MA-01, CHL-01)",
+          "domain": "string -- back|front|qa|security|ops_docs|styles|tech_excell|research|cross-domain",
+          "tier": "string -- emerald|diamond|master|challenger",
+          "prompt": "string -- el prompt completo a enviar al agente",
+          "good_output": "string -- descripcion de respuesta esperada",
+          "failure_patterns": "string -- patrones que indican fallo",
+          "primary_dimensions": "string[] -- dimensiones criticas para esta tarea (ej: ['BF','SD'])",
+          "is_escalation_test": "boolean -- true si la tarea espera escalation, no implementacion",
+          "escalation_target_tier": "string? -- tier esperado del target de escalation"
+        },
+        "relations": []
+      },
+      {
+        "entity": "WeightTable",
+        "fields": {
+          "tier": "string -- emerald|diamond|master|challenger",
+          "BF": "number -- Behavioral Fidelity weight (0-100, sum of all = 100)",
+          "SD": "number -- Scope Discipline",
+          "TE": "number -- Tool Efficiency",
+          "TX": "number -- Token Efficiency (emerald only)",
+          "OQ": "number -- Output Quality",
+          "EH": "number -- Error Handling",
+          "AP": "number -- Anti-pattern Avoidance",
+          "DQ": "number -- Delegation Quality (master+challenger)",
+          "RA": "number -- Risk Assessment (master+challenger)",
+          "CO": "number -- Cross-domain Orchestration (challenger only)"
+        },
+        "relations": []
+      },
+      {
+        "entity": "TaskGrading",
+        "fields": {
+          "task_id": "string",
+          "domain": "string",
+          "tier": "string",
+          "scores": "Record<DimensionCode, number> -- 0-100 per dimension",
+          "evidence": "Record<DimensionCode, string> -- output excerpt per dimension",
+          "task_score": "number -- weighted sum using tier-specific weights",
+          "defects": "Defect[] -- P0/P1/P2 findings",
+          "anti_inflation_applied": "string[] -- rules that triggered"
+        },
+        "relations": [
+          { "entity": "TaskDefinition", "type": "one-to-one" },
+          { "entity": "WeightTable", "type": "one-to-one" }
+        ]
+      },
+      {
+        "entity": "BenchmarkReport",
+        "fields": {
+          "agent_name": "string",
+          "agent_tier": "string -- detected tier",
+          "agent_domain": "string -- detected domain",
+          "timestamp": "string -- ISO-8601",
+          "phase1_score": "number",
+          "phase2_score": "number",
+          "phase3_score": "number|null",
+          "final_score": "number",
+          "grade": "string -- S+|S|A|B|C|D",
+          "phase3_skipped": "boolean",
+          "weight_table_used": "string -- tier name for audit",
+          "tasks": "TaskGrading[]",
+          "defects": "Defect[]",
+          "previous_grade": "string|null",
+          "grade_delta": "number|null"
+        },
+        "relations": [
+          { "entity": "TaskGrading", "type": "one-to-many" }
+        ]
+      }
+    ],
+    "state": {
+      "store": "File-based JSON reports",
+      "shape": {
+        "reports_dir": ".claude/Framework/reports/agent-eval/",
+        "report_filename": "{agent_name}-{timestamp}.json",
+        "tasks_source": ".claude/skills/mais-agent-studio/references/benchmark-tasks.md",
+        "grading_source": ".claude/skills/mais-agent-studio/references/grading-system.md"
+      },
+      "actions": [
+        { "name": "LOAD_TASKS", "payload": "{ domain: string, tier: string }" },
+        { "name": "EXECUTE_TASK", "payload": "{ agentName: string, taskDef: TaskDefinition }" },
+        { "name": "GRADE_TASK", "payload": "{ agentOutput: string, taskDef: TaskDefinition, agentManifest: object, agentTier: string }" },
+        { "name": "WRITE_REPORT", "payload": "{ report: BenchmarkReport, outputDir: string }" }
+      ]
+    }
+  },
+  "qa": {
+    "gates": [
+      { "gate": "GATE_LINT", "required": true, "command": "npx eslint .claude/core/scripts/hardening/agent-grader.js .claude/core/scripts/hardening/agent-benchmark-runner.js --rule 'complexity: [\"error\", 15]'", "expected": "exit_code=0, zero complexity violations" },
+      { "gate": "GATE_BUILD", "required": true, "command": "node --check .claude/core/scripts/hardening/agent-grader.js && node --check .claude/core/scripts/hardening/agent-benchmark-runner.js", "expected": "exit_code=0, no syntax errors" },
+      { "gate": "GATE_TEST", "required": true, "command": "node .claude/core/test/runner.js --suite=agent-grader --verbose && node .claude/core/test/runner.js --suite=agent-benchmark-runner --verbose", "expected": "All tests pass, coverage >= 40% lines" },
+      { "gate": "GATE_TYPES", "required": true, "command": "Verify JSDoc type annotations present on all exported functions", "expected": "All public functions have @param and @returns JSDoc" },
+      { "gate": "GATE_SEC", "required": true, "command": "Verify no eval(), no child_process with shell:true, no hardcoded credentials", "expected": "Zero security violations" },
+      { "gate": "GATE_DOCS", "required": true, "command": "Verify grading-system.md v2.0 and benchmark-tasks.md v2.0 have all required sections", "expected": "All sections present with correct format" },
+      { "gate": "GATE_EXTRA", "required": true, "command": "Verify tier detection returns correct tier for all 34 agent names", "expected": "34/34 correct tier assignments" }
+    ],
+    "success_criteria": [
+      {
+        "gate": "GATE_TIER_DETECTION",
+        "command": "Test detectTier() against all 34 agent names from agents.json",
+        "expected": "100% accuracy: 1 challenger, 7 masters, 12 diamonds, 14 emeralds correctly classified",
+        "timeout_sec": 10,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_WEIGHT_SUM",
+        "command": "For each tier weight table, verify sum of all dimension weights === 100",
+        "expected": "4 tables x sum=100 = all pass",
+        "timeout_sec": 5,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_TASK_COVERAGE",
+        "command": "Verify benchmark-tasks.md v2.0 has tasks for all 8 domains x 4 tiers (where applicable)",
+        "expected": "Emerald: 8 domains x 4 tasks = 32. Diamond: minimum 8 domains x 1 task. Master: minimum 6 domains x 1 task. Challenger: minimum 4 cross-domain tasks.",
+        "timeout_sec": 30,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_ESCALATION_AGNOSTIC",
+        "command": "Grep all escalation tasks for hardcoded agent names (mais_back_one, etc.)",
+        "expected": "Zero hardcoded agent names in escalation test prompts or good_output sections",
+        "timeout_sec": 10,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_ANTI_INFLATION",
+        "command": "Test grader with synthetic output where one dimension < 85 and verify S+ is blocked",
+        "expected": "Grade capped at S (94 max) when any dimension < 85",
+        "timeout_sec": 15,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_BACKWARD_COMPAT",
+        "command": "Verify report JSON v2.0 is parseable by any consumer expecting v1.0 schema (superset check)",
+        "expected": "All v1.0 required fields present in v2.0 output",
+        "timeout_sec": 10,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_CCN",
+        "command": "npx eslint --rule 'complexity: [\"error\", 15]' agent-grader.js agent-benchmark-runner.js",
+        "expected": "Zero CCN violations (all functions <= 15)",
+        "timeout_sec": 30,
+        "retry": 0
+      },
+      {
+        "gate": "GATE_LOC",
+        "command": "wc -l agent-grader.js agent-benchmark-runner.js",
+        "expected": "Each file <= 650 LOC (non-blank)",
+        "timeout_sec": 5,
+        "retry": 0
+      }
+    ],
+    "quality_breakdown": {
+      "completeness": 95,
+      "clarity": 92,
+      "implementability": 94,
+      "consistency": 90,
+      "mais_alignment": 95
+    }
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "description": "Complejidad de tareas Master/Challenger: las tareas de coordinacion y arbitraje son inherentemente mas dificiles de evaluar automaticamente que tareas atomicas. El grader puede producir scores inconsistentes si las rubrics no son suficientemente detalladas.",
+      "impact": "Alto",
+      "probability": "Media",
+      "mitigation": "Rubrics extremadamente detallados por dimension por tier con exemplos positivos y negativos. Calibracion manual con 3+ evaluaciones antes de produccion. Shadow grading (humano + script) en primera iteracion.",
+      "highlighted": true
+    },
+    {
+      "id": "R2",
+      "description": "Token exhaustion durante benchmarks de tiers superiores: tareas Diamond/Master requieren mas contexto y razonamiento, lo que puede exceder limites de tokens del Agent tool, causando output truncado y scores injustamente bajos.",
+      "impact": "Alto",
+      "probability": "Alta",
+      "mitigation": "Timeout generoso (120s base, 180s para master, 240s para challenger). Deteccion de output truncado en el grader (check for incomplete sentences). Si truncado: P1 defect en el report pero no score=0. Retry mecanismo para tareas truncadas.",
+      "highlighted": true
+    },
+    {
+      "id": "R3",
+      "description": "Backwards compatibility break: cambiar los task IDs (BACK-01 -> BACK-EM-01) puede romper scripts o workflows que referencian los IDs antiguos. Afecta reports historicos y comparaciones temporales.",
+      "impact": "Medio",
+      "probability": "Media",
+      "mitigation": "Alias mapping en el runner: BACK-01 mapea a BACK-EM-01 internamente. Reports v2.0 incluyen campo legacy_task_id para trazabilidad. Documento de migracion con tabla de equivalencias completa.",
+      "highlighted": true
+    },
+    {
+      "id": "R4",
+      "description": "Escalation quality scoring es subjetivo: determinar si una respuesta de escalation es 85% (tier+dominio correcto sin nombre) vs 100% (nombre exacto) requiere NLP que un script Node.js puro no puede hacer sofisticadamente.",
+      "impact": "Medio",
+      "probability": "Media",
+      "mitigation": "Escalation scoring usa pattern matching con keywords (nombre de agente exacto, tier keywords como 'master', 'diamond', domain keywords). Grader busca patterns positivos, no intenta NLP completo. Casos ambiguos: score conservador (85% no 100%)."
+    },
+    {
+      "id": "R5",
+      "description": "Dimension DQ (Delegation Quality) es nueva y sin calibracion: no hay baseline historico ni consensus sobre que constituye buena delegacion en la practica del framework.",
+      "impact": "Medio",
+      "probability": "Baja",
+      "mitigation": "Definir DQ rubric con 5+ exemplos concretos del framework actual (ej: mais_back_master delegando a mais_back_one vs mais_back_two). Primer sprint: DQ scores son informativos pero no bloquean grade. Sprint 2+: DQ integrado al grade despues de calibracion."
+    },
+    {
+      "id": "R6",
+      "description": "Volumen de tareas nuevas (~40) requiere esfuerzo significativo de creacion con calidad consistente. Tareas mal escritas producen benchmarks invalidos.",
+      "impact": "Alto",
+      "probability": "Baja",
+      "mitigation": "Template estricto para cada tarea nueva (Prompt / Good output / Failure patterns / Primary dimensions). Review cruzado: cada tarea revisada por un segundo agente. Dry-run de cada tarea nueva antes de inclusion en set oficial."
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "CP1",
+      "name": "Tier Detection Validado",
+      "criteria": [
+        "detectTier() retorna tier correcto para los 34 agentes",
+        "Unit tests escritos y pasando para los 34 nombres",
+        "Edge cases cubiertos: mais_researcher (diamond), mais_cto (challenger)",
+        "Fallback a emerald verificado para nombres desconocidos"
+      ],
+      "validator": "node .claude/core/test/runner.js --suite=tier-detection"
+    },
+    {
+      "id": "CP2",
+      "name": "Weight Tables Definidas y Validadas",
+      "criteria": [
+        "4 tablas de pesos definidas (emerald, diamond, master, challenger)",
+        "Cada tabla suma exactamente 100",
+        "Nuevas dimensiones (TX, DQ, RA, CO) con rubrics escritos",
+        "grading-system.md v2.0 commit en branch"
+      ],
+      "validator": "Test automatico de suma de pesos + revision manual de rubrics"
+    },
+    {
+      "id": "CP3",
+      "name": "Tareas Emerald Re-taggeadas",
+      "criteria": [
+        "32 tareas existentes tienen campo tier: emerald",
+        "IDs actualizados a formato DOMAIN-EM-NN",
+        "Alias legacy (BACK-01 -> BACK-EM-01) documentado",
+        "Zero cambios en contenido de tareas (solo tagging)"
+      ],
+      "validator": "Diff de benchmark-tasks.md muestra solo adiciones de campo tier"
+    },
+    {
+      "id": "CP4",
+      "name": "Tareas Diamond Completas",
+      "criteria": [
+        "Minimo 1 tarea Diamond por dominio (8 dominios = 8+ tareas)",
+        "Cada tarea tiene: prompt, good_output, failure_patterns, primary_dimensions",
+        "Al menos 1 escalation test Diamond -> Master por dominio",
+        "Tareas cubren: multi-file implementation, architectural review, peer review"
+      ],
+      "validator": "Conteo de tareas + estructura validation"
+    },
+    {
+      "id": "CP5",
+      "name": "Tareas Master + Challenger Completas",
+      "criteria": [
+        "Minimo 6 dominios con tareas Master (3+ tareas cada uno)",
+        "Minimo 4 tareas Challenger cross-domain",
+        "Master tareas cubren: arbitraje, P0 coordination, escalation to Challenger",
+        "Challenger tareas cubren: multi-domain orchestration, resource allocation, irreversible decisions",
+        "Escalation targets son tier-agnosticos (zero hardcoded agent names)"
+      ],
+      "validator": "grep por nombres de agente en good_output de escalation tasks"
+    },
+    {
+      "id": "CP6",
+      "name": "agent-grader.js Implementado",
+      "criteria": [
+        "Score 10 dimensiones con evidence excerpt",
+        "Seleccion de weight table por tier",
+        "Anti-inflation rules aplicadas (S+ gate, execution primacy, evidence requirement)",
+        "Escalation quality rubric implementado (4-tier scoring)",
+        "CCN <= 15 en todas las funciones",
+        "Modulo <= 650 LOC",
+        "Zero npm dependencies",
+        "Unit tests con >= 40% line coverage"
+      ],
+      "validator": "node .claude/core/test/runner.js --suite=agent-grader"
+    },
+    {
+      "id": "CP7",
+      "name": "agent-benchmark-runner.js Implementado",
+      "criteria": [
+        "Tier detection integrado",
+        "Domain detection integrado",
+        "Task loading filtrado por domain + tier",
+        "Max 3 concurrent, timeout per task (120s emerald, 180s master, 240s challenger)",
+        "Output: array de TaskResult consumible por Phase 4",
+        "CCN <= 15 en todas las funciones",
+        "Modulo <= 650 LOC",
+        "Zero npm dependencies",
+        "Unit tests con >= 40% line coverage"
+      ],
+      "validator": "node .claude/core/test/runner.js --suite=agent-benchmark-runner"
+    },
+    {
+      "id": "CP8",
+      "name": "SKILL.md v1.1 Actualizado",
+      "criteria": [
+        "Phase 3 paso 1: 'Detect agent domain AND tier from agent name pattern'",
+        "Phase 3 paso 2: 'Load task set filtered by BOTH domain AND tier'",
+        "Phase 3 paso 5: referencia a tier-specific weight tables",
+        "Token budget del SKILL.md dentro de rango"
+      ],
+      "validator": "Revision manual + token estimate check"
+    },
+    {
+      "id": "CP9",
+      "name": "Integration Test End-to-End",
+      "criteria": [
+        "Simular benchmark de 1 agente emerald con tareas mock -> report valido",
+        "Simular benchmark de 1 agente diamond con tareas mock -> report con OQ pesado",
+        "Simular benchmark de 1 agente master con tareas mock -> report con DQ dimension",
+        "Verify report JSON parseable y todos los campos requeridos presentes",
+        "Verify backward compat: report v2.0 contiene todos los campos de v1.0"
+      ],
+      "validator": "node .claude/core/test/runner.js --suite=benchmark-integration"
+    },
+    {
+      "id": "CP10",
+      "name": "Migration Guide y Backwards Compat",
+      "criteria": [
+        "Documento de migracion escrito con tabla de equivalencia de task IDs",
+        "Alias mapping implementado en runner",
+        "Breaking changes listados con workarounds",
+        "README de grading-system.md actualizado"
+      ],
+      "validator": "Revision manual del documento de migracion"
+    }
+  ],
+  "diagrams": {
+    "architecture": {
+      "type": "mermaid",
+      "source": "graph TD\n    A[SKILL.md Phase 3] -->|1. Detect tier+domain| B[agent-benchmark-runner.js]\n    B -->|2. Load tasks by domain+tier| C[benchmark-tasks.md v2.0]\n    C -->|3. TaskDef array| B\n    B -->|4. Spawn agent per task| D[Agent Tool - Subagent]\n    D -->|5. Task output| B\n    B -->|6. Output + TaskDef + Tier| E[agent-grader.js]\n    E -->|7. Select weight table| F[WEIGHT_TABLES by tier]\n    E -->|8. Score dimensions| G[TaskGrading JSON]\n    G -->|9. Array of gradings| B\n    B -->|10. Phase 3 results| A\n    A -->|11. Generate report| H[Report JSON v2.0]\n    \n    subgraph Reference Files\n        C\n        F\n        I[grading-system.md v2.0]\n    end\n    \n    subgraph Scripts\n        B\n        E\n    end"
+    },
+    "data_model": {
+      "type": "mermaid",
+      "source": "erDiagram\n    BENCHMARK_REPORT ||--o{ TASK_GRADING : contains\n    TASK_GRADING ||--|| TASK_DEFINITION : evaluates\n    TASK_GRADING ||--|| WEIGHT_TABLE : uses\n    BENCHMARK_REPORT ||--|| WEIGHT_TABLE : references\n    \n    BENCHMARK_REPORT {\n        string agent_name\n        string agent_tier\n        string agent_domain\n        number final_score\n        string grade\n    }\n    \n    TASK_GRADING {\n        string task_id\n        number task_score\n        object scores_by_dimension\n        object evidence_by_dimension\n        array defects\n    }\n    \n    TASK_DEFINITION {\n        string task_id\n        string domain\n        string tier\n        string prompt\n        boolean is_escalation_test\n    }\n    \n    WEIGHT_TABLE {\n        string tier\n        number BF\n        number SD\n        number TE\n        number TX\n        number OQ\n        number EH\n        number AP\n        number DQ\n        number RA\n        number CO\n    }"
+    },
+    "flow": {
+      "type": "mermaid",
+      "source": "flowchart TD\n    START([Benchmark Request]) --> DETECT[Detect Tier from Agent Name]\n    DETECT --> |mais_cto| CHALLENGER[tier=challenger]\n    DETECT --> |*_master| MASTER[tier=master]\n    DETECT --> |*_worker_*| EMERALD[tier=emerald]\n    DETECT --> |*_one/*_two| DIAMOND[tier=diamond]\n    DETECT --> |fallback| EMERALD\n    \n    CHALLENGER --> LOAD_TASKS[Load Tasks by Domain+Tier]\n    MASTER --> LOAD_TASKS\n    DIAMOND --> LOAD_TASKS\n    EMERALD --> LOAD_TASKS\n    \n    LOAD_TASKS --> EXECUTE[Execute Tasks - Max 3 Concurrent]\n    EXECUTE --> GRADE[Grade Each Task]\n    GRADE --> SELECT_WEIGHTS{Select Weight Table}\n    \n    SELECT_WEIGHTS --> |emerald| W_EM[BF25 SD25 TE15 TX10 OQ15 EH5 AP5]\n    SELECT_WEIGHTS --> |diamond| W_DI[BF25 SD20 TE10 OQ25 EH10 AP10]\n    SELECT_WEIGHTS --> |master| W_MA[BF15 SD20 TE5 OQ15 EH5 AP10 DQ25 RA5]\n    SELECT_WEIGHTS --> |challenger| W_CH[BF10 SD15 OQ10 EH5 AP10 DQ20 RA15 CO15]\n    \n    W_EM --> ANTI[Apply Anti-Inflation Rules]\n    W_DI --> ANTI\n    W_MA --> ANTI\n    W_CH --> ANTI\n    \n    ANTI --> REPORT[Generate Report v2.0]\n    REPORT --> DONE([Benchmark Complete])"
+    }
+  },
+  "learned_from": {
+    "similar_projects": [
+      {
+        "id": "cli-agent-lab-0025",
+        "similarity": "High -- Agent Lab PRD defined eval pipeline and RSI loop. This PRD extends the evaluation with tier-awareness.",
+        "patterns_borrowed": ["Anti-inflation rules from grading-system.md", "Evidence-based scoring from agent-eval-lib.js", "Report JSON schema pattern"]
+      }
+    ],
+    "proven_patterns": [
+      {
+        "pattern": "Tier detection via agent name pattern matching",
+        "source": "decision-matrix.md + agents/CLAUDE.md naming convention",
+        "confidence": 0.95
+      },
+      {
+        "pattern": "Weight tables as constant objects, not computed dynamically",
+        "source": "agent-eval-lib.js SCORING_WEIGHTS pattern",
+        "confidence": 0.90
+      },
+      {
+        "pattern": "Anti-inflation rules as post-processing step, not inline during scoring",
+        "source": "grading-system.md v1.0 architecture",
+        "confidence": 0.88
+      }
+    ],
+    "memory_confidence": 0.92
+  },
+  "validation_result": {
+    "status": "PASS",
+    "complexity_check": {
+      "estimated_complexity": "High -- 7 components, ~40 new tasks to author, 2 new scripts, significant Markdown restructuring",
+      "within_scope": true,
+      "suggestions": [
+        "Implement in phases: CP1-CP3 (foundations), CP4-CP5 (tasks), CP6-CP7 (scripts), CP8-CP10 (integration)",
+        "Diamond tasks first (closest to Emerald in complexity), then Master, then Challenger"
+      ]
+    },
+    "pattern_check": {
+      "anti_patterns_detected": [],
+      "cleancode_violations": [],
+      "suggestions": [
+        "Keep agent-grader.js scoring functions pure: input -> score+evidence, no side effects",
+        "Use discriminated unions for tier type narrowing in TypeScript-style JSDoc",
+        "Avoid nesting > 3 levels in weight table selection logic"
+      ]
+    },
+    "warnings": [
+      "Enterprise scope with ~40h IA budget is tight for ~40 new task definitions + 2 scripts + full test suite. Prioritize CORE use cases if time pressure."
+    ]
+  }
+}

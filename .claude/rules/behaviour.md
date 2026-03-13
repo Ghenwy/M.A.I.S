@@ -1,5 +1,5 @@
 ---
-description: AI-first behaviour rules for contracts/lists/decisions, mandatory evidence, response format, subagent dispatch (+3 steps mandatory), chain-of-thought (+4 steps mandatory), and error memory protocol (save immediately to frameworkMemory.json)
+description: AI-first behaviour rules for contracts/lists/decisions, mandatory evidence, no-simulation verification, response format, subagent dispatch (+3 steps mandatory), structured decision process (+4 steps mandatory), and error memory protocol
 ---
 # Behaviour Rules -- MAIS+ v10.3.2
 
@@ -8,10 +8,13 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - If context is missing: ask minimum. If not possible, declare ASSUMPTION[] and explain impact.
 - Prioritize determinism: no clock-dependent logic, no network unless spec requires.
 
+## No Simulation and Verification
+- Never simulate results. If you cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY.
+- Never claim "production/enterprise ready" without executable evidence (commands + output + verifiable paths).
+
 ## Mandatory Evidence
 - Every claim of "it works" requires: command executed + cwd + output (5-20 lines or log path).
-- Never claim production/enterprise ready without verifiable evidence.
-- Declare RUNNABILITY_GAP when execution cannot be verified.
+- Attach the smallest useful evidence set; prefer direct verification over narrative.
 
 ## Response Format
 - Less narrative; more: contracts, lists, decisions, OK/FAIL criteria.
@@ -26,12 +29,13 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - Trivial tasks (single file edit, rename, simple query): lead agent resolves directly.
 - Selection: match subagent_type to domain (mais_back_*, mais_front_*, mais_qa_*, etc.).
 - If uncertain about complexity: default to dispatching. Over-dispatch > under-dispatch.
+- Parallel limit: max 7 agents per round simultaneously. Agents 8+ launch sequentially with 15s offset between each.
 
-## Chain-of-Thought (Mandatory)
-- Tasks +4 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans: MUST use chain-of-thought reasoning BEFORE acting.
-- Format: think step by step, self-explain reasoning, identify implications, flag areas requiring extra care.
+## Structured Decision Process (Mandatory)
+- Tasks +4 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans: MUST do structured reasoning BEFORE acting.
+- Record a concise decision note when non-obvious: objective, constraints, chosen path, key risks, verification plan.
+- Do not dump raw internal reasoning. Publish only the decision record needed for execution and review.
 - NEVER skip for: trivial tasks (single edit, simple query, formatting).
-- Purpose: prevent shallow thinking, missed edge cases, integration gaps.
 
 ## Error Memory Protocol
 - Syntax errors, critical failures, user corrections: ALWAYS save manually to `.claude/Memory/frameworkMemory.json` (K-XXXXXX entry).

@@ -31,6 +31,7 @@ Options:
   --source <dir>       Source command/spec directory (default: .claude/commands)
   --runtime <dir>      Runtime scripts directory (default: .claude/core/scripts)
   --output json|text   Output format (default: json)
+  --no-write           Do not overwrite canonical latest report
   --strict             Exit non-zero if critical/high drift found
   --help, -h           Show this help
 `);
@@ -41,13 +42,15 @@ function parseArgs(argv) {
   const args = {
     ...common,
     source: '.claude/commands',
-    runtime: '.claude/core/scripts'
+    runtime: '.claude/core/scripts',
+    noWrite: false
   };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--source') args.source = argv[++i] || args.source;
     else if (arg === '--runtime') args.runtime = argv[++i] || args.runtime;
+    else if (arg === '--no-write') args.noWrite = true;
   }
 
   return args;
@@ -318,7 +321,12 @@ function main() {
   }
 
   const report = detectDrift(args);
-  writeReport('.claude/Framework/reports/hardening/latest/drift_report.json', report);
+  const sourceExists = fs.existsSync(resolveRepoPath(args.source));
+  const runtimeExists = fs.existsSync(resolveRepoPath(args.runtime));
+  const canWrite = !args.noWrite && sourceExists && runtimeExists;
+  if (canWrite) {
+    writeReport('.claude/Framework/reports/hardening/latest/drift_report.json', report);
+  }
 
   if (args.output === 'text') {
     console.log(`
@@ -330,6 +338,7 @@ Total Issues: ${report.summary.total_issues}
 By Severity: CRITICAL=${report.summary.by_severity.CRITICAL} HIGH=${report.summary.by_severity.HIGH} MEDIUM=${report.summary.by_severity.MEDIUM} LOW=${report.summary.by_severity.LOW}
 
 Generated: ${report.metadata.generated_at}
+Canonical report write: ${canWrite ? 'enabled' : 'suppressed'}
 `);
   } else {
     console.log(JSON.stringify(report));

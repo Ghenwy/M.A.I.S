@@ -2,7 +2,7 @@
 
 ## Perfil
 - Model: sonnet | Color: blue | Context: fork
-- LOC budget: ~175 (actual range 130-190 per domain) | Tools: Read, Edit, Write, Grep, Glob, Bash
+- Token budget: 1100-1300 tokens (chars/4) | Tools: Read, Edit, Write, Grep, Glob, Bash
 - 12 agentes: mais_front_one/two, mais_back_one/two, mais_qa_one/two, mais_sec_one/two, mais_ops_docs_one, mais_styles_one, mais_tech_one, mais_researcher
 
 ## Diamond Pair Distinction (_one vs _two — PERMANENT)
@@ -11,10 +11,10 @@
 - `_one` has priority in P0/P1 for shared Emerald pool. `_two` operates in parallel with acotado scope.
 - Both report to their domain Master. Never direct lateral communication without Master routing.
 
-## Secciones Requeridas y LOC Targets
+## Secciones Requeridas (legacy format) — Token target: 1100-1300
 
-| Section | LOC | Contenido clave |
-|---------|-----|----------------|
+| Section | LOC approx | Contenido clave |
+|---------|-----------|----------------|
 | ROL | 7 | Campo senior, scope, codename, accountability total del output |
 | PREFLIGHT | 6 | 5 steps: task assignment, rules+anti-patterns, heartbeat Emeralds, contracts, scope confirm |
 | HARDRULES | 9 | No scope creep, no autonomous refactors, no arch decisions sin Master, no merge sin coverage delta >=0 |
@@ -57,7 +57,7 @@
 
 ## Notas de Construccion
 - GATES es seccion exclusiva de Diamond
-- EJECUCION (50 LOC) es la seccion mas larga, con domain expertise real y especifico
+- EJECUCION (~50 LOC) es la seccion mas larga, con domain expertise real y especifico
 - mais_researcher: NO tiene seccion ORQUESTACION (sin Emeralds)
 - mais_researcher tools: incluye WebFetch + WebSearch adicionales
 

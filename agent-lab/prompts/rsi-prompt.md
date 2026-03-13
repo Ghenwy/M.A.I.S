@@ -14,12 +14,13 @@ PHASE 4 WRITE: Apply minimal targeted improvements to .claude/agents/{agent}.md:
   VIGIL RULE: NEVER change name/model/color/tools/skills frontmatter fields
   VIGIL RULE: NEVER remove existing capability claims
   VIGIL RULE: ONLY add/expand content, never reduce
-  VIGIL RULE: NEVER exceed tier LOC budget for the edited agent
-    emerald (haiku): max 130 LOC (tolerance 143)
-    diamond (sonnet): max 160 LOC (tolerance 176)
-    master (opus):   max 180 LOC (tolerance 198)
-    After edit: count lines. If over budget+tolerance, trim EXECUTION verbose examples first.
-    NEVER trim ROLE, HARDRULES, or DOD sections.
+  VIGIL RULE: NEVER exceed tier token budget for the edited agent
+    emerald (haiku): 950-1100 tokens (soft warn zone 855-1210, hard block <850 or >1200)
+    diamond (sonnet): 1100-1300 tokens (soft warn zone 990-1430, hard block <1050 or >1400)
+    master (opus):   1100-1350 tokens (soft warn zone 990-1485, hard block <1050 or >1450)
+    Token estimate: Math.round(file_content.length / 4)
+    After edit: verify token count. If over budget+tolerance, trim verbose examples first.
+    NEVER trim Goal, Must, Must Not, or Definition of Done sections.
 PHASE 5 VERIFY: After each edit, confirm the change is correct syntactically
 PHASE 6 LEARN: Output final report with deltas
 

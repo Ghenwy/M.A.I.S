@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/certification-record.schema.json",
+  "title": "Certification Record",
+  "type": "object",
+  "required": ["name", "status", "issued_at", "expires_at", "state_hash"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "target": { "type": "string" },
+    "status": { "type": "string", "minLength": 1 },
+    "profile": { "type": "string" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "state_hash": { "type": "string", "minLength": 16 },
+    "prerequisites": { "type": "array", "items": { "type": "object" } },
+    "evidence_refs": { "type": "array", "items": { "type": "string" } },
+    "invalidated_by": { "type": "array", "items": { "type": "string" } }
+  },
+  "additionalProperties": true
+}

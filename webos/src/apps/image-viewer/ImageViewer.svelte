@@ -426,7 +426,7 @@
     flex-direction: column;
     width: 100%;
     height: 100%;
-    background: #000000;
+    background: var(--mais-black);
     font-family: var(--os-font-ui);
     color: var(--os-text-inverse);
     outline: none;
@@ -445,9 +445,9 @@
 
   .toolbar-btn {
     padding: var(--os-space-1) var(--os-space-3);
-    background: rgba(30, 144, 255, 0.18);
+    background: var(--os-accent-subtle);
     color: var(--os-text-inverse);
-    border: 1px solid rgba(30, 144, 255, 0.3);
+    border: 1px solid var(--os-wash-accent);
     border-radius: var(--os-radius-sm);
     cursor: pointer;
     font-size: var(--os-text-sm);
@@ -458,12 +458,20 @@
   }
 
   .toolbar-btn:hover:not(:disabled) {
-    background: rgba(30, 144, 255, 0.35);
-    border-color: rgba(30, 144, 255, 0.5);
+    background: var(--os-accent-subtle);
+    border-color: var(--os-accent);
+    filter: brightness(1.2);
+  }
+
+  .toolbar-btn:focus-visible {
+    /* WCAG 2.4.7: visible focus indicator for keyboard users */
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
 
   .toolbar-btn:active:not(:disabled) {
-    background: rgba(30, 144, 255, 0.45);
+    background: var(--os-accent-subtle);
+    filter: brightness(1.3);
   }
 
   .toolbar-btn:disabled {
@@ -472,8 +480,9 @@
   }
 
   .toolbar-btn.active {
-    background: rgba(30, 144, 255, 0.5);
-    border-color: rgba(30, 144, 255, 0.8);
+    background: var(--os-accent);
+    border-color: var(--os-accent);
+    color: var(--os-text-inverse);
   }
 
   .toolbar-divider {
@@ -523,7 +532,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    background: #000000;
+    background: var(--mais-black);
   }
 
   .image-wrapper {
@@ -550,7 +559,7 @@
     width: 44px;
     height: 44px;
     border: 3px solid rgba(255, 255, 255, 0.15);
-    border-top-color: rgba(30, 144, 255, 0.8);
+    border-top-color: var(--os-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
@@ -569,7 +578,8 @@
     flex-direction: column;
     align-items: center;
     gap: var(--os-space-2);
-    color: rgba(230, 57, 70, 0.85);
+    color: var(--os-error);
+    opacity: 0.85;
   }
 
   .error-message p {
@@ -595,6 +605,9 @@
   }
 
   .empty-hint {
+    /* AP-STY-003 exception: !important overrides inherited .empty-state p font-size
+     * from parent selector. No other selector is available to raise specificity
+     * without restructuring the HTML. Reviewed and justified 2026-03-12. */
     font-size: var(--os-text-sm) !important;
     opacity: 0.6;
   }
@@ -613,7 +626,7 @@
     margin: 0 0 var(--os-space-3) 0;
     font-size: var(--os-text-sm);
     font-weight: var(--os-weight-semibold);
-    color: rgba(30, 144, 255, 0.9);
+    color: var(--os-accent);
     text-transform: uppercase;
     letter-spacing: 0.08em;
   }
@@ -640,5 +653,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--os-font-mono);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation: none; }
+    .toolbar-btn { transition: none; }
   }
 </style>

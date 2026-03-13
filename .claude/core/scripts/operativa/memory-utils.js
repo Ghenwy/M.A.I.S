@@ -15,6 +15,12 @@ const fs = require('fs');
 const path = require('path');
 const ToonManager = require('../toon/toon-manager.js');
 const { readJson } = require('../shared/file-utils');
+const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
+const {
+    normalizeAgentMemory,
+    normalizeFrameworkMemory,
+    normalizeMaisMemory
+} = require('../shared/memory-normalizers');
 
 // ============================================================================
 // Configuration
@@ -257,7 +263,17 @@ function loadMemory(root, memoryPath) {
         return null;
     }
     try {
-        return readJson(fullPath);
+        const raw = readJson(fullPath);
+        if (memoryPath.endsWith('agentMemory.json') || memoryPath.endsWith('agentMemoryLD.json')) {
+            return normalizeAgentMemory(raw);
+        }
+        if (memoryPath.endsWith('frameworkMemory.json') || memoryPath.endsWith('frameworkMemoryLD.json')) {
+            return normalizeFrameworkMemory(raw);
+        }
+        if (memoryPath.endsWith('maisMemory.json')) {
+            return normalizeMaisMemory(raw);
+        }
+        return raw;
     } catch (err) {
         console.error(`ERROR: Failed to parse memory: ${err.message}`);
         return null;
@@ -274,8 +290,18 @@ function saveMemory(root, memoryPath, data) {
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
     }
-    // Use ToonManager to write JSON and invalidate TOON cache
-    ToonManager.write(fullPath, data, { pretty: true });
+    let normalized = data;
+    if (memoryPath.endsWith('agentMemory.json') || memoryPath.endsWith('agentMemoryLD.json')) {
+        normalized = normalizeAgentMemory(data);
+    } else if (memoryPath.endsWith('frameworkMemory.json') || memoryPath.endsWith('frameworkMemoryLD.json')) {
+        normalized = normalizeFrameworkMemory(data);
+    } else if (memoryPath.endsWith('maisMemory.json')) {
+        normalized = normalizeMaisMemory(data);
+    }
+    writeVersionedJsonFile(fullPath, normalized, {
+        producer: 'memory-bank-writer'
+    });
+    ToonManager._generateCacheAsync(fullPath, normalized);
 }
 
 // ============================================================================

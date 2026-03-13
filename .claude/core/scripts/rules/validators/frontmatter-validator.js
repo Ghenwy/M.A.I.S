@@ -15,9 +15,17 @@ const path = require('path');
 const fs = require('fs');
 const { readFile, fileExists } = require('../../shared/file-utils');
 const { parseFrontmatter: parseFrontmatterShared } = require('../../shared/frontmatter-parser');
+const {
+  emitGateResult,
+  emitGateFailure,
+  GATE_RESULT_SCHEMA,
+  GATE_RESULT_VERSION
+} = require('../../shared/gate-emitter');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../../');
 const RULES_DIR = path.join(PROJECT_ROOT, '.claude/rules');
+const GATE_ID = 'rules-frontmatter';
+const TARGET_SCOPE = '.claude/rules/*.md';
 
 const REQUIRED_FIELDS = ['id', 'domain', 'tier', 'enforcement', 'last_verified'];
 const ID_PATTERN = /^RULE-[A-Z]+-[0-9]{3}$/;
@@ -109,6 +117,48 @@ function validateFile(filePath) {
   };
 }
 
+function buildGateReport(results) {
+  const totalFiles = results.length;
+  const validCount = results.filter(r => r.valid).length;
+  const invalidCount = totalFiles - validCount;
+  const allValid = invalidCount === 0;
+  const invalidFiles = results.filter(r => !r.valid);
+
+  return {
+    gate_id: GATE_ID,
+    status: allValid ? 'PASS' : 'FAIL',
+    exit_code: allValid ? 0 : 1,
+    valid: allValid,
+    summary: {
+      total: totalFiles,
+      valid: validCount,
+      invalid: invalidCount,
+      message: allValid
+        ? `All ${totalFiles} rules files passed frontmatter validation`
+        : `${invalidCount} of ${totalFiles} rules file(s) failed frontmatter validation`,
+      totals: {
+        total_files: totalFiles,
+        valid_files: validCount,
+        invalid_files: invalidCount
+      }
+    },
+    files: results,
+    evidence: {
+      generated_at: new Date().toISOString(),
+      producer: 'frontmatter-validator',
+      target_scope: TARGET_SCOPE,
+      files_scanned: totalFiles,
+      violations_count: invalidCount
+    },
+    schema: GATE_RESULT_SCHEMA,
+    version: GATE_RESULT_VERSION,
+    text_lines: invalidFiles.flatMap(file => [
+      `File: ${file.file}`,
+      ...(file.errors || []).map(err => `  - ${err}`)
+    ])
+  };
+}
+
 function main() {
   const argv = process.argv.slice(2);
 
@@ -123,51 +173,71 @@ function main() {
   }
 
   if (!fileExists(RULES_DIR)) {
-    console.error(`Rules directory not found: ${RULES_DIR}`);
+    emitGateFailure({
+      gateId: GATE_ID,
+      format: outputFormat,
+      exitCode: 1,
+      message: `Rules directory not found: ${RULES_DIR}`,
+      producer: 'frontmatter-validator',
+      targetScope: TARGET_SCOPE,
+      legacy: {
+        valid: false,
+        summary: {
+          total: 0,
+          valid: 0,
+          invalid: 0,
+          message: `Rules directory not found: ${RULES_DIR}`,
+          totals: {
+            total_files: 0,
+            valid_files: 0,
+            invalid_files: 0
+          }
+        },
+        files: []
+      }
+    });
     process.exit(1);
   }
 
-  const mdFiles = fs.readdirSync(RULES_DIR)
-    .filter(f => f.endsWith('.md'))
-    .map(f => path.join(RULES_DIR, f));
+  try {
+    const mdFiles = fs.readdirSync(RULES_DIR)
+      .filter(f => f.endsWith('.md'))
+      .map(f => path.join(RULES_DIR, f));
 
-  const results = mdFiles.map(validateFile);
-  const allValid = results.every(r => r.valid);
-  const totalFiles = results.length;
-  const validCount = results.filter(r => r.valid).length;
-  const invalidCount = totalFiles - validCount;
-
-  const report = {
-    valid: allValid,
-    summary: {
-      total: totalFiles,
-      valid: validCount,
-      invalid: invalidCount
-    },
-    files: results
-  };
-
-  if (outputFormat === 'json') {
-
-  } else {
-
-
-
-    for (const r of results) {
-      if (r.valid) {
-
-      } else {
-
-        for (const err of r.errors) {
-
-        }
+    const results = mdFiles.map(validateFile);
+    const report = buildGateReport(results);
+    emitGateResult(report, { format: outputFormat });
+    process.exit(report.exit_code);
+  } catch (error) {
+    emitGateFailure({
+      gateId: GATE_ID,
+      format: outputFormat,
+      exitCode: 1,
+      message: 'Frontmatter validator failed before producing a valid report',
+      errorMessage: error.message,
+      errorDetails: {
+        stack: error.stack
+      },
+      producer: 'frontmatter-validator',
+      targetScope: TARGET_SCOPE,
+      legacy: {
+        valid: false,
+        summary: {
+          total: 0,
+          valid: 0,
+          invalid: 0,
+          message: 'Frontmatter validator failed before producing a valid report',
+          totals: {
+            total_files: 0,
+            valid_files: 0,
+            invalid_files: 0
+          }
+        },
+        files: []
       }
-    }
-
-
+    });
+    process.exit(1);
   }
-
-  process.exit(allValid ? 0 : 1);
 }
 
 if (require.main === module) {

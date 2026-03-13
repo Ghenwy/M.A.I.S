@@ -403,4 +403,8 @@
     padding: var(--os-space-3);
     gap: var(--os-space-3);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .monitor-tab, .section-tab { transition: none; }
+  }
 </style>

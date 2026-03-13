@@ -320,7 +320,7 @@ export function viteGithubPlugin(): Plugin {
             const body = await parseBody(req);
             const validated = createIssueSchema.safeParse(body);
             if (!validated.success) {
-              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.errors }, 400);
+              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.issues }, 400);
             }
 
             const { title, body: bodyText, labels: labelInput } = validated.data;

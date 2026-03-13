@@ -1,30 +1,17 @@
 <script lang="ts">
+  // PERF-001: Dynamic panel imports — each tab loads its own JS chunk on first activation.
+  // Initial bundle reduction: ~500KB JS by deferring 16 heavy panel components.
+  // Only VitalsBar (always visible) and 4 small Overview widgets remain eager.
   import type { EventBus } from '../../ipc/types';
+  import type { Component } from 'svelte';
   import { onDestroy } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
+  // Eager: always rendered (VitalsBar) + small Overview widgets (<15KB each)
   import VitalsBar from './components/VitalsBar.svelte';
   import ChangelogWidget from './widgets/ChangelogWidget.svelte';
   import TierDonut from './widgets/TierDonut.svelte';
   import AgentUsageDonut from './widgets/AgentUsageDonut.svelte';
   import CostWidget from './widgets/CostWidget.svelte';
-  import AgentObservatory from './components/AgentObservatory.svelte';
-  import IntelligenceEngine from './components/IntelligenceEngine.svelte';
-  import RemediationCoPilot from './components/RemediationCoPilot.svelte';
-  import SessionIntelligence from './components/SessionIntelligence.svelte';
-  import ReportGenerator from './components/ReportGenerator.svelte';
-  import MemoryExplorer from './components/MemoryExplorer.svelte';
-  import AgentRoster from './components/AgentRoster.svelte';
-  import AgentInsightsPanel from './components/AgentInsightsPanel.svelte';
-  import ActivityTriPanel from './components/ActivityTriPanel.svelte';
-  import TelegramPanel from './components/TelegramPanel.svelte';
-  import TerminalOverlay from './components/TerminalOverlay.svelte';
-  import AlertThresholds from './components/AlertThresholds.svelte';
-  import CascadeTree from './components/CascadeTree.svelte';
-  import UsageEconomics from './components/UsageEconomics.svelte';
-  import GithubPanel from './components/GithubPanel.svelte';
-  import CleanCodePanel from './components/CleanCodePanel.svelte';
-  import AgentBenchmarkPanel from './components/AgentBenchmarkPanel.svelte';
-  import PlanAnalytics from './components/PlanAnalytics.svelte';
 
   interface Props { bus: EventBus; windowId?: string; }
   const { bus, windowId }: Props = $props();
@@ -50,6 +37,8 @@
 
   onDestroy(() => { unsubTheme(); });
 
+  type PanelId = 'overview' | 'memory' | 'agents' | 'plans' | 'intelligence' | 'quality' | 'tools' | 'github';
+
   const NAV_TABS = [
     { id: 'overview',      label: 'Overview' },
     { id: 'memory',        label: 'Memory' },
@@ -60,6 +49,119 @@
     { id: 'tools',         label: 'Tools' },
     { id: 'github',        label: 'GitHub' },
   ] as const;
+
+  function getPanelLayoutClass(panelId: PanelId): string {
+    const layoutMap: Record<PanelId, string> = {
+      'overview': 'panel-overview',
+      'memory': 'panel-stack',
+      'agents': 'panel-stack',
+      'plans': 'panel-plans',
+      'intelligence': 'panel-intel',
+      'quality': 'panel-quality',
+      'tools': 'panel-tools',
+      'github': 'panel-github',
+    };
+    return layoutMap[panelId] || 'panel-overview';
+  }
+
+  // ---- Lazy panel loaders ----
+  // Each dynamic import() produces a separate Vite chunk (named via vite.config.ts manualChunks).
+  // Promises are cached in a Map so re-selecting a tab does not re-fetch the chunk.
+
+  type SvelteComponentModule = { default: Component<any> };
+
+  const panelCache = new Map<string, Promise<SvelteComponentModule>>();
+
+  function loadPanel(panel: string): Promise<SvelteComponentModule> {
+    if (!panelCache.has(panel)) {
+      let p: Promise<SvelteComponentModule>;
+      switch (panel) {
+        case 'overview-observatory':
+          p = import('./components/AgentObservatory.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'memory-explorer':
+          p = import('./components/MemoryExplorer.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'memory-cascade':
+          p = import('./components/CascadeTree.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'memory-economics':
+          p = import('./components/UsageEconomics.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'agents-roster':
+          p = import('./components/AgentRoster.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'agents-insights':
+          p = import('./components/AgentInsightsPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'agents-activity':
+          p = import('./components/ActivityTriPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'plans-analytics':
+          p = import('./components/PlanAnalytics.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'intel-engine':
+          p = import('./components/IntelligenceEngine.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'intel-remediation':
+          p = import('./components/RemediationCoPilot.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'intel-session':
+          p = import('./components/SessionIntelligence.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'intel-report':
+          p = import('./components/ReportGenerator.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'quality-cleancode':
+          p = import('./components/CleanCodePanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'quality-benchmark':
+          p = import('./components/AgentBenchmarkPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'quality-studio':
+          p = import('./components/AgentStudioPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'tools-terminal':
+          p = import('./components/TerminalOverlay.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'tools-telegram':
+          p = import('./components/TelegramPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'tools-alerts':
+          p = import('./components/AlertThresholds.svelte') as Promise<SvelteComponentModule>;
+          break;
+        case 'github-panel':
+          p = import('./components/GithubPanel.svelte') as Promise<SvelteComponentModule>;
+          break;
+        default:
+          p = Promise.resolve({ default: null as unknown as Component<any> });
+      }
+      panelCache.set(panel, p);
+    }
+    return panelCache.get(panel)!;
+  }
+
+  // Derived promises — only created when the matching tab is active.
+  // Using $derived ensures reactivity without extra state variables.
+  const overviewObservatoryP  = $derived(activePanel === 'overview'      ? loadPanel('overview-observatory') : null);
+  const memoryExplorerP       = $derived(activePanel === 'memory'        ? loadPanel('memory-explorer') : null);
+  const memoryCascadeP        = $derived(activePanel === 'memory'        ? loadPanel('memory-cascade') : null);
+  const memoryEconomicsP      = $derived(activePanel === 'memory'        ? loadPanel('memory-economics') : null);
+  const agentsRosterP         = $derived(activePanel === 'agents'        ? loadPanel('agents-roster') : null);
+  const agentsInsightsP       = $derived(activePanel === 'agents'        ? loadPanel('agents-insights') : null);
+  const agentsActivityP       = $derived(activePanel === 'agents'        ? loadPanel('agents-activity') : null);
+  const plansAnalyticsP       = $derived(activePanel === 'plans'         ? loadPanel('plans-analytics') : null);
+  const intelEngineP          = $derived(activePanel === 'intelligence'  ? loadPanel('intel-engine') : null);
+  const intelRemediationP     = $derived(activePanel === 'intelligence'  ? loadPanel('intel-remediation') : null);
+  const intelSessionP         = $derived(activePanel === 'intelligence'  ? loadPanel('intel-session') : null);
+  const intelReportP          = $derived(activePanel === 'intelligence'  ? loadPanel('intel-report') : null);
+  const qualityCleanCodeP     = $derived(activePanel === 'quality'       ? loadPanel('quality-cleancode') : null);
+  const qualityBenchmarkP     = $derived(activePanel === 'quality'       ? loadPanel('quality-benchmark') : null);
+  const qualityStudioP        = $derived(activePanel === 'quality'       ? loadPanel('quality-studio') : null);
+  const toolsTerminalP        = $derived(activePanel === 'tools'         ? loadPanel('tools-terminal') : null);
+  const toolsTelegramP        = $derived(activePanel === 'tools'         ? loadPanel('tools-telegram') : null);
+  const toolsAlertsP          = $derived(activePanel === 'tools'         ? loadPanel('tools-alerts') : null);
+  const githubPanelP          = $derived(activePanel === 'github'        ? loadPanel('github-panel') : null);
 </script>
 
 <div class="mais-dashboard" data-theme={theme} aria-label="MAIS+ Dashboard">
@@ -83,10 +185,20 @@
   </nav>
 
   <main id="main-content" class="dashboard-content" aria-live="polite">
-    {#if activePanel === 'overview'}
-      <div class="panel-grid panel-overview">
+    <div class="{getPanelLayoutClass(activePanel as PanelId)}">
+
+      {#if activePanel === 'overview'}
+        <!-- Overview: AgentObservatory loaded lazily; small widgets remain eager -->
         <div class="col-main">
-          <AgentObservatory {bus} />
+          {#if overviewObservatoryP}
+            {#await overviewObservatoryP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Observatory..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Observatory panel.</p>
+            {/await}
+          {/if}
         </div>
         <div class="col-side">
           <TierDonut />
@@ -94,69 +206,201 @@
           <ChangelogWidget {bus} />
           <CostWidget />
         </div>
-      </div>
 
-    {:else if activePanel === 'memory'}
-      <div class="panel-stack">
-        <MemoryExplorer {bus} />
+      {:else if activePanel === 'memory'}
+        {#if memoryExplorerP}
+          {#await memoryExplorerP}
+            <div class="panel-skeleton" aria-busy="true" aria-label="Loading Memory Explorer..."></div>
+          {:then mod}
+            <svelte:component this={mod.default} {bus} />
+          {:catch}
+            <p class="panel-error">Failed to load Memory Explorer.</p>
+          {/await}
+        {/if}
         <div class="split-row">
-          <CascadeTree {bus} />
-          <UsageEconomics {bus} />
+          {#if memoryCascadeP}
+            {#await memoryCascadeP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Cascade Tree..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Cascade Tree.</p>
+            {/await}
+          {/if}
+          {#if memoryEconomicsP}
+            {#await memoryEconomicsP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Usage Economics..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Usage Economics.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
 
-    {:else if activePanel === 'agents'}
-      <div class="panel-stack">
-        <AgentRoster {bus} />
-        <AgentInsightsPanel {bus} />
-        <ActivityTriPanel {bus} />
-      </div>
+      {:else if activePanel === 'agents'}
+        {#if agentsRosterP}
+          {#await agentsRosterP}
+            <div class="panel-skeleton" aria-busy="true" aria-label="Loading Agent Roster..."></div>
+          {:then mod}
+            <svelte:component this={mod.default} {bus} />
+          {:catch}
+            <p class="panel-error">Failed to load Agent Roster.</p>
+          {/await}
+        {/if}
+        {#if agentsInsightsP}
+          {#await agentsInsightsP}
+            <div class="panel-skeleton" aria-busy="true" aria-label="Loading Agent Insights..."></div>
+          {:then mod}
+            <svelte:component this={mod.default} {bus} />
+          {:catch}
+            <p class="panel-error">Failed to load Agent Insights.</p>
+          {/await}
+        {/if}
+        {#if agentsActivityP}
+          {#await agentsActivityP}
+            <div class="panel-skeleton" aria-busy="true" aria-label="Loading Activity Panel..."></div>
+          {:then mod}
+            <svelte:component this={mod.default} {bus} />
+          {:catch}
+            <p class="panel-error">Failed to load Activity Panel.</p>
+          {/await}
+        {/if}
 
-    {:else if activePanel === 'plans'}
-      <div class="panel-grid panel-plans">
+      {:else if activePanel === 'plans'}
         <div class="col-full">
-          <PlanAnalytics {bus} />
+          {#if plansAnalyticsP}
+            {#await plansAnalyticsP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Plans Analytics..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Plans Analytics.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
 
-    {:else if activePanel === 'intelligence'}
-      <div class="panel-grid panel-intel">
+      {:else if activePanel === 'intelligence'}
         <div class="col-main">
-          <IntelligenceEngine {bus} />
-          <RemediationCoPilot {bus} />
+          {#if intelEngineP}
+            {#await intelEngineP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Intelligence Engine..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Intelligence Engine.</p>
+            {/await}
+          {/if}
+          {#if intelRemediationP}
+            {#await intelRemediationP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Remediation CoPilot..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Remediation CoPilot.</p>
+            {/await}
+          {/if}
         </div>
         <div class="col-side">
-          <SessionIntelligence {bus} />
-          <ReportGenerator {bus} />
+          {#if intelSessionP}
+            {#await intelSessionP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Session Intelligence..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Session Intelligence.</p>
+            {/await}
+          {/if}
+          {#if intelReportP}
+            {#await intelReportP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Report Generator..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Report Generator.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
 
-    {:else if activePanel === 'quality'}
-      <div class="panel-grid panel-quality">
+      {:else if activePanel === 'quality'}
         <div class="col-full">
-          <CleanCodePanel {bus} />
-          <AgentBenchmarkPanel {bus} />
+          {#if qualityCleanCodeP}
+            {#await qualityCleanCodeP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading CleanCode Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load CleanCode Panel.</p>
+            {/await}
+          {/if}
+          {#if qualityBenchmarkP}
+            {#await qualityBenchmarkP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Benchmark Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Benchmark Panel.</p>
+            {/await}
+          {/if}
+          {#if qualityStudioP}
+            {#await qualityStudioP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Agent Studio Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Agent Studio Panel.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
 
-    {:else if activePanel === 'tools'}
-      <div class="panel-grid panel-tools">
+      {:else if activePanel === 'tools'}
         <div class="col-main">
-          <TerminalOverlay {bus} {windowId} />
+          {#if toolsTerminalP}
+            {#await toolsTerminalP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Terminal..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} {windowId} />
+            {:catch}
+              <p class="panel-error">Failed to load Terminal Overlay.</p>
+            {/await}
+          {/if}
         </div>
         <div class="col-side">
-          <TelegramPanel {bus} />
-          <AlertThresholds />
+          {#if toolsTelegramP}
+            {#await toolsTelegramP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Telegram Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load Telegram Panel.</p>
+            {/await}
+          {/if}
+          {#if toolsAlertsP}
+            {#await toolsAlertsP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading Alert Thresholds..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} />
+            {:catch}
+              <p class="panel-error">Failed to load Alert Thresholds.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
 
-    {:else if activePanel === 'github'}
-      <div class="panel-grid panel-github">
+      {:else if activePanel === 'github'}
         <div class="col-full">
-          <GithubPanel {bus} />
+          {#if githubPanelP}
+            {#await githubPanelP}
+              <div class="panel-skeleton" aria-busy="true" aria-label="Loading GitHub Panel..."></div>
+            {:then mod}
+              <svelte:component this={mod.default} {bus} />
+            {:catch}
+              <p class="panel-error">Failed to load GitHub Panel.</p>
+            {/await}
+          {/if}
         </div>
-      </div>
-    {/if}
+      {/if}
+
+    </div>
   </main>
 </div>
 
@@ -241,7 +485,7 @@
     padding: var(--mais-space-2) var(--mais-space-4);
     font-weight: 600;
     font-size: var(--mais-text-sm);
-    z-index: 9999;
+    z-index: var(--z-notification);
     text-decoration: none;
     border-radius: 0 0 var(--mais-radius-sm) 0;
     transition: top 0.15s;
@@ -335,6 +579,35 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--mais-space-4);
+  }
+
+  /* Panel loading skeleton — lightweight placeholder shown during chunk fetch */
+  .panel-skeleton {
+    background: linear-gradient(90deg, var(--db-hover) 25%, var(--db-border-sub) 50%, var(--db-hover) 75%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease infinite;
+    border-radius: var(--mais-radius-md);
+    min-height: 120px;
+    width: 100%;
+  }
+
+  /* Respect reduced-motion: static placeholder instead of animation */
+  @media (prefers-reduced-motion: reduce) {
+    .panel-skeleton { animation: none; background: var(--db-hover); }
+  }
+
+  @keyframes skeleton-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .panel-error {
+    color: var(--mais-blue);
+    font-size: var(--mais-text-sm);
+    padding: var(--mais-space-4);
+    border: 1px solid var(--db-border);
+    border-radius: var(--mais-radius-md);
+    background: var(--db-sunken);
   }
 
   @media (prefers-reduced-motion: reduce) {

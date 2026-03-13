@@ -13,7 +13,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readJson } = require('../shared/file-utils');
+const { readJson, writeJson } = require('../shared/file-utils');
 
 // Import shared utilities
 const { getProjectRoot } = require('../shared/project-root');
@@ -206,7 +206,7 @@ function markSubphase(options) {
         file: planPath.replace(/\\/g, '/')
       });
 
-      fs.writeFileSync(progressPath, JSON.stringify(progress, null, 2));
+      writeJson(progressPath, progress, true);
     } catch (e) {
       // Non-fatal: plan updated but progress not logged
     }

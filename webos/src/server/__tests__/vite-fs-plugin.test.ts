@@ -25,25 +25,25 @@ function makeReq(
 // ─── CORS configuration ──────────────────────────────────────────────────────
 
 describe('CORS configuration', () => {
-  it('should match localhost origins', () => {
+  it('should echo back the full origin for allowed localhost variants', () => {
     const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const cases = [
-      { origin: 'http://localhost:5173', expected: 'http://localhost' },
-      { origin: 'http://127.0.0.1:3000', expected: 'http://127.0.0.1' },
-      { origin: 'http://[::1]:5173', expected: 'http://[::1]' },
-      { origin: 'http://evil.com', expected: undefined },
-      { origin: '', expected: undefined },
-    ];
-    for (const { origin, expected } of cases) {
-      const matched = allowedOrigins.find(o => origin.startsWith(o));
-      expect(matched).toBe(expected);
-    }
+    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
+    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
+
+    expect(resolveOrigin('http://localhost:5173')).toBe('http://localhost:5173');
+    expect(resolveOrigin('http://localhost:5174')).toBe('http://localhost:5174');
+    expect(resolveOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
+    expect(resolveOrigin('http://[::1]:5173')).toBe('http://[::1]:5173');
+    expect(resolveOrigin('http://localhost')).toBe('http://localhost');
   });
 
   it('should default to localhost:5173 when no origin match', () => {
     const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const result = allowedOrigins.find(o => 'http://evil.com'.startsWith(o)) || 'http://localhost:5173';
-    expect(result).toBe('http://localhost:5173');
+    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
+    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
+
+    expect(resolveOrigin('http://evil.com')).toBe('http://localhost:5173');
+    expect(resolveOrigin('')).toBe('http://localhost:5173');
   });
 });
 
@@ -308,7 +308,7 @@ describe('Plugin middleware integration', () => {
     // Simulate body parsing
     req.on = vi.fn((event: string, cb: Function) => {
       if (event === 'end') cb();
-    });
+    }) as unknown as typeof req.on;
 
     const res = {
       writeHead(code: number) { capturedStatus = code; },
@@ -321,6 +321,61 @@ describe('Plugin middleware integration', () => {
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(403);
     expect(body.ok).toBe(false);
+  });
+
+  it('should return ok:true for GET /api/agent-studio/summary', async () => {
+    vi.resetModules();
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const plugin = viteFilesystemPlugin();
+
+    let handler: Function | null = null;
+    (plugin.configureServer as Function)({
+      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
+    });
+
+    const chunks: string[] = [];
+    let capturedStatus = 200;
+    const req = makeReq('GET', '/api/agent-studio/summary');
+    const res = {
+      writeHead(code: number) { capturedStatus = code; },
+      setHeader: vi.fn(),
+      end(data?: string) { if (data) chunks.push(data); },
+      statusCode: 200,
+    } as unknown as ServerResponse;
+
+    await handler!(req, res, vi.fn());
+    const body = JSON.parse(chunks.join(''));
+    expect(capturedStatus).toBe(200);
+    expect(body.ok).toBe(true);
+    expect(body.data).toHaveProperty('workspaces');
+    expect(body.data.workspaces).toHaveProperty('v1');
+    expect(body.data.workspaces).toHaveProperty('v2');
+  });
+
+  it('should ignore client path params for /api/agent-studio/summary', async () => {
+    vi.resetModules();
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const plugin = viteFilesystemPlugin();
+
+    let handler: Function | null = null;
+    (plugin.configureServer as Function)({
+      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
+    });
+
+    const chunks: string[] = [];
+    const req = makeReq('GET', '/api/agent-studio/summary?path=/tmp/evil');
+    const res = {
+      writeHead: vi.fn(),
+      setHeader: vi.fn(),
+      end(data?: string) { if (data) chunks.push(data); },
+      statusCode: 200,
+    } as unknown as ServerResponse;
+
+    await handler!(req, res, vi.fn());
+    const body = JSON.parse(chunks.join(''));
+    expect(body.ok).toBe(true);
+    expect(body.data.workspaces.v1.workspacePath).not.toBe('/tmp/evil');
+    expect(body.data.workspaces.v2.workspacePath).not.toBe('/tmp/evil');
   });
 });
 

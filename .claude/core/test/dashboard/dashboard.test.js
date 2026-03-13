@@ -23,6 +23,21 @@ const colors = {
 
 let passed = 0, failed = 0, warnings = 0;
 
+function pass(message) {
+  passed++;
+  console.log(`${colors.green}PASS${colors.reset} ${message}`);
+}
+
+function fail(message) {
+  failed++;
+  console.log(`${colors.red}FAIL${colors.reset} ${message}`);
+}
+
+function warn(message) {
+  warnings++;
+  console.log(`${colors.yellow}WARN${colors.reset} ${message}`);
+}
+
 
 
 
@@ -537,11 +552,14 @@ try {
 const success = failed === 0;
 
 if (success) {
-
+  console.log(`\n${colors.green}Dashboard tests passed${colors.reset}`);
 } else {
-
+  console.log(`\n${colors.red}Dashboard tests failed${colors.reset}`);
 }
 
+console.log(`Passed: ${passed}`);
+console.log(`Failed: ${failed}`);
+console.log(`Warnings: ${warnings}`);
 
 // Output for runner parsing
 

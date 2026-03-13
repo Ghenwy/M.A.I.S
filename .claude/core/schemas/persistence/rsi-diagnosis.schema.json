@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mais.local/schemas/persistence/rsi-diagnosis.schema.json",
+  "title": "RSI Diagnosis",
+  "type": "object",
+  "properties": {
+    "generated": { "type": "string", "format": "date-time" },
+    "meta": { "type": "object" },
+    "total_diagnosed": { "type": "number" },
+    "diagnoses": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "agents": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "anyOf": [
+    { "required": ["diagnoses"] },
+    { "required": ["agents"] }
+  ],
+  "additionalProperties": true
+}

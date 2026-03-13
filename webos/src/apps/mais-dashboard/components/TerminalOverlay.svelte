@@ -114,7 +114,7 @@
   const connColor = $derived(
     connState === 'connected' ? 'var(--mais-green)' :
     connState === 'connecting' ? 'var(--mais-sky)' :
-    connState === 'error' ? '#FF6B6B' : 'rgba(255,255,255,.30)',
+    connState === 'error' ? 'var(--os-error)' : 'rgba(255,255,255,.30)',
   );
 
   onMount(() => { connect(); });
@@ -297,6 +297,11 @@
   }
   .terminal-input::placeholder { color: var(--db-text-faint); }
   .terminal-input:disabled { opacity: 0.40; }
+  .terminal-input:focus-visible {
+    /* WCAG 2.4.7: visible focus indicator for keyboard users in terminal input */
+    outline: none;
+    box-shadow: inset 0 -2px 0 var(--mais-green);
+  }
 
   .send-btn {
     background: transparent;

@@ -16,6 +16,18 @@
 # Temporary context files (search results, session data)
 /context.json
 
+# Cryptographic key material and environment secrets (F-008 / SEC-B05)
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+*.cer
+.env
+.env.*
+!.env.example
+!.env.template
+
 # OS
 .DS_Store
 Thumbs.db
@@ -73,6 +85,7 @@ debug_*
 # Framework runtime outputs (auto-generated reports, analysis, plans)
 .claude/Framework/architecture-analysis/
 .claude/Framework/docs/
+.claude/Framework/evidence/
 .claude/Framework/plans/
 .claude/Framework/reports/
 
@@ -92,6 +105,10 @@ debug_*
 # Test cascade cache (regenerable by cascade runner)
 .claude/core/test/cascade/.claude/
 
+# Agent Studio eval workspace (iteration artifacts - auto-generated during skill development)
+.claude/skills/mais-agent-studio-workspace/iteration-*/
+.claude/skills/mais-agent-studio-workspace/skill-snapshot/
+
 # MAIS+ runtime generated files
 .claude/agents/agent-heartbeat.jsonl
 .claude/Framework/cache/
@@ -107,3 +124,7 @@ debug_*
 # Agent memory (auto-generated per session, not portable between instances)
 .claude/agent-memory/
 
+
+# Build artifacts
+webos/tsconfig.node.tsbuildinfo
+.claude/agents/agent-heartbeat/agent-heartbeat.jsonl

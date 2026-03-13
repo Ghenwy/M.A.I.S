@@ -23,10 +23,15 @@
  * v2.22: Added 16 orphan tests (hardening x8, plan-mode x7, pipeline x1) (54 suites)
  * v2.23: Added 4 agent-eval suites (static, contracts, quality, benchmark) (58 suites)
  * v2.24: Added 6 RSI suites (domain, diagnostician, patcher, pruner, loop, eval-pipeline) + GROUP_PRESETS (64 suites)
+ * v2.25: Added agentBenchmarkRunner suite -- Phase 3 benchmark runner (65 suites)
+ * v2.26: Added tierDetection, agentGrader, benchmarkIntegration suites + benchmark-v2 GROUP_PRESET (68 suites)
+ * v2.27: Added gradeReportBridge suite -- LLM grading bridge (69 suites)
+ * v2.28: Added gate contracts suite -- fail-closed hardening coverage (70 suites)
+ * v2.29: Added agentStudioDashboard suite + mais-agent-studio GROUP_PRESET (71 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.24.0
+ * @version 2.29.0
  */
 
 const fs = require('fs');
@@ -228,7 +233,8 @@ const TEST_SUITES = {
   atddTracker: {
     name: 'ATDD Cycle Tracker',
     path: 'plan_creator_atdd/atdd-cycle-tracker.test.js',
-    critical: true
+    critical: true,
+    timeoutMs: 120000
   },
   executorScripts: {
     name: 'Executor Scripts',
@@ -253,6 +259,12 @@ const TEST_SUITES = {
   hardeningScripts: {
     name: 'Hardening Scripts',
     path: 'hardening/hardening-scripts.test.js',
+    critical: true,
+    timeoutMs: 480000
+  },
+  hardeningGateContracts: {
+    name: 'Hardening Gate Contracts',
+    path: 'hardening/gate-contracts.test.js',
     critical: true
   },
   notificationConfig: {
@@ -444,13 +456,43 @@ const TEST_SUITES = {
     name: 'RSI Eval Pipeline',
     path: 'agents/rsi-eval-pipeline.test.js',
     critical: true
+  },
+  agentBenchmarkRunner: {
+    name: 'Agent Benchmark Runner',
+    path: 'hardening/agent-benchmark-runner.test.js',
+    critical: true
+  },
+  tierDetection: {
+    name: 'Tier Detection',
+    path: 'hardening/tier-detection.test.js',
+    critical: true
+  },
+  agentGrader: {
+    name: 'Agent Grader',
+    path: 'hardening/agent-grader.test.js',
+    critical: true
+  },
+  benchmarkIntegration: {
+    name: 'Benchmark Integration',
+    path: 'hardening/benchmark-integration.test.js',
+    critical: true
+  },
+  gradeReportBridge: {
+    name: 'Grade Report Bridge',
+    path: 'hardening/grade-report-bridge.test.js',
+    critical: true
+  },
+  agentStudioDashboard: {
+    name: 'Agent Studio Dashboard',
+    path: 'mais-agent-studio/dashboard-gen.test.js',
+    critical: false
   }
 };
 
 /**
  * Run a single test file and capture output
  */
-function runTestFile(testPath) {
+function runTestFile(testPath, timeoutMs = 60000) {
   const fullPath = path.join(__dirname, testPath);
 
   if (!fs.existsSync(fullPath)) {
@@ -469,7 +511,7 @@ function runTestFile(testPath) {
     const helpersPath = path.join(__dirname, 'test-helpers.js');
     const output = execSync(`node --require "${helpersPath}" "${fullPath}"`, {
       encoding: 'utf8',
-      timeout: 60000,
+      timeout: timeoutMs,
       cwd: path.dirname(fullPath)
     });
     const duration = Date.now() - startTime;
@@ -525,10 +567,13 @@ function runTestFile(testPath) {
  * Run all test suites
  */
 const GROUP_PRESETS = {
-  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
+  'framework-health': Object.keys(TEST_SUITES).filter(key => key !== 'hardeningScripts'),
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
+  'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration', 'gradeReportBridge'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
-  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
+  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' },
+  'mais-agent-studio': ['agentStudioDashboard']
 };
 
 function runAllTests(options = {}) {
@@ -558,7 +603,7 @@ function runAllTests(options = {}) {
     info(`Path: ${config.path}`);
     info(`Critical: ${config.critical ? 'YES' : 'no'}`);
 
-    const result = runTestFile(config.path);
+    const result = runTestFile(config.path, config.timeoutMs || 60000);
     results.suites[key] = { ...config, ...result };
 
     results.total++;

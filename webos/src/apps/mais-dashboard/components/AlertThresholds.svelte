@@ -77,7 +77,7 @@
           <div class="threshold-header">
             <label class="threshold-label" for="thr-{t.key}">{t.label}</label>
             <div class="threshold-val-row">
-              <span class="threshold-val" style="color:{t.value >= t.max * 0.8 ? '#FF8C00' : 'var(--mais-green)'}">{t.value}</span>
+              <span class="threshold-val" style="color:{t.value >= t.max * 0.8 ? 'var(--os-warning)' : 'var(--mais-green)'}">{t.value}</span>
               {#if t.unit}<span class="threshold-unit">{t.unit}</span>{/if}
             </div>
           </div>
@@ -159,8 +159,14 @@
     height: 4px;
     border-radius: 100px;
     background: linear-gradient(90deg, var(--mais-green) var(--fill-pct), rgba(255,255,255,.12) var(--fill-pct));
+    /* outline suppressed: :focus-visible provides ring on thumb */
     outline: none;
     cursor: pointer;
+  }
+
+  .range-input:focus-visible {
+    box-shadow: 0 0 0 3px var(--os-halo-focus);
+    border-radius: 100px;
   }
   .range-input::-webkit-slider-thumb {
     -webkit-appearance: none;
@@ -170,7 +176,7 @@
     border-radius: 50%;
     background: var(--mais-green);
     cursor: pointer;
-    box-shadow: 0 0 4px rgba(50,205,50,.4);
+    box-shadow: 0 0 4px var(--os-success-subtle);
   }
   .range-input::-moz-range-thumb {
     width: 12px;
@@ -204,8 +210,8 @@
   }
   .btn-reset:hover { border-color: var(--db-text-faint); color: var(--db-text); }
   .btn-save {
-    background: rgba(50,205,50,.12);
-    border: 1px solid rgba(50,205,50,.30);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     color: var(--mais-green);
     font-family: 'DM Sans', sans-serif;
     font-size: var(--mais-text-xs);
@@ -216,7 +222,7 @@
     transition: background 0.12s;
     min-width: 60px;
   }
-  .btn-save:hover { background: rgba(50,205,50,.20); }
+  .btn-save:hover { background: var(--os-success-subtle); filter: brightness(1.1); }
   .btn-save:focus-visible, .btn-reset:focus-visible { outline: none; box-shadow: var(--mais-shadow-focus); }
 
   @media (prefers-reduced-motion: reduce) { .btn-reset, .btn-save { transition: none; } }

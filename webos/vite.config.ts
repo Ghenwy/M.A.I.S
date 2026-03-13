@@ -38,20 +38,85 @@ export default defineConfig({
   },
   build: {
     target: 'esnext',
+    // PERF-001: chunking strategy -- dashboard panels split by tab.
+    // Goal: initial route chunk <= 700KB (baseline was 1.2MB).
+    // Each tab chunk is fetched only when the user first activates that tab.
     rollupOptions: {
       output: {
         manualChunks: (id) => {
-          // Vendor splitting for xterm
+          // Vendor: xterm (heavy, only used in Tools tab TerminalOverlay)
           if (id.includes('@xterm')) {
             return 'xterm-vendor';
           }
-          // Core window manager chunk
+
+          // Core infrastructure chunks (always loaded)
           if (id.includes('src/wm/')) {
             return 'wm-core';
           }
-          // Virtual file system chunk
           if (id.includes('src/vfs/')) {
             return 'vfs-core';
+          }
+
+          // Dashboard tab chunks: each tab loads its own JS only on first activation.
+
+          // Overview tab: AgentObservatory (widgets are eager <15KB each)
+          if (id.includes('mais-dashboard/components/AgentObservatory')) {
+            return 'dashboard-overview';
+          }
+
+          // Memory tab
+          if (
+            id.includes('mais-dashboard/components/MemoryExplorer') ||
+            id.includes('mais-dashboard/components/CascadeTree') ||
+            id.includes('mais-dashboard/components/UsageEconomics')
+          ) {
+            return 'dashboard-memory';
+          }
+
+          // Agents tab
+          if (
+            id.includes('mais-dashboard/components/AgentRoster') ||
+            id.includes('mais-dashboard/components/AgentInsightsPanel') ||
+            id.includes('mais-dashboard/components/ActivityTriPanel')
+          ) {
+            return 'dashboard-agents';
+          }
+
+          // Plans tab
+          if (id.includes('mais-dashboard/components/PlanAnalytics')) {
+            return 'dashboard-plans';
+          }
+
+          // Intelligence tab
+          if (
+            id.includes('mais-dashboard/components/IntelligenceEngine') ||
+            id.includes('mais-dashboard/components/RemediationCoPilot') ||
+            id.includes('mais-dashboard/components/SessionIntelligence') ||
+            id.includes('mais-dashboard/components/ReportGenerator')
+          ) {
+            return 'dashboard-intelligence';
+          }
+
+          // Quality tab
+          if (
+            id.includes('mais-dashboard/components/CleanCodePanel') ||
+            id.includes('mais-dashboard/components/AgentBenchmarkPanel')
+          ) {
+            return 'dashboard-quality';
+          }
+
+          // Tools tab (TerminalOverlay is especially heavy due to xterm dependency)
+          if (
+            id.includes('mais-dashboard/components/TerminalOverlay') ||
+            id.includes('mais-dashboard/components/TelegramPanel') ||
+            id.includes('mais-dashboard/components/AlertThresholds')
+          ) {
+            return 'dashboard-tools';
+          }
+
+          // GitHub tab
+          if (id.includes('mais-dashboard/components/GithubPanel')) {
+            return 'dashboard-github';
           }
         },
       },

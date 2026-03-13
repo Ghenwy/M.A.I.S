@@ -13,17 +13,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { createCounters } = require('../test-utils');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m',
-  blue: '\x1b[34m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
+const { pass, fail, warn, info, getCounts } = createCounters();
 
 
 
@@ -164,6 +156,15 @@ if (statusResult.success && statusResult.output.includes('INCREMENTAL MEMORY STA
 const beforeStatus = runScript(incrementalPath, 'status');
 const beforePending = (beforeStatus.output.match(/Pending deltas: (\d+)/) || [0, 0])[1];
 info(`  Pending before: ${beforePending}`);
+const deltaFile = path.join(CACHE_DIR, 'memory-deltas.jsonl');
+const agentMemoryPath = path.join(PROJECT_ROOT, '.claude/Memory/agentMemory.json');
+const originalDeltaContent = fs.existsSync(deltaFile) ? fs.readFileSync(deltaFile, 'utf8') : null;
+const originalAgentMemory = fs.readFileSync(agentMemoryPath, 'utf8');
+
+if (!fs.existsSync(CACHE_DIR)) {
+  fs.mkdirSync(CACHE_DIR, { recursive: true });
+}
+fs.writeFileSync(deltaFile, '', 'utf8');
 
 // Create temp file with test entry (avoids shell escaping issues)
 const testEntry = {
@@ -180,41 +181,46 @@ fs.writeFileSync(tempEntryFile, JSON.stringify(testEntry));
 // Read and pass to append command
 const entryJson = JSON.stringify(testEntry);
 // Use double quotes for shell and escape internal quotes
-const appendResult = runScript(incrementalPath, `append agent "${entryJson.replace(/"/g, '\\"')}"`);
+try {
+  const appendResult = runScript(incrementalPath, `append agent "${entryJson.replace(/"/g, '\\"')}"`);
 
-if (appendResult.success) {
-  const appendData = parseJSON(appendResult.output);
-  if (appendData && appendData.success && appendData.delta_written) {
-    pass('append command writes delta');
-    info(`  Pending after append: ${appendData.pending}`);
+  if (appendResult.success) {
+    const appendData = parseJSON(appendResult.output);
+    if (appendData && appendData.success && appendData.delta_written) {
+      pass('append command writes delta');
+      info(`  Pending after append: ${appendData.pending}`);
 
-    // Compact
-    const compactResult = runScript(incrementalPath, 'compact --force');
-    const compactData = parseJSON(compactResult.output);
+      const compactResult = runScript(incrementalPath, 'compact --force');
+      const compactData = parseJSON(compactResult.output);
 
-    if (compactData && compactData.success && compactData.compacted > 0) {
-      pass('compact --force merges deltas into main memory');
-      info(`  Compacted: ${compactData.compacted} entries`);
-    } else {
-      fail(`compact failed: ${compactResult.output}`);
-    }
-  } else {
-    // Check if it's a parsing issue but delta was written
-    if (appendResult.output.includes('delta_written')) {
+      if (compactData && compactData.success && compactData.compacted > 0) {
+        pass('compact --force merges deltas into main memory');
+        info(`  Compacted: ${compactData.compacted} entries`);
+      } else {
+        fail(`compact failed: ${compactResult.output}`);
+      }
+    } else if (appendResult.output.includes('delta_written')) {
       pass('append command writes delta (parsing warning)');
-      // Try compact anyway
       runScript(incrementalPath, 'compact --force');
     } else {
       fail(`append failed: ${appendResult.output}`);
     }
+  } else {
+    fail(`append command failed: ${appendResult.error}`);
   }
-} else {
-  fail(`append command failed: ${appendResult.error}`);
+} finally {
+  fs.writeFileSync(agentMemoryPath, originalAgentMemory, 'utf8');
+  if (originalDeltaContent === null) {
+    if (fs.existsSync(deltaFile)) {
+      fs.unlinkSync(deltaFile);
+    }
+  } else {
+    fs.writeFileSync(deltaFile, originalDeltaContent, 'utf8');
+  }
 }
 
 // TEST 2.4: Delta file location
 
-const deltaFile = path.join(CACHE_DIR, 'memory-deltas.jsonl');
 if (fs.existsSync(deltaFile)) {
   pass('Delta file created at Framework/cache/memory-deltas.jsonl');
 } else {
@@ -352,8 +358,9 @@ if (fs.existsSync(indexPath)) {
 
 
 
-const total = passed + failed;
-const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
+const counts = getCounts();
+const total = counts.passed + counts.failed;
+const pct = total > 0 ? Math.round((counts.passed / total) * 100) : 0;
 
 
 
@@ -361,7 +368,7 @@ const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
 
 
 
-if (failed === 0) {
+if (counts.failed === 0) {
 
   process.exit(0);
 } else {

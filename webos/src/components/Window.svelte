@@ -22,7 +22,7 @@
     state,
     isResizable = true,
     isDraggable = true,
-    zIndex = 1000,
+    zIndex,
     children,
   }: Props = $props();
 
@@ -52,7 +52,7 @@
     `top: ${isMaximized ? 0 : bounds.y}px`,
     `width: ${isMaximized ? '100vw' : `${bounds.width}px`}`,
     `height: ${isMaximized ? '100vh' : `${bounds.height}px`}`,
-    `z-index: ${zIndex}`,
+    `z-index: ${zIndex ?? 'var(--z-modal)'}`,
     `display: ${isVisible ? 'flex' : 'none'}`,
   ].join(';'));
 
@@ -128,7 +128,7 @@
 
   .resize-handle {
     position: absolute;
-    z-index: 10;
+    z-index: var(--z-fixed);
   }
 
   .resize-n  { top: 0;    left: 4px;   right: 4px;  height: 4px; }
@@ -139,4 +139,10 @@
   .resize-nw { top: 0;    left: 0;     width: 8px;  height: 8px; }
   .resize-se { bottom: 0; right: 0;    width: 8px;  height: 8px; }
   .resize-sw { bottom: 0; left: 0;     width: 8px;  height: 8px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .window-frame { animation: none !important; /* AP-STY-003 exception: !important required to override
+                    inline animation assignments from the window manager JS. Justified: no other
+                    mechanism can override dynamic animation class without modifying TS wm code. */ }
+  }
 </style>
