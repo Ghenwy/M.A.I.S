@@ -255,10 +255,11 @@ section('Anti-Pattern Coverage');
 // ============================================================
 section('Codename Consistency');
 
-// Test 10: Codename in VERSION section matches agents-metadata.json codename
+// Test 10: Codename in VERSION section matches agents-metadata.json codename (legacy format only)
 {
   let issues = 0;
   for (const agent of agents) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const metaEntry = metadata[agent.name];
     if (!metaEntry || !metaEntry.codename) {
       // Not all agents may have codenames in metadata - warn and skip

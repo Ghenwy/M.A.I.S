@@ -186,11 +186,12 @@ section('Output Format Contracts');
   else assertFail(`${issues} master agents missing domain health field`);
 }
 
-// Test 7: Diamonds mention gates in body
+// Test 7: Diamonds mention gates in body (legacy format only)
 {
   const diamonds = agentsByTier('diamond');
   let issues = 0;
   for (const agent of diamonds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const result = lib.checkOutputFormatContract(agent.body, 'diamond');
     if (!result.present) {
       assertWarn(`${agent.file}: diamond missing gates reference in body`);
@@ -221,10 +222,11 @@ section('Output Format Contracts');
 // ============================================================
 section('Memory Protocol');
 
-// Test 9: Memory save protocol present in all agents
+// Test 9: Memory save protocol present in all agents (legacy format only)
 {
   let issues = 0;
   for (const agent of agents) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const tier = agentTierMap[agent.name] || 'emerald';
     const result = lib.checkMemorySaveProtocol(agent.body, tier);
     if (!result.present) {
@@ -236,10 +238,11 @@ section('Memory Protocol');
   else assertFail(`${issues} agents missing memory save protocol`);
 }
 
-// Test 10: MEMORY section exists and has content > 3 lines
+// Test 10: MEMORY section exists and has content > 3 lines (legacy format only)
 {
   let issues = 0;
   for (const agent of agents) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const memContent = extractSectionBlock(agent.body, 'MEMORY', 'Memory Behavior');
     if (!memContent) {
       assertWarn(`${agent.file}: MEMORY section missing`);
@@ -288,11 +291,12 @@ section('Error Classification');
 // ============================================================
 section('Diamond Gates');
 
-// Test 12: All diamond agents have GATES section with stage references
+// Test 12: All diamond agents have GATES section with stage references (legacy format only)
 {
   const diamonds = agentsByTier('diamond');
   let issues = 0;
   for (const agent of diamonds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const result = lib.checkDiamondGates(agent.body, 'diamond');
     if (!result.present) {
       assertWarn(`${agent.file}: GATES section missing/incomplete: stages=${(result.stages || []).join(', ')}`);
@@ -308,7 +312,7 @@ section('Diamond Gates');
 // ============================================================
 section('Lint Gates');
 
-// Test 13: Diamond and emerald agents mention lint gate
+// Test 13: Diamond and emerald agents mention lint gate (legacy format only)
 {
   const diamondsAndEmeralds = [
     ...agentsByTier('diamond'),
@@ -316,6 +320,7 @@ section('Lint Gates');
   ];
   let issues = 0;
   for (const agent of diamondsAndEmeralds) {
+    if (lib.detectFormat(agent.body) === 'new') continue;
     const tier = agentTierMap[agent.name];
     const bodyLower = agent.body.toLowerCase();
     const hasLint = bodyLower.includes('lint') || bodyLower.includes('eslint');

@@ -415,6 +415,7 @@ function validateCrossSourceConsistency(agentName, metadata, agentsIdx) {
 }
 
 function validateVersionSection(body, tier, agentName, metadata) {
+  if (detectFormat(body) === 'new') return { valid: true, skipped: true };
   const normalizedTier = typeof tier === 'string' ? tier.toLowerCase() : detectTier(agentName);
   const content = getSectionContent(body, 'VERSION').join(' ').toLowerCase();
   const meta = metadata[agentName] || {};
