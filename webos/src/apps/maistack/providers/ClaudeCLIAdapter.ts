@@ -1,5 +1,5 @@
 // ClaudeCLIAdapter: PORT-001 adapter for Claude CLI OAuth session.
-// Uses `claude --output-format stream-json` via the WebOS server shell exec API.
+// Uses `claude --output-format stream-json` via WebOS server SSE streaming API.
 // Strips CLAUDECODE env var from child process to use the OAuth session (not API key).
 // Health check: `claude --version`.
 
@@ -11,13 +11,15 @@ import type {
 } from '../domain/providers/ProviderAdapter';
 import { fetchWithCsrf } from '../../../services/CsrfService';
 
-// Shell exec endpoint on the WebOS Express server for CLI output.
+// SSE streaming endpoint (real-time output, no timeout needed)
+const SHELL_STREAM_ENDPOINT = '/api/shell/stream';
+// Fallback: batch exec endpoint (kept for health check)
 const SHELL_EXEC_ENDPOINT = '/api/shell/exec';
 
-// Connect + read timeouts (milliseconds) -- configurable via server env vars,
-// but these are client-side abort fallbacks.
+// Health check timeout only (not for main send — SSE has no fixed timeout)
 const CONNECT_TIMEOUT_MS = 5_000;
-const READ_TIMEOUT_MS = 60_000;
+// Safety abort for very long sessions (5 minutes)
+const MAX_SESSION_MS = 300_000;
 
 export class ClaudeCLIAdapter implements ProviderAdapter {
   readonly id = 'claude-cli';
@@ -34,7 +36,11 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     this.abortControllers.set(conversationId, abortController);
 
     // Build claude CLI args
-    const args: string[] = ['--dangerously-skip-permissions', '--output-format', 'stream-json', '--print'];
+    const args: string[] = [
+      '--dangerously-skip-permissions',
+      '--output-format', 'stream-json',
+      '--print',
+    ];
     if (opts?.model) {
       args.push('--model', opts.model);
     }
@@ -43,65 +49,92 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
     args.push('--', message);
 
-    // Set a combined timeout
-    const timeoutId = setTimeout(() => abortController.abort(), READ_TIMEOUT_MS);
+    // Safety timeout — abort after 5 minutes max
+    const timeoutId = setTimeout(() => abortController.abort(), MAX_SESSION_MS);
 
     try {
-      // Call /api/shell/exec (the only streaming endpoint that exists)
-      const res = await fetchWithCsrf(SHELL_EXEC_ENDPOINT, {
+      const res = await fetchWithCsrf(SHELL_STREAM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cmd: 'claude',
           args: args.join('\x00'),
-          // Server must strip CLAUDECODE from child process env to use OAuth session.
-          stripEnv: ['CLAUDECODE'],
-          conversationId,
         }),
         signal: abortController.signal,
       });
 
-      if (!res.ok) {
+      if (!res.ok || !res.body) {
         yield { type: 'error', error: `HTTP ${res.status}: ${res.statusText}` };
         yield { type: 'done' };
         return;
       }
 
-      const json = await res.json() as {
-        stdout?: string;
-        stderr?: string;
-        exitCode?: number;
-      };
-
-      // Parse stdout line-by-line (each line should be JSON from stream-json output)
-      const stdout = json.stdout ?? '';
-      const lines = stdout.split('\n').filter((l) => l.trim().length > 0);
-
+      // Parse SSE stream
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
       let extractedSessionId: string | undefined;
 
-      for (const line of lines) {
-        try {
-          const parsed = JSON.parse(line.trim()) as Record<string, unknown>;
-          // Capture session_id from any event that carries it
-          if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
-            extractedSessionId = parsed['session_id'] as string;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        // Split on double-newline (SSE event separator)
+        const events = buffer.split('\n\n');
+        buffer = events.pop() ?? '';
+
+        for (const event of events) {
+          const dataLine = event.split('\n').find((l) => l.startsWith('data: '));
+          if (!dataLine) continue;
+
+          const rawData = dataLine.slice(6).trim();
+          if (!rawData) continue;
+
+          let sseEvent: { type: string; data?: string; code?: number; error?: string };
+          try {
+            sseEvent = JSON.parse(rawData) as typeof sseEvent;
+          } catch {
+            continue;
           }
-          const chunk = this.parseCliChunk(parsed);
-          if (chunk) yield chunk;
-        } catch {
-          // Non-JSON line from CLI (e.g., stderr warning) — skip silently.
-          continue;
+
+          if (sseEvent.type === 'stdout' && sseEvent.data) {
+            // stdout chunk may contain multiple NDJSON lines
+            const ndjsonLines = sseEvent.data.split('\n').filter((l) => l.trim().length > 0);
+            for (const ndjsonLine of ndjsonLines) {
+              try {
+                const parsed = JSON.parse(ndjsonLine.trim()) as Record<string, unknown>;
+                if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
+                  extractedSessionId = parsed['session_id'] as string;
+                }
+                const chunk = this.parseCliChunk(parsed);
+                if (chunk) {
+                  // If we get a 'done' from parseCliChunk (message_stop), don't return yet —
+                  // wait for the SSE 'exit' event which signals process completion.
+                  if (chunk.type !== 'done') yield chunk;
+                }
+              } catch {
+                // Non-JSON line (e.g. stderr warning mixed in) — skip
+                continue;
+              }
+            }
+          } else if (sseEvent.type === 'stderr' && sseEvent.data) {
+            // Log server-side stderr but don't surface unless no stdout came through
+            console.debug('[ClaudeCLI] stderr:', sseEvent.data);
+          } else if (sseEvent.type === 'exit') {
+            // Process exited — emit done and return
+            yield { type: 'done', sessionId: extractedSessionId };
+            return;
+          } else if (sseEvent.type === 'error') {
+            yield { type: 'error', error: sseEvent.error ?? 'Stream error' };
+            yield { type: 'done' };
+            return;
+          }
         }
       }
 
-      // Check for errors in stderr or exit code
-      if (json.exitCode !== 0 && json.exitCode !== undefined) {
-        const stderr = json.stderr ?? '';
-        if (stderr.trim()) {
-          yield { type: 'error', error: stderr };
-        }
-      }
-
+      // Stream ended without explicit exit event
       yield { type: 'done', sessionId: extractedSessionId };
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
@@ -129,7 +162,6 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         body: JSON.stringify({
           cmd: 'claude',
           args: '--version',
-          stripEnv: ['CLAUDECODE'],
         }),
         signal: controller.signal,
       });
@@ -163,7 +195,6 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   }
 
   private parseCliChunk(parsed: Record<string, unknown>): StreamChunk | null {
-    // `claude --output-format stream-json` emits objects with a `type` field.
     const type = parsed['type'];
 
     if (type === 'content_block_delta') {

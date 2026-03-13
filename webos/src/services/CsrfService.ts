@@ -57,8 +57,20 @@ export async function fetchWithCsrf(
         ...options.headers,
         'x-csrf-token': token,
       };
-    } catch (err) {
-      console.warn('[CsrfService] Failed to get CSRF token:', err);
+    } catch (firstErr) {
+      // Retry once with 500ms delay before giving up
+      try {
+        await new Promise<void>((resolve) => setTimeout(resolve, 500));
+        clearCsrfToken(); // clear any partial state
+        const token = await getCsrfToken();
+        options.headers = {
+          ...options.headers,
+          'x-csrf-token': token,
+        };
+      } catch (retryErr) {
+        // Both attempts failed — throw so caller gets a clear error
+        throw new Error(`[CsrfService] Failed to get CSRF token after retry: ${retryErr}`);
+      }
     }
   }
 

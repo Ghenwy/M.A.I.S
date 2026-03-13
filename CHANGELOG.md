@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 18:18 UTC                                                                   Total Commits: 562  
+|  Generated: 2026-03-13 21:38 UTC                                                                   Total Commits: 567  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 562 commits | 193 features | 158 fixes | Last: 13 mar 2026
+[R] 567 commits | 196 features | 160 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   275 commits  (39.3/day)
-|     Last 30d:  562 commits  (18.7/day)
-|     Last 90d:  562 commits  (6.2/day)
+|     Last 30d:  567 commits  (18.9/day)
+|     Last 90d:  567 commits  (6.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (100)
 |   ------------------------------------------------------------------------
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
@@ -125,10 +125,12 @@
 |   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
 |   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
 |   [76fa6872] 13/03 - feat(maistack): implement MaiStack IDE - AI-first chat app for WebOS
+|   [a3ec46e9] 13/03 - feat(maistack): redesign UI with MAIS brandbook premium theme
+|   [0415cca9] 13/03 - feat(maistack): add glassmorphism + neumorphism depth + fix Boot.ts 404
+|   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
 |
-|   [!] FIX (92)
+|   [!] FIX (93)
 |   ------------------------------------------------------------------------
-|   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
 |   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
 |   [aaf9d231] 06/03 - fix(rules): correct "Task tool" -> "Agent tool" in 4 files (P0 contradiction)
 |   [4cf6a5e7] 06/03 - fix(rules): structural health -- footer, numbering, ASCII, orphan, phantom cmd
@@ -220,10 +222,11 @@
 |   [c95a4d53] 13/03 - fix(rules,plan-creator): add frontmatter to rules files + fix prd-detector silent failure
 |   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
 |   [f85f1bc0] 13/03 - fix(maistack): resolve 400 Bad Request on /api/shell/exec
+|   [bc80fed4] 13/03 - fix(maistack): resolve 4 runtime errors blocking chat send
+|   [bcf9d1b8] 13/03 - fix(maistack): resolve chat 403 + add --dangerously-skip-permissions + session resume
 |
-|   [?] REFACTOR (15)
+|   [?] REFACTOR (14)
 |   ------------------------------------------------------------------------
-|   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
 |   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
@@ -239,9 +242,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (12)
+|   [#] DOCS (11)
 |   ------------------------------------------------------------------------
-|   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
 |   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
 |   [8ebbccb4] 06/03 - docs(github): update playbook, SKILL.md, README, inventario, runner v2.20, suite count 37
@@ -264,10 +266,8 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (44)
+|   [~] CHORE (42)
 |   ------------------------------------------------------------------------
-|   [22b2fb68] 05/03 - chore(framework): sync 2026-03-05 -- metrics, reports, certifications, council artifacts
-|   [6e8938be] 05/03 - chore(framework): sync 2026-03-05 session -- metrics, reports, sequences, cache
 |   [49dd004e] 05/03 - chore(gitignore): untrack 50 auto-generated runtime artifacts
 |   [36192186] 05/03 - chore(rules): add subagent dispatch, CoT, error memory, architecture patterns
 |   [d7689e7d] 06/03 - chore(framework): changelog refresh + skills index + audit cleanup
@@ -326,14 +326,15 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 30 commit(s)
+|   [CAL] Thu, Mar 5 - 35 commit(s)
 |       [*] NEW: 5
-|       [!] FIX: 11
-|       [~] CHORE: 6
+|       [!] FIX: 12
+|       [~] CHORE: 8
 |       [=] OTHER: 3
-|       [#] DOCS: 3
+|       [#] DOCS: 4
 |       [+] TEST: 1
 |       [$] STYLE: 1
+|       [?] REFACTOR: 1
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
@@ -396,7 +397,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 403/1000
+|                                   Auto-generated from git log | Lines: 404/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

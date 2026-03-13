@@ -5,10 +5,10 @@ export async function executeShell(
   cmd: string,
   rawArgs: string,
   cwd: string
-): Promise<Result<{ stdout: string; stderr: string }>> {
+): Promise<Result<{ stdout: string; stderr: string; exitCode: number }>> {
   try {
     const { execFile } = await import('node:child_process');
-    const result = await new Promise<{ stdout: string; stderr: string }>((resolve, reject) => {
+    const result = await new Promise<{ stdout: string; stderr: string; exitCode: number }>((resolve, reject) => {
       const args = rawArgs.split('\x00').filter(Boolean);
       const { CLAUDECODE, ...cleanEnv } = process.env;
       execFile(
@@ -25,7 +25,7 @@ export async function executeShell(
             reject(error);
             return;
           }
-          resolve({ stdout: stdout || '', stderr: stderr || '' });
+          resolve({ stdout: stdout || '', stderr: stderr || '', exitCode: error?.code ?? 0 });
         }
       );
     });

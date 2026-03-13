@@ -29,6 +29,7 @@ import { handleAgentStudioSummary } from './capabilities/agent-studio/router';
 import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router';
 import { handleSessionIntelligence } from './capabilities/sessions/router';
 import { createShellExecHandler } from './capabilities/shell-exec/router';
+import { createShellStreamHandler } from './capabilities/shell-stream/router';
 import { handleMaisRoot, handleSystemInfo, handleSystemMetrics } from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
 
@@ -77,6 +78,7 @@ const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend } = createF
   csrfProtection.validate
 );
 const { handleShellExec } = createShellExecHandler(csrfProtection.validate);
+const { handleShellStream } = createShellStreamHandler(csrfProtection.validate);
 
 const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/list', handleFsList],
@@ -90,6 +92,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/mkdir', handleFsMkdir],
   ['/api/fs/delete', handleFsDelete],
   ['/api/shell/exec', handleShellExec],
+  ['/api/shell/stream', handleShellStream],
   ['/api/system/metrics', handleSystemMetrics],
   ['/api/system/info', handleSystemInfo],
   ['/api/system/mais-root', handleMaisRoot],
