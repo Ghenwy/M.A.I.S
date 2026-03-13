@@ -159,9 +159,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 6. **Slash Priority** - Apply HR-001/HR-002/HR-003 from `.claude/rules/rules.md`
 7. **No Token Exposure** - SEC-TOKEN-001: NEVER show tokens/PAT/keys in terminal or chat. Always [REDACTED]
 8. **Subagent Dispatch** - Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent
-9. **Chain-of-Thought** - Complex tasks (+4 steps, architectural) MUST reason step-by-step before acting
+9. **Decision Process** - Complex tasks (+4 steps, architectural) MUST use structured reasoning before acting; publish concise decision notes, not raw internal reasoning
 10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
-11. **Architecture Patterns** - Hexagonal / ATDD / Clean Architecture mandatory for implementations
+11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
 
 ---
 

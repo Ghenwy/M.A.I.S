@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 09:11 UTC                                                                   Total Commits: 543  
+|  Generated: 2026-03-13 10:11 UTC                                                                   Total Commits: 544  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 543 commits | 187 features | 149 fixes | Last: 13 mar 2026
+[R] 544 commits | 187 features | 150 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  543 commits  (18.1/day)
-|     Last 90d:  543 commits  (6.0/day)
+|     Last 30d:  544 commits  (18.1/day)
+|     Last 90d:  544 commits  (6.0/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (95)
+|   [*] NEW (94)
 |   ------------------------------------------------------------------------
-|   [db9b7ca1] 05/03 - feat(agents): add DELEGATE clause to all 34 agent descriptions
 |   [f8fda199] 05/03 - feat(prompts): rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features
 |   [6cafb044] 05/03 - feat(webos): register mais-dashboard app -- 5 touchpoints + 19 Svelte components
 |   [ff1dc00a] 05/03 - feat(mais_start): 20-feature upgrade -- health score, self-healing, DIAGNOSE, repair, wizard
@@ -124,7 +123,7 @@
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
 |
-|   [!] FIX (89)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
@@ -215,6 +214,7 @@
 |   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
+|   [d60e8bae] 13/03 - fix(ci): resolve P0/P1 workflow issues + add dependency-review
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -328,8 +328,8 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 12 commit(s)
-|       [*] NEW: 1
+|   [CAL] Thu, Mar 5 - 13 commit(s)
+|       [*] NEW: 2
 |       [!] FIX: 5
 |       [~] CHORE: 4
 |       [=] OTHER: 2

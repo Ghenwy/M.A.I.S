@@ -1,5 +1,5 @@
 ---
-description: Frontend rules for DOM security (no innerHTML, sanitize with DOMPurify), React components (max 300 LOC, 18 props, 12 hooks), state management, a11y (semantic HTML, keyboard nav), and performance (code split, bundle <=700KB JS)
+description: Frontend rules for DOM security, small view/component boundaries, local state, async UI, accessibility, and framework-agnostic performance constraints
 ---
 # Frontend Rules -- MAIS+ v10.3.2
 
@@ -8,27 +8,26 @@ description: Frontend rules for DOM security (no innerHTML, sanitize with DOMPur
 - NEVER use dangerouslySetInnerHTML without an explicit sanitizer import.
 - Escape all user-provided content before any DOM insertion.
 
-## Component Structure (source: react.yaml)
-- Single responsibility: 1 component = 1 concern. Max 300 LOC per component.
-- Max 18 props per component. Group related props into typed objects.
-- Max prop drilling depth: 4. Use Context/Provider or composition beyond that.
-- Max hooks per component: 12.
+## View and Component Structure
+- Single responsibility: 1 component/view = 1 concern. Max 300 LOC per component/view.
+- Keep interfaces small. Group related inputs into typed objects. Avoid prop/input drilling deeper than 4 levels.
+- Prefer composition over shared mutable UI state. Split by route/view when the framework supports it.
 
 ## State Management
 - State immutable: never mutate state objects or arrays directly.
-- Colocate state at the lowest component level that needs it.
+- Colocate state at the lowest level that needs it.
 - Derive computed values; do not store derived state separately.
-- No global mutable state. Isolate all side effects outside render.
+- No global mutable state. Isolate side effects from render/update paths.
 
-## Event Listeners and Effects
-- Cleanup all event listeners and subscriptions on unmount.
-- useEffect: list all dependencies (react-hooks/exhaustive-deps enforced).
-- Effects must be idempotent with correct cleanup function.
+## Events and Effects
+- Cleanup all event listeners, timers, and subscriptions on teardown.
+- Effects must be idempotent, cancellable when async, and paired with explicit cleanup.
+- Keep DOM access, storage, and network calls outside pure render logic.
 
 ## Async in UI
-- Every async operation: loading state + error state mandatory.
+- Every async operation: loading state + error state mandatory. Empty state when applicable.
 - No floating promises in event handlers. Await or handle explicitly.
-- Cancel/abort async requests on component unmount.
+- Cancel or abort async requests when the owning view/component is replaced.
 
 ## Accessibility (A11y)
 - Semantic HTML: use correct elements (button, nav, main, article, form).
@@ -37,9 +36,10 @@ description: Frontend rules for DOM security (no innerHTML, sanitize with DOMPur
 - A11y tests required for MVP+ scope and above.
 
 ## Performance
-- Code split by route: lazy() + Suspense with lightweight fallback.
-- Memoize large list renders and stable handlers passed as props.
+- Split code by route/view when the framework supports it. Use lightweight loading fallbacks.
+- Avoid re-render churn on large lists and stable inputs; cache or memoize only where measurement justifies it.
 - Bundle per route target: <= 700 KB JS, <= 200 KB CSS-in-JS (RCT-BUNDLE-001).
+- Framework-specific profiles may tighten these rules, but must not contradict them.
 
 ---
 *MAIS+ Framework v10.3.2 | Frontend Rules | Verified: 2026-03-05*
