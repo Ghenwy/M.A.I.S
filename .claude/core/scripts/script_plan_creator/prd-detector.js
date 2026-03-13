@@ -140,6 +140,34 @@ function detectPrd(options = {}) {
     }
   }
 
+  // Fallback: scan .claude/Framework/docs/ for markdown PRDs (issue #94 Option B)
+  const DOCS_DIR = path.resolve(__dirname, '../../../Framework/docs');
+  if (fileExists(DOCS_DIR)) {
+    const mdFiles = fs.readdirSync(DOCS_DIR)
+      .filter(f => f.startsWith('PRD-') && f.endsWith('.md'))
+      .map(f => ({
+        path: path.join(DOCS_DIR, f),
+        file: f,
+        mtime: fs.statSync(path.join(DOCS_DIR, f)).mtime.getTime()
+      }))
+      .sort((a, b) => b.mtime - a.mtime);
+
+    if (mdFiles.length > 0) {
+      const latest = mdFiles[0];
+      const projectId = latest.file.replace(/^PRD-/, '').replace(/\.md$/, '');
+      return {
+        found: true,
+        path: latest.path,
+        project_id: projectId,
+        scope: 'unknown',
+        stack: [],
+        source: 'md_fallback',
+        mtime: new Date(latest.mtime).toISOString(),
+        warning: 'PRD found as .md in docs/. JSON format preferred. Run /mais_prd_gen to regenerate as JSON.'
+      };
+    }
+  }
+
   return {
     found: false,
     error: 'No valid PRD specs found',
@@ -215,7 +243,7 @@ OUTPUT:
 
   if (!result.found) {
     if (output === 'json') {
-
+      console.log(JSON.stringify(result));
     } else {
       console.error(`ERROR: ${result.error}`);
     }
@@ -223,9 +251,9 @@ OUTPUT:
   }
 
   if (output === 'json') {
-
+    console.log(JSON.stringify(result));
   } else {
-
+    console.log(formatText(result));
   }
 
   process.exit(0);

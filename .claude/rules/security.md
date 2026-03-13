@@ -1,5 +1,10 @@
 ---
 description: Security rules for code prohibitions (no eval/exec/innerHTML concatenation), secrets management (settings.local.json, SEC-TOKEN-001 never expose tokens), HTTP (timeout, HTTPS, retry), TypeScript strict mode, input validation, and dependency security
+id: RULE-SEC-001
+domain: security
+tier: all
+enforcement: behavioral
+last_verified: "2026-03-13"
 ---
 # Security Rules -- MAIS+ v10.3.2
 
