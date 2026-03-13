@@ -1,12 +1,12 @@
 {
-  "generated": "2026-03-13T10:07:27.928Z",
+  "generated": "2026-03-13T12:37:03.194Z",
   "version": "1.0.0",
-  "totalSkills": 39,
+  "totalSkills": 40,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
-      "languages": 4,
+      "languages": 5,
       "architecture": 3,
       "ops": 2,
       "research": 5,
@@ -76,7 +76,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 4
+      "count": 5
     },
     {
       "id": "architecture",
@@ -322,6 +322,20 @@
         "cli": "/senior-backend",
         "tool": "Skill",
         "args": "skill: \"senior-backend\""
+      }
+    },
+    {
+      "name": "mais-docs",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Documentation generation skill for MAIS+ projects. Generates up to 4 complementary documents from a single codebase scan: project context map (#12), technical documentation for developers and AI agents (#20), public-facing user documentation (#21), and developer onboarding guide (#25). Use this skill whenever the user asks to generate documentation, create docs, document the project, write technic...",
+      "purpose": "Documentation generation skill for MAIS+ projects",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-docs",
+        "tool": "Skill",
+        "args": "skill: \"mais-docs\""
       }
     },
     {

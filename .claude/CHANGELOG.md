@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 11:31 UTC                                                                   Total Commits: 551  
+|  Generated: 2026-03-13 12:37 UTC                                                                   Total Commits: 553  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 551 commits | 189 features | 153 fixes | Last: 13 mar 2026
+[R] 553 commits | 189 features | 154 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   280 commits  (40.0/day)
-|     Last 30d:  551 commits  (18.4/day)
-|     Last 90d:  551 commits  (6.1/day)
+|     Last 7d:   281 commits  (40.1/day)
+|     Last 30d:  553 commits  (18.4/day)
+|     Last 90d:  553 commits  (6.1/day)
 |
 +======================================================================================================================
 
@@ -124,7 +124,7 @@
 |   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
 |   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
 |
-|   [!] FIX (93)
+|   [!] FIX (94)
 |   ------------------------------------------------------------------------
 |   [0f4a39d9] 05/03 - fix(webos): resolve DS-11 wallpaper blending + F-GC-01 session intelligence
 |   [ab1c2f38] 05/03 - fix(mais_start): beginner-friendly UX -- Node.js gate, Next Steps, clear warnings
@@ -219,6 +219,7 @@
 |   [c4fea5eb] 13/03 - fix(ci): resolve 4 failing checks blocking PR merge
 |   [8f063a9b] 13/03 - fix(ci): strip age_days from portfolio sync comparison
 |   [c4b159c0] 13/03 - fix(ci): regenerate script-registry without settings.local.json references
+|   [e448e7ad] 13/03 - fix(ci): resolve policy-portfolio-sync in_sync:false on CI
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -322,23 +323,23 @@
 |
 |   [=] OTHER (7)
 |   ------------------------------------------------------------------------
-|   [67173ec6] 05/03 - Add MAI+ Agent Analytics dashboard (m9) with tiered agent structure and visualizations
 |   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
 |   [9e1160e9] 10/03 - revert(vite): remove allowedHosts:true — security concern with tunnel exposure
 |   [3e688d7a] 10/03 - Merge branch 'worktree-agent-a28db944' into feature/dashboard
 |   [cfbb452c] 11/03 - Refactor code structure for improved readability and maintainability
 |   [00c940b6] 11/03 - Add grading system documentation and survey flows for mais-agent-studio
+|   [2a9ffddb] 13/03 - Merge pull request #81 from Ghenwy/feature/bugcorrections
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 14 commit(s)
+|   [CAL] Thu, Mar 5 - 15 commit(s)
 |       [*] NEW: 3
 |       [!] FIX: 5
 |       [~] CHORE: 4
-|       [=] OTHER: 2
+|       [=] OTHER: 3
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
@@ -401,7 +402,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 408/1000
+|                                   Auto-generated from git log | Lines: 409/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
