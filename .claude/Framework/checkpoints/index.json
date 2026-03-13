@@ -1,6 +1,42 @@
 {
   "checkpoints": [
     {
+      "id": "checkpoint-2026-03-13T05-38-28-132Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-13T05:38:28.132Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-13T05-38-28-123Z",
+      "label": "test-checkpoint-1773380308123",
+      "created_at": "2026-03-13T05:38:28.124Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-13T05-38-06-527Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-13T05:38:06.527Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-13T05-38-06-517Z",
+      "label": "test-checkpoint-1773380286517",
+      "created_at": "2026-03-13T05:38:06.518Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-13T05-37-22-408Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-13T05:37:22.409Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-13T05-37-22-399Z",
+      "label": "test-checkpoint-1773380242399",
+      "created_at": "2026-03-13T05:37:22.399Z",
+      "files_count": 5
+    },
+    {
       "id": "checkpoint-2026-03-13T05-32-29-652Z",
       "label": "old-test-checkpoint",
       "created_at": "2026-03-13T05:32:29.652Z",
@@ -83,43 +119,7 @@
       "label": "test-checkpoint-1773339725973",
       "created_at": "2026-03-12T18:22:05.975Z",
       "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-13-13-360Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-12T18:13:13.361Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-13-13-323Z",
-      "label": "test-checkpoint-1773339193323",
-      "created_at": "2026-03-12T18:13:13.329Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-11-59-431Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-12T18:11:59.444Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-11-59-371Z",
-      "label": "test-checkpoint-1773339119370",
-      "created_at": "2026-03-12T18:11:59.371Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-11-49-788Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-12T18:11:49.788Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-12T18-11-49-772Z",
-      "label": "test-checkpoint-1773339109772",
-      "created_at": "2026-03-12T18:11:49.773Z",
-      "files_count": 5
     }
   ],
-  "last_updated": "2026-03-13T05:32:29.655Z"
+  "last_updated": "2026-03-13T05:38:28.135Z"
 }

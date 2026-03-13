@@ -1,0 +1,34 @@
+{
+  "expectations": [
+    {
+      "text": "exactly_8_frontmatter_fields",
+      "passed": true,
+      "evidence": "Generated agent mais_qa_worker_back_review has exactly 8 frontmatter fields: name, description, model, color, memory, background, tools, skills. No extras, no missing canonical fields."
+    },
+    {
+      "text": "model_is_haiku_emerald",
+      "passed": true,
+      "evidence": "Frontmatter contains 'model: haiku'. Correct model for emerald tier per MAIS+ agent hierarchy."
+    },
+    {
+      "text": "color_is_green_emerald",
+      "passed": true,
+      "evidence": "Frontmatter contains 'color: green'. Correct color for emerald tier per MAIS+ agent hierarchy."
+    },
+    {
+      "text": "description_pattern_correct",
+      "passed": true,
+      "evidence": "Description contains all 4 required patterns: 'MUST BE USED automatically ONLY when: (1)...' / 'Do NOT use for: writing new tests...' / 'NEVER USE FOR: orchestration...' / 'DELEGATE Always to this agent WHEN 1)...' All non-overlapping and specific."
+    },
+    {
+      "text": "token_estimate_in_range",
+      "passed": false,
+      "evidence": "Token estimate: 1112 tokens (file ~4448 chars / 4). Emerald range: 950-1100. Estimate is 12 tokens above upper bound. Soft warn issued by skill: 'not hard blocked'. Outside the 950-1100 target range."
+    },
+    {
+      "text": "skeleton_sections_present",
+      "passed": true,
+      "evidence": "Generated agent contains all required skeleton sections: ## Goal, ## Priorities, ## Operating Principles, ## Must, ## Must Not, ## Task Flow (steps 1-6: Clarify/Inspect/Design/Implement/Validate/Report), ## Definition of Done, ## Escalation, ## Output Expectations, ## Context Discipline."
+    }
+  ]
+}

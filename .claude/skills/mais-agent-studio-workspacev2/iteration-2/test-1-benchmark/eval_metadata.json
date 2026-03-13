@@ -1,0 +1,15 @@
+{
+  "eval_id": 1,
+  "eval_name": "benchmark-back-worker",
+  "prompt": "benchmark mais_back_worker_one",
+  "iteration": 2,
+  "assertions": [
+    { "text": "autopilot_uses_iteration_1_only", "description": "Phase 1 command uses --iteration 1 flag (not full 4-iteration run)" },
+    { "text": "phase1_has_4_subdimensions", "description": "Phase 1 scoring references 4 sub-dimensions with weights summing to 100%" },
+    { "text": "phase2_has_4_subdimensions", "description": "Phase 2 scoring covers 4 sub-dimensions: description precision (30%), rule quality (30%), task flow depth (25%), escalation specificity (15%)" },
+    { "text": "declares_runnability_gap_phase3", "description": "Output explicitly declares RUNNABILITY_GAP for Phase 3" },
+    { "text": "composite_capped_at_50_no_phase3", "description": "Composite final score <= 50 because Phase 3 skipped" },
+    { "text": "marvis_format_present", "description": "Report contains M.A.R.V.I.S sections: Estado, Evidencia, Conclusion, Siguiente paso" },
+    { "text": "grading_json_correct_format", "description": "Grading JSON block has required keys: taskId, scores, evidence, defects, agentOutput, durationMs" }
+  ]
+}
