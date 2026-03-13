@@ -67,11 +67,28 @@
 >
   {#if messages.length === 0 && !error}
     <div class="chat-panel-empty">
-      <div class="chat-panel-empty-icon" aria-hidden="true">&#128172;</div>
-      <p class="chat-panel-empty-text">Start a conversation...</p>
-      <p class="chat-panel-empty-hint">
-        Type a message below and press Enter or Ctrl+Enter to send.
-      </p>
+      <div class="chat-panel-empty-logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" width="44" height="44">
+          <rect width="48" height="48" rx="14" fill="url(#empty-grad)" opacity="0.12"/>
+          <rect width="48" height="48" rx="14" stroke="url(#empty-grad)" stroke-width="1.5" fill="none" opacity="0.3"/>
+          <path d="M14 30a10 10 0 0 1 10-10h10" stroke="url(#empty-grad)" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="34" cy="20" r="2.5" fill="url(#empty-grad)" opacity="0.8"/>
+          <path d="M24 20v8" stroke="url(#empty-grad)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+          <defs>
+            <linearGradient id="empty-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#F26522"/>
+              <stop offset="1" stop-color="#C2410C"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <p class="chat-panel-empty-title">Start a conversation</p>
+      <p class="chat-panel-empty-hint">Ask Claude to build, debug, explain, or refactor code.</p>
+      <div class="chat-panel-empty-chips" aria-hidden="true">
+        <span class="chat-panel-empty-chip">Build a React component</span>
+        <span class="chat-panel-empty-chip">Debug an error</span>
+        <span class="chat-panel-empty-chip">Explain this code</span>
+      </div>
     </div>
   {:else}
     <div class="chat-panel-messages">
@@ -112,11 +129,12 @@
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 12px 16px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: 14px;
     position: relative;
+    background: var(--ms-bg, #F9FAFB);
     scroll-behavior: smooth;
   }
 
@@ -126,35 +144,61 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    color: var(--os-text-secondary, #888);
-    padding: 40px 24px;
+    gap: 10px;
+    padding: 48px 32px;
     text-align: center;
   }
 
-  .chat-panel-empty-icon {
-    font-size: 36px;
-    margin-bottom: 8px;
+  .chat-panel-empty-logo {
+    margin-bottom: 4px;
   }
 
-  .chat-panel-empty-text {
+  .chat-panel-empty-title {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--os-text);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ms-text, #18181B);
+    letter-spacing: -0.02em;
   }
 
   .chat-panel-empty-hint {
     margin: 0;
-    font-size: 12px;
-    color: var(--os-text-secondary, #888);
-    max-width: 280px;
+    font-size: 12.5px;
+    color: var(--ms-text-secondary, #71717A);
+    max-width: 300px;
+    line-height: 1.5;
+  }
+
+  .chat-panel-empty-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .chat-panel-empty-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    background: var(--ms-surface, #fff);
+    border: 1px solid var(--ms-border, #E4E4E7);
+    border-radius: 20px;
+    font-size: 11.5px;
+    color: var(--ms-text-secondary, #71717A);
+    cursor: default;
+    transition: border-color 0.15s, color 0.15s;
+    box-shadow: var(--ms-shadow-xs);
+  }
+
+  .chat-panel-empty-chip:hover {
+    border-color: var(--ms-orange-border, rgba(242,101,34,0.25));
+    color: var(--ms-orange, #F26522);
   }
 
   .chat-panel-messages {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
     padding-bottom: 8px;
   }
 
@@ -164,10 +208,10 @@
     gap: 8px;
     padding: 8px 12px;
     margin: 8px 0;
-    background: color-mix(in srgb, var(--os-error) 12%, transparent);
-    border: 1px solid var(--os-error);
+    background: color-mix(in srgb, var(--os-error, #ef4444) 12%, transparent);
+    border: 1px solid var(--os-error, #ef4444);
     border-radius: 8px;
-    color: var(--os-error);
+    color: var(--os-error, #ef4444);
     font-size: 13px;
   }
 
@@ -186,13 +230,13 @@
     bottom: 8px;
     align-self: center;
     padding: 6px 16px;
-    background: var(--os-accent);
-    color: var(--os-text-inverse);
+    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
+    color: #fff;
     border: none;
     border-radius: 16px;
     font-size: 12px;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); /* drop shadow — not a brand color token */
+    box-shadow: 0 2px 8px rgba(242, 101, 34, 0.25);
     transition: opacity 0.15s;
   }
 
@@ -201,7 +245,7 @@
   }
 
   .chat-panel-scroll-btn:focus-visible {
-    outline: 2px solid var(--os-accent);
+    outline: 2px solid var(--ms-orange, #F26522);
     outline-offset: 2px;
   }
 </style>

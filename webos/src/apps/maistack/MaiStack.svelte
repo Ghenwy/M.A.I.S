@@ -434,16 +434,16 @@
     flex-direction: row;
     width: 100%;
     height: 100%;
-    background: var(--os-bg);
-    color: var(--os-text);
-    font-family: var(--os-font-ui, system-ui, sans-serif);
+    background: var(--ms-bg, #F9FAFB);
+    color: var(--ms-text, #18181B);
+    font-family: var(--ms-font-ui, system-ui, sans-serif);
     overflow: hidden;
     font-size: 13px;
     position: relative;
   }
 
   /* Dark mode inherits from WebOS CSS vars toggled by theme:change via SettingsService.
-     No local color overrides needed — the vars propagate automatically. */
+     --ms-* tokens swap automatically via .maistack-app.dark in maistack.css */
 
   .maistack-main {
     flex: 1;
@@ -457,11 +457,12 @@
   .maistack-toolbar {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 8px;
-    border-bottom: 1px solid var(--os-border);
-    background: var(--os-surface);
+    gap: 3px;
+    padding: 5px 10px;
+    border-bottom: 1px solid var(--ms-border, #E4E4E7);
+    background: var(--ms-surface, #fff);
     flex-shrink: 0;
+    box-shadow: 0 1px 0 var(--ms-border, #E4E4E7);
   }
 
   .maistack-toolbar-spacer { flex: 1; }
@@ -469,33 +470,46 @@
   .maistack-toolbar-btn {
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
+    gap: 5px;
+    padding: 4px 9px;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 4px;
-    color: var(--os-text-secondary, #888);
-    font-size: 11px;
+    border-radius: 6px;
+    color: var(--ms-text-secondary, #71717A);
+    font-size: 11.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.1s, color 0.1s;
+    transition: background var(--ms-transition), color var(--ms-transition), border-color var(--ms-transition);
     white-space: nowrap;
     position: relative;
   }
 
   .maistack-toolbar-btn:hover {
-    background: color-mix(in srgb, var(--os-accent) 10%, transparent);
-    color: var(--os-text);
+    background: var(--ms-surface-alt, #F4F4F5);
+    color: var(--ms-text, #18181B);
+    border-color: var(--ms-border, #E4E4E7);
   }
 
   .maistack-toolbar-btn--active {
-    background: color-mix(in srgb, var(--os-accent) 15%, transparent);
-    color: var(--os-accent);
-    border-color: color-mix(in srgb, var(--os-accent) 40%, transparent);
+    background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
+    color: var(--ms-orange, #F26522);
+    border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
+  }
+
+  .maistack-toolbar-btn--provider {
+    border-color: var(--ms-border, #E4E4E7);
+    background: var(--ms-surface-alt, #F4F4F5);
+    font-weight: 600;
+    color: var(--ms-text, #18181B);
+  }
+
+  .maistack-toolbar-btn--provider:hover {
+    border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
+    color: var(--ms-orange, #F26522);
   }
 
   .maistack-toolbar-btn:focus-visible {
-    outline: 2px solid var(--os-accent);
+    outline: 2px solid var(--ms-orange, #F26522);
     outline-offset: 1px;
   }
 
@@ -506,13 +520,8 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: var(--os-info, #3b82f6);
-    animation: pulse-badge 1.2s ease-in-out infinite;
-  }
-
-  @keyframes pulse-badge {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
+    background: var(--ms-badge-running, #3b82f6);
+    animation: ms-pulse 1.2s ease-in-out infinite;
   }
 
   /* Body: chat + input */
@@ -530,7 +539,7 @@
     min-height: 140px;
     max-height: 320px;
     flex-shrink: 0;
-    border-top: 1px solid var(--os-border);
+    border-top: 1px solid var(--ms-border, #E4E4E7);
     overflow: hidden;
   }
 </style>

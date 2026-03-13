@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 14:36 UTC                                                                   Total Commits: 557  
+|  Generated: 2026-03-13 18:18 UTC                                                                   Total Commits: 562  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 557 commits | 192 features | 155 fixes | Last: 13 mar 2026
+[R] 562 commits | 193 features | 158 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   275 commits  (39.3/day)
-|     Last 30d:  557 commits  (18.6/day)
-|     Last 90d:  557 commits  (6.2/day)
+|     Last 30d:  562 commits  (18.7/day)
+|     Last 90d:  562 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
@@ -124,12 +124,10 @@
 |   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
 |   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
 |   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
+|   [76fa6872] 13/03 - feat(maistack): implement MaiStack IDE - AI-first chat app for WebOS
 |
 |   [!] FIX (92)
 |   ------------------------------------------------------------------------
-|   [5db7417b] 05/03 - fix(mais-dashboard): 9 boss-feedback fixes -- greens, data keys, terminal, layout
-|   [4998a301] 05/03 - fix(mais-dashboard): round2 -- donut math, agent-usage widget, heatmap layout, telegram a...
-|   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
 |   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
 |   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
 |   [aaf9d231] 06/03 - fix(rules): correct "Task tool" -> "Agent tool" in 4 files (P0 contradiction)
@@ -219,6 +217,9 @@
 |   [c4b159c0] 13/03 - fix(ci): regenerate script-registry without settings.local.json references
 |   [e448e7ad] 13/03 - fix(ci): resolve policy-portfolio-sync in_sync:false on CI
 |   [366446e7] 13/03 - fix(skills): replace node -e with heredoc in mais-git-sync JSON validator
+|   [c95a4d53] 13/03 - fix(rules,plan-creator): add frontmatter to rules files + fix prd-detector silent failure
+|   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
+|   [f85f1bc0] 13/03 - fix(maistack): resolve 400 Bad Request on /api/shell/exec
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -238,9 +239,8 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |
-|   [#] DOCS (13)
+|   [#] DOCS (12)
 |   ------------------------------------------------------------------------
-|   [977ca316] 05/03 - docs(commands): update README -- mais_start features + count 11->12
 |   [6702b776] 05/03 - docs(playbook): github.md -- CI known issues, verified 2026-03-05
 |   [a59c978c] 05/03 - docs(framework): changelog refresh + skills index + 19 AI session docs
 |   [c4cf4d05] 06/03 - docs(github-playbook): add github_definitivo.md centralized feature catalog
@@ -263,10 +263,6 @@
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
-|
-|   [$] STYLE (1)
-|   ------------------------------------------------------------------------
-|   [4233c795] 05/03 - style(mais-dashboard): replace hardcoded rgba with --db-* semantic tokens
 |
 |   [~] CHORE (44)
 |   ------------------------------------------------------------------------
@@ -315,7 +311,7 @@
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
 |   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
 |
-|   [=] OTHER (7)
+|   [=] OTHER (8)
 |   ------------------------------------------------------------------------
 |   [d702ee32] 09/03 - index on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 ...
 |   [080e2b64] 09/03 - WIP on feature/dashboard: 3b7e12d refactor(ccn): reduce CCN violations in 4 files (135 el...
@@ -324,18 +320,20 @@
 |   [cfbb452c] 11/03 - Refactor code structure for improved readability and maintainability
 |   [00c940b6] 11/03 - Add grading system documentation and survey flows for mais-agent-studio
 |   [2a9ffddb] 13/03 - Merge pull request #81 from Ghenwy/feature/bugcorrections
+|   [20e31915] 13/03 - Merge pull request #96 from Ghenwy/fix/quality-pipeline-plan-creator-rules
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 25 commit(s)
+|   [CAL] Thu, Mar 5 - 30 commit(s)
 |       [*] NEW: 5
-|       [!] FIX: 8
+|       [!] FIX: 11
 |       [~] CHORE: 6
 |       [=] OTHER: 3
-|       [#] DOCS: 2
+|       [#] DOCS: 3
 |       [+] TEST: 1
+|       [$] STYLE: 1
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
@@ -398,7 +396,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 405/1000
+|                                   Auto-generated from git log | Lines: 403/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

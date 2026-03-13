@@ -108,6 +108,7 @@ const MANUAL_OVERRIDES = {
   'mais-enhance': { primary: 'automation', secondary: null },
   'mais-learn': { primary: 'automation', secondary: null },
   'mais-code-analysis': { primary: 'automation', secondary: null },
+  'mais-cleancode-enforcement': { primary: 'automation', secondary: 'architecture' },
   'mais-quality-tools': { primary: 'automation', secondary: null },
   'mais-security-tools': { primary: 'automation', secondary: null },
   'mais-dashboard': { primary: 'automation', secondary: null },

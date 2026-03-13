@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-13T12:37:03.194Z",
+  "generated": "2026-03-13T17:46:11.423Z",
   "version": "1.0.0",
-  "totalSkills": 40,
+  "totalSkills": 41,
   "summary": {
     "byCategory": {
       "frontend": 4,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 2,
       "research": 5,
-      "automation": 17,
+      "automation": 18,
       "other": 2
     }
   },
@@ -152,7 +152,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 17
+      "count": 18
     },
     {
       "id": "other",
@@ -328,7 +328,7 @@
       "name": "mais-docs",
       "category": "languages",
       "secondaryCategory": null,
-      "description": "Documentation generation skill for MAIS+ projects. Generates up to 4 complementary documents from a single codebase scan: project context map (#12), technical documentation for developers and AI agents (#20), public-facing user documentation (#21), and developer onboarding guide (#25). Use this skill whenever the user asks to generate documentation, create docs, document the project, write technic...",
+      "description": "Documentation generation skill for MAIS+ projects. Produces up to 4 complementary documents in one codebase scan: context bootstrap (#12), technical docs for developers and AI (#20), public user-facing docs (#21), developer onboarding guide (#25). ALWAYS invoke this skill when the user wants to: document a project or module, generate technical documentation, write an onboarding guide for developer...",
       "purpose": "Documentation generation skill for MAIS+ projects",
       "useCases": [],
       "capabilities": [],
@@ -663,6 +663,35 @@
       }
     },
     {
+      "name": "mais-cleancode-enforcement",
+      "category": "automation",
+      "secondaryCategory": "architecture",
+      "description": "CleanCode enforcement and behavior-preserving refactor gate for MAIS+ projects. Use when: clean code audits, cleancode rules, code quality gates, CCN/complexity reduction, long functions, large modules, nesting depth, TypeScript any or ts-ignore cleanup, diff approval, or applying .claude/core/cleanCode/*.yaml to code. Capabilities include: profile resolution, JS/TS runtime checks, coverage-gap re...",
+      "purpose": "CleanCode enforcement and behavior-preserving refactor gate for MAIS+ projects",
+      "useCases": [
+        "clean code audits",
+        "cleancode rules",
+        "code quality gates",
+        "CCN/complexity reduction",
+        "long functions",
+        "large modules",
+        "nesting depth",
+        "TypeScript any or ts-ignore cleanup"
+      ],
+      "capabilities": [
+        "profile resolution",
+        "JS/TS runtime checks",
+        "coverage-gap reporting",
+        "PASS/WARN/BLOCK/ESCALATE verdicts",
+        "report generation."
+      ],
+      "invocation": {
+        "cli": "/mais-cleancode-enforcement",
+        "tool": "Skill",
+        "args": "skill: \"mais-cleancode-enforcement\""
+      }
+    },
+    {
       "name": "mais-code-analysis",
       "category": "automation",
       "secondaryCategory": null,
@@ -751,22 +780,10 @@
       "name": "mais-git-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Git synchronization skill for safe commits and push. Use when committing code, pushing changes, or synchronizing with remote. Ensures team collaboration safety: fetches before push, detects remote changes, prevents overwriting teammates' work. Typical cases: commit with quality descriptions, safe push, conflict prevention. Capabilities include Conventional Commits with detailed body, remote change...",
-      "purpose": "Git synchronization skill for safe commits and push",
-      "useCases": [
-        "committing code",
-        "pushing changes",
-        "or synchronizing with remote",
-        "commit with quality descriptions",
-        "safe push",
-        "conflict prevention"
-      ],
-      "capabilities": [
-        "Conventional Commits with detailed body",
-        "remote change detection",
-        "auto-pull before push",
-        "team-safe workflow with MAIS+ quality."
-      ],
+      "description": "Safe git commit, push, and sync skill for MAIS+ projects. ALWAYS use this skill — not raw git — whenever the user wants to commit, push, save, publish, or sync code changes, in any language or phrasing. Trigger on English: commit, push, save to git, publish changes, sync with remote, checkpoint work, let's ship it, push it. Trigger on Spanish: haz commit, pushea, sube los cambios, guarda en git, s...",
+      "purpose": "Safe git commit, push, and sync skill for MAIS+ projects",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-git-sync",
         "tool": "Skill",

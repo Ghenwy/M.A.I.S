@@ -26,6 +26,7 @@
 
   let value = $state('');
   let textareaEl: HTMLTextAreaElement;
+  let isFocused = $state(false);
 
   const canSend = $derived(value.trim().length > 0 && !streaming && !disabled);
 
@@ -62,7 +63,7 @@
         e.preventDefault();
         submit();
       }
-      // Shift+Enter always inserts newline — no action needed
+      // Shift+Enter always inserts newline -- no action needed
     }
   }
 
@@ -72,82 +73,93 @@
 </script>
 
 <div class="input-bar" role="region" aria-label="Message input">
-  <textarea
-    class="input-bar-textarea"
-    bind:value
-    bind:this={textareaEl}
-    oninput={handleInput}
-    onkeydown={handleKeydown}
-    rows="1"
-    placeholder="Ask Claude something..."
-    aria-label="Message"
-    aria-multiline="true"
-    disabled={disabled && !streaming}
-  ></textarea>
+  <div class="input-bar-card" class:input-bar-card--focused={isFocused}>
+    <textarea
+      class="input-bar-textarea"
+      bind:value
+      bind:this={textareaEl}
+      oninput={handleInput}
+      onkeydown={handleKeydown}
+      onfocus={() => (isFocused = true)}
+      onblur={() => (isFocused = false)}
+      rows="1"
+      placeholder="Ask MaiStack something..."
+      aria-label="Message"
+      aria-multiline="true"
+      disabled={disabled && !streaming}
+    ></textarea>
 
-  <div class="input-bar-actions">
-    <span class="input-bar-hint" aria-live="polite">{hintText}</span>
-
-    {#if streaming}
-      <button
-        class="input-bar-stop"
-        onclick={onStop}
-        aria-label="Stop generation"
-        title="Stop generation"
-      >
-        &#9632; Stop
-      </button>
-    {:else}
-      <button
-        class="input-bar-send"
-        onclick={submit}
-        disabled={!canSend}
-        aria-label="Send message"
-        title="Send message"
-      >
-        Send &#8593;
-      </button>
-    {/if}
+    <div class="input-bar-row">
+      <span class="input-bar-hint" aria-live="polite">{hintText}</span>
+      <div class="input-bar-actions">
+        {#if streaming}
+          <button
+            class="input-bar-stop"
+            onclick={onStop}
+            aria-label="Stop generation"
+            title="Stop generation"
+          >
+            <svg viewBox="0 0 12 12" fill="currentColor" width="10" height="10" aria-hidden="true"><rect width="12" height="12" rx="2"/></svg>
+            Stop
+          </button>
+        {:else}
+          <button
+            class="input-bar-send"
+            onclick={submit}
+            disabled={!canSend}
+            aria-label="Send message"
+            title="Send message (Ctrl+Enter)"
+          >
+            Send
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="13"/><polyline points="3,5 7,1 11,5"/></svg>
+          </button>
+        {/if}
+      </div>
+    </div>
   </div>
 </div>
 
 <style>
   .input-bar {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px 12px 10px;
-    border-top: 1px solid var(--os-border);
-    background: var(--os-surface);
+    padding: 10px 14px 12px;
+    background: var(--ms-bg, #F9FAFB);
+    border-top: 1px solid var(--ms-border, #E4E4E7);
     flex-shrink: 0;
+  }
+
+  .input-bar-card {
+    background: var(--ms-surface, #fff);
+    border: 1.5px solid var(--ms-border, #E4E4E7);
+    border-radius: 12px;
+    box-shadow: var(--ms-shadow-input, 0 2px 12px rgba(0,0,0,0.06));
+    transition: border-color 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+  }
+
+  .input-bar-card--focused {
+    border-color: var(--ms-orange, #F26522);
+    box-shadow: var(--ms-shadow-input, 0 2px 12px rgba(0,0,0,0.06)), 0 0 0 3px rgba(242, 101, 34, 0.10);
   }
 
   .input-bar-textarea {
     width: 100%;
     min-height: 40px;
-    max-height: 200px;
-    padding: 8px 10px;
-    border: 1px solid var(--os-border);
-    border-radius: 8px;
-    background: var(--os-bg);
-    color: var(--os-text);
+    max-height: 180px;
+    padding: 10px 14px 4px;
+    border: none;
+    background: transparent;
+    color: var(--ms-text, #18181B);
     font-size: 13px;
     font-family: inherit;
-    line-height: 1.5;
+    line-height: 1.55;
     resize: none;
     box-sizing: border-box;
     overflow-y: auto;
-    transition: border-color 0.15s;
-  }
-
-  .input-bar-textarea:focus {
     outline: none;
-    border-color: var(--os-accent);
   }
 
-  .input-bar-textarea:focus-visible {
-    outline: 2px solid var(--os-accent);
-    outline-offset: -1px;
+  .input-bar-textarea::placeholder {
+    color: var(--ms-text-tertiary, #A1A1AA);
   }
 
   .input-bar-textarea:disabled {
@@ -155,57 +167,81 @@
     cursor: not-allowed;
   }
 
-  .input-bar-actions {
+  .input-bar-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    padding: 6px 10px 8px;
     gap: 8px;
   }
 
   .input-bar-hint {
     font-size: 11px;
-    color: var(--os-text-secondary, #888);
-    flex: 1;
+    color: var(--ms-text-tertiary, #A1A1AA);
   }
 
-  .input-bar-send,
-  .input-bar-stop {
-    padding: 5px 14px;
-    border-radius: 6px;
-    border: none;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: opacity 0.15s, background 0.15s;
-    white-space: nowrap;
+  .input-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
 
   .input-bar-send {
-    background: var(--os-accent);
-    color: var(--os-text-inverse);
-  }
-
-  .input-bar-send:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(242, 101, 34, 0.30);
+    transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+    white-space: nowrap;
   }
 
   .input-bar-send:not(:disabled):hover {
-    opacity: 0.88;
+    box-shadow: 0 3px 10px rgba(242, 101, 34, 0.40);
+    transform: translateY(-1px);
+  }
+
+  .input-bar-send:not(:disabled):active {
+    transform: translateY(0);
+  }
+
+  .input-bar-send:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    box-shadow: none;
+    background: #D4D4D8;
+  }
+
+  .input-bar-stop {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1px solid #FECACA;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+
+  .input-bar-stop:hover {
+    background: #FEE2E2;
+    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
   }
 
   .input-bar-send:focus-visible,
   .input-bar-stop:focus-visible {
-    outline: 2px solid var(--os-accent);
+    outline: 2px solid var(--ms-orange, #F26522);
     outline-offset: 2px;
-  }
-
-  .input-bar-stop {
-    background: var(--os-error);
-    color: var(--os-text-inverse);
-  }
-
-  .input-bar-stop:hover {
-    opacity: 0.88;
   }
 </style>

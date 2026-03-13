@@ -1,7 +1,7 @@
 <script lang="ts">
   // MessageBubble: renders a single chat message (user or assistant).
-  // - User: right-aligned, accent background.
-  // - Assistant: left-aligned, surface background. Renders markdown-ish content
+  // - User: right-aligned, orange-light background.
+  // - Assistant: left-aligned, white surface background. Renders markdown-ish content
   //   (code fences -> CodeBlock, plain text -> text nodes, no innerHTML).
   // - Shows ToolTrace for each tool_use in the message.
 
@@ -65,13 +65,30 @@
 </script>
 
 <div
-  class="msg-bubble"
-  class:msg-bubble--user={message.role === 'user'}
-  class:msg-bubble--assistant={message.role === 'assistant'}
+  class="msg-row"
+  class:msg-row--user={message.role === 'user'}
+  class:msg-row--assistant={message.role === 'assistant'}
   role="article"
   aria-label="{message.role} message"
 >
-  <div class="msg-bubble-content">
+  <!-- Avatar (only for assistant) -->
+  {#if message.role === 'assistant'}
+    <div class="msg-avatar msg-avatar--ai" aria-hidden="true">
+      <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
+        <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z" fill="url(#ai-grad)" opacity="0.9"/>
+        <path d="M5.5 7.5h5M8 5v5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="ai-grad" x1="1.5" y1="1.5" x2="14.5" y2="14.5" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F26522"/>
+            <stop offset="1" stop-color="#C2410C"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+  {/if}
+
+  <div class="msg-bubble">
+    <!-- Tool traces BEFORE main content -->
     {#if message.role === 'assistant' && hasTools}
       {#each message.toolUses ?? [] as tool (tool.id)}
         <ToolTrace {tool} />
@@ -79,7 +96,7 @@
     {/if}
 
     {#if message.content}
-      <div class="msg-bubble-text">
+      <div class="msg-bubble-content">
         {#each segments as seg, i (i)}
           {#if seg.kind === 'code'}
             <CodeBlock code={seg.code} language={seg.lang} />
@@ -88,95 +105,124 @@
           {/if}
         {/each}
         {#if streaming && message.role === 'assistant'}
-          <span class="msg-bubble-cursor" aria-hidden="true">|</span>
+          <span class="msg-bubble-cursor" aria-hidden="true"></span>
         {/if}
       </div>
     {:else if streaming && message.role === 'assistant'}
-      <span class="msg-bubble-cursor" aria-hidden="true">|</span>
+      <div class="msg-bubble-content">
+        <span class="msg-bubble-cursor" aria-hidden="true"></span>
+      </div>
     {/if}
-  </div>
 
-  <div class="msg-bubble-meta">
-    <time class="msg-bubble-time" datetime={new Date(message.timestamp).toISOString()}>
-      {timestamp}
-    </time>
+    <div class="msg-meta">
+      <time class="msg-time" datetime={new Date(message.timestamp).toISOString()}>
+        {timestamp}
+      </time>
+    </div>
   </div>
 </div>
 
 <style>
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    animation: ms-fade-in 0.2s ease-out;
+  }
+
+  .msg-row--user {
+    flex-direction: row-reverse;
+  }
+
+  .msg-row--assistant {
+    flex-direction: row;
+  }
+
+  /* Avatar */
+  .msg-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-bottom: 18px; /* align with bubble bottom above meta */
+  }
+
+  .msg-avatar--ai {
+    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
+    box-shadow: 0 2px 6px rgba(242, 101, 34, 0.3);
+  }
+
+  /* Bubble container */
   .msg-bubble {
     display: flex;
     flex-direction: column;
-    max-width: 82%;
-    gap: 4px;
+    gap: 3px;
+    max-width: 75%;
   }
 
-  .msg-bubble--user {
-    align-self: flex-end;
+  .msg-row--user .msg-bubble {
     align-items: flex-end;
   }
 
-  .msg-bubble--assistant {
-    align-self: flex-start;
+  .msg-row--assistant .msg-bubble {
     align-items: flex-start;
   }
 
+  /* Bubble content */
   .msg-bubble-content {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 8px 12px;
-    border-radius: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
     font-size: 13px;
-    line-height: 1.55;
-    max-width: 100%;
+    line-height: 1.6;
     word-break: break-word;
-  }
-
-  .msg-bubble--user .msg-bubble-content {
-    background: var(--os-accent);
-    color: var(--os-text-inverse);
-    border-bottom-right-radius: 4px;
-  }
-
-  .msg-bubble--assistant .msg-bubble-content {
-    background: var(--os-surface);
-    color: var(--os-text);
-    border-bottom-left-radius: 4px;
-    border: 1px solid var(--os-border);
-  }
-
-  .msg-bubble-text {
-    white-space: pre-wrap;
     display: flex;
-    flex-wrap: wrap;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+  }
+
+  .msg-row--user .msg-bubble-content {
+    background: var(--ms-bubble-user-bg, #FFF3ED);
+    border: 1px solid var(--ms-bubble-user-border, rgba(242, 101, 34, 0.25));
+    color: var(--ms-bubble-user-text, #1A1A1A);
+    border-bottom-right-radius: 5px;
+    box-shadow: var(--ms-shadow-message, 0 1px 3px rgba(0,0,0,0.07));
+  }
+
+  .msg-row--assistant .msg-bubble-content {
+    background: var(--ms-bubble-ai-bg, #FFFFFF);
+    border: 1px solid var(--ms-bubble-ai-border, #E4E4E7);
+    color: var(--ms-bubble-ai-text, #18181B);
+    border-bottom-left-radius: 5px;
+    box-shadow: var(--ms-shadow-message, 0 1px 3px rgba(0,0,0,0.07));
   }
 
   .msg-bubble-plain {
     white-space: pre-wrap;
+    display: block;
   }
 
+  /* Cursor */
   .msg-bubble-cursor {
     display: inline-block;
-    font-weight: 700;
-    animation: cursor-blink 1s step-end infinite;
-    color: var(--os-accent);
-    margin-left: 1px;
+    width: 2px;
+    height: 14px;
+    background: var(--ms-orange, #F26522);
+    border-radius: 1px;
+    animation: ms-cursor-blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 2px;
   }
 
-  @keyframes cursor-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
+  /* Meta */
+  .msg-meta {
+    padding: 0 4px;
   }
 
-  .msg-bubble-meta {
-    padding: 0 2px;
-  }
-
-  .msg-bubble-time {
+  .msg-time {
     font-size: 10px;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-tertiary, #A1A1AA);
   }
 </style>
