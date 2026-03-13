@@ -50,7 +50,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cmd: 'claude',
-          args,
+          args: args.join('\x00'),
           // Server must strip CLAUDECODE from child process env to use OAuth session.
           stripEnv: ['CLAUDECODE'],
           conversationId,
@@ -119,7 +119,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cmd: 'claude',
-          args: ['--version'],
+          args: '--version',
           stripEnv: ['CLAUDECODE'],
         }),
         signal: controller.signal,

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 17:43 UTC                                                                   Total Commits: 560  
+|  Generated: 2026-03-13 17:51 UTC                                                                   Total Commits: 561  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 560 commits | 193 features | 156 fixes | Last: 13 mar 2026
+[R] 561 commits | 193 features | 157 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  560 commits  (18.7/day)
-|     Last 90d:  560 commits  (6.2/day)
+|     Last 7d:   275 commits  (39.3/day)
+|     Last 30d:  561 commits  (18.7/day)
+|     Last 90d:  561 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -126,7 +126,7 @@
 |   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
 |   [76fa6872] 13/03 - feat(maistack): implement MaiStack IDE - AI-first chat app for WebOS
 |
-|   [!] FIX (91)
+|   [!] FIX (92)
 |   ------------------------------------------------------------------------
 |   [fe33fec6] 05/03 - fix(mais-dashboard): round3 -- test-agent filter, P+/N- path, real cost, telegram boot-start
 |   [16d185b6] 05/03 - fix(tests): agent-v2-structure -- canonical frontmatter fields + tier from agents.json index
@@ -219,6 +219,7 @@
 |   [e448e7ad] 13/03 - fix(ci): resolve policy-portfolio-sync in_sync:false on CI
 |   [366446e7] 13/03 - fix(skills): replace node -e with heredoc in mais-git-sync JSON validator
 |   [c95a4d53] 13/03 - fix(rules,plan-creator): add frontmatter to rules files + fix prd-detector silent failure
+|   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
 |
 |   [?] REFACTOR (15)
 |   ------------------------------------------------------------------------
@@ -395,7 +396,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 402/1000
+|                                   Auto-generated from git log | Lines: 403/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

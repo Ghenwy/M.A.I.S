@@ -73,7 +73,7 @@ async function exec(
     const res = await fetchWithCsrf(SHELL_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cmd, args, cwd }),
+      body: JSON.stringify({ cmd, args: args.join('\x00'), cwd }),
       signal: controller.signal,
     });
 
