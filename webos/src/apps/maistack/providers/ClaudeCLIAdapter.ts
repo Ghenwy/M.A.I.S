@@ -9,9 +9,9 @@ import type {
   StreamChunk,
   HealthStatus,
 } from '../domain/providers/ProviderAdapter';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
-// WebSocket or SSE endpoint on the WebOS Express server for streaming claude CLI output.
-const SHELL_STREAM_ENDPOINT = '/api/shell/stream';
+// Shell exec endpoint on the WebOS Express server for CLI output.
 const SHELL_EXEC_ENDPOINT = '/api/shell/exec';
 
 // Connect + read timeouts (milliseconds) -- configurable via server env vars,
@@ -44,7 +44,8 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const timeoutId = setTimeout(() => abortController.abort(), READ_TIMEOUT_MS);
 
     try {
-      const res = await fetch(SHELL_STREAM_ENDPOINT, {
+      // Call /api/shell/exec (the only streaming endpoint that exists)
+      const res = await fetchWithCsrf(SHELL_EXEC_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -63,49 +64,33 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         return;
       }
 
-      if (!res.body) {
-        yield { type: 'error', error: 'No response body from shell stream' };
-        yield { type: 'done' };
-        return;
-      }
+      const json = await res.json() as {
+        stdout?: string;
+        stderr?: string;
+        exitCode?: number;
+      };
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
+      // Parse stdout line-by-line (each line should be JSON from stream-json output)
+      const stdout = json.stdout ?? '';
+      const lines = stdout.split('\n').filter((l) => l.trim().length > 0);
 
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() ?? '';
-
-        for (const line of lines) {
-          const trimmed = line.trim();
-          if (!trimmed) continue;
-
-          // Each line from `claude --output-format stream-json` is a JSON object.
-          let parsed: Record<string, unknown>;
-          try {
-            parsed = JSON.parse(trimmed) as Record<string, unknown>;
-          } catch {
-            // Non-JSON line from CLI (e.g., stderr warning) — skip silently.
-            continue;
-          }
-
+      for (const line of lines) {
+        try {
+          const parsed = JSON.parse(line.trim()) as Record<string, unknown>;
           const chunk = this.parseCliChunk(parsed);
           if (chunk) yield chunk;
+        } catch {
+          // Non-JSON line from CLI (e.g., stderr warning) — skip silently.
+          continue;
         }
       }
 
-      // Flush remaining buffer
-      if (buffer.trim()) {
-        try {
-          const parsed = JSON.parse(buffer.trim()) as Record<string, unknown>;
-          const chunk = this.parseCliChunk(parsed);
-          if (chunk) yield chunk;
-        } catch { /* partial JSON at end — discard */ }
+      // Check for errors in stderr or exit code
+      if (json.exitCode !== 0 && json.exitCode !== undefined) {
+        const stderr = json.stderr ?? '';
+        if (stderr.trim()) {
+          yield { type: 'error', error: stderr };
+        }
       }
 
       yield { type: 'done' };
@@ -129,7 +114,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), CONNECT_TIMEOUT_MS);
 
-      const res = await fetch(SHELL_EXEC_ENDPOINT, {
+      const res = await fetchWithCsrf(SHELL_EXEC_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

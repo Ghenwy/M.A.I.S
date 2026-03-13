@@ -1,6 +1,8 @@
 // ShellGitAdapter — PORT-004: Git operations via WebOS /api/shell/exec endpoint.
 // All git commands run with explicit timeouts: 5s for read ops, 30s for network ops.
 
+import { fetchWithCsrf } from '../../../services/CsrfService';
+
 const SHELL_API = '/api/shell/exec';
 const TIMEOUT_READ = 5000;
 const TIMEOUT_NET = 30000;
@@ -68,7 +70,7 @@ async function exec(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(SHELL_API, {
+    const res = await fetchWithCsrf(SHELL_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cmd, args, cwd }),

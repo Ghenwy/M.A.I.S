@@ -17,7 +17,7 @@
   const { open, onClose, onSave, initialConfig }: Props = $props();
 
   // Local mutable copy of config — only committed on Save.
-  let localConfig = $state<ProviderConfig>(structuredClone(initialConfig));
+  let localConfig = $state<ProviderConfig>(JSON.parse(JSON.stringify(initialConfig)));
 
   // Show/hide state per provider key field (never logged).
   let showKeys = $state<Record<string, boolean>>({
@@ -29,7 +29,7 @@
 
   // Re-sync local config when initialConfig prop changes (e.g., external load).
   $effect(() => {
-    localConfig = structuredClone(initialConfig);
+    localConfig = JSON.parse(JSON.stringify(initialConfig));
   });
 
   // Focus trap refs.
@@ -87,7 +87,7 @@
   }
 
   function handleSave(): void {
-    onSave(structuredClone(localConfig));
+    onSave(JSON.parse(JSON.stringify(localConfig)));
     onClose();
   }
 
@@ -194,7 +194,7 @@
                 id="ps-enabled-{pid}"
                 checked={localConfig.providers[pid].enabled}
                 onchange={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers[pid] = { ...updated.providers[pid], enabled: (e.target as HTMLInputElement).checked };
                   localConfig = updated;
                 }}
@@ -219,7 +219,7 @@
                 placeholder="claude-3-5-sonnet-20241022"
                 value={localConfig.providers.anthropic.model}
                 oninput={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers.anthropic.model = (e.target as HTMLInputElement).value;
                   localConfig = updated;
                 }}
@@ -236,7 +236,7 @@
                   placeholder="sk-ant-..."
                   value={localConfig.providers.anthropic.apiKey}
                   oninput={(e) => {
-                    const updated = structuredClone(localConfig);
+                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                     updated.providers.anthropic.apiKey = (e.target as HTMLInputElement).value;
                     localConfig = updated;
                   }}
@@ -271,7 +271,7 @@
                 placeholder="http://localhost:11434/v1"
                 value={localConfig.providers['openai-compat'].baseUrl}
                 oninput={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers['openai-compat'].baseUrl = (e.target as HTMLInputElement).value;
                   localConfig = updated;
                 }}
@@ -287,7 +287,7 @@
                 placeholder="llama3"
                 value={localConfig.providers['openai-compat'].model}
                 oninput={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers['openai-compat'].model = (e.target as HTMLInputElement).value;
                   localConfig = updated;
                 }}
@@ -304,7 +304,7 @@
                   placeholder="Leave empty for local servers"
                   value={localConfig.providers['openai-compat'].apiKey}
                   oninput={(e) => {
-                    const updated = structuredClone(localConfig);
+                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                     updated.providers['openai-compat'].apiKey = (e.target as HTMLInputElement).value;
                     localConfig = updated;
                   }}
@@ -339,7 +339,7 @@
                 placeholder="glm-4-flash"
                 value={localConfig.providers.glm.model}
                 oninput={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers.glm.model = (e.target as HTMLInputElement).value;
                   localConfig = updated;
                 }}
@@ -356,7 +356,7 @@
                   placeholder="ZhipuAI API key"
                   value={localConfig.providers.glm.apiKey}
                   oninput={(e) => {
-                    const updated = structuredClone(localConfig);
+                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                     updated.providers.glm.apiKey = (e.target as HTMLInputElement).value;
                     localConfig = updated;
                   }}
@@ -391,7 +391,7 @@
                 placeholder="anthropic/claude-3.5-sonnet"
                 value={localConfig.providers.openrouter.model}
                 oninput={(e) => {
-                  const updated = structuredClone(localConfig);
+                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                   updated.providers.openrouter.model = (e.target as HTMLInputElement).value;
                   localConfig = updated;
                 }}
@@ -408,7 +408,7 @@
                   placeholder="sk-or-..."
                   value={localConfig.providers.openrouter.apiKey}
                   oninput={(e) => {
-                    const updated = structuredClone(localConfig);
+                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
                     updated.providers.openrouter.apiKey = (e.target as HTMLInputElement).value;
                     localConfig = updated;
                   }}

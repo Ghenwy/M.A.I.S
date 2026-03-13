@@ -64,12 +64,13 @@ describe('ClaudeCLIAdapter (integration)', () => {
   });
 
   it('should stream text chunks from fixture and end with done', async () => {
-    // Arrange
+    // Arrange — ClaudeCLIAdapter now uses /api/shell/exec which returns JSON
+    // with { stdout, stderr, exitCode }. The stdout contains ndjson lines.
     const fixtureBody = loadFixture('claude-cli-stream.ndjson');
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      body: stringToStream(fixtureBody),
+      json: () => Promise.resolve({ stdout: fixtureBody, stderr: '', exitCode: 0 }),
     } as unknown as Response);
 
     const adapter = new ClaudeCLIAdapter();
@@ -113,22 +114,25 @@ describe('ClaudeCLIAdapter (integration)', () => {
     }
   });
 
-  it('should yield done chunk when body is null', async () => {
-    // Arrange
+  it('should yield error chunk when exitCode is non-zero and stderr has content', async () => {
+    // Arrange — simulate a failed CLI invocation via /api/shell/exec
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      body: null,
+      json: () => Promise.resolve({ stdout: '', stderr: 'claude: command not found', exitCode: 127 }),
     } as unknown as Response);
 
     const adapter = new ClaudeCLIAdapter();
 
     // Act
-    const chunks = await collectChunks(adapter.send('test', 'conv-nobody'));
+    const chunks = await collectChunks(adapter.send('test', 'conv-fail'));
 
     // Assert
     const errorChunk = chunks.find((c) => c.type === 'error');
     expect(errorChunk).toBeDefined();
+    if (errorChunk?.type === 'error') {
+      expect(errorChunk.error).toContain('command not found');
+    }
   });
 
   it('healthCheck() should return { ok: true } when server responds with exitCode 0', async () => {

@@ -1,6 +1,8 @@
 // RunLauncher: spawns and tracks processes via /api/shell/stream WebOS endpoint.
 // Each process streams output via SSE. Cleanup on kill or process exit.
 
+import { fetchWithCsrf } from '../../../../services/CsrfService';
+
 const STREAM_API = '/api/shell/stream';
 const EXEC_API = '/api/shell/exec';
 
@@ -84,7 +86,7 @@ export class RunLauncher {
     process.status = 'running';
     this.processes.set(process.id, { ...process });
 
-    const res = await fetch(STREAM_API, {
+    const res = await fetchWithCsrf(STREAM_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cmd: process.command, args: process.args, cwd: process.cwd }),
@@ -179,7 +181,7 @@ export class RunLauncher {
     this.processes.set(process.id, { ...process });
 
     try {
-      const res = await fetch(EXEC_API, {
+      const res = await fetchWithCsrf(EXEC_API, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cmd: process.command, args: process.args, cwd: process.cwd }),

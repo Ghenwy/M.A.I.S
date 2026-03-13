@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 17:25 UTC                                                                   Total Commits: 559  
+|  Generated: 2026-03-13 17:43 UTC                                                                   Total Commits: 560  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 559 commits | 192 features | 156 fixes | Last: 13 mar 2026
+[R] 560 commits | 193 features | 156 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   273 commits  (39.0/day)
-|     Last 30d:  559 commits  (18.6/day)
-|     Last 90d:  559 commits  (6.2/day)
+|     Last 7d:   274 commits  (39.1/day)
+|     Last 30d:  560 commits  (18.7/day)
+|     Last 90d:  560 commits  (6.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [5a392624] 05/03 - feat(ci): add health workflow, auto-labeler, status badges, concurrency
 |   [5d213b70] 05/03 - feat(github): issue templates (feature/bug/epic) + playbook docs
@@ -124,6 +124,7 @@
 |   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
 |   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
 |   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
+|   [76fa6872] 13/03 - feat(maistack): implement MaiStack IDE - AI-first chat app for WebOS
 |
 |   [!] FIX (91)
 |   ------------------------------------------------------------------------
@@ -394,7 +395,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 401/1000
+|                                   Auto-generated from git log | Lines: 402/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
