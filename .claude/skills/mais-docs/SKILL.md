@@ -3,7 +3,7 @@ name: mais-docs
 description: "Documentation generation skill for MAIS+ projects. Produces up to 4 complementary documents in one codebase scan: context bootstrap (#12), technical docs for developers and AI (#20), public user-facing docs (#21), developer onboarding guide (#25). ALWAYS invoke this skill when the user wants to: document a project or module, generate technical documentation, write an onboarding guide for developers, produce public-facing documentation for users, create an API reference, generate flow diagrams and module wikis, bootstrap AI session context, or produce any combination of those. Trigger on Spanish too: documenta el proyecto / crea la documentacion / hazme la doc publica / quiero un onboarding / documentacion tecnica / guia de onboarding / tenemos que hacer la documentacion / necesito documentar esto. Use proactively whenever someone mentions needing docs of any kind for their codebase -- even casually, even in Spanish, even for a single module. Invoke with --docs: all | public | technical | onboarding | bootstrap | comma-separated IDs (20,21,25,12). Output: docs/mais-docs/{timestamp}/."
 ---
 
-# MAIS+ Docs v1.0
+# MAIS+ Docs v1.1
 
 > Multi-format documentation generator. One discovery pass. Four complementary documents.
 > #12 bootstraps shared context. #20 documents the code. #21 documents for users. #25 onboards developers.
@@ -95,6 +95,7 @@ docs/mais-docs/{YYYY-MM-DD-HHmmss}/
 | `DOCS-WRITE-FAIL` | Cannot create docs/mais-docs/ | Check write permissions on docs/ |
 | `DOCS-STALE-CONTEXT` | #12 output not available when #20/#21/#25 expected it | Re-run PHASE-12 first |
 | `DOCS-INCOMPLETE` | A required section of a prompt could not be completed | Document gap in quality-report.md, do not silently skip |
+| `DOCS-TEMPLATE-MISSING` | Required prompt template file not found in .claude/templates/prompts/operational/documentation/ | Verify path exists with ls; if missing, declare RUNNABILITY_GAP and halt that phase |
 
 ---
 
@@ -130,6 +131,8 @@ STEP 4: Generate _run-summary.md with scores, flags, and file paths.
 
 **Source**: `.claude/templates/prompts/operational/documentation/12-project-onboarding-bootstrap/prompt.md`
 
+**Guard**: If source file is missing, emit DOCS-TEMPLATE-MISSING and halt — do not simulate PHASE-12 output.
+
 Execute all 13 STEPS from the enhanced #12 prompt. No shortcuts. Path B (Full) always.
 
 The 13 steps produce discovery data used by all downstream phases. Execute them in order, since later steps reference earlier findings.
@@ -160,6 +163,8 @@ Read both files before starting PHASE-20, PHASE-21, or PHASE-25.
 
 **Source**: `.claude/templates/prompts/operational/documentation/20-technical-docs-generation/prompt.md`
 
+**Guard**: If source file is missing, emit DOCS-TEMPLATE-MISSING and halt — do not simulate PHASE-20 output.
+
 **Context from PHASE-12** (do not re-scan what #12 already found):
 
 | #12 Section | Replaces #20 discovery |
@@ -187,6 +192,8 @@ PHASE 5 (Module Wiki), PHASE 6 (Quality Pass) in full.
 ## PHASE-21: Public Documentation
 
 **Source**: `.claude/templates/prompts/operational/documentation/21-public-docs-generation/prompt.md`
+
+**Guard**: If source file is missing, emit DOCS-TEMPLATE-MISSING and halt — do not simulate PHASE-21 output.
 
 **Context from PHASE-12 + PHASE-20** (do not re-discover):
 
@@ -218,6 +225,8 @@ PHASE 5 (Module Wiki), PHASE 6 (Quality Pass) in full.
 ## PHASE-25: Developer Onboarding
 
 **Source**: `.claude/templates/prompts/operational/documentation/25-onboarding-developer-guide/prompt.md`
+
+**Guard**: If source file is missing, emit DOCS-TEMPLATE-MISSING and halt — do not simulate PHASE-25 output.
 
 **Context from PHASE-12 + PHASE-20** (do not re-discover):
 
@@ -303,5 +312,5 @@ set. This SKILL.md provides orchestration, dependency resolution, and context-sh
 
 ---
 
-*mais-docs v1.0 | MAIS+ Framework v10.3.2*
+*mais-docs v1.1 | MAIS+ Framework v10.3.2*
 *Prompts: #12 (bootstrap) / #20 (technical) / #21 (public) / #25 (onboarding)*

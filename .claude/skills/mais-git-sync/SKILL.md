@@ -3,7 +3,7 @@ name: mais-git-sync
 description: "Safe git commit, push, and sync skill for MAIS+ projects. ALWAYS use this skill — not raw git — whenever the user wants to commit, push, save, publish, or sync code changes, in any language or phrasing. Trigger on English: commit, push, save to git, publish changes, sync with remote, checkpoint work, let's ship it, push it. Trigger on Spanish: haz commit, pushea, sube los cambios, guarda en git, sincroniza con el remoto, publica los cambios, queremos subir esto, hay que commitear, sube, puseha. Also trigger on: /mais-git-sync, typos of push/commit, casual 'done let's save', 'I'm done with this feature'. Do NOT trigger for: git log (read-only), git diff review, branch creation only, git stash, PR code review, git pull without committing. Capabilities: Conventional Commits auto-generation, remote change detection, safe push with fetch-first, team conflict prevention, GitHub issue sync, CHANGELOG auto-update."
 ---
 
-# MAIS+ Git Sync v1.1
+# MAIS+ Git Sync v1.2
 
 > Safe git operations with team collaboration protection + Issue tracking integration.
 > **Never overwrite teammates' work. Always sync before push. Keep issues updated.**
@@ -269,61 +269,6 @@ Automatically detect and update linked GitHub issues with progress comments.
 | `Issue: #5` | #5 | `feat: feature Issue: #5` |
 | `[#5]` | #5 | `[#5] feat: add feature` |
 
-#### Detection Script
-
-```bash
-# Extract issue number from branch name OR commit message
-BRANCH=$(git branch --show-current)
-ISSUE_NUM=""
-
-# PRIORITY 1: Manual override via parameter
-if [ -n "$ISSUE_PARAM" ]; then
-  ISSUE_NUM="$ISSUE_PARAM"
-fi
-
-# PRIORITY 2: Branch name patterns
-if [ -z "$ISSUE_NUM" ]; then
-  if [[ "$BRANCH" =~ issue-([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$BRANCH" =~ \#([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$BRANCH" =~ ^[^/]+/([0-9]+)- ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  fi
-fi
-
-# PRIORITY 3: Commit message patterns (fallback)
-# Extract from staged commit message or last commit
-if [ -z "$ISSUE_NUM" ]; then
-  COMMIT_MSG=""
-  if [ -n "$(git diff --cached)" ]; then
-    # Staged changes - use MERGE_MSG or prepared commit
-    COMMIT_MSG=$(cat .git/MERGE_MSG 2>/dev/null || cat .git/COMMIT_EDITMSG 2>/dev/null || "")
-  else
-    # Use last commit message
-    COMMIT_MSG=$(git log -1 --format="%s %b" 2>/dev/null || "")
-  fi
-
-  # Pattern matching on commit message
-  if [[ "$COMMIT_MSG" =~ [Cc]loses:[[:space:]]*#([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$COMMIT_MSG" =~ [Ff]ixes:[[:space:]]*#([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$COMMIT_MSG" =~ [Rr]efs:[[:space:]]*#([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$COMMIT_MSG" =~ [Ii]ssue:[[:space:]]*#([0-9]+) ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  elif [[ "$COMMIT_MSG" =~ \[([0-9]+)\] ]]; then
-    ISSUE_NUM="${BASH_REMATCH[1]}"
-  fi
-fi
-
-# Skip if explicitly disabled
-if [ "$NO_ISSUE" = "true" ]; then
-  ISSUE_NUM=""
-fi
-```
-
 #### Progress Comment Generation
 
 **Auto-Generated Comment Template**:
@@ -383,21 +328,9 @@ EOF
 
 #### GitHub API Integration
 
-```bash
-# Post comment using github-actions.js helper
-post_issue_comment() {
-  local ISSUE_NUM="$1"
-  local COMMENT="$2"
-
-  # Use MAIS+ GitHub helper with stored token
-  node .claude/core/scripts/github/github-actions.js issue comment "$ISSUE_NUM" "$COMMENT"
-
-  if [ $? -eq 0 ]; then
-    echo "[ISSUE SYNC] Comment posted to #$ISSUE_NUM"
-  else
-    echo "[ISSUE SYNC] WARN: Failed to post comment to #$ISSUE_NUM"
-  fi
-}
+Uses `github-actions.js` helper with the stored token from `settings.local.json`:
+```
+node .claude/core/scripts/github/github-actions.js issue comment "$ISSUE_NUM" "$COMMENT"
 ```
 
 #### Issue Sync Workflow
@@ -499,20 +432,6 @@ git log --oneline -10
 2. Body (if used): Explain WHAT and WHY (not HOW)
 3. Wrap body at 72 characters
 4. Always include Co-Authored-By if AI-assisted
-
-**Emoji Mapping** (for human-readable output):
-| Type | Emoji | Description |
-|------|-------|-------------|
-| feat | :sparkles: | New feature |
-| fix | :bug: | Bug fix |
-| docs | :memo: | Documentation |
-| style | :art: | Code style |
-| refactor | :recycle: | Refactoring |
-| perf | :zap: | Performance |
-| test | :white_check_mark: | Testing |
-| chore | :wrench: | Maintenance |
-| ci | :construction_worker: | CI/CD |
-| build | :package: | Build system |
 
 ---
 
@@ -632,96 +551,6 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 ---
 
 ## Examples
-
-### Example 1: Simple Feature Commit
-
-```
-User: /mais-git-sync
-
-Montse: Analyzing repository state...
-
-[PRE-FLIGHT]
-Branch: feature/dashboard
-Remote: origin/feature/dashboard
-Status: 3 modified files
-
-[SYNC CHECK]
-Fetching origin...
-Local: a1b2c3d
-Remote: a1b2c3d (up to date)
-
-[ANALYSIS]
-Modified files:
- M  src/dashboard/server.js
- M  src/dashboard/metrics.js
- A  src/dashboard/events.js
-
-Detected type: feat
-Detected scope: dashboard
-
-[CHANGELOG]
-Generating CHANGELOG...
-Updated: +5 features, +2 fixes
-Staging .claude/CHANGELOG.md
-
-[COMMIT MESSAGE]
-feat(dashboard): add real-time event streaming
-
-Implement Server-Sent Events (SSE) for dashboard
-real-time updates with automatic reconnection.
-
-Changes:
-- Add EventBus with history tracking
-- Add SSE endpoint at /events
-- Add client reconnection logic
-
-[EXECUTE]
-Commit: a2b3c4d
-Push: SUCCESS
-
-Done! Your changes are now on origin/feature/dashboard.
-```
-
-### Example 2: Remote Has Changes (Teammate Pushed)
-
-```
-User: /mais-git-sync
-
-Montse: Analyzing repository state...
-
-[PRE-FLIGHT]
-Branch: feature/auth
-Remote: origin/feature/auth
-Status: 2 modified files
-
-[SYNC CHECK]
-Fetching origin...
-Local: x1y2z3a
-Remote: x1y2z3a...b4c5d6e (+2 commits)
-
-WARNING: Remote has 2 commits not in your local!
-This could be work from Juan or another teammate.
-
-Remote commits:
-- b4c5d6e "fix(auth): resolve token validation" (Juan, 10 min ago)
-- c5d6e7f "test(auth): add JWT edge cases" (Juan, 8 min ago)
-
-[ACTION]
-Pulling and rebasing your changes on top...
-git pull --rebase origin feature/auth
-
-Rebase successful!
-Your commit is now on top of Juan's work.
-
-[COMMIT MESSAGE]
-feat(auth): add OAuth2 PKCE flow
-
-[EXECUTE]
-Commit: d6e7f8g (rebased)
-Push: SUCCESS
-
-Done! Your changes are merged with Juan's work.
-```
 
 ### Example 4: Issue Sync - Auto-detected from Branch
 
@@ -900,19 +729,5 @@ if (taskCompleted && hasChanges) {
 
 ---
 
-## Team Collaboration Notes
-
-This skill is designed for team environments where multiple developers (Juan, Maria, Carlos, etc.) may be working on the same branches. The key principle is:
-
-> **"Better to pull and merge than to force push and lose work."**
-
-When in doubt:
-1. Fetch first
-2. Check remote status
-3. Pull if needed
-4. Then push
-
----
-
-*mais-git-sync v1.1 - MAIS+ Framework*
+*mais-git-sync v1.2 - MAIS+ Framework*
 *Team-Safe Git Operations + GitHub Issue Sync*
