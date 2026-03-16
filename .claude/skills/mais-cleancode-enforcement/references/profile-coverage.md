@@ -17,6 +17,11 @@ Implemented detectors in the helper:
 - TypeScript `@ts-ignore` / `@ts-expect-error`
 - unsafe casts: `as any`, `as unknown as`
 - dangerous DOM sink: `innerHTML =`
+- max parameters per function (default: 5)
+- max statements per function (default: 50)
+- max exports per module (default: 15)
+
+All pattern detections (any, innerHTML, CCN keywords, silent catches) run on comment/string-stripped content to avoid false positives from literals and comments.
 
 These map well to the current practical needs behind:
 
@@ -45,8 +50,6 @@ Examples that remain gap-reported instead of truly validated:
 - floating promises
 - exhaustive discriminated unions
 - decorator limits
-- max statements per function
-- max exports per module
 - no top-level mutation parity
 - framework-specific structure rules outside JS/TS helper coverage
 - most non-JS/TS stack rules

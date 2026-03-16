@@ -100,7 +100,11 @@ function buildNextActions(verdict, summary, coverageGaps) {
 
 function writeReports(report, projectRoot, toProjectPath) {
   const reportsDir = path.join(projectRoot, '.claude/Framework/reports/cleancode');
-  fs.mkdirSync(reportsDir, { recursive: true });
+  try {
+    fs.mkdirSync(reportsDir, { recursive: true });
+  } catch (err) {
+    throw new Error(`CCE-REPORT-DIR: Cannot create reports directory: ${err.message}`);
+  }
 
   const stamp = report.generated_at.replace(/[:.]/g, '-');
   const safeAgent = report.agent.replace(/[^a-zA-Z0-9_-]/g, '_');

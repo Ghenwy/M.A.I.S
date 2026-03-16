@@ -118,6 +118,9 @@ At minimum preserve:
 ## Limits Right Now
 
 - Best coverage today: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts`.
+- Detections run on comment/string-stripped content (block comments, template literals, regex literals excluded from analysis) to minimize false positives.
+- Enforced gates: module LOC, function LOC, CCN, nesting depth, silent catches, TS any ratio, ts-ignore count, unsafe casts, innerHTML, max params per function, max statements per function, max exports per module.
+- Per-file error resilience: unreadable files produce CCE-READ-ERROR finding instead of crashing the run.
 - Framework profiles like `react`, `nextjs`, `nodejs`, and `express` are useful context, but this skill does not yet implement full parity with every rule they declare.
 - Non-JS/TS families should not be marked compliant by this skill alone.
 

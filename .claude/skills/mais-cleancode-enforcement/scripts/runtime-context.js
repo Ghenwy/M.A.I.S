@@ -19,6 +19,18 @@ const IGNORE_DIRS = new Set([
   '.nuxt', '.svelte-kit', '.turbo', '.vite', '.cache'
 ]);
 
+const SUPPORTED_FAMILIES = ['general', 'javascript', 'typescript'];
+const FRAMEWORK_PROFILES = ['react', 'nextjs', 'nodejs', 'express', 'vue', 'svelte', 'astro'];
+
+const FLAG_HANDLERS = {
+  '--mode': (args, argv, i) => { args.mode = argv[i + 1] || args.mode; return i + 1; },
+  '--target': (args, argv, i) => { args.target = argv[i + 1] || null; return i + 1; },
+  '--files': (args, argv, i) => { args.files = parseCsv(argv[i + 1] || ''); return i + 1; },
+  '--profile': (args, argv, i) => { args.profile = argv[i + 1] || null; return i + 1; },
+  '--agent': (args, argv, i) => { args.agent = argv[i + 1] || args.agent; return i + 1; },
+  '--output': (args, argv, i) => { args.output = argv[i + 1] || args.output; return i + 1; }
+};
+
 function parseArgs(argv) {
   const args = {
     mode: 'diff',
@@ -32,33 +44,16 @@ function parseArgs(argv) {
 
   for (let i = 2; i < argv.length; i++) {
     const token = argv[i];
-    switch (token) {
-      case '--mode':
-        args.mode = argv[++i] || args.mode;
-        break;
-      case '--target':
-        args.target = argv[++i] || null;
-        break;
-      case '--files':
-        args.files = parseCsv(argv[++i] || '');
-        break;
-      case '--profile':
-        args.profile = argv[++i] || null;
-        break;
-      case '--agent':
-        args.agent = argv[++i] || args.agent;
-        break;
-      case '--output':
-        args.output = argv[++i] || args.output;
-        break;
-      case '--no-report':
-        args.writeReport = false;
-        break;
-      case '--help':
-        showHelp();
-        process.exit(0);
-      default:
-        throw new Error(`Unknown argument: ${token}`);
+    const handler = FLAG_HANDLERS[token];
+    if (handler) {
+      i = handler(args, argv, i);
+    } else if (token === '--no-report') {
+      args.writeReport = false;
+    } else if (token === '--help') {
+      showHelp();
+      process.exit(0);
+    } else {
+      throw new Error(`Unknown argument: ${token}`);
     }
   }
 
@@ -200,6 +195,7 @@ function detectContextProfiles(files) {
     if (deps.svelte) profiles.add('svelte');
     if (deps.astro) profiles.add('astro');
   } catch (_) {
+    // ERR-3: package.json may be malformed; return partial profiles detected so far
     return Array.from(profiles);
   }
 
@@ -268,7 +264,9 @@ function mergeGates(appliedProfiles) {
   for (const profile of appliedProfiles) {
     const gates = profile.data && profile.data.policy && profile.data.policy.gates;
     if (gates) {
-      Object.assign(merged, gates);
+      for (const [key, value] of Object.entries(gates)) {
+        if (value != null) merged[key] = value;
+      }
     }
   }
 
@@ -283,12 +281,11 @@ function buildCoverageGaps(primaryProfile, contextProfiles) {
       'TS strict tsconfig parity is not fully validated.',
       'Floating promises are not fully validated.',
       'Exhaustive switch analysis is not fully validated.',
-      'Decorator limits are not fully validated.',
-      'Max statements per function and max exports per module are not fully validated.'
+      'Decorator limits are not fully validated.'
     );
   }
 
-  if (['javascript', 'typescript'].includes(primaryProfile)) {
+  if (SUPPORTED_FAMILIES.includes(primaryProfile)) {
     gaps.push(
       'General hardcoded-secret and dependency-coupling heuristics are not fully enforced by this helper.',
       'Framework-specific structure rules remain partial unless a dedicated evaluator exists.'
@@ -296,12 +293,12 @@ function buildCoverageGaps(primaryProfile, contextProfiles) {
   }
 
   for (const profile of contextProfiles) {
-    if (['react', 'nextjs', 'nodejs', 'express', 'vue', 'svelte', 'astro'].includes(profile)) {
+    if (FRAMEWORK_PROFILES.includes(profile)) {
       gaps.push(`Profile ${profile} is loaded as context, not full runtime parity.`);
     }
   }
 
-  if (!['general', 'javascript', 'typescript'].includes(primaryProfile)) {
+  if (!SUPPORTED_FAMILIES.includes(primaryProfile)) {
     gaps.push(`Primary profile ${primaryProfile} is outside current strong runtime support.`);
   }
 
