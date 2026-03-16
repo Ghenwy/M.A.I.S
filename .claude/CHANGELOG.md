@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 13:02 UTC                                                                   Total Commits: 616  
+|  Generated: 2026-03-16 13:24 UTC                                                                   Total Commits: 617  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 616 commits | 209 features | 176 fixes | Last: 16 mar 2026
+[R] 617 commits | 210 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   274 commits  (39.1/day)
-|     Last 30d:  580 commits  (19.3/day)
-|     Last 90d:  616 commits  (6.8/day)
+|     Last 7d:   275 commits  (39.3/day)
+|     Last 30d:  581 commits  (19.4/day)
+|     Last 90d:  617 commits  (6.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (98)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -125,6 +125,7 @@
 |   [f4267336] 16/03 - feat(skills): rewrite mais-design-system-intelligence to v1.1
 |   [d9f32df8] 16/03 - feat(skills): rewrite mais-dispatching-parallel-agents v3.1 — triggers + workflow + fixes
 |   [1d415b34] 16/03 - feat(skills): rewrite mais-frontend-design-patterns v1.0 -> v2.0
+|   [ed1c90cd] 16/03 - feat(skills): rewrite mais-backend-mastery v3.0 — triggers, TypeScript, fixed code
 |
 |   [!] FIX (96)
 |   ------------------------------------------------------------------------
@@ -411,7 +412,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 418/1000
+|                                   Auto-generated from git log | Lines: 419/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
