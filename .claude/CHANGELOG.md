@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 01:34 UTC                                                                   Total Commits: 575  
+|  Generated: 2026-03-16 02:22 UTC                                                                   Total Commits: 579  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 575 commits | 199 features | 165 fixes | Last: 16 mar 2026
+[R] 579 commits | 202 features | 165 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   233 commits  (33.3/day)
-|     Last 30d:  558 commits  (18.6/day)
-|     Last 90d:  575 commits  (6.4/day)
+|     Last 7d:   237 commits  (33.9/day)
+|     Last 30d:  562 commits  (18.7/day)
+|     Last 90d:  579 commits  (6.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (87)
+|   [*] NEW (90)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -115,6 +115,9 @@
 |   [71bcbb92] 13/03 - feat(maistack): implement SSE streaming pipeline + fix RC-1 to RC-5
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
+|   [f6c90c5e] 16/03 - feat(maistack): add ThinkingIndicator with rotating MAIS phrases
+|   [ad7a72b8] 16/03 - feat(maistack): expand ThinkingIndicator phrases + double interval
+|   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |
 |   [!] FIX (85)
 |   ------------------------------------------------------------------------
@@ -204,7 +207,7 @@
 |   [9b91f381] 16/03 - fix(maistack): set cwd=WEBOS_ROOT so claude CLI finds .claude/ agents/skills
 |   [a88a72dc] 16/03 - fix(maistack): set --agent mais_cto for all CLI sessions
 |
-|   [?] REFACTOR (10)
+|   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
 |   [0241c01c] 09/03 - refactor(skills): restructure mais-github-actions with progressive disclosure
 |   [4ee3ca13] 09/03 - refactor(skills): consolidate mais-deepresearch v3.1 with optimized triggering
@@ -216,6 +219,7 @@
 |   [3b7e12db] 09/03 - refactor(ccn): reduce CCN violations in 4 files (135 eliminated)
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
+|   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
 |
 |   [#] DOCS (6)
 |   ------------------------------------------------------------------------
@@ -367,7 +371,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 374/1000
+|                                   Auto-generated from git log | Lines: 378/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

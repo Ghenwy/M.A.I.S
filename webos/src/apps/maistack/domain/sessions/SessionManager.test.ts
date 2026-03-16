@@ -330,22 +330,26 @@ describe('SessionManager', () => {
       expect(sessions).toHaveLength(1);
     });
 
-    it('sorts sessions by updatedAt descending', async () => {
+    it('sorts favorites first, then by updatedAt descending', async () => {
       const entries = [
         { name: 'old.meta.json', path: '', type: 'file' },
         { name: 'new.meta.json', path: '', type: 'file' },
+        { name: 'fav.meta.json', path: '', type: 'file' },
       ];
       const oldMeta = makeMeta('old', { updatedAt: 1000 });
       const newMeta = makeMeta('new', { updatedAt: 9000 });
+      const favMeta = makeMeta('fav', { updatedAt: 500, favorite: true });
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
         .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(oldMeta) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(newMeta) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(newMeta) }))
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(favMeta) }));
 
       const mgr = makeManager();
       const sessions = await mgr.listSessions();
-      expect(sessions[0].id).toBe('new');
-      expect(sessions[1].id).toBe('old');
+      expect(sessions[0].id).toBe('fav');   // favorite first (updatedAt=500)
+      expect(sessions[1].id).toBe('new');   // newer regular second (updatedAt=9000)
+      expect(sessions[2].id).toBe('old');   // older regular last (updatedAt=1000)
     });
   });
 

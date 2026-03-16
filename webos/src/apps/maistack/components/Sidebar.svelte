@@ -1,6 +1,7 @@
 <script lang="ts">
   // Sidebar: tabbed panel with "Chat" (session list) and "Files" (FileTree).
   // Sessions tab: recent conversations list + new chat button.
+  // Each session row shows star/rename/delete on hover.
   // Files tab: FileTree component.
 
   import type { SessionMeta } from '../domain/sessions/SessionManager';
@@ -14,6 +15,9 @@
     loadingSession: boolean;
     onNewChat: () => void;
     onLoadSession: (sessionId: string) => void;
+    onRenameSession?: (sessionId: string, newTitle: string) => void;
+    onToggleFavorite?: (sessionId: string) => void;
+    onDeleteSession?: (sessionId: string) => void;
     onOpenFile?: (path: string) => void;
     // Root path for the file tree
     fsRootPath?: string;
@@ -25,11 +29,18 @@
     loadingSession,
     onNewChat,
     onLoadSession,
+    onRenameSession,
+    onToggleFavorite,
+    onDeleteSession,
     onOpenFile,
     fsRootPath = '/',
   }: Props = $props();
 
   let activeTab = $state<SidebarTab>('chat');
+
+  // Inline rename state
+  let editingId = $state<string | null>(null);
+  let editingTitle = $state('');
 
   function formatDate(ts: number): string {
     const d = new Date(ts);
@@ -40,6 +51,30 @@
     if (diffDay === 1) return 'Yesterday';
     if (diffDay < 7) return `${diffDay} days ago`;
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+
+  function startRename(session: SessionMeta, e: Event): void {
+    e.stopPropagation();
+    editingId = session.id;
+    editingTitle = session.title;
+  }
+
+  function commitRename(): void {
+    if (editingId && editingTitle.trim()) {
+      onRenameSession?.(editingId, editingTitle.trim());
+    }
+    editingId = null;
+  }
+
+  function cancelRename(): void {
+    editingId = null;
+  }
+
+  // Svelte action: auto-focus + select-all on input mount
+  function focusOnMount(node: HTMLInputElement): object {
+    node.focus();
+    node.select();
+    return {};
   }
 </script>
 
@@ -132,22 +167,61 @@
     {:else}
       <ul class="sidebar-session-list" role="list" aria-label="Recent conversations">
         {#each sessions as session (session.id)}
-          <li class="sidebar-session-item" role="listitem">
-            <button
-              class="sidebar-session-btn"
-              class:sidebar-session-btn--active={session.id === activeSessionId}
-              onclick={() => onLoadSession(session.id)}
-              aria-label="Load session: {session.title}"
-              title={session.title}
-            >
-              <div class="sidebar-session-indicator" aria-hidden="true"></div>
-              <div class="sidebar-session-body">
-                <span class="sidebar-session-title">{session.title}</span>
-                <span class="sidebar-session-meta">
-                  {formatDate(session.updatedAt)} &middot; {session.messageCount} msg
-                </span>
+          <li class="ssi" role="listitem">
+            <div class="ssi-row" class:ssi-row--active={session.id === activeSessionId}>
+              <span class="ssi-dot" class:ssi-dot--fav={session.favorite} aria-hidden="true"></span>
+
+              <button class="ssi-content" onclick={() => onLoadSession(session.id)}
+                      aria-label="Load: {session.title}" title={session.title}>
+                {#if editingId === session.id}
+                  <input class="ssi-rename-input"
+                    bind:value={editingTitle}
+                    use:focusOnMount
+                    onblur={commitRename}
+                    onkeydown={(e) => {
+                      if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+                      if (e.key === 'Escape') { e.preventDefault(); cancelRename(); }
+                    }}
+                    onclick={(e) => e.stopPropagation()} />
+                {:else}
+                  <span class="ssi-title">{session.title}</span>
+                {/if}
+                <span class="ssi-meta">{formatDate(session.updatedAt)} · {session.messageCount} msg</span>
+              </button>
+
+              <div class="ssi-actions" aria-hidden="true">
+                <!-- Star -->
+                <button class="ssi-action ssi-action--star" class:ssi-action--on={session.favorite}
+                  onclick={(e) => { e.stopPropagation(); onToggleFavorite?.(session.id); }}
+                  tabindex="-1" title={session.favorite ? 'Unfavorite' : 'Favorite'}>
+                  <svg viewBox="0 0 16 16" fill={session.favorite ? 'currentColor' : 'none'}
+                       stroke="currentColor" stroke-width="1.5" width="12" height="12" aria-hidden="true">
+                    <polygon points="8,1.5 10,6.5 15,6.5 11,10 12.5,15 8,12 3.5,15 5,10 1,6.5 6,6.5"/>
+                  </svg>
+                </button>
+                <!-- Rename -->
+                <button class="ssi-action ssi-action--rename"
+                  onclick={(e) => startRename(session, e)}
+                  tabindex="-1" title="Rename">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                       width="12" height="12" aria-hidden="true">
+                    <path d="M11.5 2.5L13.5 4.5L6 12H4V10L11.5 2.5z"/>
+                    <line x1="2" y1="14" x2="14" y2="14"/>
+                  </svg>
+                </button>
+                <!-- Delete -->
+                <button class="ssi-action ssi-action--delete"
+                  onclick={(e) => { e.stopPropagation(); onDeleteSession?.(session.id); }}
+                  tabindex="-1" title="Delete">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                       width="12" height="12" aria-hidden="true">
+                    <polyline points="2 4 14 4"/>
+                    <path d="M5 4V2h6v2"/>
+                    <path d="M13 4l-1 10H4L3 4"/>
+                  </svg>
+                </button>
               </div>
-            </button>
+            </div>
           </li>
         {/each}
       </ul>
@@ -383,7 +457,7 @@
     margin-bottom: 2px;
   }
 
-  /* Session list */
+  /* Session list panels */
   .sidebar-panel {
     flex: 1;
     display: flex;
@@ -403,93 +477,129 @@
     padding: 4px 6px;
   }
 
-  .sidebar-session-item {
+  /* Session item — 3-icon row */
+  .ssi {
     display: block;
   }
 
-  .sidebar-session-btn {
+  .ssi-row {
     display: flex;
     align-items: center;
-    gap: 8px;
-    width: 100%;
-    padding: 7px 10px;
-    background: transparent;
-    border: none;
-    text-align: left;
-    cursor: pointer;
+    gap: 6px;
+    padding: 6px 4px 6px 10px;
     border-radius: 7px;
     transition: background var(--ms-transition);
-    position: relative;
   }
 
-  .sidebar-session-btn::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 0;
-    background: var(--ms-orange, #F26522);
-    border-radius: 0 2px 2px 0;
-    transition: height var(--ms-transition);
-  }
-
-  .sidebar-session-btn:hover {
+  .ssi-row:hover {
     background: var(--ms-surface-hover, #F0F0F1);
   }
 
-  .sidebar-session-btn--active {
-    background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
-    box-shadow: var(--ms-neuro-pressed, inset 2px 2px 5px rgba(0,0,0,0.06), inset -2px -2px 5px rgba(255,255,255,0.8));
+  .ssi-row--active {
+    background: var(--ms-orange-dim, rgba(242,101,34,0.10));
+    box-shadow: var(--ms-neuro-pressed, inset 2px 2px 5px rgba(0,0,0,0.06));
   }
 
-  .sidebar-session-btn--active::before {
-    height: 55%;
-  }
-
-  .sidebar-session-btn:focus-visible {
-    outline: 2px solid var(--ms-orange, #F26522);
-    outline-offset: -2px;
-  }
-
-  .sidebar-session-indicator {
+  .ssi-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: var(--ms-border-hover, #D4D4D8);
     flex-shrink: 0;
+    background: var(--ms-border-hover, #D4D4D8);
+    transition: background 0.15s;
   }
 
-  .sidebar-session-btn--active .sidebar-session-indicator {
+  .ssi-dot--fav {
     background: var(--ms-orange, #F26522);
   }
 
-  .sidebar-session-body {
+  .ssi-row--active .ssi-dot:not(.ssi-dot--fav) {
+    background: var(--ms-orange, #F26522);
+  }
+
+  .ssi-content {
     flex: 1;
     min-width: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
     display: flex;
     flex-direction: column;
     gap: 2px;
+    padding: 0;
   }
 
-  .sidebar-session-title {
+  .ssi-title {
     font-size: 12px;
     font-weight: 500;
     color: var(--ms-text, #18181B);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
     display: block;
   }
 
-  .sidebar-session-btn--active .sidebar-session-title {
+  .ssi-row--active .ssi-title {
     color: var(--ms-orange-dark, #C2410C);
     font-weight: 600;
   }
 
-  .sidebar-session-meta {
+  .ssi-meta {
     font-size: 10.5px;
     color: var(--ms-text-tertiary, #A1A1AA);
+  }
+
+  .ssi-rename-input {
+    width: 100%;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--ms-orange-border, rgba(242,101,34,0.4));
+    border-radius: 4px;
+    padding: 1px 5px;
+    background: var(--ms-bg, #F9FAFB);
+    color: var(--ms-text, #18181B);
+    outline: none;
+  }
+
+  .ssi-actions {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    opacity: 0;
+    transition: opacity 0.1s;
+    flex-shrink: 0;
+  }
+
+  .ssi-row:hover .ssi-actions {
+    opacity: 1;
+  }
+
+  .ssi-action {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--ms-text-tertiary, #A1A1AA);
+    transition: color 0.1s, background 0.1s;
+  }
+
+  .ssi-action:hover {
+    background: var(--ms-surface-alt, #F4F4F5);
+    color: var(--ms-text, #18181B);
+  }
+
+  .ssi-action--star:hover,
+  .ssi-action--star.ssi-action--on {
+    color: var(--ms-orange, #F26522);
+  }
+
+  .ssi-action--delete:hover {
+    color: var(--os-error, #ef4444);
   }
 </style>

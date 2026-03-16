@@ -122,7 +122,7 @@
       } else if (event.type === 'message:done' && event.message) {
         streamingMessageId = null;
         if (activeSessionId) {
-          sessionMgr.saveMessage(activeSessionId, event.message).catch(() => {/* best-effort */});
+          sessionMgr.saveMessage(activeSessionId, event.message).catch((e) => console.warn('[MaiStack]', e));
           // Persist Claude CLI session ID for future --resume
           if (event.sessionId) {
             const idx = sessions.findIndex((s) => s.id === activeSessionId);
@@ -130,7 +130,7 @@
               sessions = sessions.map((s, i) =>
                 i === idx ? { ...s, claudeSessionId: event.sessionId } : s,
               );
-              sessionMgr.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch(() => {/* best-effort */});
+              sessionMgr.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e) => console.warn('[MaiStack]', e));
             }
           }
         }
@@ -198,8 +198,35 @@
     }
   }
 
+  // ── Session rename + favorite ─────────────────────────────────────────────────
+  async function handleRenameSession(sessionId: string, newTitle: string): Promise<void> {
+    const title = newTitle.trim();
+    if (!title) return;
+    sessions = sessions.map((s) => s.id === sessionId ? { ...s, title } : s);
+    sessionMgr.updateMeta(sessionId, { title }).catch((e) =>
+      console.warn('[MaiStack] rename failed:', e)
+    );
+  }
+
+  async function handleToggleFavorite(sessionId: string): Promise<void> {
+    const idx = sessions.findIndex((s) => s.id === sessionId);
+    if (idx === -1) return;
+    const newFav = !(sessions[idx].favorite ?? false);
+    const updated = sessions.map((s) => s.id === sessionId ? { ...s, favorite: newFav } : s);
+    updated.sort((a, b) => {
+      const aF = a.favorite ?? false, bF = b.favorite ?? false;
+      if (aF !== bF) return aF ? -1 : 1;
+      return b.updatedAt - a.updatedAt;
+    });
+    sessions = updated;
+    sessionMgr.updateMeta(sessionId, { favorite: newFav }).catch((e) =>
+      console.warn('[MaiStack] favorite failed:', e)
+    );
+  }
+
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
+    if (isStreaming) return;  // guard: block concurrent sends
     chatError = null;
     let convId: string;
     try {
@@ -220,7 +247,7 @@
     messages = [...messages, userMsg];
 
     // Persist user message
-    sessionMgr.saveMessage(convId, userMsg).catch(() => {/* best-effort */});
+    sessionMgr.saveMessage(convId, userMsg).catch((e) => console.warn('[MaiStack]', e));
 
     // Update session title from first user message
     if (sessions.length > 0) {
@@ -350,6 +377,9 @@
     {loadingSession}
     onNewChat={handleNewChat}
     onLoadSession={handleLoadSession}
+    onRenameSession={handleRenameSession}
+    onToggleFavorite={handleToggleFavorite}
+    onDeleteSession={handleDeleteSession}
     onOpenFile={handleOpenFile}
     fsRootPath={MAIS_ROOT || '/'}
   />
@@ -452,6 +482,8 @@
       {activeSessionId}
       onLoadSession={handleLoadSession}
       onDeleteSession={handleDeleteSession}
+      onRenameSession={handleRenameSession}
+      onToggleFavorite={handleToggleFavorite}
       onClose={() => (sessionBrowserVisible = false)}
     />
   {/if}

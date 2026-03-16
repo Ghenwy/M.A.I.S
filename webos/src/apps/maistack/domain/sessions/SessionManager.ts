@@ -13,6 +13,7 @@ export interface SessionMeta {
   model?: string;
   messageCount: number;
   claudeSessionId?: string;  // Claude CLI session ID for --resume
+  favorite?: boolean;        // true = pinned to top of session list
 }
 
 export interface Session extends SessionMeta {
@@ -106,7 +107,12 @@ export class SessionManager {
         if (meta) sessions.push(meta);
       }
 
-      return sessions.sort((a, b) => b.updatedAt - a.updatedAt);
+      return sessions.sort((a, b) => {
+        const aF = a.favorite ?? false;
+        const bF = b.favorite ?? false;
+        if (aF !== bF) return aF ? -1 : 1;  // favorites first
+        return b.updatedAt - a.updatedAt;
+      });
     } catch {
       return [];
     }

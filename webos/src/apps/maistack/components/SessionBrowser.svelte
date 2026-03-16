@@ -1,6 +1,6 @@
 <script lang="ts">
   // SessionBrowser: full-page modal showing all saved sessions.
-  // Features: sort by date, search by content/title, load, delete, preview.
+  // Features: sort by date (favorites first), search by title, load, rename, star, delete.
 
   import type { SessionMeta } from '../domain/sessions/SessionManager';
 
@@ -9,6 +9,8 @@
     activeSessionId: string | null;
     onLoadSession: (sessionId: string) => void;
     onDeleteSession?: (sessionId: string) => void;
+    onRenameSession?: (sessionId: string, newTitle: string) => void;
+    onToggleFavorite?: (sessionId: string) => void;
     onClose: () => void;
   }
 
@@ -17,10 +19,16 @@
     activeSessionId,
     onLoadSession,
     onDeleteSession,
+    onRenameSession,
+    onToggleFavorite,
     onClose,
   }: Props = $props();
 
   let searchQuery = $state('');
+
+  // Inline rename state
+  let editingId = $state<string | null>(null);
+  let editingTitle = $state('');
 
   const filteredSessions = $derived(
     searchQuery.trim().length === 0
@@ -31,8 +39,15 @@
         }),
   );
 
-  // Sessions are already sorted by updatedAt desc from SessionManager.listSessions()
-  const sortedSessions = $derived([...filteredSessions].sort((a, b) => b.updatedAt - a.updatedAt));
+  // Sort: favorites first, then by updatedAt descending
+  const sortedSessions = $derived(
+    [...filteredSessions].sort((a, b) => {
+      const aF = a.favorite ?? false;
+      const bF = b.favorite ?? false;
+      if (aF !== bF) return aF ? -1 : 1;
+      return b.updatedAt - a.updatedAt;
+    })
+  );
 
   function formatDate(ts: number): string {
     const d = new Date(ts);
@@ -43,6 +58,30 @@
       hour: '2-digit',
       minute: '2-digit',
     });
+  }
+
+  function startRename(session: SessionMeta, e: Event): void {
+    e.stopPropagation();
+    editingId = session.id;
+    editingTitle = session.title;
+  }
+
+  function commitRename(): void {
+    if (editingId && editingTitle.trim()) {
+      onRenameSession?.(editingId, editingTitle.trim());
+    }
+    editingId = null;
+  }
+
+  function cancelRename(): void {
+    editingId = null;
+  }
+
+  // Svelte action: auto-focus + select-all on input mount
+  function focusOnMount(node: HTMLInputElement): object {
+    node.focus();
+    node.select();
+    return {};
   }
 
   function handleKeydown(e: KeyboardEvent): void {
@@ -123,6 +162,7 @@
             <li
               class="sb-item"
               class:sb-item--active={session.id === activeSessionId}
+              class:sb-item--fav={session.favorite}
               role="listitem"
             >
               <button
@@ -131,10 +171,31 @@
                 aria-label="Load session: {session.title}"
               >
                 <div class="sb-item-title">
+                  {#if session.favorite}
+                    <span class="sb-fav-dot" aria-label="Favorite" title="Favorite" aria-hidden="true">
+                      <svg viewBox="0 0 12 12" fill="currentColor" stroke="none" width="10" height="10" aria-hidden="true">
+                        <polygon points="6,1 7.5,4.5 11,4.5 8.5,7 9.5,11 6,9 2.5,11 3.5,7 1,4.5 4.5,4.5"/>
+                      </svg>
+                    </span>
+                  {/if}
                   {#if session.id === activeSessionId}
                     <span class="sb-active-dot" aria-hidden="true"></span>
                   {/if}
-                  {session.title}
+                  {#if editingId === session.id}
+                    <input
+                      class="sb-rename-input"
+                      bind:value={editingTitle}
+                      use:focusOnMount
+                      onblur={commitRename}
+                      onkeydown={(e) => {
+                        if (e.key === 'Enter') { e.preventDefault(); commitRename(); }
+                        if (e.key === 'Escape') { e.preventDefault(); cancelRename(); }
+                      }}
+                      onclick={(e) => e.stopPropagation()}
+                    />
+                  {:else}
+                    {session.title}
+                  {/if}
                 </div>
                 <div class="sb-item-meta">
                   <span class="sb-item-provider">{session.providerId}</span>
@@ -144,21 +205,53 @@
                   <span>{formatDate(session.updatedAt)}</span>
                 </div>
               </button>
-              {#if onDeleteSession}
-                <button
-                  class="sb-delete-btn"
-                  onclick={() => onDeleteSession?.(session.id)}
-                  aria-label="Delete session: {session.title}"
-                  title="Delete"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true">
-                    <polyline points="3 6 5 6 21 6"/>
-                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                    <path d="M10 11v6"/>
-                    <path d="M14 11v6"/>
-                  </svg>
-                </button>
-              {/if}
+
+              <!-- Action buttons: star, rename, delete -->
+              <div class="sb-item-actions">
+                {#if onToggleFavorite}
+                  <button
+                    class="sb-action-btn sb-action-btn--star"
+                    class:sb-action-btn--on={session.favorite}
+                    onclick={(e) => { e.stopPropagation(); onToggleFavorite?.(session.id); }}
+                    aria-label={session.favorite ? 'Remove from favorites' : 'Add to favorites'}
+                    title={session.favorite ? 'Unfavorite' : 'Favorite'}
+                  >
+                    <svg viewBox="0 0 16 16" fill={session.favorite ? 'currentColor' : 'none'}
+                         stroke="currentColor" stroke-width="1.5" width="13" height="13" aria-hidden="true">
+                      <polygon points="8,1.5 10,6.5 15,6.5 11,10 12.5,15 8,12 3.5,15 5,10 1,6.5 6,6.5"/>
+                    </svg>
+                  </button>
+                {/if}
+                {#if onRenameSession}
+                  <button
+                    class="sb-action-btn sb-action-btn--rename"
+                    onclick={(e) => startRename(session, e)}
+                    aria-label="Rename session: {session.title}"
+                    title="Rename"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                         width="13" height="13" aria-hidden="true">
+                      <path d="M11.5 2.5L13.5 4.5L6 12H4V10L11.5 2.5z"/>
+                      <line x1="2" y1="14" x2="14" y2="14"/>
+                    </svg>
+                  </button>
+                {/if}
+                {#if onDeleteSession}
+                  <button
+                    class="sb-action-btn sb-action-btn--delete"
+                    onclick={(e) => { e.stopPropagation(); onDeleteSession?.(session.id); }}
+                    aria-label="Delete session: {session.title}"
+                    title="Delete"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                      <path d="M10 11v6"/>
+                      <path d="M14 11v6"/>
+                    </svg>
+                  </button>
+                {/if}
+              </div>
             </li>
           {/each}
         </ul>
@@ -301,6 +394,7 @@
 
   .sb-item:hover { background: color-mix(in srgb, var(--os-accent) 5%, transparent); }
   .sb-item--active { background: color-mix(in srgb, var(--os-accent) 10%, transparent); }
+  .sb-item--fav .sb-item-title { color: var(--os-accent); }
 
   .sb-item-main {
     flex: 1;
@@ -329,6 +423,13 @@
     text-overflow: ellipsis;
   }
 
+  .sb-fav-dot {
+    color: var(--os-accent, #F26522);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+  }
+
   .sb-active-dot {
     display: inline-block;
     width: 6px;
@@ -336,6 +437,19 @@
     border-radius: 50%;
     background: var(--os-accent);
     flex-shrink: 0;
+  }
+
+  .sb-rename-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--os-accent);
+    border-radius: 4px;
+    padding: 1px 6px;
+    background: var(--os-bg);
+    color: var(--os-text);
+    outline: none;
   }
 
   .sb-item-meta {
@@ -355,21 +469,43 @@
     font-weight: 600;
   }
 
-  .sb-delete-btn {
+  /* Action buttons */
+  .sb-item-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 0 12px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    color: var(--os-error, #ef4444);
+    gap: 2px;
+    padding: 0 8px;
     opacity: 0;
     transition: opacity 0.15s;
     flex-shrink: 0;
   }
 
-  .sb-item:hover .sb-delete-btn { opacity: 0.5; }
-  .sb-delete-btn:hover { opacity: 1 !important; }
-  .sb-delete-btn:focus-visible { outline: 2px solid var(--os-accent); opacity: 1; }
+  .sb-item:hover .sb-item-actions { opacity: 1; }
+
+  .sb-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    color: var(--os-text-secondary, #888);
+    transition: color 0.1s, background 0.1s;
+  }
+
+  .sb-action-btn:hover {
+    background: color-mix(in srgb, var(--os-accent) 10%, transparent);
+    color: var(--os-text);
+  }
+
+  .sb-action-btn--star:hover,
+  .sb-action-btn--star.sb-action-btn--on {
+    color: var(--os-accent, #F26522);
+  }
+
+  .sb-action-btn--delete:hover { color: var(--os-error, #ef4444); }
+  .sb-action-btn:focus-visible { outline: 2px solid var(--os-accent); opacity: 1; }
 </style>

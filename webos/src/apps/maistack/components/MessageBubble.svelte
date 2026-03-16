@@ -3,11 +3,10 @@
   // - User: right-aligned, orange-light. parseSegments handles code fences.
   // - Assistant: left-aligned. MarkdownBody renders full GFM Markdown (tables,
   //   headings, bold, lists, blockquotes, inline code) via marked + DOMPurify.
-  // - Shows ToolTrace for each tool_use in the message.
+  // - Shows grouped ToolSummary chips (not one line per call) for non-Agent tools.
 
   import type { Message } from '../domain/chat/Message';
   import CodeBlock from './CodeBlock.svelte';
-  import ToolTrace from './ToolTrace.svelte';
   import AgentDispatch from './AgentDispatch.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
   import ThinkingIndicator from './ThinkingIndicator.svelte';
@@ -66,6 +65,22 @@
   const segments = $derived(parseSegments(message.content));
   const agentTools = $derived((message.toolUses ?? []).filter((t) => t.name === 'Agent'));
   const otherTools = $derived((message.toolUses ?? []).filter((t) => t.name !== 'Agent'));
+
+  // Group non-Agent tools by name with count and completion tracking.
+  interface ToolGroup { name: string; count: number; done: number }
+
+  const toolGroups = $derived(
+    otherTools.reduce<ToolGroup[]>((acc, t) => {
+      const existing = acc.find((g) => g.name === t.name);
+      if (existing) {
+        existing.count++;
+        if (t.result !== undefined) existing.done++;
+      } else {
+        acc.push({ name: t.name, count: 1, done: t.result !== undefined ? 1 : 0 });
+      }
+      return acc;
+    }, [])
+  );
 </script>
 
 <div
@@ -93,22 +108,12 @@
   {/if}
 
   <div class="msg-bubble">
-    <!-- Agent dispatch board (for Agent tool calls) -->
-    {#if message.role === 'assistant' && agentTools.length > 0}
-      <AgentDispatch tools={agentTools} />
-    {/if}
-    <!-- Generic tool traces (for non-Agent tool calls) -->
-    {#if message.role === 'assistant' && otherTools.length > 0}
-      {#each otherTools as tool (tool.id)}
-        <ToolTrace {tool} />
-      {/each}
-    {/if}
-
+    <!-- 1. CONTENT FIRST (MarkdownBody / ThinkingIndicator) -->
     {#if message.role === 'assistant'}
       <!-- Assistant: full Markdown rendering via MarkdownBody (marked + DOMPurify).
-           While waiting for first token: ThinkingIndicator replaces empty bubble content. -->
+           ThinkingIndicator only when no content AND no Agent tools yet. -->
       <div class="msg-bubble-content msg-bubble-content--md">
-        {#if streaming && !message.content}
+        {#if streaming && !message.content && agentTools.length === 0}
           <ThinkingIndicator />
         {:else}
           {#if message.content}
@@ -132,6 +137,31 @@
           {/each}
         </div>
       {/if}
+    {/if}
+
+    <!-- 2. AGENT DISPATCH — after text -->
+    {#if message.role === 'assistant' && agentTools.length > 0}
+      <AgentDispatch tools={agentTools} />
+    {/if}
+
+    <!-- 3. TOOL SUMMARY — grouped chips, after AgentDispatch -->
+    {#if message.role === 'assistant' && toolGroups.length > 0}
+      <div class="tool-summary" aria-label="Tools used">
+        {#each toolGroups as group (group.name)}
+          <span class="tool-chip" class:tool-chip--pending={group.done < group.count}>
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"
+                 width="10" height="10" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.5"/>
+              <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7"/>
+            </svg>
+            {group.name}
+            {#if group.count > 1}<span class="tool-chip-count">x{group.count}</span>{/if}
+            {#if group.done < group.count}
+              <span class="tool-chip-spin" aria-hidden="true"></span>
+            {/if}
+          </span>
+        {/each}
+      </div>
     {/if}
 
     <div class="msg-meta">
@@ -241,6 +271,48 @@
     animation: ms-cursor-blink 1s step-end infinite;
     vertical-align: text-bottom;
     margin-left: 2px;
+  }
+
+  /* Tool summary — grouped chips replace individual ToolTrace lines */
+  .tool-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0 2px;
+  }
+
+  .tool-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px 2px 5px;
+    background: var(--ms-surface-alt, #F4F4F5);
+    border: 1px solid var(--ms-code-border, #D4D4D8);
+    border-radius: 10px;
+    font-size: 10.5px;
+    color: var(--ms-text-secondary, #71717A);
+    white-space: nowrap;
+  }
+
+  .tool-chip--pending {
+    border-color: rgba(242, 101, 34, 0.3);
+    color: var(--ms-orange, #F26522);
+  }
+
+  .tool-chip-count {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ms-orange, #F26522);
+  }
+
+  .tool-chip-spin {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid rgba(242, 101, 34, 0.3);
+    border-top-color: var(--ms-orange, #F26522);
+    border-radius: 50%;
+    animation: ms-spin 0.75s linear infinite;
   }
 
   /* Meta */
