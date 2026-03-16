@@ -1,17 +1,17 @@
 {
-  "generated": "2026-03-16T04:07:28.779Z",
+  "generated": "2026-03-16T09:57:02.398Z",
   "version": "1.0.0",
-  "totalSkills": 41,
+  "totalSkills": 37,
   "summary": {
     "byCategory": {
       "frontend": 4,
       "backend": 2,
-      "languages": 5,
+      "languages": 2,
       "architecture": 3,
       "ops": 2,
       "research": 5,
       "automation": 18,
-      "other": 2
+      "other": 1
     }
   },
   "categories": [
@@ -76,7 +76,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 5
+      "count": 2
     },
     {
       "id": "architecture",
@@ -166,7 +166,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 2
+      "count": 1
     }
   ],
   "skills": [
@@ -336,70 +336,6 @@
         "cli": "/mais-docs",
         "tool": "Skill",
         "args": "skill: \"mais-docs\""
-      }
-    },
-    {
-      "name": "mais-java",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Java enterprise specialist for Spring Boot 3.x, clean architecture, microservices, reactive WebFlux, JPA optimization, Spring Security (OAuth2/JWT), and production-ready patterns. Use when building Spring Boot applications, REST APIs, reactive streams, optimizing JPA/Hibernate, configuring security, or creating cloud-native services. Typical cases: enterprise backends, microservices, reactive appl...",
-      "purpose": "Java enterprise specialist for Spring Boot 3",
-      "useCases": [
-        "building Spring Boot applications",
-        "REST APIs",
-        "reactive streams",
-        "optimizing JPA/Hibernate",
-        "configuring security",
-        "or creating cloud-native services",
-        "enterprise backends",
-        "microservices"
-      ],
-      "capabilities": [
-        "Spring Boot 3.x",
-        "WebFlux",
-        "JPA",
-        "Security",
-        "MAIS+ quality standards."
-      ],
-      "invocation": {
-        "cli": "/mais-java",
-        "tool": "Skill",
-        "args": "skill: \"mais-java\""
-      }
-    },
-    {
-      "name": "mais-js",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, and ES6+ features. Use when building Node.js applications, selecting frameworks, implementing async patterns, or applying modern JS patterns with MAIS+ quality standards.",
-      "purpose": "Node",
-      "useCases": [
-        "building Node"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-js",
-        "tool": "Skill",
-        "args": "skill: \"mais-js\""
-      }
-    },
-    {
-      "name": "mais-python",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns. Use when writing Python code, configuring linters, reviewing style, or establishing project standards with MAIS+ quality.",
-      "purpose": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns",
-      "useCases": [
-        "writing Python code",
-        "configuring linters",
-        "reviewing style",
-        "or establishing project standards with MAIS+ quality"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-python",
-        "tool": "Skill",
-        "args": "skill: \"mais-python\""
       }
     },
     {
@@ -915,35 +851,6 @@
         "cli": "/remote-sync",
         "tool": "Skill",
         "args": "skill: \"remote-sync\""
-      }
-    },
-    {
-      "name": "mais-astro",
-      "category": "other",
-      "secondaryCategory": "frontend",
-      "description": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration. Use when building Astro sites, implementing selective hydration, working with content collections, configuring adapters, API endpoints, or optimizing performance. Typical cases: content sites, blogs, documentation, marketing pages. Use by invoking skill with...",
-      "purpose": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration",
-      "useCases": [
-        "building Astro sites",
-        "implementing selective hydration",
-        "working with content collections",
-        "configuring adapters",
-        "API endpoints",
-        "or optimizing performance",
-        "content sites",
-        "blogs"
-      ],
-      "capabilities": [
-        "islands architecture",
-        "client directives",
-        "content collections",
-        "adapters",
-        "MAIS+ brand integration."
-      ],
-      "invocation": {
-        "cli": "/mais-astro",
-        "tool": "Skill",
-        "args": "skill: \"mais-astro\""
       }
     },
     {

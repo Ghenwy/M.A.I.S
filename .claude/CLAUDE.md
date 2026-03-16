@@ -103,7 +103,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Skills (41)
 
-**Full list of skills and functions** (41): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (37): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 

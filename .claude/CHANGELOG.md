@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 08:28 UTC                                                                   Total Commits: 594  
+|  Generated: 2026-03-16 09:57 UTC                                                                   Total Commits: 598  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 594 commits | 203 features | 172 fixes | Last: 16 mar 2026
+[R] 598 commits | 203 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   252 commits  (36.0/day)
-|     Last 30d:  577 commits  (19.2/day)
-|     Last 90d:  594 commits  (6.6/day)
+|     Last 7d:   256 commits  (36.6/day)
+|     Last 30d:  576 commits  (19.2/day)
+|     Last 90d:  598 commits  (6.6/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (92)
+|   [!] FIX (96)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -214,6 +214,10 @@
 |   [9bd6938c] 16/03 - fix(agents): improve mais_tech_one — resolve 2 P1 benchmark defects
 |   [c347c043] 16/03 - fix(skills): add canonical agent-eval write-through to workspace-benchmark-recorder
 |   [d0e169e4] 16/03 - fix(agents): correct mais_cto — CORRECT mode C v2-native iter2 77/B
+|   [8e596df3] 16/03 - fix(agents): correct mais_researcher escalation — add decision authority trigger
+|   [adb47abb] 16/03 - fix(agents): mais_styles_one precision rewrite — Grade S+ (95/100)
+|   [638b8b5c] 16/03 - fix(agents): mais_styles_one SD defect fix — add no-direct-implementation rule
+|   [d9ac4b9b] 16/03 - fix(skills): supreme quality refactor of mais-cleancode-enforcement v1.0
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -376,7 +380,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 17 commits
+|   [CAL] February 2026: 22 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -386,7 +390,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 393/1000
+|                                   Auto-generated from git log | Lines: 397/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
