@@ -307,10 +307,8 @@ Component ──▶ dispatch() ──▶ Reducer ──▶ State ──▶ Rende
 
 ## Related MAIS+ Skills
 
-- **senior-frontend**: Deep architecture review, a11y patterns
 - **tailwind-patterns**: CSS-first patterns with @theme
 - **ui-design-system**: Complete MAIS+ design tokens
-- **frontend-slides**: Presentation patterns with viewport fitting
 
 ---
 
