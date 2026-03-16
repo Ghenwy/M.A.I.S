@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 08:15 UTC                                                                   Total Commits: 589  
+|  Generated: 2026-03-16 08:22 UTC                                                                   Total Commits: 592  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 589 commits | 203 features | 171 fixes | Last: 16 mar 2026
+[R] 592 commits | 203 features | 172 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   247 commits  (35.3/day)
-|     Last 30d:  572 commits  (19.1/day)
-|     Last 90d:  589 commits  (6.5/day)
+|     Last 7d:   250 commits  (35.7/day)
+|     Last 30d:  575 commits  (19.2/day)
+|     Last 90d:  592 commits  (6.6/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (91)
+|   [!] FIX (92)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -213,6 +213,7 @@
 |   [7a0bc5ec] 16/03 - fix(agents): correct mais_ops_docs_worker_one via CORRECT mode C
 |   [9bd6938c] 16/03 - fix(agents): improve mais_tech_one — resolve 2 P1 benchmark defects
 |   [c347c043] 16/03 - fix(skills): add canonical agent-eval write-through to workspace-benchmark-recorder
+|   [d0e169e4] 16/03 - fix(agents): correct mais_cto — CORRECT mode C v2-native iter2 77/B
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -246,7 +247,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (34)
+|   [~] CHORE (36)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -282,6 +283,8 @@
 |   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
+|   [4bc923a6] 16/03 - chore(framework): sync agents, checkpoints, and workspace v2 artifacts
+|   [ff1fc4b6] 16/03 - chore(framework): sync workspace v2 — mais_styles_one iter6 91/S + mais_cto manifest
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -381,7 +384,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 388/1000
+|                                   Auto-generated from git log | Lines: 391/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
