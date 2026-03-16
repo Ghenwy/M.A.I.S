@@ -25,6 +25,12 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   readonly id = 'claude-cli';
   readonly name = 'Claude CLI (OAuth)';
 
+  // Claude CLI must run from the project root so it can find .claude/ (agents, commands, skills).
+  // window.WEBOS_ROOT is injected by vite-fs-plugin at dev-server start.
+  private readonly cwd: string =
+    (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
+    '/home/eco-user/projects/M.A.I.S';
+
   private abortControllers: Map<string, AbortController> = new Map();
 
   async *send(
@@ -60,6 +66,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         body: JSON.stringify({
           cmd: 'claude',
           args: args.join('\x00'),
+          cwd: this.cwd,
         }),
         signal: abortController.signal,
       });
@@ -163,6 +170,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         body: JSON.stringify({
           cmd: 'claude',
           args: '--version',
+          cwd: this.cwd,
         }),
         signal: controller.signal,
       });

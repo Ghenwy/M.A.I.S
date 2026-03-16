@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 00:48 UTC                                                                   Total Commits: 569  
+|  Generated: 2026-03-16 01:03 UTC                                                                   Total Commits: 571  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 569 commits | 197 features | 161 fixes | Last: 16 mar 2026
+[R] 571 commits | 197 features | 163 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   227 commits  (32.4/day)
-|     Last 30d:  552 commits  (18.4/day)
-|     Last 90d:  569 commits  (6.3/day)
+|     Last 7d:   229 commits  (32.7/day)
+|     Last 30d:  554 commits  (18.5/day)
+|     Last 90d:  571 commits  (6.3/day)
 |
 +======================================================================================================================
 
@@ -114,7 +114,7 @@
 |   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
 |   [71bcbb92] 13/03 - feat(maistack): implement SSE streaming pipeline + fix RC-1 to RC-5
 |
-|   [!] FIX (81)
+|   [!] FIX (83)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -197,6 +197,8 @@
 |   [bc80fed4] 13/03 - fix(maistack): resolve 4 runtime errors blocking chat send
 |   [bcf9d1b8] 13/03 - fix(maistack): resolve chat 403 + add --dangerously-skip-permissions + session resume
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
+|   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
+|   [477e76e9] 16/03 - fix(maistack): parse assistant+result NDJSON events from claude CLI
 |
 |   [?] REFACTOR (10)
 |   ------------------------------------------------------------------------
@@ -361,7 +363,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 368/1000
+|                                   Auto-generated from git log | Lines: 370/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
