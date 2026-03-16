@@ -154,6 +154,18 @@ Rules:
 - Material intent drift in CORRECT: BLOCK
 - Confidence `low`: WARN and inspect before using the run as rewrite evidence
 
+## Error Codes
+
+| Code | Description | Recovery |
+|------|-------------|----------|
+| `MAS-NO-AGENT` | Target agent file not found | Verify agent path, check `.claude/agents/` |
+| `MAS-LINT-FAIL` | Semantic linter returned blocking errors | Fix frontmatter or structure violations before continuing |
+| `MAS-BENCH-FAIL` | Benchmark execution failed | Verify `runtime/agent-benchmark-runner.js` exists; Phase 3 requires real execution |
+| `MAS-MIGRATE-FAIL` | Migration from legacy format failed | Review legacy agent structure manually against `references/format-migration-map.md` |
+| `MAS-PARITY-FAIL` | Contract parity check failed | Align agent fields with `runtime/studio-contract.json` |
+| `MAS-SMOKE-FAIL` | Smoke benchmark failed in CREATE mode | Fix agent content before accepting; do not bypass |
+| `MAS-RUNNABILITY-GAP` | Phase 3 cannot execute (no runner available) | Declare RUNNABILITY_GAP; cap grade at C (50); never simulate |
+
 ## Output Expectations
 
 - Prefer compact evidence-rich summaries.
@@ -172,4 +184,4 @@ The dashboard should make these separations visible:
 - recent runs with origin metadata
 
 ---
-*mais-agent-studiov2 v2.0.0*
+*mais-agent-studiov2 v2.0.1 | MAIS+ Framework | Agent Studio v2*

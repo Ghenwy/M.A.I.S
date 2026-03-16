@@ -1,6 +1,6 @@
 ---
 name: mais-ui-a11y-tools
-description: "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker. Use for accessibility automation."
+description: "UI accessibility tooling for MAIS+ projects: contrast checker (WCAG AA/AAA), RTL issue detector, and focus visible checker. TRIGGER when user needs: accessibility audit, auditoria de accesibilidad, verificar contraste de colores, check color contrast, detectar problemas RTL, detect RTL layout issues, verificar indicadores de foco, check focus indicators, WCAG compliance, cumplimiento WCAG, accesibilidad web, web accessibility, a11y audit, auditoria a11y, problemas de contraste, contrast problems, interactive element focus, foco en elementos interactivos."
 ---
 
 ## IA-First Contract
@@ -10,19 +10,12 @@ description: "UI/A11y tooling: contrast checker, RTL issue detector, focus visib
 | **Inputs** | tool_name (checkContrast / detectRTLIssues / checkFocusVisible), project_root, options (wcagLevel, components) |
 | **Outputs** | JSON report con findings by severity, pass/fail counts, WCAG compliance status |
 | **Quality Gates** | LINT, BUILD, A11Y |
-| **Error Codes** | A11Y-CONTRAST-FAIL: contrast ratio below WCAG threshold / A11Y-RTL-ISSUE: RTL layout issue detected / A11Y-FOCUS-MISSING: focus indicator missing |
+| **Error Codes** | A11Y-NO-COLORS: no color data found in project / A11Y-NO-CSS: no CSS/style files found / A11Y-PARSE-FAIL: failed to parse style files / A11Y-CONTRAST-FAIL: contrast ratio below WCAG threshold / A11Y-RTL-ISSUE: RTL layout issue detected / A11Y-FOCUS-MISSING: focus indicator missing |
 
-# MAIS+ UI/A11y Tools v1.0
+# MAIS+ UI/A11y Tools v1.1
 
 > 3 UI accessibility tools in one skill. IA-first, compact, executable.
-
-## Contract
-
-| Aspect | Value |
-|--------|-------|
-| **Inputs** | project_root, tool_name, options |
-| **Outputs** | JSON reports |
-| **Errors** | `A11Y-NO-COLORS` | `A11Y-NO-CSS` | `A11Y-PARSE-FAIL` |
+> Guard: if project_root empty or no CSS/style files found, return A11Y-NO-CSS immediately.
 
 ---
 
@@ -308,4 +301,4 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*mais-ui-a11y-tools v1.0 | MAIS+ Framework | 3 UI/A11y Tools*
+*mais-ui-a11y-tools v1.1 | MAIS+ Framework | 3 UI/A11y Tools*

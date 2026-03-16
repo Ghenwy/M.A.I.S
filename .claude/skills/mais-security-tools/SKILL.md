@@ -1,6 +1,6 @@
 ---
 name: mais-security-tools
-description: "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor. Use for security automation."
+description: "Security automation for MAIS+ projects: pentest executor, secrets drift scanner, compliance evidence generator, CVE prioritizer, HTTP headers checker, dependency counter, and permission auditor. TRIGGER when user needs: security audit, audit de seguridad, escaneo de secretos, scan secrets, priorizar CVEs, CVE prioritization, verificar headers HTTP, check security headers, generar evidencia de compliance, compliance evidence, contar dependencias, count dependencies, auditar permisos, audit permissions, pentest, analisis de seguridad. External tools ZAP and Nuclei are optional for the pentest executor — all other tools are self-contained."
 ---
 
 ## IA-First Contract
@@ -10,19 +10,12 @@ description: "Security tooling: pentest executor, secrets drift, compliance evid
 | **Inputs** | tool_name (scanSecretsDrift / prioritizeCVE / checkHeaders / countDependencies / auditPermissions / etc.), project_root, options (checkHistory) |
 | **Outputs** | JSON report con findings, severity classification, compliance evidence, dependency counts |
 | **Quality Gates** | LINT, BUILD, UNIT |
-| **Error Codes** | SEC-SECRETS-FOUND: secrets detected in code / SEC-CVE-CRITICAL: critical CVE unpatched / SEC-HEADERS-FAIL: security headers missing |
+| **Error Codes** | SEC-NO-TARGET: no project_root or target provided / SEC-SCAN-FAIL: scan execution failed / SEC-AUTH-REQUIRED: external tool requires authentication / SEC-SECRETS-FOUND: secrets detected in code / SEC-CVE-CRITICAL: critical CVE unpatched / SEC-HEADERS-FAIL: security headers missing |
 
-# MAIS+ Security Tools v1.0
+# MAIS+ Security Tools v1.1
 
 > 7 security tools in one skill. IA-first, compact, executable.
-
-## Contract
-
-| Aspect | Value |
-|--------|-------|
-| **Inputs** | project_root, tool_name, options |
-| **Outputs** | JSON reports |
-| **Errors** | `SEC-NO-TARGET` | `SEC-SCAN-FAIL` | `SEC-AUTH-REQUIRED` |
+> External tools ZAP/Nuclei are optional. Guard: if project_root empty, return SEC-NO-TARGET immediately.
 
 ---
 
@@ -299,4 +292,4 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*mais-security-tools v1.0 | MAIS+ Framework | 7 Security Tools*
+*mais-security-tools v1.1 | MAIS+ Framework | 7 Security Tools*
