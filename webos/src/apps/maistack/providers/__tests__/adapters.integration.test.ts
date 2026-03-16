@@ -37,6 +37,15 @@ function wrapNdjsonAsSse(ndjson: string, exitCode = 0): string {
   );
 }
 
+function wrapStdoutChunksAsSse(stdoutChunks: string[], exitCode = 0): string {
+  return (
+    stdoutChunks
+      .map((chunk) => `data: ${JSON.stringify({ type: 'stdout', data: chunk })}\n\n`)
+      .join('') +
+    `data: ${JSON.stringify({ type: 'exit', code: exitCode })}\n\n`
+  );
+}
+
 /**
  * Builds a ReadableStream from a string. Used to simulate streaming HTTP responses.
  */
@@ -318,6 +327,222 @@ describe('ClaudeCLIAdapter (integration)', () => {
       toolStatus: 'done',
     });
     expect(progressResults).toHaveLength(2);
+  });
+
+  it('should recover split NDJSON lines so session continuity and all agents survive PTY chunking', async () => {
+    const snapshotOne = JSON.stringify({
+      type: 'assistant',
+      session_id: 'sess-split-001',
+      message: {
+        content: [
+          { type: 'text', text: 'Dispatching 2 Masters' },
+          {
+            type: 'tool_use',
+            id: 'toolu_split_front',
+            name: 'TaskCreate',
+            input: {
+              subagent_type: 'mais_front_master',
+              description: 'Frontend gap review',
+            },
+          },
+        ],
+      },
+    });
+
+    const snapshotTwo = JSON.stringify({
+      type: 'assistant',
+      session_id: 'sess-split-001',
+      message: {
+        content: [
+          { type: 'text', text: 'Dispatching 2 Masters in parallel.' },
+          {
+            type: 'tool_use',
+            id: 'toolu_split_front',
+            name: 'TaskCreate',
+            input: {
+              subagent_type: 'mais_front_master',
+              description: 'Frontend gap review',
+            },
+          },
+          {
+            type: 'tool_use',
+            id: 'toolu_split_qa',
+            name: 'TaskCreate',
+            input: {
+              subagent_type: 'mais_qa_master',
+              description: 'QA gap review',
+            },
+          },
+        ],
+      },
+    });
+
+    const stdoutChunks = [
+      snapshotOne.slice(0, 68),
+      `${snapshotOne.slice(68)}\n${snapshotTwo.slice(0, 97)}`,
+      `${snapshotTwo.slice(97)}\n`,
+    ];
+
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(wrapStdoutChunksAsSse(stdoutChunks)),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    const chunks = await collectChunks(adapter.send('Launch two masters', 'conv-split'));
+    const textChunks = chunks.filter((chunk): chunk is StreamChunk & { type: 'text'; text: string } => chunk.type === 'text');
+    const toolUseChunks = chunks.filter((chunk): chunk is StreamChunk & { type: 'tool_use'; toolId: string } => chunk.type === 'tool_use');
+    const doneChunk = chunks.find((chunk): chunk is StreamChunk & { type: 'done' } => chunk.type === 'done');
+
+    expect(textChunks.map((chunk) => chunk.text)).toEqual([
+      'Dispatching 2 Masters',
+      ' in parallel.',
+    ]);
+    expect(toolUseChunks.map((chunk) => chunk.toolId)).toEqual([
+      'toolu_split_front',
+      'toolu_split_qa',
+    ]);
+    expect(doneChunk).toMatchObject({
+      type: 'done',
+      sessionId: 'sess-split-001',
+    });
+  });
+
+  it('should keep watching the Claude session log for late async completions after the initial stream exits', async () => {
+    const initialNdjson = [
+      JSON.stringify({
+        type: 'assistant',
+        session_id: 'sess-background-001',
+        message: {
+          content: [
+            { type: 'text', text: 'Despacho un QA Master.' },
+            {
+              type: 'tool_use',
+              id: 'toolu_bg_qa',
+              name: 'TaskCreate',
+              input: {
+                subagent_type: 'mais_qa_master',
+                description: 'QA gap review',
+              },
+            },
+          ],
+        },
+      }),
+      JSON.stringify({
+        type: 'user',
+        session_id: 'sess-background-001',
+        message: {
+          content: [
+            {
+              type: 'tool_result',
+              tool_use_id: 'toolu_bg_qa',
+              content: [{ type: 'text', text: 'Async agent launched successfully.' }],
+            },
+          ],
+        },
+        tool_use_result: {
+          status: 'async_launched',
+          agentId: 'task_bg_qa',
+        },
+      }),
+      JSON.stringify({
+        type: 'system',
+        subtype: 'task_started',
+        session_id: 'sess-background-001',
+        task_id: 'task_bg_qa',
+        tool_use_id: 'toolu_bg_qa',
+      }),
+      JSON.stringify({
+        type: 'system',
+        subtype: 'task_progress',
+        session_id: 'sess-background-001',
+        task_id: 'task_bg_qa',
+        tool_use_id: 'toolu_bg_qa',
+        last_tool_name: 'Read',
+        description: 'Inspecting tests',
+      }),
+    ].join('\n');
+
+    const completionTimestamp = new Date(Date.now() + 60_000).toISOString();
+    const finalAssistantTimestamp = new Date(Date.now() + 61_000).toISOString();
+    const sessionLogData = [
+      JSON.stringify({
+        type: 'queue-operation',
+        timestamp: completionTimestamp,
+        content: [
+          '<task-notification>',
+          '<task-id>task_bg_qa</task-id>',
+          '<tool-use-id>toolu_bg_qa</tool-use-id>',
+          '<status>completed</status>',
+          '<summary>QA Master completed</summary>',
+          '<result>QA gaps identified</result>',
+          '</task-notification>',
+        ].join(''),
+      }),
+      JSON.stringify({
+        type: 'assistant',
+        timestamp: finalAssistantTimestamp,
+        message: {
+          content: [
+            {
+              type: 'text',
+              text: 'QA Master completado. Resumen consolidado listo.',
+            },
+          ],
+        },
+      }),
+    ].join('\n');
+
+    fetchSpy.mockImplementation((input: RequestInfo | URL) => {
+      const url = String(input);
+
+      if (url === '/api/shell/stream') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          body: stringToStream(wrapNdjsonAsSse(initialNdjson)),
+        } as unknown as Response);
+      }
+
+      if (url.startsWith('/api/fs/read')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ ok: true, data: sessionLogData }),
+        } as unknown as Response);
+      }
+
+      throw new Error(`Unexpected fetch call: ${url}`);
+    });
+
+    const adapter = new ClaudeCLIAdapter();
+
+    const chunks = await collectChunks(adapter.send('Launch QA master', 'conv-background'));
+    const agentResult = chunks.find((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'toolu_bg_qa');
+    const progressResult = chunks.find((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'task_bg_qa:progress:1');
+    const finalText = chunks
+      .filter((chunk): chunk is StreamChunk & { type: 'text'; text: string } => chunk.type === 'text')
+      .map((chunk) => chunk.text)
+      .join('');
+    const doneChunk = chunks.find((chunk): chunk is StreamChunk & { type: 'done' } => chunk.type === 'done');
+
+    expect(agentResult).toMatchObject({
+      type: 'tool_result',
+      toolId: 'toolu_bg_qa',
+      toolStatus: 'done',
+    });
+    expect(progressResult).toMatchObject({
+      type: 'tool_result',
+      toolId: 'task_bg_qa:progress:1',
+      toolStatus: 'done',
+    });
+    expect(finalText).toContain('QA Master completado. Resumen consolidado listo.');
+    expect(doneChunk).toMatchObject({
+      type: 'done',
+      sessionId: 'sess-background-001',
+    });
   });
 });
 

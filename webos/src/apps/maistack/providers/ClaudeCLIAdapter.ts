@@ -16,11 +16,14 @@ import { fetchWithCsrf } from '../../../services/CsrfService';
 const SHELL_STREAM_ENDPOINT = '/api/shell/stream';
 // Fallback: batch exec endpoint (kept for health check)
 const SHELL_EXEC_ENDPOINT = '/api/shell/exec';
+const FS_READ_ENDPOINT = '/api/fs/read';
 
 // Health check timeout only (not for main send — SSE has no fixed timeout)
 const CONNECT_TIMEOUT_MS = 5_000;
-// Safety abort for very long sessions (5 minutes)
-const MAX_SESSION_MS = 300_000;
+// Safety abort for long-running agent orchestrations.
+const MAX_SESSION_MS = 1_200_000;
+const BACKGROUND_POLL_MS = 1_500;
+const BACKGROUND_POST_COMPLETION_GRACE_MS = 60_000;
 
 interface CliToolMeta {
   rawName: string;
@@ -37,6 +40,9 @@ interface CliStreamState {
   lastAssistantText: string;
   toolMetaById: Map<string, CliToolMeta>;
   taskStateByTaskId: Map<string, CliTaskState>;
+  pendingAsyncAgentToolIds: Set<string>;
+  stdoutBuffer: string;
+  seenSessionLogRecordKeys: Set<string>;
 }
 
 interface CliTaskState {
@@ -69,6 +75,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       lastAssistantText: '',
       toolMetaById: new Map(),
       taskStateByTaskId: new Map(),
+      pendingAsyncAgentToolIds: new Set(),
+      stdoutBuffer: '',
+      seenSessionLogRecordKeys: new Set(),
     };
 
     // Build claude CLI args
@@ -113,8 +122,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const decoder = new TextDecoder();
       let buffer = '';
       let extractedSessionId: string | undefined;
+      let streamEndedAt: number | undefined;
 
-      while (true) {
+      streamLoop: while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
@@ -139,31 +149,23 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           }
 
           if (sseEvent.type === 'stdout' && sseEvent.data) {
-            // stdout chunk may contain multiple NDJSON lines
-            const ndjsonLines = sseEvent.data.split('\n').filter((l) => l.trim().length > 0);
-            for (const ndjsonLine of ndjsonLines) {
-              try {
-                const parsed = JSON.parse(ndjsonLine.trim()) as Record<string, unknown>;
-                if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
-                  extractedSessionId = parsed['session_id'] as string;
-                }
-                const chunks = this.parseCliChunks(parsed, streamState);
-                for (const chunk of chunks) {
-                  if (chunk.type === 'done') continue;
-                  yield chunk;
-                }
-              } catch {
-                // Non-JSON line (e.g. stderr warning mixed in) — skip
-                continue;
+            for (const parsed of this.consumeStdoutObjects(sseEvent.data, streamState)) {
+              const sessionId = this.extractSessionId(parsed);
+              if (sessionId && !extractedSessionId) {
+                extractedSessionId = sessionId;
+              }
+              const chunks = this.parseCliChunks(parsed, streamState);
+              for (const chunk of chunks) {
+                if (chunk.type === 'done') continue;
+                yield chunk;
               }
             }
           } else if (sseEvent.type === 'stderr' && sseEvent.data) {
             // Log server-side stderr but don't surface unless no stdout came through
             console.debug('[ClaudeCLI] stderr:', sseEvent.data);
           } else if (sseEvent.type === 'exit') {
-            // Process exited — emit done and return
-            yield { type: 'done', sessionId: extractedSessionId };
-            return;
+            streamEndedAt = Date.now();
+            break streamLoop;
           } else if (sseEvent.type === 'error') {
             yield { type: 'error', error: sseEvent.error ?? 'Stream error' };
             yield { type: 'done' };
@@ -172,7 +174,33 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      // Stream ended without explicit exit event
+      for (const parsed of this.flushStdoutObjects(streamState)) {
+        const sessionId = this.extractSessionId(parsed);
+        if (sessionId && !extractedSessionId) {
+          extractedSessionId = sessionId;
+        }
+        const chunks = this.parseCliChunks(parsed, streamState);
+        for (const chunk of chunks) {
+          if (chunk.type === 'done') continue;
+          yield chunk;
+        }
+      }
+
+      if (
+        extractedSessionId &&
+        streamState.pendingAsyncAgentToolIds.size > 0 &&
+        !abortController.signal.aborted
+      ) {
+        for await (const chunk of this.watchBackgroundSession(
+          extractedSessionId,
+          streamState,
+          streamEndedAt ?? Date.now(),
+          abortController.signal,
+        )) {
+          yield chunk;
+        }
+      }
+
       yield { type: 'done', sessionId: extractedSessionId };
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
@@ -233,6 +261,324 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
   }
 
+  private consumeStdoutObjects(data: string, state: CliStreamState): Record<string, unknown>[] {
+    state.stdoutBuffer += data.replace(/\r/g, '');
+    const lines = state.stdoutBuffer.split('\n');
+    state.stdoutBuffer = lines.pop() ?? '';
+    return this.parseNdjsonLines(lines);
+  }
+
+  private flushStdoutObjects(state: CliStreamState): Record<string, unknown>[] {
+    if (!state.stdoutBuffer.trim()) {
+      state.stdoutBuffer = '';
+      return [];
+    }
+
+    const lines = [state.stdoutBuffer];
+    state.stdoutBuffer = '';
+    return this.parseNdjsonLines(lines);
+  }
+
+  private parseNdjsonLines(lines: string[]): Record<string, unknown>[] {
+    const objects: Record<string, unknown>[] = [];
+
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      try {
+        objects.push(JSON.parse(trimmed) as Record<string, unknown>);
+      } catch {
+        // PTY chunk boundaries can split NDJSON arbitrarily. Invalid partial lines are retried
+        // via the rolling stdout buffer; anything still invalid here is discarded.
+      }
+    }
+
+    return objects;
+  }
+
+  private extractSessionId(parsed: Record<string, unknown>): string | undefined {
+    return typeof parsed['session_id'] === 'string' ? parsed['session_id'] : undefined;
+  }
+
+  private async *watchBackgroundSession(
+    sessionId: string,
+    state: CliStreamState,
+    watchStartedAt: number,
+    signal: AbortSignal,
+  ): AsyncIterable<StreamChunk> {
+    let allTasksCompletedAt: number | undefined;
+
+    while (!signal.aborted) {
+      const records = await this.readSessionLogRecords(sessionId);
+      let emittedAssistantText = false;
+
+      for (const record of records) {
+        const chunks = this.parseSessionLogRecord(record, state, watchStartedAt);
+        for (const chunk of chunks) {
+          if (chunk.type === 'text' && chunk.text) {
+            emittedAssistantText = true;
+          }
+          yield chunk;
+        }
+      }
+
+      if (state.pendingAsyncAgentToolIds.size === 0) {
+        allTasksCompletedAt ??= Date.now();
+        if (emittedAssistantText) {
+          return;
+        }
+        if (Date.now() - allTasksCompletedAt >= BACKGROUND_POST_COMPLETION_GRACE_MS) {
+          return;
+        }
+      } else {
+        allTasksCompletedAt = undefined;
+      }
+
+      await this.sleep(BACKGROUND_POLL_MS, signal);
+    }
+  }
+
+  private async readSessionLogRecords(sessionId: string): Promise<Record<string, unknown>[]> {
+    const path = this.resolveSessionLogPath(sessionId);
+    try {
+      const res = await fetch(`${FS_READ_ENDPOINT}?path=${encodeURIComponent(path)}`);
+      if (!res.ok) return [];
+      const json = await res.json() as { ok?: boolean; data?: string };
+      if (!json.ok || typeof json.data !== 'string') return [];
+
+      return json.data
+        .split('\n')
+        .filter((line) => line.trim().length > 0)
+        .flatMap((line) => {
+          try {
+            return [JSON.parse(line) as Record<string, unknown>];
+          } catch {
+            return [];
+          }
+        });
+    } catch {
+      return [];
+    }
+  }
+
+  private parseSessionLogRecord(
+    parsed: Record<string, unknown>,
+    state: CliStreamState,
+    watchStartedAt: number,
+  ): StreamChunk[] {
+    const recordKey = this.buildSessionLogRecordKey(parsed);
+    if (state.seenSessionLogRecordKeys.has(recordKey)) {
+      return [];
+    }
+
+    const observedAt = this.recordTimestampMs(parsed) ?? Date.now();
+    const chunks: StreamChunk[] = [];
+    const type = String(parsed['type'] ?? '');
+
+    if (type === 'assistant') {
+      const message = parsed['message'] as Record<string, unknown> | undefined;
+      const content = message?.['content'];
+
+      if (Array.isArray(content)) {
+        for (const block of content) {
+          if (!block || typeof block !== 'object') continue;
+          const toolChunk = this.createToolUseChunk(block as Record<string, unknown>, state, observedAt);
+          if (toolChunk) {
+            chunks.push(toolChunk);
+          }
+        }
+
+        if (observedAt > watchStartedAt) {
+          const text = content
+            .filter((block) => block && typeof block === 'object' && (block as Record<string, unknown>)['type'] === 'text')
+            .map((block) => String((block as Record<string, unknown>)['text'] ?? ''))
+            .join('');
+
+          if (text) {
+            state.lastAssistantText += text;
+            chunks.push({ type: 'text', text });
+          }
+        }
+      } else if (typeof content === 'string' && observedAt > watchStartedAt && content) {
+        state.lastAssistantText += content;
+        chunks.push({ type: 'text', text: content });
+      }
+    }
+
+    const taskNotificationContent =
+      type === 'queue-operation'
+        ? parsed['content']
+        : ((parsed['message'] as Record<string, unknown> | undefined)?.['content']);
+
+    if (
+      observedAt > watchStartedAt &&
+      typeof taskNotificationContent === 'string' &&
+      taskNotificationContent.includes('<task-notification>')
+    ) {
+      chunks.push(...this.createTaskNotificationChunks(taskNotificationContent, state, observedAt));
+    }
+
+    state.seenSessionLogRecordKeys.add(recordKey);
+    return chunks;
+  }
+
+  private createTaskNotificationChunks(
+    rawContent: string,
+    state: CliStreamState,
+    completedAt: number,
+  ): StreamChunk[] {
+    const taskId = this.extractTag(rawContent, 'task-id');
+    const toolUseId = this.extractTag(rawContent, 'tool-use-id');
+    const status = this.extractTag(rawContent, 'status');
+    const summary = this.extractTag(rawContent, 'summary');
+    const outputFile = this.extractTag(rawContent, 'output-file');
+    const result = this.extractTag(rawContent, 'result');
+    const mappedStatus = this.mapTaskNotificationStatus(status ?? '');
+
+    if (!toolUseId || !mappedStatus) {
+      return [];
+    }
+
+    const taskState = taskId ? state.taskStateByTaskId.get(taskId) : undefined;
+    const meta = state.toolMetaById.get(toolUseId);
+    const chunks: StreamChunk[] = [];
+
+    if (!state.seenToolResultIds.has(toolUseId)) {
+      state.seenToolResultIds.add(toolUseId);
+      state.pendingAsyncAgentToolIds.delete(toolUseId);
+      chunks.push({
+        type: 'tool_result',
+        toolId: toolUseId,
+        toolName: meta?.rawName,
+        toolKind: meta?.kind,
+        toolDisplayName: meta?.displayName,
+        toolSummary: meta?.summary,
+        groupKey: meta?.groupKey,
+        completedAt,
+        toolStatus: mappedStatus,
+        toolResult: {
+          status,
+          summary,
+          outputFile,
+          result,
+        },
+      });
+    }
+
+    for (const progressId of taskState?.progressEventIds ?? []) {
+      if (state.seenToolResultIds.has(progressId)) continue;
+      state.seenToolResultIds.add(progressId);
+      chunks.push({
+        type: 'tool_result',
+        toolId: progressId,
+        completedAt,
+        toolStatus: mappedStatus,
+        toolResult: {
+          taskId,
+          status,
+          summary,
+        },
+      });
+    }
+
+    if (taskId) {
+      state.taskStateByTaskId.delete(taskId);
+    }
+
+    return chunks;
+  }
+
+  private createToolUseChunk(
+    block: Record<string, unknown>,
+    state: CliStreamState,
+    observedAt: number,
+  ): StreamChunk | null {
+    if (block['type'] !== 'tool_use') {
+      return null;
+    }
+
+    const toolId = String(block['id'] ?? '');
+    if (!toolId || state.seenToolUseIds.has(toolId)) {
+      return null;
+    }
+
+    state.seenToolUseIds.add(toolId);
+    const meta = this.normalizeToolMeta(
+      String(block['name'] ?? ''),
+      block['input'],
+      toolId,
+      observedAt,
+    );
+    state.toolMetaById.set(toolId, meta);
+
+    return {
+      type: 'tool_use',
+      toolName: meta.rawName,
+      toolKind: meta.kind,
+      toolDisplayName: meta.displayName,
+      toolSummary: meta.summary,
+      toolInput: block['input'],
+      toolId,
+      groupKey: meta.groupKey,
+      startedAt: meta.startedAt,
+      dispatchedAt: meta.startedAt,
+    };
+  }
+
+  private buildSessionLogRecordKey(parsed: Record<string, unknown>): string {
+    if (typeof parsed['uuid'] === 'string' && parsed['uuid'].trim().length > 0) {
+      return parsed['uuid'];
+    }
+    if (typeof parsed['requestId'] === 'string' && parsed['requestId'].trim().length > 0) {
+      return `${String(parsed['type'] ?? 'record')}:${parsed['requestId']}`;
+    }
+    return JSON.stringify(parsed);
+  }
+
+  private recordTimestampMs(parsed: Record<string, unknown>): number | undefined {
+    const raw = parsed['timestamp'];
+    if (typeof raw !== 'string') return undefined;
+    const timestamp = Date.parse(raw);
+    return Number.isNaN(timestamp) ? undefined : timestamp;
+  }
+
+  private resolveSessionLogPath(sessionId: string): string {
+    const segments = this.cwd.split('/').filter(Boolean);
+    const userHome =
+      segments.length >= 2
+        ? `/${segments[0]}/${segments[1]}`
+        : '/home/eco-user';
+    return `${userHome}/.claude/projects/${this.sessionProjectSlug()}/${sessionId}.jsonl`;
+  }
+
+  private sessionProjectSlug(): string {
+    return this.cwd.replace(/[^A-Za-z0-9]/g, '-');
+  }
+
+  private extractTag(content: string, tag: string): string | undefined {
+    const match = content.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+    return match?.[1]?.trim() || undefined;
+  }
+
+  private async sleep(ms: number, signal: AbortSignal): Promise<void> {
+    if (signal.aborted) return;
+    await new Promise<void>((resolve) => {
+      const timeoutId = window.setTimeout(() => {
+        signal.removeEventListener('abort', onAbort);
+        resolve();
+      }, ms);
+
+      const onAbort = (): void => {
+        clearTimeout(timeoutId);
+        signal.removeEventListener('abort', onAbort);
+        resolve();
+      };
+
+      signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
+
   private parseCliChunks(parsed: Record<string, unknown>, state: CliStreamState): StreamChunk[] {
     const type = parsed['type'];
     const chunks: StreamChunk[] = [];
@@ -244,29 +590,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       if (Array.isArray(content)) {
         const observedAt = Date.now();
         for (const block of content) {
-          if (block['type'] === 'tool_use') {
-            const toolId = String(block['id'] ?? '');
-            if (!toolId || state.seenToolUseIds.has(toolId)) continue;
-            state.seenToolUseIds.add(toolId);
-            const meta = this.normalizeToolMeta(
-              String(block['name'] ?? ''),
-              block['input'],
-              toolId,
-              observedAt,
-            );
-            state.toolMetaById.set(toolId, meta);
-            chunks.push({
-              type: 'tool_use',
-              toolName: meta.rawName,
-              toolKind: meta.kind,
-              toolDisplayName: meta.displayName,
-              toolSummary: meta.summary,
-              toolInput: block['input'],
-              toolId,
-              groupKey: meta.groupKey,
-              startedAt: meta.startedAt,
-              dispatchedAt: meta.startedAt,
-            });
+          const toolChunk = this.createToolUseChunk(block, state, observedAt);
+          if (toolChunk) {
+            chunks.push(toolChunk);
           }
         }
 
@@ -289,9 +615,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     // 'user' events carry tool_result blocks (one per completed agent dispatch).
     if (type === 'user') {
       const toolUseResult = parsed['tool_use_result'] as Record<string, unknown> | undefined;
-      if (toolUseResult?.['status'] === 'async_launched') {
-        return [];
-      }
+      const isAsyncLaunch = toolUseResult?.['status'] === 'async_launched';
 
       const msg = parsed['message'] as Record<string, unknown> | undefined;
       const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
@@ -299,10 +623,20 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         for (const block of content) {
           if (block['type'] === 'tool_result') {
             const toolId = String(block['tool_use_id'] ?? '');
-            if (!toolId || state.seenToolResultIds.has(toolId)) continue;
+            if (!toolId) continue;
+
+            if (isAsyncLaunch) {
+              state.pendingAsyncAgentToolIds.add(toolId);
+              continue;
+            }
+
+            if (state.seenToolResultIds.has(toolId)) continue;
             state.seenToolResultIds.add(toolId);
             const meta = state.toolMetaById.get(toolId);
             const completedAt = Date.now();
+            if (meta?.kind === 'agent') {
+              state.pendingAsyncAgentToolIds.delete(toolId);
+            }
             chunks.push({
               type: 'tool_result',
               toolId,
@@ -384,6 +718,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
         if (!state.seenToolResultIds.has(taskState.toolUseId)) {
           state.seenToolResultIds.add(taskState.toolUseId);
+          state.pendingAsyncAgentToolIds.delete(taskState.toolUseId);
           completionChunks.push({
             type: 'tool_result',
             toolId: taskState.toolUseId,
