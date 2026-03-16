@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 10:57 UTC                                                                   Total Commits: 604  
+|  Generated: 2026-03-16 11:07 UTC                                                                   Total Commits: 605  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 604 commits | 203 features | 176 fixes | Last: 16 mar 2026
+[R] 605 commits | 203 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   262 commits  (37.4/day)
+|     Last 7d:   263 commits  (37.6/day)
 |     Last 30d:  575 commits  (19.2/day)
-|     Last 90d:  604 commits  (6.7/day)
+|     Last 90d:  605 commits  (6.7/day)
 |
 +======================================================================================================================
 
@@ -251,7 +251,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (44)
+|   [~] CHORE (45)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -297,6 +297,7 @@
 |   [fa0f81ee] 16/03 - chore(skills): remove 5 redundant skills, update count to 31
 |   [12e67526] 16/03 - chore(skills): remove mais-planning-tools, update count to 30
 |   [59f741b6] 16/03 - chore(cascade): purge 11 deleted skills from inventario + context_tree
+|   [1e0e6c0f] 16/03 - chore(cascade): purge remaining stale skill refs in commands + skills
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -386,7 +387,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 29 commits
+|   [CAL] February 2026: 30 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -396,7 +397,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 403/1000
+|                                   Auto-generated from git log | Lines: 404/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

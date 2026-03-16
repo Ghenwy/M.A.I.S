@@ -6,7 +6,7 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-quality-tools, senior-architect, mais-code-analysis, mais-typescript, mais-github-actions, mais-cleancode-enforcement]
+skills: [mais-dispatching-parallel-agents, mais-quality-tools, senior-architect, mais-code-analysis, mais-typescript, mais-cleancode-enforcement]
 ---
 
 # Technical Excellence Domain Master

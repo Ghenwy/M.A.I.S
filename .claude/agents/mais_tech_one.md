@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-code-analysis, mais-typescript, senior-architect, mais-github-actions, mais-cleancode-enforcement]
+skills: [mais-code-analysis, mais-typescript, senior-architect, mais-docs, mais-github-actions, mais-cleancode-enforcement]
 ---
 
 # Technical Excellence Diamond
