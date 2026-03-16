@@ -81,6 +81,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
 | gitlab.md | GitLab API v4 operations (pipelines, issues, MRs, registry) | 2026-02-27 |
 | remote-workspace-setup.md | Remote workspace config for headless Ubuntu servers | DRAFT |
+| agent-eval.md | Agent evaluation protocol and scoring criteria | DRAFT |
+| flaky-test-remediation.md | Flaky test detection and root cause remediation | DRAFT |
+| rsi-loop.md | RSI loop execution and monitoring protocol | DRAFT |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 

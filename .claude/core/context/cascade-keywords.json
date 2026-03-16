@@ -1,10 +1,10 @@
 {
-  "version": "1.0",
-  "last_updated": "2026-02-26T00:00:00.000Z",
+  "version": "1.1",
+  "last_updated": "2026-03-16T00:00:00.000Z",
   "metadata": {
     "description": "Keyword to module boost mapping for Cascade scenario detection",
-    "total_keywords": 46,
-    "supported_modules": ["rules", "sot", "agents", "commands", "skills", "memory", "core", "framework", "templates", "maisMemory", "frameworkMemory", "agentMemory"]
+    "total_keywords": 55,
+    "supported_modules": ["rules", "sot", "agents", "commands", "skills", "memory", "core", "framework", "templates", "maisMemory", "frameworkMemory", "agentMemory", "webosRoot", "webosMaiStack", "webosDashboard"]
   },
   "keyword_boosts": {
     "frontend": { "skills": 10, "agents": 5 },
@@ -58,7 +58,17 @@
     "agent_memory": { "agentMemory": 12 },
     "sot": { "sot": 15 },
     "source of truth": { "sot": 12 },
-    "knowledge base": { "frameworkMemory": 10 }
+    "knowledge base": { "frameworkMemory": 10 },
+    "webos": { "webosRoot": 15, "webosMaiStack": 5, "webosDashboard": 5 },
+    "svelte": { "webosRoot": 12, "webosMaiStack": 5, "webosDashboard": 5 },
+    "vite": { "webosRoot": 10 },
+    "maistack": { "webosMaiStack": 15, "webosRoot": 5 },
+    "mais-dashboard": { "webosDashboard": 15, "webosRoot": 5 },
+    "dashboard": { "webosDashboard": 8 },
+    "windowmanager": { "webosRoot": 12 },
+    "svelte5": { "webosRoot": 10, "webosMaiStack": 5 },
+    "runes": { "webosRoot": 8 },
+    "eventbus": { "webosRoot": 10 }
   },
   "memory_config": {
     "recent_entries_limit": 50,
@@ -79,6 +89,10 @@
     { "pattern": "sot", "module": "sot" },
     { "pattern": "maismemory", "module": "maisMemory" },
     { "pattern": "frameworkmemory", "module": "frameworkMemory" },
-    { "pattern": "agentmemory", "module": "agentMemory" }
+    { "pattern": "agentmemory", "module": "agentMemory" },
+    { "pattern": "webos", "module": "webosRoot" },
+    { "pattern": "maistack", "module": "webosMaiStack" },
+    { "pattern": "mais-dashboard", "module": "webosDashboard" },
+    { "pattern": "svelte", "module": "webosRoot" }
   ]
 }

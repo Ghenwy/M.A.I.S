@@ -1,6 +1,6 @@
 # INVENTARIO MAIS+ FRAMEWORK - Resumen Ejecutivo
 
-**Fecha**: 2026-03-03
+**Fecha**: 2026-03-16
 **Version Framework**: v10.3.2
 **Agente**: mais_cto (context sync)
 
@@ -25,22 +25,23 @@
 
 ## Componentes Principales
 
-### Agents (34) — Jerarquia v2.1.1
+### Agents (35) — Jerarquia v2.1.1
 - 1 Challenger (mais_cto — CTO / Vicente, autoridad suprema)
 - 7 Masters (front, back, qa, security, ops_docs, styles, tech_excell)
 - 12 Diamonds (field agents + validation agents por dominio)
 - 14 Emeralds (atomic workers especializados)
+- 1 Cross-Domain (mais_qa_back_reviewer — peer review backend tests)
 - 8 dominios: frontend, backend, qa, security, ops_docs, styles, tech_excell, research
 - Escalation matrix: 56 entries (.claude/agents/escalation-matrix.json v2.1)
 
-### Skills (37)
+### Skills (41)
 - 4 Frontend (design-patterns, shadcn, tailwind, slides)
 - 2 Backend (mastery, senior-backend)
-- 5 Languages (typescript, python, java, js, mais-telegram)
+- 5 Languages (typescript, python, java, js, node)
 - 3 Architecture (senior-architect, design-system, ui-a11y)
-- 3 Ops (reliability, ops-tools, playwright)
+- 2 Ops (reliability, playwright)
 - 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
-- 13 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync)
+- 18 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync, **cleancode-enforcement**, skill-creator, agent-studio, agent-studiov2, mais-docs)
 - 2 Other (astro, senior-frontend)
 
 ### Commands (14)
@@ -176,4 +177,4 @@ angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general,
 *Generado por: mais_cto*
 *Metodo: Analisis directo con evidencia del filesystem*
 *Ubicacion: .claude/Framework/inventario/*
-*Actualizado: 2026-03-03*
+*Actualizado: 2026-03-16*

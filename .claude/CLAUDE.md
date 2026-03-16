@@ -15,12 +15,12 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 | Component | Path | Content |
 |-----------|------|---------|
-| **Agents** | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
+| **Agents** | `.claude/agents/CLAUDE.md` | 35 agents, F0-F8 |
 | **Commands** | `.claude/commands/CLAUDE.md` | 14 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 37 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 41 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -66,9 +66,9 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (34) -- v2.1.1 Hierarchy
+## Agents (35) -- v2.1.1 Hierarchy
 
-**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds + 1 Cross-Domain (mais_qa_back_reviewer)
 
 **Escalation**: `.claude/agents/escalation-matrix.json` (56 entries)
 
@@ -101,9 +101,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Skills (37)
+## Skills (41)
 
-**Full list of skills and functions** (37): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills and functions** (41): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
@@ -162,6 +162,18 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 9. **Decision Process** - Complex tasks (+4 steps, architectural) MUST use structured reasoning before acting; publish concise decision notes, not raw internal reasoning
 10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
+
+---
+
+## Subproject: webos/
+
+Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). Branch: `feature/MaiStack`. PRs target `master`.
+
+| CLAUDE.md | Scope |
+|-----------|-------|
+| `webos/CLAUDE.md` | Root architecture, boot sequence, services, backend plugins |
+| `webos/src/apps/mais-dashboard/CLAUDE.md` | 8-tab MAIS dashboard, lazy loading, design tokens |
+| `webos/src/apps/maistack/CLAUDE.md` | AI IDE chat (Claude OAuth, SessionManager, providers) |
 
 ---
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 02:58 UTC                                                                   Total Commits: 582  
+|  Generated: 2026-03-16 03:58 UTC                                                                   Total Commits: 583  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 582 commits | 203 features | 167 fixes | Last: 16 mar 2026
+[R] 583 commits | 203 features | 167 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   240 commits  (34.3/day)
-|     Last 30d:  565 commits  (18.8/day)
-|     Last 90d:  582 commits  (6.5/day)
+|     Last 7d:   241 commits  (34.4/day)
+|     Last 30d:  566 commits  (18.9/day)
+|     Last 90d:  583 commits  (6.5/day)
 |
 +======================================================================================================================
 
@@ -241,7 +241,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (32)
+|   [~] CHORE (33)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -275,6 +275,7 @@
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
 |   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
+|   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -374,7 +375,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 381/1000
+|                                   Auto-generated from git log | Lines: 382/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

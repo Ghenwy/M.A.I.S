@@ -1,6 +1,54 @@
 {
   "checkpoints": [
     {
+      "id": "checkpoint-2026-03-16T03-57-15-495Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-16T03:57:15.495Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T03-57-15-482Z",
+      "label": "test-checkpoint-1773633435482",
+      "created_at": "2026-03-16T03:57:15.484Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T03-03-23-753Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-16T03:03:23.753Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T03-03-23-723Z",
+      "label": "test-checkpoint-1773630203722",
+      "created_at": "2026-03-16T03:03:23.723Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T03-01-49-258Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-16T03:01:49.258Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T03-01-49-223Z",
+      "label": "test-checkpoint-1773630109223",
+      "created_at": "2026-03-16T03:01:49.224Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T02-59-03-040Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-16T02:59:03.041Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-16T02-59-03-017Z",
+      "label": "test-checkpoint-1773629943016",
+      "created_at": "2026-03-16T02:59:03.018Z",
+      "files_count": 5
+    },
+    {
       "id": "checkpoint-2026-03-16T02-36-51-375Z",
       "label": "old-test-checkpoint",
       "created_at": "2026-03-16T02:36:51.376Z",
@@ -71,55 +119,7 @@
       "label": "test-checkpoint-1773628166423",
       "created_at": "2026-03-16T02:29:26.423Z",
       "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T02-28-43-557Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-16T02:28:43.557Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T02-28-43-546Z",
-      "label": "test-checkpoint-1773628123546",
-      "created_at": "2026-03-16T02:28:43.546Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T02-00-22-050Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-16T02:00:22.050Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T02-00-22-040Z",
-      "label": "test-checkpoint-1773626422040",
-      "created_at": "2026-03-16T02:00:22.040Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T01-43-16-528Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-16T01:43:16.528Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T01-43-16-517Z",
-      "label": "test-checkpoint-1773625396517",
-      "created_at": "2026-03-16T01:43:16.517Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-13T17-23-37-645Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-13T17:23:37.645Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-13T17-23-37-634Z",
-      "label": "test-checkpoint-1773422617634",
-      "created_at": "2026-03-13T17:23:37.634Z",
-      "files_count": 5
     }
   ],
-  "last_updated": "2026-03-16T02:36:51.380Z"
+  "last_updated": "2026-03-16T03:57:15.498Z"
 }

@@ -61,15 +61,6 @@ Runtime outputs and generated artifacts. NOT for source files.
 | `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |
 | `inventario/09-metrics-total.md` | Complete metrics |
 
-### Research Reports
-| Code | Topic | Sources |
-|------|-------|---------|
-| RESEARCH-02 | Dashboard Architecture | 20 |
-| RESEARCH-04 | Context Knowledge System | 45 |
-| RESEARCH-07 | RAG Graph Implementation | 39 |
-| RESEARCH-08 | Mini IDE Implementation | 25 |
-| RESEARCH-09 | Desktop App Wrapper | 25 |
-
 ---
 
 ## Temp Directory Rules
@@ -92,6 +83,16 @@ Runtime outputs and generated artifacts. NOT for source files.
 | agents/[AGENT]/reports/ | Agent execution reports (per-agent) |
 
 **Output Styles**: `.claude/output-styles/` (e.g., `mais-montse.md`)
+
+---
+
+## Subproject CLAUDE.md Files
+
+| File | Scope |
+|------|-------|
+| `webos/CLAUDE.md` | WebOS root: boot, architecture, backend plugins, services |
+| `webos/src/apps/mais-dashboard/CLAUDE.md` | 8-tab dashboard: lazy loading, tokens, test strategy |
+| `webos/src/apps/maistack/CLAUDE.md` | MaiStack AI IDE: providers, sessions, CSRF, IPC |
 
 ---
 *MAIS+ Framework v10.3.2 | Framework Runtime*
