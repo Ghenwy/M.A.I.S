@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 08:12 UTC                                                                   Total Commits: 588  
+|  Generated: 2026-03-16 08:15 UTC                                                                   Total Commits: 589  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 588 commits | 203 features | 170 fixes | Last: 16 mar 2026
+[R] 589 commits | 203 features | 171 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   246 commits  (35.1/day)
-|     Last 30d:  571 commits  (19.0/day)
-|     Last 90d:  588 commits  (6.5/day)
+|     Last 7d:   247 commits  (35.3/day)
+|     Last 30d:  572 commits  (19.1/day)
+|     Last 90d:  589 commits  (6.5/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (90)
+|   [!] FIX (91)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -212,6 +212,7 @@
 |   [8c273015] 16/03 - fix(runbooks): add verify section to STEP-008 in payments-rollback
 |   [7a0bc5ec] 16/03 - fix(agents): correct mais_ops_docs_worker_one via CORRECT mode C
 |   [9bd6938c] 16/03 - fix(agents): improve mais_tech_one — resolve 2 P1 benchmark defects
+|   [c347c043] 16/03 - fix(skills): add canonical agent-eval write-through to workspace-benchmark-recorder
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -380,7 +381,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 387/1000
+|                                   Auto-generated from git log | Lines: 388/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

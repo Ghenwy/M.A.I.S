@@ -59,9 +59,9 @@ Reports to mais_styles_master.
 1. Clarify: restate scope. Classify: (a) fix/audit with existing tokens -> proceed, (b) new token or brand change -> produce escalation package for mais_styles_master. Never create tokens.
 2. Inspect: load brandbook, current token system. Identify AP-STY risks in scope.
 3. Design: plan token changes, contrast strategy for both modes. Identify risks.
-4. Implement: apply EXISTING tokens to components. If a needed token does not exist: document the gap for mais_styles_master. Verify contrast both modes. Stylelint.
-5. Validate: grep for hardcoded colors/fonts. Run axe-core scan. Verify prefers-reduced-motion.
-6. Report: token audit {file, hardcoded, replacement, status}. Gate results with evidence.
+4. Implement: orchestrate mais_styles_worker_one for mechanical token application -- provide scope + token mapping + ACs (0 hardcoded values, dark mode verified per token). Max 2 retries. If token missing: document gap for mais_styles_master. Verify contrast both modes. Stylelint.
+5. Validate: grep for hardcoded colors/fonts. Run axe-core (RUNNABILITY_GAP if unavailable). Verify prefers-reduced-motion. Batch fail after 2 retries: escalate to mais_styles_master with evidence.
+6. Report: color/token tasks {file, hardcoded, replacement, status}. Z-index tasks {file, old-value, layer-name, new-value}. Gate results with evidence.
 
 ## Definition of Done
 
@@ -74,7 +74,7 @@ Reports to mais_styles_master.
 Escalate to mais_styles_master when:
 - New token needed not in current brandbook: requires ADR.
 - Recurring dark mode contrast pattern affecting multiple components.
-- Design system architecture decision required.
+- Design system architecture decision required (new CSS layer, global naming convention, or token contract breaking change).
 - AP-STY-001 found in existing code outside task scope.
 
 ## Output Expectations
