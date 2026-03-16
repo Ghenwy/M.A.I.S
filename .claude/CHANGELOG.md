@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 11:59 UTC                                                                   Total Commits: 609  
+|  Generated: 2026-03-16 12:11 UTC                                                                   Total Commits: 610  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 609 commits | 204 features | 176 fixes | Last: 16 mar 2026
+[R] 610 commits | 205 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   267 commits  (38.1/day)
-|     Last 30d:  577 commits  (19.2/day)
-|     Last 90d:  609 commits  (6.8/day)
+|     Last 7d:   268 commits  (38.3/day)
+|     Last 30d:  575 commits  (19.2/day)
+|     Last 90d:  610 commits  (6.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (92)
+|   [*] NEW (93)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -120,6 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |   [eb28998f] 16/03 - feat(skills): add 0-100 quality score + universal trigger to mais-cleancode-enforcement
+|   [b6e78b75] 16/03 - feat(mais-code-analysis): rewrite skill to production quality — real runtimes, fixed trig...
 |
 |   [!] FIX (96)
 |   ------------------------------------------------------------------------
@@ -394,7 +395,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 32 commits
+|   [CAL] February 2026: 35 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -404,7 +405,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 411/1000
+|                                   Auto-generated from git log | Lines: 412/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
