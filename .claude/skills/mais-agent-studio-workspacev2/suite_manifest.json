@@ -19,7 +19,21 @@
     "lint_delta": -2,
     "token_delta": -267
   },
-  "current_iteration": 5,
+  "current_iteration": 6,
+  "last_correct_mais_cto": {
+    "iteration": 6,
+    "mode": "CORRECT-C",
+    "origin": "v2-native",
+    "timestamp": "2026-03-16T12:30:00.000Z",
+    "result": "PASS_WITH_CAP",
+    "raw_score": 89.5,
+    "capped_score": 77,
+    "grade": "B",
+    "cap_reason": "CTO-06 SD<50 + AP=0",
+    "drift_level": "low",
+    "lint_delta": -1,
+    "token_delta": -109
+  },
   "last_correct_mais_styles_one": {
     "iteration": 5,
     "mode": "CORRECT-C",
