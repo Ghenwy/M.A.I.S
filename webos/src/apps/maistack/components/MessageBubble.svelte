@@ -1,13 +1,14 @@
 <script lang="ts">
   // MessageBubble: renders a single chat message (user or assistant).
-  // - User: right-aligned, orange-light background.
-  // - Assistant: left-aligned, white surface background. Renders markdown-ish content
-  //   (code fences -> CodeBlock, plain text -> text nodes, no innerHTML).
+  // - User: right-aligned, orange-light. parseSegments handles code fences.
+  // - Assistant: left-aligned. MarkdownBody renders full GFM Markdown (tables,
+  //   headings, bold, lists, blockquotes, inline code) via marked + DOMPurify.
   // - Shows ToolTrace for each tool_use in the message.
 
   import type { Message } from '../domain/chat/Message';
   import CodeBlock from './CodeBlock.svelte';
   import ToolTrace from './ToolTrace.svelte';
+  import MarkdownBody from './MarkdownBody.svelte';
 
   interface Props {
     message: Message;
@@ -96,23 +97,29 @@
       {/each}
     {/if}
 
-    {#if message.content}
-      <div class="msg-bubble-content">
-        {#each segments as seg, i (i)}
-          {#if seg.kind === 'code'}
-            <CodeBlock code={seg.code} language={seg.lang} />
-          {:else}
-            <span class="msg-bubble-plain">{seg.text}</span>
-          {/if}
-        {/each}
-        {#if streaming && message.role === 'assistant'}
+    {#if message.role === 'assistant'}
+      <!-- Assistant: full Markdown rendering via MarkdownBody (marked + DOMPurify) -->
+      <div class="msg-bubble-content msg-bubble-content--md">
+        {#if message.content}
+          <MarkdownBody content={message.content} />
+        {/if}
+        {#if streaming}
           <span class="msg-bubble-cursor" aria-hidden="true"></span>
         {/if}
       </div>
-    {:else if streaming && message.role === 'assistant'}
-      <div class="msg-bubble-content">
-        <span class="msg-bubble-cursor" aria-hidden="true"></span>
-      </div>
+    {:else}
+      <!-- User: code-fence extraction + plain text (no Markdown injection risk) -->
+      {#if message.content}
+        <div class="msg-bubble-content">
+          {#each segments as seg, i (i)}
+            {#if seg.kind === 'code'}
+              <CodeBlock code={seg.code} language={seg.lang} />
+            {:else}
+              <span class="msg-bubble-plain">{seg.text}</span>
+            {/if}
+          {/each}
+        </div>
+      {/if}
     {/if}
 
     <div class="msg-meta">
@@ -200,6 +207,11 @@
     color: var(--ms-bubble-ai-text, #18181B);
     border-bottom-left-radius: 5px;
     box-shadow: 2px 2px 8px rgba(0,0,0,0.06), -1px -1px 4px rgba(255,255,255,0.9);
+  }
+
+  /* Markdown-mode bubble: MarkdownBody manages internal spacing via its own CSS. */
+  .msg-bubble-content--md {
+    gap: 0;
   }
 
   .msg-bubble-plain {

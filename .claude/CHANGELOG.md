@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 01:03 UTC                                                                   Total Commits: 571  
+|  Generated: 2026-03-16 01:18 UTC                                                                   Total Commits: 573  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 571 commits | 197 features | 163 fixes | Last: 16 mar 2026
+[R] 573 commits | 197 features | 165 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   229 commits  (32.7/day)
-|     Last 30d:  554 commits  (18.5/day)
-|     Last 90d:  571 commits  (6.3/day)
+|     Last 7d:   231 commits  (33.0/day)
+|     Last 30d:  556 commits  (18.5/day)
+|     Last 90d:  573 commits  (6.4/day)
 |
 +======================================================================================================================
 
@@ -114,7 +114,7 @@
 |   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
 |   [71bcbb92] 13/03 - feat(maistack): implement SSE streaming pipeline + fix RC-1 to RC-5
 |
-|   [!] FIX (83)
+|   [!] FIX (85)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -199,6 +199,8 @@
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
 |   [477e76e9] 16/03 - fix(maistack): parse assistant+result NDJSON events from claude CLI
+|   [9b91f381] 16/03 - fix(maistack): set cwd=WEBOS_ROOT so claude CLI finds .claude/ agents/skills
+|   [a88a72dc] 16/03 - fix(maistack): set --agent mais_cto for all CLI sessions
 |
 |   [?] REFACTOR (10)
 |   ------------------------------------------------------------------------
@@ -363,7 +365,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 370/1000
+|                                   Auto-generated from git log | Lines: 372/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
