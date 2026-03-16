@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 02:22 UTC                                                                   Total Commits: 579  
+|  Generated: 2026-03-16 02:42 UTC                                                                   Total Commits: 580  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 579 commits | 202 features | 165 fixes | Last: 16 mar 2026
+[R] 580 commits | 203 features | 165 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   237 commits  (33.9/day)
-|     Last 30d:  562 commits  (18.7/day)
-|     Last 90d:  579 commits  (6.4/day)
+|     Last 7d:   238 commits  (34.0/day)
+|     Last 30d:  563 commits  (18.8/day)
+|     Last 90d:  580 commits  (6.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (90)
+|   [*] NEW (91)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -118,6 +118,7 @@
 |   [f6c90c5e] 16/03 - feat(maistack): add ThinkingIndicator with rotating MAIS phrases
 |   [ad7a72b8] 16/03 - feat(maistack): expand ThinkingIndicator phrases + double interval
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
+|   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
 |   [!] FIX (85)
 |   ------------------------------------------------------------------------
@@ -371,7 +372,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 378/1000
+|                                   Auto-generated from git log | Lines: 379/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

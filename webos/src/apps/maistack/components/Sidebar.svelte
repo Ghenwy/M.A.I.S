@@ -83,14 +83,22 @@
   <div class="sidebar-brand">
     <div class="sidebar-brand-icon" aria-hidden="true">
       <svg viewBox="0 0 20 20" fill="none" width="18" height="18">
-        <rect width="20" height="20" rx="5" fill="url(#brand-grad)"/>
-        <path d="M5 10h10M10 5v10" stroke="white" stroke-width="2" stroke-linecap="round"/>
         <defs>
-          <linearGradient id="brand-grad" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#F26522"/>
-            <stop offset="1" stop-color="#C2410C"/>
+          <linearGradient id="mais-brand-grad" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F4783A"/>
+            <stop offset="0.55" stop-color="#F26522"/>
+            <stop offset="1" stop-color="#B83A0A"/>
           </linearGradient>
         </defs>
+        <!-- Hexagonal MAIS+ shape -->
+        <path d="M10 1.2L17.8 5.6V14.4L10 18.8L2.2 14.4V5.6L10 1.2Z" fill="url(#mais-brand-grad)"/>
+        <!-- Inner hex ring -->
+        <path d="M10 4L15.2 7V13L10 16L4.8 13V7L10 4Z" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="0.6"/>
+        <!-- Stylized M monogram -->
+        <path d="M5.8 13V8L8.5 11.2L10 9.5L11.5 11.2L14.2 8V13"
+              stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <!-- MAIS+ superscript dot -->
+        <circle cx="15.5" cy="5" r="1" fill="white" opacity="0.85"/>
       </svg>
     </div>
     <div class="sidebar-brand-info">
@@ -171,7 +179,8 @@
             <div class="ssi-row" class:ssi-row--active={session.id === activeSessionId}>
               <span class="ssi-dot" class:ssi-dot--fav={session.favorite} aria-hidden="true"></span>
 
-              <button class="ssi-content" onclick={() => onLoadSession(session.id)}
+              <button class="ssi-content"
+                      onclick={() => { if (editingId !== session.id) onLoadSession(session.id); }}
                       aria-label="Load: {session.title}" title={session.title}>
                 {#if editingId === session.id}
                   <input class="ssi-rename-input"
@@ -189,7 +198,7 @@
                 <span class="ssi-meta">{formatDate(session.updatedAt)} · {session.messageCount} msg</span>
               </button>
 
-              <div class="ssi-actions" aria-hidden="true">
+              <div class="ssi-actions">
                 <!-- Star -->
                 <button class="ssi-action ssi-action--star" class:ssi-action--on={session.favorite}
                   onclick={(e) => { e.stopPropagation(); onToggleFavorite?.(session.id); }}

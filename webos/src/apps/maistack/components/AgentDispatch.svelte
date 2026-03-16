@@ -30,8 +30,16 @@
 <div class="dispatch" role="region" aria-label="Agentes en ejecucion">
   <div class="dispatch-header">
     <svg viewBox="0 0 12 12" fill="none" width="11" height="11" aria-hidden="true" class="dispatch-icon">
-      <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.5"/>
-      <path d="M4 6h4M6 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Central coordinator node -->
+      <circle cx="6" cy="6" r="1.8" fill="currentColor"/>
+      <!-- 3 satellite agent nodes -->
+      <circle cx="6" cy="1.4" r="1.1" fill="currentColor" opacity="0.85"/>
+      <circle cx="1.3" cy="9.1" r="1.1" fill="currentColor" opacity="0.85"/>
+      <circle cx="10.7" cy="9.1" r="1.1" fill="currentColor" opacity="0.85"/>
+      <!-- Connection lines: center → satellites -->
+      <line x1="6" y1="4.8" x2="6" y2="2.5" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+      <line x1="4.5" y1="7.2" x2="2.4" y2="8.2" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
+      <line x1="7.5" y1="7.2" x2="9.6" y2="8.2" stroke="currentColor" stroke-width="0.9" opacity="0.5"/>
     </svg>
     <span class="dispatch-title">
       {#if allDone}
