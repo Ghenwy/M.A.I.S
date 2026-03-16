@@ -1,6 +1,6 @@
 # Local settings with credentials (all secrets centralized here)
 .claude/settings.local.json
-
+settings.local.json
 # Private commands (local only, not shared)
 .claude/commands/mais_change.md
 

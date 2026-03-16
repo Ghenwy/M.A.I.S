@@ -509,7 +509,7 @@
   .msg-row {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 20px;
     animation: ms-enter-soft var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease-out);
   }
 
@@ -549,12 +549,12 @@
 
   .msg-row--assistant .msg-bubble {
     align-items: flex-start;
-    max-width: min(82%, 820px);
+    max-width: min(87%, 874px);
   }
 
   .msg-row--user .msg-bubble {
     align-items: flex-end;
-    max-width: min(74%, 720px);
+    max-width: min(92%, 920px);
   }
 
   .msg-phase {
