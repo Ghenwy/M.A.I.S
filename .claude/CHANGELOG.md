@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 07:49 UTC                                                                   Total Commits: 585  
+|  Generated: 2026-03-16 08:12 UTC                                                                   Total Commits: 588  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 585 commits | 203 features | 168 fixes | Last: 16 mar 2026
+[R] 588 commits | 203 features | 170 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   243 commits  (34.7/day)
-|     Last 30d:  568 commits  (18.9/day)
-|     Last 90d:  585 commits  (6.5/day)
+|     Last 7d:   246 commits  (35.1/day)
+|     Last 30d:  571 commits  (19.0/day)
+|     Last 90d:  588 commits  (6.5/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (88)
+|   [!] FIX (90)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -210,6 +210,8 @@
 |   [9129fae6] 16/03 - fix(maistack): a11y aria-hidden + rename-load guard + MAIS brand icon
 |   [e56383c7] 16/03 - fix(maistack): avatar M-mark + AgentDispatch stagger + sessions gitignore
 |   [8c273015] 16/03 - fix(runbooks): add verify section to STEP-008 in payments-rollback
+|   [7a0bc5ec] 16/03 - fix(agents): correct mais_ops_docs_worker_one via CORRECT mode C
+|   [9bd6938c] 16/03 - fix(agents): improve mais_tech_one — resolve 2 P1 benchmark defects
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -225,7 +227,7 @@
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
 |
-|   [#] DOCS (6)
+|   [#] DOCS (7)
 |   ------------------------------------------------------------------------
 |   [8bcb1a80] 10/03 - docs(root): expand CLAUDE.md with anti-patterns, agent routing table, and WebOS context
 |   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
@@ -233,6 +235,7 @@
 |   [4e93a73a] 11/03 - docs(templates): add Soft Warn Zone + Hard Block columns to decision-matrix
 |   [131250a1] 11/03 - docs(benchmark): add PRD artifacts cli-benchmark-tier-aware-0026
 |   [836e2aeb] 11/03 - docs(benchmark): explicit Write tool instruction in Phase 3 step 7
+|   [00560952] 16/03 - docs(runbook): add Service X HTTP 500 production incident runbook
 |
 |   [+] TEST (5)
 |   ------------------------------------------------------------------------
@@ -377,7 +380,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 384/1000
+|                                   Auto-generated from git log | Lines: 387/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
