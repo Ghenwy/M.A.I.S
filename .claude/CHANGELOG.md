@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 12:43 UTC                                                                   Total Commits: 614  
+|  Generated: 2026-03-16 12:51 UTC                                                                   Total Commits: 615  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 614 commits | 208 features | 176 fixes | Last: 16 mar 2026
+[R] 615 commits | 208 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   272 commits  (38.9/day)
-|     Last 30d:  579 commits  (19.3/day)
-|     Last 90d:  614 commits  (6.8/day)
+|     Last 7d:   273 commits  (39.0/day)
+|     Last 30d:  580 commits  (19.3/day)
+|     Last 90d:  615 commits  (6.8/day)
 |
 +======================================================================================================================
 
@@ -224,7 +224,7 @@
 |   [638b8b5c] 16/03 - fix(agents): mais_styles_one SD defect fix — add no-direct-implementation rule
 |   [d9ac4b9b] 16/03 - fix(skills): supreme quality refactor of mais-cleancode-enforcement v1.0
 |
-|   [?] REFACTOR (11)
+|   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
 |   [0241c01c] 09/03 - refactor(skills): restructure mais-github-actions with progressive disclosure
 |   [4ee3ca13] 09/03 - refactor(skills): consolidate mais-deepresearch v3.1 with optimized triggering
@@ -237,6 +237,7 @@
 |   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
+|   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
 |
 |   [#] DOCS (8)
 |   ------------------------------------------------------------------------
@@ -409,7 +410,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 416/1000
+|                                   Auto-generated from git log | Lines: 417/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
