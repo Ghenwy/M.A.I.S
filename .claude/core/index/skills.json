@@ -1,17 +1,16 @@
 {
-  "generated": "2026-03-16T10:20:21.555Z",
+  "generated": "2026-03-16T10:35:42.355Z",
   "version": "1.0.0",
-  "totalSkills": 36,
+  "totalSkills": 31,
   "summary": {
     "byCategory": {
-      "frontend": 3,
-      "backend": 2,
+      "frontend": 2,
+      "backend": 1,
       "languages": 2,
       "architecture": 3,
       "ops": 2,
-      "research": 5,
-      "automation": 18,
-      "other": 1
+      "research": 4,
+      "automation": 17
     }
   },
   "categories": [
@@ -37,7 +36,7 @@
         "accessibility"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     },
     {
       "id": "backend",
@@ -57,7 +56,7 @@
         "service layer"
       ],
       "weight": 1,
-      "count": 2
+      "count": 1
     },
     {
       "id": "languages",
@@ -130,7 +129,7 @@
         "synthesize"
       ],
       "weight": 1,
-      "count": 5
+      "count": 4
     },
     {
       "id": "automation",
@@ -152,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 18
+      "count": 17
     },
     {
       "id": "other",
@@ -166,7 +165,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 1
+      "count": 0
     }
   ],
   "skills": [
@@ -195,31 +194,6 @@
         "cli": "/mais-frontend-design-patterns",
         "tool": "Skill",
         "args": "skill: \"mais-frontend-design-patterns\""
-      }
-    },
-    {
-      "name": "mais-frontend-slides",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding. Use when creating new slide decks, converting PPTX, or enhancing existing presentations without external dependencies. Typical cases: create a 10-slide product pitch, convert this PowerPoint into responsive HTML. Use by invoking the skill, selecting mode (new, conversion, enhancement), then applying preset and ...",
-      "purpose": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding",
-      "useCases": [
-        "creating new slide decks",
-        "converting PPTX",
-        "or enhancing existing presentations without external dependencies",
-        "create a 10-slide product pitch",
-        "convert this PowerPoint into responsive HTML"
-      ],
-      "capabilities": [
-        "domain-aware token usage (product_ui/marketing)",
-        "keyboard-touch navigation",
-        "motion timing guidance",
-        "overflow-safe slide splitting."
-      ],
-      "invocation": {
-        "cli": "/mais-frontend-slides",
-        "tool": "Skill",
-        "args": "skill: \"mais-frontend-slides\""
       }
     },
     {
@@ -276,24 +250,6 @@
         "cli": "/mais-backend-mastery",
         "tool": "Skill",
         "args": "skill: \"mais-backend-mastery\""
-      }
-    },
-    {
-      "name": "senior-backend",
-      "category": "backend",
-      "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation.",
-      "purpose": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation",
-      "useCases": [
-        "you need a backend deep dive with performance",
-        "security",
-        "contract validation"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/senior-backend",
-        "tool": "Skill",
-        "args": "skill: \"senior-backend\""
       }
     },
     {
@@ -429,20 +385,6 @@
         "cli": "/mais-playwright",
         "tool": "Skill",
         "args": "skill: \"mais-playwright\""
-      }
-    },
-    {
-      "name": "mais-brainstorming",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, \"what options\", \"how to approach\", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.",
-      "purpose": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-brainstorming",
-        "tool": "Skill",
-        "args": "skill: \"mais-brainstorming\""
       }
     },
     {
@@ -671,20 +613,6 @@
       }
     },
     {
-      "name": "mais-enhance",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt quality, detects mode (Linear vs ToT), and generates structured enhancement. Usage: invoke skill with prompt text. Outputs MAIS-PROMPTS formatted enhancement with Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths (ToT), Tests, Selection.",
-      "purpose": "Enhance a prompt using MAIS-PROMPTS framework",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-enhance",
-        "tool": "Skill",
-        "args": "skill: \"mais-enhance\""
-      }
-    },
-    {
       "name": "mais-git-sync",
       "category": "automation",
       "secondaryCategory": null,
@@ -823,24 +751,6 @@
         "cli": "/remote-sync",
         "tool": "Skill",
         "args": "skill: \"remote-sync\""
-      }
-    },
-    {
-      "name": "senior-frontend",
-      "category": "other",
-      "secondaryCategory": "frontend",
-      "description": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health.",
-      "purpose": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health",
-      "useCases": [
-        "you need a production frontend review for a11y",
-        "performance",
-        "component health"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/senior-frontend",
-        "tool": "Skill",
-        "args": "skill: \"senior-frontend\""
       }
     }
   ]

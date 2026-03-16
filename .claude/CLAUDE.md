@@ -20,7 +20,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 36 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 31 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -101,7 +101,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ---
 
-## Skills (36)
+## Skills (31)
 
 **Full list of skills and functions** (36): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 

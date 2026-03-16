@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
-skills: [mais-deepresearch, mais-enhance, mais-deepresearchmicro, mais-cleancode-enforcement]
+skills: [mais-deepresearch, mais-deepresearchmicro, mais-cleancode-enforcement]
 ---
 
 # Research Diamond
