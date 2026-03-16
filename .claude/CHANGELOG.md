@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 01:18 UTC                                                                   Total Commits: 573  
+|  Generated: 2026-03-16 01:25 UTC                                                                   Total Commits: 574  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 573 commits | 197 features | 165 fixes | Last: 16 mar 2026
+[R] 574 commits | 198 features | 165 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   231 commits  (33.0/day)
-|     Last 30d:  556 commits  (18.5/day)
-|     Last 90d:  573 commits  (6.4/day)
+|     Last 7d:   232 commits  (33.1/day)
+|     Last 30d:  557 commits  (18.6/day)
+|     Last 90d:  574 commits  (6.4/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (85)
+|   [*] NEW (86)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -113,6 +113,7 @@
 |   [0415cca9] 13/03 - feat(maistack): add glassmorphism + neumorphism depth + fix Boot.ts 404
 |   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
 |   [71bcbb92] 13/03 - feat(maistack): implement SSE streaming pipeline + fix RC-1 to RC-5
+|   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |
 |   [!] FIX (85)
 |   ------------------------------------------------------------------------
@@ -365,7 +366,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 372/1000
+|                                   Auto-generated from git log | Lines: 373/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

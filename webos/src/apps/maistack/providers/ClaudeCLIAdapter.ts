@@ -119,9 +119,16 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
                 }
                 const chunk = this.parseCliChunk(parsed);
                 if (chunk) {
-                  // If we get a 'done' from parseCliChunk (message_stop), don't return yet —
-                  // wait for the SSE 'exit' event which signals process completion.
-                  if (chunk.type !== 'done') yield chunk;
+                  if (chunk.type === 'text' && chunk.text) {
+                    // Simulate token-by-token streaming (~70 tokens/sec).
+                    // CLI delivers the full response in one shot; we drip it word-by-word
+                    // so the UI shows a live typewriter effect.
+                    yield* this.simulateStream(chunk.text, abortController.signal);
+                  } else if (chunk.type !== 'done') {
+                    // Non-text chunks (tool_use, error) pass through immediately.
+                    // 'done' is suppressed here — the SSE 'exit' event triggers it.
+                    yield chunk;
+                  }
                 }
               } catch {
                 // Non-JSON line (e.g. stderr warning mixed in) — skip
@@ -201,6 +208,24 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     if (controller) {
       controller.abort();
       this.abortControllers.delete(conversationId);
+    }
+  }
+
+  /**
+   * Drip-feeds `text` word-by-word at ~70 tokens/sec to simulate real-time streaming.
+   * 1 word ≈ 5 chars ≈ 1.25 tokens → delay = 1000/(70/1.25) ≈ 18 ms per word.
+   * Respects abort signal: stops immediately when the conversation is cancelled.
+   */
+  private async *simulateStream(
+    text: string,
+    signal: AbortSignal,
+  ): AsyncGenerator<StreamChunk> {
+    // Match each word plus its trailing whitespace/newlines as one unit.
+    const words = text.match(/\S+[\s\u200b]*/gu) ?? [text];
+    for (const word of words) {
+      if (signal.aborted) return;
+      yield { type: 'text', text: word };
+      await new Promise<void>((resolve) => setTimeout(resolve, 18));
     }
   }
 
