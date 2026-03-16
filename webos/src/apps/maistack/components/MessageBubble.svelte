@@ -95,14 +95,9 @@
   {#if message.role === 'assistant'}
     <div class="msg-avatar msg-avatar--ai" aria-hidden="true">
       <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
-        <path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z" fill="url(#ai-grad)" opacity="0.9"/>
-        <path d="M5.5 7.5h5M8 5v5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-        <defs>
-          <linearGradient id="ai-grad" x1="1.5" y1="1.5" x2="14.5" y2="14.5" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#F26522"/>
-            <stop offset="1" stop-color="#C2410C"/>
-          </linearGradient>
-        </defs>
+        <!-- MAIS+ M monogram — replaces generic + crosshair -->
+        <path d="M3 12V4l5 5.5L13 4v8"
+              stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
   {/if}

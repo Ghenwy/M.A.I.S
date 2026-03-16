@@ -83,6 +83,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const decoder = new TextDecoder();
       let buffer = '';
       let extractedSessionId: string | undefined;
+      // Stagger counter: delays tool_result chunks so spinner state renders
+      // before the green-tick state in AgentDispatch.
+      let toolResultCount = 0;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -124,8 +127,15 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
                     // CLI delivers the full response in one shot; we drip it word-by-word
                     // so the UI shows a live typewriter effect.
                     yield* this.simulateStream(chunk.text, abortController.signal);
+                  } else if (chunk.type === 'tool_result') {
+                    // Stagger agent completions: base 400 ms + 600 ms per additional agent.
+                    // Guarantees spinner state renders in the browser before the green-tick.
+                    const delay = 400 + toolResultCount * 600;
+                    toolResultCount++;
+                    await new Promise<void>((r) => setTimeout(r, delay));
+                    yield chunk;
                   } else if (chunk.type !== 'done') {
-                    // Non-text chunks (tool_use, tool_result, error) pass through immediately.
+                    // Non-text chunks (tool_use, error) pass through immediately.
                     // 'done' is suppressed here — the SSE 'exit' event triggers it.
                     yield chunk;
                   }

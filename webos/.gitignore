@@ -8,3 +8,6 @@ coverage/
 
 # WebOS user data — settings, quick access, etc. (machine-local, not committed)
 user-data/
+
+# MaiStack session data — JSONL chat logs (machine-local, not committed)
+src/apps/maistack/sessions/

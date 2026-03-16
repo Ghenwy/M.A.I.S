@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 02:42 UTC                                                                   Total Commits: 580  
+|  Generated: 2026-03-16 02:57 UTC                                                                   Total Commits: 581  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 580 commits | 203 features | 165 fixes | Last: 16 mar 2026
+[R] 581 commits | 203 features | 166 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   238 commits  (34.0/day)
-|     Last 30d:  563 commits  (18.8/day)
-|     Last 90d:  580 commits  (6.4/day)
+|     Last 7d:   239 commits  (34.1/day)
+|     Last 30d:  564 commits  (18.8/day)
+|     Last 90d:  581 commits  (6.5/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (85)
+|   [!] FIX (86)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -207,6 +207,7 @@
 |   [477e76e9] 16/03 - fix(maistack): parse assistant+result NDJSON events from claude CLI
 |   [9b91f381] 16/03 - fix(maistack): set cwd=WEBOS_ROOT so claude CLI finds .claude/ agents/skills
 |   [a88a72dc] 16/03 - fix(maistack): set --agent mais_cto for all CLI sessions
+|   [9129fae6] 16/03 - fix(maistack): a11y aria-hidden + rename-load guard + MAIS brand icon
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -372,7 +373,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 379/1000
+|                                   Auto-generated from git log | Lines: 380/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
