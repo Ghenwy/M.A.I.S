@@ -11,10 +11,18 @@ description: |
   - A dangerous anti-pattern or hard constraint is discovered
   - User says (ES): "no vuelvas a hacer eso", "guarda esto para siempre", "memoria critica",
     "correccion critica", "regla permanente", "anota esto", "metodologia clave",
-    "nunca hacer esto", "patron que no debo olvidar", "esto debe quedar guardado"
+    "nunca hacer esto", "patron que no debo olvidar", "esto debe quedar guardado",
+    "apunta esto bien", "esto no se puede olvidar", "leccion aprendida", "regla de oro",
+    "trampa a evitar", "para la proxima vez recuerda", "esto rompe todo", "error que se repite",
+    "asi se hace siempre", "constraint critico", "forma correcta de hacer esto",
+    "guarda este patron", "warning permanente", "que no se te olvide nunca"
   - User says (EN): "save this permanently", "critical correction", "never do this again",
     "permanent rule", "key methodology", "must not forget", "save this pattern",
-    "critical finding to keep", "always do this this way"
+    "critical finding to keep", "always do this this way", "note this permanently",
+    "lesson learned", "golden rule", "this is a footgun", "make note of this",
+    "always remember this", "this breaks everything", "critical trap", "store this pattern",
+    "for future reference always", "never forget this", "log this as a rule",
+    "this is how we always do it", "important constraint", "avoid this at all costs"
 
   RECALL (invoke proactively): at session start to surface relevant critical knowledge,
   and before any non-trivial implementation, fix, agent dispatch, or architectural decision.

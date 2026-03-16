@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 14:43 UTC                                                                   Total Commits: 623  
+|  Generated: 2026-03-16 14:46 UTC                                                                   Total Commits: 624  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 623 commits | 212 features | 180 fixes | Last: 16 mar 2026
+[R] 624 commits | 212 features | 181 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   281 commits  (40.1/day)
-|     Last 30d:  587 commits  (19.6/day)
-|     Last 90d:  623 commits  (6.9/day)
+|     Last 7d:   282 commits  (40.3/day)
+|     Last 30d:  588 commits  (19.6/day)
+|     Last 90d:  624 commits  (6.9/day)
 |
 +======================================================================================================================
 
@@ -129,7 +129,7 @@
 |   [2a413cbe] 16/03 - feat(skills): rewrite mais-quality-tools v1.0 -> v2.0 — TypeScript, triggers, runnable code
 |   [ed6fe56c] 16/03 - feat(skills): add mais-critical-memory v1.0 — LLM-driven critical memory vault
 |
-|   [!] FIX (100)
+|   [!] FIX (101)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -231,6 +231,7 @@
 |   [51e38b76] 16/03 - fix(skills): audit Batch A+B -- rewrite contracts, IA-First Contract, unified error codes
 |   [4e296009] 16/03 - fix(skills): audit Batch C+D -- ES triggers, consistency, version alignment
 |   [db3b4ee7] 16/03 - fix(skills): audit Batch E -- minor improvements, guards, LOC reduction
+|   [484914bf] 16/03 - fix(skills): upgrade mais-critical-memory v1.0 -> v1.1 — audit-driven improvements
 |
 |   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
@@ -418,7 +419,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 425/1000
+|                                   Auto-generated from git log | Lines: 426/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
