@@ -14,6 +14,8 @@ export interface StreamChunk {
   text?: string;
   toolName?: string;
   toolInput?: unknown;
+  toolId?: string;       // id to match tool_use with tool_result
+  toolResult?: unknown;  // payload for tool_result type
   error?: string;
   sessionId?: string;  // Only for type: 'done' -- Claude CLI session ID
 }

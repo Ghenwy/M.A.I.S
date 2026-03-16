@@ -9,7 +9,7 @@
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import type { SessionMeta } from './domain/sessions/SessionManager';
-  import type { Message } from './domain/chat/Message';
+  import type { Message, ToolUse } from './domain/chat/Message';
   import { randomUUID } from './utils/uuid';
   import { RunLauncher } from './domain/run/RunLauncher';
   import type { RunProcess } from './domain/run/RunLauncher';
@@ -95,6 +95,28 @@
         const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
         if (lastIdx !== -1) {
           const updated = { ...messages[lastIdx], content: messages[lastIdx].content + (event.chunk.text ?? '') };
+          messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
+        }
+      } else if (event.type === 'message:chunk' && event.chunk?.type === 'tool_use') {
+        const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
+        if (lastIdx !== -1) {
+          const msg = messages[lastIdx];
+          const newTool: ToolUse = {
+            id: event.chunk.toolId ?? randomUUID(),
+            name: event.chunk.toolName ?? 'tool',
+            input: event.chunk.toolInput,
+          };
+          const updated = { ...msg, toolUses: [...(msg.toolUses ?? []), newTool] };
+          messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
+        }
+      } else if (event.type === 'message:chunk' && event.chunk?.type === 'tool_result') {
+        const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
+        if (lastIdx !== -1) {
+          const msg = messages[lastIdx];
+          const updatedToolUses = (msg.toolUses ?? []).map((t) =>
+            t.id === event.chunk!.toolId ? { ...t, result: event.chunk!.toolResult } : t,
+          );
+          const updated = { ...msg, toolUses: updatedToolUses };
           messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
         }
       } else if (event.type === 'message:done' && event.message) {

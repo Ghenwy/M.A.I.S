@@ -117,15 +117,15 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
                 if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
                   extractedSessionId = parsed['session_id'] as string;
                 }
-                const chunk = this.parseCliChunk(parsed);
-                if (chunk) {
+                const chunks = this.parseCliChunks(parsed);
+                for (const chunk of chunks) {
                   if (chunk.type === 'text' && chunk.text) {
                     // Simulate token-by-token streaming (~70 tokens/sec).
                     // CLI delivers the full response in one shot; we drip it word-by-word
                     // so the UI shows a live typewriter effect.
                     yield* this.simulateStream(chunk.text, abortController.signal);
                   } else if (chunk.type !== 'done') {
-                    // Non-text chunks (tool_use, error) pass through immediately.
+                    // Non-text chunks (tool_use, tool_result, error) pass through immediately.
                     // 'done' is suppressed here — the SSE 'exit' event triggers it.
                     yield chunk;
                   }
@@ -229,56 +229,90 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
   }
 
-  private parseCliChunk(parsed: Record<string, unknown>): StreamChunk | null {
+  private parseCliChunks(parsed: Record<string, unknown>): StreamChunk[] {
     const type = parsed['type'];
+    const chunks: StreamChunk[] = [];
 
     // Claude CLI --output-format stream-json emits 'assistant' events with full content snapshots.
     if (type === 'assistant') {
       const msg = parsed['message'] as Record<string, unknown> | undefined;
       const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
       if (Array.isArray(content)) {
+        // tool_use blocks FIRST (dispatch cards appear before text simulation)
+        for (const block of content) {
+          if (block['type'] === 'tool_use') {
+            chunks.push({
+              type: 'tool_use',
+              toolName: String(block['name'] ?? ''),
+              toolInput: block['input'],
+              toolId: String(block['id'] ?? ''),
+            });
+          }
+        }
+        // text blocks after
         const texts = content
           .filter((b) => b['type'] === 'text' && typeof b['text'] === 'string')
           .map((b) => String(b['text']));
         const joined = texts.join('');
-        if (joined) return { type: 'text', text: joined };
+        if (joined) chunks.push({ type: 'text', text: joined });
       }
-      return null;
+      return chunks;
+    }
+
+    // 'user' events carry tool_result blocks (one per completed agent dispatch).
+    if (type === 'user') {
+      const msg = parsed['message'] as Record<string, unknown> | undefined;
+      const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
+      if (Array.isArray(content)) {
+        for (const block of content) {
+          if (block['type'] === 'tool_result') {
+            chunks.push({
+              type: 'tool_result',
+              toolId: String(block['tool_use_id'] ?? ''),
+              toolResult: block['content'],
+            });
+          }
+        }
+      }
+      return chunks;
     }
 
     // 'result' is a completion signal; text is already yielded by 'assistant' events above.
     if (type === 'result') {
-      return null;
+      return [];
     }
 
     // Anthropic API SSE format (kept for forward-compat / mixed-mode adapters)
     if (type === 'content_block_delta') {
       const delta = parsed['delta'] as Record<string, unknown> | undefined;
       if (delta?.['type'] === 'text_delta') {
-        return { type: 'text', text: String(delta['text'] ?? '') };
+        return [{ type: 'text', text: String(delta['text'] ?? '') }];
       }
+      return [];
     }
 
     if (type === 'content_block_start') {
       const block = parsed['content_block'] as Record<string, unknown> | undefined;
       if (block?.['type'] === 'tool_use') {
-        return {
+        return [{
           type: 'tool_use',
           toolName: String(block['name'] ?? ''),
           toolInput: block['input'],
-        };
+          toolId: String(block['id'] ?? ''),
+        }];
       }
+      return [];
     }
 
     if (type === 'message_stop' || type === 'done') {
-      return { type: 'done' };
+      return [{ type: 'done' }];
     }
 
     if (type === 'error') {
       const errObj = parsed['error'] as Record<string, unknown> | undefined;
-      return { type: 'error', error: String(errObj?.['message'] ?? 'Unknown error') };
+      return [{ type: 'error', error: String(errObj?.['message'] ?? 'Unknown error') }];
     }
 
-    return null;
+    return [];
   }
 }

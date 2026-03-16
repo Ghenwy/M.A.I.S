@@ -8,6 +8,7 @@
   import type { Message } from '../domain/chat/Message';
   import CodeBlock from './CodeBlock.svelte';
   import ToolTrace from './ToolTrace.svelte';
+  import AgentDispatch from './AgentDispatch.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
   import ThinkingIndicator from './ThinkingIndicator.svelte';
 
@@ -63,7 +64,8 @@
   }
 
   const segments = $derived(parseSegments(message.content));
-  const hasTools = $derived((message.toolUses?.length ?? 0) > 0);
+  const agentTools = $derived((message.toolUses ?? []).filter((t) => t.name === 'Agent'));
+  const otherTools = $derived((message.toolUses ?? []).filter((t) => t.name !== 'Agent'));
 </script>
 
 <div
@@ -91,9 +93,13 @@
   {/if}
 
   <div class="msg-bubble">
-    <!-- Tool traces BEFORE main content -->
-    {#if message.role === 'assistant' && hasTools}
-      {#each message.toolUses ?? [] as tool (tool.id)}
+    <!-- Agent dispatch board (for Agent tool calls) -->
+    {#if message.role === 'assistant' && agentTools.length > 0}
+      <AgentDispatch tools={agentTools} />
+    {/if}
+    <!-- Generic tool traces (for non-Agent tool calls) -->
+    {#if message.role === 'assistant' && otherTools.length > 0}
+      {#each otherTools as tool (tool.id)}
         <ToolTrace {tool} />
       {/each}
     {/if}

@@ -2,7 +2,7 @@
 // No framework deps, no I/O. ProviderAdapter injected via constructor.
 
 import type { ProviderAdapter, SendOptions, StreamChunk } from '../providers/ProviderAdapter';
-import type { Message } from './Message';
+import type { Message, ToolUse } from './Message';
 import { randomUUID } from '../../utils/uuid';
 
 export type ChatEventType = 'message:start' | 'message:chunk' | 'message:done' | 'message:error' | 'history:clear';
@@ -88,7 +88,20 @@ export class ChatEngine {
           assistantContent += chunk.text;
           this.emit({ type: 'message:chunk', chunk, conversationId });
         } else if (chunk.type === 'tool_use') {
+          const toolUse: ToolUse = {
+            id: chunk.toolId ?? randomUUID(),
+            name: chunk.toolName ?? 'tool',
+            input: chunk.toolInput,
+          };
+          assistantMessage.toolUses = [...(assistantMessage.toolUses ?? []), toolUse];
           toolNames.push(chunk.toolName ?? 'tool');
+          this.emit({ type: 'message:chunk', chunk, conversationId });
+        } else if (chunk.type === 'tool_result') {
+          if (assistantMessage.toolUses) {
+            assistantMessage.toolUses = assistantMessage.toolUses.map((t) =>
+              t.id === chunk.toolId ? { ...t, result: chunk.toolResult } : t,
+            );
+          }
           this.emit({ type: 'message:chunk', chunk, conversationId });
         } else if (chunk.type === 'error') {
           this.emit({ type: 'message:error', error: chunk.error, conversationId });
