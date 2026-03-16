@@ -198,6 +198,26 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   private parseCliChunk(parsed: Record<string, unknown>): StreamChunk | null {
     const type = parsed['type'];
 
+    // Claude CLI --output-format stream-json emits 'assistant' events with full content snapshots.
+    if (type === 'assistant') {
+      const msg = parsed['message'] as Record<string, unknown> | undefined;
+      const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
+      if (Array.isArray(content)) {
+        const texts = content
+          .filter((b) => b['type'] === 'text' && typeof b['text'] === 'string')
+          .map((b) => String(b['text']));
+        const joined = texts.join('');
+        if (joined) return { type: 'text', text: joined };
+      }
+      return null;
+    }
+
+    // 'result' is a completion signal; text is already yielded by 'assistant' events above.
+    if (type === 'result') {
+      return null;
+    }
+
+    // Anthropic API SSE format (kept for forward-compat / mixed-mode adapters)
     if (type === 'content_block_delta') {
       const delta = parsed['delta'] as Record<string, unknown> | undefined;
       if (delta?.['type'] === 'text_delta') {
