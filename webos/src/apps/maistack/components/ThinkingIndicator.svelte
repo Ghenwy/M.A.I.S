@@ -4,17 +4,29 @@
   // Replaces the empty streaming bubble while waiting for first token.
 
   const PHRASES = [
-    'Analizando el contexto',
-    'Consultando al CTO',
     'Pensando',
-    'Invocando agentes',
+    'Analizando el contexto',
     'Procesando la solicitud',
-    'Escribiendo respuesta',
+    'Leyendo el codebase',
+    'Buscando en los archivos',
+    'Revisando el contexto del proyecto',
+    'Consultando el historial',
+    'Activando memoria MAIS+',
+    'Sincronizando con el framework',
+    'Consultando al CTO',
+    'Invocando agentes',
+    'Conectando con el agente correcto',
+    'Revisando las reglas del framework',
     'Evaluando opciones',
-    'Revisando el código',
-    'Coordinando el equipo',
     'Calculando la estrategia',
+    'Trazando el plan',
+    'Preparando el plan de acción',
     'Orquestando la respuesta',
+    'Coordinando el equipo',
+    'Refinando la solución',
+    'Verificando la coherencia',
+    'Escribiendo respuesta',
+    'Ejecutando diagnósticos',
     'Accediendo al knowledge base',
   ];
 
@@ -29,7 +41,7 @@
         fading = false;
       }, 240);
       return () => clearTimeout(swap);
-    }, 2200);
+    }, 4400);
     return () => clearInterval(timer);
   });
 </script>
