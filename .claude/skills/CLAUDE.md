@@ -27,14 +27,13 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 Total skills: 30 (see JSON index for full details by category)
 
 ### Categories
-- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns
-- Backend (2): API, database, security, microservices, architecture
-- Languages (5): TypeScript, Python, Java, JavaScript, Node.js
+- Frontend (2): React/Next.js patterns, CSS/Tailwind
+- Backend (1): API, database, microservices, architecture
+- Languages (2): TypeScript, Node.js
 - Architecture (3): Design system, architecture assessment, a11y
 - Ops (2): SRE, observability
-- Research (5): Deep research, quick facts, ideation, planning
-- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement
-- Other (2): Astro framework, frontend review
+- Research (3): Deep research, quick facts, ideation
+- Automation (17): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement
 
 ### Quick Reference
 For detailed skill information, consult the JSON index at:
