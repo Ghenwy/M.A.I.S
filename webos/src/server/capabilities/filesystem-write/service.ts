@@ -48,3 +48,31 @@ export async function remove(filePath: string): Promise<Result<{ ok: true }>> {
     return err(capabilityError('FS_DELETE_FAILED', 500, String(error), { path: filePath }));
   }
 }
+
+export async function renameItem(
+  oldPath: string,
+  newPath: string
+): Promise<Result<{ ok: true }>> {
+  try {
+    const dir = path.dirname(newPath);
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.rename(oldPath, newPath);
+    return ok({ ok: true });
+  } catch (error) {
+    return err(capabilityError('FS_RENAME_FAILED', 500, String(error), { oldPath, newPath }));
+  }
+}
+
+export async function copyItem(
+  srcPath: string,
+  destPath: string
+): Promise<Result<{ ok: true }>> {
+  try {
+    const dir = path.dirname(destPath);
+    await fsp.mkdir(dir, { recursive: true });
+    await fsp.cp(srcPath, destPath, { recursive: true });
+    return ok({ ok: true });
+  } catch (error) {
+    return err(capabilityError('FS_COPY_FAILED', 500, String(error), { srcPath, destPath }));
+  }
+}

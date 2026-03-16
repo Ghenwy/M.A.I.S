@@ -9,6 +9,7 @@ import type {
   StreamChunk,
   HealthStatus,
 } from '../domain/providers/ProviderAdapter';
+import type { ToolKind } from '../domain/chat/Message';
 import { fetchWithCsrf } from '../../../services/CsrfService';
 
 // SSE streaming endpoint (real-time output, no timeout needed)
@@ -20,6 +21,28 @@ const SHELL_EXEC_ENDPOINT = '/api/shell/exec';
 const CONNECT_TIMEOUT_MS = 5_000;
 // Safety abort for very long sessions (5 minutes)
 const MAX_SESSION_MS = 300_000;
+
+interface CliToolMeta {
+  rawName: string;
+  kind: ToolKind;
+  displayName: string;
+  summary?: string;
+  groupKey: string;
+  startedAt: number;
+}
+
+interface CliStreamState {
+  seenToolUseIds: Set<string>;
+  seenToolResultIds: Set<string>;
+  lastAssistantText: string;
+  toolMetaById: Map<string, CliToolMeta>;
+  taskStateByTaskId: Map<string, CliTaskState>;
+}
+
+interface CliTaskState {
+  toolUseId: string;
+  progressEventIds: string[];
+}
 
 export class ClaudeCLIAdapter implements ProviderAdapter {
   readonly id = 'claude-cli';
@@ -40,6 +63,13 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   ): AsyncIterable<StreamChunk> {
     const abortController = new AbortController();
     this.abortControllers.set(conversationId, abortController);
+    const streamState: CliStreamState = {
+      seenToolUseIds: new Set(),
+      seenToolResultIds: new Set(),
+      lastAssistantText: '',
+      toolMetaById: new Map(),
+      taskStateByTaskId: new Map(),
+    };
 
     // Build claude CLI args
     const args: string[] = [
@@ -83,9 +113,6 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const decoder = new TextDecoder();
       let buffer = '';
       let extractedSessionId: string | undefined;
-      // Stagger counter: delays tool_result chunks so spinner state renders
-      // before the green-tick state in AgentDispatch.
-      let toolResultCount = 0;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -120,25 +147,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
                 if (typeof parsed['session_id'] === 'string' && !extractedSessionId) {
                   extractedSessionId = parsed['session_id'] as string;
                 }
-                const chunks = this.parseCliChunks(parsed);
+                const chunks = this.parseCliChunks(parsed, streamState);
                 for (const chunk of chunks) {
-                  if (chunk.type === 'text' && chunk.text) {
-                    // Simulate token-by-token streaming (~70 tokens/sec).
-                    // CLI delivers the full response in one shot; we drip it word-by-word
-                    // so the UI shows a live typewriter effect.
-                    yield* this.simulateStream(chunk.text, abortController.signal);
-                  } else if (chunk.type === 'tool_result') {
-                    // Stagger agent completions: base 400 ms + 600 ms per additional agent.
-                    // Guarantees spinner state renders in the browser before the green-tick.
-                    const delay = 400 + toolResultCount * 600;
-                    toolResultCount++;
-                    await new Promise<void>((r) => setTimeout(r, delay));
-                    yield chunk;
-                  } else if (chunk.type !== 'done') {
-                    // Non-text chunks (tool_use, error) pass through immediately.
-                    // 'done' is suppressed here — the SSE 'exit' event triggers it.
-                    yield chunk;
-                  }
+                  if (chunk.type === 'done') continue;
+                  yield chunk;
                 }
               } catch {
                 // Non-JSON line (e.g. stderr warning mixed in) — skip
@@ -221,25 +233,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
   }
 
-  /**
-   * Drip-feeds `text` word-by-word at ~70 tokens/sec to simulate real-time streaming.
-   * 1 word ≈ 5 chars ≈ 1.25 tokens → delay = 1000/(70/1.25) ≈ 18 ms per word.
-   * Respects abort signal: stops immediately when the conversation is cancelled.
-   */
-  private async *simulateStream(
-    text: string,
-    signal: AbortSignal,
-  ): AsyncGenerator<StreamChunk> {
-    // Match each word plus its trailing whitespace/newlines as one unit.
-    const words = text.match(/\S+[\s\u200b]*/gu) ?? [text];
-    for (const word of words) {
-      if (signal.aborted) return;
-      yield { type: 'text', text: word };
-      await new Promise<void>((resolve) => setTimeout(resolve, 18));
-    }
-  }
-
-  private parseCliChunks(parsed: Record<string, unknown>): StreamChunk[] {
+  private parseCliChunks(parsed: Record<string, unknown>, state: CliStreamState): StreamChunk[] {
     const type = parsed['type'];
     const chunks: StreamChunk[] = [];
 
@@ -248,38 +242,78 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       const msg = parsed['message'] as Record<string, unknown> | undefined;
       const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
       if (Array.isArray(content)) {
-        // tool_use blocks FIRST (dispatch cards appear before text simulation)
+        const observedAt = Date.now();
         for (const block of content) {
           if (block['type'] === 'tool_use') {
+            const toolId = String(block['id'] ?? '');
+            if (!toolId || state.seenToolUseIds.has(toolId)) continue;
+            state.seenToolUseIds.add(toolId);
+            const meta = this.normalizeToolMeta(
+              String(block['name'] ?? ''),
+              block['input'],
+              toolId,
+              observedAt,
+            );
+            state.toolMetaById.set(toolId, meta);
             chunks.push({
               type: 'tool_use',
-              toolName: String(block['name'] ?? ''),
+              toolName: meta.rawName,
+              toolKind: meta.kind,
+              toolDisplayName: meta.displayName,
+              toolSummary: meta.summary,
               toolInput: block['input'],
-              toolId: String(block['id'] ?? ''),
+              toolId,
+              groupKey: meta.groupKey,
+              startedAt: meta.startedAt,
+              dispatchedAt: meta.startedAt,
             });
           }
         }
-        // text blocks after
-        const texts = content
+
+        const assistantText = content
           .filter((b) => b['type'] === 'text' && typeof b['text'] === 'string')
           .map((b) => String(b['text']));
-        const joined = texts.join('');
-        if (joined) chunks.push({ type: 'text', text: joined });
+        const joined = assistantText.join('');
+        const delta = joined.startsWith(state.lastAssistantText)
+          ? joined.slice(state.lastAssistantText.length)
+          : joined;
+        state.lastAssistantText = joined;
+
+        if (delta) {
+          chunks.push({ type: 'text', text: delta });
+        }
       }
       return chunks;
     }
 
     // 'user' events carry tool_result blocks (one per completed agent dispatch).
     if (type === 'user') {
+      const toolUseResult = parsed['tool_use_result'] as Record<string, unknown> | undefined;
+      if (toolUseResult?.['status'] === 'async_launched') {
+        return [];
+      }
+
       const msg = parsed['message'] as Record<string, unknown> | undefined;
       const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
       if (Array.isArray(content)) {
         for (const block of content) {
           if (block['type'] === 'tool_result') {
+            const toolId = String(block['tool_use_id'] ?? '');
+            if (!toolId || state.seenToolResultIds.has(toolId)) continue;
+            state.seenToolResultIds.add(toolId);
+            const meta = state.toolMetaById.get(toolId);
+            const completedAt = Date.now();
             chunks.push({
               type: 'tool_result',
-              toolId: String(block['tool_use_id'] ?? ''),
+              toolId,
+              toolName: meta?.rawName,
+              toolKind: meta?.kind,
+              toolDisplayName: meta?.displayName,
+              toolSummary: meta?.summary,
               toolResult: block['content'],
+              groupKey: meta?.groupKey,
+              completedAt,
+              toolStatus: block['is_error'] === true ? 'error' : 'done',
             });
           }
         }
@@ -287,9 +321,116 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       return chunks;
     }
 
+    if (type === 'system') {
+      const subtype = parsed['subtype'];
+
+      if (subtype === 'task_started') {
+        const taskId = String(parsed['task_id'] ?? '');
+        const toolUseId = String(parsed['tool_use_id'] ?? '');
+        if (!taskId || !toolUseId) {
+          return [];
+        }
+        const taskState = this.ensureTaskState(state, taskId, toolUseId);
+        taskState.toolUseId = toolUseId;
+        return [];
+      }
+
+      if (subtype === 'task_progress') {
+        const taskId = String(parsed['task_id'] ?? '');
+        const toolUseId = String(parsed['tool_use_id'] ?? '');
+        const lastToolName = String(parsed['last_tool_name'] ?? '').trim();
+        const description = typeof parsed['description'] === 'string' ? parsed['description'] : undefined;
+        if (!taskId || !toolUseId || !lastToolName) {
+          return [];
+        }
+
+        const taskState = this.ensureTaskState(state, taskId, toolUseId);
+        const progressId = `${taskId}:progress:${taskState.progressEventIds.length + 1}`;
+        taskState.progressEventIds.push(progressId);
+
+        return [{
+          type: 'tool_use',
+          toolId: progressId,
+          toolName: lastToolName,
+          toolKind: 'tool',
+          toolDisplayName: lastToolName,
+          toolSummary: description,
+          toolInput: {
+            taskId,
+            toolUseId,
+            description,
+          },
+          groupKey: this.normalizeGroupKey(lastToolName),
+          startedAt: Date.now(),
+        }];
+      }
+
+      if (subtype === 'task_notification') {
+        const taskId = String(parsed['task_id'] ?? '');
+        const status = String(parsed['status'] ?? '');
+        const mappedStatus = this.mapTaskNotificationStatus(status);
+        if (!taskId || !mappedStatus) {
+          return [];
+        }
+
+        const taskState = state.taskStateByTaskId.get(taskId);
+        if (!taskState) {
+          return [];
+        }
+
+        const completedAt = Date.now();
+        const meta = state.toolMetaById.get(taskState.toolUseId);
+        const completionChunks: StreamChunk[] = [];
+
+        if (!state.seenToolResultIds.has(taskState.toolUseId)) {
+          state.seenToolResultIds.add(taskState.toolUseId);
+          completionChunks.push({
+            type: 'tool_result',
+            toolId: taskState.toolUseId,
+            toolName: meta?.rawName,
+            toolKind: meta?.kind,
+            toolDisplayName: meta?.displayName,
+            toolSummary: meta?.summary,
+            toolResult: {
+              status,
+              summary: parsed['summary'],
+              outputFile: parsed['output_file'],
+            },
+            groupKey: meta?.groupKey,
+            completedAt,
+            toolStatus: mappedStatus,
+          });
+        }
+
+        for (const progressId of taskState.progressEventIds) {
+          if (state.seenToolResultIds.has(progressId)) continue;
+          state.seenToolResultIds.add(progressId);
+          completionChunks.push({
+            type: 'tool_result',
+            toolId: progressId,
+            completedAt,
+            toolStatus: mappedStatus,
+            toolResult: {
+              taskId,
+              status,
+            },
+          });
+        }
+
+        state.taskStateByTaskId.delete(taskId);
+        return completionChunks;
+      }
+
+      return [];
+    }
+
     // 'result' is a completion signal; text is already yielded by 'assistant' events above.
     if (type === 'result') {
       return [];
+    }
+
+    if (type === 'ping') {
+      return [{ type: 'heartbeat' }];
     }
 
     // Anthropic API SSE format (kept for forward-compat / mixed-mode adapters)
@@ -304,11 +445,29 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     if (type === 'content_block_start') {
       const block = parsed['content_block'] as Record<string, unknown> | undefined;
       if (block?.['type'] === 'tool_use') {
+        const toolId = String(block['id'] ?? '');
+        if (!toolId || state.seenToolUseIds.has(toolId)) {
+          return [];
+        }
+        state.seenToolUseIds.add(toolId);
+        const meta = this.normalizeToolMeta(
+          String(block['name'] ?? ''),
+          block['input'],
+          toolId,
+          Date.now(),
+        );
+        state.toolMetaById.set(toolId, meta);
         return [{
           type: 'tool_use',
-          toolName: String(block['name'] ?? ''),
+          toolName: meta.rawName,
+          toolKind: meta.kind,
+          toolDisplayName: meta.displayName,
+          toolSummary: meta.summary,
           toolInput: block['input'],
-          toolId: String(block['id'] ?? ''),
+          toolId,
+          groupKey: meta.groupKey,
+          startedAt: meta.startedAt,
+          dispatchedAt: meta.startedAt,
         }];
       }
       return [];
@@ -324,5 +483,105 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
 
     return [];
+  }
+
+  private normalizeToolMeta(
+    rawName: string,
+    input: unknown,
+    toolId: string,
+    observedAt: number,
+  ): CliToolMeta {
+    const kind = this.inferToolKind(rawName, input);
+    const displayName = this.deriveToolDisplayName(kind, rawName, input, toolId);
+    const summary = this.deriveToolSummary(input);
+
+    return {
+      rawName,
+      kind,
+      displayName,
+      summary,
+      groupKey: this.normalizeGroupKey(rawName),
+      startedAt: observedAt,
+    };
+  }
+
+  private inferToolKind(rawName: string, input: unknown): ToolKind {
+    if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
+      return 'agent';
+    }
+
+    if (input && typeof input === 'object') {
+      const record = input as Record<string, unknown>;
+      if (
+        typeof record['subagent_type'] === 'string' ||
+        typeof record['subject'] === 'string'
+      ) {
+        return 'agent';
+      }
+    }
+
+    return 'tool';
+  }
+
+  private deriveToolDisplayName(
+    kind: ToolKind,
+    rawName: string,
+    input: unknown,
+    toolId: string,
+  ): string {
+    if (input && typeof input === 'object') {
+      const record = input as Record<string, unknown>;
+      const preferred =
+        record['subagent_type'] ??
+        record['name'] ??
+        record['subject'];
+      if (typeof preferred === 'string' && preferred.trim().length > 0) {
+        return preferred;
+      }
+    }
+
+    if (kind === 'agent') {
+      return `agent:${toolId.slice(0, 8)}`;
+    }
+
+    return rawName;
+  }
+
+  private deriveToolSummary(input: unknown): string | undefined {
+    if (!input || typeof input !== 'object') return undefined;
+    const record = input as Record<string, unknown>;
+    const raw = record['description'] ?? record['prompt'] ?? record['subject'];
+    if (typeof raw !== 'string' || raw.trim().length === 0) {
+      return undefined;
+    }
+    return raw.length > 90 ? `${raw.slice(0, 87)}...` : raw;
+  }
+
+  private normalizeGroupKey(rawName: string): string {
+    return rawName.trim().toLowerCase().replace(/\s+/g, '-');
+  }
+
+  private ensureTaskState(state: CliStreamState, taskId: string, toolUseId: string): CliTaskState {
+    const existing = state.taskStateByTaskId.get(taskId);
+    if (existing) {
+      if (!existing.toolUseId) {
+        existing.toolUseId = toolUseId;
+      }
+      return existing;
+    }
+
+    const taskState: CliTaskState = {
+      toolUseId,
+      progressEventIds: [],
+    };
+    state.taskStateByTaskId.set(taskId, taskState);
+    return taskState;
+  }
+
+  private mapTaskNotificationStatus(status: string): 'done' | 'error' | 'cancelled' | null {
+    if (status === 'completed') return 'done';
+    if (status === 'failed' || status === 'error') return 'error';
+    if (status === 'cancelled' || status === 'canceled') return 'cancelled';
+    return null;
   }
 }

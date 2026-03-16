@@ -9,7 +9,7 @@
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import type { SessionMeta } from './domain/sessions/SessionManager';
-  import type { Message, ToolUse } from './domain/chat/Message';
+  import type { Message } from './domain/chat/Message';
   import { randomUUID } from './utils/uuid';
   import { RunLauncher } from './domain/run/RunLauncher';
   import type { RunProcess } from './domain/run/RunLauncher';
@@ -91,35 +91,14 @@
         messages = [...messages, event.message];
         streamingMessageId = event.message.id;
         chatError = null;
-      } else if (event.type === 'message:chunk' && event.chunk?.type === 'text') {
-        const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
-        if (lastIdx !== -1) {
-          const updated = { ...messages[lastIdx], content: messages[lastIdx].content + (event.chunk.text ?? '') };
-          messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
-        }
-      } else if (event.type === 'message:chunk' && event.chunk?.type === 'tool_use') {
-        const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
-        if (lastIdx !== -1) {
-          const msg = messages[lastIdx];
-          const newTool: ToolUse = {
-            id: event.chunk.toolId ?? randomUUID(),
-            name: event.chunk.toolName ?? 'tool',
-            input: event.chunk.toolInput,
-          };
-          const updated = { ...msg, toolUses: [...(msg.toolUses ?? []), newTool] };
-          messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
-        }
-      } else if (event.type === 'message:chunk' && event.chunk?.type === 'tool_result') {
-        const lastIdx = messages.findLastIndex((m) => m.id === streamingMessageId);
-        if (lastIdx !== -1) {
-          const msg = messages[lastIdx];
-          const updatedToolUses = (msg.toolUses ?? []).map((t) =>
-            t.id === event.chunk!.toolId ? { ...t, result: event.chunk!.toolResult } : t,
-          );
-          const updated = { ...msg, toolUses: updatedToolUses };
-          messages = [...messages.slice(0, lastIdx), updated, ...messages.slice(lastIdx + 1)];
-        }
+      } else if (event.type === 'message:update' && event.message) {
+        messages = messages.some((m) => m.id === event.message!.id)
+          ? messages.map((m) => (m.id === event.message!.id ? event.message! : m))
+          : [...messages, event.message];
       } else if (event.type === 'message:done' && event.message) {
+        messages = messages.some((m) => m.id === event.message!.id)
+          ? messages.map((m) => (m.id === event.message!.id ? event.message! : m))
+          : [...messages, event.message];
         streamingMessageId = null;
         if (activeSessionId) {
           sessionMgr.saveMessage(activeSessionId, event.message).catch((e) => console.warn('[MaiStack]', e));
@@ -188,8 +167,7 @@
       if (session) {
         activeSessionId = session.id;
         messages = [...session.messages];
-        // History is loaded into messages state — engine will receive it on next send.
-        engine.clearHistory(sessionId);
+        engine.replaceHistory(sessionId, session.messages);
       }
     } catch {
       chatError = 'Failed to load session';
@@ -320,6 +298,7 @@
       if (activeSessionId === sessionId) {
         activeSessionId = null;
         messages = [];
+        engine.clearHistory(sessionId);
       }
     } catch {
       // best-effort
@@ -333,15 +312,7 @@
 
   // ── Handle file open from file tree ──────────────────────────────────────────
   function handleOpenFile(path: string) {
-    // Insert the file path as a reference into the next message
-    // This is a convenience shortcut — user can see the path and use it
-    bus.emit('notification:show', {
-      id: randomUUID(),
-      title: 'File selected',
-      message: path,
-      type: 'info',
-      duration: 3000,
-    });
+    bus.emit('app:launch', { appId: 'text-editor', filePath: path });
   }
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────────
@@ -382,6 +353,7 @@
     onDeleteSession={handleDeleteSession}
     onOpenFile={handleOpenFile}
     fsRootPath={MAIS_ROOT || '/'}
+    {bus}
   />
 
   <div class="maistack-main">
@@ -450,11 +422,13 @@
     </div>
 
     <div class="maistack-body">
-      <ChatPanel
-        {messages}
-        {streamingMessageId}
-        error={chatError}
-      />
+      {#key activeSessionId ?? 'empty-session'}
+        <ChatPanel
+          {messages}
+          {streamingMessageId}
+          error={chatError}
+        />
+      {/key}
       <InputBar
         onSend={handleSend}
         onStop={handleStop}

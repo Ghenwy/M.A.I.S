@@ -95,6 +95,15 @@
     showKeys = { ...showKeys, [providerId]: !showKeys[providerId] };
   }
 
+  function updateProvider<K extends keyof ProviderConfig['providers']>(
+    providerId: K,
+    updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K],
+  ): void {
+    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
+    updated.providers[providerId] = updater(updated.providers[providerId]);
+    localConfig = updated;
+  }
+
   const PROVIDER_LABELS: Record<string, string> = {
     'claude-cli': 'Claude CLI (OAuth)',
     anthropic: 'Anthropic API',
@@ -104,7 +113,6 @@
   };
 
   const PROVIDER_IDS = ['claude-cli', 'anthropic', 'openai-compat', 'glm', 'openrouter'] as const;
-  type ProviderId = (typeof PROVIDER_IDS)[number];
 
   onMount(() => {
     document.addEventListener('keydown', handleKeydown);
@@ -193,11 +201,10 @@
                 type="checkbox"
                 id="ps-enabled-{pid}"
                 checked={localConfig.providers[pid].enabled}
-                onchange={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers[pid] = { ...updated.providers[pid], enabled: (e.target as HTMLInputElement).checked };
-                  localConfig = updated;
-                }}
+                onchange={(e) => updateProvider(pid, (provider) => ({
+                  ...provider,
+                  enabled: (e.target as HTMLInputElement).checked,
+                }))}
               />
               <span>Enabled</span>
             </label>
@@ -218,11 +225,10 @@
                 type="text"
                 placeholder="claude-3-5-sonnet-20241022"
                 value={localConfig.providers.anthropic.model}
-                oninput={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers.anthropic.model = (e.target as HTMLInputElement).value;
-                  localConfig = updated;
-                }}
+                oninput={(e) => updateProvider('anthropic', (provider) => ({
+                  ...provider,
+                  model: (e.target as HTMLInputElement).value,
+                }))}
                 aria-label="Anthropic model ID"
               />
             </div>
@@ -235,11 +241,10 @@
                   type={showKeys['anthropic'] ? 'text' : 'password'}
                   placeholder="sk-ant-..."
                   value={localConfig.providers.anthropic.apiKey}
-                  oninput={(e) => {
-                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                    updated.providers.anthropic.apiKey = (e.target as HTMLInputElement).value;
-                    localConfig = updated;
-                  }}
+                  oninput={(e) => updateProvider('anthropic', (provider) => ({
+                    ...provider,
+                    apiKey: (e.target as HTMLInputElement).value,
+                  }))}
                   autocomplete="off"
                   aria-label="Anthropic API key"
                 />
@@ -270,11 +275,10 @@
                 type="url"
                 placeholder="http://localhost:11434/v1"
                 value={localConfig.providers['openai-compat'].baseUrl}
-                oninput={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers['openai-compat'].baseUrl = (e.target as HTMLInputElement).value;
-                  localConfig = updated;
-                }}
+                oninput={(e) => updateProvider('openai-compat', (provider) => ({
+                  ...provider,
+                  baseUrl: (e.target as HTMLInputElement).value,
+                }))}
                 aria-label="OpenAI compatible base URL"
               />
             </div>
@@ -286,11 +290,10 @@
                 type="text"
                 placeholder="llama3"
                 value={localConfig.providers['openai-compat'].model}
-                oninput={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers['openai-compat'].model = (e.target as HTMLInputElement).value;
-                  localConfig = updated;
-                }}
+                oninput={(e) => updateProvider('openai-compat', (provider) => ({
+                  ...provider,
+                  model: (e.target as HTMLInputElement).value,
+                }))}
                 aria-label="OpenAI compatible model ID"
               />
             </div>
@@ -303,11 +306,10 @@
                   type={showKeys['openai-compat'] ? 'text' : 'password'}
                   placeholder="Leave empty for local servers"
                   value={localConfig.providers['openai-compat'].apiKey}
-                  oninput={(e) => {
-                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                    updated.providers['openai-compat'].apiKey = (e.target as HTMLInputElement).value;
-                    localConfig = updated;
-                  }}
+                  oninput={(e) => updateProvider('openai-compat', (provider) => ({
+                    ...provider,
+                    apiKey: (e.target as HTMLInputElement).value,
+                  }))}
                   autocomplete="off"
                   aria-label="OpenAI compatible API key"
                 />
@@ -338,11 +340,10 @@
                 type="text"
                 placeholder="glm-4-flash"
                 value={localConfig.providers.glm.model}
-                oninput={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers.glm.model = (e.target as HTMLInputElement).value;
-                  localConfig = updated;
-                }}
+                oninput={(e) => updateProvider('glm', (provider) => ({
+                  ...provider,
+                  model: (e.target as HTMLInputElement).value,
+                }))}
                 aria-label="GLM model ID"
               />
             </div>
@@ -355,11 +356,10 @@
                   type={showKeys['glm'] ? 'text' : 'password'}
                   placeholder="ZhipuAI API key"
                   value={localConfig.providers.glm.apiKey}
-                  oninput={(e) => {
-                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                    updated.providers.glm.apiKey = (e.target as HTMLInputElement).value;
-                    localConfig = updated;
-                  }}
+                  oninput={(e) => updateProvider('glm', (provider) => ({
+                    ...provider,
+                    apiKey: (e.target as HTMLInputElement).value,
+                  }))}
                   autocomplete="off"
                   aria-label="GLM API key"
                 />
@@ -390,11 +390,10 @@
                 type="text"
                 placeholder="anthropic/claude-3.5-sonnet"
                 value={localConfig.providers.openrouter.model}
-                oninput={(e) => {
-                  const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                  updated.providers.openrouter.model = (e.target as HTMLInputElement).value;
-                  localConfig = updated;
-                }}
+                oninput={(e) => updateProvider('openrouter', (provider) => ({
+                  ...provider,
+                  model: (e.target as HTMLInputElement).value,
+                }))}
                 aria-label="OpenRouter model ID"
               />
             </div>
@@ -407,11 +406,10 @@
                   type={showKeys['openrouter'] ? 'text' : 'password'}
                   placeholder="sk-or-..."
                   value={localConfig.providers.openrouter.apiKey}
-                  oninput={(e) => {
-                    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
-                    updated.providers.openrouter.apiKey = (e.target as HTMLInputElement).value;
-                    localConfig = updated;
-                  }}
+                  oninput={(e) => updateProvider('openrouter', (provider) => ({
+                    ...provider,
+                    apiKey: (e.target as HTMLInputElement).value,
+                  }))}
                   autocomplete="off"
                   aria-label="OpenRouter API key"
                 />

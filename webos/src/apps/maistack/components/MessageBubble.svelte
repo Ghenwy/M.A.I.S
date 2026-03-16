@@ -1,11 +1,10 @@
 <script lang="ts">
-  // MessageBubble: renders a single chat message (user or assistant).
-  // - User: right-aligned, orange-light. parseSegments handles code fences.
-  // - Assistant: left-aligned. MarkdownBody renders full GFM Markdown (tables,
-  //   headings, bold, lists, blockquotes, inline code) via marked + DOMPurify.
-  // - Shows grouped ToolSummary chips (not one line per call) for non-Agent tools.
-
-  import type { Message } from '../domain/chat/Message';
+  import type {
+    DispatchRenderBlock,
+    Message,
+    ToolGroup,
+    ToolStatus,
+  } from '../domain/chat/Message';
   import CodeBlock from './CodeBlock.svelte';
   import AgentDispatch from './AgentDispatch.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
@@ -13,13 +12,24 @@
 
   interface Props {
     message: Message;
-    // Optional: when true the last assistant message shows a blinking cursor
     streaming?: boolean;
   }
 
   const { message, streaming = false }: Props = $props();
 
-  // Relative timestamp (e.g., "2 min ago", "just now")
+  interface TextSegment {
+    kind: 'text';
+    text: string;
+  }
+
+  interface CodeSegment {
+    kind: 'code';
+    lang: string;
+    code: string;
+  }
+
+  type Segment = TextSegment | CodeSegment;
+
   function relativeTime(ts: number): string {
     const diffMs = Date.now() - ts;
     const diffSec = Math.floor(diffMs / 1000);
@@ -33,16 +43,8 @@
     return `${diffDay}d ago`;
   }
 
-  const timestamp = $derived(relativeTime(message.timestamp));
-
-  // Split message content into segments: plain text blocks and fenced code blocks.
-  interface TextSegment { kind: 'text'; text: string }
-  interface CodeSegment { kind: 'code'; lang: string; code: string }
-  type Segment = TextSegment | CodeSegment;
-
   function parseSegments(content: string): Segment[] {
     const segments: Segment[] = [];
-    // Match ```lang\n...``` fences
     const fence = /```(\w*)\n([\s\S]*?)```/g;
     let last = 0;
 
@@ -62,25 +64,94 @@
     return segments;
   }
 
-  const segments = $derived(parseSegments(message.content));
-  const agentTools = $derived((message.toolUses ?? []).filter((t) => t.name === 'Agent'));
-  const otherTools = $derived((message.toolUses ?? []).filter((t) => t.name !== 'Agent'));
+  function deriveLegacyToolGroups(message: Message): ToolGroup[] {
+    const tools = (message.toolUses ?? []).filter((tool) => (tool.kind ?? 'tool') !== 'agent');
+    const groups = new Map<string, ToolGroup>();
 
-  // Group non-Agent tools by name with count and completion tracking.
-  interface ToolGroup { name: string; count: number; done: number }
+    for (const tool of tools) {
+      const key = tool.groupKey ?? tool.rawName ?? tool.name;
+      const status = tool.status ?? (tool.result !== undefined ? 'done' : 'running');
+      const existing = groups.get(key);
 
-  const toolGroups = $derived(
-    otherTools.reduce<ToolGroup[]>((acc, t) => {
-      const existing = acc.find((g) => g.name === t.name);
-      if (existing) {
-        existing.count++;
-        if (t.result !== undefined) existing.done++;
-      } else {
-        acc.push({ name: t.name, count: 1, done: t.result !== undefined ? 1 : 0 });
+      if (!existing) {
+        groups.set(key, {
+          groupKey: key,
+          displayName: tool.displayName ?? tool.rawName ?? tool.name,
+          count: 1,
+          runningCount: status === 'running' ? 1 : 0,
+          doneCount: status === 'done' ? 1 : 0,
+          errorCount: status === 'error' ? 1 : 0,
+          cancelledCount: status === 'cancelled' ? 1 : 0,
+          status,
+          toolIds: [tool.id],
+        });
+        continue;
       }
-      return acc;
-    }, [])
+
+      existing.count += 1;
+      existing.runningCount += status === 'running' ? 1 : 0;
+      existing.doneCount += status === 'done' ? 1 : 0;
+      existing.errorCount += status === 'error' ? 1 : 0;
+      existing.cancelledCount += status === 'cancelled' ? 1 : 0;
+      existing.toolIds.push(tool.id);
+
+      if (existing.runningCount > 0) {
+        existing.status = 'running';
+      } else if (existing.errorCount > 0) {
+        existing.status = 'error';
+      } else if (existing.cancelledCount > 0) {
+        existing.status = 'cancelled';
+      } else {
+        existing.status = 'done';
+      }
+    }
+
+    return Array.from(groups.values());
+  }
+
+  function statusTone(status: ToolStatus): 'running' | 'done' | 'error' {
+    if (status === 'done') return 'done';
+    if (status === 'error' || status === 'cancelled') return 'error';
+    return 'running';
+  }
+
+  const timestamp = $derived(relativeTime(message.timestamp));
+  const userSegments = $derived(parseSegments(message.content));
+  const renderBlocks = $derived(message.renderBlocks ?? []);
+  const hasStructuredBlocks = $derived(renderBlocks.length > 0);
+  const legacyAgentBlock = $derived(
+    (message.toolUses ?? []).find((tool) => (tool.kind ?? 'tool') === 'agent')
+      ? {
+          type: 'dispatch' as const,
+          dispatchId: `legacy-${message.id}`,
+          status: (message.toolUses ?? []).some((tool) => (tool.kind ?? 'tool') === 'agent' && (tool.status ?? 'running') === 'running')
+            ? 'running'
+            : (message.toolUses ?? []).some((tool) => (tool.kind ?? 'tool') === 'agent' && (tool.status ?? 'running') === 'error')
+              ? 'error'
+              : 'done',
+          startedAt: Math.min(
+            ...(message.toolUses ?? [])
+              .filter((tool) => (tool.kind ?? 'tool') === 'agent')
+              .map((tool) => tool.startedAt ?? message.timestamp),
+          ),
+          completedAt: undefined,
+          collapsed: false,
+          agents: (message.toolUses ?? []).filter((tool) => (tool.kind ?? 'tool') === 'agent'),
+          toolGroups: deriveLegacyToolGroups(message),
+        } satisfies DispatchRenderBlock
+      : null,
   );
+  const legacyToolGroups = $derived(deriveLegacyToolGroups(message));
+  const lastTextBlockId = $derived.by(() => {
+    if (!hasStructuredBlocks) return null;
+    for (let index = renderBlocks.length - 1; index >= 0; index -= 1) {
+      const block = renderBlocks[index];
+      if (block?.type === 'text') {
+        return block.id;
+      }
+    }
+    return null;
+  });
 </script>
 
 <div
@@ -91,70 +162,97 @@
   role="article"
   aria-label="{message.role} message"
 >
-  <!-- Avatar (only for assistant) -->
   {#if message.role === 'assistant'}
     <div class="msg-avatar msg-avatar--ai" aria-hidden="true">
       <svg viewBox="0 0 16 16" fill="none" width="14" height="14">
-        <!-- MAIS+ M monogram — replaces generic + crosshair -->
-        <path d="M3 12V4l5 5.5L13 4v8"
-              stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path
+          d="M3 12V4l5 5.5L13 4v8"
+          stroke="white"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
       </svg>
     </div>
   {/if}
 
   <div class="msg-bubble">
-    <!-- 1. CONTENT FIRST (MarkdownBody / ThinkingIndicator) -->
     {#if message.role === 'assistant'}
-      <!-- Assistant: full Markdown rendering via MarkdownBody (marked + DOMPurify).
-           ThinkingIndicator only when no content AND no Agent tools yet. -->
-      <div class="msg-bubble-content msg-bubble-content--md">
-        {#if streaming && !message.content && agentTools.length === 0}
+      {#if streaming && !message.content && !hasStructuredBlocks && !legacyAgentBlock}
+        <div class="msg-bubble-content msg-bubble-content--md">
           <ThinkingIndicator />
-        {:else}
-          {#if message.content}
-            <MarkdownBody content={message.content} />
-          {/if}
-          {#if streaming}
-            <span class="msg-bubble-cursor" aria-hidden="true"></span>
-          {/if}
-        {/if}
-      </div>
-    {:else}
-      <!-- User: code-fence extraction + plain text (no Markdown injection risk) -->
-      {#if message.content}
-        <div class="msg-bubble-content">
-          {#each segments as seg, i (i)}
-            {#if seg.kind === 'code'}
-              <CodeBlock code={seg.code} language={seg.lang} />
-            {:else}
-              <span class="msg-bubble-plain">{seg.text}</span>
-            {/if}
-          {/each}
         </div>
-      {/if}
-    {/if}
-
-    <!-- 2. AGENT DISPATCH — after text -->
-    {#if message.role === 'assistant' && agentTools.length > 0}
-      <AgentDispatch tools={agentTools} />
-    {/if}
-
-    <!-- 3. TOOL SUMMARY — grouped chips, after AgentDispatch -->
-    {#if message.role === 'assistant' && toolGroups.length > 0}
-      <div class="tool-summary" aria-label="Tools used">
-        {#each toolGroups as group (group.name)}
-          <span class="tool-chip" class:tool-chip--pending={group.done < group.count}>
-            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"
-                 width="10" height="10" aria-hidden="true">
-              <circle cx="6" cy="6" r="2.5"/>
-              <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7"/>
-            </svg>
-            {group.name}
-            {#if group.count > 1}<span class="tool-chip-count">x{group.count}</span>{/if}
-            {#if group.done < group.count}
-              <span class="tool-chip-spin" aria-hidden="true"></span>
+      {:else if hasStructuredBlocks}
+        {#each renderBlocks as block (block.type === 'text' ? block.id : block.dispatchId)}
+          {#if block.type === 'text' && block.content}
+            <div class="msg-bubble-content msg-bubble-content--md">
+              <MarkdownBody content={block.content} />
+              {#if streaming && block.id === lastTextBlockId}
+                <span class="msg-bubble-cursor" aria-hidden="true"></span>
+              {/if}
+            </div>
+          {:else if block.type === 'dispatch'}
+            <AgentDispatch block={block} />
+          {/if}
+        {/each}
+      {:else}
+        {#if message.content}
+          <div class="msg-bubble-content msg-bubble-content--md">
+            <MarkdownBody content={message.content} />
+            {#if streaming && !legacyAgentBlock}
+              <span class="msg-bubble-cursor" aria-hidden="true"></span>
             {/if}
-          </span>
+          </div>
+        {/if}
+
+        {#if legacyAgentBlock}
+          <AgentDispatch block={legacyAgentBlock} />
+        {:else if legacyToolGroups.length > 0}
+          <div class="tool-summary" aria-label="Tools used">
+            {#each legacyToolGroups as group (group.groupKey)}
+              {@const tone = statusTone(group.status)}
+              <span
+                class="tool-chip"
+                class:tool-chip--running={tone === 'running'}
+                class:tool-chip--done={tone === 'done'}
+                class:tool-chip--error={tone === 'error'}
+              >
+                <svg
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  width="10"
+                  height="10"
+                  aria-hidden="true"
+                >
+                  <circle cx="6" cy="6" r="2.5" />
+                  <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7" />
+                </svg>
+                <span>{group.displayName}</span>
+                {#if group.count > 1}
+                  <span class="tool-chip-count">x{group.count}</span>
+                {/if}
+                {#if tone === 'running'}
+                  <span class="tool-chip-spin" aria-hidden="true"></span>
+                {:else if tone === 'done'}
+                  <span class="tool-chip-check" aria-hidden="true">&#10003;</span>
+                {:else}
+                  <span class="tool-chip-error" aria-hidden="true">&#10005;</span>
+                {/if}
+              </span>
+            {/each}
+          </div>
+        {/if}
+      {/if}
+    {:else if message.content}
+      <div class="msg-bubble-content">
+        {#each userSegments as seg, i (i)}
+          {#if seg.kind === 'code'}
+            <CodeBlock code={seg.code} language={seg.lang} />
+          {:else}
+            <span class="msg-bubble-plain">{seg.text}</span>
+          {/if}
         {/each}
       </div>
     {/if}
@@ -183,7 +281,6 @@
     flex-direction: row;
   }
 
-  /* Avatar */
   .msg-avatar {
     width: 28px;
     height: 28px;
@@ -192,7 +289,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-bottom: 18px; /* align with bubble bottom above meta */
+    margin-bottom: 18px;
   }
 
   .msg-avatar--ai {
@@ -200,11 +297,10 @@
     box-shadow: 0 2px 6px rgba(242, 101, 34, 0.3);
   }
 
-  /* Bubble container */
   .msg-bubble {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 6px;
     max-width: 75%;
   }
 
@@ -216,7 +312,6 @@
     align-items: flex-start;
   }
 
-  /* Bubble content */
   .msg-bubble-content {
     padding: 10px 14px;
     border-radius: 16px;
@@ -246,7 +341,6 @@
     box-shadow: 2px 2px 8px rgba(0,0,0,0.06), -1px -1px 4px rgba(255,255,255,0.9);
   }
 
-  /* Markdown-mode bubble: MarkdownBody manages internal spacing via its own CSS. */
   .msg-bubble-content--md {
     gap: 0;
   }
@@ -256,7 +350,6 @@
     display: block;
   }
 
-  /* Cursor */
   .msg-bubble-cursor {
     display: inline-block;
     width: 2px;
@@ -268,7 +361,6 @@
     margin-left: 2px;
   }
 
-  /* Tool summary — grouped chips replace individual ToolTrace lines */
   .tool-summary {
     display: flex;
     flex-wrap: wrap;
@@ -289,15 +381,24 @@
     white-space: nowrap;
   }
 
-  .tool-chip--pending {
+  .tool-chip--running {
     border-color: rgba(242, 101, 34, 0.3);
     color: var(--ms-orange, #F26522);
+  }
+
+  .tool-chip--done {
+    border-color: rgba(34, 197, 94, 0.3);
+    color: var(--os-success, #22c55e);
+  }
+
+  .tool-chip--error {
+    border-color: rgba(239, 68, 68, 0.3);
+    color: var(--os-error, #ef4444);
   }
 
   .tool-chip-count {
     font-size: 9.5px;
     font-weight: 600;
-    color: var(--ms-orange, #F26522);
   }
 
   .tool-chip-spin {
@@ -305,12 +406,17 @@
     width: 8px;
     height: 8px;
     border: 1.5px solid rgba(242, 101, 34, 0.3);
-    border-top-color: var(--ms-orange, #F26522);
+    border-top-color: currentColor;
     border-radius: 50%;
     animation: ms-spin 0.75s linear infinite;
   }
 
-  /* Meta */
+  .tool-chip-check,
+  .tool-chip-error {
+    font-size: 10px;
+    line-height: 1;
+  }
+
   .msg-meta {
     padding: 0 4px;
   }

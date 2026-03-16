@@ -5,6 +5,7 @@
   // Files tab: FileTree component.
 
   import type { SessionMeta } from '../domain/sessions/SessionManager';
+  import type { EventBus } from '../../../ipc/types';
   import FileTree from './FileTree.svelte';
 
   type SidebarTab = 'chat' | 'files';
@@ -19,8 +20,8 @@
     onToggleFavorite?: (sessionId: string) => void;
     onDeleteSession?: (sessionId: string) => void;
     onOpenFile?: (path: string) => void;
-    // Root path for the file tree
     fsRootPath?: string;
+    bus?: EventBus;
   }
 
   const {
@@ -34,6 +35,7 @@
     onDeleteSession,
     onOpenFile,
     fsRootPath = '/',
+    bus,
   }: Props = $props();
 
   let activeTab = $state<SidebarTab>('chat');
@@ -246,7 +248,7 @@
     aria-labelledby="sidebar-tab-files"
   >
     {#if activeTab === 'files'}
-      <FileTree rootPath={fsRootPath} onOpenFile={onOpenFile} />
+      <FileTree rootPath={fsRootPath} onOpenFile={onOpenFile} {bus} />
     {/if}
   </div>
 </aside>

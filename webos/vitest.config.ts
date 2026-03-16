@@ -16,6 +16,7 @@ export default defineConfig({
       '@services': resolve(__dirname, 'src/services'),
       '@tokens': resolve(__dirname, 'src/tokens'),
     },
+    conditions: ['browser'],
   },
   test: {
     include: ['src/**/*.test.ts'],

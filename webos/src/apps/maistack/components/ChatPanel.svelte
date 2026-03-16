@@ -2,7 +2,7 @@
   // ChatPanel: scrollable message list with auto-scroll and streaming support.
   // Handles: message list, streaming state, empty state, error state.
 
-  import { onMount, tick } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
   import type { Message } from '../domain/chat/Message';
   import MessageBubble from './MessageBubble.svelte';
 
@@ -16,7 +16,16 @@
   const { messages, streamingMessageId, error }: Props = $props();
 
   let scrollEl: HTMLDivElement;
-  let userScrolledUp = $state(false);
+  let messagesEl = $state<HTMLDivElement | undefined>(undefined);
+  let bottomSentinelEl: HTMLDivElement;
+  let programmaticScroll = false;
+  let isAtBottom = $state(true);
+  let hasUserManuallyScrolledUp = $state(false);
+  let previousMessageCount = 0;
+  let observer: IntersectionObserver | undefined;
+  let resizeObserver: ResizeObserver | undefined;
+  let observedMessagesEl: HTMLDivElement | undefined;
+  let scrollReleaseTimer: ReturnType<typeof setTimeout> | undefined;
 
   // Determine the streaming message (last message if it matches streamingMessageId)
   const streamingMsg = $derived(
@@ -24,36 +33,120 @@
       ? messages.find((m) => m.id === streamingMessageId) ?? null
       : null,
   );
+  const messageLayoutSignature = $derived.by(() =>
+    messages
+      .map((message) => {
+        const renderSignature =
+          message.renderBlocks
+            ?.map((block) =>
+              block.type === 'text'
+                ? `${block.id}:${block.content.length}`
+                : `${block.dispatchId}:${block.status}:${block.collapsed ? 1 : 0}:${block.agents.length}:${block.toolGroups.length}`,
+            )
+            .join('|') ?? '';
+
+        return `${message.id}:${message.content.length}:${renderSignature}`;
+      })
+      .join('||'),
+  );
 
   // Auto-scroll: scroll to bottom when messages update, unless user scrolled up.
   $effect(() => {
-    // Depend on messages length and streaming message content to re-trigger.
-    void messages.length;
+    void messageLayoutSignature;
     void streamingMsg?.content;
 
-    if (!userScrolledUp) {
-      scrollToBottom();
+    if (previousMessageCount === 0 && messages.length > 0) {
+      hasUserManuallyScrolledUp = false;
+      isAtBottom = true;
+    }
+    if (messages.length === 0) {
+      hasUserManuallyScrolledUp = false;
+      isAtBottom = true;
+    }
+    previousMessageCount = messages.length;
+
+    if (!hasUserManuallyScrolledUp) {
+      void scrollToBottom();
     }
   });
 
-  async function scrollToBottom() {
-    await tick();
-    if (scrollEl) {
-      scrollEl.scrollTop = scrollEl.scrollHeight;
+  async function scrollToBottom(resetManualState = false, behavior: ScrollBehavior = 'auto') {
+    if (!scrollEl) return;
+    programmaticScroll = true;
+    if (scrollReleaseTimer) {
+      clearTimeout(scrollReleaseTimer);
+      scrollReleaseTimer = undefined;
     }
+    if (resetManualState) {
+      hasUserManuallyScrolledUp = false;
+    }
+    await tick();
+    if (!scrollEl) {
+      programmaticScroll = false;
+      return;
+    }
+    scrollEl.scrollTo({ top: scrollEl.scrollHeight, behavior });
+    scrollReleaseTimer = setTimeout(() => {
+      programmaticScroll = false;
+      scrollReleaseTimer = undefined;
+    }, behavior === 'smooth' ? 360 : 32);
   }
 
   function handleScroll() {
-    if (!scrollEl) return;
-    const { scrollTop, scrollHeight, clientHeight } = scrollEl;
-    const isAtBottom = scrollHeight - scrollTop - clientHeight < 40;
-    // User scrolled up: stop auto-scroll. Scrolled back down: resume.
-    userScrolledUp = !isAtBottom;
-    void scrollTop; // reference to avoid lint warning; value captured via closure
+    if (!scrollEl || programmaticScroll) return;
+    const gap = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight;
+    const nearBottom = gap <= 24;
+    isAtBottom = nearBottom;
+    hasUserManuallyScrolledUp = !nearBottom;
   }
 
-  onMount(() => {
-    scrollToBottom();
+  onMount(async () => {
+    await tick();
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        isAtBottom = entry?.isIntersecting ?? false;
+      },
+      {
+        root: scrollEl,
+        threshold: 0.99,
+      },
+    );
+    resizeObserver = new ResizeObserver(() => {
+      if (!hasUserManuallyScrolledUp) {
+        void scrollToBottom();
+      }
+    });
+    if (messagesEl) {
+      observedMessagesEl = messagesEl;
+      resizeObserver.observe(messagesEl);
+    }
+    if (bottomSentinelEl) {
+      observer.observe(bottomSentinelEl);
+    }
+    void scrollToBottom(true);
+  });
+
+  $effect(() => {
+    if (!resizeObserver) return;
+    if (observedMessagesEl === messagesEl) return;
+
+    if (observedMessagesEl) {
+      resizeObserver.unobserve(observedMessagesEl);
+    }
+
+    observedMessagesEl = messagesEl;
+
+    if (messagesEl) {
+      resizeObserver.observe(messagesEl);
+    }
+  });
+
+  onDestroy(() => {
+    observer?.disconnect();
+    resizeObserver?.disconnect();
+    if (scrollReleaseTimer) {
+      clearTimeout(scrollReleaseTimer);
+    }
   });
 </script>
 
@@ -91,7 +184,7 @@
       </div>
     </div>
   {:else}
-    <div class="chat-panel-messages">
+    <div class="chat-panel-messages" bind:this={messagesEl}>
       {#each messages as msg (msg.id)}
         <MessageBubble
           message={msg}
@@ -108,15 +201,14 @@
     </div>
   {/if}
 
-  {#if !userScrolledUp && messages.length > 0}
-    <!-- Spacer so last bubble is never flush against InputBar -->
-    <div class="chat-panel-bottom-spacer" aria-hidden="true"></div>
-  {/if}
+  <!-- Spacer so last bubble is never flush against InputBar -->
+  <div class="chat-panel-bottom-spacer" aria-hidden="true"></div>
+  <div class="chat-panel-bottom-sentinel" bind:this={bottomSentinelEl} aria-hidden="true"></div>
 
-  {#if userScrolledUp}
+  {#if hasUserManuallyScrolledUp && !isAtBottom}
     <button
       class="chat-panel-scroll-btn"
-      onclick={scrollToBottom}
+      onclick={() => scrollToBottom(true, 'smooth')}
       aria-label="Scroll to latest message"
     >
       Latest &#8595;
@@ -138,7 +230,6 @@
       radial-gradient(ellipse 80% 60% at 20% 10%, rgba(242,101,34,0.04) 0%, transparent 60%),
       radial-gradient(ellipse 60% 80% at 80% 90%, rgba(100,150,255,0.03) 0%, transparent 60%),
       var(--ms-bg, #F9FAFB);
-    scroll-behavior: smooth;
   }
 
   .chat-panel-empty {
@@ -228,6 +319,12 @@
 
   .chat-panel-bottom-spacer {
     height: 8px;
+    flex-shrink: 0;
+  }
+
+  .chat-panel-bottom-sentinel {
+    width: 100%;
+    height: 1px;
     flex-shrink: 0;
   }
 

@@ -38,6 +38,7 @@ export async function getCsrfToken(): Promise<string> {
  */
 export function clearCsrfToken(): void {
   cachedToken = null;
+  tokenPromise = null;
 }
 
 /**
@@ -97,4 +98,11 @@ export async function fetchWithCsrf(
   }
 
   return response;
+}
+
+// When Vite dev server restarts, it generates a new CSRF token.
+// Proactively clear the cache on reconnect so the next POST fetches a fresh token
+// instead of hitting a guaranteed 403 with the stale cached value.
+if (import.meta.hot) {
+  import.meta.hot.on('vite:ws:connect', () => clearCsrfToken());
 }

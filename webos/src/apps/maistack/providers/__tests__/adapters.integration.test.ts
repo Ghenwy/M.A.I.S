@@ -30,6 +30,13 @@ function loadFixture(name: string): string {
   return readFileSync(resolve(FIXTURES_DIR, name), 'utf-8');
 }
 
+function wrapNdjsonAsSse(ndjson: string, exitCode = 0): string {
+  return (
+    `data: ${JSON.stringify({ type: 'stdout', data: ndjson.trimEnd() + '\n' })}\n\n` +
+    `data: ${JSON.stringify({ type: 'exit', code: exitCode })}\n\n`
+  );
+}
+
 /**
  * Builds a ReadableStream from a string. Used to simulate streaming HTTP responses.
  */
@@ -82,9 +89,7 @@ describe('ClaudeCLIAdapter (integration)', () => {
       '{"type":"message_stop"}',
     ].join('\n');
 
-    const sseBody =
-      `data: ${JSON.stringify({ type: 'stdout', data: ndjsonLines + '\n' })}\n\n` +
-      `data: ${JSON.stringify({ type: 'exit', code: 0 })}\n\n`;
+    const sseBody = wrapNdjsonAsSse(ndjsonLines);
 
     fetchSpy.mockResolvedValue({
       ok: true,
@@ -226,6 +231,93 @@ describe('ClaudeCLIAdapter (integration)', () => {
     // Assert — generator should have exited cleanly (done chunk on abort)
     const hasDone = chunks.some((c) => c.type === 'done');
     expect(hasDone).toBe(true);
+  });
+
+  it('should dedupe repeated assistant snapshots and normalize TaskCreate agent metadata', async () => {
+    const sseBody = wrapNdjsonAsSse(loadFixture('claude-cli-agent-snapshots.ndjson'));
+
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(sseBody),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    const chunks = await collectChunks(adapter.send('Launch agents', 'conv-agents'));
+    const textChunks = chunks.filter((chunk): chunk is StreamChunk & { type: 'text'; text: string } => chunk.type === 'text');
+    const toolUseChunks = chunks.filter((chunk): chunk is StreamChunk & { type: 'tool_use'; toolId: string } => chunk.type === 'tool_use');
+    const toolResultChunks = chunks.filter((chunk): chunk is StreamChunk & { type: 'tool_result'; toolId: string } => chunk.type === 'tool_result');
+
+    expect(textChunks.map((chunk) => chunk.text)).toEqual([
+      'Despacho tres Emeralds',
+      ' en paralelo.',
+    ]);
+    expect(toolUseChunks.map((chunk) => chunk.toolId)).toEqual(['toolu_agent_1', 'toolu_tool_1']);
+    expect(toolResultChunks.map((chunk) => chunk.toolId)).toEqual(['toolu_tool_1', 'toolu_agent_1']);
+
+    expect(toolUseChunks[0]).toMatchObject({
+      toolKind: 'agent',
+      toolDisplayName: 'mais_tech_worker_one',
+      toolSummary: 'Tech health: lint, dead code, LOC',
+    });
+    expect(toolUseChunks[0].startedAt).toBeTypeOf('number');
+    expect(toolResultChunks[1].completedAt).toBeTypeOf('number');
+  });
+
+  it('should emit tool_result even when it appears before the matching tool_use', async () => {
+    const sseBody = wrapNdjsonAsSse(loadFixture('claude-cli-result-first.ndjson'));
+
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(sseBody),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    const chunks = await collectChunks(adapter.send('result first', 'conv-result-first'));
+    const toolResultChunk = chunks.find((chunk) => chunk.type === 'tool_result');
+    const toolUseChunk = chunks.find((chunk) => chunk.type === 'tool_use');
+
+    expect(toolResultChunk).toBeDefined();
+    expect(toolUseChunk).toBeDefined();
+    expect(toolResultChunk?.type).toBe('tool_result');
+    expect(toolResultChunk?.completedAt).toBeTypeOf('number');
+    expect(toolUseChunk).toMatchObject({
+      type: 'tool_use',
+      toolId: 'toolu_result_first',
+      toolKind: 'agent',
+      toolDisplayName: 'mais_sec_worker_one',
+    });
+  });
+
+  it('should keep async agents running until task_notification and surface task_progress as grouped tools', async () => {
+    const sseBody = wrapNdjsonAsSse(loadFixture('claude-cli-async-agent-lifecycle.ndjson'));
+
+    fetchSpy.mockResolvedValue({
+      ok: true,
+      status: 200,
+      body: stringToStream(sseBody),
+    } as unknown as Response);
+
+    const adapter = new ClaudeCLIAdapter();
+
+    const chunks = await collectChunks(adapter.send('Launch one async agent', 'conv-async-agent'));
+    const agentToolUses = chunks.filter((chunk) => chunk.type === 'tool_use' && chunk.toolKind === 'agent');
+    const progressToolUses = chunks.filter((chunk) => chunk.type === 'tool_use' && chunk.toolKind === 'tool');
+    const agentResults = chunks.filter((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'toolu_agent_async_1');
+    const progressResults = chunks.filter((chunk) => chunk.type === 'tool_result' && String(chunk.toolId).startsWith('task_async_1:progress:'));
+
+    expect(agentToolUses).toHaveLength(1);
+    expect(progressToolUses.map((chunk) => chunk.toolName)).toEqual(['Bash', 'Read']);
+    expect(progressToolUses.map((chunk) => chunk.groupKey)).toEqual(['bash', 'read']);
+    expect(agentResults).toHaveLength(1);
+    expect(agentResults[0]).toMatchObject({
+      type: 'tool_result',
+      toolStatus: 'done',
+    });
+    expect(progressResults).toHaveLength(2);
   });
 });
 

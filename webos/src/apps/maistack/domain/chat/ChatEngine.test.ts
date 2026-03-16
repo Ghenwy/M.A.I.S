@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { ChatEngine } from './ChatEngine';
+import type { Message as ChatMessage } from './Message';
 import type { ProviderAdapter, StreamChunk, HealthStatus } from '../providers/ProviderAdapter';
 
 // -----------------------------------------------------------------------
@@ -124,13 +125,18 @@ describe('ChatEngine', () => {
       // Arrange
       const engine = new ChatEngine(makeErrorProvider('Something went wrong'));
       let errorEmitted: string | undefined;
+      let errorCount = 0;
       engine.onEvent((ev) => {
-        if (ev.type === 'message:error') errorEmitted = ev.error;
+        if (ev.type === 'message:error') {
+          errorEmitted = ev.error;
+          errorCount += 1;
+        }
       });
 
       // Act & Assert
       await expect(engine.sendMessage('Bad request', CONV_ID)).rejects.toThrow('Something went wrong');
       expect(errorEmitted).toBe('Something went wrong');
+      expect(errorCount).toBe(1);
     });
 
     it('should assign unique ids to user and assistant messages', async () => {
@@ -161,6 +167,141 @@ describe('ChatEngine', () => {
       // Assert
       expect(ids.every((id) => id === CONV_ID)).toBe(true);
       expect(ids.length).toBeGreaterThan(0);
+    });
+
+    it('should build renderBlocks in text-dispatch-text order and keep agents running until tool_result', async () => {
+      const provider = makeMockProvider([
+        { type: 'text', text: 'Despacho tres Emeralds.' },
+        {
+          type: 'tool_use',
+          toolId: 'agent-1',
+          toolName: 'TaskCreate',
+          toolKind: 'agent',
+          toolDisplayName: 'mais_tech_worker_one',
+          toolSummary: 'Tech health: lint, dead code, LOC',
+          startedAt: 1_000,
+          toolInput: { subagent_type: 'mais_tech_worker_one' },
+        },
+        {
+          type: 'tool_use',
+          toolId: 'tool-1',
+          toolName: 'Read',
+          toolKind: 'tool',
+          groupKey: 'read',
+          startedAt: 1_100,
+          toolInput: { file_path: 'src/main.ts' },
+        },
+        { type: 'text', text: 'Resumen final.' },
+        {
+          type: 'tool_result',
+          toolId: 'tool-1',
+          toolName: 'Read',
+          toolKind: 'tool',
+          groupKey: 'read',
+          toolResult: 'ok',
+          toolStatus: 'done',
+          completedAt: 1_200,
+        },
+        {
+          type: 'tool_result',
+          toolId: 'agent-1',
+          toolName: 'TaskCreate',
+          toolKind: 'agent',
+          toolDisplayName: 'mais_tech_worker_one',
+          toolSummary: 'Tech health: lint, dead code, LOC',
+          toolResult: 'done',
+          toolStatus: 'done',
+          completedAt: 2_000,
+        },
+        { type: 'done' },
+      ]);
+      const engine = new ChatEngine(provider);
+      const updates: ChatMessage[] = [];
+      engine.onEvent((ev) => {
+        if (ev.type === 'message:update' && ev.message) {
+          updates.push(ev.message);
+        }
+      });
+
+      const finalMessage = await engine.sendMessage('Launch agents', CONV_ID);
+      const runningUpdate = updates.find((message) =>
+        message.renderBlocks?.some(
+          (block) => block.type === 'dispatch' && block.agents.some((agent) => agent.status === 'running'),
+        ),
+      );
+
+      expect(runningUpdate).toBeDefined();
+      const runningDispatch = runningUpdate?.renderBlocks?.find((block) => block.type === 'dispatch');
+      expect(runningDispatch?.type).toBe('dispatch');
+      if (runningDispatch?.type === 'dispatch') {
+        expect(runningDispatch.agents[0]?.status).toBe('running');
+      }
+
+      expect(finalMessage.renderBlocks?.map((block) => block.type)).toEqual(['text', 'dispatch', 'text']);
+      expect(finalMessage.renderBlocks?.[0]).toMatchObject({
+        type: 'text',
+        content: 'Despacho tres Emeralds.',
+      });
+      expect(finalMessage.renderBlocks?.[2]).toMatchObject({
+        type: 'text',
+        content: 'Resumen final.',
+      });
+
+      const finalDispatch = finalMessage.renderBlocks?.[1];
+      expect(finalDispatch?.type).toBe('dispatch');
+      if (finalDispatch?.type === 'dispatch') {
+        expect(finalDispatch.status).toBe('done');
+        expect(finalDispatch.collapsed).toBe(true);
+        expect(finalDispatch.agents[0]).toMatchObject({
+          displayName: 'mais_tech_worker_one',
+          status: 'done',
+          completedAt: 2_000,
+        });
+        expect(finalDispatch.toolGroups[0]).toMatchObject({
+          groupKey: 'read',
+          status: 'done',
+          count: 1,
+        });
+      }
+    });
+
+    it('should reconcile tool_result chunks that arrive before tool_use', async () => {
+      const provider = makeMockProvider([
+        {
+          type: 'tool_result',
+          toolId: 'agent-early',
+          toolResult: 'done',
+          toolStatus: 'done',
+          completedAt: 2_000,
+        },
+        {
+          type: 'tool_use',
+          toolId: 'agent-early',
+          toolName: 'Task',
+          toolKind: 'agent',
+          toolDisplayName: 'mais_sec_worker_one',
+          toolSummary: 'Security scan: secrets, OWASP patterns',
+          toolInput: { subagent_type: 'mais_sec_worker_one' },
+          startedAt: 1_000,
+        },
+        { type: 'done' },
+      ]);
+      const engine = new ChatEngine(provider);
+
+      const finalMessage = await engine.sendMessage('Launch security agent', CONV_ID);
+      expect(finalMessage.toolUses).toHaveLength(1);
+      expect(finalMessage.toolUses?.[0]).toMatchObject({
+        id: 'agent-early',
+        kind: 'agent',
+        displayName: 'mais_sec_worker_one',
+        status: 'done',
+        startedAt: 1_000,
+        completedAt: 2_000,
+      });
+      expect(finalMessage.renderBlocks?.[0]?.type).toBe('dispatch');
+      if (finalMessage.renderBlocks?.[0]?.type === 'dispatch') {
+        expect(finalMessage.renderBlocks[0].agents[0]?.status).toBe('done');
+      }
     });
   });
 

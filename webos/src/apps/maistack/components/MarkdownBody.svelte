@@ -17,7 +17,7 @@
   marked.use({ gfm: true, breaks: true });
 
   // DOMPurify allowlist — all elements produced by standard Markdown.
-  const PURIFY: DOMPurify.Config = {
+  const PURIFY: Parameters<typeof DOMPurify.sanitize>[1] = {
     ALLOWED_TAGS: [
       'p', 'br', 'strong', 'em', 'del', 's', 'u',
       'h1', 'h2', 'h3', 'h4', 'h5', 'h6',

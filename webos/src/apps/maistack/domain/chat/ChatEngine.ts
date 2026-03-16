@@ -2,10 +2,24 @@
 // No framework deps, no I/O. ProviderAdapter injected via constructor.
 
 import type { ProviderAdapter, SendOptions, StreamChunk } from '../providers/ProviderAdapter';
-import type { Message, ToolUse } from './Message';
+import type {
+  DispatchRenderBlock,
+  Message,
+  MessageRenderBlock,
+  ToolGroup,
+  ToolKind,
+  ToolStatus,
+  ToolUse,
+} from './Message';
 import { randomUUID } from '../../utils/uuid';
 
-export type ChatEventType = 'message:start' | 'message:chunk' | 'message:done' | 'message:error' | 'history:clear';
+export type ChatEventType =
+  | 'message:start'
+  | 'message:update'
+  | 'message:chunk'
+  | 'message:done'
+  | 'message:error'
+  | 'history:clear';
 
 export interface ChatEvent {
   type: ChatEventType;
@@ -18,15 +32,22 @@ export interface ChatEvent {
 
 export type ChatEventCallback = (event: ChatEvent) => void;
 
+const TERMINAL_TOOL_STATUSES: ToolStatus[] = ['done', 'error', 'cancelled'];
+
 export class ChatEngine {
   private history: Map<string, Message[]> = new Map();
   private listeners: ChatEventCallback[] = [];
+  private cancelledConversationIds: Set<string> = new Set();
 
   constructor(private provider: ProviderAdapter) {}
 
   // Register a provider as active for a given conversation.
   setProvider(provider: ProviderAdapter): void {
     this.provider = provider;
+  }
+
+  replaceHistory(conversationId: string, messages: readonly Message[]): void {
+    this.history.set(conversationId, this.cloneMessages(messages));
   }
 
   // Subscribe to chat events (streaming chunks, errors, completion).
@@ -56,81 +77,98 @@ export class ChatEngine {
       conversationId,
     };
 
-    const history = this.history.get(conversationId) ?? [];
+    const history = this.cloneMessages(this.history.get(conversationId) ?? []);
     history.push(userMessage);
     this.history.set(conversationId, history);
 
-    // Build history for REST providers (exclude the userMessage just added).
     const historyForProvider = history
       .slice(0, -1)
       .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
     const mergedOpts: SendOptions = { ...opts, history: historyForProvider };
 
-    const assistantId = randomUUID();
-    let assistantContent = '';
-    let doneSessionId: string | undefined;
-    let toolNames: string[] = [];
-
     const assistantMessage: Message = {
-      id: assistantId,
+      id: randomUUID(),
       role: 'assistant',
       content: '',
       timestamp: Date.now(),
       conversationId,
       toolUses: [],
+      renderBlocks: [],
     };
 
-    this.emit({ type: 'message:start', message: assistantMessage, conversationId });
+    this.emit({ type: 'message:start', message: this.cloneMessage(assistantMessage), conversationId });
+
+    let doneSessionId: string | undefined;
 
     try {
       for await (const chunk of this.provider.send(content, conversationId, mergedOpts)) {
+        if (chunk.type === 'heartbeat') {
+          this.emit({ type: 'message:chunk', chunk, conversationId });
+          continue;
+        }
+
         if (chunk.type === 'text' && chunk.text !== undefined) {
-          assistantContent += chunk.text;
+          this.appendTextChunk(assistantMessage, chunk.text);
           this.emit({ type: 'message:chunk', chunk, conversationId });
-        } else if (chunk.type === 'tool_use') {
-          const toolUse: ToolUse = {
-            id: chunk.toolId ?? randomUUID(),
-            name: chunk.toolName ?? 'tool',
-            input: chunk.toolInput,
-          };
-          assistantMessage.toolUses = [...(assistantMessage.toolUses ?? []), toolUse];
-          toolNames.push(chunk.toolName ?? 'tool');
+          this.emitUpdate(assistantMessage, conversationId);
+          continue;
+        }
+
+        if (chunk.type === 'tool_use' || chunk.type === 'tool_result') {
+          this.upsertTool(assistantMessage, chunk);
           this.emit({ type: 'message:chunk', chunk, conversationId });
-        } else if (chunk.type === 'tool_result') {
-          if (assistantMessage.toolUses) {
-            assistantMessage.toolUses = assistantMessage.toolUses.map((t) =>
-              t.id === chunk.toolId ? { ...t, result: chunk.toolResult } : t,
-            );
+          this.emitUpdate(assistantMessage, conversationId);
+          if (chunk.type === 'tool_use') {
+            await this.waitForPaint();
           }
-          this.emit({ type: 'message:chunk', chunk, conversationId });
-        } else if (chunk.type === 'error') {
-          this.emit({ type: 'message:error', error: chunk.error, conversationId });
+          continue;
+        }
+
+        if (chunk.type === 'error') {
           throw new Error(chunk.error ?? 'Provider error');
-        } else if (chunk.type === 'done') {
+        }
+
+        if (chunk.type === 'done') {
           doneSessionId = chunk.sessionId;
           break;
         }
       }
     } catch (err: unknown) {
+      const cancelled = this.cancelledConversationIds.has(conversationId);
+      this.finalizeRunningTools(assistantMessage, cancelled ? 'cancelled' : 'error');
+      this.ensureFallbackContent(assistantMessage);
+      this.emitUpdate(assistantMessage, conversationId);
+
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.emit({ type: 'message:error', error: errorMsg, conversationId });
+      this.cancelledConversationIds.delete(conversationId);
       throw err;
     }
 
-    // BUG-6: tool-use-only responses leave content empty — set a placeholder.
-    if (assistantContent === '' && toolNames.length > 0) {
-      assistantContent = `[${toolNames.join(', ')}]`;
+    if (this.cancelledConversationIds.has(conversationId)) {
+      this.finalizeRunningTools(assistantMessage, 'cancelled');
+    } else {
+      this.finalizeRunningTools(assistantMessage, 'error');
     }
+    this.ensureFallbackContent(assistantMessage);
 
-    assistantMessage.content = assistantContent;
-    history.push(assistantMessage);
+    history.push(this.cloneMessage(assistantMessage));
     this.history.set(conversationId, history);
 
-    this.emit({ type: 'message:done', message: assistantMessage, conversationId, sessionId: doneSessionId });
-    return assistantMessage;
+    this.emitUpdate(assistantMessage, conversationId);
+    this.emit({
+      type: 'message:done',
+      message: this.cloneMessage(assistantMessage),
+      conversationId,
+      sessionId: doneSessionId,
+    });
+
+    this.cancelledConversationIds.delete(conversationId);
+    return this.cloneMessage(assistantMessage);
   }
 
   cancelMessage(conversationId: string): void {
+    this.cancelledConversationIds.add(conversationId);
     this.provider.cancel(conversationId);
   }
 
@@ -140,6 +178,342 @@ export class ChatEngine {
 
   clearHistory(conversationId: string): void {
     this.history.delete(conversationId);
+    this.cancelledConversationIds.delete(conversationId);
     this.emit({ type: 'history:clear', conversationId });
+  }
+
+  private emitUpdate(message: Message, conversationId: string): void {
+    this.emit({ type: 'message:update', message: this.cloneMessage(message), conversationId });
+  }
+
+  private appendTextChunk(message: Message, text: string): void {
+    if (!text) return;
+
+    message.content += text;
+    const renderBlocks = this.ensureRenderBlocks(message);
+    const lastBlock = renderBlocks[renderBlocks.length - 1];
+
+    if (lastBlock?.type === 'text') {
+      lastBlock.content += text;
+    } else {
+      renderBlocks.push({
+        type: 'text',
+        id: randomUUID(),
+        content: text,
+      });
+    }
+  }
+
+  private upsertTool(message: Message, chunk: StreamChunk): void {
+    const toolId = chunk.toolId ?? randomUUID();
+    const tools = message.toolUses ?? [];
+    const existing = tools.find((tool) => tool.id === toolId);
+    const input = chunk.toolInput ?? existing?.input ?? {};
+    const rawName = chunk.toolName ?? existing?.rawName ?? existing?.name ?? 'tool';
+    const kind = chunk.toolKind ?? existing?.kind ?? this.inferToolKind(rawName, input);
+    const displayName =
+      chunk.toolDisplayName ??
+      existing?.displayName ??
+      this.deriveToolDisplayName(kind, rawName, input, toolId);
+    const groupKey = chunk.groupKey ?? existing?.groupKey ?? this.normalizeGroupKey(rawName);
+    const summary = chunk.toolSummary ?? existing?.summary ?? this.deriveToolSummary(input);
+    const chunkStartedAt = chunk.startedAt ?? chunk.dispatchedAt;
+    const startedAt =
+      existing?.startedAt !== undefined
+        ? chunkStartedAt !== undefined
+          ? Math.min(existing.startedAt, chunkStartedAt)
+          : existing.startedAt
+        : chunkStartedAt ?? chunk.completedAt ?? Date.now();
+    const nextStatus = this.resolveToolStatus(existing, chunk);
+    const completedAt =
+      chunk.type === 'tool_result'
+        ? chunk.completedAt ?? Date.now()
+        : existing?.completedAt;
+
+    const baseTool: ToolUse = {
+      id: toolId,
+      name: rawName,
+      rawName,
+      displayName,
+      kind,
+      status: nextStatus,
+      input,
+      result: chunk.type === 'tool_result' ? chunk.toolResult : existing?.result,
+      startedAt,
+      completedAt,
+      groupKey,
+      dispatchId: existing?.dispatchId ?? chunk.dispatchId,
+      summary,
+    };
+
+    if (!baseTool.dispatchId) {
+      baseTool.dispatchId = this.resolveDispatchId(message, baseTool);
+    } else {
+      this.ensureDispatchBlock(message, baseTool.dispatchId, baseTool.startedAt ?? Date.now());
+    }
+
+    if (existing) {
+      Object.assign(existing, baseTool);
+    } else {
+      tools.push(baseTool);
+      message.toolUses = tools;
+    }
+
+    this.syncDispatchBlocks(message);
+  }
+
+  private resolveDispatchId(message: Message, tool: ToolUse): string {
+    const renderBlocks = this.ensureRenderBlocks(message);
+    const openDispatch = [...renderBlocks]
+      .reverse()
+      .find((block): block is DispatchRenderBlock => block.type === 'dispatch' && block.status === 'running');
+
+    if (openDispatch) {
+      return openDispatch.dispatchId;
+    }
+
+    const dispatchId = randomUUID();
+    this.ensureDispatchBlock(message, dispatchId, tool.startedAt ?? Date.now());
+    return dispatchId;
+  }
+
+  private ensureDispatchBlock(message: Message, dispatchId: string, startedAt: number): DispatchRenderBlock {
+    const renderBlocks = this.ensureRenderBlocks(message);
+    const existing = renderBlocks.find(
+      (block): block is DispatchRenderBlock => block.type === 'dispatch' && block.dispatchId === dispatchId,
+    );
+    if (existing) return existing;
+
+    const block: DispatchRenderBlock = {
+      type: 'dispatch',
+      dispatchId,
+      status: 'running',
+      startedAt,
+      collapsed: false,
+      agents: [],
+      toolGroups: [],
+    };
+    renderBlocks.push(block);
+    return block;
+  }
+
+  private syncDispatchBlocks(message: Message): void {
+    const renderBlocks = this.ensureRenderBlocks(message);
+    const tools = message.toolUses ?? [];
+
+    for (const block of renderBlocks) {
+      if (block.type !== 'dispatch') continue;
+
+      const blockTools = tools.filter((tool) => tool.dispatchId === block.dispatchId);
+      if (blockTools.length === 0) continue;
+
+      const agents = blockTools.filter((tool) => (tool.kind ?? 'tool') === 'agent');
+      const nonAgentTools = blockTools.filter((tool) => (tool.kind ?? 'tool') !== 'agent');
+      const startedAt = Math.min(...blockTools.map((tool) => tool.startedAt ?? block.startedAt));
+      const completedAt = this.resolveCompletedAt(agents.length > 0 ? agents : blockTools);
+      const dispatchStatus = this.deriveDispatchStatus(agents.length > 0 ? agents : blockTools);
+
+      block.startedAt = startedAt;
+      block.completedAt = completedAt;
+      block.status = dispatchStatus;
+      block.collapsed = agents.length > 0 && dispatchStatus !== 'running';
+      block.agents = agents.map((tool) => ({ ...tool }));
+      block.toolGroups = this.buildToolGroups(nonAgentTools);
+    }
+  }
+
+  private buildToolGroups(tools: ToolUse[]): ToolGroup[] {
+    const groups = new Map<string, ToolGroup>();
+
+    for (const tool of tools) {
+      const key = tool.groupKey ?? this.normalizeGroupKey(tool.rawName ?? tool.name);
+      const existing = groups.get(key);
+      const status = tool.status ?? 'running';
+      const displayName = tool.displayName ?? tool.rawName ?? tool.name;
+
+      if (!existing) {
+        groups.set(key, {
+          groupKey: key,
+          displayName,
+          count: 1,
+          runningCount: status === 'running' ? 1 : 0,
+          doneCount: status === 'done' ? 1 : 0,
+          errorCount: status === 'error' ? 1 : 0,
+          cancelledCount: status === 'cancelled' ? 1 : 0,
+          status,
+          toolIds: [tool.id],
+        });
+        continue;
+      }
+
+      existing.count += 1;
+      existing.runningCount += status === 'running' ? 1 : 0;
+      existing.doneCount += status === 'done' ? 1 : 0;
+      existing.errorCount += status === 'error' ? 1 : 0;
+      existing.cancelledCount += status === 'cancelled' ? 1 : 0;
+      existing.toolIds.push(tool.id);
+      existing.status = this.deriveGroupStatus(existing);
+    }
+
+    return Array.from(groups.values());
+  }
+
+  private deriveGroupStatus(group: ToolGroup): ToolStatus {
+    if (group.runningCount > 0) return 'running';
+    if (group.errorCount > 0) return 'error';
+    if (group.cancelledCount > 0) return 'cancelled';
+    return 'done';
+  }
+
+  private deriveDispatchStatus(tools: ToolUse[]): ToolStatus {
+    if (tools.some((tool) => !this.isTerminalStatus(tool.status))) {
+      return 'running';
+    }
+    if (tools.some((tool) => tool.status === 'error')) {
+      return 'error';
+    }
+    if (tools.some((tool) => tool.status === 'cancelled')) {
+      return 'cancelled';
+    }
+    return 'done';
+  }
+
+  private finalizeRunningTools(message: Message, status: ToolStatus): void {
+    const now = Date.now();
+    const tools = message.toolUses ?? [];
+    let changed = false;
+
+    for (const tool of tools) {
+      if (this.isTerminalStatus(tool.status)) continue;
+      tool.status = status;
+      tool.completedAt = now;
+      changed = true;
+    }
+
+    if (changed) {
+      this.syncDispatchBlocks(message);
+    }
+  }
+
+  private ensureFallbackContent(message: Message): void {
+    if (message.content.trim().length > 0) return;
+
+    const agents = (message.toolUses ?? []).filter((tool) => (tool.kind ?? 'tool') === 'agent');
+    if (agents.length > 0) {
+      message.content = `[${agents.map((tool) => tool.displayName ?? tool.name).join(', ')}]`;
+      return;
+    }
+
+    const tools = (message.toolUses ?? []).filter((tool) => (tool.kind ?? 'tool') !== 'agent');
+    if (tools.length > 0) {
+      message.content = `[${tools.map((tool) => tool.displayName ?? tool.name).join(', ')}]`;
+    }
+  }
+
+  private resolveCompletedAt(tools: ToolUse[]): number | undefined {
+    if (tools.length === 0 || tools.some((tool) => !this.isTerminalStatus(tool.status))) {
+      return undefined;
+    }
+    return Math.max(...tools.map((tool) => tool.completedAt ?? tool.startedAt ?? Date.now()));
+  }
+
+  private resolveToolStatus(existing: ToolUse | undefined, chunk: StreamChunk): ToolStatus {
+    if (chunk.type === 'tool_result') {
+      return chunk.toolStatus ?? 'done';
+    }
+
+    if (this.isTerminalStatus(existing?.status)) {
+      return existing!.status!;
+    }
+
+    return chunk.toolStatus ?? 'running';
+  }
+
+  private inferToolKind(rawName: string, input: unknown): ToolKind {
+    if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
+      return 'agent';
+    }
+
+    if (input && typeof input === 'object') {
+      const record = input as Record<string, unknown>;
+      if (
+        typeof record['subagent_type'] === 'string' ||
+        typeof record['subject'] === 'string'
+      ) {
+        return 'agent';
+      }
+    }
+
+    return 'tool';
+  }
+
+  private deriveToolDisplayName(
+    kind: ToolKind,
+    rawName: string,
+    input: unknown,
+    toolId: string,
+  ): string {
+    if (input && typeof input === 'object') {
+      const record = input as Record<string, unknown>;
+      const preferred =
+        record['subagent_type'] ??
+        record['name'] ??
+        record['subject'];
+      if (typeof preferred === 'string' && preferred.trim().length > 0) {
+        return preferred;
+      }
+    }
+
+    if (kind === 'agent') {
+      return `agent:${toolId.slice(0, 8)}`;
+    }
+
+    return rawName;
+  }
+
+  private deriveToolSummary(input: unknown): string | undefined {
+    if (!input || typeof input !== 'object') return undefined;
+    const record = input as Record<string, unknown>;
+    const summary = record['description'] ?? record['prompt'] ?? record['subject'];
+    if (typeof summary !== 'string' || summary.trim().length === 0) {
+      return undefined;
+    }
+    return summary.length > 90 ? `${summary.slice(0, 87)}...` : summary;
+  }
+
+  private normalizeGroupKey(rawName: string): string {
+    return rawName.trim().toLowerCase().replace(/\s+/g, '-');
+  }
+
+  private isTerminalStatus(status: ToolStatus | undefined): boolean {
+    return status !== undefined && TERMINAL_TOOL_STATUSES.includes(status);
+  }
+
+  private ensureRenderBlocks(message: Message): MessageRenderBlock[] {
+    if (!message.renderBlocks) {
+      message.renderBlocks = [];
+    }
+    return message.renderBlocks;
+  }
+
+  private cloneMessages(messages: readonly Message[]): Message[] {
+    return messages.map((message) => this.cloneMessage(message));
+  }
+
+  private cloneMessage(message: Message): Message {
+    if (typeof structuredClone === 'function') {
+      return structuredClone(message);
+    }
+    return JSON.parse(JSON.stringify(message)) as Message;
+  }
+
+  private async waitForPaint(): Promise<void> {
+    if (typeof requestAnimationFrame === 'function') {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => resolve());
+      });
+      return;
+    }
+    await Promise.resolve();
   }
 }
