@@ -155,12 +155,14 @@ export class ShellDock {
     this.el.style.cssText = [
       'position: fixed',
       'bottom: var(--os-space-3)',
-      'left: 50%',
-      'transform: translateX(-50%)',
+      'left: 0',
+      'right: 0',
+      'transform: translateX(0)',
       'z-index: 5000',
       'display: flex',
       'align-items: flex-end',
-      'padding: var(--os-space-2)',
+      'justify-content: center',
+      'padding: var(--os-space-2) var(--os-space-4)',
       'gap: var(--os-space-2)',
       'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
     ].join(';');
@@ -188,10 +190,10 @@ export class ShellDock {
     switch (pos) {
       case 'bottom':
         this.el.style.bottom = 'var(--os-space-3)';
-        this.el.style.left = '50%';
-        this.el.style.right = 'auto';
+        this.el.style.left = '0';
+        this.el.style.right = '0';
         this.el.style.top = 'auto';
-        this.el.style.transform = 'translateX(-50%)';
+        this.el.style.transform = 'translateX(0)';
         this.el.style.flexDirection = 'row';
         if (this.hoverZone) {
           this.hoverZone.style.bottom = '0';
@@ -306,16 +308,16 @@ export class ShellDock {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
-    this.el.style.transform = 'translateX(-50%) translateY(0)';
+    this.el.style.transform = 'translateY(0)';
   }
 
   private scheduleHide(): void {
     if (this.hideTimer !== null) clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => this.hideDock(), 2000);
+    this.hideTimer = setTimeout(() => this.hideDock(), 1000);
   }
 
   private hideDock(): void {
-    this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
+    this.el.style.transform = 'translateY(calc(100% + 12px))';
   }
 
   private renderIcon(app: AppManifest): void {
