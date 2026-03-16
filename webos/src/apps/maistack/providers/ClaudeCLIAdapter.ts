@@ -39,6 +39,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const args: string[] = [
       '--dangerously-skip-permissions',
       '--output-format', 'stream-json',
+      '--verbose',
       '--print',
     ];
     if (opts?.model) {

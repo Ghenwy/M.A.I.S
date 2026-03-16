@@ -29,6 +29,7 @@ export function streamShell(
     const child = childProcess.spawn(cmd, args, {
       cwd,
       env: { ...cleanEnv, TERM: 'dumb' },
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
 
     child.stdout.setEncoding('utf8');
