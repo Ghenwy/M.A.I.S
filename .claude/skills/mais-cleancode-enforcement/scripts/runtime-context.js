@@ -203,30 +203,31 @@ function detectContextProfiles(files) {
 }
 
 function findNearestPackageJson(files) {
-  const candidates = new Set();
-
+  const baseDirs = new Set();
   for (const file of files) {
-    const baseDir = fs.existsSync(file) && fs.statSync(file).isDirectory()
-      ? file
-      : path.dirname(file);
-    let current = baseDir;
+    baseDirs.add(
+      fs.existsSync(file) && fs.statSync(file).isDirectory()
+        ? file : path.dirname(file)
+    );
+  }
 
+  let bestPath = null;
+  let bestDepth = -1;
+  for (const dir of baseDirs) {
+    let current = dir;
     while (current && current.startsWith(PROJECT_ROOT)) {
-      candidates.add(current);
+      const pkgPath = path.join(current, 'package.json');
+      if (fs.existsSync(pkgPath)) {
+        const depth = current.split(path.sep).length;
+        if (depth > bestDepth) { bestPath = pkgPath; bestDepth = depth; }
+        break;
+      }
       const parent = path.dirname(current);
       if (parent === current) break;
       current = parent;
     }
   }
-
-  for (const dir of candidates) {
-    const pkgPath = path.join(dir, 'package.json');
-    if (fs.existsSync(pkgPath)) {
-      return pkgPath;
-    }
-  }
-
-  return null;
+  return bestPath;
 }
 
 function loadAppliedProfiles(primaryProfile, contextProfiles) {

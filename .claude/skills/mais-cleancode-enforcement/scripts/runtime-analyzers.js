@@ -1,5 +1,6 @@
 'use strict';
 
+const fs = require('fs');
 const path = require('path');
 
 const JS_TS_EXTENSIONS = new Set([
@@ -68,7 +69,6 @@ function analyzeFiles(files, primaryProfile, gates, toProjectPath) {
 }
 
 function analyzeJsTsFile(filePath, primaryProfile, gates, toProjectPath) {
-  const fs = require('fs');
   const content = fs.readFileSync(filePath, 'utf8');
   const relPath = toProjectPath(filePath);
   const findings = [];
@@ -110,7 +110,7 @@ function addModuleFindings(content, stripped, relPath, gates, findings) {
   if (moduleNesting > (gates.nesting_depth_limit || 5)) {
     findings.push(createFinding(
       'high',
-      'GEN-COMPLEXITY-001',
+      'GEN-NESTING-001',
       relPath,
       `Module nesting depth exceeds ${gates.nesting_depth_limit || 5}.`,
       `${moduleNesting}`
@@ -149,7 +149,7 @@ function checkGate(value, limit, severity, ruleId, relPath, message, findings) {
 function addFunctionFindings(functions, relPath, gates, findings) {
   for (const fn of functions) {
     const fnBody = fn.body.join('\n');
-    const fnStripped = stripCommentsAndStrings(fnBody);
+    const fnStripped = fn.bodyStripped.join('\n');
     const fnLines = countNonBlankLines(fnBody);
     const fnCcn = estimateCCN(fnStripped);
     const fnNesting = estimateMaxNesting(fnStripped);
@@ -160,11 +160,11 @@ function addFunctionFindings(functions, relPath, gates, findings) {
     const paramLimit = gates.max_params_per_fn || 5;
     const stmtLimit = gates.max_statements_per_fn || 50;
 
-    checkGate(fnLines, sizeLimit, 'high', 'GEN-COMPLEXITY-001', relPath,
+    checkGate(fnLines, sizeLimit, 'high', 'GEN-FUNC-SIZE-001', relPath,
       `Function ${fn.name} exceeds ${sizeLimit} non-blank lines.`, findings);
-    checkGate(fnCcn, ccnLimit, 'high', 'GEN-COMPLEXITY-001', relPath,
+    checkGate(fnCcn, ccnLimit, 'high', 'GEN-CCN-001', relPath,
       `Function ${fn.name} exceeds CCN ${ccnLimit}.`, findings);
-    checkGate(fnNesting, nestLimit, 'high', 'GEN-COMPLEXITY-001', relPath,
+    checkGate(fnNesting, nestLimit, 'high', 'GEN-NESTING-001', relPath,
       `Function ${fn.name} exceeds nesting depth ${nestLimit}.`, findings);
     checkGate(fn.paramCount, paramLimit, 'medium', 'GEN-PARAMS-001', relPath,
       `Function ${fn.name} exceeds ${paramLimit} parameters.`, findings);
@@ -176,20 +176,12 @@ function addFunctionFindings(functions, relPath, gates, findings) {
 function analyzeTypeScriptPatterns(content, stripped, relPath, gates) {
   const findings = [];
 
-  const asAnyCount = countRegex(stripped, /\bas\s+any\b/g);
-  const asUnknownAsCount = countRegex(stripped, /\bas\s+unknown\s+as\b/g);
-
-  const explicitAnyPatterns = [
-    /:\s*any\b/g,
-    /<\s*any\s*>/g,
-    /\bArray<\s*any\s*>/g,
-    /\bPromise<\s*any\s*>/g,
-    /\bany\[\]/g
-  ];
-
-  let anyCount = asAnyCount + asUnknownAsCount;
-  for (const pattern of explicitAnyPatterns) {
-    anyCount += countRegex(stripped, pattern);
+  let anyCount = 0;
+  let unsafeCastCount = 0;
+  const anyRx = /\bas\s+any\b|\bas\s+unknown\s+as\b|:\s*any\b|<\s*any\s*>|\bArray<\s*any\s*>|\bPromise<\s*any\s*>|\bany\[\]/g;
+  for (const m of stripped.matchAll(anyRx)) {
+    anyCount++;
+    if (m[0].startsWith('as ')) unsafeCastCount++;
   }
 
   const typedSiteCount =
@@ -219,7 +211,6 @@ function analyzeTypeScriptPatterns(content, stripped, relPath, gates) {
     ));
   }
 
-  const unsafeCastCount = asAnyCount + asUnknownAsCount;
   if (unsafeCastCount > 0) {
     findings.push(createFinding(
       'high',
@@ -273,13 +264,14 @@ function extractFunctions(content, stripped) {
     if (!current) {
       const name = matchFunctionName(sLine, patterns);
       if (name) {
-        current = { name, body: [rawLine], paramCount: estimateParamCount(rawLine) };
+        current = { name, body: [rawLine], bodyStripped: [sLine], paramCount: estimateParamCount(rawLine) };
         braceDepth = 0;
         parenDepth = 0;
         waitingForBody = true;
       }
     } else {
       current.body.push(rawLine);
+      current.bodyStripped.push(sLine);
     }
 
     if (!current) continue;
@@ -489,7 +481,8 @@ function countNonBlankLines(content) {
 function estimateCCN(stripped) {
   const branchKeywords = countRegex(stripped, /\b(if|for|while|case|catch|switch)\b/g);
   const logicalOps = countRegex(stripped, /&&|\|\||\?\?/g);
-  return 1 + branchKeywords + logicalOps;
+  const ternaryOps = countRegex(stripped, /(?<!\?)\?(?!\?|\.)/g);
+  return 1 + branchKeywords + logicalOps + ternaryOps;
 }
 
 function estimateMaxNesting(stripped) {
@@ -505,13 +498,7 @@ function estimateMaxNesting(stripped) {
 }
 
 function countStatements(stripped) {
-  const lines = stripped.split('\n');
-  let count = 0;
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (trimmed.endsWith(';')) count += 1;
-  }
-  return count;
+  return countRegex(stripped, /;/g);
 }
 
 function countRegex(content, pattern) {
