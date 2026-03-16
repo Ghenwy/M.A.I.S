@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-16T11:17:34.307Z",
+  "generated": "2026-03-16T14:36:21.885Z",
   "version": "1.0.0",
-  "totalSkills": 30,
+  "totalSkills": 31,
   "summary": {
     "byCategory": {
       "frontend": 2,
@@ -10,7 +10,8 @@
       "architecture": 3,
       "ops": 2,
       "research": 3,
-      "automation": 17
+      "automation": 17,
+      "other": 1
     }
   },
   "categories": [
@@ -165,7 +166,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 0
+      "count": 1
     }
   ],
   "skills": [
@@ -173,23 +174,10 @@
       "name": "mais-frontend-design-patterns",
       "category": "frontend",
       "secondaryCategory": null,
-      "description": "Frontend implementation skill for React/Next.js under MAIS+ identity. Use when building or refactoring components, custom hooks, state management, and performance-sensitive interfaces. Typical cases: build a reusable card and tabs system, refactor dashboard state with context + reducer. Use by invoking the skill and applying sections for design tokens, component patterns, hooks, state, performance...",
+      "description": "Frontend implementation skill for React/Next.js/Svelte under MAIS+ identity. ALWAYS invoke when building or refactoring UI components, implementing custom hooks, managing state, optimising performance, or fixing accessibility. ES key patterns: componente React, componente Svelte, crear componente, refactorizar componente, hook personalizado, hook de React, estado global, gestionar estado, context ...",
       "purpose": "Frontend implementation skill for React/Next",
-      "useCases": [
-        "building or refactoring components",
-        "custom hooks",
-        "state management",
-        "performance-sensitive interfaces",
-        "build a reusable card",
-        "tabs system",
-        "refactor dashboard state with context + reducer"
-      ],
-      "capabilities": [
-        "composition/compound patterns",
-        "memoization guidance",
-        "keyboard/focus behavior",
-        "token-based styling."
-      ],
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-frontend-design-patterns",
         "tool": "Skill",
@@ -227,25 +215,10 @@
       "name": "mais-backend-mastery",
       "category": "backend",
       "secondaryCategory": null,
-      "description": "Backend mastery skill for senior engineers architecting scalable systems. Use when designing APIs, implementing security, optimizing databases, or leading backend teams. Typical cases: microservices architecture, event-driven design, OAuth 2.1 + JWT, PostgreSQL optimization, Redis caching, CI/CD pipelines. Use by invoking skill with architecture context. Capabilities include CQRS, Saga, circuit br...",
-      "purpose": "Backend mastery skill for senior engineers architecting scalable systems",
-      "useCases": [
-        "designing APIs",
-        "implementing security",
-        "optimizing databases",
-        "or leading backend teams",
-        "microservices architecture",
-        "event-driven design",
-        "OAuth 2"
-      ],
-      "capabilities": [
-        "CQRS",
-        "Saga",
-        "circuit breakers",
-        "rate limiting",
-        "distributed tracing",
-        "2025 security standards with MAIS+ quality."
-      ],
+      "description": "Backend mastery skill for senior engineers architecting scalable systems under MAIS+ standards. ALWAYS invoke when building or designing any backend component, API, authentication, caching, messaging, or reliability layer. ES key patterns: diseñar API, diseño de API, endpoint REST, GraphQL servidor, gRPC servicio, implementar autenticacion, autorizacion, JWT, OAuth 2.1, PKCE, refresh token, RBAC, ...",
+      "purpose": "Backend mastery skill for senior engineers architecting scalable systems under MAIS+ standards",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-backend-mastery",
         "tool": "Skill",
@@ -270,7 +243,7 @@
       "name": "mais-typescript",
       "category": "languages",
       "secondaryCategory": null,
-      "description": "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards.",
+      "description": "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards. Trigger on Spanish: tipado avanzado TypeScript, tipos condicionales, genericos TypeScript, utility type...",
       "purpose": "Master TypeScript's advanced type system including generics, conditional types, mapped types,...",
       "useCases": [
         "implementing complex type logic",
@@ -288,18 +261,9 @@
       "name": "mais-design-system-intelligence",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns. TRIGGER whenever: checking contrast, glassmorphism, touch targets, animations, responsive design, color tokens, spacing, font size, WCAG compliance, dashboard review, pre-launch checklist, brandbook guidelines, UI standards, visual QA. Typical cases: review this dashboard, check contrast, vali...",
-      "purpose": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns",
-      "useCases": [
-        "review this dashboard",
-        "check contrast",
-        "validate accessibility",
-        "detect anti-patterns",
-        "define tokens",
-        "QA the interface",
-        "accessibility audit",
-        "visual consistency check"
-      ],
+      "description": "Design-system QA y revision UI/UX para MAIS+. SIEMPRE invocar cuando el usuario mencione: sistema de diseno, revision de diseno, diseno del sistema, auditoria de accesibilidad, auditoria a11y, verificar contraste, revisar tokens, tokens de diseno, revision visual, QA visual, auditoria UI, revision de interfaz, revision pre-lanzamiento, checklist de lanzamiento, validar accesibilidad, tipografia, m...",
+      "purpose": "Design-system QA y revision UI/UX para MAIS+",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-design-system-intelligence",
@@ -311,8 +275,8 @@
       "name": "mais-ui-a11y-tools",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker. Use for accessibility automation.",
-      "purpose": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker",
+      "description": "UI accessibility tooling for MAIS+ projects: contrast checker (WCAG AA/AAA), RTL issue detector, and focus visible checker. TRIGGER when user needs: accessibility audit, auditoria de accesibilidad, verificar contraste de colores, check color contrast, detectar problemas RTL, detect RTL layout issues, verificar indicadores de foco, check focus indicators, WCAG compliance, cumplimiento WCAG, accesib...",
+      "purpose": "UI accessibility tooling for MAIS+ projects: contrast checker (WCAG AA/AAA), RTL issue detector, and focus visible checker",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -325,13 +289,9 @@
       "name": "senior-architect",
       "category": "architecture",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions.",
-      "purpose": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions",
-      "useCases": [
-        "you need deep architecture assessment with debt",
-        "ADRs",
-        "system-level remediation actions"
-      ],
+      "description": "Architecture assessment for MAIS+. ALWAYS invoke when: codebase needs architecture evaluation, technical debt needs quantification, ADRs need generation, a PR needs architecture review, or pattern recommendations are required. ES key patterns: arquitectura, deuda tecnica, deuda arquitectonica, assessment de arquitectura, evaluar arquitectura, analisis arquitectonico, mapa de arquitectura, revision...",
+      "purpose": "Architecture assessment for MAIS+",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/senior-architect",
@@ -360,7 +320,8 @@
         "error budget tracking",
         "rollback validation",
         "incident coordination",
-        "deterministic status decisions."
+        "deterministic status decisions. Trigger on Spanish: fiabilidad del sistema",
+        "confiabilidad del sistema"
       ],
       "invocation": {
         "cli": "/mais-ops-reliability",
@@ -372,7 +333,7 @@
       "name": "mais-playwright",
       "category": "ops",
       "secondaryCategory": null,
-      "description": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards.",
+      "description": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards. Trigger on Spanish: automatizacion de navegador, pruebas E2E, captura de pantalla, screenshot, flujo de usuario, test de interfaz, automatizacion web, tests...",
       "purpose": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture",
       "useCases": [
         "automating browser flows",
@@ -391,7 +352,7 @@
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, vale la pena), investigates before committing, or asks about community consensus. Key patterns: 'vs' comparison, 'should I use/choose', 'worth it', 'inv...",
+      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, worth migrating), investigates before committing, asks for community consensus, wants benchmark or pros/cons analysis. ES key patterns: comparar, compar...",
       "purpose": "Deep research for technology decisions with evidence, citations, and recommendations",
       "useCases": [],
       "capabilities": [],
@@ -458,11 +419,9 @@
       "name": "changelog",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates.",
-      "purpose": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates",
-      "useCases": [
-        "you need to generate or update a changelog from git history with quality gates"
-      ],
+      "description": "Generate and maintain changelogs automatically from git history with quality gates. TRIGGER when user needs: generar changelog, actualiza CHANGELOG, genera notas de version, registrar cambios de git, conventional commits validation, historial de commits, actualizar CHANGELOG.md, log de cambios, release notes, version history, historial de versiones, commit history analysis, generate changelog, upd...",
+      "purpose": "Generate and maintain changelogs automatically from git history with quality gates",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/changelog",
@@ -502,25 +461,10 @@
       "name": "mais-cleancode-enforcement",
       "category": "automation",
       "secondaryCategory": "architecture",
-      "description": "CleanCode enforcement and behavior-preserving refactor gate for MAIS+ projects. Use when: clean code audits, cleancode rules, code quality gates, CCN/complexity reduction, long functions, large modules, nesting depth, TypeScript any or ts-ignore cleanup, diff approval, or applying .claude/core/cleanCode/*.yaml to code. Capabilities include: profile resolution, JS/TS runtime checks, coverage-gap re...",
-      "purpose": "CleanCode enforcement and behavior-preserving refactor gate for MAIS+ projects",
-      "useCases": [
-        "clean code audits",
-        "cleancode rules",
-        "code quality gates",
-        "CCN/complexity reduction",
-        "long functions",
-        "large modules",
-        "nesting depth",
-        "TypeScript any or ts-ignore cleanup"
-      ],
-      "capabilities": [
-        "profile resolution",
-        "JS/TS runtime checks",
-        "coverage-gap reporting",
-        "PASS/WARN/BLOCK/ESCALATE verdicts",
-        "report generation."
-      ],
+      "description": "CleanCode enforcement and quality gate for ALL code work in MAIS+ projects. ALWAYS invoke before completing any implementation, fix, bug fix, development, or refactor task — in Spanish or English. Auto-trigger on: fix, arregla, bug, implement, implementa, develop, desarrolla, create, crea, feature, refactor, component, API, function, module, endpoint, service, or any task involving code changes. C...",
+      "purpose": "CleanCode enforcement and quality gate for ALL code work in MAIS+ projects",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-cleancode-enforcement",
         "tool": "Skill",
@@ -531,8 +475,8 @@
       "name": "mais-code-analysis",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Code analysis tooling: dead code finder, memory leak detector, duplication finder. Use for code quality automation.",
-      "purpose": "Code analysis tooling: dead code finder, memory leak detector, duplication finder",
+      "description": ">-",
+      "purpose": ">...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -545,14 +489,9 @@
       "name": "mais-context",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Context management skill for MAIS+ Framework. Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management, memory compression, TF-IDF search, and context health monitoring. Use when managing memory files, compressing context, searching memory entries, or checking context health.",
-      "purpose": "Context management skill for MAIS+ Framework",
-      "useCases": [
-        "managing memory files",
-        "compressing context",
-        "searching memory entries",
-        "or checking context health"
-      ],
+      "description": "Gestión y mantenimiento del contexto MAIS+. SIEMPRE invocar cuando el usuario mencione: gestión de contexto, gestionar contexto, comprimir contexto, comprimir memoria, compresión de contexto, compresión de memoria, contexto lleno, contexto saturado, memoria saturada, limpiar contexto, limpiar memoria, salud del contexto, health del contexto, estado del contexto, buscar en memoria, buscar conocimie...",
+      "purpose": "Gestión y mantenimiento del contexto MAIS+",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-context",
@@ -578,20 +517,10 @@
       "name": "mais-dispatching-parallel-agents",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Parallel agent dispatch for MAIS+. Use when: 3+ independent tasks, parallel execution needed, multi-domain work. Features: load balancing, retry, result synthesis, metrics, conflict detection.",
+      "description": "Parallel agent dispatch for MAIS+. ALWAYS invoke when: 3+ independent tasks need concurrent execution, work can be split by domain/module/file, user wants multiple agents working simultaneously, or a speed-up via parallelism is needed. ES key patterns: despachar agentes, ejecutar en paralelo, agentes en paralelo, tareas en paralelo, paralelizar, multiples agentes, distribuir trabajo, simultaneo, l...",
       "purpose": "Parallel agent dispatch for MAIS+",
-      "useCases": [
-        "3+ independent tasks",
-        "parallel execution needed",
-        "multi-domain work"
-      ],
-      "capabilities": [
-        "load balancing",
-        "retry",
-        "result synthesis",
-        "metrics",
-        "conflict detection."
-      ],
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-dispatching-parallel-agents",
         "tool": "Skill",
@@ -673,8 +602,8 @@
       "name": "mais-quality-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring. Use for QA automation.",
-      "purpose": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring",
+      "description": "QA tooling: 9 tools for test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug patterns, quality scoring, and duplicate detection. ALWAYS invoke when the user needs to analyze or improve test quality, generate tests for a module, detect flaky or unstable tests, analyze coverage data, assess test pyramid health, find duplicate tests, calculate a quality score, de...",
+      "purpose": "QA tooling: 9 tools for test generation, flaky detection, mutation testing, coverage trends,...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -687,8 +616,8 @@
       "name": "mais-security-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor. Use for security automation.",
-      "purpose": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor",
+      "description": "Security automation for MAIS+ projects: pentest executor, secrets drift scanner, compliance evidence generator, CVE prioritizer, HTTP headers checker, dependency counter, and permission auditor. TRIGGER when user needs: security audit, audit de seguridad, escaneo de secretos, scan secrets, priorizar CVEs, CVE prioritization, verificar headers HTTP, check security headers, generar evidencia de comp...",
+      "purpose": "Security automation for MAIS+ projects: pentest executor, secrets drift scanner, compliance...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -737,6 +666,20 @@
         "cli": "/remote-sync",
         "tool": "Skill",
         "args": "skill: \"remote-sync\""
+      }
+    },
+    {
+      "name": "mais-critical-memory",
+      "category": "other",
+      "secondaryCategory": null,
+      "description": "|",
+      "purpose": "...",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-critical-memory",
+        "tool": "Skill",
+        "args": "skill: \"mais-critical-memory\""
       }
     }
   ]
