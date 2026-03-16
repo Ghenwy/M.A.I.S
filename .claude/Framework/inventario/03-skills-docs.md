@@ -4,32 +4,26 @@
 
 ---
 
-## Skills (37)
+## Skills (30)
 
-### Frontend (4)
+### Frontend (2)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-frontend-design-patterns | React/Next.js patterns, hooks, composition | - |
-| mais-shadcn-compact | shadcn/ui integration, components | components.md, patterns.md, quick-reference.md |
 | mais-tailwind-complete | Tailwind v4, @theme directive | - |
-| mais-frontend-slides | HTML slides, viewport fitting | REFERENCES.md |
 
-### Backend (2)
+### Backend (1)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-backend-mastery | API, DB, security, OWASP 2025 | REFERENCES.md |
-| senior-backend | Production review, patterns | api_design_patterns.md, backend_security_practices.md, database_optimization_guide.md |
 
-### Languages (5)
+### Languages (1)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-typescript | Advanced TS, strict mode, patterns | REFERENCES.md |
-| mais-python | Style, ruff, mypy, async | REFERENCES.md |
-| mais-java | Spring Boot, JPA, WebFlux | spring-boot-setup.md, spring-security.md, jpa-optimization.md, testing-patterns.md, reactive-webflux.md |
-| mais-js | Node.js, ES modules | - |
 | **mais-telegram** | **Telegram bot daemon management** | **SKILL.md** |
 
 ### Architecture & Design (3)
@@ -47,17 +41,15 @@
 | mais-ops-reliability | SRE, SLO/SLI, incident management | - |
 | mais-playwright | E2E testing, browser automation | REFERENCES.md |
 
-### Research & Planning (5)
+### Research & Planning (3)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
 | mais-deepresearch | Deep research, citations, consensus | PLAYBOOK.md |
 | mais-deepresearchmicro | Quick facts, micro research | PLAYBOOK.md |
 | mais-game-changing-features | 10x analysis, game-changers | README.md |
-| mais-brainstorming | Ideation, creative sessions | README.md |
-| mais-planning-tools | Plan tracking, complexity analysis | - |
 
-### Automation & Tooling (14)
+### Automation & Tooling (20)
 
 | Skill | Proposito | Referencias |
 |-------|-----------|-------------|
@@ -69,19 +61,11 @@
 | mais-code-analysis | Dead code, leak detection | - |
 | mais-quality-tools | Test generation, coverage | - |
 | mais-security-tools | Pentest, compliance scanning | - |
-| mais-enhance | Prompt enhancement MAIS-PROMPTS | - |
 | mais-learn | Extract learnings to memory | - |
 | mais-context | Context management orchestrator | - |
 | mais-council | Multi-agent council debates | SKILL.md |
 | mais-skill-creator | Create new skills from spec | SKILL.md |
 | remote-sync | Remote sync operations | SKILL.md |
-
-### Other (2)
-
-| Skill | Proposito | Referencias |
-|-------|-----------|-------------|
-| mais-astro | Astro framework, islands architecture | components.md, client-directives.md, content-collections.md, routing.md, ssr-adapters.md |
-| senior-frontend | Senior frontend review and patterns | - |
 
 ---
 
@@ -224,7 +208,7 @@
 |-----------|----------|-------------|
 | Agent specs | 22 | ~4,500 |
 | Command specs | 13 | ~2,600 |
-| Skill specs | 40+ | ~13,000 |
+| Skill specs | 30+ | ~9,000 |
 | Core docs | 15 | ~3,000 |
 | Rules | 5 | ~500 |
 | Framework outputs | 25+ | ~5,000 |

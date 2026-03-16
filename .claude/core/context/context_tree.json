@@ -31,8 +31,8 @@
       "description": "SKILLS - MAIS+ Framework v10.3.2",
       "lines": 47,
       "last_modified": "2026-03-16T03:52:19.136Z",
-      "count": 41,
-      "categories": "### Categories\n- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns\n- Backend (2): API, database, security, microservices, architecture\n- Languages (5): TypeScript, Python, Java, JavaScript, Node.js\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (5): Deep research, quick facts, ideation, planning\n- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement\n- Other (2): Astro framework, frontend review"
+      "count": 30,
+      "categories": "### Categories\n- Frontend (2): React, CSS, Tailwind, component patterns\n- Backend (1): API, database, security, microservices, architecture\n- Languages (1): TypeScript\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (2): Deep research, quick facts, game-changing features\n- Automation (19): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement"
     },
     "core": {
       "path": ".claude/core/CLAUDE.md",

@@ -214,36 +214,12 @@
       "path": ".claude/skills/mais-frontend-design-patterns/SKILL.md"
     },
     {
-      "name": "mais-frontend-slides",
-      "path": ".claude/skills/mais-frontend-slides/SKILL.md"
-    },
-    {
-      "name": "mais-shadcn-compact",
-      "path": ".claude/skills/mais-shadcn-compact/SKILL.md"
-    },
-    {
       "name": "mais-tailwind-complete",
       "path": ".claude/skills/mais-tailwind-complete/SKILL.md"
     },
     {
       "name": "mais-backend-mastery",
       "path": ".claude/skills/mais-backend-mastery/SKILL.md"
-    },
-    {
-      "name": "senior-backend",
-      "path": ".claude/skills/senior-backend/SKILL.md"
-    },
-    {
-      "name": "mais-java",
-      "path": ".claude/skills/mais-java/SKILL.md"
-    },
-    {
-      "name": "mais-js",
-      "path": ".claude/skills/mais-js/SKILL.md"
-    },
-    {
-      "name": "mais-python",
-      "path": ".claude/skills/mais-python/SKILL.md"
     },
     {
       "name": "mais-typescript",
@@ -270,10 +246,6 @@
       "path": ".claude/skills/mais-playwright/SKILL.md"
     },
     {
-      "name": "mais-brainstorming",
-      "path": ".claude/skills/mais-brainstorming/SKILL.md"
-    },
-    {
       "name": "mais-council",
       "path": ".claude/skills/mais-council/SKILL.md"
     },
@@ -290,10 +262,6 @@
       "path": ".claude/skills/mais-game-changing-features/SKILL.md"
     },
     {
-      "name": "mais-planning-tools",
-      "path": ".claude/skills/mais-planning-tools/SKILL.md"
-    },
-    {
       "name": "changelog",
       "path": ".claude/skills/changelog/SKILL.md"
     },
@@ -308,10 +276,6 @@
     {
       "name": "mais-dispatching-parallel-agents",
       "path": ".claude/skills/mais-dispatching-parallel-agents/SKILL.md"
-    },
-    {
-      "name": "mais-enhance",
-      "path": ".claude/skills/mais-enhance/SKILL.md"
     },
     {
       "name": "mais-git-sync",
@@ -348,14 +312,6 @@
     {
       "name": "remote-sync",
       "path": ".claude/skills/remote-sync/SKILL.md"
-    },
-    {
-      "name": "mais-astro",
-      "path": ".claude/skills/mais-astro/SKILL.md"
-    },
-    {
-      "name": "senior-frontend",
-      "path": ".claude/skills/senior-frontend/SKILL.md"
     }
   ],
   "commands": [

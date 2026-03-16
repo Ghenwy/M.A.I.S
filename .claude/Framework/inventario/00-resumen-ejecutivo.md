@@ -34,15 +34,14 @@
 - 8 dominios: frontend, backend, qa, security, ops_docs, styles, tech_excell, research
 - Escalation matrix: 56 entries (.claude/agents/escalation-matrix.json v2.1)
 
-### Skills (41)
-- 4 Frontend (design-patterns, shadcn, tailwind, slides)
-- 2 Backend (mastery, senior-backend)
-- 5 Languages (typescript, python, java, js, node)
+### Skills (30)
+- 2 Frontend (design-patterns, tailwind)
+- 1 Backend (mastery)
+- 1 Languages (typescript)
 - 3 Architecture (senior-architect, design-system, ui-a11y)
 - 2 Ops (reliability, playwright)
-- 5 Research (deepresearch, deepresearchmicro, game-changing, brainstorming, planning-tools)
-- 18 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, enhance, learn, context, dashboard, remote-sync, **cleancode-enforcement**, skill-creator, agent-studio, agent-studiov2, mais-docs)
-- 2 Other (astro, senior-frontend)
+- 3 Research (deepresearch, deepresearchmicro, game-changing)
+- 18 Automation (parallel-dispatch, changelog, code-analysis, quality, security, git-sync, github-actions, **gitlab-actions**, learn, context, dashboard, remote-sync, **cleancode-enforcement**, skill-creator, agent-studio, agent-studiov2, mais-docs, council)
 
 ### Commands (14)
 - /mais_start - Init framework
