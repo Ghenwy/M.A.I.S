@@ -1,9 +1,9 @@
 ---
 name: mais-ops-reliability
-description: "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction. Use when evaluating SLOs, validating rollback paths, coordinating incidents, or diagnosing recurring run failures. Typical cases: pre-release reliability check, incident triage, SLO definition, observability gaps. Use by invoking skill and selecting operational mode (assess, release, incident, friction). Capabilities include SLO/SLI definition, error budget tracking, rollback validation, incident coordination, and deterministic status decisions."
+description: "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction. Use when evaluating SLOs, validating rollback paths, coordinating incidents, or diagnosing recurring run failures. Typical cases: pre-release reliability check, incident triage, SLO definition, observability gaps. Use by invoking skill and selecting operational mode (assess, release, incident, friction). Capabilities include SLO/SLI definition, error budget tracking, rollback validation, incident coordination, and deterministic status decisions. Trigger on Spanish: fiabilidad del sistema, confiabilidad del sistema, SLO, SLI, presupuesto de errores, rollback, incidente de produccion, alerta de sistema, runbook, disponibilidad del servicio, observabilidad, check pre-release, respuesta a incidentes, definicion de SLO, error budget, tasa de fallos, degradacion del servicio."
 ---
 
-# MAIS+ Ops Reliability v2.1
+# MAIS+ Ops Reliability v2.2
 
 > Reliability-first operations with deterministic gates and MAIS+ quality.
 > **IA-first, evidence-driven, production-ready.**
@@ -562,5 +562,5 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*mais-ops-reliability v2.1 - MAIS+ Framework*
-*Reliability-First Operations with Deterministic Gates*
+*mais-ops-reliability v2.2 | MAIS+ Framework | Reliability-First Operations*
+*SRE, SLO/SLI, Incident Response, Deterministic Gates*

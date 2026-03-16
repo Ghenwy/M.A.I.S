@@ -1,10 +1,10 @@
 ---
 name: mais-typescript
-description: "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards."
-version: 2.0
+description: "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards. Trigger on Spanish: tipado avanzado TypeScript, tipos condicionales, genericos TypeScript, utility types, TypeScript estricto, strict mode TypeScript, inferencia de tipos, mapped types, type guards avanzados, tipos de utilidad, branded types, discriminated unions, tipos genericos, sistema de tipos, tipado fuerte."
+version: 2.1
 ---
 
-# MAIS+ TypeScript v2.0
+# MAIS+ TypeScript v2.1
 
 > Advanced type system, generics, utilities, and patterns.
 > **IA-first, Claude Code native, minimal friction, MAIS+ quality.**
@@ -427,4 +427,4 @@ Integration: via Skill tool (invoke with skill name in Claude Code). See `.claud
 
 ---
 
-*mais-typescript v2.0 | MAIS+ Framework | Advanced TypeScript*
+*mais-typescript v2.1 | MAIS+ Framework | Advanced TypeScript*

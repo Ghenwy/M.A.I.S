@@ -12,7 +12,7 @@ description: "Tailwind CSS v4 engineering skill for migration, token generation,
 | **Quality Gates** | LINT, BUILD, VISUAL |
 | **Error Codes** | TW-MIGRATION-FAIL: v3-to-v4 migration error / TW-THEME-OKLCH-DRIFT: color drift > 0.02 / TW-BUNDLE-OVERSIZE: bundle exceeds 200KB |
 
-# Tailwind CSS Toolkit v2.0
+# Tailwind CSS Toolkit v2.1
 
 Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, generation de @theme, linting AST-based, optimizacion de bundle y compliance de dark mode.
 
@@ -25,13 +25,13 @@ Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, genera
 5. Never mix Product UI background tokens with Marketing `mkt-*` tokens in one surface.
 6. If theme toggle exists, switch full token sets (no mixed-mode surfaces).
 
-## ACTIVACION
+## ACTIVATION
 - **Keywords**: tailwind, utility-first, clases CSS, estilos utilitarios, css v4, utility classes, tailwind css, atomic css, utility-first css, css classes, estilo atomico, diseno utility
 - **Triggers**: componente lento, bundle grande, re-render, accesibilidad, dead code, test generator, import organizer, componente repetitivo, migration v3 to v4, @theme css
 - **Files**: `**/*.tsx`, `**/*.jsx`, `**/components/**`, `**/pages/**`, `package.json`, `tsconfig.json`, `tailwind.config.*`, `**/*.css`
 - **Commands**: `/MAIS+Executor`, `/maisFrontend`, `/maistyles`
 
-## REGLAS CRITICAS
+## CRITICAL RULES
 - `TW-MIG-CONFIG-NOT-FOUND`: tailwind.config.js no encontrado
 - `TW-MIG-PARSE-FAIL`: Error parseando config v3
 - `TW-MIG-CUSTOM-PLUGIN`: Plugin custom no migrable
@@ -334,7 +334,7 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*tailwind-patterns v2.0 - Production-ready Tailwind v4 toolkit*
+*mais-tailwind-complete v2.1 - Production-ready Tailwind v4 toolkit*
 
 ## Quality Gates
 - Patterns align to Tailwind v4 guidance.

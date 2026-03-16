@@ -1,9 +1,9 @@
 ---
 name: mais-gitlab-actions
-description: "GitLab Helper for full API operations via GitLab API v4 (gitlab.nexica.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry images, browse projects, audit branch protection, create MR, monitor job status, prepare tickets with standard template."
+description: "GitLab Helper for full API operations via GitLab API v4 (gitlab.nexica.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry images, browse projects, audit branch protection, create MR, monitor job status, prepare tickets with standard template. Trigger on Spanish: crea issue gitlab, pipeline de gitlab, MR de gitlab, merge request gitlab, gestiona ramas gitlab, auditoria de pipelines, lista proyectos gitlab, imagenes de registro, trigger pipeline, crear merge request, gestionar issues gitlab, listar pipelines, ver jobs, ramas protegidas."
 ---
 
-# MAIS+ GitLab Actions Helper v1.0
+# MAIS+ GitLab Actions Helper v1.1
 
 > GitLab API v4 — gitlab.nexica.com.
 > Token: Group Bot PAT desde `settings.local.json` (gitignored).
@@ -178,5 +178,5 @@ node .claude/core/scripts/gitlab/gitlab-actions.js         # help
 
 ---
 
-*mais-gitlab-actions v1.0 - MAIS+ Framework*
+*mais-gitlab-actions v1.1 | MAIS+ Framework | GitLab API v4*
 *gitlab.nexica.com | API v4 | GitLab 16.2.3*

@@ -15,7 +15,7 @@ BEFORE any analysis:
 - DEFAULT: objective=efficiency (NO HALT, NO ask user)
 - OPTIONAL: --growth | --retention | --revenue to override default
 - EFFICIENCY MODE: Gap analysis into X -> features for exponential improvement
-- IF product missing: ERROR 10X-NO-PRODUCT, HALT execution, ask user
+- IF product missing: ERROR GCF-NO-PRODUCT, HALT execution, ask user
 
 ### HR-002: Phase Execution Order
 MANDATORY sequential execution. NO phase may start until previous complete:
@@ -29,10 +29,10 @@ Chain-of-Thought is MANDATORY for ALL sessions. NO skip flag exists. OUTPUT sect
 Council Mode is MANDATORY for ALL Game-Changers and Mid-Range ideas. NO skip flag exists. 5 perspectives REQUIRED. Consensus MUST be documented.
 
 ### HR-005: Output Verification
-Session is NOT complete until: Directory exists `.claude/docs/ai/<product>/10x/` + File exists `session-N.md` + File contains required sections.
+Session is NOT complete until: Directory exists `.claude/Framework/docs/ai/<product>/10x/` + File exists `session-N.md` + File contains required sections.
 
 ### HR-006: Guaranteed Output
-EVERY session MUST produce: 4 Game-Changers + 6 Mid-Range + 10 Gems. IF count mismatch: ERROR 10X-OUTPUT-INCOMPLETE.
+EVERY session MUST produce: 4 Game-Changers + 6 Mid-Range + 10 Gems. IF count mismatch: ERROR GCF-OUTPUT-INCOMPLETE.
 
 ### HR-007: Autopilot Mode (DEFAULT)
 BEFORE any phase execution:
@@ -41,7 +41,7 @@ BEFORE any phase execution:
 - Survey bypassed: use smart defaults
 - Council auto-proceeds: consensus calculated, not approved
 - All checkpoints: WARN + continue (no HALT except critical errors)
-- Only HALT on: missing product (10X-NO-PRODUCT)
+- Only HALT on: missing product (GCF-NO-PRODUCT)
 
 ---
 
@@ -69,7 +69,7 @@ BEFORE any phase execution:
 | **Outputs** | 4 Game-Changers + 6 Mid-Range + 10 Gems + Roadmap + Session Document |
 | **Quality Gates** | Massive/Medium incubated (7Q) + Council validation + Auto-scoring |
 | **Error Codes** | 13 codes (see below) |
-| **Output Path** | `.claude/docs/ai/<product>/10x/session-N.md` |
+| **Output Path** | `.claude/Framework/docs/ai/<product>/10x/session-N.md` |
 
 ---
 
@@ -96,7 +96,7 @@ BEFORE any phase execution:
 
 ---
 
-## Workflow v4.1
+## Workflow v4.3
 
 **Core Principle**: Think 10x, not 10%. Every idea: incubation -> council -> score -> refine.
 
@@ -288,7 +288,7 @@ EXECUTE `modules/brand-enforcer.md`:
 **CHECKPOINT P8-IN**: P7-OUT passed
 
 **Roadmap**: Do Now (W1-4) | Do Next (W5-12) | Explore (M3-6) | Backlog
-**File**: `.claude/docs/ai/<product>/10x/session-N.md`
+**File**: `.claude/Framework/docs/ai/<product>/10x/session-N.md`
 **Contents**: Header + CoT + Context + Value + 4GC + 6MR + 10Gems + Roadmap + Brand
 
 **AUTO-CREATE PROTOCOL (HR-007)**:
@@ -299,7 +299,7 @@ EXECUTE `modules/brand-enforcer.md`:
 
 **CHECKPOINT P8-OUT**: [ ] Dir created [ ] File created [ ] All sections | WARN if incomplete, LOG result
 
-**SESSION COMPLETE**: Output file created at `.claude/docs/ai/<product>/10x/session-N.md`
+**SESSION COMPLETE**: Output file created at `.claude/Framework/docs/ai/<product>/10x/session-N.md`
 
 ---
 
@@ -307,13 +307,13 @@ EXECUTE `modules/brand-enforcer.md`:
 
 | Code | Description | Recovery |
 |------|-------------|----------|
-| `10X-NO-GOAL` | Product/objective undefined | Ask user |
-| `10X-NO-METRICS` | Missing impact metrics | Require 7Q metric delta |
-| `10X-NO-DEEP` | Insufficient analysis depth | Require deeper CoT |
-| `10X-P0..8-INCOMPLETE` | Checkpoint failed | Complete phase artefacts |
-| `10X-P7-CRITICAL` | Brand check critical | Fix violations |
-| `10X-P8-OUTPUT-FAILED` | File creation failed | Create dir+file |
-| `10X-OUTPUT-INCOMPLETE` | Missing sections | List missing |
+| `GCF-NO-GOAL` | Product/objective undefined | Ask user |
+| `GCF-NO-METRICS` | Missing impact metrics | Require 7Q metric delta |
+| `GCF-NO-DEEP` | Insufficient analysis depth | Require deeper CoT |
+| `GCF-P0..8-INCOMPLETE` | Checkpoint failed | Complete phase artefacts |
+| `GCF-P7-CRITICAL` | Brand check critical | Fix violations |
+| `GCF-P8-OUTPUT-FAILED` | File creation failed | Create dir+file |
+| `GCF-OUTPUT-INCOMPLETE` | Missing sections | List missing |
 
 ---
 
@@ -357,4 +357,4 @@ EXECUTE `modules/brand-enforcer.md`:
 
 ---
 
-*MAIS+ Framework v4.1 | Strategic Product Thinking*
+*MAIS+ Framework v4.3 | Strategic Product Thinking*
