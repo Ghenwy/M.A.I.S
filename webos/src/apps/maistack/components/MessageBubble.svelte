@@ -9,6 +9,7 @@
   import CodeBlock from './CodeBlock.svelte';
   import ToolTrace from './ToolTrace.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
+  import ThinkingIndicator from './ThinkingIndicator.svelte';
 
   interface Props {
     message: Message;
@@ -98,13 +99,18 @@
     {/if}
 
     {#if message.role === 'assistant'}
-      <!-- Assistant: full Markdown rendering via MarkdownBody (marked + DOMPurify) -->
+      <!-- Assistant: full Markdown rendering via MarkdownBody (marked + DOMPurify).
+           While waiting for first token: ThinkingIndicator replaces empty bubble content. -->
       <div class="msg-bubble-content msg-bubble-content--md">
-        {#if message.content}
-          <MarkdownBody content={message.content} />
-        {/if}
-        {#if streaming}
-          <span class="msg-bubble-cursor" aria-hidden="true"></span>
+        {#if streaming && !message.content}
+          <ThinkingIndicator />
+        {:else}
+          {#if message.content}
+            <MarkdownBody content={message.content} />
+          {/if}
+          {#if streaming}
+            <span class="msg-bubble-cursor" aria-hidden="true"></span>
+          {/if}
         {/if}
       </div>
     {:else}
