@@ -1,9 +1,9 @@
 ---
 name: mais-quality-tools
-description: "QA tooling: 9 tools for test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug patterns, quality scoring, and duplicate detection. ALWAYS invoke when the user needs to analyze or improve test quality, generate tests for a module, detect flaky or unstable tests, analyze coverage data, assess test pyramid health, find duplicate tests, calculate a quality score, detect bug patterns in source code, or run mutation testing strategy. ES key patterns: generar tests, genera tests, crear tests unitarios, escribir tests para, generar casos de prueba, generar tests para este modulo, necesito tests para, tests automaticos, tests automatizados, analizar cobertura, cobertura de tests, coverage bajo, coverage caido, cobertura insuficiente, como mejoro cobertura, tests que fallan, tests inestables, tests flaky, flaky tests, detectar flaky, tests que no pasan siempre, tests que fallan a veces, test inestable, inestabilidad en tests, mutation testing, pruebas de mutacion, score de mutacion, que tan buenos son mis tests, piramide de tests, distribucion de tests, tengo muchos e2e, pocos unit tests, tests duplicados, tests repetidos, encontrar duplicados en tests, detectar duplicados en tests, patrones de bugs, anti-patrones en codigo, calidad del codigo, puntuacion de calidad, score de calidad, quality score del proyecto, reporte de cobertura, tendencia de cobertura, historial de cobertura, analizar QA, herramientas QA, salud del proyecto de tests, cuantos tests tengo, tipos de tests, clasificar tests, tests lentos, tests que tardan, quarantine tests, poner tests en cuarentena, revisar test suite, test suite salud, mejorar tests, optimizar tests, que tests me faltan, falta cobertura, lineas sin cubrir, ramas sin cubrir, funciones no testeadas, bug patterns, EMPTY_CATCH, NULL_CHECK, SQL_INJECTION en codigo, credenciales hardcodeadas, credenciales en el codigo, analizar calidad del codigo, analizar la suite de tests, revisar mis tests, generar reporte de calidad, cuanto mutan mis tests. EN key patterns: generate tests, write unit tests, create test cases, test generation for module, AI test generation, generate tests for this file, detect flaky tests, flaky test detection, unstable tests, tests that sometimes fail, test stability analysis, analyze coverage, coverage report, coverage analysis, low coverage, coverage dropped, coverage regression, mutation testing, mutation score, mutation selection, how good are my tests, test pyramid, pyramid analysis, test distribution, too many e2e tests, not enough unit tests, duplicate tests, find duplicate tests, test duplication, bug pattern detection, find bug patterns, code anti-patterns, quality score, code quality score, project quality, calculate quality, coverage trend, track coverage over time, coverage history, QA tooling, QA tools, test health, project health, test suite analysis, classify tests, slow tests, flaky quarantine, quarantine tests, what tests are missing, coverage gaps, uncovered lines, untested functions, test suite quality, assess test quality, QA automation, quality gates, run QA report, stability report. Do NOT trigger for: writing a single specific test (use mais-qa-one or mais-qa-worker-one), defining E2E test strategy (use mais-qa-one), security audit scans (use mais-security-tools), dead code or source duplication analysis (use mais-code-analysis), architecture assessment (use senior-architect), running the test suite (use Bash)."
+description: "QA tooling: 9 tools for test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug patterns, quality scoring, and duplicate detection. ALWAYS invoke when the user needs to analyze or improve test quality, generate tests for a module, detect flaky or unstable tests, analyze coverage data, assess test pyramid health, find duplicate tests, calculate a quality score, detect bug patterns in source code, or run mutation testing strategy. ES key patterns: generar tests, genera tests, crear tests unitarios, escribir tests para, generar casos de prueba, generar tests para este modulo, necesito tests para, tests automaticos, tests automatizados, analizar cobertura, cobertura de tests, coverage bajo, coverage caido, cobertura insuficiente, como mejoro cobertura, tests que fallan, tests inestables, tests flaky, flaky tests, detectar flaky, tests que no pasan siempre, tests que fallan a veces, test inestable, inestabilidad en tests, mutation testing, pruebas de mutacion, score de mutacion, que tan buenos son mis tests, piramide de tests, distribucion de tests, tengo muchos e2e, pocos unit tests, tests duplicados, tests repetidos, encontrar duplicados en tests, detectar duplicados en tests, patrones de bugs, anti-patrones en codigo, calidad del codigo, puntuacion de calidad, score de calidad, quality score del proyecto, reporte de cobertura, tendencia de cobertura, historial de cobertura, analizar QA, herramientas QA, salud del proyecto de tests, cuantos tests tengo, tipos de tests, clasificar tests, tests lentos, tests que tardan, quarantine tests, poner tests en cuarentena, revisar test suite, test suite salud, mejorar tests, optimizar tests, que tests me faltan, falta cobertura, lineas sin cubrir, ramas sin cubrir, funciones no testeadas, bug patterns, EMPTY_CATCH, SQL_INJECTION en codigo, credenciales hardcodeadas, credenciales en el codigo, analizar calidad del codigo, analizar la suite de tests, revisar mis tests, generar reporte de calidad, cuanto mutan mis tests. EN key patterns: generate tests, write unit tests, create test cases, test generation for module, AI test generation, generate tests for this file, detect flaky tests, flaky test detection, unstable tests, tests that sometimes fail, test stability analysis, analyze coverage, coverage report, coverage analysis, low coverage, coverage dropped, coverage regression, mutation testing, mutation score, mutation selection, how good are my tests, test pyramid, pyramid analysis, test distribution, too many e2e tests, not enough unit tests, duplicate tests, find duplicate tests, test duplication, bug pattern detection, find bug patterns, code anti-patterns, quality score, code quality score, project quality, calculate quality, coverage trend, track coverage over time, coverage history, QA tooling, QA tools, test health, project health, test suite analysis, classify tests, slow tests, flaky quarantine, quarantine tests, what tests are missing, coverage gaps, uncovered lines, untested functions, test suite quality, assess test quality, QA automation, quality gates, run QA report, stability report. Do NOT trigger for: writing a single specific test (use mais-qa-one or mais-qa-worker-one), defining E2E test strategy (use mais-qa-one), security audit scans (use mais-security-tools), dead code or source duplication analysis (use mais-code-analysis), architecture assessment (use senior-architect), running the test suite (use Bash)."
 ---
 
-# MAIS+ Quality Tools v2.0
+# MAIS+ Quality Tools v2.1
 
 > 9 QA tools. TypeScript-first. No pseudo-code — all functions use only Node.js built-ins.
 
@@ -40,7 +40,7 @@ description: "QA tooling: 9 tools for test generation, flaky detection, mutation
 | `QT-COVERAGE-REGRESSION` | Coverage dropped > 5% | Check removed/skipped tests |
 | `QT-PYRAMID-INVERTED` | e2e% > unit% (anti-pattern) | Replace E2E with unit tests |
 | `QT-QUALITY-FAIL` | Score < 60 | Prioritize: coverage > security > complexity |
-| `QT-BUG-PATTERN-CRITICAL` | CRITICAL severity findings | Fix before merge (`BACK-SEC-VIOLATION`) |
+| `QT-BUG-PATTERN-CRITICAL` | CRITICAL severity findings | Fix before merge (block PR) |
 | `QT-DUPLICATE-THRESHOLD` | > 200 files for O(n^2) scan | Split into directory batches |
 
 ---
@@ -127,14 +127,17 @@ export function detectFlaky(
 Mutation testing requires a real runner. Use [Stryker Mutator](https://stryker-mutator.io/):
 
 ```bash
+# For Jest projects:
 npm install --save-dev @stryker-mutator/core @stryker-mutator/jest-runner
+# For Vitest projects:
+npm install --save-dev @stryker-mutator/core @stryker-mutator/vitest-runner
 ```
 
 Recommended `stryker.config.json` for MAIS+ TypeScript projects:
 
 ```json
 {
-  "testRunner": "jest",
+  "testRunner": "jest",            // or "vitest" for Vitest projects
   "coverageAnalysis": "perTest",
   "reporters": ["html", "json", "clear-text"],
   "thresholds": { "high": 80, "low": 60, "break": 50 },
@@ -162,11 +165,11 @@ interface CoveragePoint { date: string; coverage: number; }
 
 export function trackCoverageTrend(
   history: CoveragePoint[],
-  opts: { alertThreshold?: number; window?: number } = {},
+  opts: { alertThreshold?: number; windowSize?: number } = {},
 ): { current: number; trend: 'UP' | 'DOWN' | 'STABLE'; delta: number; alert: boolean; history: CoveragePoint[] } {
-  const threshold = opts.alertThreshold ?? -5;
-  const window    = opts.window ?? 7;
-  const recent    = history.slice(-window);
+  const threshold  = opts.alertThreshold ?? -5;
+  const windowSize = opts.windowSize ?? 7;
+  const recent     = history.slice(-windowSize);
   if (recent.length < 2) return { current: recent[0]?.coverage ?? 0, trend: 'STABLE', delta: 0, alert: false, history: recent };
   const delta = recent.at(-1)!.coverage - recent[0].coverage;
   return {
@@ -208,8 +211,8 @@ export function analyzePyramid(
   const target = { unit: 70, integration: 20, e2e: 10 };
   const files  = findTestFiles(dir);
   const counts = files.reduce<Record<string, number>>((acc, f) => {
-    const type = /\.(e2e|playwright|cypress)\./i.test(f)                       ? 'e2e'
-               : /\.(integration|api)\./i.test(f) || /\/integration\//.test(f) ? 'integration'
+    const type = /\.(e2e|playwright|cypress)\./i.test(f) || /\/(e2e|playwright|cypress)\//i.test(f) ? 'e2e'
+               : /\.(integration|api)\./i.test(f) || /\/(integration|api)\//i.test(f)              ? 'integration'
                : 'unit';
     acc[type] = (acc[type] ?? 0) + 1;
     return acc;
@@ -232,7 +235,8 @@ export function analyzePyramid(
 ## Tool 6 — Bug Pattern Detector
 
 ```typescript
-import { readFileSync } from 'fs';
+import { readFileSync, statSync } from 'fs';
+import { basename }               from 'path';
 
 type Severity = 'CRITICAL' | 'HIGH' | 'MEDIUM';
 interface Finding { file: string; pattern: string; line: number; severity: Severity; }
@@ -244,11 +248,13 @@ const PATTERNS: { name: string; regex: RegExp; severity: Severity }[] = [
   { name: 'SHELL_INJECTION', regex: /exec\s*\([^)]*\+[^)]*\)/g,                                   severity: 'CRITICAL' },
   { name: 'UNBOUND_LOOP',    regex: /while\s*\(\s*true\s*\)/g,                                     severity: 'MEDIUM'   },
   { name: 'CONSOLE_SECRET',  regex: /console\.(log|info|debug)\s*\([^)]*?(token|password|secret)/gi, severity: 'HIGH'  },
+  { name: 'NULL_CHECK',      regex: /if\s*\(\s*\w+\s*==\s*null\s*\|\|\s*\w+\s*===\s*undefined\s*\)/g, severity: 'MEDIUM' },
 ];
 
 export function detectBugPatterns(files: string[]): { total: number; critical: number; findings: Finding[] } {
   const findings: Finding[] = [];
   for (const file of files) {
+    if (basename(file).endsWith('.min.js') || statSync(file).size > 500_000) continue;
     const content = readFileSync(file, 'utf8');
     for (const p of PATTERNS) {
       for (const match of content.matchAll(p.regex)) {
@@ -384,4 +390,4 @@ export function calculateQualityScore(
 
 ---
 
-*mais-quality-tools v2.0 | MAIS+ Framework | 9 QA Tools — TypeScript-first, runnable*
+*mais-quality-tools v2.1 | MAIS+ Framework | 9 QA Tools — TypeScript-first, runnable*
