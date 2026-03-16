@@ -3,6 +3,23 @@
 const fs = require('fs');
 const path = require('path');
 
+function computeScore(summary, coverageGaps) {
+  const penalties =
+    (summary.by_severity.critical || 0) * 30 +
+    (summary.by_severity.high     || 0) * 12 +
+    (summary.by_severity.medium   || 0) *  4 +
+    (summary.by_severity.low      || 0) *  1 +
+    Math.min((coverageGaps || []).length * 2, 10);
+  return Math.max(0, 100 - penalties);
+}
+
+function scoreGrade(score) {
+  if (score >= 90) return 'A';
+  if (score >= 70) return 'B';
+  if (score >= 50) return 'C';
+  return 'D';
+}
+
 function buildReport(input) {
   const summary = summarizeFindings(input.findings);
   const verdict = decideVerdict(
@@ -11,6 +28,7 @@ function buildReport(input) {
     summary,
     input.coverageGaps
   );
+  const score = computeScore(summary, input.coverageGaps);
 
   return {
     tool: 'mais-cleancode-enforcement',
@@ -34,6 +52,8 @@ function buildReport(input) {
     gates: input.gates,
     metrics: input.metrics,
     summary,
+    score,
+    grade: scoreGrade(score),
     verdict,
     findings: input.findings,
     coverage_gaps: input.coverageGaps,
@@ -125,6 +145,7 @@ function renderMarkdown(report) {
   const lines = [
     '# CleanCode Report',
     '',
+    `- Score: ${report.score}/100 [${report.grade}]`,
     `- Verdict: ${report.verdict}`,
     `- Agent: ${report.agent}`,
     `- Mode: ${report.mode}`,
@@ -182,12 +203,23 @@ function emit(report, output, reportPaths) {
 }
 
 function formatText(report, reportPaths) {
+  const { critical, high, medium, low } = report.summary.by_severity;
+  const gaps = report.coverage_gaps.length;
+  const penaltyDetail = [
+    critical > 0 ? `critical ${critical}x30=-${critical*30}` : null,
+    high     > 0 ? `high ${high}x12=-${high*12}` : null,
+    medium   > 0 ? `medium ${medium}x4=-${medium*4}` : null,
+    low      > 0 ? `low ${low}x1=-${low}` : null,
+    gaps     > 0 ? `gaps ${gaps}x2=-${Math.min(gaps*2,10)}` : null
+  ].filter(Boolean).join(', ');
+
   const lines = [
-    `Verdict: ${report.verdict}`,
+    `Score: ${report.score}/100 [${report.grade}] | Verdict: ${report.verdict}`,
+    `Penalties: ${penaltyDetail || 'none'}`,
     `Primary profile: ${report.profiles.primary}`,
     `Context profiles: ${report.profiles.context.join(', ') || 'none'}`,
     `Files: ${report.scope.files.length}`,
-    `Findings: critical=${report.summary.by_severity.critical}, high=${report.summary.by_severity.high}, medium=${report.summary.by_severity.medium}, low=${report.summary.by_severity.low}`
+    `Findings: critical=${critical}, high=${high}, medium=${medium}, low=${low}`
   ];
 
   if (report.coverage_gaps.length > 0) {

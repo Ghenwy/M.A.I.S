@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 10:20 UTC                                                                   Total Commits: 600  
+|  Generated: 2026-03-16 11:25 UTC                                                                   Total Commits: 607  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 600 commits | 203 features | 176 fixes | Last: 16 mar 2026
+[R] 607 commits | 203 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   258 commits  (36.9/day)
+|     Last 7d:   265 commits  (37.9/day)
 |     Last 30d:  577 commits  (19.2/day)
-|     Last 90d:  600 commits  (6.7/day)
+|     Last 90d:  607 commits  (6.7/day)
 |
 +======================================================================================================================
 
@@ -251,7 +251,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (40)
+|   [~] CHORE (47)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -293,6 +293,13 @@
 |   [513cd37a] 16/03 - chore(changelog): sync .claude/CHANGELOG.md — mais_styles_one S + mais_cto B cycle
 |   [09ef967a] 16/03 - chore(skills): remove 4 unused language/framework skills
 |   [0ae019ad] 16/03 - chore(agents): add mais-cleancode-enforcement to all 35 agents
+|   [ab045d21] 16/03 - chore(skills): remove mais-shadcn-compact (React-only, Svelte/TS project)
+|   [fa0f81ee] 16/03 - chore(skills): remove 5 redundant skills, update count to 31
+|   [12e67526] 16/03 - chore(skills): remove mais-planning-tools, update count to 30
+|   [59f741b6] 16/03 - chore(cascade): purge 11 deleted skills from inventario + context_tree
+|   [1e0e6c0f] 16/03 - chore(cascade): purge remaining stale skill refs in commands + skills
+|   [35f15762] 16/03 - chore(agents): rebalance skill assignments — 3-6 range enforced
+|   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -382,7 +389,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 23 commits
+|   [CAL] February 2026: 30 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -392,7 +399,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 399/1000
+|                                   Auto-generated from git log | Lines: 406/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

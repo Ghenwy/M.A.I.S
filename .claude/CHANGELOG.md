@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 11:15 UTC                                                                   Total Commits: 606  
+|  Generated: 2026-03-16 11:25 UTC                                                                   Total Commits: 607  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 606 commits | 203 features | 176 fixes | Last: 16 mar 2026
+[R] 607 commits | 203 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   264 commits  (37.7/day)
-|     Last 30d:  576 commits  (19.2/day)
-|     Last 90d:  606 commits  (6.7/day)
+|     Last 7d:   265 commits  (37.9/day)
+|     Last 30d:  577 commits  (19.2/day)
+|     Last 90d:  607 commits  (6.7/day)
 |
 +======================================================================================================================
 
@@ -251,7 +251,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (46)
+|   [~] CHORE (47)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -299,6 +299,7 @@
 |   [59f741b6] 16/03 - chore(cascade): purge 11 deleted skills from inventario + context_tree
 |   [1e0e6c0f] 16/03 - chore(cascade): purge remaining stale skill refs in commands + skills
 |   [35f15762] 16/03 - chore(agents): rebalance skill assignments — 3-6 range enforced
+|   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -398,7 +399,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 405/1000
+|                                   Auto-generated from git log | Lines: 406/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

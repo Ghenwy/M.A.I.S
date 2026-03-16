@@ -1,6 +1,6 @@
 ---
 name: mais-cleancode-enforcement
-description: "CleanCode enforcement and behavior-preserving refactor gate for MAIS+ projects. Use when: clean code audits, cleancode rules, code quality gates, CCN/complexity reduction, long functions, large modules, nesting depth, TypeScript any or ts-ignore cleanup, diff approval, or applying .claude/core/cleanCode/*.yaml to code. Capabilities include: profile resolution, JS/TS runtime checks, coverage-gap reporting, PASS/WARN/BLOCK/ESCALATE verdicts, and report generation."
+description: "CleanCode enforcement and quality gate for ALL code work in MAIS+ projects. ALWAYS invoke before completing any implementation, fix, bug fix, development, or refactor task — in Spanish or English. Auto-trigger on: fix, arregla, bug, implement, implementa, develop, desarrolla, create, crea, feature, refactor, component, API, function, module, endpoint, service, or any task involving code changes. Capabilities: profile resolution, JS/TS runtime checks, 0-100 quality score with penalty breakdown, PASS/WARN/BLOCK/ESCALATE verdicts, coverage-gap reporting, waiver format."
 ---
 
 # MAIS+ CleanCode Enforcement v1.0
@@ -17,17 +17,41 @@ This skill operationalizes the current `cleanCode` system for day-to-day work. I
 | Aspect | Value |
 |--------|-------|
 | Inputs | `mode`, `target` or `files`, optional `profile`, optional `agent` |
-| Outputs | PASS / WARN / BLOCK / ESCALATE verdict, JSON report file, concise summary |
+| Outputs | 0-100 quality score with grade (A/B/C/D) + penalty breakdown, PASS / WARN / BLOCK / ESCALATE verdict, JSON report file |
 | Quality Gates | profile resolved, scope explicit, evidence captured, unsupported checks declared |
 | Error Codes | `CCE-NO-FILES`, `CCE-PROFILE-UNKNOWN`, `CCE-UNSUPPORTED-FAMILY`, `CCE-BLOCKED`, `CCE-ESCALATE` |
 
 ## Use This Skill When
 
-- The user asks for clean code / cleancode enforcement.
+- Any implementation, fix, bug fix, feature, refactor, or code development task — before marking done.
 - A diff must be audited before closing work.
 - A refactor must reduce CCN, function size, module size, nesting, `any`, or `@ts-ignore`.
 - An agent needs an honest verdict from `.claude/core/cleanCode/*.yaml`.
 - A reviewer must decide whether a change is safe to approve.
+- Explicitly requested: "cleancode audit", "quality check", "cuanto vale este codigo", "puntua este modulo".
+
+## Quality Score (0-100)
+
+The helper emits a numeric score alongside the verdict. Score is derived from violation penalties:
+
+| Severity | Penalty each | Example |
+|----------|-------------|---------|
+| critical | -30 | 1 critical = score 70 |
+| high | -12 | 1 high = score 88 |
+| medium | -4 | 3 medium = score 88 |
+| low | -1 | 5 low = score 95 |
+| coverage gap | -2 (max -10) | 3 gaps = score 94 |
+
+Grade thresholds:
+
+| Score | Grade | Verdict tendency |
+|-------|-------|-----------------|
+| 90-100 | A | PASS |
+| 70-89 | B | WARN |
+| 50-69 | C | BLOCK candidate |
+| 0-49 | D | BLOCK + escalate |
+
+The score is absolute (code quality). The verdict is contextual (depends on `mode` and severity rules). A score of 82 [B] can still produce `BLOCK` in `approval` mode if a high-severity finding is present. Both pieces of information are useful and independent.
 
 ## Quick Start
 
@@ -127,13 +151,14 @@ At minimum preserve:
 ## Example Result
 
 ```text
-Verdict: BLOCK
+Score: 42/100 [D] | Verdict: BLOCK
+Penalties: critical 1x30=-30, high 2x12=-24, medium 1x4=-4
 Primary profile: typescript
 Context profiles: react, nodejs
 Files: 3
-Violations: 4 high, 1 medium
-Coverage gaps: TS floating promises, strict tsconfig parity
-Report: .claude/Framework/reports/cleancode/2026-03-13T18-00-00-000Z__manual__diff.json
+Findings: critical=1, high=2, medium=1, low=0
+Coverage gaps: 2
+JSON report: .claude/Framework/reports/cleancode/2026-03-13T18-00-00-000Z__manual__diff.json
 ```
 
-If the report looks like this, fix the explicit violations first and treat the listed coverage gaps as real limitations, not noise.
+Fix the critical/high findings first; the score will recover to ~90+ [A] once they are resolved. Coverage gaps are real limitations — do not claim full compliance until a supported evaluator covers them.
