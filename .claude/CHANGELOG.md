@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 12:19 UTC                                                                   Total Commits: 611  
+|  Generated: 2026-03-16 12:26 UTC                                                                   Total Commits: 612  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 611 commits | 206 features | 176 fixes | Last: 16 mar 2026
+[R] 612 commits | 207 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   269 commits  (38.4/day)
-|     Last 30d:  576 commits  (19.2/day)
-|     Last 90d:  611 commits  (6.8/day)
+|     Last 7d:   270 commits  (38.6/day)
+|     Last 30d:  577 commits  (19.2/day)
+|     Last 90d:  612 commits  (6.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (95)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -122,6 +122,7 @@
 |   [eb28998f] 16/03 - feat(skills): add 0-100 quality score + universal trigger to mais-cleancode-enforcement
 |   [b6e78b75] 16/03 - feat(mais-code-analysis): rewrite skill to production quality — real runtimes, fixed trig...
 |   [b99ccf33] 16/03 - feat(skills): rewrite mais-context to production quality v1.1
+|   [f4267336] 16/03 - feat(skills): rewrite mais-design-system-intelligence to v1.1
 |
 |   [!] FIX (96)
 |   ------------------------------------------------------------------------
@@ -406,7 +407,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 413/1000
+|                                   Auto-generated from git log | Lines: 414/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
