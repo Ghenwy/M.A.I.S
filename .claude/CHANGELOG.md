@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-13 20:13 UTC                                                                   Total Commits: 566  
+|  Generated: 2026-03-13 21:38 UTC                                                                   Total Commits: 567  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 566 commits | 196 features | 159 fixes | Last: 13 mar 2026
+[R] 567 commits | 196 features | 160 fixes | Last: 13 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   275 commits  (39.3/day)
-|     Last 30d:  566 commits  (18.9/day)
-|     Last 90d:  566 commits  (6.3/day)
+|     Last 30d:  567 commits  (18.9/day)
+|     Last 90d:  567 commits  (6.3/day)
 |
 +======================================================================================================================
 
@@ -129,7 +129,7 @@
 |   [0415cca9] 13/03 - feat(maistack): add glassmorphism + neumorphism depth + fix Boot.ts 404
 |   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
 |
-|   [!] FIX (92)
+|   [!] FIX (93)
 |   ------------------------------------------------------------------------
 |   [de48b14a] 05/03 - fix(tests): agent-v2-structure -- remove loc_budget suite + memory from required
 |   [aaf9d231] 06/03 - fix(rules): correct "Task tool" -> "Agent tool" in 4 files (P0 contradiction)
@@ -223,10 +223,10 @@
 |   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
 |   [f85f1bc0] 13/03 - fix(maistack): resolve 400 Bad Request on /api/shell/exec
 |   [bc80fed4] 13/03 - fix(maistack): resolve 4 runtime errors blocking chat send
+|   [bcf9d1b8] 13/03 - fix(maistack): resolve chat 403 + add --dangerously-skip-permissions + session resume
 |
-|   [?] REFACTOR (15)
+|   [?] REFACTOR (14)
 |   ------------------------------------------------------------------------
-|   [b0c90821] 05/03 - refactor(playbook): github.md 706->485 lines -- 12 redundancies eliminated
 |   [5df8868f] 06/03 - refactor(rules): consolidate Extended Rules index to README.md reference
 |   [1a29c54c] 06/03 - refactor(cleancode): extract helpers in dashboard-state.js, complete executor suite
 |   [fa244c6f] 06/03 - refactor: reduce CCN violations across pipeline, fixer, plan-creator scripts
@@ -326,7 +326,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 5 - 34 commit(s)
+|   [CAL] Thu, Mar 5 - 35 commit(s)
 |       [*] NEW: 5
 |       [!] FIX: 12
 |       [~] CHORE: 8
@@ -334,6 +334,7 @@
 |       [#] DOCS: 4
 |       [+] TEST: 1
 |       [$] STYLE: 1
+|       [?] REFACTOR: 1
 |
 |   [CAL] Wed, Mar 4 - 57 commit(s)
 |       [!] FIX: 17
@@ -396,7 +397,7 @@
 
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 403/1000
+|                                   Auto-generated from git log | Lines: 404/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

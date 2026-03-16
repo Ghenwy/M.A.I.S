@@ -58,6 +58,9 @@ export class GLMAdapter implements ProviderAdapter {
       if (opts?.systemPrompt) {
         messages.push({ role: 'system', content: opts.systemPrompt });
       }
+      for (const h of opts?.history ?? []) {
+        messages.push({ role: h.role, content: h.content });
+      }
       messages.push({ role: 'user', content: message });
 
       const body: Record<string, unknown> = {

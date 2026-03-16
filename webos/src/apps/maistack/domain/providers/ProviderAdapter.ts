@@ -6,6 +6,7 @@ export interface SendOptions {
   systemPrompt?: string;
   temperature?: number;
   resumeId?: string;  // Claude CLI --resume <session-id>
+  history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 
 export interface StreamChunk {

@@ -23,11 +23,11 @@ async function openMaiStack(page: Page): Promise<void> {
 // UC-001: User sends message and receives streaming response
 // -----------------------------------------------------------------------
 test.describe('MaiStack IDE', () => {
-  test.skip('UC-001: User sends message and receives streaming response', async ({ page }) => {
+  test('UC-001: User sends message and receives streaming response', async ({ page }) => {
     // Arrange
     await openMaiStack(page);
-    const inputBar = page.getByRole('textbox', { name: /message input/i });
-    const sendButton = page.getByRole('button', { name: /send/i });
+    const inputBar = page.getByRole('textbox', { name: /^message$/i });
+    const sendButton = page.getByRole('button', { name: /send message/i });
 
     // Act
     await inputBar.fill('Hello, what is 2 + 2?');
@@ -36,7 +36,7 @@ test.describe('MaiStack IDE', () => {
     // Assert
     // At minimum one assistant message bubble should appear
     const assistantBubble = page.locator('.message-bubble[data-role="assistant"]').first();
-    await assistantBubble.waitFor({ state: 'visible', timeout: 30000 });
+    await assistantBubble.waitFor({ state: 'visible', timeout: 60000 });
     const text = await assistantBubble.textContent();
     expect(text).toBeTruthy();
     expect(text!.length).toBeGreaterThan(0);

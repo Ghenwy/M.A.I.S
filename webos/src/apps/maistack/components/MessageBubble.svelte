@@ -65,9 +65,10 @@
 </script>
 
 <div
-  class="msg-row"
+  class="msg-row message-bubble"
   class:msg-row--user={message.role === 'user'}
   class:msg-row--assistant={message.role === 'assistant'}
+  data-role={message.role}
   role="article"
   aria-label="{message.role} message"
 >

@@ -60,9 +60,16 @@ export class ChatEngine {
     history.push(userMessage);
     this.history.set(conversationId, history);
 
+    // Build history for REST providers (exclude the userMessage just added).
+    const historyForProvider = history
+      .slice(0, -1)
+      .map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+    const mergedOpts: SendOptions = { ...opts, history: historyForProvider };
+
     const assistantId = randomUUID();
     let assistantContent = '';
     let doneSessionId: string | undefined;
+    let toolNames: string[] = [];
 
     const assistantMessage: Message = {
       id: assistantId,
@@ -76,11 +83,12 @@ export class ChatEngine {
     this.emit({ type: 'message:start', message: assistantMessage, conversationId });
 
     try {
-      for await (const chunk of this.provider.send(content, conversationId, opts)) {
+      for await (const chunk of this.provider.send(content, conversationId, mergedOpts)) {
         if (chunk.type === 'text' && chunk.text !== undefined) {
           assistantContent += chunk.text;
           this.emit({ type: 'message:chunk', chunk, conversationId });
         } else if (chunk.type === 'tool_use') {
+          toolNames.push(chunk.toolName ?? 'tool');
           this.emit({ type: 'message:chunk', chunk, conversationId });
         } else if (chunk.type === 'error') {
           this.emit({ type: 'message:error', error: chunk.error, conversationId });
@@ -94,6 +102,11 @@ export class ChatEngine {
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.emit({ type: 'message:error', error: errorMsg, conversationId });
       throw err;
+    }
+
+    // BUG-6: tool-use-only responses leave content empty — set a placeholder.
+    if (assistantContent === '' && toolNames.length > 0) {
+      assistantContent = `[${toolNames.join(', ')}]`;
     }
 
     assistantMessage.content = assistantContent;

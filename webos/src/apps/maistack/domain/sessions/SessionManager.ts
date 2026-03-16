@@ -93,14 +93,15 @@ export class SessionManager {
     try {
       const res = await fetch(`${FS_API_BASE}/list?path=${encodeURIComponent(`${this.maisRoot}/${SESSIONS_SUBPATH}`)}`);
       if (!res.ok) return [];
-      const json = await res.json() as { ok: boolean; data?: string[] };
+      interface FsEntry { name: string; path: string; type: string }
+      const json = await res.json() as { ok: boolean; data?: FsEntry[] };
       if (!json.ok || !json.data) return [];
 
-      const metaFiles = json.data.filter((f) => f.endsWith('.meta.json'));
+      const metaFiles = (json.data ?? []).filter((e) => e.name.endsWith('.meta.json'));
       const sessions: SessionMeta[] = [];
 
-      for (const file of metaFiles) {
-        const sessionId = file.replace('.meta.json', '');
+      for (const entry of metaFiles) {
+        const sessionId = entry.name.replace('.meta.json', '');
         const meta = await this.loadMeta(sessionId);
         if (meta) sessions.push(meta);
       }

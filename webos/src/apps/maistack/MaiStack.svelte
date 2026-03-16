@@ -41,7 +41,9 @@
 
   // ── Provider + Engine ───────────────────────────────────────────────────────
   // MAIS project root is served from the express server cwd.
-  const MAIS_ROOT = window.location.hostname === 'localhost' ? '/home/eco-user/projects/M.A.I.S' : '';
+  const MAIS_ROOT =
+    (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
+    '/home/eco-user/projects/M.A.I.S';
 
   // Provider config — load from SettingsService or default to claude-cli.
   let providerConfig = $state<ProviderConfig>(

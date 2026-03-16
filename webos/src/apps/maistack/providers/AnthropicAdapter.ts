@@ -46,11 +46,16 @@ export class AnthropicAdapter implements ProviderAdapter {
     const timeoutId = setTimeout(() => abortController.abort(), READ_TIMEOUT_MS);
 
     try {
+      const historyMessages = (opts?.history ?? []).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+
       const body: Record<string, unknown> = {
         model: opts?.model ?? DEFAULT_MODEL,
         max_tokens: 8096,
         stream: true,
-        messages: [{ role: 'user', content: message }],
+        messages: [...historyMessages, { role: 'user', content: message }],
       };
 
       if (opts?.systemPrompt) {

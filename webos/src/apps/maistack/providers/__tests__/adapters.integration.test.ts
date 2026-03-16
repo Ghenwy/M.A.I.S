@@ -12,6 +12,14 @@ import { OpenAICompatAdapter } from '../OpenAICompatAdapter';
 import { GLMAdapter } from '../GLMAdapter';
 import { OpenRouterAdapter } from '../OpenRouterAdapter';
 
+// Mock CsrfService so fetchWithCsrf() bypasses CSRF preflight in all tests.
+// Path from __tests__/ to src/services/ requires 4 levels up.
+vi.mock('../../../../services/CsrfService', () => ({
+  fetchWithCsrf: vi.fn((url: string, options: RequestInit) => fetch(url, options)),
+  getCsrfToken: vi.fn(() => Promise.resolve('test-csrf-token')),
+  clearCsrfToken: vi.fn(),
+}));
+
 // -----------------------------------------------------------------------
 // Helpers
 // -----------------------------------------------------------------------
@@ -63,14 +71,25 @@ describe('ClaudeCLIAdapter (integration)', () => {
     fetchSpy.mockRestore();
   });
 
-  it('should stream text chunks from fixture and end with done', async () => {
-    // Arrange — ClaudeCLIAdapter now uses /api/shell/exec which returns JSON
-    // with { stdout, stderr, exitCode }. The stdout contains ndjson lines.
-    const fixtureBody = loadFixture('claude-cli-stream.ndjson');
+  it('should stream text chunks from SSE fixture and end with done', async () => {
+    // Arrange — ClaudeCLIAdapter uses /api/shell/stream (SSE).
+    // Each NDJSON line from claude is wrapped in a {"type":"stdout","data":"..."} SSE event.
+    const ndjsonLines = [
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"Hello"}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":" from"}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":" Claude"}}',
+      '{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":" CLI!"}}',
+      '{"type":"message_stop"}',
+    ].join('\n');
+
+    const sseBody =
+      `data: ${JSON.stringify({ type: 'stdout', data: ndjsonLines + '\n' })}\n\n` +
+      `data: ${JSON.stringify({ type: 'exit', code: 0 })}\n\n`;
+
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ stdout: fixtureBody, stderr: '', exitCode: 0 }),
+      body: stringToStream(sseBody),
     } as unknown as Response);
 
     const adapter = new ClaudeCLIAdapter();
@@ -114,12 +133,15 @@ describe('ClaudeCLIAdapter (integration)', () => {
     }
   });
 
-  it('should yield error chunk when exitCode is non-zero and stderr has content', async () => {
-    // Arrange — simulate a failed CLI invocation via /api/shell/exec
+  it('should yield error chunk when SSE stream emits an error event', async () => {
+    // Arrange — SSE error event from the stream server
+    const sseBody =
+      `data: ${JSON.stringify({ type: 'error', error: 'command not found' })}\n\n`;
+
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ stdout: '', stderr: 'claude: command not found', exitCode: 127 }),
+      body: stringToStream(sseBody),
     } as unknown as Response);
 
     const adapter = new ClaudeCLIAdapter();
