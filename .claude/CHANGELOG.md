@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 11:25 UTC                                                                   Total Commits: 607  
+|  Generated: 2026-03-16 11:59 UTC                                                                   Total Commits: 609  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 607 commits | 203 features | 176 fixes | Last: 16 mar 2026
+[R] 609 commits | 204 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   265 commits  (37.9/day)
+|     Last 7d:   267 commits  (38.1/day)
 |     Last 30d:  577 commits  (19.2/day)
-|     Last 90d:  607 commits  (6.7/day)
+|     Last 90d:  609 commits  (6.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (92)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -119,6 +119,7 @@
 |   [ad7a72b8] 16/03 - feat(maistack): expand ThinkingIndicator phrases + double interval
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
+|   [eb28998f] 16/03 - feat(skills): add 0-100 quality score + universal trigger to mais-cleancode-enforcement
 |
 |   [!] FIX (96)
 |   ------------------------------------------------------------------------
@@ -250,6 +251,10 @@
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
+|
+|   [^] PERF (1)
+|   ------------------------------------------------------------------------
+|   [ae0557a0] 16/03 - perf(cleancode): optimize runtime-analyzers + runtime-context for speed and accuracy
 |
 |   [~] CHORE (47)
 |   ------------------------------------------------------------------------
@@ -389,7 +394,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 30 commits
+|   [CAL] February 2026: 32 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -399,7 +404,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 406/1000
+|                                   Auto-generated from git log | Lines: 411/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
