@@ -1,23 +1,11 @@
 ---
 name: mais-backend-mastery
-description: "Backend mastery skill for senior engineers architecting scalable systems. Use when designing APIs, implementing security, optimizing databases, or leading backend teams. Typical cases: microservices architecture, event-driven design, OAuth 2.1 + JWT, PostgreSQL optimization, Redis caching, CI/CD pipelines. Use by invoking skill with architecture context. Capabilities include CQRS, Saga, circuit breakers, rate limiting, distributed tracing, and 2025 security standards with MAIS+ quality."
+description: "Backend mastery skill for senior engineers architecting scalable systems under MAIS+ standards. ALWAYS invoke when building or designing any backend component, API, authentication, caching, messaging, or reliability layer. ES key patterns: diseñar API, diseño de API, endpoint REST, GraphQL servidor, gRPC servicio, implementar autenticacion, autorizacion, JWT, OAuth 2.1, PKCE, refresh token, RBAC, rate limiting, throttling, circuit breaker, arquitectura backend, microservicios, monolito, serverless, CQRS, event sourcing, cola de mensajes, message queue, kafka, rabbitmq, webhook, websocket backend, base de datos lenta, consulta lenta, query lenta, optimizar consultas, indice base de datos, N+1, conexion pool, pool de conexiones, cache Redis, cachear datos, TTL, invalidar cache, migracion base de datos, schema change, ORM, Prisma, TypeORM, Drizzle, estrategia de despliegue, blue-green, canary deploy, graceful shutdown, health check, sonda de salud, structured logging, log estructurado, tracing distribuido, observabilidad, disponibilidad, latencia, rendimiento backend, escalabilidad, paginacion, cursor pagination, como diseño la API, que arquitectura usar, que base de datos usar, como escalo el backend, como implemento autenticacion, como prevengo N+1, como cacheo, como logueo correctamente, validar input, sanitizar input, middleware backend, endpoint lento, API lenta, backend lento, inyeccion SQL, query parametrizada, timeout backend, servicio externo, llamada externa, retry, backoff, observability, trazabilidad, correlacion, metricas, SLA, uptime, disponibilidad, microservicio lento, cola lenta, evento, saga, transaccion distribuida, compensacion. EN key patterns: design API, API design, build REST endpoint, GraphQL server, gRPC service, implement authentication, authorization, JWT auth, OAuth 2.1, PKCE flow, refresh token rotation, RBAC, rate limiting, throttling, circuit breaker, backend architecture, microservices, monolith, serverless, hybrid architecture, CQRS, event sourcing, message queue, kafka, rabbitmq, webhook handler, websocket server, slow database, slow query, optimize query, database index, N+1 queries, connection pool, Redis cache, cache invalidation, TTL strategy, database migration, schema change, ORM optimization, Prisma, TypeORM, Drizzle, blue-green deployment, canary deploy, graceful shutdown, health check endpoint, readiness probe, structured logging, distributed tracing, observability, availability SLA, p95 latency, backend performance, scalability, cursor pagination, offset pagination, input validation, sanitize input, backend middleware, slow endpoint, API bottleneck, SQL injection, parameterized query, external call timeout, retry with backoff, saga pattern, distributed transaction, compensation, metrics, correlation ID, trace ID, event-driven, outbox pattern, bulkhead. Examples: 'diseña una API REST con JWT y rate limiting para 10k RPS', 'como prevengo queries N+1 con Prisma', 'implementa circuit breaker para llamadas a servicios externos', 'que arquitectura uso para 50k usuarios concurrentes', 'optimiza estas queries PostgreSQL lentas', 'how do I implement CQRS for my order service', 'design rate limiting with token bucket for Express', 'set up structured logging with correlation IDs in Node.js', 'implement graceful shutdown for my Fastify server', 'which database for high write throughput'. Do NOT trigger for: frontend UI components, CSS/Tailwind, React/Svelte components (use mais-frontend-design-patterns), architecture-level ADR generation (use senior-architect), security audit scans (use mais-security-tools), git operations (use mais-git-sync), deployment-only config without backend code context."
 ---
 
-# MAIS+ Backend Mastery v2.1
+# MAIS+ Backend Mastery v3.0
 
-> Senior backend engineering with production-ready patterns and MAIS+ quality.
-> **IA-first, evidence-driven, security-first, scalable-by-design.**
-
-## MAIS+ Brandbook Contract (Mandatory)
-
-1. Select `domain`: `enterprise` for corporate backends, `startup` for rapid development.
-2. Apply MAIS+ security standards: OWASP Top 10 2025 compliance required.
-3. Use MAIS+ observability: distributed tracing, structured logging, metrics.
-4. Performance target: < 100ms p95 latency, > 99.9% uptime.
-5. Apply MAIS+ color coding for status:
-   - `mais-green`: Healthy, optimal
-   - `mais-lime`: Degraded, needs attention
-   - `mais-navy`: Critical, immediate action
+> Senior backend engineering: production-ready patterns, TypeScript strict, OWASP 2025, MAIS+ quality.
 
 ---
 
@@ -25,441 +13,428 @@ description: "Backend mastery skill for senior engineers architecting scalable s
 
 **Inputs**:
 - `architecture_type`: monolith | microservices | serverless | hybrid
-- `scale_target`: users/second, data volume, availability requirement
-- `stack_preference`: Node.js | Python | Go | Java | Rust
-- `compliance_requirements`: SOC2 | HIPAA | GDPR | PCI-DSS | none
+- `scale_target`: RPS, data volume, SLA
+- `stack`: Node.js+TypeScript | Python | Go | Java
+- `compliance`: SOC2 | HIPAA | GDPR | PCI-DSS | none
 
-**Constraints**:
-- OWASP Top 10 2025 compliance mandatory
-- No single point of failure
-- Horizontal scaling capability
-- Audit logging for sensitive operations
-- Secrets in environment variables only
-
-**Outputs**:
-- Architecture decision record (ADR)
-- API design specification
-- Security implementation guide
-- Performance optimization plan
-- Deployment strategy
+**Outputs** (written to path):
+- ADR: `.claude/Framework/DocContratos/Backend/adr-<feature>.md`
+- API spec: `.claude/Framework/DocContratos/Backend/api-spec.yaml`
+- Performance report: `.claude/Framework/DocContratos/Backend/perf-report.md`
+- Security checklist: `.claude/Framework/DocContratos/Backend/security-checklist.md`
 
 **Quality Gates**:
-- p95 latency < 100ms
-- Availability >= 99.9%
-- Security scan passes
-- All secrets externalized
-- Rollback path validated
+- TypeScript strict — no `any` in service or domain layer (`BACK-TS-ANY-USAGE`)
+- p95 latency < 100 ms | availability >= 99.9%
+- OWASP Top 10 2025 compliance (`BACK-SEC-VIOLATION`)
+- All secrets in env vars (`BACK-SEC-HARDCODED`)
+- Connection pool with timeout configured (`BACK-PERF-NO-POOL`)
+- Rollback path validated (`BACK-REL-NO-ROLLBACK`)
+- Structured logging at all system boundaries (`BACK-OBS-NO-LOGGING`)
 
 **Error Codes**:
-| Code | Description | Action |
-|------|-------------|--------|
-| `BACK-ARCH-NO-DECISION` | Architecture not decided | Run decision matrix |
-| `BACK-SEC-OWASP-FAIL` | OWASP violation | Address immediately |
-| `BACK-PERF-SLOW-QUERY` | Query > 100ms | Add index or optimize |
-| `BACK-N+1-DETECTED` | N+1 query pattern | Use JOIN or batch |
-| `BACK-NO-ROLLBACK` | Missing rollback path | Create rollback strategy |
-| `BACK-SECRET-HARDCODED` | Secret in code | Move to env var |
+| Code | Cause | Action |
+|------|-------|--------|
+| `BACK-ARCH-NO-DECISION` | Architecture undecided | Run F0 decision matrix |
+| `BACK-SEC-VIOLATION` | OWASP Top 10 breach | Apply F2 mitigations immediately |
+| `BACK-SEC-HARDCODED` | Secret in source code | Move to env var / secrets manager |
+| `BACK-SEC-NO-VALIDATION` | No input schema at boundary | Add zod/joi/yup validation |
+| `BACK-PERF-SLOW-QUERY` | Query > 100 ms | EXPLAIN ANALYZE + index (F3) |
+| `BACK-PERF-N+1` | N+1 query loop | Use JOIN, include, or batch load |
+| `BACK-PERF-NO-INDEX` | Hot column without index | Run EXPLAIN ANALYZE, create index |
+| `BACK-PERF-NO-POOL` | No connection pooling | Configure pool with min/max/timeout |
+| `BACK-REL-NO-ROLLBACK` | Missing rollback path | Define compensation or blue-green |
+| `BACK-REL-NO-CIRCUIT-BREAKER` | Sync call to flaky external service | Wrap with opossum circuit breaker |
+| `BACK-REL-NO-TIMEOUT` | External call without timeout | Set connect + read timeout |
+| `BACK-OBS-NO-LOGGING` | Missing structured log at boundary | Add traceId + level + timestamp |
+| `BACK-TS-ANY-USAGE` | `any` in service or domain layer | Replace with explicit type or `unknown` |
 
 ---
 
-## Workflow (F0-F4)
+## Workflow (F0 -> F5)
+
+**F0** Choose architecture from decision matrix.
+**F1** Design API surface (REST / GraphQL / gRPC).
+**F2** Apply security layer (auth, input validation, rate limiting).
+**F3** Optimise data layer (queries, indexes, caching, pool).
+**F4** Add reliability (circuit breaker, saga, health checks, graceful shutdown).
+**F5** Wire observability (structured logs, traceId, metrics).
+
+---
 
 ### F0: Architecture Decision
 
-**Objective**: Choose optimal architecture for requirements.
-
-**Decision Matrix**:
 | Factor | Monolith | Microservices | Serverless |
-|--------|----------|----------------|------------|
-| Team Size | < 10 devs | > 20 devs | Variable |
-| Complexity | Low | High | Medium |
-| Time to Market | Fast | Slow | Medium |
+|--------|----------|---------------|------------|
+| Team | < 10 devs | > 20 devs | Variable |
+| Bounded contexts | Unclear | Clear | N/A |
 | Scalability | Vertical | Horizontal | Auto |
-| Ops Overhead | Low | High | Zero |
-| Cost (Low Traffic) | Low | High | Low |
-| Cost (High Traffic) | Medium | Medium | High |
+| Ops overhead | Low | High | Zero |
+| Compliance (HIPAA, PCI) | Good | Complex | Risky |
+| Time to market | Fast | Slow | Medium |
 
-**Recommendation Engine**:
 ```
-IF team < 10 AND domain_unclear THEN monolith
-IF team > 20 AND bounded_contexts_clear THEN microservices
-IF traffic_variable AND team_small THEN serverless
-IF compliance_strict THEN monolith_or_private_cloud
+team < 10  AND domain unclear       -> monolith first, extract later
+team > 20  AND bounded contexts     -> microservices
+traffic variable AND team small     -> serverless for leaf functions
+compliance strict (HIPAA, PCI)      -> private cloud + monolith or modular monolith
+hybrid                              -> monolith core + serverless for async spikes
 ```
 
 ---
 
 ### F1: API Design
 
-**Objective**: Design consistent, performant APIs.
+**Style selection**:
+| Style | Use when | Perf | Complexity |
+|-------|----------|------|------------|
+| REST | Public APIs, CRUD, mobile clients | Moderate | Low |
+| GraphQL | Flexible queries, BFF pattern | Moderate | Medium |
+| gRPC | Internal services, streaming, low latency | 7-10x REST | High |
 
-**API Style Selection**:
-| Style | Use When | Performance | Complexity |
-|-------|----------|-------------|------------|
-| REST | Public APIs, CRUD | Moderate | Low |
-| GraphQL | Flexible data needs | Moderate | Medium |
-| gRPC | Internal services | 7-10x REST | High |
-
-**REST Best Practices**:
+**REST conventions**:
 ```
-Resource Naming:
-- Use nouns, not verbs: /users, /orders
-- Use plurals: /users/{id}
-- Nest for relationships: /users/{id}/orders
+Nouns plural:  GET /users  POST /orders  PATCH /users/:id
+Relations:     GET /users/:id/orders
+Status codes:  201 Create | 204 Delete | 400 Validation | 401 Unauth | 403 Forbidden
+               404 NotFound | 409 Conflict | 422 Schema | 429 RateLimited | 500 Error
+Pagination:    cursor (stable under concurrent inserts) > offset (simple read-only)
+Versioning:    /v1/ prefix -- never break a contract without a version bump
+```
 
-HTTP Methods:
-- GET: Read (idempotent)
-- POST: Create
-- PUT: Replace entire resource
-- PATCH: Partial update
-- DELETE: Remove
+**Typed route handler (Node.js + TypeScript)**:
+```typescript
+import { z } from 'zod';
 
-Status Codes:
-- 200: Success
-- 201: Created
-- 204: No Content (DELETE success)
-- 400: Bad Request
-- 401: Unauthorized
-- 403: Forbidden
-- 404: Not Found
-- 409: Conflict
-- 422: Validation Error
-- 429: Rate Limited
-- 500: Server Error
+interface OrderResponse { orderId: string; status: 'pending' | 'confirmed' }
+
+const CreateOrderBody = z.object({
+  userId: z.string().uuid(),
+  items:  z.array(z.object({ productId: z.string().uuid(), qty: z.number().int().positive() })),
+});
+
+app.post<Record<string, never>, OrderResponse>(
+  '/v1/orders',
+  async (req, res): Promise<void> => {
+    const body  = CreateOrderBody.parse(req.body); // schema validation at boundary
+    const order = await orderService.create(body);
+    res.status(201).json(order);
+  }
+);
 ```
 
 ---
 
-### F2: Security Implementation
+### F2: Security
 
-**Objective**: Implement 2025 security standards.
-
-**OAuth 2.1 + JWT Flow**:
+**OAuth 2.1 + JWT (2025 standard)**:
 ```
-1. Authorization Code Flow with PKCE
-   ┌─────────┐                  ┌─────────┐
-   │  Client │───auth request──▶│   Auth  │
-   │         │◀──code + PKCE────│  Server │
-   │         │───token request──▶│         │
-   │         │◀──access token────│         │
-   └─────────┘                  └─────────┘
-
-2. Token Configuration
-   - Access Token: 15 min expiry, RS256
-   - Refresh Token: 7 days, rotation on use
-   - ID Token: User info, 1 hour
-
-3. Validation Checklist
-   - [ ] Verify signature
-   - [ ] Check expiry
-   - [ ] Validate issuer
-   - [ ] Check audience
-   - [ ] Verify claims
+Authorization Code + PKCE  (implicit flow is deprecated -- do not use)
+Access token:  15 min | RS256 | validate sig + exp + iss + aud
+Refresh token: 7 days | rotate on use | revoke on suspected breach
 ```
 
-**Password Security 2025**:
-```python
-# Argon2id (replaces bcrypt)
-from argon2 import PasswordHasher
+**JWT validation checklist**:
+- [ ] Verify RS256/ES256 signature -- never accept `alg: none`
+- [ ] Check `exp` (expiry) and `nbf` (not before)
+- [ ] Validate `iss` (issuer) and `aud` (audience)
+- [ ] Never store access token in localStorage -- use httpOnly cookie
 
-ph = PasswordHasher(
-    time_cost=3,        # Iterations
-    memory_cost=65536,  # 64 MB
-    parallelism=4,      # Threads
-    hash_len=32,
-    salt_len=16
-)
+**Password hashing (Node.js + Argon2id)**:
+```typescript
+import argon2 from 'argon2'; // npm install argon2
 
-# Hash
-hashed = ph.hash(password)
-
-# Verify
-try:
-    ph.verify(hashed, password)
-except VerifyMismatchError:
-    # Invalid password
+const hash  = await argon2.hash(password, {
+  type: argon2.argon2id, memoryCost: 65536, timeCost: 3, parallelism: 4,
+});
+const valid = await argon2.verify(hash, candidate);
 ```
 
-**OWASP Top 10 2025 Mitigation**:
+**Input validation at every system boundary** (`BACK-SEC-NO-VALIDATION`):
+```typescript
+import { z } from 'zod';
+
+const CreateUserSchema = z.object({
+  email:    z.string().email().max(254),
+  password: z.string().min(12).max(128),
+  role:     z.enum(['user', 'admin']),
+});
+
+// Never trust req.body directly -- parse throws ZodError on invalid input
+const data = CreateUserSchema.parse(req.body);
+```
+
+**OWASP Top 10 2025**:
 | Vulnerability | Mitigation |
 |---------------|------------|
-| Broken Access Control | RBAC + deny-by-default |
+| Broken Access Control | RBAC + deny-by-default; verify ownership before action |
 | Cryptographic Failures | TLS 1.3, Argon2id, AES-256-GCM |
-| Injection | Parameterized queries, ORM |
-| Insecure Design | Threat modeling, security review |
-| Security Misconfiguration | Hardened defaults, IaC |
-| Vulnerable Components | Dependency scanning, SCA |
-| Auth Failures | MFA, rate limiting, session management |
-| Data Integrity | Input validation, signed payloads |
-| Logging Failures | Structured logging, alerting |
-| SSRF | Allowlist, network segmentation |
+| Injection | Parameterized queries / ORM -- never string-concat SQL |
+| Insecure Design | Threat model at design phase |
+| Security Misconfiguration | Hardened defaults; disable debug endpoints in prod |
+| Vulnerable Components | `npm audit` / snyk in CI; no unpatched CRITICAL CVEs |
+| Auth Failures | MFA + rate-limit login attempts + session rotation |
+| Data Integrity | Input schema validation; signed payloads for webhooks |
+| Logging Failures | Structured logs; alert on anomalies; never log PII |
+| SSRF | Allowlist outbound domains; block cloud metadata endpoints |
 
 ---
 
 ### F3: Performance Optimization
 
-**Objective**: Achieve < 100ms p95 latency.
+**Connection pool (pg + TypeScript)**:
+```typescript
+import { Pool, PoolClient } from 'pg';
 
-**Database Optimization**:
+const pool = new Pool({
+  max: 20, min: 5,
+  idleTimeoutMillis:       30_000,
+  connectionTimeoutMillis:  5_000,
+  statement_timeout:       10_000, // per-query hard cap -- BACK-REL-NO-TIMEOUT
+});
+
+async function query<T>(sql: string, params: unknown[]): Promise<T[]> {
+  const client: PoolClient = await pool.connect();
+  try {
+    const { rows } = await client.query<T>(sql, params); // parameterized -- no concat
+    return rows;
+  } finally {
+    client.release(); // always release to avoid pool exhaustion
+  }
+}
+```
+
+**PostgreSQL indexing strategy**:
 ```sql
--- Indexing Strategy
--- B-tree: Equality and range queries
+-- B-tree: equality + range (default, covers most cases)
 CREATE INDEX idx_users_email ON users(email);
 
--- GIN: Full-text search, arrays
-CREATE INDEX idx_posts_content ON posts USING gin(to_tsvector('english', content));
+-- GIN: full-text search, JSONB, arrays
+CREATE INDEX idx_posts_fts ON posts USING gin(to_tsvector('english', content));
 
--- Partial: Filter common queries
-CREATE INDEX idx_active_users ON users(email) WHERE active = true;
+-- Partial: selective queries on large tables
+CREATE INDEX idx_active_sessions ON sessions(user_id) WHERE expires_at > NOW();
 
--- Covering: Include columns to avoid table lookup
-CREATE INDEX idx_orders_user_date ON orders(user_id, created_at) INCLUDE (total);
+-- Covering: avoid heap lookup on hot read queries
+CREATE INDEX idx_orders_user_date ON orders(user_id, created_at) INCLUDE (status, total);
+
+-- Diagnose before and after any change
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;
 ```
 
-**Connection Pooling**:
-```yaml
-# HikariCP Configuration
-maximumPoolSize: 20
-minimumIdle: 5
-idleTimeout: 300000
-connectionTimeout: 20000
-maxLifetime: 1200000
-leakDetectionThreshold: 60000
-```
-
-**Caching Strategy**:
-```
-Cache-Aside Pattern:
-┌─────────┐     miss     ┌─────────┐
-│  Client │─────────────▶│   API   │
-└─────────┘              └────┬────┘
-                              │
-     ┌────────────────────────┼────────────────────────┐
-     │                        │                        │
-     ▼                        ▼                        ▼
-┌─────────┐              ┌─────────┐              ┌─────────┐
-│  Redis  │◀──set/get────│  Cache  │◀──query─────│Database │
-│ Cluster │              │ Layer   │              │         │
-└─────────┘              └─────────┘              └─────────┘
-
-Cache Rules:
-- Cache reads, invalidate on writes
-- TTL based on data freshness needs
-- Cache warmup on startup
-- Fallback on cache failure
-```
-
-**N+1 Prevention**:
+**N+1 prevention (TypeScript)**:
 ```typescript
-// BAD: N+1 queries
-const users = await getUsers();
-for (const user of users) {
-  user.orders = await getOrders(user.id); // N queries!
+interface User  { id: string; name: string }
+interface Order { id: string; userId: string; total: number }
+
+// BAD: 1 query for users + N queries for each user's orders
+const users = await prisma.user.findMany();
+for (const u of users) {
+  (u as User & { orders: Order[] }).orders = await prisma.order.findMany({ where: { userId: u.id } });
 }
 
-// GOOD: Batch loading
-const users = await getUsers();
-const userIds = users.map(u => u.id);
-const orders = await getOrdersByUserIds(userIds); // 1 query
-const ordersByUser = groupBy(orders, 'userId');
-users.forEach(u => u.orders = ordersByUser[u.id] || []);
+// GOOD: Prisma include -- single JOIN query
+const users = await prisma.user.findMany({ include: { orders: true } });
+
+// GOOD: raw batch -- 1 parameterized query, any ORM
+const orders = await query<Order>('SELECT * FROM orders WHERE user_id = ANY($1)', [userIds]);
+```
+
+**Cache-aside (Redis)**:
+```typescript
+async function getCachedUser(id: string): Promise<User> {
+  const cached = await redis.get(`user:${id}`);
+  if (cached !== null) return JSON.parse(cached) as User;
+
+  const user = await db.getUser(id);
+  await redis.setex(`user:${id}`, 300, JSON.stringify(user)); // TTL 5 min
+  return user;
+}
+// Invalidate on write: await redis.del(`user:${id}`)
 ```
 
 ---
 
 ### F4: Reliability Engineering
 
-**Objective**: Achieve > 99.9% availability.
+**Circuit breaker (opossum)**:
+```typescript
+import CircuitBreaker from 'opossum'; // npm install opossum @types/opossum
 
-**Circuit Breaker Pattern**:
-```javascript
-const breaker = new CircuitBreaker(externalService, {
-  timeout: 3000,
-  errorThresholdPercentage: 50,
-  resetTimeout: 30000
+const breaker = new CircuitBreaker(callExternalService, {
+  timeout:                   3_000, // fail after 3s
+  errorThresholdPercentage:  50,    // open after 50% failures
+  resetTimeout:              30_000, // probe after 30s
+  volumeThreshold:           5,     // min calls before tripping
 });
 
-breaker.fallback(() => cachedResponse);
+breaker.fallback(() => cachedFallback);
+breaker.on('open',     () => log({ level: 'warn', message: 'Circuit open',      service: 'payment' }));
+breaker.on('halfOpen', () => log({ level: 'info', message: 'Circuit half-open', service: 'payment' }));
+```
 
-try {
-  const result = await breaker.fire();
-} catch (err) {
-  // Circuit is open, fallback used
+**Graceful shutdown (Node.js)**:
+```typescript
+const server = app.listen(PORT);
+
+async function shutdown(signal: string): Promise<void> {
+  log({ level: 'info', message: `${signal} -- shutting down` });
+  server.close(async () => {
+    await pool.end();    // drain DB pool
+    await redis.quit();  // close cache connection
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 10_000); // force exit if drain stalls
 }
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT',  () => shutdown('SIGINT'));
 ```
 
-**Saga Pattern (Distributed Transactions)**:
+**Saga pattern (distributed transactions)**:
 ```
-Choreography Saga:
-Order Service → OrderCreated
-   ├── Inventory Service → ReserveStock → StockReserved
-   ├── Payment Service → ProcessPayment → PaymentProcessed
-   └── Shipping Service → CreateShipment → ShipmentCreated
+Choreography (event-driven, no central coordinator):
+  OrderCreated -> (Inventory) StockReserved -> (Payment) PaymentProcessed -> (Shipping) ShipmentCreated
 
-Compensation (on failure):
-   ← ReleaseStock
-   ← RefundPayment
-   ← CancelShipment
+Compensation on failure:
+  PaymentFailed      -> (Inventory) StockReleased
+  StockUnavailable   -> (Order) OrderCancelled + (Payment) RefundIssued
+
+Use orchestration (explicit coordinator) when the flow is complex enough that
+choreography makes causality hard to trace.
 ```
 
-**Rate Limiting**:
-```javascript
-// Token Bucket Algorithm
+**Rate limiter (TypeScript token bucket)**:
+```typescript
 class RateLimiter {
-  constructor(rate, capacity) {
-    this.rate = rate;        // Tokens per second
-    this.capacity = capacity;
+  private tokens: number;
+  private lastRefill: number;
+
+  constructor(private readonly rate: number, private readonly capacity: number) {
     this.tokens = capacity;
     this.lastRefill = Date.now();
   }
 
-  consume(tokens = 1) {
-    this.refill();
-    if (this.tokens >= tokens) {
-      this.tokens -= tokens;
-      return true;
-    }
+  consume(count = 1): boolean {
+    const elapsed   = (Date.now() - this.lastRefill) / 1000;
+    this.tokens     = Math.min(this.capacity, this.tokens + elapsed * this.rate);
+    this.lastRefill = Date.now();
+    if (this.tokens >= count) { this.tokens -= count; return true; }
     return false;
   }
+}
+```
 
-  refill() {
-    const now = Date.now();
-    const elapsed = (now - this.lastRefill) / 1000;
-    this.tokens = Math.min(
-      this.capacity,
-      this.tokens + elapsed * this.rate
-    );
-    this.lastRefill = now;
-  }
+**Health check endpoint**:
+```typescript
+app.get('/health', async (_req, res) => {
+  const db    = await pool.query('SELECT 1').then(() => 'ok').catch(() => 'fail');
+  const cache = await redis.ping().then(() => 'ok').catch(() => 'fail');
+  const ok    = db === 'ok' && cache === 'ok';
+  res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', db, cache });
+});
+```
+
+---
+
+### F5: Observability
+
+**Structured logging with traceId**:
+```typescript
+import { randomUUID } from 'crypto';
+import type { Request, Response, NextFunction } from 'express';
+
+type Level = 'debug' | 'info' | 'warn' | 'error';
+interface LogEntry {
+  timestamp: string;
+  level:     Level;
+  traceId:   string;
+  service:   string;
+  message:   string;
+  [k: string]: unknown; // extra context fields
+}
+
+function log(entry: Omit<LogEntry, 'timestamp'>): void {
+  const line: LogEntry = { timestamp: new Date().toISOString(), ...entry };
+  process.stdout.write(JSON.stringify(line) + '\n'); // structured -- never log PII
+}
+
+// Middleware: propagate or generate traceId per request
+function traceMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const traceId = (req.headers['x-trace-id'] as string | undefined) ?? randomUUID();
+  (req as Request & { traceId: string }).traceId = traceId;
+  res.setHeader('x-trace-id', traceId);
+  next();
+}
+```
+
+**Log at system boundaries only** (`BACK-OBS-NO-LOGGING`):
+```typescript
+// Entry boundary: incoming request
+log({ level: 'info', traceId, service: 'orders', message: 'POST /orders received', userId });
+
+// Exit boundary: external call result -- always log, never swallow
+try {
+  const result = await breaker.fire(payload);
+  log({ level: 'info', traceId, service: 'payment', message: 'Payment OK', orderId });
+  return result;
+} catch (err) {
+  log({ level: 'error', traceId, service: 'payment', message: 'Payment failed', error: (err as Error).message });
+  throw err; // re-throw -- never silent catch
 }
 ```
 
 ---
 
-## CAPACIDADES v2.0
+## Patterns Reference
 
-### 0. Endpoint Inventory (MAIS+ Contract Discovery)
-
-```javascript
-// Auto-discover all API endpoints from code/spec
-const fs = require('fs');
-const path = require('path');
-
-function discoverEndpoints(projectRoot) {
-  const endpoints = [];
-
-  // 1. From Express/Fastify routes
-  const routeFiles = glob.sync('**/*route*.{js,ts}', { cwd: projectRoot });
-  for (const file of routeFiles) {
-    const content = fs.readFileSync(path.join(projectRoot, file), 'utf8');
-    // Match: app.get('/path'), router.post('/path'), etc.
-    const matches = content.matchAll(/(?:app|router)\.(get|post|put|patch|delete)\(['"`]([^'"`]+)['"`]/g);
-    for (const m of matches) {
-      endpoints.push({ method: m[1].toUpperCase(), path: m[2], source: file, type: 'route' });
-    }
-  }
-
-  // 2. From OpenAPI spec
-  const specFile = glob.sync('**/openapi*.{yaml,json}', { cwd: projectRoot })[0];
-  if (specFile) {
-    const spec = YAML.load(path.join(projectRoot, specFile));
-    for (const [pathStr, methods] of Object.entries(spec.paths || {})) {
-      for (const [method, config] of Object.entries(methods)) {
-        endpoints.push({
-          method: method.toUpperCase(),
-          path: pathStr,
-          source: specFile,
-          type: 'spec',
-          tags: config.tags,
-          deprecated: config.deprecated || false
-        });
-      }
-    }
-  }
-
-  // 3. From Next.js API routes
-  const nextApiFiles = glob.sync('**/pages/api/**/*.{js,ts}', { cwd: projectRoot });
-  for (const file of nextApiFiles) {
-    const apiPath = file.replace('pages/api', '').replace(/\.(js|ts)$/, '').replace(/\[([^\]]+)\]/g, ':$1');
-    endpoints.push({ method: 'ANY', path: `/api${apiPath}`, source: file, type: 'nextjs' });
-  }
-
-  return {
-    total: endpoints.length,
-    byMethod: groupBy(endpoints, 'method'),
-    bySource: groupBy(endpoints, 'source'),
-    deprecated: endpoints.filter(e => e.deprecated),
-    endpoints
-  };
-}
-
-// Output: { total: 45, byMethod: { GET: 28, POST: 12, ... }, deprecated: [...] }
-```
-
-### 1. Architecture Patterns
-
-| Pattern | Use Case | Trade-off |
+| Pattern | Use case | Trade-off |
 |---------|----------|-----------|
-| CQRS | Read-heavy, write-heavy | Complexity, eventual consistency |
-| Event Sourcing | Audit trail, replay | Storage, complexity |
-| Saga | Distributed transactions | Coordination overhead |
-| Circuit Breaker | External dependencies | Added latency |
-| Outbox | Reliable messaging | Storage, polling |
+| CQRS | Read-heavy + write-heavy split | Eventual consistency |
+| Event Sourcing | Full audit trail, replay | Storage + operational complexity |
+| Outbox | Reliable event publish with DB atomicity | Extra table + polling overhead |
+| Saga (Choreography) | Distributed transactions, loose coupling | Hard to trace causality |
+| Saga (Orchestration) | Distributed transactions, explicit flow | Central coordinator is a bottleneck |
+| Circuit Breaker | Isolate flaky external dependencies | Added latency, fallback complexity |
+| Bulkhead | Isolate failure domains (thread pools) | Resource overhead |
+
+**Database selection guide**:
+| DB | Best for | Avoid when |
+|----|----------|------------|
+| PostgreSQL | ACID, relations, JSONB, complex queries | Extreme write volume (> 100k/s) |
+| MongoDB | Flexible schema, hierarchical documents | Complex joins, strong consistency |
+| Redis | Cache, sessions, pub/sub, leaderboards | Primary persistent store |
+| Elasticsearch | Full-text search, log analytics | Source of truth for business data |
+| Cassandra | Time-series, high sustained write throughput | Complex queries, ad-hoc reads |
 
 ---
 
-### 2. Database Selection
+## Edge Cases
 
-| DB | Best For | Avoid |
-|----|----------|-------|
-| PostgreSQL | ACID, relations, complex queries | High write volume |
-| MongoDB | Flexible schema, hierarchical | Complex relations |
-| Redis | Cache, sessions, pub/sub | Persistent data |
-| Elasticsearch | Search, analytics | Primary data store |
-| Cassandra | High write, time-series | Complex queries |
-
----
-
-### 3. Deployment Strategies
-
-| Strategy | Downtime | Risk | Rollback |
-|----------|----------|------|----------|
-| Blue-Green | Zero | Low | Instant |
-| Canary | Zero | Medium | Fast |
-| Rolling | Minimal | Medium | Moderate |
-| Feature Flags | Zero | Low | Instant |
+- No `shell: true` in `child_process.spawn` -- command injection vector
+- No unbounded queries -- always add `LIMIT` + cursor or offset pagination (`BACK-PERF-SLOW-QUERY`)
+- No floating promises -- every async operation must be awaited or explicitly `.catch()`-ed
+- TypeScript `any` in service or domain layer -- use `unknown` + type guard or explicit interface (`BACK-TS-ANY-USAGE`)
+- Graceful shutdown required for every long-running Node.js service (drain SIGTERM)
+- Config validated at startup -- fail fast if required env var is missing; never discover at runtime
+- No PII in logs -- emails, passwords, tokens must be [REDACTED] before any log line
+- All outbound HTTP calls must set connect + read timeout (`BACK-REL-NO-TIMEOUT`)
+- Raw SQL fallback in Prisma / TypeORM must still use parameterized form (`$1`, `:param`)
+- External calls in a loop -- always batch; never `await` inside `for` sequentially when parallel is possible
 
 ---
 
-## MUST DO
+## Output Artifacts
 
-- Apply OWASP Top 10 2025 mitigations
-- Use parameterized queries (no SQL concatenation)
-- Implement rate limiting on public endpoints
-- Use connection pooling (5-10x improvement)
-- Cache frequently accessed data
-- Log structured, correlated requests
-- Implement health checks and readiness probes
-- Use circuit breakers for external calls
-
-## MUST NOT DO
-
-- Skip input validation
-- Store secrets in code
-- Use synchronous calls for external services
-- Ignore N+1 queries
-- Skip error handling
-- Use deprecated cryptographic algorithms
-- Hardcode configuration values
-- Skip database indexing
+```
+.claude/Framework/DocContratos/Backend/
++-- adr-<feature>.md          # Architecture Decision Record
++-- api-spec.yaml             # OpenAPI 3.1 spec
++-- perf-report.md            # Query analysis + index recommendations
++-- security-checklist.md     # OWASP Top 10 compliance evidence
+```
 
 ---
 
-## MAIS+ Integration
-
-Integration: via Agent tool (subagent_type per domain). See `.claude/agents/CLAUDE.md` for dispatch.
-
----
-
-*mais-backend-mastery v2.1 - MAIS+ Framework*
-*Production-Ready Backend with 2025 Security Standards*
+*mais-backend-mastery v3.0 - MAIS+ Framework*
+*Production-Ready Backend | TypeScript strict | OWASP 2025 | Node.js patterns*

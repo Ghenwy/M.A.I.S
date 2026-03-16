@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 12:51 UTC                                                                   Total Commits: 615  
+|  Generated: 2026-03-16 13:02 UTC                                                                   Total Commits: 616  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 615 commits | 208 features | 176 fixes | Last: 16 mar 2026
+[R] 616 commits | 209 features | 176 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   273 commits  (39.0/day)
+|     Last 7d:   274 commits  (39.1/day)
 |     Last 30d:  580 commits  (19.3/day)
-|     Last 90d:  615 commits  (6.8/day)
+|     Last 90d:  616 commits  (6.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (96)
+|   [*] NEW (97)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -124,6 +124,7 @@
 |   [b99ccf33] 16/03 - feat(skills): rewrite mais-context to production quality v1.1
 |   [f4267336] 16/03 - feat(skills): rewrite mais-design-system-intelligence to v1.1
 |   [d9f32df8] 16/03 - feat(skills): rewrite mais-dispatching-parallel-agents v3.1 — triggers + workflow + fixes
+|   [1d415b34] 16/03 - feat(skills): rewrite mais-frontend-design-patterns v1.0 -> v2.0
 |
 |   [!] FIX (96)
 |   ------------------------------------------------------------------------
@@ -400,7 +401,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 35 commits
+|   [CAL] February 2026: 36 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -410,7 +411,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 417/1000
+|                                   Auto-generated from git log | Lines: 418/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
