@@ -1,7 +1,8 @@
-// GLMAdapter: PORT-001 adapter for ZhipuAI GLM API (api.bigmodel.cn).
-// Uses OpenAI-compatible SSE streaming format.
+// GLMAdapter: PORT-001 adapter for Z.AI GLM via Anthropic-compatible API.
+// Endpoint: https://api.z.ai/api/anthropic/v1/messages
+// Auth: x-api-key header (Anthropic convention, not Bearer).
+// Models: glm-5 (Opus), glm-4.7 (Sonnet), glm-4.6 (Haiku).
 // API key injected from settings — never hardcoded.
-// Default model: glm-4-flash.
 
 import type {
   ProviderAdapter,
@@ -15,24 +16,34 @@ export interface GLMSettings {
   model: string;
 }
 
-const GLM_BASE_URL = 'https://api.bigmodel.cn/api/paas/v4';
-const DEFAULT_MODEL = 'glm-4-flash';
+export const GLM_MODELS = [
+  { id: 'GLM-5',   label: 'GLM-5 (Opus)' },
+  { id: 'GLM-4.7', label: 'GLM-4.7 (Sonnet)' },
+  { id: 'GLM-4.6', label: 'GLM-4.6 (Haiku)' },
+] as const;
+
+export type GLMModelId = (typeof GLM_MODELS)[number]['id'];
+
+// Local proxy — avoids CORS. Server calls Z.AI server-side.
+const ZAI_PROXY_MESSAGES = '/api/zai/messages';
+const ZAI_PROXY_HEALTH = '/api/zai/health';
+const DEFAULT_MODEL: GLMModelId = 'GLM-5';
 
 const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
 
-// GLM uses OpenAI-compatible SSE format.
-interface GLMStreamChunk {
-  choices?: Array<{
-    delta?: { content?: string; role?: string };
-    finish_reason?: string | null;
-  }>;
-  error?: { message: string; code?: string };
+// Anthropic SSE event shapes (subset needed for streaming).
+interface AnthropicStreamEvent {
+  type: string;
+  index?: number;
+  delta?: { type: string; text?: string };
+  content_block?: { type: string; name?: string; input?: unknown };
+  error?: { type: string; message: string };
 }
 
 export class GLMAdapter implements ProviderAdapter {
   readonly id = 'glm';
-  readonly name = 'ZhipuAI GLM';
+  readonly name = 'Z.AI GLM';
 
   private settings: GLMSettings;
   private abortControllers: Map<string, AbortController> = new Map();
@@ -52,35 +63,31 @@ export class GLMAdapter implements ProviderAdapter {
     const timeoutId = setTimeout(() => abortController.abort(), READ_TIMEOUT_MS);
 
     try {
-      const endpoint = `${GLM_BASE_URL}/chat/completions`;
-
-      const messages: Array<{ role: string; content: string }> = [];
-      if (opts?.systemPrompt) {
-        messages.push({ role: 'system', content: opts.systemPrompt });
-      }
-      for (const h of opts?.history ?? []) {
-        messages.push({ role: h.role, content: h.content });
-      }
-      messages.push({ role: 'user', content: message });
+      const historyMessages = (opts?.history ?? []).map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
 
       const body: Record<string, unknown> = {
         model: opts?.model ?? this.settings.model ?? DEFAULT_MODEL,
-        messages,
+        max_tokens: 8096,
         stream: true,
+        messages: [...historyMessages, { role: 'user', content: message }],
       };
+
+      if (opts?.systemPrompt) {
+        body['system'] = opts.systemPrompt;
+      }
       if (opts?.temperature !== undefined) {
         body['temperature'] = opts.temperature;
       }
 
       const connectTimeout = setTimeout(() => abortController.abort(), CONNECT_TIMEOUT_MS);
 
-      const res = await fetch(endpoint, {
+      const res = await fetch(ZAI_PROXY_MESSAGES, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${this.settings.apiKey}`,
-        },
-        body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: this.settings.apiKey, payload: body }),
         signal: abortController.signal,
       });
 
@@ -94,7 +101,7 @@ export class GLMAdapter implements ProviderAdapter {
       }
 
       if (!res.body) {
-        yield { type: 'error', error: 'No response body from GLM endpoint' };
+        yield { type: 'error', error: 'No response body from Z.AI proxy' };
         yield { type: 'done' };
         return;
       }
@@ -122,28 +129,15 @@ export class GLMAdapter implements ProviderAdapter {
               return;
             }
 
-            let event: GLMStreamChunk;
+            let event: AnthropicStreamEvent;
             try {
-              event = JSON.parse(data) as GLMStreamChunk;
+              event = JSON.parse(data) as AnthropicStreamEvent;
             } catch {
               continue;
             }
 
-            if (event.error) {
-              yield { type: 'error', error: event.error.message };
-              yield { type: 'done' };
-              return;
-            }
-
-            const delta = event.choices?.[0]?.delta;
-            if (delta?.content !== undefined && delta.content !== '') {
-              yield { type: 'text', text: delta.content };
-            }
-
-            if (event.choices?.[0]?.finish_reason === 'stop') {
-              yield { type: 'done' };
-              return;
-            }
+            const chunk = this.parseStreamEvent(event);
+            if (chunk) yield chunk;
           }
         }
       }
@@ -169,18 +163,21 @@ export class GLMAdapter implements ProviderAdapter {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), CONNECT_TIMEOUT_MS);
 
-      // GLM models endpoint for health probe.
-      const res = await fetch(`${GLM_BASE_URL}/models`, {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${this.settings.apiKey}` },
-        signal: controller.signal,
-      });
+      const res = await fetch(
+        `${ZAI_PROXY_HEALTH}?apiKey=${encodeURIComponent(this.settings.apiKey)}`,
+        { method: 'GET', signal: controller.signal },
+      );
 
       clearTimeout(timeoutId);
       const latencyMs = Date.now() - start;
 
       if (!res.ok) {
         return { ok: false, latencyMs, error: `HTTP ${res.status}` };
+      }
+
+      const json = await res.json() as { ok?: boolean; error?: string; latencyMs?: number };
+      if (!json.ok) {
+        return { ok: false, latencyMs, error: json.error ?? 'Z.AI API key not valid' };
       }
 
       return { ok: true, latencyMs };
@@ -197,5 +194,33 @@ export class GLMAdapter implements ProviderAdapter {
       controller.abort();
       this.abortControllers.delete(conversationId);
     }
+  }
+
+  private parseStreamEvent(event: AnthropicStreamEvent): StreamChunk | null {
+    if (event.type === 'content_block_delta') {
+      if (event.delta?.type === 'text_delta' && event.delta.text !== undefined) {
+        return { type: 'text', text: event.delta.text };
+      }
+    }
+
+    if (event.type === 'content_block_start') {
+      if (event.content_block?.type === 'tool_use') {
+        return {
+          type: 'tool_use',
+          toolName: String(event.content_block.name ?? ''),
+          toolInput: event.content_block.input,
+        };
+      }
+    }
+
+    if (event.type === 'message_stop') {
+      return { type: 'done' };
+    }
+
+    if (event.type === 'error') {
+      return { type: 'error', error: event.error?.message ?? 'Z.AI stream error' };
+    }
+
+    return null;
   }
 }

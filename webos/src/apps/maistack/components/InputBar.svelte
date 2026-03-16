@@ -21,8 +21,8 @@
     submitOnEnter = false,
   }: Props = $props();
 
-  const MAX_HEIGHT_PX = 200;
-  const MIN_HEIGHT_PX = 40;
+  const MAX_HEIGHT_PX = 208;
+  const MIN_HEIGHT_PX = 52;
 
   let value = $state('');
   let textareaEl: HTMLTextAreaElement;
@@ -70,10 +70,17 @@
   const hintText = $derived(
     submitOnEnter ? 'Enter to send · Shift+Enter for newline' : 'Ctrl+Enter to send',
   );
+  const footerHint = $derived(
+    streaming ? 'Streaming response · Stop to interrupt' : hintText,
+  );
 </script>
 
 <div class="input-bar" role="region" aria-label="Message input">
-  <div class="input-bar-card" class:input-bar-card--focused={isFocused}>
+  <div
+    class="input-bar-card"
+    class:input-bar-card--focused={isFocused}
+    class:input-bar-card--streaming={streaming}
+  >
     <textarea
       class="input-bar-textarea"
       bind:value
@@ -89,12 +96,12 @@
       disabled={disabled && !streaming}
     ></textarea>
 
-    <div class="input-bar-row">
-      <span class="input-bar-hint" aria-live="polite">{hintText}</span>
+    <div class="input-bar-footer">
+      <span class="input-bar-hint" aria-live="polite">{footerHint}</span>
       <div class="input-bar-actions">
         {#if streaming}
           <button
-            class="input-bar-stop"
+            class="input-bar-action input-bar-action--stop"
             onclick={onStop}
             aria-label="Stop generation"
             title="Stop generation"
@@ -104,7 +111,7 @@
           </button>
         {:else}
           <button
-            class="input-bar-send"
+            class="input-bar-action input-bar-action--send"
             onclick={submit}
             disabled={!canSend}
             aria-label="Send message"
@@ -121,41 +128,54 @@
 
 <style>
   .input-bar {
-    padding: 10px 14px 12px;
+    padding: 14px 16px 16px;
     background: transparent;
-    border-top: 1px solid var(--ms-glass-border, rgba(255,255,255,0.6));
-    backdrop-filter: var(--ms-glass-blur, blur(12px));
-    -webkit-backdrop-filter: var(--ms-glass-blur, blur(12px));
+    border-top: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
     flex-shrink: 0;
   }
 
   .input-bar-card {
-    background: var(--ms-glass-input, rgba(255,255,255,0.88));
-    backdrop-filter: var(--ms-glass-blur-lg, blur(16px));
-    -webkit-backdrop-filter: var(--ms-glass-blur-lg, blur(16px));
-    border: 1.5px solid var(--ms-glass-border, rgba(255,255,255,0.8));
-    border-radius: 12px;
-    box-shadow: var(--ms-neuro-raised, 3px 3px 8px rgba(0,0,0,0.07), -2px -2px 6px rgba(255,255,255,0.85));
-    transition: border-color 0.15s, box-shadow 0.15s;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 34%),
+      var(--ms-glass-input, rgba(255, 255, 255, 0.94));
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    border-radius: 18px;
+    box-shadow:
+      var(--ms-shadow-2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    transition:
+      border-color var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease),
+      box-shadow var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease),
+      background var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease);
     overflow: hidden;
   }
 
   .input-bar-card--focused {
-    border-color: var(--ms-orange, #F26522);
-    box-shadow: 0 0 0 3px rgba(242,101,34,0.12), 4px 4px 10px rgba(0,0,0,0.08), -2px -2px 6px rgba(255,255,255,0.9);
+    border-color: rgba(242, 101, 34, 0.26);
+    box-shadow:
+      0 0 0 4px rgba(242, 101, 34, 0.10),
+      var(--ms-shadow-2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+
+  .input-bar-card--streaming {
+    border-color: rgba(242, 101, 34, 0.22);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 34%),
+      color-mix(in srgb, var(--ms-glass-input, rgba(255, 255, 255, 0.94)) 88%, rgba(242, 101, 34, 0.08));
   }
 
   .input-bar-textarea {
     width: 100%;
-    min-height: 40px;
-    max-height: 180px;
-    padding: 10px 14px 4px;
+    min-height: 52px;
+    max-height: 196px;
+    padding: 16px 16px 12px;
     border: none;
     background: transparent;
-    color: var(--ms-text, #18181B);
-    font-size: 13px;
+    color: var(--ms-text-body, #2a2931);
+    font-size: 14px;
     font-family: inherit;
-    line-height: 1.55;
+    line-height: var(--ms-leading-body, 1.65);
     resize: none;
     box-sizing: border-box;
     overflow-y: auto;
@@ -163,7 +183,7 @@
   }
 
   .input-bar-textarea::placeholder {
-    color: var(--ms-text-tertiary, #A1A1AA);
+    color: var(--ms-text-meta, #8c8896);
   }
 
   .input-bar-textarea:disabled {
@@ -171,81 +191,107 @@
     cursor: not-allowed;
   }
 
-  .input-bar-row {
+  .input-bar-footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px 8px;
-    gap: 8px;
+    gap: 12px;
+    padding: 7px 12px 8px;
+    border-top: 1px solid rgba(90, 72, 58, 0.10);
+    background: rgba(255, 255, 255, 0.18);
   }
 
   .input-bar-hint {
-    font-size: 11px;
-    color: var(--ms-text-tertiary, #A1A1AA);
+    font-size: 10.5px;
+    color: var(--ms-text-meta, #8c8896);
+    letter-spacing: 0.01em;
   }
 
   .input-bar-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
   }
 
-  .input-bar-send {
+  .input-bar-action {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 12px;
-    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
-    color: #fff;
-    border: none;
-    border-radius: 7px;
+    justify-content: center;
+    gap: 6px;
+    min-width: 96px;
+    min-height: 32px;
+    padding: 6px 14px;
+    border-radius: 12px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    box-shadow: 3px 3px 8px rgba(194,65,12,0.4), -1px -1px 4px rgba(255,130,50,0.3);
-    transition: box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+    transition:
+      box-shadow var(--ms-transition),
+      transform var(--ms-transition),
+      opacity var(--ms-transition),
+      border-color var(--ms-transition),
+      background var(--ms-transition),
+      color var(--ms-transition);
     white-space: nowrap;
   }
 
-  .input-bar-send:not(:disabled):hover {
-    box-shadow: 0 3px 10px rgba(242, 101, 34, 0.40);
+  .input-bar-action--send {
+    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
+    color: #fff;
+    border: none;
+    box-shadow:
+      0 14px 24px rgba(242, 101, 34, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .input-bar-action--send:not(:disabled):hover {
+    box-shadow: 0 18px 28px rgba(242, 101, 34, 0.24);
     transform: translateY(-1px);
   }
 
-  .input-bar-send:not(:disabled):active {
+  .input-bar-action--send:not(:disabled):active,
+  .input-bar-action--stop:active {
     transform: translateY(0);
   }
 
-  .input-bar-send:disabled {
+  .input-bar-action--send:disabled {
     opacity: 0.38;
     cursor: not-allowed;
     box-shadow: none;
-    background: #D4D4D8;
+    background: rgba(126, 115, 103, 0.22);
+    color: var(--ms-text-meta, #8c8896);
   }
 
-  .input-bar-stop {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 12px;
-    background: #FEF2F2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s, box-shadow 0.15s;
+  .input-bar-action--stop {
+    background: rgba(217, 54, 54, 0.08);
+    color: var(--ms-danger, #d93636);
+    border: 1px solid rgba(217, 54, 54, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
 
-  .input-bar-stop:hover {
-    background: #FEE2E2;
-    box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
+  .input-bar-action--stop:hover {
+    background: rgba(217, 54, 54, 0.12);
+    box-shadow: 0 10px 18px rgba(217, 54, 54, 0.12);
+    transform: translateY(-1px);
   }
 
-  .input-bar-send:focus-visible,
-  .input-bar-stop:focus-visible {
+  .input-bar-action:focus-visible {
     outline: 2px solid var(--ms-orange, #F26522);
     outline-offset: 2px;
+  }
+
+  @media (max-width: 920px) {
+    .input-bar {
+      padding: 12px 14px 14px;
+    }
+
+    .input-bar-footer {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .input-bar-actions {
+      justify-content: flex-end;
+    }
   }
 </style>

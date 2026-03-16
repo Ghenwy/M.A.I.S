@@ -1,8 +1,4 @@
 <script lang="ts">
-  // MarkdownBody: renders Markdown as styled HTML for assistant messages.
-  // marked → parse to HTML  |  DOMPurify → sanitize XSS  |  {@html} → render.
-  // SECURITY: NEVER skip DOMPurify. Allowlist covers all standard Markdown output.
-
   import { marked } from 'marked';
   import DOMPurify from 'dompurify';
 
@@ -12,11 +8,8 @@
 
   const { content }: Props = $props();
 
-  // GFM (GitHub Flavored Markdown): tables, strikethrough, task lists, autolinks.
-  // breaks: true → \n inside paragraphs becomes <br>.
   marked.use({ gfm: true, breaks: true });
 
-  // DOMPurify allowlist — all elements produced by standard Markdown.
   const PURIFY: Parameters<typeof DOMPurify.sanitize>[1] = {
     ALLOWED_TAGS: [
       'p', 'br', 'strong', 'em', 'del', 's', 'u',
@@ -29,15 +22,15 @@
       'a',
       'img',
       'span', 'div',
+      'details', 'summary',
     ],
     ALLOWED_ATTR: ['href', 'title', 'alt', 'src', 'class', 'id', 'type', 'checked', 'disabled'],
     ALLOW_DATA_ATTR: false,
-    // Prevent javascript: URLs in href/src
     ALLOWED_URI_REGEXP: /^(?:https?|ftp|mailto):/i,
   };
 
   const html = $derived(
-    DOMPurify.sanitize(String(marked.parse(content)), PURIFY)
+    DOMPurify.sanitize(String(marked.parse(content)), PURIFY),
   );
 </script>
 
@@ -45,159 +38,215 @@
 
 <style>
   .md-body {
-    font-size: 13px;
-    line-height: 1.65;
-    color: var(--ms-text, #18181B);
+    font-size: 14px;
+    line-height: var(--ms-leading-body, 1.65);
+    color: var(--ms-text-body, #2a2931);
     overflow-wrap: break-word;
     word-break: break-word;
   }
 
-  /* ── Paragraphs ─────────────────────────────────────────── */
   .md-body :global(p) {
-    margin: 0 0 8px;
+    margin: 0 0 10px;
   }
+
   .md-body :global(p:last-child) {
     margin-bottom: 0;
   }
 
-  /* ── Headings ───────────────────────────────────────────── */
   .md-body :global(h1),
   .md-body :global(h2),
   .md-body :global(h3),
   .md-body :global(h4),
   .md-body :global(h5),
   .md-body :global(h6) {
-    font-weight: 600;
-    line-height: 1.3;
-    margin: 14px 0 5px;
-    color: var(--ms-text, #18181B);
+    margin: 18px 0 8px;
+    color: var(--ms-text-title, #16151b);
+    font-weight: 700;
+    letter-spacing: var(--ms-tracking-tight, -0.02em);
+    line-height: 1.28;
   }
-  .md-body :global(h1) { font-size: 17px; border-bottom: 1px solid var(--ms-border, #E4E4E7); padding-bottom: 5px; }
-  .md-body :global(h2) { font-size: 15px; border-bottom: 1px solid var(--ms-border, #E4E4E7); padding-bottom: 4px; }
-  .md-body :global(h3) { font-size: 14px; }
+
+  .md-body :global(h1) {
+    font-size: 1.2rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+  }
+
+  .md-body :global(h2) {
+    font-size: 1.08rem;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+  }
+
+  .md-body :global(h3) {
+    font-size: 0.98rem;
+  }
+
   .md-body :global(h4),
   .md-body :global(h5),
-  .md-body :global(h6) { font-size: 13px; }
+  .md-body :global(h6) {
+    font-size: 0.92rem;
+  }
+
   .md-body :global(h1:first-child),
   .md-body :global(h2:first-child),
-  .md-body :global(h3:first-child) { margin-top: 0; }
+  .md-body :global(h3:first-child) {
+    margin-top: 0;
+  }
 
-  /* ── Bold / Italic / Strike ─────────────────────────────── */
-  .md-body :global(strong) { font-weight: 600; }
-  .md-body :global(em)     { font-style: italic; }
+  .md-body :global(strong) {
+    color: var(--ms-text-title, #16151b);
+    font-weight: 700;
+  }
+
+  .md-body :global(em) {
+    font-style: italic;
+  }
+
   .md-body :global(del),
-  .md-body :global(s)      { text-decoration: line-through; color: var(--ms-text-secondary, #71717A); }
+  .md-body :global(s) {
+    color: var(--ms-text-meta, #8c8896);
+    text-decoration: line-through;
+  }
 
-  /* ── Inline code ────────────────────────────────────────── */
   .md-body :global(code) {
-    background: var(--ms-code-bg, #F4F4F5);
-    border: 1px solid var(--ms-code-border, #D4D4D8);
-    color: var(--ms-orange-dark, #C2410C);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: var(--ms-font-mono, monospace);
-    font-size: 12px;
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--ms-code-bg, #f0ebe4);
+    border: 1px solid var(--ms-code-border, rgba(90, 72, 58, 0.18));
+    color: var(--ms-accent-warm-deep, #c95114);
+    font-size: 12.5px;
+    line-height: 1.4;
   }
 
-  /* ── Code blocks (pre > code from marked) ───────────────── */
   .md-body :global(pre) {
-    background: var(--ms-code-bg, #F4F4F5);
-    border: 1px solid var(--ms-code-border, #D4D4D8);
-    border-radius: 6px;
-    padding: 12px 14px;
+    margin: 10px 0;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--ms-code-bg, #f0ebe4);
+    border: 1px solid var(--ms-code-border, rgba(90, 72, 58, 0.18));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
     overflow-x: auto;
-    font-family: var(--ms-font-mono, monospace);
-    font-size: 12px;
-    line-height: 1.6;
-    margin: 6px 0;
+    font-size: 12.5px;
+    line-height: 1.62;
   }
+
   .md-body :global(pre code) {
-    background: none;
-    border: none;
+    display: block;
     padding: 0;
-    color: var(--ms-text, #18181B);
-    font-size: inherit;
+    border: none;
+    background: none;
+    color: var(--ms-code-text, #221f27);
     border-radius: 0;
   }
 
-  /* ── Blockquote ─────────────────────────────────────────── */
   .md-body :global(blockquote) {
-    border-left: 3px solid var(--ms-orange, #F26522);
-    background: var(--ms-orange-dim, rgba(242, 101, 34, 0.06));
-    margin: 8px 0;
-    padding: 6px 12px;
-    border-radius: 0 4px 4px 0;
-    color: var(--ms-text-secondary, #71717A);
-    font-style: italic;
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-left: 3px solid var(--ms-accent-warm, #f26522);
+    border-radius: 0 12px 12px 0;
+    background: rgba(242, 101, 34, 0.08);
+    color: var(--ms-text-label, #5c5966);
   }
-  .md-body :global(blockquote p) { margin: 0; }
 
-  /* ── Lists ──────────────────────────────────────────────── */
+  .md-body :global(blockquote p) {
+    margin: 0;
+  }
+
   .md-body :global(ul),
   .md-body :global(ol) {
+    margin: 6px 0 10px;
     padding-left: 22px;
-    margin: 4px 0 8px;
   }
+
   .md-body :global(li) {
-    margin: 2px 0;
-    line-height: 1.6;
-  }
-  .md-body :global(li > p) { margin: 0; }
-
-  /* Task list checkboxes */
-  .md-body :global(input[type="checkbox"]) {
-    margin-right: 5px;
-    accent-color: var(--ms-orange, #F26522);
+    margin: 3px 0;
   }
 
-  /* ── Tables ─────────────────────────────────────────────── */
+  .md-body :global(li > p) {
+    margin: 0;
+  }
+
+  .md-body :global(input[type='checkbox']) {
+    margin-right: 6px;
+    accent-color: var(--ms-accent-warm, #f26522);
+  }
+
   .md-body :global(table) {
-    border-collapse: collapse;
     width: 100%;
-    font-size: 12.5px;
-    margin: 8px 0;
-    border: 1px solid var(--ms-border, #E4E4E7);
-    border-radius: 6px;
+    margin: 12px 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
     overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    background: var(--ms-surface-3, #efe9e0);
+    box-shadow: inset 0 1px 0 var(--ms-surface-ring, rgba(255, 255, 255, 0.64));
+    font-size: 12.5px;
   }
+
   .md-body :global(thead) {
-    background: var(--ms-surface-alt, #F4F4F5);
+    background: rgba(255, 255, 255, 0.42);
   }
+
   .md-body :global(th) {
-    font-weight: 600;
-    padding: 8px 12px;
+    padding: 11px 12px;
     text-align: left;
-    border-bottom: 2px solid var(--ms-border, #E4E4E7);
+    border-bottom: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ms-text-label, #5c5966);
     white-space: nowrap;
-    color: var(--ms-text, #18181B);
   }
+
   .md-body :global(td) {
-    padding: 7px 12px;
-    border-bottom: 1px solid var(--ms-border, #E4E4E7);
+    padding: 12px;
+    border-bottom: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    color: var(--ms-text-body, #2a2931);
     vertical-align: top;
+    word-break: normal;
+    overflow-wrap: anywhere;
   }
-  .md-body :global(tr:last-child td) {
+
+  .md-body :global(tbody tr:last-child td) {
     border-bottom: none;
   }
+
   .md-body :global(tbody tr:hover td) {
-    background: var(--ms-surface-hover, #F0F0F1);
-    transition: background 0.1s;
+    background: rgba(255, 255, 255, 0.26);
   }
 
-  /* ── HR ─────────────────────────────────────────────────── */
   .md-body :global(hr) {
+    margin: 16px 0;
     border: none;
-    border-top: 1px solid var(--ms-border, #E4E4E7);
-    margin: 12px 0;
+    border-top: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
   }
 
-  /* ── Links ──────────────────────────────────────────────── */
   .md-body :global(a) {
-    color: var(--ms-orange, #F26522);
+    color: var(--ms-accent-warm, #f26522);
+    font-weight: 600;
     text-decoration: none;
-    font-weight: 500;
   }
+
   .md-body :global(a:hover) {
     text-decoration: underline;
+  }
+
+  .md-body :global(details) {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.32);
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+  }
+
+  .md-body :global(summary) {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--ms-text-title, #16151b);
   }
 </style>

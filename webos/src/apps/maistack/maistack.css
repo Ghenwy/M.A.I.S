@@ -1,148 +1,202 @@
 /*
- * MaiStack IDE -- Brandbook CSS
- * Light mode default. Dark toggle via .dark class on .maistack-app container.
- * All colors via CSS custom properties -- never hardcoded in component styles.
- * Extends WebOS base tokens (--os-*) with MaiStack-specific IDE tokens (--ms-*).
+ * MaiStack Premium System Tokens
+ * Executive Warm direction with light/dark parity.
+ * Components should consume the semantic tokens below rather than hardcoded color/shadow values.
  */
 
-/* ── MaiStack IDE tokens (light mode defaults) ───────────────────────────── */
 .maistack-app {
-  /* Override WebOS accent with MAIS orange for MaiStack */
-  --os-accent: #F26522;
+  --os-accent: #f26522;
   --os-text-inverse: #fff;
 
-  /* MAIS orange palette */
-  --ms-orange: #F26522;
-  --ms-orange-light: #FFF3ED;
-  --ms-orange-dim: rgba(242, 101, 34, 0.10);
-  --ms-orange-border: rgba(242, 101, 34, 0.25);
-  --ms-orange-dark: #C2410C;
-  --ms-orange-gradient: linear-gradient(135deg, #F26522 0%, #C2410C 100%);
+  /* Accent + status */
+  --ms-accent-warm: #f26522;
+  --ms-accent-warm-deep: #c95114;
+  --ms-accent-warm-soft: rgba(242, 101, 34, 0.12);
+  --ms-success: #16924f;
+  --ms-success-soft: rgba(22, 146, 79, 0.12);
+  --ms-danger: #d93636;
+  --ms-danger-soft: rgba(217, 54, 54, 0.11);
+  --ms-info-muted: #65748a;
+  --ms-info-muted-soft: rgba(101, 116, 138, 0.12);
 
-  /* Surfaces */
-  --ms-bg: #F9FAFB;
-  --ms-surface: #FFFFFF;
-  --ms-surface-alt: #F4F4F5;
-  --ms-surface-hover: #F0F0F1;
-  --ms-sidebar-bg: #F4F4F5;
-
-  /* Borders */
-  --ms-border: #E4E4E7;
-  --ms-border-hover: #D4D4D8;
-
-  /* Shadows */
-  --ms-shadow-xs: 0 1px 2px rgba(0,0,0,0.05);
-  --ms-shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --ms-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
-  --ms-shadow-input: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
-  --ms-shadow-message: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.03);
-
-  /* Text */
-  --ms-text: #18181B;
-  --ms-text-secondary: #71717A;
-  --ms-text-tertiary: #A1A1AA;
+  /* Surface hierarchy */
+  --ms-surface-0: #f7f9fc;
+  --ms-surface-1: rgba(255, 255, 255, 0.94);
+  --ms-surface-2: rgba(251, 252, 254, 0.98);
+  --ms-surface-3: #edf1f6;
+  --ms-border-soft: rgba(78, 89, 108, 0.13);
+  --ms-border-strong: rgba(78, 89, 108, 0.22);
+  --ms-shadow-1:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    0 2px 6px rgba(15, 23, 42, 0.04);
+  --ms-shadow-2:
+    0 18px 44px rgba(15, 23, 42, 0.10),
+    0 4px 14px rgba(15, 23, 42, 0.06);
+  --ms-shadow-3:
+    0 28px 56px rgba(15, 23, 42, 0.14),
+    0 8px 20px rgba(15, 23, 42, 0.08);
+  --ms-surface-ring: rgba(255, 255, 255, 0.64);
 
   /* Typography */
-  --ms-font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
-  --ms-font-ui: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --ms-font-size-code: 12.5px;
+  --ms-text-title: #16151b;
+  --ms-text-body: #2a2931;
+  --ms-text-label: #5c5966;
+  --ms-text-meta: #8c8896;
+  --ms-leading-body: 1.65;
+  --ms-tracking-tight: -0.02em;
+  --ms-font-ui: "Segoe UI Variable", "SF Pro Text", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ms-font-mono: "SFMono-Regular", "JetBrains Mono", "Fira Code", ui-monospace, monospace;
   --ms-font-size-ui: 13px;
+  --ms-font-size-code: 12.5px;
 
-  /* Layout */
-  --ms-sidebar-width: 260px;
+  /* Motion */
+  --ms-dur-fast: 140ms;
+  --ms-dur-base: 240ms;
+  --ms-dur-slow: 380ms;
+  --ms-ease-standard: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --ms-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+  --ms-transition: var(--ms-dur-fast) var(--ms-ease-standard);
+  --ms-transition-slow: var(--ms-dur-base) var(--ms-ease-standard);
+
+  /* Legacy aliases kept for compatibility while components migrate */
+  --ms-orange: var(--ms-accent-warm);
+  --ms-orange-light: rgba(242, 101, 34, 0.08);
+  --ms-orange-dim: var(--ms-accent-warm-soft);
+  --ms-orange-border: rgba(242, 101, 34, 0.24);
+  --ms-orange-dark: var(--ms-accent-warm-deep);
+  --ms-orange-gradient: linear-gradient(135deg, #f37a3d 0%, #f26522 54%, #bc430d 100%);
+
+  --ms-bg: var(--ms-surface-0);
+  --ms-surface: var(--ms-surface-1);
+  --ms-surface-alt: var(--ms-surface-3);
+  --ms-surface-hover: rgba(255, 255, 255, 0.68);
+  --ms-sidebar-bg: rgba(246, 248, 251, 0.84);
+  --ms-border: var(--ms-border-soft);
+  --ms-border-hover: var(--ms-border-strong);
+  --ms-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --ms-shadow-sm: var(--ms-shadow-1);
+  --ms-shadow-md: var(--ms-shadow-2);
+  --ms-shadow-input: var(--ms-shadow-2);
+  --ms-shadow-message: var(--ms-shadow-1);
+  --ms-shadow-panel: var(--ms-shadow-2);
+  --ms-shadow-modal: var(--ms-shadow-3);
+
+  --ms-text: var(--ms-text-body);
+  --ms-text-secondary: var(--ms-text-label);
+  --ms-text-tertiary: var(--ms-text-meta);
+
+  --ms-bubble-user-bg: rgba(242, 101, 34, 0.08);
+  --ms-bubble-user-border: rgba(242, 101, 34, 0.24);
+  --ms-bubble-user-text: #251710;
+  --ms-bubble-ai-bg: var(--ms-surface-1);
+  --ms-bubble-ai-border: var(--ms-border-soft);
+  --ms-bubble-ai-text: var(--ms-text-body);
+
+  --ms-code-bg: #eef3f8;
+  --ms-code-text: #221f27;
+  --ms-code-header-bg: #e7edf4;
+  --ms-code-border: rgba(78, 89, 108, 0.16);
+  --ms-code-copy-hover: rgba(15, 23, 42, 0.06);
+
+  --ms-badge-running: var(--ms-info-muted);
+  --ms-badge-success: var(--ms-success);
+  --ms-badge-error: var(--ms-danger);
+
+  --ms-glass-sidebar: rgba(248, 250, 252, 0.84);
+  --ms-glass-surface: var(--ms-surface-1);
+  --ms-glass-input: rgba(255, 255, 255, 0.96);
+  --ms-glass-blur-sm: blur(6px);
+  --ms-glass-blur: blur(10px);
+  --ms-glass-blur-lg: blur(14px);
+  --ms-glass-border: rgba(255, 255, 255, 0.64);
+
+  /* Light-mode atmosphere + sidebar washes */
+  --ms-atmo-app-warm: rgba(242, 101, 34, 0.028);
+  --ms-atmo-app-cool: rgba(101, 116, 138, 0.06);
+  --ms-atmo-chat-warm: rgba(242, 101, 34, 0.012);
+  --ms-atmo-chat-cool: rgba(101, 116, 138, 0.04);
+  --ms-sidebar-hover-bg: rgba(255, 255, 255, 0.58);
+  --ms-sidebar-hover-border: rgba(255, 255, 255, 0.24);
+  --ms-sidebar-active-fill: rgba(242, 101, 34, 0.045);
+  --ms-sidebar-active-top: rgba(255, 255, 255, 0.18);
+  --ms-sidebar-active-border: rgba(242, 101, 34, 0.11);
+  --ms-sidebar-active-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 12px 24px rgba(15, 23, 42, 0.05);
+
+  --ms-neuro-raised: none;
+  --ms-neuro-pressed: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  --ms-neuro-subtle: none;
+
+  --ms-sidebar-width: 268px;
   --ms-run-panel-height: 200px;
   --ms-toolbar-height: 40px;
   --ms-input-height: auto;
-
-  /* Motion */
-  --ms-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  --ms-transition-slow: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* Bubble tokens -- light mode */
-  --ms-bubble-user-bg: var(--ms-orange-light);
-  --ms-bubble-user-border: var(--ms-orange-border);
-  --ms-bubble-user-text: #1A1A1A;
-  --ms-bubble-ai-bg: #FFFFFF;
-  --ms-bubble-ai-border: var(--ms-border);
-  --ms-bubble-ai-text: var(--ms-text);
-
-  /* Code block -- light */
-  --ms-code-bg: #F4F4F5;
-  --ms-code-text: #18181B;
-  --ms-code-header-bg: #E4E4E7;
-  --ms-code-border: #D4D4D8;
-  --ms-code-copy-hover: rgba(0,0,0,0.06);
-
-  /* Status badge */
-  --ms-badge-running: var(--os-info, #3b82f6);
-  --ms-badge-success: var(--os-success, #22c55e);
-  --ms-badge-error: var(--os-error, #ef4444);
-
-  /* Shadows legacy */
-  --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.08);
-  --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.12);
-
-  /* ── Glassmorphism tokens ─────────────────────────────────────────────── */
-  --ms-glass-sidebar: rgba(244,244,245,0.82);
-  --ms-glass-surface: rgba(255,255,255,0.80);
-  --ms-glass-input: rgba(255,255,255,0.88);
-  --ms-glass-blur-sm: blur(8px);
-  --ms-glass-blur: blur(12px);
-  --ms-glass-blur-lg: blur(16px);
-  --ms-glass-border: rgba(255,255,255,0.6);
-
-  /* ── Neumorphism tokens ───────────────────────────────────────────────── */
-  --ms-neuro-raised: 3px 3px 8px rgba(0,0,0,0.07), -2px -2px 6px rgba(255,255,255,0.85);
-  --ms-neuro-pressed: inset 2px 2px 5px rgba(0,0,0,0.06), inset -2px -2px 5px rgba(255,255,255,0.8);
-  --ms-neuro-subtle: 2px 2px 6px rgba(0,0,0,0.05), -1px -1px 4px rgba(255,255,255,0.8);
 }
 
-/* ── Dark mode overrides via .dark on .maistack-app ─────────────────────── */
 .maistack-app.dark {
-  --os-accent: #F26522;
-  --ms-bg: #0F0F11;
-  --ms-surface: #1A1A1D;
-  --ms-surface-alt: #141416;
-  --ms-surface-hover: #222225;
-  --ms-sidebar-bg: #141416;
-  --ms-border: #2E2E33;
-  --ms-border-hover: #3F3F46;
-  --ms-shadow-sm: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
-  --ms-shadow-md: 0 4px 6px -1px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.2);
-  --ms-shadow-input: 0 2px 12px rgba(0,0,0,0.3);
-  --ms-shadow-message: 0 1px 3px rgba(0,0,0,0.25);
-  --ms-text: #FAFAFA;
-  --ms-text-secondary: #A1A1AA;
-  --ms-text-tertiary: #71717A;
-  --ms-bubble-user-bg: rgba(242, 101, 34, 0.15);
+  --os-accent: #f26522;
+
+  --ms-accent-warm-soft: rgba(242, 101, 34, 0.16);
+  --ms-success-soft: rgba(22, 146, 79, 0.18);
+  --ms-danger-soft: rgba(217, 54, 54, 0.16);
+  --ms-info-muted-soft: rgba(101, 116, 138, 0.18);
+
+  --ms-surface-0: #101217;
+  --ms-surface-1: rgba(25, 27, 34, 0.94);
+  --ms-surface-2: rgba(35, 28, 24, 0.97);
+  --ms-surface-3: #171b23;
+  --ms-border-soft: rgba(255, 255, 255, 0.08);
+  --ms-border-strong: rgba(255, 255, 255, 0.16);
+  --ms-shadow-1:
+    0 12px 28px rgba(0, 0, 0, 0.30),
+    0 2px 8px rgba(0, 0, 0, 0.18);
+  --ms-shadow-2:
+    0 20px 44px rgba(0, 0, 0, 0.42),
+    0 8px 18px rgba(0, 0, 0, 0.24);
+  --ms-shadow-3:
+    0 30px 60px rgba(0, 0, 0, 0.48),
+    0 10px 26px rgba(0, 0, 0, 0.30);
+  --ms-surface-ring: rgba(255, 255, 255, 0.06);
+
+  --ms-text-title: #f6f3ee;
+  --ms-text-body: #ece8e1;
+  --ms-text-label: #bbb6c2;
+  --ms-text-meta: #838090;
+
+  --ms-sidebar-bg: rgba(17, 20, 25, 0.84);
+  --ms-surface-hover: rgba(255, 255, 255, 0.05);
+  --ms-bubble-user-bg: rgba(242, 101, 34, 0.14);
   --ms-bubble-user-border: rgba(242, 101, 34, 0.30);
-  --ms-bubble-user-text: #FFF3ED;
-  --ms-bubble-ai-bg: #1E1E21;
-  --ms-bubble-ai-border: #2E2E33;
-  --ms-bubble-ai-text: #FAFAFA;
-  --ms-code-bg: #141416;
-  --ms-code-text: #FAFAFA;
-  --ms-code-header-bg: #0F0F11;
-  --ms-code-border: #2E2E33;
-  --ms-code-copy-hover: rgba(255,255,255,0.08);
+  --ms-bubble-user-text: #fff0e8;
+  --ms-bubble-ai-bg: rgba(25, 27, 34, 0.92);
+  --ms-bubble-ai-border: rgba(255, 255, 255, 0.08);
+  --ms-bubble-ai-text: var(--ms-text-body);
 
-  /* Shadows -- dark mode */
-  --ms-shadow-panel: 0 4px 24px rgba(0, 0, 0, 0.32);
-  --ms-shadow-modal: 0 8px 32px rgba(0, 0, 0, 0.48);
+  --ms-code-bg: #151922;
+  --ms-code-text: #f6f2ed;
+  --ms-code-header-bg: #10131a;
+  --ms-code-border: rgba(255, 255, 255, 0.09);
+  --ms-code-copy-hover: rgba(255, 255, 255, 0.08);
 
-  /* ── Glass dark overrides ─────────────────────────────────────────────── */
-  --ms-glass-sidebar: rgba(20,20,22,0.75);
-  --ms-glass-surface: rgba(26,26,29,0.80);
-  --ms-glass-input: rgba(18,18,20,0.85);
-  --ms-glass-border: rgba(255,255,255,0.08);
-
-  /* ── Neuro dark overrides ─────────────────────────────────────────────── */
-  --ms-neuro-raised: 3px 3px 8px rgba(0,0,0,0.4), -2px -2px 6px rgba(60,60,65,0.3);
-  --ms-neuro-pressed: inset 2px 2px 5px rgba(0,0,0,0.5), inset -2px -2px 5px rgba(60,60,65,0.2);
-  --ms-neuro-subtle: 2px 2px 6px rgba(0,0,0,0.35), -1px -1px 4px rgba(60,60,65,0.25);
+  --ms-glass-sidebar: rgba(18, 20, 24, 0.80);
+  --ms-glass-surface: rgba(25, 27, 34, 0.94);
+  --ms-glass-input: rgba(18, 20, 27, 0.94);
+  --ms-glass-border: rgba(255, 255, 255, 0.08);
+  --ms-atmo-app-warm: rgba(242, 101, 34, 0.08);
+  --ms-atmo-app-cool: rgba(101, 116, 138, 0.08);
+  --ms-atmo-chat-warm: rgba(242, 101, 34, 0.028);
+  --ms-atmo-chat-cool: rgba(101, 116, 138, 0.05);
+  --ms-sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --ms-sidebar-hover-border: rgba(255, 255, 255, 0.10);
+  --ms-sidebar-active-fill: rgba(242, 101, 34, 0.10);
+  --ms-sidebar-active-top: rgba(255, 255, 255, 0.16);
+  --ms-sidebar-active-border: rgba(242, 101, 34, 0.18);
+  --ms-sidebar-active-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 24px rgba(242, 101, 34, 0.08);
 }
 
-/* ── Base reset scoped to .maistack-app ─────────────────────────────────── */
 .maistack-app *,
 .maistack-app *::before,
 .maistack-app *::after {
@@ -153,11 +207,13 @@
   font-family: var(--ms-font-ui);
   font-size: var(--ms-font-size-ui);
   line-height: 1.5;
-  color: var(--ms-text);
-  background: var(--ms-bg);
+  color: var(--ms-text-body);
+  background:
+    radial-gradient(circle at top left, var(--ms-atmo-app-warm) 0%, transparent 30%),
+    radial-gradient(circle at bottom right, var(--ms-atmo-app-cool) 0%, transparent 34%),
+    var(--ms-surface-0);
 }
 
-/* ── Code / monospace elements ───────────────────────────────────────────── */
 .maistack-app code,
 .maistack-app pre,
 .maistack-app kbd,
@@ -172,10 +228,9 @@
   tab-size: 2;
 }
 
-/* ── Scrollbar styling (scoped, subtle) ─────────────────────────────────── */
 .maistack-app ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 .maistack-app ::-webkit-scrollbar-track {
@@ -183,28 +238,33 @@
 }
 
 .maistack-app ::-webkit-scrollbar-thumb {
-  background: var(--ms-border, #d1d5db);
-  border-radius: 3px;
+  background: rgba(126, 115, 103, 0.36);
+  border-radius: 999px;
+}
+
+.maistack-app.dark ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
 }
 
 .maistack-app ::-webkit-scrollbar-thumb:hover {
-  background: var(--ms-text-secondary, #9ca3af);
+  background: rgba(126, 115, 103, 0.52);
 }
 
-/* ── Focus-visible baseline -- all interactive elements in MaiStack ───────── */
+.maistack-app.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
 .maistack-app :focus-visible {
-  outline: 2px solid var(--ms-orange, #F26522);
+  outline: 2px solid rgba(242, 101, 34, 0.86);
   outline-offset: 2px;
 }
 
-/* Buttons and inputs reset inherited outline suppression */
 .maistack-app button:focus:not(:focus-visible),
 .maistack-app input:focus:not(:focus-visible),
 .maistack-app textarea:focus:not(:focus-visible) {
   outline: none;
 }
 
-/* ── Reduced motion: disable all animations inside .maistack-app ─────────── */
 @media (prefers-reduced-motion: reduce) {
   .maistack-app *,
   .maistack-app *::before,
@@ -216,26 +276,29 @@
   }
 }
 
-/* ── Link baseline ───────────────────────────────────────────────────────── */
 .maistack-app a {
-  color: var(--ms-orange, #F26522);
+  color: var(--ms-accent-warm);
   text-decoration: underline;
 }
 
 .maistack-app a:hover {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
-/* ── Selection color ─────────────────────────────────────────────────────── */
 .maistack-app ::selection {
-  background: var(--ms-orange-dim, rgba(242, 101, 34, 0.20));
-  color: var(--ms-text, #18181B);
+  background: rgba(242, 101, 34, 0.18);
+  color: var(--ms-text-title);
 }
 
-/* ── Animations ──────────────────────────────────────────────────────────── */
-@keyframes ms-fade-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes ms-enter-soft {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes ms-cursor-blink {
@@ -244,11 +307,29 @@
 }
 
 @keyframes ms-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.96); }
 }
 
-@keyframes ms-shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@keyframes ms-progress-shimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -180% 0; }
+}
+
+@keyframes ms-status-sheen {
+  0% {
+    transform: translateX(-145%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(145%);
+    opacity: 0;
+  }
+}
+
+@keyframes ms-rotate {
+  to { transform: rotate(360deg); }
 }

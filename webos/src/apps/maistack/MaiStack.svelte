@@ -45,11 +45,15 @@
     (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
     '/home/eco-user/projects/M.A.I.S';
 
-  // Provider config — load from SettingsService or default to claude-cli.
-  let providerConfig = $state<ProviderConfig>(
-    (SettingsService.getSync('maistack.providerConfig') as ProviderConfig | null) ??
-      defaultProviderConfig(),
-  );
+  // Provider config — load from SettingsService, merging with defaults so that
+  // newly added provider keys are always present even in persisted configs.
+  function loadProviderConfig(): ProviderConfig {
+    const stored = SettingsService.getSync('maistack.providerConfig') as ProviderConfig | null;
+    const defaults = defaultProviderConfig();
+    if (!stored) return defaults;
+    return { ...defaults, ...stored, providers: { ...defaults.providers, ...stored.providers } };
+  }
+  let providerConfig = $state<ProviderConfig>(loadProviderConfig());
 
   let provider = $derived(createProvider(providerConfig));
   let engine = $derived(new ChatEngine(provider));
@@ -72,6 +76,38 @@
 
   // SP-04: Provider settings + dark/light toggle
   let providerSettingsOpen = $state(false);
+
+  // Model chip: label + verification status
+  type CheckStatus = 'idle' | 'checking' | 'ok' | 'error';
+  let providerCheckStatus = $state<CheckStatus>('idle');
+
+  const PROVIDER_MODEL_LABELS: Record<string, string> = {
+    'claude-cli': 'Claude CLI',
+    anthropic: 'Anthropic',
+    'openai-compat': 'OpenAI Compat',
+    glm: 'Z.AI Direct',
+    openrouter: 'OpenRouter',
+    'zai-claude-cli': 'Z.AI GLM',
+  };
+
+  const activeModelLabel = $derived.by(() => {
+    const pid = providerConfig.activeProvider;
+    const p = providerConfig.providers[pid];
+    const base = PROVIDER_MODEL_LABELS[pid] ?? pid;
+    const model = ('model' in p && p.model) ? p.model : '';
+    return model ? model : base;
+  });
+
+  async function handleCheckProvider(): Promise<void> {
+    if (providerCheckStatus === 'checking') return;
+    providerCheckStatus = 'checking';
+    try {
+      const result = await provider.healthCheck();
+      providerCheckStatus = result.ok ? 'ok' : 'error';
+    } catch {
+      providerCheckStatus = 'error';
+    }
+  }
 
   // Refresh run processes list reactively (polling RunLauncher state)
   $effect(() => {
@@ -250,12 +286,31 @@
   }
 
   // ── Provider settings ─────────────────────────────────────────────────────────
-  function handleSaveProviderConfig(newConfig: ProviderConfig): void {
+  async function handleSaveProviderConfig(newConfig: ProviderConfig): Promise<void> {
     // Cancel any active stream before switching provider.
     if (activeSessionId) {
       engine.cancelMessage(activeSessionId);
       streamingMessageId = null;
     }
+
+    const prev = providerConfig.activeProvider;
+    const next = newConfig.activeProvider;
+
+    // Patch settings.local.json when switching to/from Z.AI Claude Code GLM.
+    if (next === 'zai-claude-cli' && prev !== 'zai-claude-cli') {
+      await fetch('/api/zai/patch-cli-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'glm', apiKey: newConfig.providers['zai-claude-cli'].apiKey }),
+      }).catch((e: unknown) => { console.warn('[ZaiCLI] patch failed:', e); });
+    } else if (prev === 'zai-claude-cli' && next !== 'zai-claude-cli') {
+      await fetch('/api/zai/patch-cli-settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'restore' }),
+      }).catch((e: unknown) => { console.warn('[ZaiCLI] restore failed:', e); });
+    }
+
     providerConfig = newConfig;
     SettingsService.set('maistack.providerConfig', newConfig as unknown as string);
   }
@@ -354,6 +409,9 @@
     onOpenFile={handleOpenFile}
     fsRootPath={MAIS_ROOT || '/'}
     {bus}
+    {activeModelLabel}
+    {providerCheckStatus}
+    onCheckProvider={handleCheckProvider}
   />
 
   <div class="maistack-main">

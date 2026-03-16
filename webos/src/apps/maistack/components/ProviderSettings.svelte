@@ -10,7 +10,7 @@
     open: boolean;
     currentProvider: string;
     onClose: () => void;
-    onSave: (settings: ProviderConfig) => void;
+    onSave: (settings: ProviderConfig) => void | Promise<void>;
     initialConfig: ProviderConfig;
   }
 
@@ -25,6 +25,7 @@
     'openai-compat': false,
     glm: false,
     openrouter: false,
+    'zai-claude-cli': false,
   });
 
   // Re-sync local config when initialConfig prop changes (e.g., external load).
@@ -86,8 +87,8 @@
     }
   }
 
-  function handleSave(): void {
-    onSave(JSON.parse(JSON.stringify(localConfig)));
+  async function handleSave(): Promise<void> {
+    await onSave(JSON.parse(JSON.stringify(localConfig)));
     onClose();
   }
 
@@ -108,11 +109,12 @@
     'claude-cli': 'Claude CLI (OAuth)',
     anthropic: 'Anthropic API',
     'openai-compat': 'OpenAI Compatible',
-    glm: 'ZhipuAI GLM',
+    glm: 'Z.AI GLM Direct',
     openrouter: 'OpenRouter',
+    'zai-claude-cli': 'Z.AI Claude Code GLM',
   };
 
-  const PROVIDER_IDS = ['claude-cli', 'anthropic', 'openai-compat', 'glm', 'openrouter'] as const;
+  const PROVIDER_IDS = ['claude-cli', 'anthropic', 'openai-compat', 'glm', 'openrouter', 'zai-claude-cli'] as const;
 
   onMount(() => {
     document.addEventListener('keydown', handleKeydown);
@@ -330,22 +332,24 @@
             </div>
           {/if}
 
-          <!-- GLM -->
+          <!-- GLM / Z.AI -->
           {#if pid === 'glm'}
             <div class="ps-field">
               <label class="ps-label" for="ps-glm-model">Model</label>
-              <input
+              <select
                 id="ps-glm-model"
                 class="ps-input"
-                type="text"
-                placeholder="glm-4-flash"
                 value={localConfig.providers.glm.model}
-                oninput={(e) => updateProvider('glm', (provider) => ({
+                onchange={(e) => updateProvider('glm', (provider) => ({
                   ...provider,
-                  model: (e.target as HTMLInputElement).value,
+                  model: (e.target as HTMLSelectElement).value,
                 }))}
-                aria-label="GLM model ID"
-              />
+                aria-label="Z.AI GLM model"
+              >
+                <option value="GLM-5">GLM-5 (Opus)</option>
+                <option value="GLM-4.7">GLM-4.7 (Sonnet)</option>
+                <option value="GLM-4.6">GLM-4.6 (Haiku)</option>
+              </select>
             </div>
             <div class="ps-field">
               <label class="ps-label" for="ps-glm-key">API Key</label>
@@ -371,6 +375,59 @@
                   title={showKeys['glm'] ? 'Hide' : 'Show'}
                 >
                   {#if showKeys['glm']}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                  {:else}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  {/if}
+                </button>
+              </div>
+            </div>
+          {/if}
+
+          <!-- Z.AI Claude Code GLM -->
+          {#if pid === 'zai-claude-cli'}
+            <p class="ps-note">Routes Claude CLI (OAuth) through Z.AI. Full project context preserved. Clicking Save patches <code>settings.local.json</code>. Switching back to Claude CLI restores the original Anthropic vars automatically.</p>
+            <div class="ps-field">
+              <label class="ps-label" for="ps-zai-cli-model">Model</label>
+              <select
+                id="ps-zai-cli-model"
+                class="ps-input"
+                value={localConfig.providers['zai-claude-cli'].model}
+                onchange={(e) => updateProvider('zai-claude-cli', (provider) => ({
+                  ...provider,
+                  model: (e.target as HTMLSelectElement).value,
+                }))}
+                aria-label="Z.AI Claude Code GLM model"
+              >
+                <option value="GLM-5">GLM-5 (Opus)</option>
+                <option value="GLM-4.7">GLM-4.7 (Sonnet)</option>
+                <option value="GLM-4.6">GLM-4.6 (Haiku)</option>
+              </select>
+            </div>
+            <div class="ps-field">
+              <label class="ps-label" for="ps-zai-cli-key">Z.AI API Key</label>
+              <div class="ps-key-row">
+                <input
+                  id="ps-zai-cli-key"
+                  class="ps-input ps-key-input"
+                  type={showKeys['zai-claude-cli'] ? 'text' : 'password'}
+                  placeholder="Z.AI API key"
+                  value={localConfig.providers['zai-claude-cli'].apiKey}
+                  oninput={(e) => updateProvider('zai-claude-cli', (provider) => ({
+                    ...provider,
+                    apiKey: (e.target as HTMLInputElement).value,
+                  }))}
+                  autocomplete="off"
+                  aria-label="Z.AI API key for Claude Code GLM"
+                />
+                <button
+                  type="button"
+                  class="ps-show-key"
+                  onclick={() => toggleShowKey('zai-claude-cli')}
+                  aria-label={showKeys['zai-claude-cli'] ? 'Hide API key' : 'Show API key'}
+                  title={showKeys['zai-claude-cli'] ? 'Hide' : 'Show'}
+                >
+                  {#if showKeys['zai-claude-cli']}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                   {:else}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>

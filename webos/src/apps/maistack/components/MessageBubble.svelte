@@ -7,6 +7,7 @@
   } from '../domain/chat/Message';
   import CodeBlock from './CodeBlock.svelte';
   import AgentDispatch from './AgentDispatch.svelte';
+  import AgentRoster from './AgentRoster.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
   import ThinkingIndicator from './ThinkingIndicator.svelte';
 
@@ -28,7 +29,31 @@
     code: string;
   }
 
+  interface MarkdownSection {
+    kind: 'markdown';
+    id: string;
+    content: string;
+  }
+
+  interface RosterRow {
+    index?: string;
+    agent: string;
+    domain: string;
+    scope: string;
+  }
+
+  interface RosterSection {
+    kind: 'roster';
+    id: string;
+    rows: RosterRow[];
+    showIndex: boolean;
+    indexLabel: string;
+    domainLabel: string;
+    scopeLabel: string;
+  }
+
   type Segment = TextSegment | CodeSegment;
+  type AssistantSection = MarkdownSection | RosterSection;
 
   function relativeTime(ts: number): string {
     const diffMs = Date.now() - ts;
@@ -115,10 +140,168 @@
     return 'running';
   }
 
+  function splitTableCells(line: string): string[] | null {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) {
+      return null;
+    }
+
+    const cells = trimmed
+      .slice(1, -1)
+      .split('|')
+      .map((cell) => cell.trim());
+
+    return cells.length >= 3 ? cells : null;
+  }
+
+  function isSeparatorLine(line: string, expectedCells: number): boolean {
+    const cells = splitTableCells(line);
+    if (!cells || cells.length !== expectedCells) {
+      return false;
+    }
+
+    return cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+  }
+
+  function normalizeRosterCell(value: string): string {
+    return value
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/~~([^~]+)~~/g, '$1')
+      .replace(/\[(.*?)\]\((.*?)\)/g, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isRosterHeader(cells: string[]): boolean {
+    if (cells.length !== 3 && cells.length !== 4) {
+      return false;
+    }
+
+    const normalized = cells.map((cell) => normalizeRosterCell(cell).toLowerCase());
+    const offset = cells.length === 4 ? 1 : 0;
+    const agentLabel = normalized[offset];
+    const domainLabel = normalized[offset + 1];
+    const scopeLabel = normalized[offset + 2];
+
+    if (cells.length === 4 && normalized[0] !== '#') {
+      return false;
+    }
+
+    return (
+      agentLabel === 'agente' &&
+      /^(dominio|eje|area|área|foco)$/.test(domainLabel) &&
+      /^(alcance|mision|misión|foco|scope)$/.test(scopeLabel)
+    );
+  }
+
+  function parseAssistantSections(content: string, blockId: string): AssistantSection[] {
+    const lines = content.split('\n');
+
+    for (let index = 0; index < lines.length - 1; index += 1) {
+      const headerCells = splitTableCells(lines[index]);
+      if (!headerCells || !isRosterHeader(headerCells)) {
+        continue;
+      }
+
+      if (!isSeparatorLine(lines[index + 1], headerCells.length)) {
+        continue;
+      }
+
+      const showIndex = headerCells.length === 4;
+      const rows: RosterRow[] = [];
+      let cursor = index + 2;
+
+      while (cursor < lines.length) {
+        const rowCells = splitTableCells(lines[cursor]);
+        if (!rowCells || rowCells.length !== headerCells.length) {
+          break;
+        }
+
+        const offset = showIndex ? 1 : 0;
+        const row: RosterRow = {
+          agent: normalizeRosterCell(rowCells[offset]),
+          domain: normalizeRosterCell(rowCells[offset + 1]),
+          scope: normalizeRosterCell(rowCells[offset + 2]),
+        };
+
+        if (showIndex) {
+          row.index = normalizeRosterCell(rowCells[0]);
+        }
+
+        if (row.agent && row.domain && row.scope) {
+          rows.push(row);
+        }
+
+        cursor += 1;
+      }
+
+      if (rows.length === 0) {
+        continue;
+      }
+
+      const before = lines.slice(0, index).join('\n').trimEnd();
+      const after = lines.slice(cursor).join('\n').trimStart();
+      const sections: AssistantSection[] = [];
+
+      if (before.trim()) {
+        sections.push({
+          kind: 'markdown',
+          id: `${blockId}-markdown-before`,
+          content: before,
+        });
+      }
+
+      sections.push({
+        kind: 'roster',
+        id: `${blockId}-roster`,
+        rows,
+        showIndex,
+        indexLabel: showIndex ? normalizeRosterCell(headerCells[0]) : '#',
+        domainLabel: normalizeRosterCell(headerCells[showIndex ? 2 : 1]) || 'Dominio',
+        scopeLabel: normalizeRosterCell(headerCells[showIndex ? 3 : 2]) || 'Alcance',
+      });
+
+      if (after.trim()) {
+        sections.push({
+          kind: 'markdown',
+          id: `${blockId}-markdown-after`,
+          content: after,
+        });
+      }
+
+      return sections;
+    }
+
+    return [
+      {
+        kind: 'markdown',
+        id: `${blockId}-markdown`,
+        content,
+      },
+    ];
+  }
+
   const timestamp = $derived(relativeTime(message.timestamp));
   const userSegments = $derived(parseSegments(message.content));
   const renderBlocks = $derived(message.renderBlocks ?? []);
   const hasStructuredBlocks = $derived(renderBlocks.length > 0);
+  const parsedTextSections = $derived.by(() => {
+    const sections = new Map<string, AssistantSection[]>();
+    for (const block of renderBlocks) {
+      if (block.type === 'text' && block.content) {
+        sections.set(block.id, parseAssistantSections(block.content, block.id));
+      }
+    }
+    return sections;
+  });
+  const legacySections = $derived(
+    !hasStructuredBlocks && message.role === 'assistant' && message.content
+      ? parseAssistantSections(message.content, `legacy-${message.id}`)
+      : [],
+  );
   const legacyAgentBlock = $derived(
     (message.toolUses ?? []).find((tool) => (tool.kind ?? 'tool') === 'agent')
       ? {
@@ -142,14 +325,29 @@
       : null,
   );
   const legacyToolGroups = $derived(deriveLegacyToolGroups(message));
-  const lastTextBlockId = $derived.by(() => {
-    if (!hasStructuredBlocks) return null;
-    for (let index = renderBlocks.length - 1; index >= 0; index -= 1) {
-      const block = renderBlocks[index];
-      if (block?.type === 'text') {
-        return block.id;
+  const lastMarkdownSectionId = $derived.by(() => {
+    if (hasStructuredBlocks) {
+      for (let index = renderBlocks.length - 1; index >= 0; index -= 1) {
+        const block = renderBlocks[index];
+        if (block?.type !== 'text') continue;
+        const sections = parsedTextSections.get(block.id) ?? [];
+        for (let sectionIndex = sections.length - 1; sectionIndex >= 0; sectionIndex -= 1) {
+          const section = sections[sectionIndex];
+          if (section?.kind === 'markdown') {
+            return section.id;
+          }
+        }
+      }
+      return null;
+    }
+
+    for (let index = legacySections.length - 1; index >= 0; index -= 1) {
+      const section = legacySections[index];
+      if (section?.kind === 'markdown') {
+        return section.id;
       }
     }
+
     return null;
   });
 </script>
@@ -179,34 +377,73 @@
   <div class="msg-bubble">
     {#if message.role === 'assistant'}
       {#if streaming && !message.content && !hasStructuredBlocks && !legacyAgentBlock}
-        <div class="msg-bubble-content msg-bubble-content--md">
-          <ThinkingIndicator />
+        <div class="msg-phase msg-phase--markdown">
+          <div class="msg-bubble-content msg-bubble-content--md">
+            <ThinkingIndicator />
+          </div>
         </div>
       {:else if hasStructuredBlocks}
         {#each renderBlocks as block (block.type === 'text' ? block.id : block.dispatchId)}
           {#if block.type === 'text' && block.content}
-            <div class="msg-bubble-content msg-bubble-content--md">
-              <MarkdownBody content={block.content} />
-              {#if streaming && block.id === lastTextBlockId}
-                <span class="msg-bubble-cursor" aria-hidden="true"></span>
+            {@const sections = parsedTextSections.get(block.id) ?? []}
+            {#each sections as section (section.id)}
+              {#if section.kind === 'markdown'}
+                <div class="msg-phase msg-phase--markdown">
+                  <div class="msg-bubble-content msg-bubble-content--md">
+                    <MarkdownBody content={section.content} />
+                    {#if streaming && section.id === lastMarkdownSectionId}
+                      <span class="msg-bubble-cursor" aria-hidden="true"></span>
+                    {/if}
+                  </div>
+                </div>
+              {:else}
+                <div class="msg-phase msg-phase--roster">
+                  <AgentRoster
+                    rows={section.rows}
+                    showIndex={section.showIndex}
+                    indexLabel={section.indexLabel}
+                    domainLabel={section.domainLabel}
+                    scopeLabel={section.scopeLabel}
+                  />
+                </div>
               {/if}
-            </div>
+            {/each}
           {:else if block.type === 'dispatch'}
-            <AgentDispatch block={block} />
+            <div class="msg-phase msg-phase--dispatch">
+              <AgentDispatch block={block} />
+            </div>
           {/if}
         {/each}
       {:else}
         {#if message.content}
-          <div class="msg-bubble-content msg-bubble-content--md">
-            <MarkdownBody content={message.content} />
-            {#if streaming && !legacyAgentBlock}
-              <span class="msg-bubble-cursor" aria-hidden="true"></span>
+          {#each legacySections as section (section.id)}
+            {#if section.kind === 'markdown'}
+              <div class="msg-phase msg-phase--markdown">
+                <div class="msg-bubble-content msg-bubble-content--md">
+                  <MarkdownBody content={section.content} />
+                  {#if streaming && !legacyAgentBlock && section.id === lastMarkdownSectionId}
+                    <span class="msg-bubble-cursor" aria-hidden="true"></span>
+                  {/if}
+                </div>
+              </div>
+            {:else}
+              <div class="msg-phase msg-phase--roster">
+                <AgentRoster
+                  rows={section.rows}
+                  showIndex={section.showIndex}
+                  indexLabel={section.indexLabel}
+                  domainLabel={section.domainLabel}
+                  scopeLabel={section.scopeLabel}
+                />
+              </div>
             {/if}
-          </div>
+          {/each}
         {/if}
 
         {#if legacyAgentBlock}
-          <AgentDispatch block={legacyAgentBlock} />
+          <div class="msg-phase msg-phase--dispatch">
+            <AgentDispatch block={legacyAgentBlock} />
+          </div>
         {:else if legacyToolGroups.length > 0}
           <div class="tool-summary" aria-label="Tools used">
             {#each legacyToolGroups as group (group.groupKey)}
@@ -217,19 +454,20 @@
                 class:tool-chip--done={tone === 'done'}
                 class:tool-chip--error={tone === 'error'}
               >
-                <svg
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.3"
-                  width="10"
-                  height="10"
-                  aria-hidden="true"
-                >
-                  <circle cx="6" cy="6" r="2.5" />
-                  <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7" />
-                </svg>
-                <span>{group.displayName}</span>
+                <span class="tool-chip-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    width="10"
+                    height="10"
+                  >
+                    <circle cx="6" cy="6" r="2.5" />
+                    <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7" />
+                  </svg>
+                </span>
+                <span class="tool-chip-label">{group.displayName}</span>
                 {#if group.count > 1}
                   <span class="tool-chip-count">x{group.count}</span>
                 {/if}
@@ -246,14 +484,16 @@
         {/if}
       {/if}
     {:else if message.content}
-      <div class="msg-bubble-content">
-        {#each userSegments as seg, i (i)}
-          {#if seg.kind === 'code'}
-            <CodeBlock code={seg.code} language={seg.lang} />
-          {:else}
-            <span class="msg-bubble-plain">{seg.text}</span>
-          {/if}
-        {/each}
+      <div class="msg-phase msg-phase--markdown">
+        <div class="msg-bubble-content msg-bubble-content--user">
+          {#each userSegments as seg, i (i)}
+            {#if seg.kind === 'code'}
+              <CodeBlock code={seg.code} language={seg.lang} />
+            {:else}
+              <span class="msg-bubble-plain">{seg.text}</span>
+            {/if}
+          {/each}
+        </div>
       </div>
     {/if}
 
@@ -268,9 +508,9 @@
 <style>
   .msg-row {
     display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    animation: ms-fade-in 0.2s ease-out;
+    align-items: flex-start;
+    gap: 12px;
+    animation: ms-enter-soft var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease-out);
   }
 
   .msg-row--user {
@@ -282,63 +522,96 @@
   }
 
   .msg-avatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-bottom: 18px;
+    margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
   }
 
   .msg-avatar--ai {
-    background: var(--ms-orange-gradient, linear-gradient(135deg, #F26522, #C2410C));
-    box-shadow: 0 2px 6px rgba(242, 101, 34, 0.3);
+    background: var(--ms-orange-gradient, linear-gradient(135deg, #f37a3d, #c95114));
+    box-shadow:
+      0 10px 20px rgba(242, 101, 34, 0.20),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22);
   }
 
   .msg-bubble {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-width: 75%;
-  }
-
-  .msg-row--user .msg-bubble {
-    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
   }
 
   .msg-row--assistant .msg-bubble {
     align-items: flex-start;
+    max-width: min(82%, 820px);
+  }
+
+  .msg-row--user .msg-bubble {
+    align-items: flex-end;
+    max-width: min(74%, 720px);
+  }
+
+  .msg-phase {
+    width: 100%;
+  }
+
+  .msg-phase--markdown + .msg-phase--dispatch {
+    margin-top: 10px;
+  }
+
+  .msg-phase--dispatch + .msg-phase--roster {
+    margin-top: 6px;
+  }
+
+  .msg-phase--dispatch + .msg-phase--markdown,
+  .msg-phase--roster + .msg-phase--markdown {
+    margin-top: 14px;
+  }
+
+  .msg-phase--markdown + .msg-phase--roster {
+    margin-top: 10px;
   }
 
   .msg-bubble-content {
-    padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 13px;
-    line-height: 1.6;
+    padding: 14px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: var(--ms-leading-body, 1.65);
     word-break: break-word;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+    transition:
+      border-color var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease),
+      box-shadow var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease),
+      background var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease);
   }
 
-  .msg-row--user .msg-bubble-content {
-    background: var(--ms-bubble-user-bg, #FFF3ED);
-    border: 1px solid var(--ms-bubble-user-border, rgba(242, 101, 34, 0.25));
-    color: var(--ms-bubble-user-text, #1A1A1A);
-    border-bottom-right-radius: 5px;
-    box-shadow: var(--ms-shadow-message, 0 1px 3px rgba(0,0,0,0.07));
+  .msg-row--user .msg-bubble-content,
+  .msg-bubble-content--user {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 34%),
+      var(--ms-bubble-user-bg, rgba(242, 101, 34, 0.08));
+    border: 1px solid var(--ms-bubble-user-border, rgba(242, 101, 34, 0.24));
+    color: var(--ms-bubble-user-text, #251710);
+    border-bottom-right-radius: 8px;
+    box-shadow: var(--ms-shadow-1);
   }
 
   .msg-row--assistant .msg-bubble-content {
-    background: var(--ms-glass-surface, rgba(255,255,255,0.80));
-    backdrop-filter: var(--ms-glass-blur-sm, blur(8px));
-    -webkit-backdrop-filter: var(--ms-glass-blur-sm, blur(8px));
-    border: 1px solid var(--ms-glass-border, rgba(255,255,255,0.6));
-    color: var(--ms-bubble-ai-text, #18181B);
-    border-bottom-left-radius: 5px;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.06), -1px -1px 4px rgba(255,255,255,0.9);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.20), transparent 34%),
+      var(--ms-bubble-ai-bg, rgba(255, 255, 255, 0.92));
+    border: 1px solid var(--ms-bubble-ai-border, rgba(90, 72, 58, 0.14));
+    color: var(--ms-bubble-ai-text, #2a2931);
+    border-bottom-left-radius: 8px;
+    box-shadow: var(--ms-shadow-1);
   }
 
   .msg-bubble-content--md {
@@ -354,7 +627,7 @@
     display: inline-block;
     width: 2px;
     height: 14px;
-    background: var(--ms-orange, #F26522);
+    background: var(--ms-accent-warm, #f26522);
     border-radius: 1px;
     animation: ms-cursor-blink 1s step-end infinite;
     vertical-align: text-bottom;
@@ -364,51 +637,78 @@
   .tool-summary {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
-    padding: 4px 0 2px;
+    gap: 6px;
+    padding: 2px 0 2px 2px;
   }
 
   .tool-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 2px 7px 2px 5px;
-    background: var(--ms-surface-alt, #F4F4F5);
-    border: 1px solid var(--ms-code-border, #D4D4D8);
-    border-radius: 10px;
-    font-size: 10.5px;
-    color: var(--ms-text-secondary, #71717A);
+    gap: 6px;
+    padding: 5px 8px 5px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.60);
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    color: var(--ms-text-label, #5c5966);
+    font-size: 11px;
     white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   }
 
-  .tool-chip--running {
-    border-color: rgba(242, 101, 34, 0.3);
-    color: var(--ms-orange, #F26522);
+  .tool-chip-icon {
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: inherit;
   }
 
-  .tool-chip--done {
-    border-color: rgba(34, 197, 94, 0.3);
-    color: var(--os-success, #22c55e);
-  }
-
-  .tool-chip--error {
-    border-color: rgba(239, 68, 68, 0.3);
-    color: var(--os-error, #ef4444);
+  .tool-chip-label {
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 
   .tool-chip-count {
-    font-size: 9.5px;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.05);
+    font-family: var(--ms-font-mono, ui-monospace, monospace);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+  }
+
+  .tool-chip--running {
+    color: var(--ms-accent-warm, #f26522);
+    border-color: rgba(242, 101, 34, 0.24);
+    background: rgba(242, 101, 34, 0.08);
+  }
+
+  .tool-chip--done {
+    color: var(--ms-success, #16924f);
+    border-color: rgba(22, 146, 79, 0.22);
+    background: rgba(22, 146, 79, 0.09);
+  }
+
+  .tool-chip--error {
+    color: var(--ms-danger, #d93636);
+    border-color: rgba(217, 54, 54, 0.22);
+    background: rgba(217, 54, 54, 0.08);
   }
 
   .tool-chip-spin {
     display: inline-block;
-    width: 8px;
-    height: 8px;
-    border: 1.5px solid rgba(242, 101, 34, 0.3);
-    border-top-color: currentColor;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
     border-radius: 50%;
-    animation: ms-spin 0.75s linear infinite;
+    animation: ms-rotate 0.75s linear infinite;
   }
 
   .tool-chip-check,
@@ -418,11 +718,34 @@
   }
 
   .msg-meta {
-    padding: 0 4px;
+    padding-inline-start: 6px;
+  }
+
+  .msg-row--user .msg-meta {
+    padding-inline-start: 0;
+    padding-inline-end: 6px;
   }
 
   .msg-time {
-    font-size: 10px;
-    color: var(--ms-text-tertiary, #A1A1AA);
+    display: inline-block;
+    font-size: 11px;
+    line-height: 1;
+    color: var(--ms-text-meta, #8c8896);
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 920px) {
+    .msg-row {
+      gap: 10px;
+    }
+
+    .msg-row--assistant .msg-bubble,
+    .msg-row--user .msg-bubble {
+      max-width: 100%;
+    }
+
+    .msg-bubble-content {
+      padding: 13px 14px;
+    }
   }
 </style>

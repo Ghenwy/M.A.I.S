@@ -79,7 +79,16 @@ describe('MessageBubble', () => {
         {
           type: 'text',
           id: 'text-2',
-          content: 'Resumen final.',
+          content: [
+            '2 Masters despachados en paralelo:',
+            '',
+            '| # | Agente | Dominio | Alcance |',
+            '|---|--------|---------|---------|',
+            '| 1 | **mais_front_master** | Frontend | Arquitectura, TS strict, a11y |',
+            '| 2 | **mais_qa_master** | QA | Test coverage map, a11y tests |',
+            '',
+            'Resumen final.',
+          ].join('\n'),
         },
       ],
     };
@@ -90,14 +99,17 @@ describe('MessageBubble', () => {
     });
     flushSync();
 
-    const sections = [...target.querySelectorAll('.msg-bubble-content, .dispatch')].map((node) =>
+    const sections = [...target.querySelectorAll('.msg-phase')].map((node) =>
       node.textContent?.replace(/\s+/g, ' ').trim() ?? '',
     );
 
     expect(sections[0]).toContain('Despacho tres Emeralds.');
     expect(sections[1]).toContain('2 agentes completados');
     expect(sections[1]).toContain('Read');
-    expect(sections[2]).toContain('Resumen final.');
+    expect(target.querySelector('.agent-roster')).not.toBeNull();
+    expect(sections[2]).toContain('2 Masters despachados en paralelo:');
+    expect(sections[3]).toContain('mais_front_master');
+    expect(sections[4]).toContain('Resumen final.');
 
     unmount(app);
   });

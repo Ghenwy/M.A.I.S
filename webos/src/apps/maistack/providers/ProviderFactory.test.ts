@@ -10,6 +10,9 @@ import { AnthropicAdapter } from './AnthropicAdapter';
 import { OpenAICompatAdapter } from './OpenAICompatAdapter';
 import { GLMAdapter } from './GLMAdapter';
 import { OpenRouterAdapter } from './OpenRouterAdapter';
+import { ZaiClaudeCLIAdapter } from './ZaiClaudeCLIAdapter';
+
+const ZAI_CLI_STUB = { enabled: false, apiKey: '', model: 'GLM-5' } as const;
 
 describe('ProviderFactory', () => {
   // -----------------------------------------------------------------------
@@ -24,8 +27,9 @@ describe('ProviderFactory', () => {
           'claude-cli': { enabled: true },
           anthropic: { enabled: false, apiKey: '', model: 'claude-3-5-sonnet-20241022' },
           'openai-compat': { enabled: false, baseUrl: 'http://localhost:11434/v1', apiKey: '', model: 'llama3' },
-          glm: { enabled: false, apiKey: '', model: 'glm-4-flash' },
+          glm: { enabled: false, apiKey: '', model: 'GLM-5' },
           openrouter: { enabled: false, apiKey: '', model: 'anthropic/claude-3.5-sonnet' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -47,6 +51,7 @@ describe('ProviderFactory', () => {
           'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -68,6 +73,7 @@ describe('ProviderFactory', () => {
           'openai-compat': { enabled: true, baseUrl: 'http://localhost:11434/v1', apiKey: '', model: 'llama3' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -87,8 +93,9 @@ describe('ProviderFactory', () => {
           'claude-cli': { enabled: false },
           anthropic: { enabled: false, apiKey: '', model: '' },
           'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
-          glm: { enabled: true, apiKey: 'glm-key-test', model: 'glm-4-flash' },
+          glm: { enabled: true, apiKey: 'glm-key-test', model: 'GLM-5' },
           openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -110,6 +117,7 @@ describe('ProviderFactory', () => {
           'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: true, apiKey: 'or-key-test', model: 'anthropic/claude-3.5-sonnet' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -119,6 +127,28 @@ describe('ProviderFactory', () => {
       // Assert
       expect(adapter).toBeInstanceOf(OpenRouterAdapter);
       expect(adapter.id).toBe('openrouter');
+    });
+
+    it('should return a ZaiClaudeCLIAdapter when activeProvider is "zai-claude-cli"', () => {
+      // Arrange
+      const config: ProviderConfig = {
+        activeProvider: 'zai-claude-cli',
+        providers: {
+          'claude-cli': { enabled: false },
+          anthropic: { enabled: false, apiKey: '', model: '' },
+          'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
+          glm: { enabled: false, apiKey: '', model: '' },
+          openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': { enabled: true, apiKey: 'zai-key-test', model: 'GLM-5' },
+        },
+      };
+
+      // Act
+      const adapter = createProvider(config);
+
+      // Assert
+      expect(adapter).toBeInstanceOf(ZaiClaudeCLIAdapter);
+      expect(adapter.id).toBe('zai-claude-cli');
     });
 
     it('should throw when activeProvider is an unknown value (exhaustive guard)', () => {
@@ -142,6 +172,7 @@ describe('ProviderFactory', () => {
           'openai-compat': { enabled: true, baseUrl: 'http://my-server/v1', apiKey: 'my-key', model: 'mistral' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': ZAI_CLI_STUB,
         },
       };
 
@@ -166,7 +197,7 @@ describe('ProviderFactory', () => {
       expect(config.activeProvider).toBe('claude-cli');
     });
 
-    it('should have all five provider entries in the providers map', () => {
+    it('should have all six provider entries in the providers map', () => {
       // Arrange & Act
       const config = defaultProviderConfig();
       const keys = Object.keys(config.providers);
@@ -177,7 +208,8 @@ describe('ProviderFactory', () => {
       expect(keys).toContain('openai-compat');
       expect(keys).toContain('glm');
       expect(keys).toContain('openrouter');
-      expect(keys).toHaveLength(5);
+      expect(keys).toContain('zai-claude-cli');
+      expect(keys).toHaveLength(6);
     });
 
     it('should have claude-cli enabled and all other providers disabled by default', () => {
@@ -190,6 +222,7 @@ describe('ProviderFactory', () => {
       expect(config.providers['openai-compat'].enabled).toBe(false);
       expect(config.providers['glm'].enabled).toBe(false);
       expect(config.providers['openrouter'].enabled).toBe(false);
+      expect(config.providers['zai-claude-cli'].enabled).toBe(false);
     });
 
     it('should have a non-empty default model for every API provider', () => {
@@ -201,6 +234,7 @@ describe('ProviderFactory', () => {
       expect(config.providers['openai-compat'].model).toBeTruthy();
       expect(config.providers['glm'].model).toBeTruthy();
       expect(config.providers['openrouter'].model).toBeTruthy();
+      expect(config.providers['zai-claude-cli'].model).toBeTruthy();
     });
 
     it('should have empty string apiKey for all API providers (no hardcoded credentials)', () => {
@@ -211,6 +245,7 @@ describe('ProviderFactory', () => {
       expect(config.providers['anthropic'].apiKey).toBe('');
       expect(config.providers['glm'].apiKey).toBe('');
       expect(config.providers['openrouter'].apiKey).toBe('');
+      expect(config.providers['zai-claude-cli'].apiKey).toBe('');
     });
 
     it('should return independent objects on each call (no shared state)', () => {

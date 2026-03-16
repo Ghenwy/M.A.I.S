@@ -32,6 +32,7 @@ import { createShellExecHandler } from './capabilities/shell-exec/router';
 import { createShellStreamHandler } from './capabilities/shell-stream/router';
 import { handleMaisRoot, handleSystemInfo, handleSystemMetrics } from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
+import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
 
 function handleAgentEvalSummary(maisRoot: string) {
   return async (ctx: Parameters<RouteHandler>[0]) => {
@@ -108,6 +109,9 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/executor-status', handleExecutorStatus],
   ['/api/agent-studio/summary', handleAgentStudioSummary],
   ['/api/users', handleCreateUser],
+  ['/api/zai/messages', handleZaiMessages],
+  ['/api/zai/health', handleZaiHealth],
+  ['/api/zai/patch-cli-settings', handleZaiPatchCliSettings],
 ]);
 
 let agentEvalSummaryHandler: ReturnType<typeof handleAgentEvalSummary> | null = null;
