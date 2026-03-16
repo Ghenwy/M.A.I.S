@@ -115,7 +115,8 @@ export async function initShell(
   ].join(';');
 
   mountWallpaper(root, bus);
-  mountDesktopIcons(root, bus);
+  const desktopIcons = mountDesktopIcons(root, bus);
+  await desktopIcons.init(vfs);
   mountTopPanel(root, bus);
   mountDock(root, bus);
 
