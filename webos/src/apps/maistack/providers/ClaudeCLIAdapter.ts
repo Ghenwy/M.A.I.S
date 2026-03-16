@@ -44,6 +44,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     // Build claude CLI args
     const args: string[] = [
       '--dangerously-skip-permissions',
+      '--agent', 'mais_cto',
       '--output-format', 'stream-json',
       '--verbose',
       '--print',
