@@ -1,10 +1,10 @@
 {
-  "generated": "2026-03-16T09:57:02.398Z",
+  "generated": "2026-03-16T10:20:21.555Z",
   "version": "1.0.0",
-  "totalSkills": 37,
+  "totalSkills": 36,
   "summary": {
     "byCategory": {
-      "frontend": 4,
+      "frontend": 3,
       "backend": 2,
       "languages": 2,
       "architecture": 3,
@@ -37,7 +37,7 @@
         "accessibility"
       ],
       "weight": 1,
-      "count": 4
+      "count": 3
     },
     {
       "id": "backend",
@@ -220,34 +220,6 @@
         "cli": "/mais-frontend-slides",
         "tool": "Skill",
         "args": "skill: \"mais-frontend-slides\""
-      }
-    },
-    {
-      "name": "mais-shadcn-compact",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement. Use when initializing shadcn, adding components, or implementing accessible forms, dialogs, tables, and navigation patterns. Typical cases: install dialog + form with zod validation, theme shadcn components with MAIS+ tokens. Use by invoking the skill, running the listed CLI commands, and applying refer...",
-      "purpose": "shadcn/ui integration skill for React, Next",
-      "useCases": [
-        "initializing shadcn",
-        "adding components",
-        "or implementing accessible forms",
-        "dialogs",
-        "tables",
-        "navigation patterns",
-        "install dialog + form with zod validation",
-        "theme shadcn components with MAIS+ tokens"
-      ],
-      "capabilities": [
-        "setup automation",
-        "component recipes",
-        "Tailwind customization",
-        "Brandbook-aligned theming."
-      ],
-      "invocation": {
-        "cli": "/mais-shadcn-compact",
-        "tool": "Skill",
-        "args": "skill: \"mais-shadcn-compact\""
       }
     },
     {
