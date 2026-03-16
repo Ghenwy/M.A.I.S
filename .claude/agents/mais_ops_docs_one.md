@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-git-sync]
+skills: [mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-git-sync, mais-cleancode-enforcement]
 ---
 
 # Ops & Docs Diamond

@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-frontend-design-patterns, mais-typescript, mais-shadcn-compact]
+skills: [mais-frontend-design-patterns, mais-typescript, mais-shadcn-compact, mais-cleancode-enforcement]
 ---
 
 # mais_front_worker_one

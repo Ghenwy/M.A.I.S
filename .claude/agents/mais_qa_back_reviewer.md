@@ -6,7 +6,7 @@ color: green
 memory: project
 background: true
 tools: Read, Grep, Glob
-skills: [mais-code-analysis, mais-quality-tools]
+skills: [mais-code-analysis, mais-quality-tools, mais-cleancode-enforcement]
 ---
 
 # QA Backend Test Reviewer

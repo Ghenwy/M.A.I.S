@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-quality-tools, mais-playwright, mais-backend-mastery]
+skills: [mais-quality-tools, mais-playwright, mais-backend-mastery, mais-cleancode-enforcement]
 ---
 
 # mais_qa_worker_three

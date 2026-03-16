@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence]
+skills: [mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence, mais-cleancode-enforcement]
 ---
 
 # mais_styles_worker_one

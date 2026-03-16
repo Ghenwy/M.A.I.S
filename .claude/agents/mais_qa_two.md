@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-security-tools, mais-quality-tools, mais-playwright, mais-github-actions]
+skills: [mais-security-tools, mais-quality-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement]
 ---
 
 # QA Validation Diamond
