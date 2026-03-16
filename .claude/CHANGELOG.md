@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 03:58 UTC                                                                   Total Commits: 583  
+|  Generated: 2026-03-16 07:49 UTC                                                                   Total Commits: 585  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 583 commits | 203 features | 167 fixes | Last: 16 mar 2026
+[R] 585 commits | 203 features | 168 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   241 commits  (34.4/day)
-|     Last 30d:  566 commits  (18.9/day)
-|     Last 90d:  583 commits  (6.5/day)
+|     Last 7d:   243 commits  (34.7/day)
+|     Last 30d:  568 commits  (18.9/day)
+|     Last 90d:  585 commits  (6.5/day)
 |
 +======================================================================================================================
 
@@ -120,7 +120,7 @@
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |
-|   [!] FIX (87)
+|   [!] FIX (88)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -209,6 +209,7 @@
 |   [a88a72dc] 16/03 - fix(maistack): set --agent mais_cto for all CLI sessions
 |   [9129fae6] 16/03 - fix(maistack): a11y aria-hidden + rename-load guard + MAIS brand icon
 |   [e56383c7] 16/03 - fix(maistack): avatar M-mark + AgentDispatch stagger + sessions gitignore
+|   [8c273015] 16/03 - fix(runbooks): add verify section to STEP-008 in payments-rollback
 |
 |   [?] REFACTOR (11)
 |   ------------------------------------------------------------------------
@@ -241,7 +242,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |
-|   [~] CHORE (33)
+|   [~] CHORE (34)
 |   ------------------------------------------------------------------------
 |   [4285dbd8] 09/03 - chore(audit): sync inventories and cascade after comprehensive audit
 |   [dad47cce] 09/03 - chore(sync): update skill counts and remove phantom entries
@@ -276,6 +277,7 @@
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
 |   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
+|   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -375,7 +377,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 382/1000
+|                                   Auto-generated from git log | Lines: 384/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
