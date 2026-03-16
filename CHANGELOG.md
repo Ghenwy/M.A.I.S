@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-16 14:03 UTC                                                                   Total Commits: 619  
+|  Generated: 2026-03-16 14:43 UTC                                                                   Total Commits: 623  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 619 commits | 211 features | 177 fixes | Last: 16 mar 2026
+[R] 623 commits | 212 features | 180 fixes | Last: 16 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   277 commits  (39.6/day)
-|     Last 30d:  583 commits  (19.4/day)
-|     Last 90d:  619 commits  (6.9/day)
+|     Last 7d:   281 commits  (40.1/day)
+|     Last 30d:  587 commits  (19.6/day)
+|     Last 90d:  623 commits  (6.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (99)
+|   [*] NEW (100)
 |   ------------------------------------------------------------------------
 |   [c5258f71] 08/03 - feat(cli): add AI provider switcher — Claude/GLM support
 |   [f2dbcf09] 08/03 - feat(github-panel): improve issue modal escape key handling
@@ -127,8 +127,9 @@
 |   [1d415b34] 16/03 - feat(skills): rewrite mais-frontend-design-patterns v1.0 -> v2.0
 |   [ed1c90cd] 16/03 - feat(skills): rewrite mais-backend-mastery v3.0 — triggers, TypeScript, fixed code
 |   [2a413cbe] 16/03 - feat(skills): rewrite mais-quality-tools v1.0 -> v2.0 — TypeScript, triggers, runnable code
+|   [ed6fe56c] 16/03 - feat(skills): add mais-critical-memory v1.0 — LLM-driven critical memory vault
 |
-|   [!] FIX (97)
+|   [!] FIX (100)
 |   ------------------------------------------------------------------------
 |   [325b7961] 08/03 - fix(github): correct labeler.yml indentation for PR auto-labeling
 |   [3857458c] 09/03 - fix(webos): resolve dashboard health score + audio autoplay
@@ -227,6 +228,9 @@
 |   [638b8b5c] 16/03 - fix(agents): mais_styles_one SD defect fix — add no-direct-implementation rule
 |   [d9ac4b9b] 16/03 - fix(skills): supreme quality refactor of mais-cleancode-enforcement v1.0
 |   [24bc3986] 16/03 - fix(skills): patch mais-quality-tools v2.0 -> v2.1
+|   [51e38b76] 16/03 - fix(skills): audit Batch A+B -- rewrite contracts, IA-First Contract, unified error codes
+|   [4e296009] 16/03 - fix(skills): audit Batch C+D -- ES triggers, consistency, version alignment
+|   [db3b4ee7] 16/03 - fix(skills): audit Batch E -- minor improvements, guards, LOC reduction
 |
 |   [?] REFACTOR (12)
 |   ------------------------------------------------------------------------
@@ -414,7 +418,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 421/1000
+|                                   Auto-generated from git log | Lines: 425/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

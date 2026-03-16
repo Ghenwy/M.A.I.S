@@ -5,32 +5,48 @@ description: |
   corrections, methodologies, and operational patterns using a node/subnode hierarchy.
   LLM-driven: Claude decides importance and relevance -- no keyword heuristics.
 
-  INVOKE TO SAVE (immediately, without asking) when ANY of these occur:
-  - A mistake was made that must never repeat (correction)
+  SAVE (invoke immediately, without asking) when any of these occur:
+  - A mistake was made that must never repeat (permanent correction)
   - A methodology changes how ALL future similar work is done
-  - A dangerous anti-pattern or footgun is discovered
-  - A critical project rule or constraint is learned
-  - User says (ES): "recuerda esto", "critico", "importante", "guarda esto",
-    "no vuelvas a hacer", "memoria critica", "patron importante", "correccion critica",
-    "anota esto", "no lo olvides", "esto es clave", "siempre hay que hacer"
-  - User says (EN): "remember this", "critical", "never do this", "save this",
-    "important pattern", "key correction", "always do", "never forget", "critical rule"
+  - A dangerous anti-pattern or hard constraint is discovered
+  - User says (ES): "no vuelvas a hacer eso", "guarda esto para siempre", "memoria critica",
+    "correccion critica", "regla permanente", "anota esto", "metodologia clave",
+    "nunca hacer esto", "patron que no debo olvidar", "esto debe quedar guardado"
+  - User says (EN): "save this permanently", "critical correction", "never do this again",
+    "permanent rule", "key methodology", "must not forget", "save this pattern",
+    "critical finding to keep", "always do this this way"
 
-  INVOKE TO RECALL (proactively) when: starting any non-trivial implementation, fix,
-  or architectural decision -- read the index first, then load matching nodes before acting.
+  RECALL (invoke proactively): at session start to surface relevant critical knowledge,
+  and before any non-trivial implementation, fix, agent dispatch, or architectural decision.
+  Dispatched subagents: read the index before starting domain work.
 
   Workspace: .claude/skills/mais-critical-memory/workspace/
-  Do NOT use for: ephemeral session notes, things already in CLAUDE.md or rules/*.md,
-  preferences already in auto-memory (MEMORY.md).
+  Not for: ephemeral notes, things already in CLAUDE.md, rules/*.md, or MEMORY.md.
 ---
 
-# mais-critical-memory v1.0
+# mais-critical-memory v1.1
 
-Critical memory vault. Node/subnode hierarchy. LLM decides what matters.
+Critical memory vault. Node/subnode hierarchy. LLM decides what matters and what matches.
 
 ---
 
-## Workspace Layout
+## IA-First Contract
+
+**Inputs**: mode (SAVE | RECALL) + content (info to save, or current task description for RECALL)
+**Outputs**:
+- SAVE: `[SAVED] N{ID}: {title} > {subnode} -- {file}` or `[MEM-BELOW-THRESHOLD]`
+- RECALL: `[RECALL] N{ID}: {title} -- {one-line finding}` (0-3 per call) or `[MEM-NO-MATCH]`
+
+**Constraints**: max 3 nodes loaded per RECALL | index max 20 nodes | node files max 100 LOC
+
+**Quality Gates**:
+- [ ] index.json valid JSON before every write
+- [ ] No duplication with CLAUDE.md, rules/*.md, MEMORY.md
+- [ ] Node follows schema: Context section + 2-6 named subnodes
+
+---
+
+## Workspace
 
 ```
 workspace/
@@ -50,20 +66,21 @@ workspace/
   "nodes": [
     {
       "id": "N001",
-      "title": "Short node title (8 words max)",
-      "domain": "agents | git | security | architecture | frontend | backend | skills | ops",
-      "priority": "P0 | P1 | P2",
+      "title": "Short node title",
+      "domain": "agents",
+      "priority": "P0",
       "keywords": ["word1", "word2", "word3"],
-      "subnodes": ["Subnode title A", "Subnode title B"],
-      "file": "nodes/N001-slug.md",
+      "subnodes": ["Subnode A title", "Subnode B title"],
+      "file": "nodes/N001-short-title.md",
       "updated": "YYYY-MM-DD"
     }
   ]
 }
 ```
 
-Index discipline: max 20 nodes total. Prune P2 nodes older than 90 days when limit is reached.
-P0 = never prune. P1 = prune only if explicitly superseded.
+`domain`: single string — `agents | git | security | architecture | frontend | backend | skills | ops | qa`
+`id`: `"N" + String(nodes.length + 1).padStart(3, "0")` — sequential, zero-padded
+`slug`: title lowercased, spaces to hyphens, max 4 words (e.g., `agent-frontmatter-rules`)
 
 ---
 
@@ -77,53 +94,80 @@ Domain: {domain} | Priority: {P0|P1|P2} | Updated: {date}
 One sentence: what this node prevents or enables.
 
 ## {Subnode A title}
-Minimal. Correct. Actionable. Evidence if available.
+Minimal. Correct. Actionable.
 
 ## {Subnode B title}
 ...
 ```
 
-Node discipline: max 100 LOC per file. Subnodes: 2-6 per node. No prose padding.
+Node discipline: max 100 LOC. Subnodes: 2-6 per node. No prose padding.
 
 ---
 
 ## SAVE Mode
 
 **Criticality threshold** -- save only if ANY of these apply:
-- Relearning this would cost >30 min or has caused a real mistake
+- Relearning would cost >30 min or has caused a real mistake
 - Changes how ALL future similar work in this domain is done
-- Represents a dangerous anti-pattern with real consequences
-- User explicitly marks as critical
+- Dangerous anti-pattern with real consequences
+- User explicitly marks as permanent or critical
 
 **Workflow:**
-1. Read `workspace/index.json` (create if missing: `{"version":"1.0","updated":"<today>","nodes":[]}`)
-2. Evaluate criticality. If below threshold: declare `[MEM-BELOW-THRESHOLD]` and stop.
-3. Find matching node by domain (broad grouping, not per-topic). Create new node if none fits.
-4. Write or update `workspace/nodes/N{ID}-{slug}.md` following the schema.
-5. Update `index.json`: add/update entry, bump `updated` field.
-6. Confirm: `[SAVED] N{ID}: {title} > {subnode} -- {file}`
+1. Read `workspace/index.json` (create empty index if missing)
+2. Evaluate criticality. Below threshold: `[MEM-BELOW-THRESHOLD]`, stop.
+3. **Merge or create**: if an existing node has the same domain AND >=2 keywords overlap
+   with the new content, add a new subnode to that node. Otherwise assign the next
+   sequential id and create a new node.
+4. If index is at 20 nodes: `[MEM-INDEX-FULL]` -- sort P2 nodes by `updated` ascending,
+   prune the oldest before continuing. If no P2 nodes exist, warn user and ask which to prune.
+5. Write/update `workspace/nodes/N{ID}-{slug}.md` following the schema.
+6. Update `index.json` -- bump `updated`, add or update the node entry.
+7. Confirm: `[SAVED] N{ID}: {title} > {subnode} -- {file}`
 
 ---
 
 ## RECALL Mode
 
 **Workflow:**
-1. Read `workspace/index.json`. If missing or empty: declare `[MEM-NO-NODES]` and proceed.
-2. Evaluate relevance: which nodes match the current task domain and keywords? (LLM judgment)
-3. Load matching node files (max 3 per recall to stay context-efficient).
-4. Surface relevant findings before acting: `[RECALL] N{ID}: {title} -- {one-line finding}`
-5. Apply recalled knowledge. Proceed.
+1. Read `workspace/index.json`. Missing or empty: `[MEM-NO-NODES]`, proceed.
+2. Evaluate relevance: which nodes match current task domain and keywords? (LLM judgment)
+3. Load matching node files (max 3). For any file missing on disk: emit
+   `[MEM-NODE-ORPHANED: {file}]`, skip it, and remove its entry from the index.
+4. Surface: `[RECALL] N{ID}: {title} -- {key finding in one line}`
+5. Apply recalled knowledge before acting.
 
-If no match: declare `[MEM-NO-MATCH]` and proceed normally.
+No match: `[MEM-NO-MATCH]`, proceed normally.
 
 ---
 
-## Quality Gates
+## Worked Example
 
-- [ ] index.json is valid JSON before every write
-- [ ] Node files follow schema (no missing headers, no TODO/TBD)
-- [ ] No duplication with CLAUDE.md, rules/*.md, or MEMORY.md
-- [ ] Index stays at <=20 nodes (prune P2 if needed before adding)
+**SAVE** -- Agent discovers extra frontmatter fields break all 34 agents:
+
+```
+[SAVED] N001: Agent Frontmatter Rules > Canonical 8 Fields Only
+        -- nodes/N001-agent-frontmatter-rules.md
+```
+
+`nodes/N001-agent-frontmatter-rules.md`:
+```markdown
+# N001: Agent Frontmatter Rules
+Domain: agents | Priority: P0 | Updated: 2026-03-16
+
+## Context
+Extra frontmatter fields beyond the canonical 8 silently break loading across all 34 agents.
+
+## Canonical 8 Fields Only
+name / description / model / color / memory / background / tools / skills
+
+## Never Add Extra Fields
+Fields like `version`, `tier`, `domain` cause silent load failure. No exceptions.
+```
+
+**RECALL** -- Next session, before editing any agent file:
+```
+[RECALL] N001: Agent Frontmatter Rules -- only 8 canonical fields; extras break all 34 agents
+```
 
 ---
 
@@ -133,10 +177,12 @@ If no match: declare `[MEM-NO-MATCH]` and proceed normally.
 |------|-------------|--------|
 | `MEM-WRITE-FAIL` | Cannot write to workspace/ | Check path and permissions |
 | `MEM-INDEX-CORRUPT` | index.json is invalid JSON | Read raw, repair schema, rewrite |
-| `MEM-BELOW-THRESHOLD` | Content not critical enough to save | Declare and stop, do not save |
+| `MEM-BELOW-THRESHOLD` | Content not critical enough | Declare and stop, do not save |
 | `MEM-NO-NODES` | Index empty or missing | Proceed without recall |
 | `MEM-NO-MATCH` | No relevant nodes for current task | Proceed without recall |
+| `MEM-INDEX-FULL` | 20-node limit reached | Prune oldest P2 node before saving |
+| `MEM-NODE-ORPHANED` | File in index but not on disk | Skip in recall, remove from index |
 
 ---
 
-*mais-critical-memory v1.0 | MAIS+ Framework | Production*
+*mais-critical-memory v1.1 | MAIS+ Framework | Production*
