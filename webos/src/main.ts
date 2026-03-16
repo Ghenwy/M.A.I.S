@@ -75,6 +75,12 @@ async function boot(): Promise<void> {
   // Phase 5: Boot complete
   bus.emit('os:boot', { timestamp: Date.now() });
 
+  // Phase 5.5: Enter fullscreen mode automatically
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch((err) => {
+      console.warn('[boot] Fullscreen not available or blocked:', err);
+    });
+  }
 }
 
 boot().catch((err) => {
