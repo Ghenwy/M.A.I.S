@@ -6,7 +6,7 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions, mais-cleancode-enforcement]
+skills: [mais-dispatching-parallel-agents, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Styles & Design System Domain Master

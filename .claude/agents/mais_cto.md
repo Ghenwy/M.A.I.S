@@ -6,7 +6,7 @@ color: red
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash, WebFetch, WebSearch
-skills: [mais-dispatching-parallel-agents, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions, mais-cleancode-enforcement]
+skills: [mais-dispatching-parallel-agents, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Challenger CTO — Vicente

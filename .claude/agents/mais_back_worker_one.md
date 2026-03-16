@@ -5,7 +5,7 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-backend-mastery, mais-typescript, mais-cleancode-enforcement]
+skills: [mais-backend-mastery, mais-typescript, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # mais_back_worker_one
