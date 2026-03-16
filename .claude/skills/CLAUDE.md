@@ -24,7 +24,7 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 **Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
 
-Total skills: 31 (see JSON index for full details by category)
+Total skills: 30 (see JSON index for full details by category)
 
 ### Categories
 - Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-03-16T10:35:42.355Z",
+  "generated": "2026-03-16T10:40:34.358Z",
   "version": "1.0.0",
-  "totalSkills": 31,
+  "totalSkills": 30,
   "summary": {
     "byCategory": {
       "frontend": 2,
@@ -9,7 +9,7 @@
       "languages": 2,
       "architecture": 3,
       "ops": 2,
-      "research": 4,
+      "research": 3,
       "automation": 17
     }
   },
@@ -129,7 +129,7 @@
         "synthesize"
       ],
       "weight": 1,
-      "count": 4
+      "count": 3
     },
     {
       "id": "automation",
@@ -452,20 +452,6 @@
         "cli": "/mais-game-changing-features",
         "tool": "Skill",
         "args": "skill: \"mais-game-changing-features\""
-      }
-    },
-    {
-      "name": "mais-planning-tools",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation. Use for planning automation.",
-      "purpose": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-planning-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-planning-tools\""
       }
     },
     {
