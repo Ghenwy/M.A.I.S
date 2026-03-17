@@ -30,16 +30,16 @@
     low: findings.filter(f => f.severity === 'low').length
   });
 
-  // Health grade color
-  const gradeColor = $derived(() => {
-    if (!healthScore) return 'var(--mais-text-mute)';
-    const g = healthScore.grade;
-    if (g === 'A') return '#22c55e';
-    if (g === 'B') return '#84cc16';
-    if (g === 'C') return '#eab308';
-    if (g === 'D') return '#f97316';
-    return '#ef4444';
-  });
+  // Health grade color — $derived produces the value directly (not a function)
+  const gradeColor = $derived(
+    !healthScore
+      ? 'var(--mais-text-mute)'
+      : healthScore.grade === 'A' ? '#22c55e'
+      : healthScore.grade === 'B' ? '#84cc16'
+      : healthScore.grade === 'C' ? '#eab308'
+      : healthScore.grade === 'D' ? '#f97316'
+      : '#ef4444'
+  );
 
   // Dimensions for bars
   const dimensions = $derived(healthScore?.dimensions ?? {
@@ -64,7 +64,7 @@
   {:else}
     <!-- Overall Score Ring -->
     <div class="score-section">
-      <div class="score-ring" style="--grade-color: {gradeColor()}">
+      <div class="score-ring" style="--grade-color: {gradeColor}">
         <svg viewBox="0 0 120 120" class="ring-svg">
           <circle cx="60" cy="60" r="54" class="ring-bg" />
           <circle

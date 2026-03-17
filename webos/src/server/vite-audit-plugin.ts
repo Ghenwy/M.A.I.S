@@ -14,7 +14,6 @@
 import type { Plugin, ViteDevServer } from 'vite';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import * as http from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
 import { loggingMiddleware } from './middleware/logging';
@@ -59,26 +58,6 @@ interface AuditRunRequest {
   };
 }
 
-interface AuditProgress {
-  runId: string;
-  phase: 'init' | 'token' | 'cleancode' | 'quality' | 'llm' | 'report' | 'complete' | 'error';
-  progress: number;
-  message: string;
-  timestamp: string;
-}
-
-interface ActiveRun {
-  runId: string;
-  status: 'pending' | 'running' | 'completed' | 'failed';
-  progress: AuditProgress;
-  startedAt: string;
-  scope: AuditRunRequest['scope'];
-  options: AuditRunRequest['options'];
-}
-
-// In-memory store for active runs (cleared on server restart)
-const activeRuns = new Map<string, ActiveRun>();
-
 // WebSocket clients subscribed to runs
 const wsClients = new Map<string, Set<WebSocket>>();
 
@@ -92,90 +71,6 @@ function generateRunId(): string {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const random = Math.random().toString(36).substring(2, 8);
   return `audit-${timestamp}-${random}`;
-}
-
-/**
- * Broadcast progress to WebSocket clients
- */
-function broadcastProgress(runId: string, progress: AuditProgress): void {
-  const clients = wsClients.get(runId);
-  if (!clients) return;
-
-  const message = JSON.stringify({
-    type: 'progress',
-    runId,
-    data: progress
-  });
-
-  for (const client of clients) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(message);
-    }
-  }
-}
-
-/**
- * Simulate audit run (placeholder - real implementation would invoke AuditOrchestrator)
- * This provides immediate functionality while the full orchestrator integration is completed.
- */
-async function executeAuditRun(
-  runId: string,
-  scope: AuditRunRequest['scope'],
-  options: AuditRunRequest['options'],
-  server: ViteDevServer
-): Promise<void> {
-  const run = activeRuns.get(runId);
-  if (!run) return;
-
-  const updateProgress = (phase: AuditProgress['phase'], progress: number, message: string) => {
-    const progressData: AuditProgress = {
-      runId,
-      phase,
-      progress,
-      message,
-      timestamp: new Date().toISOString()
-    };
-    run.progress = progressData;
-    run.status = phase === 'complete' ? 'completed' : phase === 'error' ? 'failed' : 'running';
-    broadcastProgress(runId, progressData);
-  };
-
-  try {
-    // Phase 1: Init
-    updateProgress('init', 5, 'Initializing audit...');
-    await new Promise(r => setTimeout(r, 200));
-
-    // Phase 2: Token analysis
-    updateProgress('token', 15, 'Analyzing token health...');
-    await new Promise(r => setTimeout(r, 300));
-
-    // Phase 3: CleanCode analysis
-    updateProgress('cleancode', 35, 'Checking CleanCode compliance...');
-    await new Promise(r => setTimeout(r, 400));
-
-    // Phase 4: Quality metrics
-    updateProgress('quality', 55, 'Collecting quality metrics...');
-    await new Promise(r => setTimeout(r, 300));
-
-    // Phase 5: LLM analysis (if enabled)
-    if (options.llmAnalysis) {
-      updateProgress('llm', 70, 'Running LLM gap analysis...');
-      await new Promise(r => setTimeout(r, 500));
-      updateProgress('llm', 85, 'LLM analysis complete');
-    }
-
-    // Phase 6: Report generation (if enabled)
-    if (options.generateReport) {
-      updateProgress('report', 90, 'Generating report...');
-      await new Promise(r => setTimeout(r, 200));
-    }
-
-    // Complete
-    updateProgress('complete', 100, 'Audit completed successfully');
-
-  } catch (error) {
-    updateProgress('error', 0, `Audit failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
 }
 
 /**
@@ -266,7 +161,9 @@ export function viteAuditPlugin(): Plugin {
       server.middlewares.use('/api/audit', correlationMiddleware);
       server.middlewares.use('/api/audit', loggingMiddleware);
 
-      // POST /api/audit/run - Start new audit (exact match, must be BEFORE prefix /api/audit/run/)
+      // POST /api/audit/run - Initiate audit (audit lifecycle runs client-side via AuditOrchestrator)
+      // Server role: generate a runId and provide storage + status endpoints.
+      // The actual audit phases (token, cleancode, quality, llm, report) are owned by the client orchestrator.
       server.middlewares.use('/api/audit/run', async (req, res) => {
         if (req.method !== 'POST') {
           res.statusCode = 405;
@@ -277,36 +174,17 @@ export function viteAuditPlugin(): Plugin {
 
         let body = '';
         req.on('data', chunk => { body += chunk; });
-        req.on('end', async () => {
+        req.on('end', () => {
           try {
-            const request: AuditRunRequest = JSON.parse(body);
+            // Validate request shape (body must be parseable AuditRunRequest)
+            JSON.parse(body) as AuditRunRequest;
             const runId = generateRunId();
-
-            // Create active run
-            const run: ActiveRun = {
-              runId,
-              status: 'pending',
-              progress: {
-                runId,
-                phase: 'init',
-                progress: 0,
-                message: 'Audit queued',
-                timestamp: new Date().toISOString()
-              },
-              startedAt: new Date().toISOString(),
-              scope: request.scope,
-              options: request.options
-            };
-            activeRuns.set(runId, run);
-
-            // Start audit execution (non-blocking)
-            executeAuditRun(runId, request.scope, request.options, server)
-              .catch(err => console.error('[AuditPlugin] Audit execution error:', err));
+            const startedAt = new Date().toISOString();
 
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({
               ok: true,
-              data: { runId, status: 'pending', startedAt: run.startedAt }
+              data: { runId, status: 'initiated', startedAt, message: 'Audit initiated client-side' }
             }));
           } catch (error) {
             res.statusCode = 400;
@@ -320,7 +198,9 @@ export function viteAuditPlugin(): Plugin {
         });
       });
 
-      // GET /api/audit/run/:runId - Get run status (prefix match, registered AFTER exact match)
+      // GET /api/audit/run/:runId - Get run status
+      // Reads from persisted VFS report when available (written by client orchestrator via StorageAdapter).
+      // Returns 404 when report has not yet been saved (audit still in progress client-side).
       server.middlewares.use('/api/audit/run/', async (req, res) => {
         if (req.method !== 'GET') {
           res.statusCode = 405;
@@ -339,27 +219,31 @@ export function viteAuditPlugin(): Plugin {
         }
 
         const runId = match[1];
-        const run = activeRuns.get(runId);
 
-        if (!run) {
+        // Try to read persisted report from VFS (written by StorageAdapter.saveReport)
+        const reportFile = path.join(REPORTS_DIR, `audit-${runId}.json`);
+        try {
+          const raw = fs.readFileSync(reportFile, 'utf8');
+          const report = JSON.parse(raw) as { status?: string; progress?: number };
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({
+            ok: true,
+            data: {
+              runId,
+              status: report.status ?? 'completed',
+              progress: report.progress ?? 100
+            }
+          }));
+        } catch {
+          // Report not on disk — audit may still be running client-side
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ ok: false, error: `Run '${runId}' not found`, correlation_id: getCorrelationId(req) }));
-          return;
+          res.end(JSON.stringify({
+            ok: false,
+            error: `Run '${runId}' not found`,
+            correlation_id: getCorrelationId(req)
+          }));
         }
-
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({
-          ok: true,
-          data: {
-            runId: run.runId,
-            status: run.status,
-            progress: run.progress,
-            startedAt: run.startedAt,
-            scope: run.scope,
-            options: run.options
-          }
-        }));
       });
 
       // GET /api/audit/report/:runId - Get full report
@@ -382,7 +266,7 @@ export function viteAuditPlugin(): Plugin {
 
         const runId = match[1];
 
-        // Try to load persisted report from disk first
+        // Load persisted report from disk (written by client StorageAdapter.saveReport)
         const reportFile = path.join(REPORTS_DIR, `audit-${runId}.json`);
         try {
           const raw = fs.readFileSync(reportFile, 'utf8');
@@ -391,30 +275,12 @@ export function viteAuditPlugin(): Plugin {
           res.end(JSON.stringify({ ok: true, data: reportData }));
           return;
         } catch {
-          // Report not on disk — fall back to in-memory run
+          // Report not on disk — audit may still be running or runId is unknown
         }
 
-        const run = activeRuns.get(runId);
-        if (!run) {
-          res.statusCode = 404;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ ok: false, error: `Report '${runId}' not found`, correlation_id: getCorrelationId(req) }));
-          return;
-        }
-
-        // Return in-memory run data while audit is still active
+        res.statusCode = 404;
         res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({
-          ok: true,
-          data: {
-            runId: run.runId,
-            timestamp: run.startedAt,
-            scope: run.scope,
-            options: run.options,
-            status: run.status,
-            progress: run.progress.progress
-          }
-        }));
+        res.end(JSON.stringify({ ok: false, error: `Report '${runId}' not found`, correlation_id: getCorrelationId(req) }));
       });
 
       // GET /api/audit/scheduler/status - Get scheduler status

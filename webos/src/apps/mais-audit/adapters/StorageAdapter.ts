@@ -7,6 +7,7 @@
 
 import type { StoragePort } from '../domain/ports';
 import type { AuditReport, ScheduleConfig } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 interface FSReadResponse {
   ok: boolean;
@@ -45,7 +46,7 @@ export class StorageAdapter implements StoragePort {
     const path = `${this.reportsPath}/${filename}`;
 
     try {
-      const response = await fetch(`${this.baseUrl}/api/fs/write`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/fs/write`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -75,7 +76,7 @@ export class StorageAdapter implements StoragePort {
     const path = `${this.reportsPath}/${filename}`;
 
     try {
-      const response = await fetch(
+      const response = await fetchWithCsrf(
         `${this.baseUrl}/api/fs/read?path=${encodeURIComponent(path)}`,
         { headers: { 'Content-Type': 'application/json' } }
       );
@@ -106,7 +107,7 @@ export class StorageAdapter implements StoragePort {
    */
   async listReports(limit: number = 20): Promise<Array<{ runId: string; timestamp: string; scope: string }>> {
     try {
-      const response = await fetch(
+      const response = await fetchWithCsrf(
         `${this.baseUrl}/api/fs/list?path=${encodeURIComponent(this.reportsPath)}`,
         { headers: { 'Content-Type': 'application/json' } }
       );
@@ -175,7 +176,7 @@ export class StorageAdapter implements StoragePort {
     const path = '.claude/Framework/config/mais-audit-schedule.json';
 
     try {
-      const response = await fetch(
+      const response = await fetchWithCsrf(
         `${this.baseUrl}/api/fs/read?path=${encodeURIComponent(path)}`,
         { headers: { 'Content-Type': 'application/json' } }
       );

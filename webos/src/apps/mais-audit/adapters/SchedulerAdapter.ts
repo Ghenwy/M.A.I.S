@@ -10,6 +10,7 @@
 
 import type { SchedulerPort } from '../domain/ports';
 import type { SchedulerStatusResponse, AuditScope, AuditOptions } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 interface AuditStatusAPIResponse {
   ok: boolean;
@@ -43,7 +44,7 @@ export class SchedulerAdapter implements SchedulerPort {
   async getStatus(): Promise<SchedulerStatusResponse> {
     // Try dedicated audit scheduler status endpoint (now real after Phase 2.4)
     try {
-      const response = await fetch(`${this.baseUrl}/api/audit/scheduler/status`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/audit/scheduler/status`, {
         headers: { 'Content-Type': 'application/json' }
       });
 
@@ -59,7 +60,7 @@ export class SchedulerAdapter implements SchedulerPort {
 
     // Fallback: token audit-status endpoint
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/audit-status`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/audit-status`, {
         headers: { 'Content-Type': 'application/json' }
       });
 
@@ -99,7 +100,7 @@ export class SchedulerAdapter implements SchedulerPort {
     options?: AuditOptions;
   }): Promise<{ ok: boolean }> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/audit/scheduler/config`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/audit/scheduler/config`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config)
@@ -117,33 +118,26 @@ export class SchedulerAdapter implements SchedulerPort {
   }
 
   /**
-   * Trigger immediate run
-   * Calls: POST /api/token/schedule/run-now (fallback)
+   * Trigger immediate run via dedicated audit endpoint.
+   * Falls back to a client-generated runId if the endpoint is unavailable.
    */
   async runNow(): Promise<{ runId: string }> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/schedule/run-now`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/audit/scheduler/run-now`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
 
-      if (!response.ok) {
-        throw new Error(`Run now API failed: ${response.status}`);
+      if (response.ok) {
+        const data = await response.json() as { ok?: boolean; runId?: string; data?: { runId?: string } };
+        const runId = data.runId ?? data.data?.runId;
+        if (runId) return { runId };
       }
-
-      const data = await response.json();
-
-      // Generate run ID if not provided
-      if (data.ok && data.runId) {
-        return { runId: data.runId };
-      }
-
-      // Synthetic run ID for client-side tracking
-      return { runId: `run-${Date.now()}-${Math.random().toString(36).substring(2, 8)}` };
-    } catch (error) {
-      console.error('SchedulerAdapter.runNow failed:', error);
-      // Return synthetic run ID for tracking
-      return { runId: `run-${Date.now()}-${Math.random().toString(36).substring(2, 8)}` };
+    } catch (err) {
+      console.warn('[SchedulerAdapter] runNow failed, using client runId:', err);
     }
+
+    // Endpoint unavailable — generate client-side runId for tracking
+    return { runId: `client-${Date.now()}-${Math.random().toString(36).substring(2, 8)}` };
   }
 }

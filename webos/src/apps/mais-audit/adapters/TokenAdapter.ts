@@ -83,7 +83,8 @@ export class TokenAdapter implements TokenPort {
       // Extract data from results
       const fileAgesData = fileAges.status === 'fulfilled' ? fileAges.value : null;
       const usageData = usageTrends.status === 'fulfilled' ? usageTrends.value : null;
-      const statusData = auditStatus.status === 'fulfilled' ? auditStatus.value : null;
+      // auditStatus is fetched for parallel warm-up; scheduler data is not used in health score calculation
+      void auditStatus;
 
       // Calculate scores
       const cascadeScore = this.calculateCascadeScore(fileAgesData);
@@ -235,10 +236,9 @@ export class TokenAdapter implements TokenPort {
 
   private calculateMemoryScore(fileAges: Record<string, FileAgeCategory> | null): number {
     if (!fileAges) return 50;
-    const low = fileAges['recent']?.count ?? 0;
     const total = this.sumFileCounts(fileAges);
     if (total === 0) return 50;
-    // Penalize for old files
+    // Penalize for old files; recent count is not directly used in this formula
     const ancient = fileAges['ancient']?.count ?? 0;
     return Math.max(0, 100 - (ancient / total) * 100);
   }

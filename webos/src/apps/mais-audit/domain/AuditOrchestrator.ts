@@ -320,7 +320,7 @@ export class AuditOrchestrator {
           timestamp: new Date().toISOString()
         });
 
-        const report = this.buildReport(runId, scope, options, healthScore, findings, llmAnalysis, qualityData);
+        const report = this.buildReport(runId, scope, options, healthScore, findings, llmAnalysis, qualityData, startTime);
         reportPath = await this.storagePort.saveReport(report);
       }
 
@@ -437,7 +437,8 @@ export class AuditOrchestrator {
     healthScore: HealthScore,
     findings: Finding[],
     llmAnalysis?: GapAnalysis,
-    qualityData?: QualityData | null
+    qualityData?: QualityData | null,
+    startTime?: number
   ): AuditReport {
     const summary = {
       totalFindings: findings.length,
@@ -464,7 +465,7 @@ export class AuditOrchestrator {
       timestamp: new Date().toISOString(),
       scope,
       options,
-      duration: 1,
+      duration: startTime != null ? Date.now() - startTime : 0,
       status: 'completed',
       progress: 100,
       healthScore,

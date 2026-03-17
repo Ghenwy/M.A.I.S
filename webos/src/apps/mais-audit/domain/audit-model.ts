@@ -19,8 +19,11 @@ export const AUDIT_TABS = [
 
 export type AuditTabId = typeof AUDIT_TABS[number]['id'];
 
+// Dynamic Svelte component import — module shape: { default: SvelteComponent constructor }
+type ComponentModule = { default: unknown };
+
 // Panel component lazy loaders
-export const PANEL_LOADERS: Record<string, () => Promise<any>> = {
+export const PANEL_LOADERS: Record<string, () => Promise<ComponentModule>> = {
   overview: () => import('../components/OverviewPanel.svelte'),
   token: () => import('../components/TokenPanel.svelte'),
   cleancode: () => import('../components/CleanCodePanel.svelte'),

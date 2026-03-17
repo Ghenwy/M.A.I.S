@@ -63,8 +63,8 @@
   let orchestrator: AuditOrchestrator | null = null;
   let wsAdapter: WebSocketAdapter | null = null;
 
-  // Panel cache for lazy loading
-  const panelCache = new Map<string, Promise<any>>();
+  // Panel cache for lazy loading — { default: unknown } matches Svelte's dynamic component shape
+  const panelCache = new Map<string, Promise<{ default: unknown }>>();
 
   const loadPanel = (id: string) => {
     if (!panelCache.has(id)) {

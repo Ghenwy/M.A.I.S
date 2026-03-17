@@ -54,7 +54,7 @@ export class WebSocketAdapter implements WebSocketPort {
       return; // Already connected
     }
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve, _reject) => {
       try {
         const wsUrl = `${this.baseUrl}/api/audit/progress`;
         this.ws = new WebSocket(wsUrl);
