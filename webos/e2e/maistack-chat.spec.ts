@@ -76,7 +76,8 @@ test.describe('MaiStack App — Launch and UI', () => {
     // Act
     await inputEl.click();
     await inputEl.fill(testMessage);
-    await page.keyboard.press('Enter');
+    // InputBar defaults to submitOnEnter=false, so Ctrl+Enter is required to submit
+    await inputEl.press('Control+Enter');
     await page.waitForTimeout(1000);
 
     // Assert: the typed message must appear in the chat window
@@ -104,7 +105,8 @@ test.describe('MaiStack App — Launch and UI', () => {
     // Act
     await inputEl.click();
     await inputEl.fill('say: hello');
-    await page.keyboard.press('Enter');
+    // InputBar defaults to submitOnEnter=false, so Ctrl+Enter is required to submit
+    await inputEl.press('Control+Enter');
 
     // Assert: within 120s the window must contain either an assistant reply
     // or a visible error — the indefinite spinner state is forbidden.
@@ -139,7 +141,8 @@ test.describe('MaiStack App — Launch and UI', () => {
       // Act: send a message to trigger the CSRF-protected API call
       await inputEl.click();
       await inputEl.fill('ping');
-      await page.keyboard.press('Enter');
+      // InputBar defaults to submitOnEnter=false, so Ctrl+Enter is required to submit
+      await inputEl.press('Control+Enter');
       await page.waitForTimeout(5000);
     }
 

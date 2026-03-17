@@ -15,7 +15,7 @@ import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
 import {
-  createCsrfProtection,
+  createLegacyCsrfProtection,
   createRateLimiter,
   handleOptions,
   sendJSON,
@@ -128,7 +128,7 @@ function createSecurityMiddleware() {
   };
 }
 
-const csrfProtection = createCsrfProtection();
+const csrfProtection = createLegacyCsrfProtection();
 const rateLimiter = createRateLimiter(500, 60_000);
 const securityMiddleware = createSecurityMiddleware();
 const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRename, handleFsCopy } = createFilesystemWriteHandlers(
