@@ -38,16 +38,22 @@ class SettingsServiceImpl {
   private settings: OSSettings = { ...DEFAULT_SETTINGS };
   private vfs: VirtualFileSystem | null = null;
   private listeners: Set<SettingsListener> = new Set();
-  private loaded = false;
+  private initPromise: Promise<void> | null = null;
 
   async init(vfs: VirtualFileSystem): Promise<void> {
-    this.vfs = vfs;
-    resolvedUserDataDir = await this.resolveUserDataDir();
-    await this.load();
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = (async () => {
+      this.vfs = vfs;
+      resolvedUserDataDir = await this.resolveUserDataDir();
+      await this.load();
+    })();
+
+    return this.initPromise;
   }
 
   async get<K extends keyof OSSettings>(key: K): Promise<OSSettings[K]> {
-    if (!this.loaded) await this.load();
+    if (this.initPromise) await this.initPromise;
     return this.settings[key];
   }
 
@@ -62,7 +68,7 @@ class SettingsServiceImpl {
   }
 
   async getAll(): Promise<OSSettings> {
-    if (!this.loaded) await this.load();
+    if (this.initPromise) await this.initPromise;
     return { ...this.settings };
   }
 
@@ -97,7 +103,6 @@ class SettingsServiceImpl {
 
   private async load(): Promise<void> {
     if (!this.vfs) {
-      this.loaded = true;
       return;
     }
     const result = await this.vfs.readText(this.settingsPath);
@@ -112,7 +117,6 @@ class SettingsServiceImpl {
       this.settings = { ...DEFAULT_SETTINGS };
       await this.persist();
     }
-    this.loaded = true;
   }
 
   private async persist(): Promise<void> {

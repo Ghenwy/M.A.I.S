@@ -17,6 +17,22 @@ import * as crypto from 'node:crypto';
 import type { ServerResponse } from 'node:http';
 import { createJwtAuthMiddleware, JwtPayload, isAuthenticatedRequest } from '../jwt-auth';
 
+interface MockRequest {
+  headers: Record<string, string>;
+  id?: string;
+  user?: JwtPayload;
+  correlationId?: string;
+}
+
+interface MockResponse {
+  statusCode: number;
+  jsonData: unknown;
+  status(code: number): MockResponse;
+  json(data: unknown): MockResponse;
+  writeHead(code: number, headers: Record<string, string>): MockResponse;
+  end(data?: string): MockResponse;
+}
+
 /**
  * Helper: create valid JWT token for testing.
  * Signs with HMAC-SHA256 (same as production).
@@ -65,8 +81,8 @@ function createExpiredToken(payload: Record<string, unknown>, secret: string): s
 describe('JWT Auth Middleware (BACK-04)', () => {
   const JWT_SECRET = 'test-secret-key-at-least-32-characters-long-for-safety-12345';
   let middleware: ReturnType<typeof createJwtAuthMiddleware>;
-  let mockReq: any;
-  let mockRes: any;
+  let mockReq: MockRequest;
+  let mockRes: MockResponse;
   let nextCalled: boolean;
 
   beforeEach(() => {
@@ -80,25 +96,27 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     };
 
     mockRes = {
-      status: function (code: number) {
+      statusCode: 200,
+      jsonData: null,
+      status(this: MockResponse, code: number) {
         this.statusCode = code;
         return this;
       },
-      json: function (data: unknown) {
+      json(this: MockResponse, data: unknown) {
         this.jsonData = data;
         return this;
       },
-      writeHead: function (code: number, headers: Record<string, string>) {
+      writeHead(this: MockResponse, code: number, headers: Record<string, string>) {
         this.statusCode = code;
         return this;
       },
-      end: function (data: string) {
-        this.jsonData = JSON.parse(data);
+      end(this: MockResponse, data?: string) {
+        if (data) {
+          this.jsonData = JSON.parse(data);
+        }
         return this;
       },
-      statusCode: 200,
-      jsonData: null,
-    };
+    } as MockResponse;
   });
 
   afterEach(() => {

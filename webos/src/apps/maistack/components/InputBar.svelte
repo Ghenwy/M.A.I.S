@@ -1,4 +1,6 @@
 <script lang="ts">
+  import CommandAutocomplete from './CommandAutocomplete.svelte';
+
   // InputBar: textarea + send/stop buttons.
   // - Auto-resizes textarea up to MAX_HEIGHT_PX.
   // - Submit on Ctrl/Cmd+Enter, or plain Enter (configurable).
@@ -33,8 +35,17 @@
   let value = $state('');
   let textareaEl: HTMLTextAreaElement;
   let isFocused = $state(false);
+  let showAutocomplete = $state(false);
+  let slashQuery = $state('');
+  let autocompleteAnchor = $state({ top: 0, left: 0, bottom: 0, width: 0 });
 
   const canSend = $derived(value.trim().length > 0 && !streaming && !disabled);
+
+  interface SlashToken {
+    query: string;
+    start: number;
+    end: number;
+  }
 
   function resizeTextarea() {
     if (!textareaEl) return;
@@ -43,14 +54,85 @@
     textareaEl.style.height = `${newHeight}px`;
   }
 
+  function findActiveSlashToken(text: string, cursor: number): SlashToken | null {
+    const textBeforeCursor = text.slice(0, cursor);
+    const match = textBeforeCursor.match(/(^|\s)\/([^\s/]*)$/);
+    if (!match) return null;
+
+    return {
+      query: match[2] ?? '',
+      start: cursor - (match[2]?.length ?? 0) - 1,
+      end: cursor,
+    };
+  }
+
+  function updateAutocomplete() {
+    if (!textareaEl) {
+      showAutocomplete = false;
+      return;
+    }
+
+    const cursor = textareaEl.selectionStart ?? value.length;
+    const token = findActiveSlashToken(value, cursor);
+
+    if (!token) {
+      showAutocomplete = false;
+      slashQuery = '';
+      return;
+    }
+
+    slashQuery = token.query;
+    showAutocomplete = true;
+
+    const rect = textareaEl.getBoundingClientRect();
+    autocompleteAnchor = {
+      top: rect.top,
+      left: rect.left,
+      bottom: rect.bottom,
+      width: rect.width,
+    };
+  }
+
   function handleInput() {
     resizeTextarea();
+    updateAutocomplete();
+  }
+
+  function handleCaretChange() {
+    updateAutocomplete();
+  }
+
+  function handleAutocompleteSelect(command: string) {
+    if (!textareaEl) return;
+
+    const cursor = textareaEl.selectionStart ?? value.length;
+    const token = findActiveSlashToken(value, cursor);
+    if (!token) return;
+
+    value = `${value.slice(0, token.start)}${command} ${value.slice(token.end)}`;
+    showAutocomplete = false;
+    slashQuery = '';
+    resizeTextarea();
+
+    requestAnimationFrame(() => {
+      if (!textareaEl) return;
+      const nextCursor = token.start + command.length + 1;
+      textareaEl.focus();
+      textareaEl.setSelectionRange(nextCursor, nextCursor);
+    });
+  }
+
+  function handleAutocompleteClose() {
+    showAutocomplete = false;
+    slashQuery = '';
   }
 
   function submit() {
     const text = value.trim();
     if (!text || streaming || disabled) return;
     value = '';
+    showAutocomplete = false;
+    slashQuery = '';
     // Reset height after clearing
     if (textareaEl) {
       textareaEl.style.height = `${MIN_HEIGHT_PX}px`;
@@ -60,6 +142,13 @@
 
   function handleKeydown(e: KeyboardEvent) {
     const isMod = e.ctrlKey || e.metaKey;
+
+    if (showAutocomplete && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === 'Escape')) {
+      if (e.key === 'Enter' || e.key === 'Escape') {
+        e.preventDefault();
+      }
+      return;
+    }
 
     if (e.key === 'Enter') {
       if (submitOnEnter && !e.shiftKey) {
@@ -93,6 +182,8 @@
       bind:this={textareaEl}
       oninput={handleInput}
       onkeydown={handleKeydown}
+      onkeyup={handleCaretChange}
+      onclick={handleCaretChange}
       onfocus={() => (isFocused = true)}
       onblur={() => (isFocused = false)}
       rows="1"
@@ -142,6 +233,15 @@
     </div>
   </div>
 </div>
+
+{#if showAutocomplete}
+  <CommandAutocomplete
+    query={slashQuery}
+    anchorRect={autocompleteAnchor}
+    onSelect={handleAutocompleteSelect}
+    onClose={handleAutocompleteClose}
+  />
+{/if}
 
 <style>
   .input-bar {

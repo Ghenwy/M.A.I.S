@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-17 08:16 UTC                                                                   Total Commits: 635  
+|  Generated: 2026-03-17 11:27 UTC                                                                   Total Commits: 636  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 635 commits | 217 features | 184 fixes | Last: 16 mar 2026
+[R] 636 commits | 218 features | 184 fixes | Last: 17 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   279 commits  (39.9/day)
-|     Last 30d:  596 commits  (19.9/day)
-|     Last 90d:  635 commits  (7.1/day)
+|     Last 7d:   270 commits  (38.6/day)
+|     Last 30d:  597 commits  (19.9/day)
+|     Last 90d:  636 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -26,14 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (97)
+|   [*] NEW (92)
 |   ------------------------------------------------------------------------
-|   [d26545c3] 09/03 - feat(webos): enterprise-grade hardening (op-arch-35)
-|   [71b2babb] 09/03 - feat(operativa): enhance memory system with quality gates v2.3.0
-|   [c177b418] 09/03 - feat(learning): add auto-learn + metrics modules v2.4.1
-|   [595a17da] 09/03 - feat(plan-mode): add G-6 confidence badge + G-2 progress bar v1.0.0
-|   [3a440f31] 09/03 - feat(game-changing): add HARD RULES for mandatory workflow execution
-|   [fd0a4d32] 09/03 - feat(brainstorming): v3.3 with bundled scripts + context optimization
 |   [847be382] 09/03 - feat(plan-mode): add autonomy engine + evaluation benchmarks
 |   [eea7a636] 09/03 - feat(plan-mode): implement 8 features v2.1 (G-6, G-2, MR-4, MR-1, MR-2, G-8, GC-4, GC-2)
 |   [edf7116c] 09/03 - feat(evals): add evaluation structure for game-changing features
@@ -125,12 +119,10 @@
 |   [0f0b7eea] 16/03 - feat(maistack): add Z.AI Claude Code GLM provider + settings.local.json patch
 |   [d344c314] 16/03 - feat(webos): auto-fullscreen on boot + dock auto-width
 |   [f0b3e118] 16/03 - feat(webos): desktop context menus + icon drag & drop with persistence
+|   [010b64c4] 17/03 - feat(webos): MaiStack GitOps, FileTree refactor, Dashboard components
 |
-|   [!] FIX (102)
+|   [!] FIX (99)
 |   ------------------------------------------------------------------------
-|   [cd4cfc08] 09/03 - fix(cleancode): remediate 17 audit findings + a11y fixes
-|   [885d156e] 09/03 - fix(10x-skill): revert HARD RULES that broke skill execution
-|   [85aba0bc] 09/03 - fix(10x-skill): restore v4.0 structure with v4.1 improvements
 |   [11d9b98a] 09/03 - fix(10x-skill): FULL revert to v4.0 (all files)
 |   [4abd1bac] 09/03 - fix(bot-daemon): add 30s timeout to Grammy Bot API client (AP-BACK-002 P0)
 |   [d9c30e97] 09/03 - fix(scripts): P1 add timeout to spawnSync calls in hardening-utils.js
@@ -231,9 +223,8 @@
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |
-|   [?] REFACTOR (10)
+|   [?] REFACTOR (9)
 |   ------------------------------------------------------------------------
-|   [a88a5814] 09/03 - refactor(game-changing): v4.0 -> v4.1 simplification + mandatory CoT
 |   [f1c94718] 09/03 - refactor(prompts): reduce 36-full-forensic -22% LOC
 |   [da28e13b] 09/03 - refactor(CommandInterpreter): reduce CCN violations from 43 to <20
 |   [9f573831] 09/03 - refactor(scripts): P2 LOC gate compliance -- extract sub-modules from 3 oversized scripts
@@ -336,11 +327,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 9 - 11 commit(s)
-|       [?] REFACTOR: 2
-|       [*] NEW: 6
+|   [CAL] Mon, Mar 9 - 21 commit(s)
+|       [?] REFACTOR: 3
+|       [*] NEW: 12
 |       [~] CHORE: 2
-|       [!] FIX: 1
+|       [!] FIX: 4
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)
 |       [*] NEW: 2
@@ -421,7 +412,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 428/1000
+|                                   Auto-generated from git log | Lines: 419/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

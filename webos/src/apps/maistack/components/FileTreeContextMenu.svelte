@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
+  import { constrainContextMenuPosition } from '../../../utils/contextMenuPosition';
 
   type TargetType = 'file' | 'folder' | 'empty';
   type MenuAction =
@@ -20,6 +21,8 @@
   }
 
   const { visible, x, y, targetType, hasClipboard, onAction, onClose }: Props = $props();
+  let menuEl = $state<HTMLDivElement | null>(null);
+  let adjustedPos = $state({ x: 0, y: 0 });
 
   interface MenuItem {
     label: string;
@@ -81,6 +84,22 @@
       })
   );
 
+  function updatePosition(): void {
+    adjustedPos = { x, y };
+
+    if (!visible) return;
+
+    void tick().then(() => {
+      if (!menuEl || !visible) return;
+      const rect = menuEl.getBoundingClientRect();
+      adjustedPos = constrainContextMenuPosition(
+        { x, y },
+        { width: rect.width || menuEl.offsetWidth, height: rect.height || menuEl.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight },
+      );
+    });
+  }
+
   function handleKeydown(e: KeyboardEvent): void {
     if (e.key === 'Escape') {
       e.preventDefault();
@@ -95,21 +114,30 @@
     }
   }
 
+  $effect(() => {
+    void targetType;
+    void hasClipboard;
+    updatePosition();
+  });
+
   onMount(() => {
     document.addEventListener('mousedown', handleClickOutside, true);
     document.addEventListener('keydown', handleKeydown, true);
+    window.addEventListener('resize', updatePosition);
   });
 
   onDestroy(() => {
     document.removeEventListener('mousedown', handleClickOutside, true);
     document.removeEventListener('keydown', handleKeydown, true);
+    window.removeEventListener('resize', updatePosition);
   });
 </script>
 
 {#if visible}
   <div
+    bind:this={menuEl}
     class="ftcm"
-    style="left: {x}px; top: {y}px"
+    style="left: {adjustedPos.x}px; top: {adjustedPos.y}px"
     role="menu"
     aria-label="File actions"
   >

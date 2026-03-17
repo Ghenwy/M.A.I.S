@@ -120,6 +120,18 @@ export const BUILT_IN_APPS: AppManifest[] = [
     permissions: { vfs: 'read-write', ipc: ['theme:change', 'window:focus'] },
     keywords: ['git', 'version-control', 'maistack', 'diff', 'commit'],
   },
+  {
+    id: 'mais-audit',
+    name: 'MAIS Audit',
+    version: '1.0.0',
+    description: 'Autonomous LLM-driven audit system -- tokens, CleanCode, quality, gaps, scheduled audits',
+    icon: 'mais-audit',
+    category: 'system',
+    entrypoint: 'apps/mais-audit/index',
+    windowDefaults: { width: 1100, height: 750, minWidth: 700, minHeight: 500, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
+    keywords: ['audit', 'tokens', 'cleancode', 'quality', 'llm', 'analysis'],
+  },
 ];
 
 export const ICON_SVG: Record<string, string> = {
@@ -133,6 +145,7 @@ export const ICON_SVG: Record<string, string> = {
   'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
   'maistack': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>`,
   'maistack-git': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`,
+  'mais-audit': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
 };
 
 export class ShellDock {

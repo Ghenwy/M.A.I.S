@@ -11,17 +11,13 @@
   interface Props {
     providerId: ProviderId;
     config: ProviderConfig;
-    onUpdate: (providerId: ProviderId, updater: (provider: any) => any) => void;
+    onUpdate: <K extends ProviderId>(
+      pid: K,
+      updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K]
+    ) => void;
   }
 
   const { providerId, config, onUpdate }: Props = $props();
-
-  function updateProvider<K extends keyof ProviderConfig['providers']>(
-    pid: K,
-    updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K],
-  ): void {
-    onUpdate(pid, updater);
-  }
 
   const GLM_MODELS: { value: string; label: string }[] = [
     { value: 'GLM-5', label: 'GLM-5 (Opus)' },
@@ -50,7 +46,7 @@
         id="ps-enabled-{providerId}"
         checked={providerConfig.enabled}
         onchange={(e) =>
-          updateProvider(providerId, (provider: any) => ({
+          onUpdate(providerId, (provider) => ({
             ...provider,
             enabled: (e.target as HTMLInputElement).checked,
           }))}
@@ -74,7 +70,7 @@
       placeholder="claude-3-5-sonnet-20241022"
       ariaLabel="Anthropic model ID"
       onInput={(val) =>
-        updateProvider('anthropic', (provider: any) => ({ ...provider, model: val }))}
+        onUpdate('anthropic', (provider) => ({ ...provider, model: val }))}
     />
     <ApiKeyField
       id="ps-anthropic-key"
@@ -83,7 +79,7 @@
       placeholder="sk-ant-..."
       ariaLabel="Anthropic API key"
       onInput={(val) =>
-        updateProvider('anthropic', (provider: any) => ({ ...provider, apiKey: val }))}
+        onUpdate('anthropic', (provider) => ({ ...provider, apiKey: val }))}
     />
   {/if}
 
@@ -97,7 +93,7 @@
       placeholder="http://localhost:11434/v1"
       ariaLabel="OpenAI compatible base URL"
       onInput={(val) =>
-        updateProvider('openai-compat' as const, (provider: any) => ({ ...provider, baseUrl: val }))}
+        onUpdate('openai-compat', (provider) => ({ ...provider, baseUrl: val }))}
     />
     <ModelSelectField
       id="ps-compat-model"
@@ -106,7 +102,7 @@
       placeholder="llama3"
       ariaLabel="OpenAI compatible model ID"
       onInput={(val) =>
-        updateProvider('openai-compat' as const, (provider: any) => ({ ...provider, model: val }))}
+        onUpdate('openai-compat', (provider) => ({ ...provider, model: val }))}
     />
     <ApiKeyField
       id="ps-compat-key"
@@ -116,7 +112,7 @@
       ariaLabel="OpenAI compatible API key"
       optional={true}
       onInput={(val) =>
-        updateProvider('openai-compat' as const, (provider: any) => ({ ...provider, apiKey: val }))}
+        onUpdate('openai-compat', (provider) => ({ ...provider, apiKey: val }))}
     />
   {/if}
 
@@ -130,7 +126,7 @@
       options={GLM_MODELS}
       type="select"
       ariaLabel="Z.AI GLM model"
-      onInput={(val) => updateProvider('glm', (provider: any) => ({ ...provider, model: val }))}
+      onInput={(val) => onUpdate('glm', (provider) => ({ ...provider, model: val }))}
     />
     <ApiKeyField
       id="ps-glm-key"
@@ -138,7 +134,7 @@
       value={glmConfig.apiKey}
       placeholder="ZhipuAI API key"
       ariaLabel="GLM API key"
-      onInput={(val) => updateProvider('glm', (provider: any) => ({ ...provider, apiKey: val }))}
+      onInput={(val) => onUpdate('glm', (provider) => ({ ...provider, apiKey: val }))}
     />
   {/if}
 
@@ -158,7 +154,7 @@
       type="select"
       ariaLabel="Z.AI Claude Code GLM model"
       onInput={(val) =>
-        updateProvider('zai-claude-cli' as const, (provider: any) => ({ ...provider, model: val }))}
+        onUpdate('zai-claude-cli', (provider) => ({ ...provider, model: val }))}
     />
     <ApiKeyField
       id="ps-zai-cli-key"
@@ -167,7 +163,7 @@
       placeholder="Z.AI API key"
       ariaLabel="Z.AI API key for Claude Code GLM"
       onInput={(val) =>
-        updateProvider('zai-claude-cli' as const, (provider: any) => ({ ...provider, apiKey: val }))}
+        onUpdate('zai-claude-cli', (provider) => ({ ...provider, apiKey: val }))}
     />
   {/if}
 
@@ -181,7 +177,7 @@
       placeholder="anthropic/claude-3.5-sonnet"
       ariaLabel="OpenRouter model ID"
       onInput={(val) =>
-        updateProvider('openrouter', (provider: any) => ({ ...provider, model: val }))}
+        onUpdate('openrouter', (provider) => ({ ...provider, model: val }))}
     />
     <ApiKeyField
       id="ps-openrouter-key"
@@ -190,7 +186,7 @@
       placeholder="sk-or-..."
       ariaLabel="OpenRouter API key"
       onInput={(val) =>
-        updateProvider('openrouter', (provider: any) => ({ ...provider, apiKey: val }))}
+        onUpdate('openrouter', (provider) => ({ ...provider, apiKey: val }))}
     />
   {/if}
 </fieldset>

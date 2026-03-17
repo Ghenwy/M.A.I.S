@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { DesktopIcons } from '../DesktopIcons';
 import type { EventBus } from '../../ipc/types';
-import type { VirtualFileSystem, FSResult, FSEntry } from '../../vfs/types';
+import type { VirtualFileSystem, FSResult } from '../../vfs/types';
 
 function makeEventBus(): EventBus {
   return {
@@ -51,8 +51,8 @@ describe('DesktopIcons', () => {
     await icons.init(makeMockVfs());
     const container = parent.querySelector('#os-desktop-icons');
     const items = container?.querySelectorAll('[data-desktop-icon]');
-    // 10 shortcuts defined in DESKTOP_SHORTCUTS (includes maistack + maistack-git)
-    expect(items?.length).toBe(10);
+    // 11 shortcuts defined in DESKTOP_SHORTCUTS (includes maistack, maistack-git, and mais-audit)
+    expect(items?.length).toBe(11);
     icons.destroy();
     document.body.removeChild(parent);
   });
@@ -92,6 +92,37 @@ describe('DesktopIcons', () => {
     await icons.init(makeMockVfs());
     icons.destroy();
     expect(parent.querySelector('#os-desktop-icons')).toBeNull();
+    document.body.removeChild(parent);
+  });
+
+  it('should not intercept context menu inside app windows', async () => {
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+
+    const appWindow = document.createElement('div');
+    appWindow.className = 'os-window';
+    parent.appendChild(appWindow);
+
+    const textarea = document.createElement('textarea');
+    appWindow.appendChild(textarea);
+
+    const bus = makeEventBus();
+    const icons = new DesktopIcons(parent, bus);
+    await icons.init(makeMockVfs());
+
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 120,
+      clientY: 80,
+    });
+
+    textarea.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(document.querySelector('.desktop-context-menu-container')).toBeNull();
+
+    icons.destroy();
     document.body.removeChild(parent);
   });
 });

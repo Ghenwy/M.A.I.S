@@ -5,13 +5,13 @@
 
 import type { EventBus } from '../ipc/types';
 import type { VirtualFileSystem } from '../vfs/types';
-import { sanitizeSvg } from '../services/SanitizerService';
 import { desktopConfigService } from './desktop/DesktopConfigService';
 import { DesktopIconDragController } from './desktop/DesktopIconDragController';
-import { getBackgroundMenuItems, getIconMenuItems } from './desktop/DesktopContextMenu';
+import { DesktopContextMenuHandler } from './desktop/DesktopContextMenuHandler';
+import { DesktopIconRenderer } from './desktop/DesktopIconRenderer';
 import type { DesktopShortcut } from './desktop/types';
 
-const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
+export const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
   { appId: 'terminal',       label: 'Terminal',    icon: 'terminal' },
   { appId: 'file-explorer',  label: 'Files',       icon: 'folder' },
   { appId: 'text-editor',    label: 'Editor',      icon: 'edit' },
@@ -22,9 +22,10 @@ const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
   { appId: 'mais-dashboard',   label: 'Dashboard',   icon: 'mais-dashboard' },
   { appId: 'maistack',         label: 'MaiStack',    icon: 'maistack' },
   { appId: 'maistack-git',     label: 'Git',         icon: 'maistack-git' },
+  { appId: 'mais-audit',     label: 'Audit',        icon: 'mais-audit' },
 ];
 
-const ICON_SVG: Record<string, string> = {
+export const ICON_SVG: Record<string, string> = {
   terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
@@ -35,21 +36,21 @@ const ICON_SVG: Record<string, string> = {
   'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
   'maistack': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>`,
   'maistack-git': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`,
+  'mais-audit': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>`,
 };
-
-const GRID_GAP = 16;
-const ICON_SIZE = 48;
-const CELL_WIDTH = 80;
-const CELL_HEIGHT = 88;
-const GRID_TOP = 48;
-const GRID_LEFT = 24;
 
 export class DesktopIcons {
   private el: HTMLElement;
   private selectedId: string | null = null;
-  private boundHandlers: Map<string, { target: EventTarget; event: string; handler: EventListener }> = new Map();
+  private boundHandlers: Map<string, {
+    target: EventTarget;
+    event: string;
+    handler: EventListener;
+    options?: boolean | EventListenerOptions;
+  }> = new Map();
   private handlerIdCounter = 0;
   private dragController: DesktopIconDragController | null = null;
+  private contextMenuKeyHandler: ((e: KeyboardEvent) => void) | null = null;
   private contextMenuState: {
     visible: boolean;
     x: number;
@@ -90,11 +91,23 @@ export class DesktopIcons {
     this.setupContextMenuHandlers();
   }
 
-  private addTrackedListener(target: EventTarget, event: string, handler: EventListener): string {
+  private addTrackedListener(
+    target: EventTarget,
+    event: string,
+    handler: EventListener,
+    options?: boolean | EventListenerOptions,
+  ): string {
     const id = `${event}_${this.handlerIdCounter++}`;
-    target.addEventListener(event, handler);
-    this.boundHandlers.set(id, { target, event, handler });
+    target.addEventListener(event, handler, options);
+    this.boundHandlers.set(id, { target, event, handler, options });
     return id;
+  }
+
+  private removeTrackedListeners(): void {
+    this.boundHandlers.forEach(({ target, event, handler, options }) => {
+      target.removeEventListener(event, handler, options);
+    });
+    this.boundHandlers.clear();
   }
 
   private renderIcon(shortcut: DesktopShortcut, index: number): void {
@@ -211,15 +224,17 @@ export class DesktopIcons {
   }
 
   private setupContextMenuHandlers(): void {
-    // Unified context menu handler for both background and icons
     const contextMenuHandler = (e: Event) => {
       const me = e as MouseEvent;
+      const target = me.target as HTMLElement | null;
 
-      // Always prevent browser default menu
+      if (!target || !this.shouldHandleDesktopContextMenu(target)) {
+        return;
+      }
+
       me.preventDefault();
       me.stopPropagation();
 
-      const target = me.target as HTMLElement;
       const iconEl = target.closest('[data-desktop-icon]') as HTMLElement;
 
       if (iconEl) {
@@ -235,12 +250,35 @@ export class DesktopIcons {
       }
     };
 
-    // Use capture phase to intercept before browser shows its menu
-    this.el.addEventListener('contextmenu', contextMenuHandler, true);
-    this.parent.addEventListener('contextmenu', contextMenuHandler, true);
+    this.addTrackedListener(this.parent, 'contextmenu', contextMenuHandler as EventListener, true);
+  }
 
-    // Track for cleanup - use this.el as target for cleanup purposes
-    this.boundHandlers.set('desktop-contextmenu', { target: this.el, event: 'contextmenu', handler: contextMenuHandler as EventListener });
+  private shouldHandleDesktopContextMenu(target: HTMLElement): boolean {
+    if (target.closest('.desktop-context-menu-container')) return false;
+    if (target.closest('.os-window, #os-top-panel, #os-dock-container, #os-launcher-container')) {
+      return false;
+    }
+    if (target.closest('input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], [data-native-context-menu]')) {
+      return false;
+    }
+
+    if (target.closest('[data-desktop-icon]')) {
+      return true;
+    }
+
+    return target === this.parent || target === this.el;
+  }
+
+  private getContextMenuZIndex(): number {
+    let highestWindowZ = 0;
+    document.querySelectorAll<HTMLElement>('.os-window').forEach((windowEl) => {
+      const value = Number.parseInt(window.getComputedStyle(windowEl).zIndex || '0', 10);
+      if (!Number.isNaN(value)) {
+        highestWindowZ = Math.max(highestWindowZ, value);
+      }
+    });
+
+    return Math.max(6000, highestWindowZ + 10);
   }
 
   private showBackgroundContextMenu(x: number, y: number): void {
@@ -265,27 +303,33 @@ export class DesktopIcons {
   }
 
   private renderContextMenu(hasCustomPosition = false): void {
-    // Remove existing context menu if any
     const existing = document.querySelector('.desktop-context-menu-container');
     if (existing) existing.remove();
 
     if (!this.contextMenuState.visible) return;
 
+    const overlayZ = this.getContextMenuZIndex();
     const container = document.createElement('div');
     container.className = 'desktop-context-menu-container';
+    container.style.cssText = `
+      position: fixed;
+      inset: 0;
+      z-index: ${overlayZ};
+    `;
 
     const items = this.contextMenuState.target?.type === 'icon' && this.contextMenuState.target.appId
       ? getIconMenuItems(this.contextMenuState.target.appId, hasCustomPosition)
       : getBackgroundMenuItems();
 
-    // Render menu using ContextMenu.svelte pattern (inline for simplicity)
     const menu = document.createElement('div');
     menu.className = 'context-menu os-glass-overlay';
+    menu.setAttribute('role', 'menu');
+    menu.tabIndex = -1;
     menu.style.cssText = `
       position: fixed;
       left: ${this.contextMenuState.x}px;
       top: ${this.contextMenuState.y}px;
-      z-index: var(--z-popover);
+      z-index: ${overlayZ + 1};
       min-width: 180px;
       padding: var(--os-space-1) 0;
       border-radius: var(--os-radius-md);
@@ -306,6 +350,7 @@ export class DesktopIcons {
 
       const btn = document.createElement('button');
       btn.className = 'context-item';
+      btn.type = 'button';
       btn.style.cssText = `
         display: flex;
         align-items: center;
@@ -368,18 +413,41 @@ export class DesktopIcons {
       menu.appendChild(btn);
     });
 
-    // Close on click outside
     const backdrop = document.createElement('div');
     backdrop.style.cssText = `
       position: fixed;
       inset: 0;
-      z-index: var(--z-modal-backdrop);
+      z-index: ${overlayZ};
     `;
     backdrop.onclick = () => this.closeContextMenu();
 
     container.appendChild(backdrop);
     container.appendChild(menu);
     document.body.appendChild(container);
+
+    const rect = menu.getBoundingClientRect();
+    const adjusted = constrainContextMenuPosition(
+      { x: this.contextMenuState.x, y: this.contextMenuState.y },
+      { width: rect.width || menu.offsetWidth, height: rect.height || menu.offsetHeight },
+      { width: window.innerWidth, height: window.innerHeight },
+    );
+    menu.style.left = `${adjusted.x}px`;
+    menu.style.top = `${adjusted.y}px`;
+    menu.focus();
+
+    this.detachContextMenuKeyHandler();
+    this.contextMenuKeyHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        this.closeContextMenu();
+      }
+    };
+    document.addEventListener('keydown', this.contextMenuKeyHandler, true);
+  }
+
+  private detachContextMenuKeyHandler(): void {
+    if (!this.contextMenuKeyHandler) return;
+    document.removeEventListener('keydown', this.contextMenuKeyHandler, true);
+    this.contextMenuKeyHandler = null;
   }
 
   private handleMenuAction(action: string): void {
@@ -529,25 +597,27 @@ export class DesktopIcons {
   }
 
   private refresh(): void {
+    this.closeContextMenu();
+
     // Remove all icons
     while (this.el.firstChild) {
       this.el.removeChild(this.el.firstChild);
     }
 
-    // Clear handlers
-    this.boundHandlers.clear();
+    this.removeTrackedListeners();
     this.handlerIdCounter = 0;
 
-    // Re-render
     DESKTOP_SHORTCUTS.forEach((shortcut, i) => {
       this.renderIcon(shortcut, i);
     });
+    this.setupContextMenuHandlers();
   }
 
   closeContextMenu(): void {
     const existing = document.querySelector('.desktop-context-menu-container');
     if (existing) existing.remove();
     this.contextMenuState.visible = false;
+    this.detachContextMenuKeyHandler();
   }
 
   private select(appId: string, cell: HTMLElement): void {
@@ -560,21 +630,14 @@ export class DesktopIcons {
   }
 
   destroy(): void {
-    // Remove all tracked event listeners
-    this.boundHandlers.forEach(({ target, event, handler }) => {
-      target.removeEventListener(event, handler);
-    });
-    this.boundHandlers.clear();
+    this.removeTrackedListeners();
 
-    // Destroy drag controller
     if (this.dragController) {
       this.dragController.destroy();
     }
 
-    // Close any open context menu
     this.closeContextMenu();
 
-    // Clear DOM references
     this.el.remove();
     this.el = null as unknown as HTMLElement;
     this.selectedId = null;

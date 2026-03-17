@@ -65,6 +65,7 @@ const APP_LOADERS: Record<string, ComponentLoader> = {
   'mais-dashboard': () => import('../apps/mais-dashboard/MaisDashboard.svelte'),
   'maistack': () => import('../apps/maistack/MaiStack.svelte'),
   'maistack-git': () => import('../apps/maistack/MaiStackGit.svelte'),
+  'mais-audit': () => import('../apps/mais-audit/MaisAudit.svelte'),
 };
 
 function buildAppProps(
@@ -93,6 +94,8 @@ function buildAppProps(
     case 'maistack':
       return { bus, windowId: args?._windowId };
     case 'maistack-git':
+      return { bus, windowId: args?._windowId };
+    case 'mais-audit':
       return { bus, windowId: args?._windowId };
     case 'calculator':
     default:

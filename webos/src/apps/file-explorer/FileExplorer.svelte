@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
   import type { VirtualFileSystem, FSEntry } from '../../vfs/types';
   import type { EventBus } from '../../ipc/types';
   import Sidebar from './Sidebar.svelte';
   import FileList from './FileList.svelte';
   import FileGrid from './FileGrid.svelte';
+  import { constrainContextMenuPosition } from '../../utils/contextMenuPosition';
   import { getAppForFile } from './fileAssociations';
   import { getUserDataDir } from '../../services/SettingsService';
   import {
@@ -24,6 +25,9 @@
   }
 
   let { vfs, bus }: Props = $props();
+  let containerEl: HTMLDivElement | null = $state(null);
+  let contextMenuEl: HTMLDivElement | null = $state(null);
+  let adjustedContextMenuPos = $state({ x: 0, y: 0 });
 
   let currentPath: string = $state('/home');
   let entries: FSEntry[] = $state([]);
@@ -125,6 +129,25 @@
       ? entries.filter(e => e.name.toLowerCase().includes(filterQuery.toLowerCase()))
       : entries
   );
+
+  $effect(() => {
+    const visible = contextMenu.visible && contextMenu.entry !== null;
+    adjustedContextMenuPos = { x: contextMenu.x, y: contextMenu.y };
+    void quickAccessPaths.length;
+
+    if (!visible || !containerEl) return;
+
+    void tick().then(() => {
+      if (!containerEl || !contextMenuEl || !contextMenu.visible) return;
+      const rect = contextMenuEl.getBoundingClientRect();
+      adjustedContextMenuPos = constrainContextMenuPosition(
+        { x: contextMenu.x, y: contextMenu.y },
+        { width: rect.width || contextMenuEl.offsetWidth, height: rect.height || contextMenuEl.offsetHeight },
+        { width: containerEl.clientWidth, height: containerEl.clientHeight },
+      );
+      contextMenuEl.focus();
+    });
+  });
 
   // Breadcrumb segments from currentPath
   let breadcrumbs = $derived(buildBreadcrumbs(currentPath));
@@ -347,11 +370,11 @@
     if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); handleForward(); }
   }
 
-  // Close context menu on outside click
-  function handleGlobalClick(_e: MouseEvent) {
-    if (contextMenu.visible) {
-      closeContextMenu();
-    }
+  function handleGlobalPointerDown(e: MouseEvent) {
+    if (!contextMenu.visible) return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('.file-explorer-context-menu')) return;
+    closeContextMenu();
   }
 
   onMount(() => {
@@ -362,19 +385,20 @@
       loadDirectory(currentPath, false);
     });
 
-    document.addEventListener('click', handleGlobalClick);
+    document.addEventListener('mousedown', handleGlobalPointerDown, true);
   });
 
   onDestroy(() => {
     if (unsubscribeVfsChange) {
       unsubscribeVfsChange();
     }
-    document.removeEventListener('click', handleGlobalClick);
+    document.removeEventListener('mousedown', handleGlobalPointerDown, true);
   });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
+  bind:this={containerEl}
   class="file-explorer-container"
   onkeydown={handleContainerKeydown}
   oncontextmenu={handleContainerContextMenu}
@@ -519,8 +543,9 @@
   {#if contextMenu.visible && contextMenu.entry}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
-      class="context-menu"
-      style="top:{contextMenu.y}px; left:{contextMenu.x}px"
+      bind:this={contextMenuEl}
+      class="context-menu file-explorer-context-menu"
+      style="top:{adjustedContextMenuPos.y}px; left:{adjustedContextMenuPos.x}px"
       onkeydown={(e) => e.key === 'Escape' && closeContextMenu()}
       role="menu"
       tabindex="-1"

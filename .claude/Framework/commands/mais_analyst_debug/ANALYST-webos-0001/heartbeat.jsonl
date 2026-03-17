@@ -1,0 +1,1 @@
+{"analysis_id":"ANALYST-webos-0001","target_path":"webos/","analysis_date":" "2026-03-17T11:03:00.000Z","analyzer":" "mais_tech_excell","loops_completed": 1,"metadata": {"total_files": 445, "ts_files": 341, "svelte_files": 104, "lines_of_code": 7668, "analysis_duration_seconds": 180}, "health_score": 82, "grade": "B"}
