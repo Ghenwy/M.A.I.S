@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-17 15:54 UTC                                                                   Total Commits: 648  
+|  Generated: 2026-03-17 17:27 UTC                                                                   Total Commits: 653  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 648 commits | 227 features | 184 fixes | Last: 17 mar 2026
+[R] 653 commits | 229 features | 185 fixes | Last: 17 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   262 commits  (37.4/day)
-|     Last 30d:  609 commits  (20.3/day)
-|     Last 90d:  648 commits  (7.2/day)
+|     Last 7d:   253 commits  (36.1/day)
+|     Last 30d:  614 commits  (20.5/day)
+|     Last 90d:  653 commits  (7.3/day)
 |
 +======================================================================================================================
 
@@ -26,11 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (94)
+|   [*] NEW (93)
 |   ------------------------------------------------------------------------
-|   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
-|   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
-|   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
 |   [ce0465fc] 10/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
@@ -122,16 +119,11 @@
 |   [08ec44fe] 17/03 - feat(webos): P2 batch 4 partial - Server Testing + CleanCode
 |   [bf023bdf] 17/03 - feat(webos): P2 batch 5 partial - A11y Extended + Mutation Setup
 |   [d7da8fd6] 17/03 - feat(webos): mais-audit quality and security adapters
+|   [ddb8334d] 17/03 - feat(webos/mais-audit): A-grade hardening — eliminate simulation, CSRF coverage, TS strict
+|   [8d4f7d69] 17/03 - feat(maistack): MR-3 Context Window Visualizer
 |
-|   [!] FIX (92)
+|   [!] FIX (86)
 |   ------------------------------------------------------------------------
-|   [1de8cc8e] 09/03 - fix(regressions): restore log(), ghPrintUsage(), release-gate.js
-|   [73dd00cc] 09/03 - fix(scripts): restore contract-evolution-tracker and learning-prd-engine
-|   [46923e07] 09/03 - fix(tests): restore orphan-deleted scripts + inject test globals
-|   [e0ccbf9c] 09/03 - fix(skills): add Safe Command Execution section to mais-git-sync
-|   [563977c9] 09/03 - fix(github): add token command + health/milestones to CLI usage
-|   [08dcf7af] 09/03 - fix(hooks): remove orphan toon-sync hook + restore context_tree root/auxiliary
-|   [f5aab0da] 09/03 - fix(scripts): repair empty JSON output blocks + create 12 missing scripts
 |   [dee29f03] 09/03 - fix(memory): correct agentMemory.json schema + init guard in memory-writers
 |   [acf86bd6] 10/03 - fix(tests): repair 8 failing test suites — root causes fixed, not patched
 |   [735cb8b4] 10/03 - fix(notification-hook): move memory writes before Telegram config guard (GAP-1)
@@ -217,12 +209,10 @@
 |   [3b3bd234] 16/03 - fix(skills): expand mais-critical-memory triggers ES+EN — v1.1 ready
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
+|   [7e7d6671] 17/03 - fix(webos): WCAG AA text tokens - priority accessibility fix
 |
-|   [?] REFACTOR (7)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
-|   [601131e0] 09/03 - refactor(agent-scorecard): eliminate CCN violations from 33 to 0
-|   [3b7e12db] 09/03 - refactor(ccn): reduce CCN violations in 4 files (135 eliminated)
-|   [7f93fd1f] 09/03 - refactor(ccn): reduce CCN violations in plan-mode effort files (54 eliminated)
 |   [4ee81da2] 10/03 - refactor(agent-eval): upgrade grade scale to 7-tier S+/S/A/B/C/D/CR system
 |   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
 |   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
@@ -239,7 +229,7 @@
 |   [00560952] 16/03 - docs(runbook): add Service X HTTP 500 production incident runbook
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |
-|   [+] TEST (6)
+|   [+] TEST (7)
 |   ------------------------------------------------------------------------
 |   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
 |   [aea83f3a] 10/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
@@ -247,6 +237,7 @@
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |   [6c8f9a49] 17/03 - test(webos): batch 4 server test infrastructure
+|   [75aee314] 17/03 - test(webos): apps exploration E2E suite + comprehensive coverage
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -259,7 +250,6 @@
 |
 |   [~] CHORE (44)
 |   ------------------------------------------------------------------------
-|   [54a4f909] 09/03 - chore(changelog): update CHANGELOG + skills index post-fix
 |   [f0a8b6f5] 09/03 - chore(audit): full framework integrity sync -- 51 discrepancies resolved
 |   [915794f0] 09/03 - chore(framework): commit post-audit artifacts — changelogs, checkpoints, agent-memory, index
 |   [cffb0911] 09/03 - chore(gitignore): purge 161 auto-generated files from tracking
@@ -303,6 +293,7 @@
 |   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
 |   [7eb767de] 16/03 - chore: add council analysis outputs and test results
 |   [82da264a] 17/03 - chore(root): framework dependencies and mais-audit persistence
+|   [e4b9c956] 17/03 - chore(hygiene): remove 920 MB of build artifacts + lock .gitignore
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -319,11 +310,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 9 - 41 commit(s)
-|       [?] REFACTOR: 6
-|       [*] NEW: 19
-|       [~] CHORE: 5
-|       [!] FIX: 11
+|   [CAL] Mon, Mar 9 - 55 commit(s)
+|       [?] REFACTOR: 9
+|       [*] NEW: 22
+|       [~] CHORE: 6
+|       [!] FIX: 18
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)
 |       [*] NEW: 2
@@ -404,7 +395,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 411/1000
+|                                   Auto-generated from git log | Lines: 402/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

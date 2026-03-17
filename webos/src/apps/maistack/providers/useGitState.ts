@@ -1,7 +1,7 @@
 // Git state composable for MaiStackGit component.
 // Encapsulates all reactive state and data loading operations.
 
-import type { GitStatus, GitCommit, GitBranchInfo, GitFile } from './ShellGitAdapter';
+import type { GitStatus, GitCommit, GitBranchInfo } from './ShellGitAdapter';
 import { ShellGitAdapter } from './ShellGitAdapter';
 import { getMaisRoot } from '../../../services/MaisPathService';
 

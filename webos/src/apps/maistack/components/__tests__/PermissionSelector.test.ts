@@ -1,21 +1,36 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent } from '@testing-library/svelte';
+// @vitest-environment jsdom
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { mount, flushSync } from 'svelte';
 import PermissionSelector from '../PermissionSelector.svelte';
 import { PERMISSION_MODES } from '../../domain/permissions/PermissionMode';
 import type { PermissionModeId } from '../../domain/permissions/PermissionMode';
 
-describe('PermissionSelector', () => {
+describe('PermissionSelector.svelte', () => {
+  let container: HTMLDivElement;
+
+  beforeEach(() => {
+    container = document.createElement('div');
+    document.body.appendChild(container);
+  });
+
+  afterEach(() => {
+    container.remove();
+    vi.clearAllMocks();
+  });
+
   it('renders 4 options in the select element', () => {
-    const { container } = render(PermissionSelector, {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'bypass' as PermissionModeId, onModeChange: vi.fn() },
     });
     const options = container.querySelectorAll('option');
-    expect(options).toHaveLength(PERMISSION_MODES.length);
     expect(options).toHaveLength(4);
+    expect(options).toHaveLength(PERMISSION_MODES.length);
   });
 
   it('displays correct label for each mode', () => {
-    const { container } = render(PermissionSelector, {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'bypass' as PermissionModeId, onModeChange: vi.fn() },
     });
     const options = Array.from(container.querySelectorAll('option'));
@@ -27,41 +42,61 @@ describe('PermissionSelector', () => {
   });
 
   it('select element has an accessible aria-label', () => {
-    const { container } = render(PermissionSelector, {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'bypass' as PermissionModeId, onModeChange: vi.fn() },
     });
     const select = container.querySelector('select');
     expect(select).toBeTruthy();
-    expect(select?.getAttribute('aria-label')).toBeTruthy();
+    const label = select?.getAttribute('aria-label');
+    expect(label).toBeTruthy();
+    expect(label?.length).toBeGreaterThan(0);
   });
 
-  it('calls onModeChange with new mode value on change', async () => {
+  it('calls onModeChange with ask mode on change event', () => {
     const onModeChange = vi.fn();
-    const { container } = render(PermissionSelector, {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'bypass' as PermissionModeId, onModeChange },
     });
+    flushSync();
     const select = container.querySelector('select') as HTMLSelectElement;
     expect(select).toBeTruthy();
-    await fireEvent.change(select, { target: { value: 'ask' } });
+    select.value = 'ask';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     expect(onModeChange).toHaveBeenCalledWith('ask');
   });
 
-  it('calls onModeChange with deny mode on selection', async () => {
+  it('calls onModeChange with deny mode on change event', () => {
     const onModeChange = vi.fn();
-    const { container } = render(PermissionSelector, {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'bypass' as PermissionModeId, onModeChange },
     });
+    flushSync();
     const select = container.querySelector('select') as HTMLSelectElement;
-    await fireEvent.change(select, { target: { value: 'deny' } });
+    expect(select).toBeTruthy();
+    select.value = 'deny';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
     expect(onModeChange).toHaveBeenCalledWith('deny');
   });
 
-  it('select is a native element (keyboard accessible by default)', () => {
-    const { container } = render(PermissionSelector, {
+  it('uses a native select element (keyboard accessible by default)', () => {
+    mount(PermissionSelector, {
+      target: container,
       props: { mode: 'plan' as PermissionModeId, onModeChange: vi.fn() },
     });
     const select = container.querySelector('select');
     expect(select).toBeTruthy();
     expect(select?.tagName.toLowerCase()).toBe('select');
+  });
+
+  it('wraps select in a container div with perm-selector class', () => {
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'ask' as PermissionModeId, onModeChange: vi.fn() },
+    });
+    const wrapper = container.querySelector('.perm-selector');
+    expect(wrapper).toBeTruthy();
   });
 });

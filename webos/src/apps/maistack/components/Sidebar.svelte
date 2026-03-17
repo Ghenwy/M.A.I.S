@@ -4,9 +4,11 @@
   import FileTree from './FileTree.svelte';
   import SessionList from './SessionList.svelte';
   import ProviderHealthCheck from './ProviderHealthCheck.svelte';
+  import ProjectHealthPanel from './ProjectHealthPanel.svelte';
+  import PipelinePanel from './PipelinePanel.svelte';
   import './sidebar.css';
 
-  type SidebarTab = 'chat' | 'files';
+  type SidebarTab = 'chat' | 'files' | 'health' | 'pipeline';
 
   interface Props {
     sessions: SessionMeta[];
@@ -143,6 +145,49 @@
         </svg>
         <span>Files</span>
       </button>
+      <button
+        class="sidebar-nav-item"
+        class:sidebar-nav-item--active={activeTab === 'health'}
+        role="tab"
+        aria-selected={activeTab === 'health'}
+        aria-controls="sidebar-panel-health"
+        onclick={() => (activeTab = 'health')}
+        title="Project Health"
+      >
+        <svg
+          class="sidebar-nav-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7z" />
+          <path d="M10.5 6.5L7 10l-2-2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Health</span>
+      </button>
+      <button
+        class="sidebar-nav-item"
+        class:sidebar-nav-item--active={activeTab === 'pipeline'}
+        role="tab"
+        aria-selected={activeTab === 'pipeline'}
+        aria-controls="sidebar-panel-pipeline"
+        onclick={() => (activeTab = 'pipeline')}
+        title="Pipeline Builder"
+      >
+        <svg
+          class="sidebar-nav-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <path d="M3 8h2.5l2-4 2 8 2-4H13" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Pipeline</span>
+      </button>
     </div>
   </div>
 
@@ -175,6 +220,32 @@
   >
     {#if activeTab === 'files'}
       <FileTree rootPath={fsRootPath} onOpenFile={onOpenFile} {bus} />
+    {/if}
+  </div>
+
+  <!-- Health panel -->
+  <div
+    class="sidebar-panel"
+    class:sidebar-panel--hidden={activeTab !== 'health'}
+    id="sidebar-panel-health"
+    role="tabpanel"
+    aria-labelledby="sidebar-tab-health"
+  >
+    {#if activeTab === 'health'}
+      <ProjectHealthPanel />
+    {/if}
+  </div>
+
+  <!-- Pipeline panel -->
+  <div
+    class="sidebar-panel"
+    class:sidebar-panel--hidden={activeTab !== 'pipeline'}
+    id="sidebar-panel-pipeline"
+    role="tabpanel"
+    aria-labelledby="sidebar-tab-pipeline"
+  >
+    {#if activeTab === 'pipeline'}
+      <PipelinePanel />
     {/if}
   </div>
 </aside>

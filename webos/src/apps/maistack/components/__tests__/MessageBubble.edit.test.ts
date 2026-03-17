@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount, unmount, flushSync } from 'svelte';
+import { mount, flushSync } from 'svelte';
 import MessageBubble from '../MessageBubble.svelte';
 import type { Message } from '../../domain/chat/Message';
 
