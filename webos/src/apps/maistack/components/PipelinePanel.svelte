@@ -13,7 +13,6 @@
   let selectedTemplate = $state<PipelineTemplate | null>(null);
   let stepResults = $state<Record<string, StepResult>>({});
   let isRunning = $state(false);
-  let currentStepIndex = $state(-1);
   let outputLines = $state<string[]>([]);
   let outputEl = $state<HTMLElement | null>(null);
 
@@ -23,7 +22,7 @@
     if (isRunning) return;
     selectedTemplate = template;
     stepResults = {};
-    currentStepIndex = -1;
+
     outputLines = [];
   }
 
@@ -54,8 +53,6 @@
 
     for (let i = 0; i < steps.length; i++) {
       const step = steps[i];
-      currentStepIndex = i;
-
       // Mark as running
       stepResults = {
         ...stepResults,
@@ -86,7 +83,7 @@
     }
 
     isRunning = false;
-    currentStepIndex = -1;
+
     abortController = null;
   }
 

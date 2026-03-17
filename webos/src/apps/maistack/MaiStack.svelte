@@ -14,7 +14,6 @@
   import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
   import type { Message } from './domain/chat/Message';
   import { toMarkdown, toJSON, triggerDownload } from './domain/export/SessionExporter';
-  import { randomUUID } from './utils/uuid';
   import { RunLauncher } from './domain/run/RunLauncher';
   import type { RunProcess } from './domain/run/RunLauncher';
   import { createProvider } from './providers/ProviderFactory';
@@ -22,7 +21,6 @@
   import {
     type ThemeMode,
     type CheckStatus,
-    PROVIDER_MODEL_LABELS,
     loadProviderConfig,
     deriveActiveModelLabel,
     buildSendOptions,

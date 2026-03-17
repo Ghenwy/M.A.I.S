@@ -7,7 +7,6 @@
   import type { EventBus } from '../../ipc/types';
   import { SettingsService } from '../../services/SettingsService';
   import { createGitState, type ThemeMode } from './providers/useGitState';
-  import { type GitFile } from './providers/ShellGitAdapter';
   import GitToolbar from './components/GitToolbar.svelte';
   import GitTabs from './components/GitTabs.svelte';
   import GitStatusPanel from './components/GitStatusPanel.svelte';
