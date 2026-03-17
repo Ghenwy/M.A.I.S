@@ -137,6 +137,13 @@ coverage/
 webos/coverage/
 .stryker-tmp/
 
+# Playwright test traces and result artifacts (regenerable)
+webos/test-results/
+test-results/
+
+# Mock service logs (prevent runaway growth)
+.claude/Framework/temp/*.log
+
 # Stryker mutation testing reports (HTML + temp files)
 webos/mutation-reports/
 webos/.stryker-tmp/
