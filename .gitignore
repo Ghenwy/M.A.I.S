@@ -140,6 +140,7 @@ webos/coverage/
 # Playwright test traces and result artifacts (regenerable)
 webos/test-results/
 test-results/
+webos/e2e/screenshots/
 
 # Mock service logs (prevent runaway growth)
 .claude/Framework/temp/*.log

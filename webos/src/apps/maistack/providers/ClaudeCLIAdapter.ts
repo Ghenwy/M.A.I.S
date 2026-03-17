@@ -12,6 +12,7 @@ import type {
 import { fetchWithCsrf } from '../../../services/CsrfService';
 import { CliStreamParser } from '../domain/providers/CliStreamParser';
 import { CliBackgroundWatcher, type SessionLogRecord } from '../domain/providers/CliBackgroundWatcher';
+import { getCliFlags, getDefaultMode } from '../domain/permissions/PermissionMode';
 
 // SSE streaming endpoint (real-time output, no timeout needed)
 const SHELL_STREAM_ENDPOINT = '/api/shell/stream';
@@ -46,9 +47,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     this.abortControllers.set(conversationId, abortController);
     const parser = new CliStreamParser();
 
-    // Build claude CLI args
+    // Build claude CLI args — permission flags are dynamic (backward compat: default = bypass)
+    const permFlags = getCliFlags(opts?.permissionMode ?? getDefaultMode());
     const args: string[] = [
-      '--dangerously-skip-permissions',
+      ...permFlags,
       '--agent', 'mais_cto',
       '--output-format', 'stream-json',
       '--verbose',

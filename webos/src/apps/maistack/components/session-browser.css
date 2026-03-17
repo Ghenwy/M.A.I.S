@@ -250,3 +250,43 @@
 
 .sb-action-btn--delete:hover { color: var(--os-error, #ef4444); }
 .sb-action-btn:focus-visible { outline: 2px solid var(--os-accent); opacity: 1; }
+
+/* Export dropdown */
+.sb-export-dropdown {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sb-export-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  background: var(--os-surface);
+  border: 1px solid var(--os-border);
+  border-radius: 6px;
+  min-width: 100px;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--os-shadow-base) 20%, transparent);
+  z-index: 300;
+  display: none;
+}
+
+.sb-export-dropdown:hover .sb-export-menu { display: flex; flex-direction: column; }
+.sb-export-dropdown:focus-within .sb-export-menu { display: flex; flex-direction: column; }
+
+.sb-export-option {
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  color: var(--os-text);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  transition: background 0.1s;
+}
+
+.sb-export-option:hover { background: color-mix(in srgb, var(--os-accent) 10%, transparent); }
+.sb-export-option:first-child { border-radius: 5px 5px 0 0; }
+.sb-export-option:last-child { border-radius: 0 0 5px 5px; }

@@ -22,9 +22,14 @@
   interface Props {
     message: Message;
     streaming?: boolean;
+    messageIndex?: number;
+    onEditMessage?: (messageIndex: number, newContent: string) => void;
   }
 
-  const { message, streaming = false }: Props = $props();
+  const { message, streaming = false, messageIndex, onEditMessage }: Props = $props();
+
+  let editing = $state(false);
+  let editText = $state('');
 
   const timestamp = $derived(relativeTime(message.timestamp));
   const userSegments = $derived(parseSegments(message.content));
@@ -111,6 +116,29 @@
 
     return null;
   });
+
+  function handleStartEdit(): void {
+    editing = true;
+    editText = message.content;
+  }
+
+  function handleCommitEdit(): void {
+    if (onEditMessage && messageIndex !== undefined) {
+      onEditMessage(messageIndex, editText);
+    }
+    editing = false;
+  }
+
+  function handleKeyDown(e: KeyboardEvent): void {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      editing = false;
+      editText = '';
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      handleCommitEdit();
+    }
+  }
 </script>
 
 <div
@@ -268,23 +296,64 @@
         {/if}
       {/if}
     {:else if message.content}
-      <div class="msg-phase msg-phase--markdown">
-        <div class="msg-bubble-content msg-bubble-content--user">
-          {#each userSegments as seg, i (i)}
-            {#if seg.kind === 'code'}
-              <CodeBlock code={seg.code} language={seg.lang} />
-            {:else}
-              <span class="msg-bubble-plain">{seg.text}</span>
-            {/if}
-          {/each}
+      {#if editing}
+        <div class="msg-phase msg-phase--edit">
+          <div class="msg-edit-container">
+            <textarea
+              class="msg-edit-textarea"
+              bind:value={editText}
+              onkeydown={handleKeyDown}
+              aria-label="Edit message content"
+            ></textarea>
+            <div class="msg-edit-actions">
+              <button
+                class="msg-edit-btn msg-edit-btn--save"
+                onclick={handleCommitEdit}
+                aria-label="Save edited message"
+              >
+                Save
+              </button>
+              <button
+                class="msg-edit-btn msg-edit-btn--cancel"
+                onclick={() => (editing = false)}
+                aria-label="Cancel editing"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      {:else}
+        <div class="msg-phase msg-phase--markdown">
+          <div class="msg-bubble-content msg-bubble-content--user">
+            {#each userSegments as seg, i (i)}
+              {#if seg.kind === 'code'}
+                <CodeBlock code={seg.code} language={seg.lang} />
+              {:else}
+                <span class="msg-bubble-plain">{seg.text}</span>
+              {/if}
+            {/each}
+          </div>
+        </div>
+      {/if}
     {/if}
 
     <div class="msg-meta">
       <time class="msg-time" datetime={new Date(message.timestamp).toISOString()}>
         {timestamp}
       </time>
+      {#if message.role === 'user' && !streaming && !editing}
+        <button
+          class="msg-edit-icon-btn"
+          onclick={handleStartEdit}
+          aria-label="Edit message"
+          title="Edit message"
+        >
+          <svg viewBox="0 0 16 16" fill="none" width="14" height="14" stroke="currentColor" stroke-width="1.4">
+            <path d="M11.333 2L14 4.667M2 14h2.667l8-8-2.667-2.667z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      {/if}
     </div>
   </div>
 </div>

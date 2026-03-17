@@ -13,6 +13,7 @@
     onDeleteSession?: (sessionId: string) => void;
     onRenameSession?: (sessionId: string, newTitle: string) => void;
     onToggleFavorite?: (sessionId: string) => void;
+    onExportSession?: (sessionId: string, format: 'md' | 'json') => void;
     onClose: () => void;
   }
 
@@ -23,6 +24,7 @@
     onDeleteSession,
     onRenameSession,
     onToggleFavorite,
+    onExportSession,
     onClose,
   }: Props = $props();
 
@@ -181,8 +183,36 @@
                 </div>
               </button>
 
-              <!-- Action buttons: star, rename, delete -->
+              <!-- Action buttons: export, star, rename, delete -->
               <div class="sb-item-actions">
+                {#if onExportSession}
+                  <div class="sb-export-dropdown">
+                    <button
+                      class="sb-action-btn sb-action-btn--export"
+                      title="Export session"
+                      aria-label="Export session: {session.title}"
+                    >
+                      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"
+                           width="13" height="13" aria-hidden="true">
+                        <path d="M2 14h12M8 2v8M5 7l3 3 3-3"/>
+                      </svg>
+                    </button>
+                    <div class="sb-export-menu">
+                      <button
+                        class="sb-export-option"
+                        onclick={(e) => { e.stopPropagation(); onExportSession?.(session.id, 'md'); }}
+                      >
+                        Markdown
+                      </button>
+                      <button
+                        class="sb-export-option"
+                        onclick={(e) => { e.stopPropagation(); onExportSession?.(session.id, 'json'); }}
+                      >
+                        JSON
+                      </button>
+                    </div>
+                  </div>
+                {/if}
                 {#if onToggleFavorite}
                   <button
                     class="sb-action-btn sb-action-btn--star"

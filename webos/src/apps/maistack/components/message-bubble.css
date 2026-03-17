@@ -237,6 +237,101 @@
   letter-spacing: 0.01em;
 }
 
+/* Edit mode styles */
+.msg-phase--edit {
+  width: 100%;
+}
+
+.msg-edit-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.msg-edit-textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--ms-border, #E4E4E7);
+  border-radius: 8px;
+  background: var(--ms-surface-1, rgba(255, 255, 255, 0.92));
+  color: var(--ms-text, #18181B);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 60px;
+  max-height: 200px;
+}
+
+.msg-edit-textarea:focus {
+  outline: 2px solid var(--ms-primary, #1E90FF);
+  outline-offset: -1px;
+}
+
+.msg-edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.msg-edit-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--ms-border, #E4E4E7);
+  border-radius: 6px;
+  background: var(--ms-surface-1, rgba(255, 255, 255, 0.92));
+  color: var(--ms-text, #18181B);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--ms-transition, 150ms ease);
+}
+
+.msg-edit-btn:hover {
+  border-color: var(--ms-primary, #1E90FF);
+  background: var(--ms-surface-0, #f6f2eb);
+}
+
+.msg-edit-btn:focus-visible {
+  outline: 2px solid var(--ms-primary, #1E90FF);
+  outline-offset: 2px;
+}
+
+.msg-edit-btn--save {
+  background: var(--ms-primary, #1E90FF);
+  color: #fff;
+  border-color: var(--ms-primary, #1E90FF);
+}
+
+.msg-edit-btn--save:hover {
+  background: var(--ms-primary-hover, #0D7FD9);
+  border-color: var(--ms-primary-hover, #0D7FD9);
+}
+
+.msg-edit-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin-left: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ms-text-label, #5c5966);
+  cursor: pointer;
+  opacity: 0.6;
+  transition: all 150ms ease;
+}
+
+.msg-edit-icon-btn:hover {
+  color: var(--ms-text, #18181B);
+  opacity: 1;
+}
+
+.msg-edit-icon-btn:focus-visible {
+  outline: 2px solid var(--ms-primary, #1E90FF);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 @media (max-width: 920px) {
   .msg-row {
     gap: 10px;
@@ -249,5 +344,15 @@
 
   .msg-bubble-content {
     padding: 13px 14px;
+  }
+
+  .msg-edit-textarea {
+    min-height: 50px;
+    font-size: 12px;
+  }
+
+  .msg-edit-btn {
+    font-size: 11px;
+    padding: 5px 10px;
   }
 }

@@ -1,19 +1,29 @@
 <script lang="ts">
   /**
-   * MaiStackHeader - Toolbar with session actions, provider config, theme toggle
-   * Extracted from MaiStack.svelte to reduce root component LOC
+   * MaiStackHeader - Toolbar with session actions, provider config, theme toggle,
+   * syntax theme selector, and permission mode selector.
+   * Extracted from MaiStack.svelte to reduce root component LOC.
    */
+
+  import { SYNTAX_THEME_IDS, SYNTAX_THEMES } from '../domain/themes/SyntaxThemes';
+  import type { SyntaxThemeId } from '../domain/themes/SyntaxThemes';
+  import type { PermissionModeId } from '../domain/permissions/PermissionMode';
+  import PermissionSelector from './PermissionSelector.svelte';
 
   interface ToolbarProps {
     runPanelVisible: boolean;
     runProcessCount: number;
     activeProviderLabel: string;
     theme: 'light' | 'dark';
+    syntaxTheme: SyntaxThemeId;
+    permissionMode: PermissionModeId;
     onOpenSessions: () => void;
     onOpenGit: () => void;
     onOpenProviderSettings: () => void;
     onThemeToggle: () => void;
     onToggleRunPanel: () => void;
+    onSyntaxThemeChange: (id: SyntaxThemeId) => void;
+    onPermissionModeChange: (mode: PermissionModeId) => void;
   }
 
   let {
@@ -21,12 +31,21 @@
     runProcessCount,
     activeProviderLabel,
     theme,
+    syntaxTheme,
+    permissionMode,
     onOpenSessions,
     onOpenGit,
     onOpenProviderSettings,
     onThemeToggle,
     onToggleRunPanel,
+    onSyntaxThemeChange,
+    onPermissionModeChange,
   }: ToolbarProps = $props();
+
+  function handleSyntaxThemeChange(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    onSyntaxThemeChange(select.value as SyntaxThemeId);
+  }
 </script>
 
 <div class="maistack-toolbar">
@@ -58,6 +77,26 @@
   </button>
 
   <div class="maistack-toolbar-spacer"></div>
+
+  <!-- Syntax theme selector -->
+  <label class="maistack-toolbar-syntax-label" for="maistack-syntax-theme-select">
+    Syntax
+  </label>
+  <select
+    id="maistack-syntax-theme-select"
+    class="maistack-toolbar-syntax-select"
+    value={syntaxTheme}
+    onchange={handleSyntaxThemeChange}
+    aria-label="Select syntax theme"
+    title="Syntax theme"
+  >
+    {#each SYNTAX_THEME_IDS as id (id)}
+      <option value={id}>{SYNTAX_THEMES[id].label}</option>
+    {/each}
+  </select>
+
+  <!-- Permission mode selector -->
+  <PermissionSelector mode={permissionMode} onModeChange={onPermissionModeChange} />
 
   <!-- Active provider button -->
   <button

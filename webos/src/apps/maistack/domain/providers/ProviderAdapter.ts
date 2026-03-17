@@ -7,7 +7,8 @@ export interface SendOptions {
   model?: string;
   systemPrompt?: string;
   temperature?: number;
-  resumeId?: string;  // Claude CLI --resume <session-id>
+  resumeId?: string;        // Claude CLI --resume <session-id>
+  permissionMode?: string;  // Claude CLI permission mode (bypass|plan|ask|deny)
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 

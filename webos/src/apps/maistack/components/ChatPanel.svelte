@@ -11,9 +11,10 @@
     // ID of the message currently streaming (assistant typing). null = not streaming.
     streamingMessageId: string | null;
     error: string | null;
+    onEditMessage?: (messageIndex: number, newContent: string) => void;
   }
 
-  const { messages, streamingMessageId, error }: Props = $props();
+  const { messages, streamingMessageId, error, onEditMessage }: Props = $props();
 
   let scrollEl: HTMLDivElement;
   let messagesEl = $state<HTMLDivElement | undefined>(undefined);
@@ -185,10 +186,12 @@
     </div>
   {:else}
     <div class="chat-panel-messages" bind:this={messagesEl}>
-      {#each messages as msg (msg.id)}
+      {#each messages as msg, i (msg.id)}
         <MessageBubble
           message={msg}
           streaming={streamingMessageId === msg.id}
+          messageIndex={i}
+          onEditMessage={onEditMessage}
         />
       {/each}
     </div>

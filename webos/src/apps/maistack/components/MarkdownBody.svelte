@@ -32,9 +32,59 @@
   const html = $derived(
     DOMPurify.sanitize(String(marked.parse(content)), PURIFY),
   );
+
+  let containerEl: HTMLDivElement | undefined = $state();
+
+  // Inject copy buttons on pre elements via $effect
+  $effect(() => {
+    if (!containerEl) return;
+
+    const preElements = containerEl.querySelectorAll('pre');
+
+    preElements.forEach((pre) => {
+      // Guard: skip if button already exists
+      if (pre.querySelector('.md-copy-btn')) {
+        return;
+      }
+
+      const button = document.createElement('button');
+      button.className = 'md-copy-btn';
+      button.setAttribute('aria-label', 'Copy code');
+      button.textContent = 'Copy';
+
+      const preText = pre.textContent || '';
+      let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
+      button.onclick = async (event) => {
+        event.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(preText);
+          button.textContent = 'Copied!';
+          if (copyTimer) clearTimeout(copyTimer);
+          copyTimer = setTimeout(() => {
+            button.textContent = 'Copy';
+            copyTimer = null;
+          }, 2000);
+        } catch {
+          // Clipboard API unavailable: degrade gracefully
+        }
+      };
+
+      pre.appendChild(button);
+    });
+
+    // Cleanup: remove injected buttons on unmount or re-render
+    return () => {
+      if (containerEl) {
+        containerEl.querySelectorAll('.md-copy-btn').forEach((btn) => {
+          btn.remove();
+        });
+      }
+    };
+  });
 </script>
 
-<div class="md-body">{@html html}</div>
+<div class="md-body" bind:this={containerEl}>{@html html}</div>
 
 <style>
   .md-body {
@@ -121,6 +171,7 @@
   }
 
   .md-body :global(pre) {
+    position: relative;
     margin: 10px 0;
     padding: 14px 16px;
     border-radius: 14px;
@@ -130,6 +181,33 @@
     overflow-x: auto;
     font-size: 12.5px;
     line-height: 1.62;
+  }
+
+  .md-body :global(.md-copy-btn) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.18));
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ms-text-label, #5c5966);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    z-index: 1;
+  }
+
+  .md-body :global(.md-copy-btn:hover) {
+    background: var(--ms-accent-warm, #f26522);
+    color: var(--ms-white, #ffffff);
+    border-color: var(--ms-accent-warm, #f26522);
+  }
+
+  .md-body :global(.md-copy-btn:focus-visible) {
+    outline: 2px solid var(--ms-accent-warm, #f26522);
+    outline-offset: 2px;
   }
 
   .md-body :global(pre code) {

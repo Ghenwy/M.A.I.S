@@ -8,6 +8,7 @@
   import { SettingsService } from '../../services/SettingsService';
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
+  import { forkConversation } from './domain/chat/MessageEditor';
   import type { SessionMeta } from './domain/sessions/SessionManager';
   import { SessionOrchestrator } from './domain/sessions/SessionOrchestrator';
   import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
@@ -43,6 +44,7 @@
     getSyntaxThemeId,
     type SyntaxThemeId,
   } from './domain/themes/SyntaxThemes';
+  import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
 
   interface Props {
     bus: EventBus;
@@ -110,6 +112,16 @@
 
   // Provider settings + theme
   let providerSettingsOpen = $state(false);
+
+  // Permission mode — persisted via SettingsService, default = bypass (backward compat)
+  let permissionMode = $state<PermissionModeId>(
+    (SettingsService.getSync('maistack.permissionMode') as PermissionModeId) ?? getDefaultMode(),
+  );
+
+  function handlePermissionModeChange(mode: PermissionModeId): void {
+    permissionMode = mode;
+    SettingsService.set('maistack.permissionMode', mode);
+  }
 
   let providerCheckStatus = $state<CheckStatus>('idle');
 
@@ -282,6 +294,16 @@
     sessions = result.sessions;
   }
 
+  // ── Edit message ──────────────────────────────────────────────────────────────
+  function handleEditMessage(messageIndex: number, newContent: string): void {
+    const forked = forkConversation(messages, messageIndex, newContent);
+    messages = forked;
+    if (activeSessionId) {
+      engine.replaceHistory(activeSessionId, forked);
+    }
+    handleSend(newContent);
+  }
+
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
     if (isStreaming) return;
@@ -305,7 +327,8 @@
     sessions = sessionResult.sessions;
 
     try {
-      await engine.sendMessage(text, convId, buildSendOptions(sessions, convId));
+      const sendOpts = { ...buildSendOptions(sessions, convId), permissionMode };
+      await engine.sendMessage(text, convId, sendOpts);
     } catch {
       // ChatEngine emits message:error event
     }
@@ -488,12 +511,14 @@
       activeProviderLabel={activeProviderLabel}
       {theme}
       {syntaxTheme}
+      {permissionMode}
       onOpenSessions={() => (sessionBrowserVisible = true)}
       onOpenGit={handleOpenGit}
       onOpenProviderSettings={() => (providerSettingsOpen = true)}
       onThemeToggle={handleThemeToggle}
       onToggleRunPanel={() => (runPanelVisible = !runPanelVisible)}
       onSyntaxThemeChange={handleSyntaxThemeChange}
+      onPermissionModeChange={handlePermissionModeChange}
     />
 
     <div class="maistack-body">
@@ -502,6 +527,7 @@
           {messages}
           {streamingMessageId}
           error={chatError}
+          onEditMessage={handleEditMessage}
         />
       {/key}
       <InputBar

@@ -170,9 +170,11 @@
     display: block;
   }
 
-  /* Syntax tokens */
-  :global(.tok-keyword) { color: var(--os-accent); font-weight: 600; }
-  :global(.tok-string) { color: var(--os-info); }
-  :global(.tok-number) { color: var(--os-warning); }
-  :global(.tok-comment) { color: var(--os-text-secondary, #888); font-style: italic; }
+  /* Syntax tokens — colors driven by --ms-tok-* CSS vars set by SyntaxThemes.ts.
+     Fallback values match MAIS Warm theme so rendering is correct before any
+     syntax theme is explicitly applied. */
+  :global(.tok-keyword) { color: var(--ms-tok-keyword, #c678dd); font-weight: 600; }
+  :global(.tok-string) { color: var(--ms-tok-string, #98c379); }
+  :global(.tok-number) { color: var(--ms-tok-number, #d19a66); }
+  :global(.tok-comment) { color: var(--ms-tok-comment, #5c6370); font-style: italic; }
 </style>
