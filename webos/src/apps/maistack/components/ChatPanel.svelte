@@ -169,8 +169,8 @@
           <path d="M24 20v8" stroke="url(#empty-grad)" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
           <defs>
             <linearGradient id="empty-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#F26522"/>
-              <stop offset="1" stop-color="#C2410C"/>
+              <stop style="stop-color: var(--ms-empty-grad-start, #F26522)"/>
+              <stop offset="1" style="stop-color: var(--ms-empty-grad-end, #C2410C)"/>
             </linearGradient>
           </defs>
         </svg>
@@ -353,7 +353,7 @@
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    box-shadow: 0 16px 28px rgba(242, 101, 34, 0.22);
+    box-shadow: var(--ms-accent-shadow-lg, 0 16px 28px rgba(242, 101, 34, 0.22));
     transition:
       opacity var(--ms-transition),
       transform var(--ms-transition),
@@ -363,7 +363,7 @@
   .chat-panel-scroll-btn:hover {
     opacity: 0.96;
     transform: translateY(-1px);
-    box-shadow: 0 20px 30px rgba(242, 101, 34, 0.26);
+    box-shadow: var(--ms-accent-shadow-lg, 0 20px 30px rgba(242, 101, 34, 0.26));
   }
 
   .chat-panel-scroll-btn:focus-visible {

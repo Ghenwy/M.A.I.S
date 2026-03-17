@@ -2,6 +2,7 @@
 // Single point of adapter construction — no direct new() calls in MaiStack.svelte.
 
 import type { ProviderAdapter } from '../domain/providers/ProviderAdapter';
+import type { ProviderConfig } from '../domain/providers/types';
 import { ClaudeCLIAdapter } from './ClaudeCLIAdapter';
 import { ZaiClaudeCLIAdapter } from './ZaiClaudeCLIAdapter';
 import { AnthropicAdapter } from './AnthropicAdapter';
@@ -9,19 +10,7 @@ import { OpenAICompatAdapter } from './OpenAICompatAdapter';
 import { GLMAdapter } from './GLMAdapter';
 import { OpenRouterAdapter } from './OpenRouterAdapter';
 
-// ProviderConfig: complete settings object for all providers.
-// Serialised to/from ProviderSettings component state.
-export interface ProviderConfig {
-  activeProvider: 'claude-cli' | 'anthropic' | 'openai-compat' | 'glm' | 'openrouter' | 'zai-claude-cli';
-  providers: {
-    'claude-cli': { enabled: boolean };
-    anthropic: { enabled: boolean; apiKey: string; model: string };
-    'openai-compat': { enabled: boolean; baseUrl: string; apiKey: string; model: string };
-    glm: { enabled: boolean; apiKey: string; model: string };
-    openrouter: { enabled: boolean; apiKey: string; model: string };
-    'zai-claude-cli': { enabled: boolean; apiKey: string; model: string };
-  };
-}
+export type { ProviderConfig } from '../domain/providers/types';
 
 export function defaultProviderConfig(): ProviderConfig {
   return {

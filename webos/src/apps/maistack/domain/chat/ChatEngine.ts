@@ -28,9 +28,17 @@ export interface ChatEvent {
   conversationId?: string;
   error?: string;
   sessionId?: string;  // Claude CLI session ID, present on message:done
+  metrics?: { tokensSoFar: number; tokensPerSecond: number };  // Token metrics during streaming
 }
 
 export type ChatEventCallback = (event: ChatEvent) => void;
+
+interface StreamingMetrics {
+  startTime: number;
+  lastChunkTime: number;
+  totalTokens: number;
+  speeds: number[];  // últimas 5 muestras
+}
 
 const TERMINAL_TOOL_STATUSES: ToolStatus[] = ['done', 'error', 'cancelled'];
 
@@ -38,6 +46,7 @@ export class ChatEngine {
   private history: Map<string, Message[]> = new Map();
   private listeners: ChatEventCallback[] = [];
   private cancelledConversationIds: Set<string> = new Set();
+  private streamingMetrics: StreamingMetrics | null = null;
 
   constructor(private provider: ProviderAdapter) {}
 
@@ -98,6 +107,14 @@ export class ChatEngine {
 
     this.emit({ type: 'message:start', message: this.cloneMessage(assistantMessage), conversationId });
 
+    // Initialize token metrics tracking
+    this.streamingMetrics = {
+      startTime: Date.now(),
+      lastChunkTime: Date.now(),
+      totalTokens: 0,
+      speeds: []
+    };
+
     let doneSessionId: string | undefined;
 
     try {
@@ -109,7 +126,39 @@ export class ChatEngine {
 
         if (chunk.type === 'text' && chunk.text !== undefined) {
           this.appendTextChunk(assistantMessage, chunk.text);
-          this.emit({ type: 'message:chunk', chunk, conversationId });
+
+          // Track token metrics
+          if (this.streamingMetrics) {
+            const now = Date.now();
+            const chunkTokens = this.estimateTokens(chunk.text);
+            this.streamingMetrics.totalTokens += chunkTokens;
+
+            // Calculate instant speed
+            const elapsed = (now - this.streamingMetrics.lastChunkTime) / 1000;
+            if (elapsed > 0.1) {  // Minimum 100ms between samples
+              const instantSpeed = chunkTokens / elapsed;
+              this.streamingMetrics.speeds.push(instantSpeed);
+              if (this.streamingMetrics.speeds.length > 5) {
+                this.streamingMetrics.speeds.shift();
+              }
+              this.streamingMetrics.lastChunkTime = now;
+            }
+
+            const avgSpeed = this.calculateAvgSpeed();
+
+            this.emit({
+              type: 'message:chunk',
+              chunk,
+              conversationId,
+              metrics: {
+                tokensSoFar: this.streamingMetrics.totalTokens,
+                tokensPerSecond: avgSpeed
+              }
+            });
+          } else {
+            this.emit({ type: 'message:chunk', chunk, conversationId });
+          }
+
           this.emitUpdate(assistantMessage, conversationId);
           continue;
         }
@@ -141,6 +190,10 @@ export class ChatEngine {
 
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.emit({ type: 'message:error', error: errorMsg, conversationId });
+
+      // Reset token metrics on error
+      this.streamingMetrics = null;
+
       this.cancelledConversationIds.delete(conversationId);
       throw err;
     }
@@ -162,6 +215,9 @@ export class ChatEngine {
       conversationId,
       sessionId: doneSessionId,
     });
+
+    // Reset token metrics
+    this.streamingMetrics = null;
 
     this.cancelledConversationIds.delete(conversationId);
     return this.cloneMessage(assistantMessage);
@@ -494,6 +550,17 @@ export class ChatEngine {
       message.renderBlocks = [];
     }
     return message.renderBlocks;
+  }
+
+  private calculateAvgSpeed(): number {
+    if (!this.streamingMetrics || this.streamingMetrics.speeds.length === 0) return 0;
+    const sum = this.streamingMetrics.speeds.reduce((a, b) => a + b, 0);
+    return Math.round(sum / this.streamingMetrics.speeds.length);
+  }
+
+  private estimateTokens(text: string): number {
+    // Aproximación: 4 caracteres = 1 token
+    return Math.ceil(text.length / 4);
   }
 
   private cloneMessages(messages: readonly Message[]): Message[] {
