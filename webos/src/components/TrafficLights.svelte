@@ -10,13 +10,10 @@
   let hovered = $state(false);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="traffic-lights"
   role="group"
   aria-label="Window controls"
-  onmouseenter={() => (hovered = true)}
-  onmouseleave={() => (hovered = false)}
 >
   <button
     class="tl-btn tl-close"

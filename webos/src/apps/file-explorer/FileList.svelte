@@ -87,7 +87,6 @@
 
   <div class="list-items">
     {#each entries as entry (entry.path)}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="list-item"
         class:selected={selectedEntries.has(entry.path)}
@@ -97,6 +96,8 @@
         onkeydown={(e) => handleKeydown(e, entry)}
         role="row"
         tabindex="0"
+        aria-label="{entry.name} {entry.type === 'directory' ? 'folder' : 'file'}"
+        aria-selected={selectedEntries.has(entry.path)}
       >
         <div class="col-select">
           <input

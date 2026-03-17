@@ -51,20 +51,19 @@
 
 <div class="file-grid">
   {#each entries as entry (entry.path)}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
+    <button
       class="grid-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
       data-entry-path={entry.path}
       onclick={() => handleClick(entry)}
       ondblclick={() => handleDoubleClick(entry)}
       onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
-      role="gridcell"
-      tabindex="0"
+      aria-label="{entry.name} {entry.type === 'directory' ? 'folder' : 'file'}"
+      aria-selected={selectedEntries.has(entry.path)}
     >
-      <div class="item-icon">{getFileIcon(entry)}</div>
+      <div class="item-icon" aria-hidden="true">{getFileIcon(entry)}</div>
       <div class="item-name">{entry.name}</div>
       <div class="item-size">{entry.type === 'directory' ? '—' : formatSize(entry.size)}</div>
-    </div>
+    </button>
   {/each}
 </div>
 

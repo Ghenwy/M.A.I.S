@@ -37,11 +37,8 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<button
   class="dock-icon-wrapper"
-  role="button"
-  tabindex="0"
   aria-label="Launch {manifest.name}"
   aria-pressed={isActive}
   onclick={handleClick}
@@ -61,7 +58,7 @@
   {#if isRunning}
     <div class="running-dot" aria-hidden="true"></div>
   {/if}
-</div>
+</button>
 
 <style>
   .dock-icon-wrapper {

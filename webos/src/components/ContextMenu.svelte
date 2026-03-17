@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
 
   export interface ContextMenuItem {
     label?: string;
@@ -22,6 +23,8 @@
   let menuEl = $state<HTMLElement | null>(null);
   let activeIndex = $state(-1);
   let adjustedPos = $state({ x: 0, y: 0 });
+  let cleanupFocusTrap: (() => void) | null = null;
+
   $effect(() => { adjustedPos = { x: position.x, y: position.y }; });
 
   const selectableItems = $derived(items.filter((item) => !item.divider && !item.disabled));
@@ -33,10 +36,6 @@
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      onclose?.();
-      return;
-    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       activeIndex = (activeIndex + 1) % selectableItems.length;
@@ -65,17 +64,29 @@
       y: position.y + rect.height > vh ? Math.max(0, vh - rect.height - 8) : position.y,
     };
     menuEl.focus();
+
+    // Set up focus trap with keyboard shortcuts
+    cleanupFocusTrap = KeyboardNavigationService.setFocusTrap(menuEl, {
+      escape: () => onclose?.(),
+    });
+  });
+
+  // Cleanup focus trap on destroy
+  $effect(() => {
+    return () => {
+      cleanupFocusTrap?.();
+    };
   });
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="context-backdrop" onclick={handleBackdropClick} onkeydown={handleKeydown}>
+<div class="context-backdrop" onclick={handleBackdropClick} role="presentation">
   <div
     bind:this={menuEl}
     class="context-menu os-glass-overlay"
     role="menu"
     tabindex="-1"
     style="left: {adjustedPos.x}px; top: {adjustedPos.y}px;"
+    onkeydown={handleKeydown}
   >
     {#each items as item, i (i)}
       {#if item.divider}

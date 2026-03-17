@@ -71,7 +71,6 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="session-browser-backdrop"
   role="dialog"
@@ -79,11 +78,12 @@
   aria-label="Session browser"
   onkeydown={handleKeydown}
 >
-  <!-- svelte-ignore a11y_click_events_have_key_events -->
   <div
     class="session-browser-backdrop-click"
     onclick={onClose}
+    onkeydown={(e) => { if (e.key === 'Escape') onClose(); }}
     aria-hidden="true"
+    role="presentation"
   ></div>
 
   <div class="session-browser">

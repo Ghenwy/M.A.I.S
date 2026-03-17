@@ -19,10 +19,22 @@
 </script>
 
 {#if visible}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="shortcut-backdrop" onclick={onClose} onkeydown={handleKeydown}>
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="shortcut-dialog" onclick={(e) => e.stopPropagation()} onkeydown={handleKeydown}>
+  <div
+    class="shortcut-backdrop"
+    onclick={onClose}
+    onkeydown={handleKeydown}
+    role="presentation"
+    aria-hidden="true"
+  >
+    <div
+      class="shortcut-dialog"
+      onclick={(e) => e.stopPropagation()}
+      onkeydown={handleKeydown}
+      role="dialog"
+      aria-label="Keyboard shortcuts"
+      aria-modal="true"
+      tabindex="-1"
+    >
       <div class="shortcut-header">
         <span class="shortcut-title">Keyboard Shortcuts</span>
         <button class="shortcut-close" onclick={onClose} aria-label="Close">&times;</button>

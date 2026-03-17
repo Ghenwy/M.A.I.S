@@ -392,11 +392,11 @@
           <!-- Code area: overlay + textarea stacked -->
           <div class="code-area">
             <!-- Syntax highlight overlay (pointer-events: none, sits on top) -->
-            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
             <pre
               class="syntax-overlay"
               bind:this={syntaxOverlayElement}
               aria-hidden="true"
+              role="presentation"
             >{@html getHighlightedHtml(activeTab.content)}</pre>
 
             <!-- Transparent textarea for input -->

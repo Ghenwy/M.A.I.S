@@ -396,7 +396,6 @@
   });
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={containerEl}
   class="file-explorer-container"
@@ -404,7 +403,6 @@
   oncontextmenu={handleContainerContextMenu}
   role="application"
   aria-label="File Explorer"
-  tabindex="-1"
 >
   <Sidebar
     currentPath={currentPath}
@@ -541,14 +539,13 @@
 
   <!-- Context menu -->
   {#if contextMenu.visible && contextMenu.entry}
-    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div
       bind:this={contextMenuEl}
       class="context-menu file-explorer-context-menu"
       style="top:{adjustedContextMenuPos.y}px; left:{adjustedContextMenuPos.x}px"
       onkeydown={(e) => e.key === 'Escape' && closeContextMenu()}
       role="menu"
-      tabindex="-1"
+      aria-label="Context menu for {contextMenu.entry?.name || 'item'}"
     >
       <button class="context-item" role="menuitem" onclick={handleContextMenuOpen} aria-label="Open {contextMenu.entry?.name || 'item'}">Open</button>
       {#if contextMenu.entry && contextMenu.entry.type !== 'directory'}

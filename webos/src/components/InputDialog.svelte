@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
 
   interface Props {
     visible: boolean;
@@ -27,6 +28,7 @@
 
   let inputEl = $state<HTMLInputElement | null>(null);
   let inputValue = $state(defaultValue);
+  let cleanupFocusTrap: (() => void) | null = null;
 
   $effect(() => {
     if (visible) {
@@ -38,9 +40,6 @@
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSubmit();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      onCancel();
     }
   }
 
@@ -63,12 +62,37 @@
       inputEl.select();
     }
   });
+
+  // Set up focus trap when dialog becomes visible
+  $effect(() => {
+    if (visible) {
+      const containerEl = document.querySelector('.dialog-container') as HTMLElement;
+      if (containerEl) {
+        cleanupFocusTrap = KeyboardNavigationService.setFocusTrap(containerEl, {
+          escape: () => onCancel(),
+        });
+      }
+    }
+    return () => {
+      cleanupFocusTrap?.();
+    };
+  });
 </script>
 
 {#if visible}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="dialog-backdrop" onclick={handleBackdropClick} onkeydown={handleKeydown}>
-    <div class="dialog-container os-glass-overlay" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+  <div
+    class="dialog-backdrop"
+    onclick={handleBackdropClick}
+    role="presentation"
+    aria-hidden="true"
+  >
+    <div
+      class="dialog-container os-glass-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      onkeydown={handleKeydown}
+    >
       <div class="dialog-header">
         <h2 id="dialog-title" class="dialog-title">{title}</h2>
       </div>

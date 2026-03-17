@@ -71,13 +71,13 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   id="window-{windowId}"
   class="os-window os-glass-shadow-window"
   class:state-closing={state === 'closing'}
   style={windowStyle}
   onmousedown={onWindowMouseDown}
+  onkeydown={(e) => { if (e.key === 'Escape') dispatch('close', { windowId }); }}
   role="dialog"
   aria-label={title}
   tabindex="-1"
@@ -97,12 +97,15 @@
 
   {#if isResizable && !isMaximized}
     {#each RESIZE_HANDLES as handle}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <!-- Resize handles are interactive elements but implemented as div for positioning -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <div
         class="resize-handle resize-{handle}"
         style="cursor: {HANDLE_CURSOR[handle]}"
         onmousedown={(e) => onResizeStart(handle, e)}
-        role="presentation"
+        role="region"
+        aria-label="Resize window from {handle} edge"
+        aria-roledescription="resize handle"
       ></div>
     {/each}
   {/if}

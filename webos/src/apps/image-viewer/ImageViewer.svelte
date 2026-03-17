@@ -137,14 +137,12 @@
   });
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="image-viewer"
   bind:this={canvasRef.containerElement}
   onkeydown={handlers.keyboard}
   role="application"
   aria-label="Image viewer"
-  tabindex="-1"
 >
   <ImageToolbar
     navigation={domain.state.navigationState}
