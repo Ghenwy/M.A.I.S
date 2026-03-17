@@ -20,7 +20,9 @@ import type {
   CleanCodeProfilesResponse,
   CleanCodeTrendResponse,
   SchedulerStatusResponse,
-  WSMessage
+  WSMessage,
+  QualityData,
+  SecurityScanResult
 } from './types';
 
 // ============================================================================
@@ -220,4 +222,39 @@ export interface SkillPort {
    * Skills: mais-quality-tools, mais-code-analysis, mais-cleancode-enforcement
    */
   invoke(skill: string, tool: string, params: Record<string, unknown>): Promise<unknown>;
+}
+
+// ============================================================================
+// QUALITY PORT (runs real test tools to gather coverage/pyramid data)
+// ============================================================================
+
+export interface QualityPort {
+  /**
+   * Get coverage metrics via vitest --coverage
+   * Calls: POST /api/shell/exec with npx vitest
+   */
+  getCoverage(): Promise<QualityData['coverage']>;
+
+  /**
+   * Get test pyramid counts by classifying test files
+   * Calls: POST /api/shell/exec with find
+   */
+  getTestPyramid(): Promise<QualityData['pyramid']>;
+
+  /**
+   * Derive quality findings from coverage data
+   */
+  getFindings(): Promise<Finding[]>;
+}
+
+// ============================================================================
+// SECURITY PORT (grep-based OWASP/secrets checks + npm audit)
+// ============================================================================
+
+export interface SecurityPort {
+  /**
+   * Run security scans on the given scope
+   * Uses: POST /api/shell/exec for grep and npm audit
+   */
+  scan(scope: AuditScope): Promise<SecurityScanResult>;
 }

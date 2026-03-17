@@ -30,7 +30,9 @@
     LLMAdapter,
     SchedulerAdapter,
     StorageAdapter,
-    WebSocketAdapter
+    WebSocketAdapter,
+    QualityAdapter,
+    SecurityAdapter
   } from './adapters/index';
 
   interface Props { bus: EventBus; windowId?: string; }
@@ -53,6 +55,7 @@
     healthScore: null,
     findings: [],
     llmAnalysis: null,
+    qualityData: null,
     error: null
   });
 
@@ -91,6 +94,8 @@
     const llmAdapter = new LLMAdapter();
     const schedulerAdapter = new SchedulerAdapter();
     const storageAdapter = new StorageAdapter();
+    const qualityAdapter = new QualityAdapter();
+    const securityAdapter = new SecurityAdapter();
     wsAdapter = new WebSocketAdapter();
 
     // Connect WebSocket
@@ -100,13 +105,15 @@
       console.warn('[MaisAudit] WebSocket connection failed, will use polling fallback');
     }
 
-    // Create orchestrator
+    // Create orchestrator with all 7 ports
     orchestrator = new AuditOrchestrator(
       tokenAdapter,
       cleanCodeAdapter,
       llmAdapter,
       schedulerAdapter,
-      storageAdapter
+      storageAdapter,
+      qualityAdapter,
+      securityAdapter
     );
 
     // Subscribe to orchestrator progress
@@ -115,6 +122,25 @@
       runState.status = progress.phase === 'complete' ? 'completed' :
                         progress.phase === 'error' ? 'failed' : 'running';
     });
+
+    // Load last report for immediate display (best-effort, first run has no reports)
+    try {
+      const lastReport = await orchestrator.loadLastReport();
+      if (lastReport?.healthScore) {
+        runState = {
+          runId: lastReport.runId ?? null,
+          status: 'completed',
+          progress: null,
+          healthScore: lastReport.healthScore,
+          findings: lastReport.findings ?? [],
+          llmAnalysis: lastReport.llmAnalysis ?? null,
+          qualityData: lastReport.qualityData ?? null,
+          error: null
+        };
+      }
+    } catch {
+      // First run — no previous reports available
+    }
   });
 
   onDestroy(() => {
@@ -133,6 +159,7 @@
       healthScore: null,
       findings: [],
       llmAnalysis: null,
+      qualityData: null,
       error: null
     };
 
@@ -153,6 +180,7 @@
         healthScore: result.healthScore ?? null,
         findings: result.findings,
         llmAnalysis: result.llmAnalysis ?? null,
+        qualityData: result.qualityData ?? null,
         error: result.error ?? null
       };
     } catch (err) {

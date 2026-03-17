@@ -13,14 +13,15 @@ import type {
   HealthScore,
   Finding,
   GapAnalysis,
-  TokenHealthCalculated,
   TokenHealthResponse,
   CleanCodeHealthData,
   Violation,
   ScheduleConfig,
-  AuditReport
+  AuditReport,
+  QualityData,
+  SecurityScanResult
 } from './types';
-import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort } from './ports';
+import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort, QualityPort, SecurityPort } from './ports';
 
 export type ProgressCallback = (progress: AuditProgress) => void;
 
@@ -50,7 +51,9 @@ export class AuditOrchestrator {
     private cleanCodePort: CleanCodePort,
     private llmPort: LLMPort,
     private schedulerPort: SchedulerPort,
-    private storagePort: StoragePort
+    private storagePort: StoragePort,
+    private qualityPort?: QualityPort,
+    private securityPort?: SecurityPort
   ) {}
 
   /**
@@ -146,7 +149,7 @@ export class AuditOrchestrator {
         const violationsResponse = results[2].status === 'fulfilled' ? results[2].value : null;
 
         if (violationsResponse && 'violations' in violationsResponse) {
-          violations = violationsResponse.violations;
+          violations = violationsResponse.violations as Violation[];
         }
       } catch (error) {
         console.error('Failed to fetch API data:', error);
@@ -175,8 +178,58 @@ export class AuditOrchestrator {
         });
       }
 
+      // Phase: Quality metrics (real data from QualityPort)
+      let qualityData: QualityData | null = null;
+      if (this.qualityPort) {
+        this.emitProgress({
+          runId,
+          phase: 'quality',
+          progress: 45,
+          message: 'Running quality analysis...',
+          timestamp: new Date().toISOString()
+        });
+
+        const [coverageResult, pyramidResult, qualityFindings] = await Promise.allSettled([
+          this.qualityPort.getCoverage(),
+          this.qualityPort.getTestPyramid(),
+          this.qualityPort.getFindings()
+        ]);
+
+        const cov = coverageResult.status === 'fulfilled' ? coverageResult.value : null;
+        const pyr = pyramidResult.status === 'fulfilled' ? pyramidResult.value : null;
+
+        if (cov && pyr) {
+          qualityData = {
+            coverage: cov,
+            pyramid: pyr,
+            testCount: pyr.unit + pyr.integration + pyr.e2e
+          };
+        }
+
+        if (qualityFindings.status === 'fulfilled') {
+          findings.push(...qualityFindings.value);
+        }
+      }
+
+      // Phase: Security scan (real data from SecurityPort)
+      let securityResult: SecurityScanResult | null = null;
+      if (this.securityPort) {
+        this.emitProgress({
+          runId,
+          phase: 'quality',
+          progress: 55,
+          message: 'Running security scan...',
+          timestamp: new Date().toISOString()
+        });
+
+        securityResult = await this.securityPort.scan(scope).catch(() => null);
+        if (securityResult) {
+          findings.push(...securityResult.findings);
+        }
+      }
+
       // Calculate health score
-      healthScore = this.calculateHealthScore(tokenHealth, cleanCodeHealth);
+      healthScore = this.calculateHealthScore(tokenHealth, cleanCodeHealth, qualityData, securityResult);
 
       this.emitProgress({
         runId,
@@ -267,7 +320,7 @@ export class AuditOrchestrator {
           timestamp: new Date().toISOString()
         });
 
-        const report = this.buildReport(runId, scope, options, healthScore, findings, llmAnalysis);
+        const report = this.buildReport(runId, scope, options, healthScore, findings, llmAnalysis, qualityData);
         reportPath = await this.storagePort.saveReport(report);
       }
 
@@ -293,7 +346,8 @@ export class AuditOrchestrator {
         healthScore,
         findings,
         llmAnalysis,
-        reportPath
+        reportPath,
+        qualityData
       };
 
     } catch (error) {
@@ -323,11 +377,13 @@ export class AuditOrchestrator {
   }
 
   /**
-   * Calculate unified health score from Token and CleanCode data
+   * Calculate unified health score from Token, CleanCode, Quality, and Security data.
    */
   private calculateHealthScore(
     tokenHealth: TokenHealthResponse | null,
-    cleanCodeHealth: CleanCodeHealthData | null
+    cleanCodeHealth: CleanCodeHealthData | null,
+    qualityData: QualityData | null = null,
+    securityResult: SecurityScanResult | null = null
   ): HealthScore {
     // Token score (0-100)
     const tokenScore = tokenHealth?.score ?? 0;
@@ -335,8 +391,21 @@ export class AuditOrchestrator {
     // CleanCode score (1-100)
     const cleanCodeScore = cleanCodeHealth?.score ?? 1;
 
-    // Weighted average: Token 40%, CleanCode 60%
-    const overall = Math.round(tokenScore * 0.4 + cleanCodeScore * 0.6);
+    // Quality dimension: real coverage average when available
+    const qualityScore = qualityData
+      ? Math.round((qualityData.coverage.lines + qualityData.coverage.branches) / 2)
+      : (cleanCodeHealth?.dimensions?.enrichmentLevel ?? 1);
+
+    // Security dimension: real security score when available
+    const securityScore = securityResult?.score ?? 50;
+
+    // Weighted average: Token 30%, CleanCode 40%, Quality 15%, Security 15%
+    const overall = Math.round(
+      tokenScore * 0.3
+      + cleanCodeScore * 0.4
+      + qualityScore * 0.15
+      + securityScore * 0.15
+    );
 
     // Calculate grade
     let grade: 'A' | 'B' | 'C' | 'D' | 'F';
@@ -352,8 +421,8 @@ export class AuditOrchestrator {
       dimensions: {
         tokens: tokenScore,
         cleanCode: cleanCodeScore,
-        quality: cleanCodeHealth?.dimensions?.enrichmentLevel ?? 1,
-        security: 100 - Math.min(cleanCodeHealth?.violationsCount ?? 0, 10)
+        quality: qualityScore,
+        security: securityScore
       }
     };
   }
@@ -367,7 +436,8 @@ export class AuditOrchestrator {
     options: AuditOptions,
     healthScore: HealthScore,
     findings: Finding[],
-    llmAnalysis?: GapAnalysis
+    llmAnalysis?: GapAnalysis,
+    qualityData?: QualityData | null
   ): AuditReport {
     const summary = {
       totalFindings: findings.length,
@@ -400,10 +470,28 @@ export class AuditOrchestrator {
       healthScore,
       findings,
       llmAnalysis,
+      qualityData: qualityData ?? null,
       summary,
       remediation,
       generatedAt: new Date().toISOString()
     };
+  }
+
+  /**
+   * Load the most recent persisted audit report for initial display.
+   */
+  async loadLastReport(): Promise<AuditResult | null> {
+    try {
+      const reports = await this.storagePort.listReports(1);
+      if (!reports || reports.length === 0) return null;
+
+      const latestEntry = reports[0];
+      // listReports returns { runId, timestamp, scope }
+      const runId = latestEntry.runId;
+      return await this.storagePort.loadReport(runId);
+    } catch {
+      return null;
+    }
   }
 
   /**

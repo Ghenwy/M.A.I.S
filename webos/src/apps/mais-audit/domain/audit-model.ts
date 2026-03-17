@@ -4,7 +4,7 @@
  * Tab definitions, panel loaders, and state management for mais-audit app.
  */
 
-import type { AuditScope, AuditOptions, AuditProgress, HealthScore, Finding, GapAnalysis } from './types';
+import type { AuditScope, AuditOptions, AuditProgress, HealthScore, Finding, GapAnalysis, QualityData } from './types';
 
 // Tab definitions
 export const AUDIT_TABS = [
@@ -38,6 +38,7 @@ export interface AuditRunState {
   healthScore: HealthScore | null;
   findings: Finding[];
   llmAnalysis: GapAnalysis | null;
+  qualityData: QualityData | null;
   error: string | null;
 }
 

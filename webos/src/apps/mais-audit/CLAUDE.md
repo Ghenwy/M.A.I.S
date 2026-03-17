@@ -7,10 +7,10 @@ MaisAudit is a unified audit dashboard integrating token health, CleanCode compl
 ## Architecture
 
 **Hexagonal (Ports + Adapters)**:
-- `domain/types.ts` - Domain model types
-- `domain/ports.ts` - Port interfaces (TokenPort, CleanCodePort, LLMPort, etc.)
-- `domain/AuditOrchestrator.ts` - Core orchestrator
-- `adapters/*Adapter.ts` - External dependency adapters
+- `domain/types.ts` - Domain model types + Zod schemas (GapAnalysisSchema, RecommendationSchema)
+- `domain/ports.ts` - Port interfaces: TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort, QualityPort, SecurityPort (7 total)
+- `domain/AuditOrchestrator.ts` - Core orchestrator (7-port constructor, loadLastReport on mount)
+- `adapters/*Adapter.ts` - External dependency adapters (8 total)
 
 **Components**:
 - `MaisAudit.svelte` - Root component with 7 tabs
@@ -52,18 +52,33 @@ GET /api/audit/scheduler/status - Scheduler status
 PATCH /api/audit/scheduler/config - Configure scheduler
 ```
 
+## Adapters
+
+| Adapter | Port | Data Source |
+|---------|------|-------------|
+| TokenAdapter | TokenPort | /api/token/* REST |
+| CleanCodeAdapter | CleanCodePort | /api/cleancode/* REST |
+| LLMAdapter | LLMPort | /api/shell/stream SSE (claude -p) |
+| SchedulerAdapter | SchedulerPort | /api/audit/scheduler/* REST |
+| StorageAdapter | StoragePort | /api/fs/read|write VFS |
+| QualityAdapter | QualityPort | /api/shell/exec (npx vitest --reporter=json, find) |
+| SecurityAdapter | SecurityPort | /api/shell/exec (grep OWASP, grep secrets, npm audit) |
+
 ## LLM Integration
 
 Deep Analysis uses the MaiStack pattern:
-- `POST /api/shell/stream` with `claude -p` via SSE
-- Prompt built from findings + scope
-- Parses JSON response for gaps/drifts/recommendations
+- `POST /api/shell/stream` with `claude -p --output-format stream-json --print` via SSE
+- Buffered SSE parsing: `sseBuffer` state accumulates across chunk boundaries, splits on `\n\n`
+- Zod schema validation (`GapAnalysisSchema.safeParse`) on JSON response
+- Prompt built from findings + scope; all paths sanitized via `SAFE_PATH` regex before use
+- `fetchWithCsrf` mandatory for all outbound calls (no raw `fetch`)
 
 ## Test Strategy
 
-- Unit tests: `__tests__/acceptance/audit-workflow.test.ts`
-- ATDD pattern: tests written before implementation
-- 13 tests passing (orchestrator logic + error handling)
+- Unit tests: `__tests__/unit/QualityAdapter.test.ts`, `SecurityAdapter.test.ts`, `LLMAdapter.test.ts`
+- Acceptance/ATDD: `__tests__/acceptance/audit-workflow.test.ts`
+- Coverage sources: QualityAdapter (real vitest JSON output), SecurityAdapter (grep + npm audit)
+- 20+ tests covering orchestrator logic, all adapter edge cases, SSE buffering, Zod validation
 
 ## Development
 

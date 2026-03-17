@@ -9,7 +9,7 @@
  */
 
 import type { SchedulerPort } from '../domain/ports';
-import type { ScheduleConfig, SchedulerStatusResponse, AuditScope, AuditOptions } from '../domain/types';
+import type { SchedulerStatusResponse, AuditScope, AuditOptions } from '../domain/types';
 
 interface AuditStatusAPIResponse {
   ok: boolean;
@@ -37,10 +37,27 @@ export class SchedulerAdapter implements SchedulerPort {
   }
 
   /**
-   * Get scheduler status
-   * Calls: GET /api/token/audit-status (fallback)
+   * Get scheduler status.
+   * Tries dedicated endpoint first, falls back to /api/token/audit-status, then VFS read.
    */
   async getStatus(): Promise<SchedulerStatusResponse> {
+    // Try dedicated audit scheduler status endpoint (now real after Phase 2.4)
+    try {
+      const response = await fetch(`${this.baseUrl}/api/audit/scheduler/status`, {
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (response.ok) {
+        const data = await response.json() as { ok: boolean; data?: SchedulerStatusResponse };
+        if (data.ok && data.data) {
+          return data.data;
+        }
+      }
+    } catch {
+      // Fall through to token audit-status fallback
+    }
+
+    // Fallback: token audit-status endpoint
     try {
       const response = await fetch(`${this.baseUrl}/api/token/audit-status`, {
         headers: { 'Content-Type': 'application/json' }
@@ -53,33 +70,26 @@ export class SchedulerAdapter implements SchedulerPort {
       const data: AuditStatusAPIResponse = await response.json();
 
       if (!data.ok || !data.data) {
-        return {
-          enabled: false,
-          mode: 'disabled'
-        };
+        return { enabled: false, mode: 'disabled' };
       }
 
       return {
         enabled: data.data.scheduler_enabled,
-        mode: data.data.mode === 'active' ? 'active' :
-              data.data.mode === 'stub_compat' ? 'stub_compat' : 'disabled',
+        mode: data.data.mode === 'active' ? 'active' : 'disabled',
         nextRun: data.data.next_run ?? undefined,
         lastRun: data.data.last_run ?? undefined,
-        interval: 'daily', // Default, not provided by API
-        scope: { type: 'mais', paths: ['.claude/'] } // Default scope
+        interval: 'daily',
+        scope: { type: 'mais', paths: ['.claude/'] }
       };
     } catch (error) {
       console.error('SchedulerAdapter.getStatus failed:', error);
-      return {
-        enabled: false,
-        mode: 'disabled'
-      };
+      return { enabled: false, mode: 'disabled' };
     }
   }
 
   /**
    * Configure scheduler
-   * Falls back to settings API for persistence
+   * Calls PATCH /api/audit/scheduler/config (now persists to disk after Phase 2.4).
    */
   async configure(config: {
     enabled: boolean;
@@ -89,7 +99,6 @@ export class SchedulerAdapter implements SchedulerPort {
     options?: AuditOptions;
   }): Promise<{ ok: boolean }> {
     try {
-      // Try dedicated scheduler config endpoint first
       const response = await fetch(`${this.baseUrl}/api/audit/scheduler/config`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -100,21 +109,7 @@ export class SchedulerAdapter implements SchedulerPort {
         return { ok: true };
       }
 
-      // Fallback: Use settings API
-      const settingsResponse = await fetch(`${this.baseUrl}/api/settings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          key: 'mais-audit.scheduler',
-          value: config
-        })
-      });
-
-      if (!settingsResponse.ok) {
-        throw new Error(`Settings API failed: ${settingsResponse.status}`);
-      }
-
-      return { ok: true };
+      throw new Error(`Scheduler config API failed: ${response.status}`);
     } catch (error) {
       console.error('SchedulerAdapter.configure failed:', error);
       return { ok: false };

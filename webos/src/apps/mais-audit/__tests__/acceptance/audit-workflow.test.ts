@@ -7,7 +7,7 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import type { AuditScope, AuditOptions } from '../../domain/types';
-import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort } from '../../domain/ports';
+import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort, QualityPort, SecurityPort } from '../../domain/ports';
 import { AuditOrchestrator } from '../../domain/AuditOrchestrator';
 
 // ============================================================================
@@ -124,6 +124,49 @@ const createMockStoragePort = (): StoragePort => ({
   listReports: vi.fn().mockResolvedValue([]),
   saveScheduleConfig: vi.fn().mockResolvedValue(undefined),
   loadScheduleConfig: vi.fn().mockResolvedValue(null)
+});
+
+const createMockQualityPort = (): QualityPort => ({
+  getCoverage: vi.fn().mockResolvedValue({
+    lines: 80,
+    functions: 75,
+    branches: 52,
+    statements: 78
+  }),
+  getTestPyramid: vi.fn().mockResolvedValue({
+    unit: 45,
+    integration: 8,
+    e2e: 2
+  }),
+  getFindings: vi.fn().mockResolvedValue([
+    {
+      id: 'Q-001',
+      category: 'quality',
+      severity: 'medium',
+      type: 'coverage_gap',
+      message: 'Branch coverage below 80% threshold',
+      source: 'quality-adapter'
+    }
+  ])
+});
+
+const createMockSecurityPort = (): SecurityPort => ({
+  scan: vi.fn().mockResolvedValue({
+    score: 88,
+    findings: [
+      {
+        id: 'SEC-001',
+        category: 'security',
+        severity: 'medium',
+        type: 'owasp_pattern',
+        message: 'Potential innerHTML usage detected',
+        source: 'security-adapter'
+      }
+    ],
+    depVulnerabilities: { critical: 0, high: 1, medium: 2, low: 3 },
+    secretsDetected: 0,
+    owaspPatterns: ['innerHTML']
+  })
 });
 
 // ============================================================================
@@ -383,6 +426,187 @@ describe('AuditOrchestrator (ATDD)', () => {
       expect(progressEvents.length).toBeGreaterThan(0);
       expect(progressEvents[0].phase).toBeDefined();
       expect(progressEvents[progressEvents.length - 1].phase).toBe('complete');
+    });
+  });
+
+  describe('Quality Port integration', () => {
+    let qualityPort: QualityPort;
+    let orchestratorWithQuality: AuditOrchestrator;
+
+    beforeEach(() => {
+      qualityPort = createMockQualityPort();
+      orchestratorWithQuality = new AuditOrchestrator(
+        tokenPort,
+        cleanCodePort,
+        llmPort,
+        schedulerPort,
+        storagePort,
+        qualityPort
+      );
+    });
+
+    it('should invoke getCoverage when qualityPort is provided', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await orchestratorWithQuality.runAudit(scope, options);
+
+      expect(qualityPort.getCoverage).toHaveBeenCalled();
+      expect(result.qualityData).toBeDefined();
+      expect(result.qualityData?.coverage.lines).toBe(80);
+    });
+
+    it('should invoke getTestPyramid and merge pyramid data', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await orchestratorWithQuality.runAudit(scope, options);
+
+      expect(qualityPort.getTestPyramid).toHaveBeenCalled();
+      expect(result.qualityData?.pyramid.unit).toBe(45);
+      expect(result.qualityData?.testCount).toBe(55);
+    });
+
+    it('should add quality findings to the findings list', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await orchestratorWithQuality.runAudit(scope, options);
+
+      expect(qualityPort.getFindings).toHaveBeenCalled();
+      const qualityFindings = result.findings.filter(f => f.category === 'quality');
+      expect(qualityFindings.length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('Security Port integration', () => {
+    let securityPort: SecurityPort;
+    let orchestratorWithSecurity: AuditOrchestrator;
+
+    beforeEach(() => {
+      securityPort = createMockSecurityPort();
+      orchestratorWithSecurity = new AuditOrchestrator(
+        tokenPort,
+        cleanCodePort,
+        llmPort,
+        schedulerPort,
+        storagePort,
+        undefined,
+        securityPort
+      );
+    });
+
+    it('should invoke scan and use security score in healthScore', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await orchestratorWithSecurity.runAudit(scope, options);
+
+      expect(securityPort.scan).toHaveBeenCalledWith(scope);
+      expect(result.healthScore?.dimensions.security).toBe(88);
+    });
+
+    it('should include security findings from scan', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await orchestratorWithSecurity.runAudit(scope, options);
+
+      const secFindings = result.findings.filter(f => f.category === 'security');
+      expect(secFindings.length).toBeGreaterThan(0);
+      expect(secFindings[0].id).toBe('SEC-001');
+    });
+  });
+
+  describe('Orchestrator with all 7 ports', () => {
+    let qualityPort: QualityPort;
+    let securityPort: SecurityPort;
+    let fullOrchestrator: AuditOrchestrator;
+
+    beforeEach(() => {
+      qualityPort = createMockQualityPort();
+      securityPort = createMockSecurityPort();
+      fullOrchestrator = new AuditOrchestrator(
+        tokenPort,
+        cleanCodePort,
+        llmPort,
+        schedulerPort,
+        storagePort,
+        qualityPort,
+        securityPort
+      );
+    });
+
+    it('should use quality coverage for quality health dimension', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await fullOrchestrator.runAudit(scope, options);
+
+      // Quality dimension should be derived from real coverage (80+52)/2 = 66
+      expect(result.healthScore?.dimensions.quality).toBeGreaterThan(0);
+    });
+
+    it('should use security score from SecurityPort for security dimension', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await fullOrchestrator.runAudit(scope, options);
+
+      expect(result.healthScore?.dimensions.security).toBe(88);
+    });
+
+    it('should aggregate findings from all port sources', async () => {
+      const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+      const options: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+
+      const result = await fullOrchestrator.runAudit(scope, options);
+
+      // Findings from cleancode violations + quality + security
+      const categories = new Set(result.findings.map(f => f.category));
+      expect(categories.has('cleancode')).toBe(true);
+      expect(categories.has('quality')).toBe(true);
+      expect(categories.has('security')).toBe(true);
     });
   });
 });

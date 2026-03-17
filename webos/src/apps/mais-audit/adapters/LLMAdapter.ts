@@ -7,6 +7,8 @@
 
 import type { LLMPort } from '../domain/ports';
 import type { GapAnalysis, Finding, Gap, Drift, Recommendation } from '../domain/types';
+import { GapAnalysisSchema } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 interface GapAnalysisRequest {
   scope: { type: string; paths: string[] };
@@ -25,13 +27,20 @@ interface RemediationRequest {
  * Invokes Claude CLI via /api/shell/stream SSE endpoint.
  * Follows MaiStack pattern for LLM integration.
  */
+const SAFE_PATH = /^[a-zA-Z0-9._\/-]+$/;
+
 export class LLMAdapter implements LLMPort {
   private baseUrl: string;
   private timeout: number;
+  private sseBuffer = '';
 
   constructor(baseUrl: string = '', timeout: number = 60000) {
     this.baseUrl = baseUrl;
     this.timeout = timeout;
+  }
+
+  private sanitizePaths(paths: string[]): string[] {
+    return paths.filter(p => SAFE_PATH.test(p) && !p.includes('..'));
   }
 
   /**
@@ -39,7 +48,9 @@ export class LLMAdapter implements LLMPort {
    * Uses: POST /api/shell/stream with claude CLI
    */
   async analyzeGaps(request: GapAnalysisRequest): Promise<GapAnalysis> {
-    const prompt = this.buildGapAnalysisPrompt(request);
+    const sanitizedPaths = this.sanitizePaths(request.scope.paths);
+    const safeRequest = { ...request, scope: { ...request.scope, paths: sanitizedPaths } };
+    const prompt = this.buildGapAnalysisPrompt(safeRequest);
 
     try {
       const output = await this.executeClaude(prompt, request.projectRoot);
@@ -73,21 +84,24 @@ export class LLMAdapter implements LLMPort {
   }
 
   /**
-   * Execute Claude CLI via SSE stream
+   * Execute Claude CLI via SSE stream.
+   * Uses --print only (read-only analysis, no dangerously-skip-permissions).
    */
   private async executeClaude(prompt: string, cwd: string): Promise<string> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
+    // Reset SSE buffer for this execution
+    this.sseBuffer = '';
+
     try {
-      const response = await fetch(`${this.baseUrl}/api/shell/stream`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/shell/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cmd: 'claude',
           args: [
             '-p', prompt,
-            '--dangerously-skip-permissions',
             '--output-format', 'stream-json',
             '--verbose', '--print'
           ],
@@ -100,7 +114,7 @@ export class LLMAdapter implements LLMPort {
         throw new Error(`Shell stream API failed: ${response.status}`);
       }
 
-      // Parse SSE stream
+      // Parse SSE stream using buffered approach
       const reader = response.body?.getReader();
       if (!reader) {
         throw new Error('No response body');
@@ -114,7 +128,7 @@ export class LLMAdapter implements LLMPort {
         if (done) break;
 
         const chunk = decoder.decode(value, { stream: true });
-        fullOutput += this.parseSSEChunk(chunk);
+        fullOutput += this.parseSSEStream(chunk);
       }
 
       return fullOutput;
@@ -124,35 +138,53 @@ export class LLMAdapter implements LLMPort {
   }
 
   /**
-   * Parse SSE chunk and extract content
+   * Buffered SSE stream parser.
+   * Accumulates chunks and processes complete SSE events (split by double newline).
+   * Handles chunk boundaries correctly — avoids JSON parse errors on partial data.
    */
-  private parseSSEChunk(chunk: string): string {
+  private parseSSEStream(rawChunk: string): string {
+    this.sseBuffer += rawChunk;
+    const events = this.sseBuffer.split('\n\n');
+    // Keep the last (potentially incomplete) fragment in the buffer
+    this.sseBuffer = events.pop() ?? '';
+
     let content = '';
-    const lines = chunk.split('\n');
+    for (const event of events) {
+      content += this.extractContentFromSSEEvent(event);
+    }
+    return content;
+  }
+
+  /**
+   * Extract text content from a single SSE event block.
+   */
+  private extractContentFromSSEEvent(event: string): string {
+    let content = '';
+    const lines = event.split('\n');
 
     for (const line of lines) {
       if (line.startsWith('data: ')) {
+        const raw = line.slice(6).trim();
+        if (!raw || raw === '[DONE]') continue;
+
         try {
-          const data = JSON.parse(line.slice(6));
-          if (data.type === 'assistant' && data.content) {
-            for (const block of data.content) {
-              if (block.type === 'text') {
-                content += block.text;
-              }
+          const data = JSON.parse(raw) as {
+            type?: string;
+            content?: Array<{ type?: string; text?: string }>;
+            message?: { content?: Array<{ type?: string; text?: string }> };
+          };
+
+          // Handle assistant event with message.content blocks
+          const blocks = data.content ?? data.message?.content ?? [];
+          for (const block of blocks) {
+            if (block.type === 'text' && block.text) {
+              content += block.text;
             }
           }
         } catch {
-          // Not JSON, might be raw text output
-          if (line.startsWith('data: ')) {
-            content += line.slice(6);
-          }
+          // Non-JSON data line — use as raw text
+          content += raw + '\n';
         }
-      } else if (line.startsWith('event: ') || line === '') {
-        // Skip event markers and empty lines
-        continue;
-      } else if (!line.startsWith(':')) {
-        // Raw output line (not a comment)
-        content += line + '\n';
       }
     }
 
@@ -219,52 +251,58 @@ Output as JSON array of prioritized recommendations:
   }
 
   /**
-   * Parse gap analysis response
+   * Parse gap analysis response with Zod validation.
    */
   private parseGapAnalysis(output: string): GapAnalysis {
     try {
-      // Try to extract JSON from the output
       const jsonMatch = output.match(/\{[\s\S]*"gaps"[\s\S]*\}/);
       if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
+        const rawObj = JSON.parse(jsonMatch[0]) as unknown;
+        const parsed = GapAnalysisSchema.safeParse(rawObj);
+
+        if (!parsed.success) {
+          console.warn('[LLMAdapter] Invalid gap analysis JSON:', parsed.error.message);
+          return { gaps: [], drifts: [], recommendations: [], summary: '' };
+        }
+
+        const data = parsed.data;
         return {
-          gaps: (parsed.gaps ?? []).map((g: Partial<Gap>, i: number) => ({
+          gaps: data.gaps.map((g, i) => ({
             id: g.id || `G-${String(i + 1).padStart(3, '0')}`,
-            type: g.type || 'missing_error_handling',
-            severity: g.severity || 'medium',
+            type: g.type as Gap['type'] || 'missing_error_handling',
+            severity: g.severity as Gap['severity'] || 'medium',
             description: g.description || '',
             location: g.location,
             impact: g.impact || '',
             suggestedFix: g.suggestedFix
           })),
-          drifts: (parsed.drifts ?? []).map((d: Partial<Drift>, i: number) => ({
+          drifts: data.drifts.map((d, i) => ({
             id: d.id || `D-${String(i + 1).padStart(3, '0')}`,
-            type: d.type || 'config_drift',
+            type: d.type as Drift['type'] || 'config_drift',
             expected: d.expected || '',
             actual: d.actual || '',
             description: d.description || '',
-            severity: d.severity || 'medium'
+            severity: d.severity as Drift['severity'] || 'medium'
           })),
-          recommendations: (parsed.recommendations ?? []).map((r: Partial<Recommendation>, i: number) => ({
+          recommendations: data.recommendations.map((r, i) => ({
             priority: r.priority ?? i + 1,
             action: r.action || '',
             impact: r.impact || '',
             effort: r.effort || 'medium',
-            category: r.category || 'quality'
+            category: r.category as Recommendation['category'] || 'quality'
           })),
-          summary: parsed.summary || 'Analysis completed'
+          summary: data.summary || 'Analysis completed'
         };
       }
     } catch (error) {
       console.error('Failed to parse gap analysis JSON:', error);
     }
 
-    // Fallback: return empty analysis
     return {
       gaps: [],
       drifts: [],
       recommendations: [],
-      summary: output.slice(0, 500) // Return partial output as summary
+      summary: output.slice(0, 500)
     };
   }
 

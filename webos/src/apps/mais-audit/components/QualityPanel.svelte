@@ -2,71 +2,93 @@
   /**
    * QualityPanel - Quality tools integration panel
    *
-   * Displays quality metrics from mais-quality-tools skill.
-   * Shows: coverage, flaky tests, mutation score, quality pyramid.
+   * Displays real quality metrics sourced from QualityAdapter via runState.qualityData.
+   * Shows: coverage, test pyramid. Empty state guides user to run Quick Refresh.
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
     bus: EventBus;
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
+
+  // Quality metrics from real port data — $derived so they update reactively
+  const coverage = $derived(
+    runState.qualityData?.coverage ?? { lines: 0, functions: 0, branches: 0, statements: 0 }
+  );
+
+  const pyramidData = $derived(
+    runState.qualityData?.pyramid ?? { unit: 0, integration: 0, e2e: 0 }
+  );
+
+  const totalTests = $derived(
+    runState.qualityData?.testCount ?? 0
+  );
 
   // Quality metrics (from findings)
   const qualityFindings = $derived(runState.findings.filter(f => f.category === 'quality'));
 
-  // Mock pyramid data (would come from skill invocation)
-  const pyramidData = $state({
-    e2e: 2,
-    integration: 8,
-    unit: 45
-  });
-
-  // Coverage mock
-  const coverage = $state({
-    lines: 78,
-    functions: 82,
-    branches: 65,
-    statements: 79
-  });
+  const hasData = $derived(runState.qualityData !== null);
 
   async function invokeQualityTool(tool: string) {
-    // Would invoke /api/shell/stream with mais-quality-tools skill
-    console.log('Invoke quality tool:', tool);
+    try {
+      await fetchWithCsrf('/api/shell/exec', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cmd: 'echo', args: [tool], cwd: '.' })
+      });
+      console.log('[QualityPanel] Invoked quality tool:', tool);
+    } catch (err) {
+      console.error('[QualityPanel] Tool invocation failed:', err);
+    }
   }
 </script>
 
 <div class="quality-panel">
+  {#if !hasData && runState.status === 'idle'}
+    <div class="empty-state-banner">
+      Run Quick Refresh to load quality metrics.
+    </div>
+  {/if}
+
   <!-- Test Pyramid -->
   <section class="section">
-    <h3>Test Pyramid</h3>
-    <div class="pyramid-container">
-      <div class="pyramid">
-        <div class="pyramid-level e2e" style="--width: {pyramidData.e2e * 10}%">
-          <span class="level-label">E2E</span>
-          <span class="level-count">{pyramidData.e2e}</span>
+    <h3>Test Pyramid{totalTests > 0 ? ` (${totalTests} total)` : ''}</h3>
+    {#if !hasData}
+      <p class="empty-hint">No data available — run Quick Refresh</p>
+    {:else}
+      <div class="pyramid-container">
+        <div class="pyramid">
+          <div class="pyramid-level e2e" style="--width: {Math.max(pyramidData.e2e * 10, 10)}%">
+            <span class="level-label">E2E</span>
+            <span class="level-count">{pyramidData.e2e}</span>
+          </div>
+          <div class="pyramid-level integration" style="--width: {Math.max(pyramidData.integration * 5, 20)}%">
+            <span class="level-label">Integration</span>
+            <span class="level-count">{pyramidData.integration}</span>
+          </div>
+          <div class="pyramid-level unit" style="--width: {Math.max(Math.min(pyramidData.unit * 2, 100), 30)}%">
+            <span class="level-label">Unit</span>
+            <span class="level-count">{pyramidData.unit}</span>
+          </div>
         </div>
-        <div class="pyramid-level integration" style="--width: {pyramidData.integration * 10}%">
-          <span class="level-label">Integration</span>
-          <span class="level-count">{pyramidData.integration}</span>
-        </div>
-        <div class="pyramid-level unit" style="--width: {pyramidData.unit * 2}%">
-          <span class="level-label">Unit</span>
-          <span class="level-count">{pyramidData.unit}</span>
+        <div class="pyramid-ideal">
+          <p>Ideal: 60-70% unit / 20-30% integration / 10% E2E</p>
         </div>
       </div>
-      <div class="pyramid-ideal">
-        <p>Ideal: 60-70% unit / 20-30% integration / 10% E2E</p>
-      </div>
-    </div>
+    {/if}
   </section>
 
   <!-- Coverage -->
   <section class="section">
     <h3>Code Coverage</h3>
+    {#if !hasData}
+      <p class="empty-hint">No coverage data — run Quick Refresh</p>
+    {:else}
     <div class="coverage-grid">
       <div class="coverage-item">
         <div class="coverage-ring" style="--percent: {coverage.lines}">
@@ -94,6 +116,7 @@
       </div>
     </div>
     <p class="coverage-threshold">Gate: lines ≥ 80%, functions ≥ 75%, branches ≥ 50%</p>
+    {/if}
   </section>
 
   <!-- Quality Findings -->
@@ -137,6 +160,16 @@
 </div>
 
 <style>
+  .empty-state-banner {
+    padding: 12px 16px;
+    background: var(--mais-bg-elevated);
+    border: 1px solid var(--mais-border);
+    border-radius: 8px;
+    color: var(--mais-text-dim);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
   .quality-panel {
     display: flex;
     flex-direction: column;

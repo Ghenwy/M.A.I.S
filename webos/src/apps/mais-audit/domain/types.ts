@@ -5,6 +5,80 @@
  * These types represent the actual API responses from existing endpoints.
  */
 
+import { z } from 'zod';
+
+// ============================================================================
+// ZOD SCHEMAS (for LLM response validation)
+// ============================================================================
+
+export const GapAnalysisSchema = z.object({
+  gaps: z.array(z.object({
+    id: z.string(),
+    type: z.string(),
+    severity: z.string(),
+    description: z.string(),
+    location: z.string().optional(),
+    impact: z.string().optional().default(''),
+    suggestedFix: z.string().optional()
+  })).default([]),
+  drifts: z.array(z.object({
+    id: z.string(),
+    type: z.string(),
+    expected: z.string().optional().default(''),
+    actual: z.string().optional().default(''),
+    description: z.string().optional().default(''),
+    severity: z.string()
+  })).default([]),
+  recommendations: z.array(z.object({
+    priority: z.number().optional().default(1),
+    action: z.string(),
+    impact: z.string().optional().default(''),
+    effort: z.enum(['low', 'medium', 'high']).optional().default('medium'),
+    category: z.string().optional().default('quality')
+  })).default([]),
+  summary: z.string().default('')
+});
+
+export const RecommendationSchema = z.object({
+  priority: z.number().optional().default(1),
+  action: z.string(),
+  impact: z.string().optional().default(''),
+  effort: z.enum(['low', 'medium', 'high']).optional().default('medium'),
+  category: z.string().optional().default('quality')
+});
+
+// ============================================================================
+// QUALITY & SECURITY TYPES
+// ============================================================================
+
+export interface QualityData {
+  coverage: {
+    lines: number;
+    functions: number;
+    branches: number;
+    statements: number;
+  };
+  pyramid: {
+    unit: number;
+    integration: number;
+    e2e: number;
+  };
+  testCount: number;
+}
+
+export interface SecurityScanResult {
+  score: number;
+  findings: Finding[];
+  depVulnerabilities: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+  secretsDetected: number;
+  owaspPatterns: string[];
+}
+
 // ============================================================================
 // SCOPE & CONFIGURATION
 // ============================================================================
@@ -135,6 +209,7 @@ export interface AuditResult {
   llmAnalysis?: GapAnalysis;
   reportPath?: string;
   error?: string;
+  qualityData?: QualityData | null;
 }
 
 export interface AuditReport extends AuditResult {
