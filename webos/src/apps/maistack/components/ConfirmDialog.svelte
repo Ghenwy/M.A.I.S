@@ -43,11 +43,12 @@
       <h3 class="cfd-title" id="cfd-title">{title}</h3>
       <p class="cfd-msg" id="cfd-msg">{message}</p>
       <div class="cfd-actions">
-        <button class="cfd-btn cfd-btn--cancel" onclick={onCancel}>Cancel</button>
+        <button class="cfd-btn cfd-btn--cancel" onclick={onCancel} aria-label="Cancel - {title}">Cancel</button>
         <button
           class="cfd-btn cfd-btn--confirm"
           class:cfd-btn--danger={danger}
           onclick={onConfirm}
+          aria-label="{confirmLabel} - {title}"
         >
           {confirmLabel}
         </button>

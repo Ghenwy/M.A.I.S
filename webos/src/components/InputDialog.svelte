@@ -74,8 +74,9 @@
       </div>
 
       <div class="dialog-body">
-        <label class="dialog-label">{label}</label>
+        <label class="dialog-label" for="dialog-input">{label}</label>
         <input
+          id="dialog-input"
           bind:value={inputValue}
           oninput={(e) => inputValue = e.currentTarget.value}
           onkeydown={handleKeydown}
@@ -87,10 +88,10 @@
       </div>
 
       <div class="dialog-footer">
-        <button class="dialog-btn dialog-btn--cancel" onclick={onCancel}>
+        <button class="dialog-btn dialog-btn--cancel" onclick={onCancel} aria-label="{cancelLabel} {title}">
           {cancelLabel}
         </button>
-        <button class="dialog-btn dialog-btn--confirm" onclick={handleSubmit}>
+        <button class="dialog-btn dialog-btn--confirm" onclick={handleSubmit} aria-label="{confirmLabel} {title}">
           {confirmLabel}
         </button>
       </div>
@@ -157,8 +158,9 @@
     transition: border-color var(--os-dur-fast) var(--os-ease-default);
   }
 
-  .dialog-input:focus {
+  .dialog-input:focus-visible {
     border-color: var(--os-border-focus);
+    box-shadow: var(--os-shadow-focus);
   }
 
   .dialog-input::placeholder {
@@ -182,6 +184,11 @@
     font-weight: var(--os-weight-medium);
     cursor: pointer;
     transition: background var(--os-dur-fast) var(--os-ease-default);
+  }
+
+  .dialog-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
 
   .dialog-btn--cancel {

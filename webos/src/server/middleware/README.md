@@ -156,16 +156,127 @@ Unexpected error (e.g., config missing at runtime).
 |------|------|-------|----------|
 | `MISSING_TOKEN` | 401 | No Bearer header | Provide Authorization header |
 | `INVALID_TOKEN` | 401 | Bad signature, expired, or malformed | Issue new token or fix format |
+| `TOKEN_REVOKED` | 401 | Token revoked via Redis | Re-authenticate, new token required |
 | `INTERNAL_ERROR` | 500 | Unexpected error | Check logs, verify JWT_SECRET set |
 
 ### Configuration
 
 **Environment Variables**
 
-- `JWT_SECRET` (required): HMAC secret for signature verification
+- `JWT_SECRET` (required): Primary HMAC secret for signature verification and token signing
   - Min 32 characters (enforced at startup)
   - Example: `export JWT_SECRET="your-super-secret-key-at-least-32-chars-long"`
   - Best practice: base64-encoded random string or cryptographically secure generator
+
+- `JWT_SECRET_SECONDARY` (optional): Secondary secret for key rotation validation
+  - Min 32 characters if provided
+  - Used only for validating tokens signed with the old key during rotation
+  - Example: `export JWT_SECRET_SECONDARY="previous-secret-key-min-32-chars"`
+
+### Key Rotation (ADR-006)
+
+**Overview**: Seamless JWT secret rotation without service interruption.
+
+**How it works**:
+1. Tokens include `kid` (Key ID) header identifying which secret signed them
+2. Middleware validates against the specified key first, then falls back to other active keys
+3. During rotation: both primary and secondary secrets validate tokens until old tokens expire
+
+**Key IDs**:
+- `kid: "1"` → JWT_SECRET (primary, current signing key)
+- `kid: "2"` → JWT_SECRET_SECONDARY (secondary, validates old tokens during rotation)
+
+**Token format with kid**:
+
+```json
+{
+  "alg": "HS256",
+  "typ": "JWT",
+  "kid": "1"
+}
+.
+{
+  "sub": "user-123",
+  "iat": 1234567890,
+  "exp": 1234571490,
+  "ver": 1
+}
+```
+
+**Rotation workflow**:
+
+```bash
+# Step 1: Add JWT_SECRET_SECONDARY with old secret
+export JWT_SECRET="new-secret-key-at-least-32-chars"
+export JWT_SECRET_SECONDARY="old-secret-key-at-least-32-chars"
+
+# Step 2: Deploy - new tokens use kid:1 (new secret), old tokens (kid:2) still validate
+# Step 3: Wait for token expiry (default 15 minutes for access tokens)
+# Step 4: Remove JWT_SECRET_SECONDARY - rotation complete
+unset JWT_SECRET_SECONDARY
+```
+
+**Token versioning**:
+- Optional `ver` claim in payload tracks key rotation phases
+- Logged in successful authentication events
+- Useful for debugging during rotation
+
+**Backward compatibility**: Tokens without `kid` header validate against primary key only (legacy support).
+
+### Token Revocation (Optional)
+
+**Overview**: Invalidate JWTs before their natural expiry using Redis backing.
+
+**Environment Variables**:
+- `JWT_REVOCATION_ENABLED=true`: Enable revocation checks (requires Redis)
+- `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`: Redis connection
+
+**Token requirements for revocation**:
+- Include `jti` claim (unique Token ID) for individual token revocation
+- Include `sub` claim (user ID) for user-level revocation (password change, security event)
+
+```json
+{
+  "sub": "user-123",
+  "jti": "abc123def456",
+  "iat": 1234567890,
+  "exp": 1234571490
+}
+```
+
+**API**:
+
+```typescript
+import { initJwtRevocation, revokeToken, revokeUserTokens, closeJwtRevocation } from './middleware/jwt-auth';
+
+// Server startup
+await initJwtRevocation();
+
+// Revoke individual token (logout, suspicious activity)
+await revokeToken('abc123def456', 'User logout');
+
+// Revoke all tokens for user (password change, account compromise)
+await revokeUserTokens('user-123');
+
+// Server shutdown
+await closeJwtRevocation();
+```
+
+**Revocation response** (401):
+
+```json
+{
+  "ok": false,
+  "code": "TOKEN_REVOKED",
+  "message": "Token has been revoked"
+}
+```
+
+**Redis keys**:
+- `jwt:revoked:{jti}`: Individual token revocation (7-day TTL)
+- `jwt:revoked:user:{userId}`: User-level revocation with timestamp (7-day TTL)
+
+**Fail-open**: If Redis unavailable, authentication continues (service availability over security for auth-only check).
 
 ### Type Safety
 

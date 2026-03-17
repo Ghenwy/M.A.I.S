@@ -506,8 +506,8 @@
           bind:this={inlineInputEl}
           onkeydown={(e) => { if (e.key === 'Enter') submitInlineInput(); if (e.key === 'Escape') cancelInlineInput(); }}
         />
-        <button class="toolbar-btn" onclick={submitInlineInput}>OK</button>
-        <button class="toolbar-btn" onclick={cancelInlineInput}>Cancel</button>
+        <button class="toolbar-btn" onclick={submitInlineInput} aria-label="Confirm rename">OK</button>
+        <button class="toolbar-btn" onclick={cancelInlineInput} aria-label="Cancel rename">Cancel</button>
       </div>
     {/if}
 
@@ -550,21 +550,21 @@
       role="menu"
       tabindex="-1"
     >
-      <button class="context-item" role="menuitem" onclick={handleContextMenuOpen}>Open</button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuOpen} aria-label="Open {contextMenu.entry?.name || 'item'}">Open</button>
       {#if contextMenu.entry && contextMenu.entry.type !== 'directory'}
-        <button class="context-item" role="menuitem" onclick={handleContextMenuOpenWithEditor}>Open with Editor</button>
+        <button class="context-item" role="menuitem" onclick={handleContextMenuOpenWithEditor} aria-label="Open {contextMenu.entry.name} with Editor">Open with Editor</button>
       {/if}
-      <button class="context-item" role="menuitem" onclick={handleContextMenuRename}>Rename</button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuRename} aria-label="Rename {contextMenu.entry?.name || 'item'}">Rename</button>
       <div class="context-separator"></div>
-      <button class="context-item context-item-danger" role="menuitem" onclick={handleContextMenuDelete}>Delete</button>
+      <button class="context-item context-item-danger" role="menuitem" onclick={handleContextMenuDelete} aria-label="Delete {contextMenu.entry?.name || 'item'}">Delete</button>
       <div class="context-separator"></div>
-      <button class="context-item" role="menuitem" onclick={handleContextMenuCopyPath}>Copy Path</button>
+      <button class="context-item" role="menuitem" onclick={handleContextMenuCopyPath} aria-label="Copy path of {contextMenu.entry?.name || 'item'}">Copy Path</button>
       {#if contextMenu.entry.type === 'directory'}
         <div class="context-separator"></div>
         {#if quickAccessPaths.includes(contextMenu.entry.path)}
-          <button class="context-item" role="menuitem" onclick={handleContextMenuUnpin}>Remove from Quick Access</button>
+          <button class="context-item" role="menuitem" onclick={handleContextMenuUnpin} aria-label="Remove {contextMenu.entry.name} from Quick Access">Remove from Quick Access</button>
         {:else}
-          <button class="context-item" role="menuitem" onclick={handleContextMenuPin}>Pin to Quick Access</button>
+          <button class="context-item" role="menuitem" onclick={handleContextMenuPin} aria-label="Pin {contextMenu.entry.name} to Quick Access">Pin to Quick Access</button>
         {/if}
       {/if}
     </div>

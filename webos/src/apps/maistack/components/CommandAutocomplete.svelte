@@ -163,6 +163,7 @@
         type="button"
         role="option"
         aria-selected={i === selectedIndex}
+        aria-label="{item.name} - {item.description}"
       >
         <span class="autocomplete-name">/{item.name}</span>
         <span class="autocomplete-type">{item.type}</span>

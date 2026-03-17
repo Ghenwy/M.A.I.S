@@ -99,6 +99,10 @@
   tr:hover {
     background: var(--db-hover);
   }
+  tr:focus-visible {
+    outline: 2px solid var(--mais-purple);
+    outline-offset: -2px;
+  }
   tr.selected {
     background: var(--os-accent-subtle);
   }
@@ -161,6 +165,10 @@
   .status-edit-btn:hover {
     color: var(--db-text);
     background: var(--db-hover);
+  }
+  .status-edit-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
   .status-edit-btn.updating {
     animation: spin 1s linear infinite;

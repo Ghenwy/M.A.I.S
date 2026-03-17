@@ -99,6 +99,7 @@
           aria-selected={i === selectedIndex}
           onclick={() => launch(app.id)}
           onmouseenter={() => { selectedIndex = i; }}
+          aria-label="Launch {app.name}"
         >
           {#if ICON_SVG[app.icon]}
             <span class="result-icon" aria-hidden="true">{@html ICON_SVG[app.icon]}</span>

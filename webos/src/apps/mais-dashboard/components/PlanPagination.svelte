@@ -81,6 +81,10 @@
     color: var(--db-text);
     border-color: var(--db-text-faint);
   }
+  .page-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
+  }
   .page-btn.active {
     background: var(--os-accent-subtle);
     color: var(--mais-purple);

@@ -14,7 +14,7 @@
 {:else if error}
   <div class="file-tree-error" role="alert">
     <div class="file-tree-error-msg">{error}</div>
-    <button class="file-tree-retry" onclick={onRetry}>Retry</button>
+    <button class="file-tree-retry" onclick={onRetry} aria-label="Retry loading files">Retry</button>
   </div>
 {:else if isEmpty}
   <div class="file-tree-empty">No files found</div>

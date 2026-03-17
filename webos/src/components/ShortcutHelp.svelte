@@ -45,6 +45,7 @@
   .shortcut-header { display: flex; justify-content: space-between; align-items: center; padding: var(--os-space-3) var(--os-space-4); border-bottom: 1px solid var(--os-border-subtle); }
   .shortcut-title { font-weight: var(--os-weight-semibold); font-size: var(--os-text-sm); }
   .shortcut-close { background: none; border: none; color: var(--os-text-muted); font-size: 18px; cursor: pointer; padding: 0; line-height: 1; }
+  .shortcut-close:focus-visible { outline: none; box-shadow: var(--os-shadow-focus); }
   .shortcut-body { padding: var(--os-space-3) var(--os-space-4); display: flex; flex-direction: column; gap: var(--os-space-2); }
   .shortcut-row { display: flex; justify-content: space-between; align-items: center; }
   .shortcut-key { background: var(--os-surface-base); border: 1px solid var(--os-border-subtle); border-radius: var(--os-radius-sm); padding: 2px 8px; font-family: var(--os-font-mono); font-size: var(--os-text-xs); }

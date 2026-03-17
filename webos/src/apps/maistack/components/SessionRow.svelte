@@ -95,6 +95,7 @@
         }}
         tabindex="-1"
         title={session.favorite ? 'Unfavorite' : 'Favorite'}
+        aria-label={session.favorite ? 'Unfavorite session' : 'Favorite session'}
       >
         <svg
           viewBox="0 0 16 16"
@@ -114,6 +115,7 @@
         onclick={onRenameStart}
         tabindex="-1"
         title="Rename"
+        aria-label="Rename session"
       >
         <svg
           viewBox="0 0 16 16"
@@ -137,6 +139,7 @@
         }}
         tabindex="-1"
         title="Delete"
+        aria-label="Delete session"
       >
         <svg
           viewBox="0 0 16 16"

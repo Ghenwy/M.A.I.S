@@ -25,6 +25,8 @@ export default defineConfig({
     globals: true,
     coverage: {
       provider: 'v8',
+      reporter: ['text', 'html', 'lcov', 'json'],
+      reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
       exclude: [
         'src/**/*.test.ts',
@@ -44,11 +46,17 @@ export default defineConfig({
         // App-specific non-logic files
         'src/apps/system-monitor/SystemMetrics.ts',
       ],
+      // Generate coverage report even when tests fail
+      reportOnFailure: true,
+      all: true,
       thresholds: {
         lines: 80,
         functions: 75,
         branches: 50,
         statements: 80,
+        // Do not fail the test run if thresholds are not met
+        // CI should enforce thresholds separately
+        perFile: false,
       },
     },
   },

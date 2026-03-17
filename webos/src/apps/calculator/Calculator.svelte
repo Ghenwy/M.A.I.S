@@ -187,10 +187,10 @@
 
 <div class="calculator" class:shake={shakeAnimation}>
   <div class="calculator-header">
-    <button class="mode-toggle" onclick={() => (isScientific = !isScientific)}>
+    <button class="mode-toggle" onclick={() => (isScientific = !isScientific)} aria-label="Switch to {isScientific ? 'Standard' : 'Scientific'} mode">
       {isScientific ? 'Standard' : 'Scientific'}
     </button>
-    <button class="history-btn" onclick={toggleHistory}>
+    <button class="history-btn" onclick={toggleHistory} aria-label="{showHistory ? 'Hide' : 'Show'} calculation history">
       {showHistory ? 'Hide' : 'History'}
     </button>
   </div>
@@ -203,10 +203,10 @@
   <div class="buttons-section">
     {#if !isScientific}
       <div class="button-row">
-        <button class="btn-function" onclick={() => handleClear()}>C</button>
-        <button class="btn-function" onclick={() => handleClearEntry()}>CE</button>
-        <button class="btn-function" onclick={() => handleBackspace()}>⌫</button>
-        <button class="btn-function" onclick={() => handleOperator('%')}>%</button>
+        <button class="btn-function" onclick={() => handleClear()} aria-label="Clear all">C</button>
+        <button class="btn-function" onclick={() => handleClearEntry()} aria-label="Clear entry">CE</button>
+        <button class="btn-function" onclick={() => handleBackspace()} aria-label="Backspace">⌫</button>
+        <button class="btn-function" onclick={() => handleOperator('%')} aria-label="Percent">%</button>
       </div>
 
       {#each standardButtons as row}
@@ -216,6 +216,7 @@
               class="btn"
               class:btn-operator={['+', '-', '*', '/', '='].includes(btn)}
               onclick={() => handleButtonClick(btn)}
+              aria-label={btn === '=' ? 'Equals' : btn === '*' ? 'Multiply' : btn === '/' ? 'Divide' : btn === '+' ? 'Plus' : btn === '-' ? 'Minus' : btn}
             >
               {btn}
             </button>

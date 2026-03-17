@@ -90,6 +90,7 @@
           disabled={item.disabled}
           onclick={() => handleSelect(item.action)}
           onmouseenter={() => { activeIndex = selIdx; }}
+          aria-label={item.label}
         >
           {#if item.icon}
             <span class="context-icon">{item.icon}</span>

@@ -9,6 +9,10 @@
 import type { Plugin } from 'vite';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import helmet from 'helmet';
+import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown';
+import { closeRedisClient } from './redis-client';
+import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
 import {
   createCsrfProtection,
@@ -73,8 +77,60 @@ function handleAgentEvalSummary(maisRoot: string) {
   };
 }
 
+/**
+ * Security headers middleware (WEBOS-FIND-003).
+ * CSP strict-dynamic allows script hashes + nonces; CSP-compliant browsers ignore fallback.
+ * HSTS enabled only in production (not localhost/127.0.0.1).
+ * Permissions-Policy restricts sensitive device access (helmet 8.x lacks this, added manually).
+ * X-Frame-Options: DENY prevents clickjacking; Referrer-Policy limits leakage.
+ */
+function createSecurityMiddleware() {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isDev = !isProduction;
+
+  // Development-first CSP: allow Vite HMR and external fonts
+  // Production should tighten these; see vite.config.ts for overrides
+  const helmetMiddleware = helmet({
+    contentSecurityPolicy: isDev ? false : { // Disable CSP in dev for Vite HMR
+      directives: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'strict-dynamic'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https:', 'http:'],
+        'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://r2cdn.perplexity.ai'],
+        'connect-src': ["'self'", 'ws:', 'wss:', 'https:', 'http:'],
+        'object-src': ["'none'"],
+        'base-uri': ["'self'"],
+        'form-action': ["'self'"],
+        'frame-ancestors': ["'none'"],
+        'upgrade-insecure-requests': [],
+      },
+    },
+    hsts: isProduction
+      ? {
+          maxAge: 31536000,
+          includeSubDomains: true,
+          preload: true,
+        }
+      : false,
+    // Override helmet defaults: DENY for clickjacking protection, strict referrer policy
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  });
+
+  // Helmet 8.x doesn't include Permissions-Policy middleware; add manually
+  return (req: any, res: any, next: any) => {
+    helmetMiddleware(req, res, () => {
+      // Permissions-Policy: geolocation=(), camera=(), microphone=()
+      res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+      next();
+    });
+  };
+}
+
 const csrfProtection = createCsrfProtection();
 const rateLimiter = createRateLimiter(500, 60_000);
+const securityMiddleware = createSecurityMiddleware();
 const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRename, handleFsCopy } = createFilesystemWriteHandlers(
   csrfProtection.validate
 );
@@ -129,6 +185,24 @@ export function viteFilesystemPlugin(): Plugin {
     },
     configureServer(server) {
       agentEvalSummaryHandler = handleAgentEvalSummary(maisRoot);
+
+      // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown
+      registerHttpServer(server.httpServer);
+
+      // Setup graceful shutdown handlers (SIGTERM/SIGINT)
+      // Delay to allow WebSocket plugin to register its server
+      setTimeout(() => {
+        const wsRefs = getServerRefs();
+        setupGracefulShutdown({
+          httpServer: server.httpServer,
+          wsServer: wsRefs.wsServer,
+          cleanupCallbacks: [closeRedisClient],
+          timeout: 10000,
+        });
+      }, 100);
+
+      // Security headers must be applied before rate limiting (WEBOS-FIND-003)
+      server.middlewares.use(securityMiddleware);
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url || '/', `http://${req.headers.host}`);
         if (!url.pathname.startsWith('/api/')) {

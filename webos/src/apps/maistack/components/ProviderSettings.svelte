@@ -492,8 +492,8 @@
 
     <!-- Footer -->
     <div class="ps-footer">
-      <button class="ps-btn ps-btn--cancel" onclick={onClose}>Cancel</button>
-      <button class="ps-btn ps-btn--save" onclick={handleSave}>Save</button>
+      <button class="ps-btn ps-btn--cancel" onclick={onClose} aria-label="Cancel provider settings">Cancel</button>
+      <button class="ps-btn ps-btn--save" onclick={handleSave} aria-label="Save provider settings">Save</button>
     </div>
   </div>
 {/if}
