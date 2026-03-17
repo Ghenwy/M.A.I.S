@@ -228,6 +228,12 @@ class WindowManagerImpl implements WindowManagerInterface {
     StateStore.setWindow({ ...record, zIndex, focusedAt: Date.now() });
     StateStore.setFocused(id);
 
+    // DOM focus for keyboard navigation and screen readers (WCAG 2.4.3)
+    const windowEl = record.element;
+    if (windowEl && typeof windowEl.focus === 'function') {
+      (windowEl as HTMLElement).focus();
+    }
+
     this.bus?.emit('window:focus', { windowId: id, previousWindowId: previousId, title: record.title });
   }
 
