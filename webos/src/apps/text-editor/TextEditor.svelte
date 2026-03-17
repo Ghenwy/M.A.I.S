@@ -4,6 +4,9 @@
   import { BracketMatcher, type BracketMatch } from './BracketMatcher';
   import { type Tab, detectLanguage, createTab, getIndentation } from './TabManager';
   import FindReplace from './FindReplace.svelte';
+  import TabBar from './components/TabBar.svelte';
+  import StatusBar from './components/StatusBar.svelte';
+  import Toolbar from './components/Toolbar.svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
 
   interface Props {
@@ -316,74 +319,22 @@
 </script>
 
 <div class="text-editor">
-  <div class="toolbar">
-    <button
-      onclick={createNewTab}
-      title="New tab (Ctrl+N)"
-      class="toolbar-btn"
-    >
-      + New
-    </button>
-    <button
-      onclick={handleUndo}
-      disabled={!canUndo()}
-      title="Undo (Ctrl+Z)"
-      class="toolbar-btn"
-    >
-      Undo
-    </button>
-    <button
-      onclick={handleRedo}
-      disabled={!canRedo()}
-      title="Redo (Ctrl+Y)"
-      class="toolbar-btn"
-    >
-      Redo
-    </button>
-    <button
-      onclick={() => (showFindReplace = !showFindReplace)}
-      title="Find/Replace (Ctrl+F)"
-      class="toolbar-btn"
-    >
-      Find
-    </button>
-    <button
-      onclick={handleSave}
-      title="Save (Ctrl+S)"
-      class="toolbar-btn"
-    >
-      Save
-    </button>
-  </div>
+  <Toolbar
+    onNewTab={createNewTab}
+    onUndo={handleUndo}
+    onRedo={handleRedo}
+    onFind={() => (showFindReplace = !showFindReplace)}
+    onSave={handleSave}
+    canUndo={canUndo()}
+    canRedo={canRedo()}
+  />
 
-  <div class="tabs">
-    {#each tabs as tab (tab.id)}
-      <div
-        class="tab"
-        class:active={activeTabId === tab.id}
-        onclick={() => switchTab(tab.id)}
-        onkeydown={(e) => e.key === 'Enter' && switchTab(tab.id)}
-        role="tab"
-        aria-selected={activeTabId === tab.id}
-        tabindex={activeTabId === tab.id ? 0 : -1}
-      >
-        <span class="tab-name">
-          {tab.name}
-          {#if tab.isDirty}<span class="dirty">*</span>{/if}
-        </span>
-        <button
-          class="tab-close"
-          onclick={(e) => {
-            e.stopPropagation();
-            requestCloseTab(tab.id);
-          }}
-          title="Close tab"
-        >
-          x
-        </button>
-      </div>
-    {/each}
-  </div>
+  <TabBar
+    tabs={tabs}
+    {activeTabId}
+    onSwitchTab={switchTab}
+    onCloseTab={requestCloseTab}
+  />
 
   {#if showFindReplace}
     <FindReplace
@@ -468,24 +419,16 @@
   </div>
 
   <!-- Status bar -->
-  <div class="editor-status-bar">
-    <span class="status-cursor">Ln {cursorLine}, Col {cursorCol}</span>
-    <span class="status-sep">|</span>
-    {#if activeTabId}
-      {@const activeTab = tabs.find((t) => t.id === activeTabId)}
-      {#if activeTab}
-        <span class="status-lines">{getTotalLines(activeTab.content)} lines</span>
-        <span class="status-sep">|</span>
-        <span class="status-lang">{activeTab.language}</span>
-        <span class="status-sep">|</span>
-      {/if}
-    {/if}
-    <span class="status-encoding">UTF-8</span>
-    {#if bracketMatch}
-      <span class="status-sep">|</span>
-      <span class="status-bracket">Bracket: {bracketMatch.open}:{bracketMatch.close}</span>
-    {/if}
-  </div>
+  {#if activeTabId}
+    {@const activeTab = tabs.find((t) => t.id === activeTabId)}
+    <StatusBar
+      {cursorLine}
+      {cursorCol}
+      totalLines={activeTab ? getTotalLines(activeTab.content) : 0}
+      language={activeTab?.language ?? 'text'}
+      bracketMatch={bracketMatch ?? null}
+    />
+  {/if}
 </div>
 
 <style>
@@ -497,100 +440,6 @@
     background: var(--os-surface-base);
     font-family: var(--os-font-ui);
     color: var(--os-text-primary);
-  }
-
-  .toolbar {
-    display: flex;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2);
-    background: var(--os-surface-soft);
-    border-bottom: 1px solid var(--os-border-default);
-    flex-shrink: 0;
-  }
-
-  .toolbar-btn {
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-accent);
-    color: var(--os-accent-on);
-    border: none;
-    border-radius: var(--os-radius-sm);
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    font-weight: var(--os-weight-medium);
-    transition:
-      background-color var(--os-dur-fast) var(--os-ease-default),
-      opacity var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .toolbar-btn:hover:not(:disabled) {
-    background: var(--os-accent-hover);
-  }
-
-  .toolbar-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .tabs {
-    display: flex;
-    gap: var(--os-space-1);
-    padding: var(--os-space-2);
-    background: var(--os-surface-soft);
-    border-bottom: 1px solid var(--os-border-default);
-    overflow-x: auto;
-    flex-shrink: 0;
-  }
-
-  .tab {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-surface-sunken);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    cursor: pointer;
-    transition:
-      background-color var(--os-dur-fast) var(--os-ease-default),
-      border-color var(--os-dur-fast) var(--os-ease-default);
-    user-select: none;
-  }
-
-  .tab:hover {
-    background: var(--os-surface-raised);
-  }
-
-  .tab.active {
-    background: var(--os-accent);
-    color: var(--os-accent-on);
-    border-color: var(--os-accent);
-  }
-
-  .tab-name {
-    font-size: var(--os-text-sm);
-    white-space: nowrap;
-  }
-
-  .dirty {
-    color: var(--os-warning);
-    font-size: var(--os-text-xs);
-    margin-left: 2px;
-  }
-
-  .tab-close {
-    padding: 0;
-    width: 20px;
-    height: 20px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    color: inherit;
-    transition: opacity var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .tab-close:hover {
-    opacity: 0.7;
   }
 
   .editor-container {
@@ -700,30 +549,6 @@
     box-shadow: inset 0 0 0 2px var(--os-border-focus);
   }
 
-  /* Status bar */
-  .editor-status-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: 2px var(--os-space-3);
-    background: var(--os-surface-soft);
-    border-top: 1px solid var(--os-border-default);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-xs);
-    color: var(--os-text-secondary);
-    flex-shrink: 0;
-    user-select: none;
-  }
-
-  .status-sep {
-    opacity: 0.4;
-  }
-
-  .status-lang {
-    font-weight: var(--os-weight-medium);
-    color: var(--os-accent);
-  }
-
   /* ── Go-to-line bar ── */
   .goto-bar {
     display: flex;
@@ -807,9 +632,5 @@
 
   .confirm-btn--danger:hover {
     opacity: 0.85;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tab, .toolbar-btn, .confirm-btn { transition: none; }
   }
 </style>

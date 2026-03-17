@@ -89,6 +89,9 @@ debug_*
 .claude/Framework/plans/
 .claude/Framework/reports/
 
+# Critical memory workspace (node-specific data - user-defined)
+.claude/skills/mais-critical-memory/workspace/nodes/
+
 # Remote workspace configuration (server-specific credentials)
 .claude/core/playBooks/remote-workspace-setup.md
 .claude/Framework/temp/develop2-*

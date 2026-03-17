@@ -113,4 +113,76 @@ describe('MessageBubble', () => {
 
     unmount(app);
   });
+
+  it('renders edit diffs in assistant bubbles and toggles expansion', () => {
+    const message: Message = {
+      id: 'msg-edit-1',
+      role: 'assistant',
+      content: 'He aplicado el cambio.',
+      timestamp: Date.now(),
+      conversationId: 'conv-edit-1',
+      toolUses: [
+        {
+          id: 'tool-edit-1',
+          name: 'Edit',
+          rawName: 'Edit',
+          displayName: 'Edit',
+          kind: 'tool',
+          status: 'done',
+          dispatchId: 'dispatch-edit-1',
+          input: {
+            file_path: 'src/apps/maistack/MaiStack.svelte',
+            old_string: 'const eventProcessor = processor;',
+            new_string: 'const currentEventProcessor = processor;',
+          },
+        },
+      ],
+      renderBlocks: [
+        {
+          type: 'text',
+          id: 'text-edit-1',
+          content: 'He aplicado el cambio.',
+        },
+        {
+          type: 'dispatch',
+          dispatchId: 'dispatch-edit-1',
+          status: 'done',
+          startedAt: 1_000,
+          completedAt: 2_000,
+          collapsed: true,
+          agents: [],
+          toolGroups: [
+            {
+              groupKey: 'edit',
+              displayName: 'Edit',
+              count: 1,
+              runningCount: 0,
+              doneCount: 1,
+              errorCount: 0,
+              cancelledCount: 0,
+              status: 'done',
+              toolIds: ['tool-edit-1'],
+            },
+          ],
+        },
+      ],
+    };
+
+    const app = mount(MessageBubble, {
+      target,
+      props: { message, streaming: false },
+    });
+    flushSync();
+
+    expect(target.textContent).toContain('Edit MaiStack.svelte');
+    expect(target.textContent).toContain('Click to expand');
+
+    const preview = target.querySelector<HTMLElement>('.edit-diff-preview');
+    preview?.click();
+    flushSync();
+
+    expect(target.textContent).toContain('Click to collapse');
+
+    unmount(app);
+  });
 });

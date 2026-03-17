@@ -178,20 +178,19 @@ export class DesktopIcons {
       this.dragController.attach(cell, shortcut.appId);
     }
 
-    // Event handlers
+    // Event handlers - single click to select + launch
     const clickHandler = (e: Event) => {
-      if (this.dragController?.isDragging()) {
-        return; // Ignore clicks during drag
-      }
-      e.stopPropagation();
-      this.select(shortcut.appId, cell);
-    };
-
-    const dblClickHandler = (e: Event) => {
+      // Ignore clicks if currently dragging or if drag just ended
       if (this.dragController?.isDragging()) {
         return;
       }
+      // Check if this click is part of a drag operation that just ended
+      if (cell.dataset.dragJustEnded) {
+        return;
+      }
       e.stopPropagation();
+      this.select(shortcut.appId, cell);
+      // Single-click also launches the app
       this.bus.emit('app:launch', { appId: shortcut.appId });
     };
 
@@ -204,7 +203,6 @@ export class DesktopIcons {
     };
 
     this.addTrackedListener(cell, 'click', clickHandler);
-    this.addTrackedListener(cell, 'dblclick', dblClickHandler);
     this.addTrackedListener(cell, 'keydown', keydownHandler);
 
     cell.appendChild(iconWrap);

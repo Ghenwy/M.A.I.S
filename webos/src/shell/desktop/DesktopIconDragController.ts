@@ -12,8 +12,12 @@
 
 import { desktopConfigService } from './DesktopConfigService';
 
+// Movement threshold in pixels to distinguish click from drag
+const DRAG_THRESHOLD = 5;
+
 interface IconDragState {
   isDragging: boolean;
+  isDragInitiated: boolean; // Track if pointerdown happened (for threshold check)
   iconId: string | null;
   startX: number;
   startY: number;
@@ -28,6 +32,7 @@ interface IconDragState {
 export class DesktopIconDragController {
   private state: IconDragState = {
     isDragging: false,
+    isDragInitiated: false,
     iconId: null,
     startX: 0,
     startY: 0,
@@ -70,14 +75,17 @@ export class DesktopIconDragController {
   private onPointerDown(e: PointerEvent, iconEl: HTMLElement, appId: string): void {
     if (e.button !== 0) return; // Only left-click
 
-    e.preventDefault();
+    // Set pointer capture for reliable event delivery
     iconEl.setPointerCapture(e.pointerId);
 
     const rect = iconEl.getBoundingClientRect();
     const containerRect = this.container?.getBoundingClientRect();
 
+    // Mark that we have a potential drag starting, but don't set isDragging yet
+    // This allows click events to fire if the user doesn't move beyond threshold
     this.state = {
-      isDragging: true,
+      isDragging: false,
+      isDragInitiated: true,
       iconId: appId,
       startX: e.clientX,
       startY: e.clientY,
@@ -90,9 +98,6 @@ export class DesktopIconDragController {
     };
 
     this.activeIcon = iconEl;
-    iconEl.classList.add('is-dragging');
-    iconEl.style.zIndex = '250';
-    iconEl.style.willChange = 'transform';
 
     const onMove = (ev: PointerEvent) => this.onPointerMove(ev);
     const onUp = (ev: PointerEvent) => {
@@ -108,7 +113,24 @@ export class DesktopIconDragController {
   }
 
   private onPointerMove(e: PointerEvent): void {
-    if (!this.state.isDragging || !this.activeIcon || !this.container) return;
+    if (!this.state.isDragInitiated || !this.activeIcon || !this.container) return;
+
+    // Check if movement exceeds threshold to initiate actual drag
+    if (!this.state.isDragging) {
+      const dx = e.clientX - this.state.startX;
+      const dy = e.clientY - this.state.startY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < DRAG_THRESHOLD) {
+        return; // Still within click territory, don't start drag
+      }
+
+      // Movement exceeds threshold - start actual drag
+      this.state.isDragging = true;
+      this.activeIcon.classList.add('is-dragging');
+      this.activeIcon.style.zIndex = '250';
+      this.activeIcon.style.willChange = 'transform';
+    }
 
     const containerRect = this.container.getBoundingClientRect();
     const iconWidth = this.activeIcon.offsetWidth;
@@ -148,7 +170,7 @@ export class DesktopIconDragController {
   }
 
   private async onPointerUp(_e: PointerEvent): Promise<void> {
-    if (!this.state.isDragging || !this.activeIcon) return;
+    if (!this.state.isDragInitiated || !this.activeIcon) return;
 
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -157,32 +179,37 @@ export class DesktopIconDragController {
 
     const iconEl = this.activeIcon;
     const appId = this.state.iconId!;
+    const wasDragging = this.state.isDragging;
 
-    // Apply grid snapping if enabled
-    let finalX = this.state.currentX;
-    let finalY = this.state.currentY;
+    // Only process drag completion if we were actually dragging
+    if (wasDragging) {
+      // Apply grid snapping if enabled
+      let finalX = this.state.currentX;
+      let finalY = this.state.currentY;
 
-    if (desktopConfigService.isSnapToGrid()) {
-      const gridSize = desktopConfigService.getGridSize();
-      finalX = Math.round(finalX / gridSize) * gridSize;
-      finalY = Math.round(finalY / gridSize) * gridSize;
-    }
+      if (desktopConfigService.isSnapToGrid()) {
+        const gridSize = desktopConfigService.getGridSize();
+        finalX = Math.round(finalX / gridSize) * gridSize;
+        finalY = Math.round(finalY / gridSize) * gridSize;
+      }
 
-    // Apply final position
-    iconEl.style.left = `${finalX}px`;
-    iconEl.style.top = `${finalY}px`;
-    iconEl.style.zIndex = '';
-    iconEl.style.willChange = '';
-    iconEl.classList.remove('is-dragging');
+      // Apply final position
+      iconEl.style.left = `${finalX}px`;
+      iconEl.style.top = `${finalY}px`;
+      iconEl.style.zIndex = '';
+      iconEl.style.willChange = '';
+      iconEl.classList.remove('is-dragging');
 
-    // Persist position if it changed
-    if (finalX !== this.state.originalX || finalY !== this.state.originalY) {
-      await desktopConfigService.setIconPosition(appId, finalX, finalY);
+      // Persist position if it changed
+      if (finalX !== this.state.originalX || finalY !== this.state.originalY) {
+        await desktopConfigService.setIconPosition(appId, finalX, finalY);
+      }
     }
 
     // Reset state
     this.state = {
       isDragging: false,
+      isDragInitiated: false,
       iconId: null,
       startX: 0,
       startY: 0,
@@ -196,11 +223,13 @@ export class DesktopIconDragController {
 
     this.activeIcon = null;
 
-    // Small delay before allowing click events again
-    setTimeout(() => {
-      iconEl.dataset.dragJustEnded = 'true';
-      setTimeout(() => delete iconEl.dataset.dragJustEnded, 200);
-    }, 0);
+    // If drag occurred, mark element to help click handler distinguish
+    if (wasDragging) {
+      setTimeout(() => {
+        iconEl.dataset.dragJustEnded = 'true';
+        setTimeout(() => delete iconEl.dataset.dragJustEnded, 200);
+      }, 0);
+    }
   }
 
   isDragging(): boolean {

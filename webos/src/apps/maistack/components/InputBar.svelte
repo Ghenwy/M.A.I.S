@@ -11,6 +11,9 @@
     disabled?: boolean;
     streaming?: boolean;
     submitOnEnter?: boolean;
+    gitBranch?: string;
+    tokenSpeed?: number | null;
+    messageCount?: number;
   }
 
   const {
@@ -19,6 +22,9 @@
     disabled = false,
     streaming = false,
     submitOnEnter = false,
+    gitBranch = '',
+    tokenSpeed = null,
+    messageCount = 0,
   }: Props = $props();
 
   const MAX_HEIGHT_PX = 208;
@@ -97,6 +103,17 @@
     ></textarea>
 
     <div class="input-bar-footer">
+      <div class="input-bar-metrics">
+        {#if streaming && tokenSpeed}
+          <span class="input-bar-metric input-bar-metric--live">{tokenSpeed}t/s</span>
+        {/if}
+        {#if messageCount > 0}
+          <span class="input-bar-metric">~{messageCount}</span>
+        {/if}
+        {#if gitBranch}
+          <span class="input-bar-metric">{gitBranch}</span>
+        {/if}
+      </div>
       <span class="input-bar-hint" aria-live="polite">{footerHint}</span>
       <div class="input-bar-actions">
         {#if streaming}
@@ -205,6 +222,27 @@
     font-size: 10.5px;
     color: var(--ms-text-meta, #8c8896);
     letter-spacing: 0.01em;
+  }
+
+  .input-bar-metrics {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ms-text-meta, #8c8896);
+  }
+
+  .input-bar-metric {
+    font-family: var(--ms-font-mono, 'SF Mono', Monaco, 'Cascadia Code', monospace);
+    white-space: nowrap;
+    padding: 2px 6px;
+    background: rgba(90, 72, 58, 0.06);
+    border-radius: 4px;
+  }
+
+  .input-bar-metric--live {
+    color: var(--ms-orange, #F26522);
+    font-weight: 600;
   }
 
   .input-bar-actions {

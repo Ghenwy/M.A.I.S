@@ -3,7 +3,7 @@
   // Tabs: Status | Diff | Log | Branches
   // Adapter: ShellGitAdapter (PORT-004) via /api/shell/exec with explicit timeouts.
 
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import type { EventBus } from '../../ipc/types';
   import { SettingsService } from '../../services/SettingsService';
   import { getMaisRoot } from '../../services/MaisPathService';
@@ -23,7 +23,11 @@
 
   // ── Theme ─────────────────────────────────────────────────────────────────
   let theme = $state<ThemeMode>((SettingsService.getSync('theme') as ThemeMode | null) ?? 'light');
-  const unsubTheme = bus.on('theme:change', (ev: { mode: ThemeMode }) => { theme = ev.mode; });
+
+  $effect(() => {
+    const unsubTheme = bus.on('theme:change', (ev: { mode: ThemeMode }) => { theme = ev.mode; });
+    return unsubTheme;
+  });
 
   // ── State ─────────────────────────────────────────────────────────────────
   let activeTab = $state<GitTab>('status');
@@ -212,7 +216,7 @@
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────
   onMount(() => { loadStatus(); });
-  onDestroy(() => { unsubTheme(); });
+  // unsubTheme cleanup handled by $effect auto-cleanup.
 </script>
 
 <div

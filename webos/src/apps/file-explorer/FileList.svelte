@@ -206,6 +206,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .file-row { transition: none; }
+    .list-item { transition: none; }
   }
 </style>

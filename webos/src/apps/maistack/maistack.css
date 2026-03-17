@@ -333,3 +333,78 @@
 @keyframes ms-rotate {
   to { transform: rotate(360deg); }
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+   MaiStackHeader Toolbar Styles
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.maistack-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--ms-border, #E4E4E7);
+  background: var(--ms-surface, #fff);
+  flex-shrink: 0;
+  box-shadow: 0 1px 0 var(--ms-border, #E4E4E7);
+}
+
+.maistack-toolbar-spacer { flex: 1; }
+
+.maistack-toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--ms-text-secondary, #71717A);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--ms-transition), color var(--ms-transition), border-color var(--ms-transition);
+  white-space: nowrap;
+  position: relative;
+}
+
+.maistack-toolbar-btn:hover {
+  background: var(--ms-surface-alt, #F4F4F5);
+  color: var(--ms-text, #18181B);
+  border-color: var(--ms-border, #E4E4E7);
+}
+
+.maistack-toolbar-btn--active {
+  background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
+  color: var(--ms-orange, #F26522);
+  border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
+}
+
+.maistack-toolbar-btn--provider {
+  border-color: var(--ms-border, #E4E4E7);
+  background: var(--ms-surface-alt, #F4F4F5);
+  font-weight: 600;
+  color: var(--ms-text, #18181B);
+}
+
+.maistack-toolbar-btn--provider:hover {
+  border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
+  color: var(--ms-orange, #F26522);
+}
+
+.maistack-toolbar-btn:focus-visible {
+  outline: 2px solid var(--ms-orange, #F26522);
+  outline-offset: 1px;
+}
+
+.maistack-toolbar-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ms-badge-running, #3b82f6);
+  animation: ms-pulse 1.2s ease-in-out infinite;
+}
+

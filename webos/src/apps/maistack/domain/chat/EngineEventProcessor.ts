@@ -1,0 +1,161 @@
+/**
+ * EngineEventProcessor - Domain service for processing ChatEngine events
+ * Pure TypeScript - no Svelte imports (hexagonal architecture)
+ */
+
+import type { Message } from './Message';
+import type { SessionManager } from '../sessions/SessionManager';
+import type { SessionMeta } from '../sessions/SessionManager';
+import type { ChatEvent } from './ChatEngine';
+
+export interface ProcessorState {
+  messages: Message[];
+  streamingMessageId: string | null;
+  chatError: string | null;
+}
+
+export interface EventProcessorDeps {
+  sessionManager: SessionManager;
+}
+
+/**
+ * Processes ChatEngine events and produces state updates
+ * Handles message lifecycle, persistence, and error states
+ */
+export class EngineEventProcessor {
+  constructor(private deps: EventProcessorDeps) {}
+
+  /**
+   * Process a single ChatEngine event and return new state
+   */
+  processEvent(
+    event: ChatEvent,
+    currentState: ProcessorState,
+    activeSessionId: string | null,
+    sessions: SessionMeta[]
+  ): ProcessorState {
+    switch (event.type) {
+      case 'message:start':
+        return this.handleMessageStart(event, currentState);
+
+      case 'message:update':
+        return this.handleMessageUpdate(event, currentState);
+
+      case 'message:done':
+        this.handleMessageDoneAsync(event, activeSessionId, sessions);
+        return this.handleMessageDone(event, currentState);
+
+      case 'message:error':
+        return this.handleError(event, currentState);
+
+      default:
+        return currentState;
+    }
+  }
+
+  private handleMessageStart(
+    event: ChatEvent,
+    currentState: ProcessorState
+  ): ProcessorState {
+    if (!event.message) {
+      return currentState;
+    }
+
+    return {
+      messages: [...currentState.messages, event.message],
+      streamingMessageId: event.message.id,
+      chatError: null,
+    };
+  }
+
+  private handleMessageUpdate(
+    event: ChatEvent,
+    currentState: ProcessorState
+  ): ProcessorState {
+    if (!event.message) {
+      return currentState;
+    }
+
+    const exists = currentState.messages.some((m) => m.id === event.message!.id);
+
+    return {
+      ...currentState,
+      messages: exists
+        ? currentState.messages.map((m) => (m.id === event.message!.id ? event.message! : m))
+        : [...currentState.messages, event.message],
+    };
+  }
+
+  private handleMessageDone(
+    event: ChatEvent,
+    currentState: ProcessorState
+  ): ProcessorState {
+    if (!event.message) {
+      return { ...currentState, streamingMessageId: null };
+    }
+
+    const exists = currentState.messages.some((m) => m.id === event.message!.id);
+
+    return {
+      messages: exists
+        ? currentState.messages.map((m) => (m.id === event.message!.id ? event.message! : m))
+        : [...currentState.messages, event.message],
+      streamingMessageId: null,
+      chatError: null,
+    };
+  }
+
+  /**
+   * Async side effects for message:done (persistence)
+   * Fire-and-forget - don't block state update
+   */
+  private handleMessageDoneAsync(
+    event: ChatEvent,
+    activeSessionId: string | null,
+    sessions: SessionMeta[]
+  ): void {
+    if (!event.message || !activeSessionId) {
+      return;
+    }
+
+    // Persist message
+    this.deps.sessionManager.saveMessage(activeSessionId, event.message).catch((e) =>
+      console.warn('[EngineEventProcessor] save failed:', e)
+    );
+
+    // Persist Claude CLI session ID if present
+    if (event.sessionId) {
+      const idx = sessions.findIndex((s) => s.id === activeSessionId);
+      if (idx !== -1 && !sessions[idx].claudeSessionId) {
+        this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e) =>
+          console.warn('[EngineEventProcessor] meta update failed:', e)
+        );
+      }
+    }
+  }
+
+  private handleError(
+    event: ChatEvent,
+    currentState: ProcessorState
+  ): ProcessorState {
+    return {
+      ...currentState,
+      streamingMessageId: null,
+      chatError: event.error ?? 'An error occurred',
+    };
+  }
+
+  /**
+   * Reset error state (typically before new send)
+   */
+  clearError(currentState: ProcessorState): ProcessorState {
+    return { ...currentState, chatError: null };
+  }
+
+  /**
+   * Set error state (typically for send failures)
+   */
+  setError(currentState: ProcessorState, error: string): ProcessorState {
+    return { ...currentState, chatError: error };
+  }
+}

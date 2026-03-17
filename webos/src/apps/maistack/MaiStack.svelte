@@ -1,7 +1,7 @@
 <script lang="ts">
-  // MaiStack: AI-first IDE chat app - SP-04: all providers + brandbook + a11y.
+  // MaiStack: AI-first IDE chat app - Hexagonal architecture refactoring
   // Layout: [Sidebar 250px] | [ChatPanel flex-1 + RunPanel collapsible] + [InputBar]
-  // SP-04: ProviderFactory wires 5 providers, ProviderSettings slide-over, theme toggle.
+  // Domain: SessionOrchestrator, EngineEventProcessor | UI: MaiStackHeader
 
   import { onMount, onDestroy } from 'svelte';
   import type { EventBus } from '../../ipc/types';
@@ -9,6 +9,8 @@
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import type { SessionMeta } from './domain/sessions/SessionManager';
+  import { SessionOrchestrator } from './domain/sessions/SessionOrchestrator';
+  import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
   import type { Message } from './domain/chat/Message';
   import { randomUUID } from './utils/uuid';
   import { RunLauncher } from './domain/run/RunLauncher';
@@ -21,7 +23,9 @@
   import RunPanel from './components/RunPanel.svelte';
   import SessionBrowser from './components/SessionBrowser.svelte';
   import ProviderSettings from './components/ProviderSettings.svelte';
+  import MaiStackHeader from './components/MaiStackHeader.svelte';
   import './maistack.css';
+  import { ShellGitAdapter } from './providers/ShellGitAdapter';
 
   interface Props {
     bus: EventBus;
@@ -35,8 +39,14 @@
   // ── Theme sync ──────────────────────────────────────────────────────────────
   let theme = $state<ThemeMode>((SettingsService.getSync('theme') as ThemeMode | null) ?? 'light');
 
-  const unsubTheme = bus.on('theme:change', (ev: { mode: ThemeMode }) => {
-    theme = ev.mode;
+  $effect(() => {
+    const unsubTheme = bus.on('theme:change', (ev: { mode: ThemeMode }) => {
+      theme = ev.mode;
+      // Apply DOM changes for MaiStack-internal dark mode styling
+      document.documentElement.classList.toggle('dark', ev.mode === 'dark');
+      document.documentElement.setAttribute('data-theme', ev.mode);
+    });
+    return unsubTheme;
   });
 
   // ── Provider + Engine ───────────────────────────────────────────────────────
@@ -56,8 +66,8 @@
   let providerConfig = $state<ProviderConfig>(loadProviderConfig());
 
   let provider = $derived(createProvider(providerConfig));
-  let engine = $derived(new ChatEngine(provider));
 
+  // ── Domain services ─────────────────────────────────────────────────────────
   const sessionMgr = new SessionManager(MAIS_ROOT);
   const runLauncher = new RunLauncher();
 
@@ -69,17 +79,27 @@
   let chatError = $state<string | null>(null);
   let loadingSession = $state(false);
 
-  // SP-03: Run panel + Session browser
+  // Run panel + Session browser
   let runPanelVisible = $state(false);
   let runProcesses = $state<RunProcess[]>([]);
   let sessionBrowserVisible = $state(false);
 
-  // SP-04: Provider settings + dark/light toggle
+  // Provider settings + theme
   let providerSettingsOpen = $state(false);
 
   // Model chip: label + verification status
   type CheckStatus = 'idle' | 'checking' | 'ok' | 'error';
   let providerCheckStatus = $state<CheckStatus>('idle');
+
+  // ── Footer metrics state ────────────────────────────────────────────────────────────────────
+  let gitBranch = $state<string>('');
+  let tokenSpeed = $state<number | null>(null);
+  let streamStartTime = $state<number>(0);
+
+  // Derive engine from provider (must come after state declarations)
+  let engine = $derived(new ChatEngine(provider));
+  let sessionOrchestrator = $derived(new SessionOrchestrator({ sessionManager: sessionMgr, engine }));
+  let eventProcessor = $derived(new EngineEventProcessor({ sessionManager: sessionMgr }));
 
   const PROVIDER_MODEL_LABELS: Record<string, string> = {
     'claude-cli': 'Claude CLI',
@@ -118,40 +138,51 @@
     return () => clearInterval(interval);
   });
 
-  // ── Chat engine event handling ───────────────────────────────────────────────
-  // Use $effect so the subscription is re-established whenever the derived engine changes
-  // (i.e., when the active provider is switched in ProviderSettings).
+  // ── Chat engine event handling (via EngineEventProcessor) ─────────────────
   $effect(() => {
-    const unsubEngine = engine.onEvent((event) => {
-      if (event.type === 'message:start' && event.message) {
-        messages = [...messages, event.message];
-        streamingMessageId = event.message.id;
-        chatError = null;
-      } else if (event.type === 'message:update' && event.message) {
-        messages = messages.some((m) => m.id === event.message!.id)
-          ? messages.map((m) => (m.id === event.message!.id ? event.message! : m))
-          : [...messages, event.message];
-      } else if (event.type === 'message:done' && event.message) {
-        messages = messages.some((m) => m.id === event.message!.id)
-          ? messages.map((m) => (m.id === event.message!.id ? event.message! : m))
-          : [...messages, event.message];
-        streamingMessageId = null;
-        if (activeSessionId) {
-          sessionMgr.saveMessage(activeSessionId, event.message).catch((e) => console.warn('[MaiStack]', e));
-          // Persist Claude CLI session ID for future --resume
-          if (event.sessionId) {
-            const idx = sessions.findIndex((s) => s.id === activeSessionId);
-            if (idx !== -1 && !sessions[idx].claudeSessionId) {
-              sessions = sessions.map((s, i) =>
-                i === idx ? { ...s, claudeSessionId: event.sessionId } : s,
-              );
-              sessionMgr.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e) => console.warn('[MaiStack]', e));
-            }
-          }
+    // Use derived values inside effect
+    const currentEngine = engine;
+    const currentEventProcessor = eventProcessor;
+
+    const unsubEngine = currentEngine.onEvent((event) => {
+      const newState = currentEventProcessor.processEvent(
+        event,
+        { messages, streamingMessageId, chatError },
+        activeSessionId,
+        sessions
+      );
+
+      messages = newState.messages;
+      streamingMessageId = newState.streamingMessageId;
+      chatError = newState.chatError;
+
+      // Track token speed during streaming
+      if (event.type === 'message:start') {
+        streamStartTime = Date.now();
+        tokenSpeed = null;
+      } else if (event.type === 'message:chunk' && event.chunk?.type === 'text' && streamStartTime > 0) {
+        const elapsed = (Date.now() - streamStartTime) / 1000;
+        if (elapsed > 0.5) {
+          // Rough estimate: ~4 chars per token
+          const totalChars = messages.reduce((sum: number, m) => {
+            if (m.role === 'assistant') return sum + m.content.length;
+            return sum;
+          }, 0) + (event.chunk.text?.length || 0);
+          const estimatedTokens = Math.round(totalChars / 4);
+          tokenSpeed = Math.round(estimatedTokens / elapsed);
         }
-      } else if (event.type === 'message:error') {
-        streamingMessageId = null;
-        chatError = event.error ?? 'An error occurred';
+      } else if (event.type === 'message:done') {
+        tokenSpeed = null;
+      }
+
+      // Sync session state for ClaudeSessionId persistence
+      if (event.type === 'message:done' && event.sessionId && activeSessionId) {
+        const idx = sessions.findIndex((s) => s.id === activeSessionId);
+        if (idx !== -1 && !sessions[idx].claudeSessionId) {
+          sessions = sessions.map((s, i) =>
+            i === idx ? { ...s, claudeSessionId: event.sessionId } : s
+          );
+        }
       }
     });
     return () => {
@@ -159,30 +190,35 @@
     };
   });
 
-  // ── Session management ───────────────────────────────────────────────────────
+  // ── Session management (via SessionOrchestrator) ───────────────────────────
   async function ensureSession(): Promise<string> {
     if (activeSessionId) return activeSessionId;
-    const meta = await sessionMgr.createSession(provider.id);
-    sessions = [meta, ...sessions];
-    activeSessionId = meta.id;
-    return meta.id;
+    const orchestrator = sessionOrchestrator;
+    const result = await orchestrator.handleNewChat(
+      { sessions, activeSessionId },
+      provider.id,
+      streamingMessageId
+    );
+    sessions = result.sessions;
+    activeSessionId = result.activeSessionId;
+    return result.activeSessionId!;
   }
 
   async function handleNewChat() {
     if (loadingSession) return;
-    // Stop any ongoing stream
-    if (streamingMessageId && activeSessionId) {
-      engine.cancelMessage(activeSessionId);
-    }
     loadingSession = true;
     try {
-      const meta = await sessionMgr.createSession(provider.id);
-      sessions = [meta, ...sessions];
-      activeSessionId = meta.id;
+      const orchestrator = sessionOrchestrator;
+      const result = await orchestrator.handleNewChat(
+        { sessions, activeSessionId },
+        provider.id,
+        activeSessionId
+      );
+      sessions = result.sessions;
+      activeSessionId = result.activeSessionId;
       messages = [];
       chatError = null;
       streamingMessageId = null;
-      engine.clearHistory(meta.id);
     } catch {
       chatError = 'Failed to create new chat session';
     } finally {
@@ -191,19 +227,23 @@
   }
 
   async function handleLoadSession(sessionId: string) {
-    if (loadingSession || sessionId === activeSessionId) return;
-    if (streamingMessageId && activeSessionId) {
-      engine.cancelMessage(activeSessionId);
-      streamingMessageId = null;
-    }
+    if (loadingSession) return;
     loadingSession = true;
     chatError = null;
     try {
-      const session = await sessionMgr.loadSession(sessionId);
-      if (session) {
-        activeSessionId = session.id;
-        messages = [...session.messages];
-        engine.replaceHistory(sessionId, session.messages);
+      const orchestrator = sessionOrchestrator;
+      const result = await orchestrator.handleLoadSession(
+        { sessions, activeSessionId },
+        sessionId,
+        activeSessionId
+      );
+      if (result) {
+        sessions = result.sessions;
+        activeSessionId = result.activeSessionId;
+        const session = await sessionMgr.loadSession(sessionId);
+        if (session) {
+          messages = [...session.messages];
+        }
       }
     } catch {
       chatError = 'Failed to load session';
@@ -214,39 +254,36 @@
 
   // ── Session rename + favorite ─────────────────────────────────────────────────
   async function handleRenameSession(sessionId: string, newTitle: string): Promise<void> {
-    const title = newTitle.trim();
-    if (!title) return;
-    sessions = sessions.map((s) => s.id === sessionId ? { ...s, title } : s);
-    sessionMgr.updateMeta(sessionId, { title }).catch((e) =>
-      console.warn('[MaiStack] rename failed:', e)
+    const orchestrator = sessionOrchestrator;
+    const result = await orchestrator.handleRenameSession(
+      { sessions, activeSessionId },
+      sessionId,
+      newTitle
     );
+    sessions = result.sessions;
   }
 
   async function handleToggleFavorite(sessionId: string): Promise<void> {
-    const idx = sessions.findIndex((s) => s.id === sessionId);
-    if (idx === -1) return;
-    const newFav = !(sessions[idx].favorite ?? false);
-    const updated = sessions.map((s) => s.id === sessionId ? { ...s, favorite: newFav } : s);
-    updated.sort((a, b) => {
-      const aF = a.favorite ?? false, bF = b.favorite ?? false;
-      if (aF !== bF) return aF ? -1 : 1;
-      return b.updatedAt - a.updatedAt;
-    });
-    sessions = updated;
-    sessionMgr.updateMeta(sessionId, { favorite: newFav }).catch((e) =>
-      console.warn('[MaiStack] favorite failed:', e)
+    const orchestrator = sessionOrchestrator;
+    const result = await orchestrator.handleToggleFavorite(
+      { sessions, activeSessionId },
+      sessionId
     );
+    sessions = result.sessions;
   }
 
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
-    if (isStreaming) return;  // guard: block concurrent sends
-    chatError = null;
+    if (isStreaming) return;
+    const errorCleared = eventProcessor.clearError({ messages, streamingMessageId, chatError });
+    chatError = errorCleared.chatError;
+
     let convId: string;
     try {
       convId = await ensureSession();
     } catch {
-      chatError = 'Could not start session';
+      const errorState = eventProcessor.setError({ messages, streamingMessageId, chatError }, 'Could not start session');
+      chatError = errorState.chatError;
       return;
     }
 
@@ -264,15 +301,13 @@
     sessionMgr.saveMessage(convId, userMsg).catch((e) => console.warn('[MaiStack]', e));
 
     // Update session title from first user message
-    if (sessions.length > 0) {
-      const sessionIdx = sessions.findIndex((s) => s.id === convId);
-      if (sessionIdx !== -1 && sessions[sessionIdx].messageCount === 0) {
-        const titlePreview = text.slice(0, 60) + (text.length > 60 ? '...' : '');
-        sessions = sessions.map((s, i) =>
-          i === sessionIdx ? { ...s, title: titlePreview, messageCount: s.messageCount + 1 } : s,
-        );
-      }
-    }
+    const orchestrator = sessionOrchestrator;
+    const sessionResult = await orchestrator.updateSessionTitleFromFirstMessage(
+      { sessions, activeSessionId },
+      convId,
+      text
+    );
+    sessions = sessionResult.sessions;
 
     // Pass resumeId if the active session has a claudeSessionId from a prior exchange
     const activeMeta = sessions.find((s) => s.id === convId);
@@ -348,12 +383,15 @@
   // ── Session browser controls ──────────────────────────────────────────────────
   async function handleDeleteSession(sessionId: string): Promise<void> {
     try {
-      await sessionMgr.deleteSession(sessionId);
-      sessions = sessions.filter((s) => s.id !== sessionId);
-      if (activeSessionId === sessionId) {
-        activeSessionId = null;
+      const orchestrator = sessionOrchestrator;
+      const result = await orchestrator.handleDeleteSession(
+        { sessions, activeSessionId },
+        sessionId
+      );
+      sessions = result.sessions;
+      activeSessionId = result.activeSessionId;
+      if (activeSessionId === null) {
         messages = [];
-        engine.clearHistory(sessionId);
       }
     } catch {
       // best-effort
@@ -377,11 +415,18 @@
     } catch {
       sessions = [];
     }
+    // Fetch git branch for footer metrics
+    try {
+      const gitAdapter = new ShellGitAdapter(MAIS_ROOT);
+      const status = await gitAdapter.status();
+      gitBranch = status.branch;
+    } catch {
+      // Silently fail - git not available
+    }
   });
 
   onDestroy(() => {
-    unsubTheme();
-    // unsubEngine is managed by $effect above (auto-cleaned on destroy).
+    // unsubTheme + unsubEngine are managed by $effect (auto-cleaned on destroy).
     if (activeSessionId) {
       engine.cancelMessage(activeSessionId);
     }
@@ -400,7 +445,6 @@
   <Sidebar
     {sessions}
     {activeSessionId}
-    {loadingSession}
     onNewChat={handleNewChat}
     onLoadSession={handleLoadSession}
     onRenameSession={handleRenameSession}
@@ -415,69 +459,18 @@
   />
 
   <div class="maistack-main">
-    <!-- Toolbar -->
-    <div class="maistack-toolbar">
-      <button
-        class="maistack-toolbar-btn"
-        onclick={() => (sessionBrowserVisible = true)}
-        aria-label="Browse all sessions"
-        title="Browse sessions"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        Sessions
-      </button>
-      <button
-        class="maistack-toolbar-btn"
-        onclick={handleOpenGit}
-        aria-label="Open Git window"
-        title="Open Git"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
-        Git
-      </button>
-      <div class="maistack-toolbar-spacer"></div>
-
-      <!-- Active provider button — opens ProviderSettings -->
-      <button
-        class="maistack-toolbar-btn maistack-toolbar-btn--provider"
-        onclick={() => (providerSettingsOpen = true)}
-        aria-label="Configure AI provider: {activeProviderLabel}"
-        title="Configure AI provider"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M2 12h2M20 12h2"/></svg>
-        {activeProviderLabel}
-      </button>
-
-      <!-- Dark/light theme toggle -->
-      <button
-        class="maistack-toolbar-btn"
-        onclick={handleThemeToggle}
-        aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-        aria-pressed={theme === 'dark'}
-        title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
-      >
-        {#if theme === 'dark'}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        {:else}
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        {/if}
-      </button>
-
-      <button
-        class="maistack-toolbar-btn"
-        class:maistack-toolbar-btn--active={runPanelVisible}
-        onclick={() => (runPanelVisible = !runPanelVisible)}
-        aria-label="Toggle run panel"
-        aria-pressed={runPanelVisible}
-        title="Toggle run panel"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        Run
-        {#if runProcesses.some((p) => p.status === 'running')}
-          <span class="maistack-toolbar-badge" aria-label="Processes running"></span>
-        {/if}
-      </button>
-    </div>
+    <!-- Toolbar extracted to MaiStackHeader -->
+    <MaiStackHeader
+      runPanelVisible={runPanelVisible}
+      runProcessCount={runProcesses.filter((p) => p.status === 'running').length}
+      activeProviderLabel={activeProviderLabel}
+      {theme}
+      onOpenSessions={() => (sessionBrowserVisible = true)}
+      onOpenGit={handleOpenGit}
+      onOpenProviderSettings={() => (providerSettingsOpen = true)}
+      onThemeToggle={handleThemeToggle}
+      onToggleRunPanel={() => (runPanelVisible = !runPanelVisible)}
+    />
 
     <div class="maistack-body">
       {#key activeSessionId ?? 'empty-session'}
@@ -492,6 +485,9 @@
         onStop={handleStop}
         disabled={loadingSession}
         streaming={isStreaming}
+        {gitBranch}
+        {tokenSpeed}
+        messageCount={messages.length}
       />
     </div>
 
@@ -553,77 +549,6 @@
     flex-direction: column;
     overflow: hidden;
     min-width: 0;
-  }
-
-  /* Toolbar */
-  .maistack-toolbar {
-    display: flex;
-    align-items: center;
-    gap: 3px;
-    padding: 5px 10px;
-    border-bottom: 1px solid var(--ms-border, #E4E4E7);
-    background: var(--ms-surface, #fff);
-    flex-shrink: 0;
-    box-shadow: 0 1px 0 var(--ms-border, #E4E4E7);
-  }
-
-  .maistack-toolbar-spacer { flex: 1; }
-
-  .maistack-toolbar-btn {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    color: var(--ms-text-secondary, #71717A);
-    font-size: 11.5px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background var(--ms-transition), color var(--ms-transition), border-color var(--ms-transition);
-    white-space: nowrap;
-    position: relative;
-  }
-
-  .maistack-toolbar-btn:hover {
-    background: var(--ms-surface-alt, #F4F4F5);
-    color: var(--ms-text, #18181B);
-    border-color: var(--ms-border, #E4E4E7);
-  }
-
-  .maistack-toolbar-btn--active {
-    background: var(--ms-orange-dim, rgba(242, 101, 34, 0.10));
-    color: var(--ms-orange, #F26522);
-    border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
-  }
-
-  .maistack-toolbar-btn--provider {
-    border-color: var(--ms-border, #E4E4E7);
-    background: var(--ms-surface-alt, #F4F4F5);
-    font-weight: 600;
-    color: var(--ms-text, #18181B);
-  }
-
-  .maistack-toolbar-btn--provider:hover {
-    border-color: var(--ms-orange-border, rgba(242, 101, 34, 0.25));
-    color: var(--ms-orange, #F26522);
-  }
-
-  .maistack-toolbar-btn:focus-visible {
-    outline: 2px solid var(--ms-orange, #F26522);
-    outline-offset: 1px;
-  }
-
-  .maistack-toolbar-badge {
-    position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--ms-badge-running, #3b82f6);
-    animation: ms-pulse 1.2s ease-in-out infinite;
   }
 
   /* Body: chat + input */

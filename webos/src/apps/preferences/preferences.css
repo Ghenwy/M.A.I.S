@@ -1,0 +1,95 @@
+/* Shared styles for Preferences app */
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: var(--os-space-2) var(--os-space-4) 0;
+  border-bottom: 1px solid var(--os-border-subtle);
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: var(--os-space-2) var(--os-space-3);
+  font-family: var(--os-font-ui);
+  font-size: var(--os-text-sm);
+  font-weight: var(--os-weight-medium);
+  color: var(--os-text-secondary);
+  cursor: pointer;
+  margin-bottom: -1px;
+  transition: color var(--os-dur-fast) var(--os-ease-default),
+              border-color var(--os-dur-fast) var(--os-ease-default);
+}
+
+.tab-btn.active {
+  color: var(--os-accent);
+  border-bottom-color: var(--os-accent);
+}
+
+/* ── Content ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--os-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--os-space-5);
+}
+
+/* ── Theme row ── */
+.theme-row {
+  display: flex;
+  gap: var(--os-space-3);
+}
+
+/* ── Dock position ── */
+.dock-row {
+  display: flex;
+  gap: var(--os-space-2);
+}
+
+.dock-btn {
+  background: var(--os-surface-raised);
+  border: 1px solid var(--os-border-subtle);
+  border-radius: var(--os-radius-sm);
+  padding: var(--os-space-2) var(--os-space-3);
+  font-family: var(--os-font-ui);
+  font-size: var(--os-text-sm);
+  color: var(--os-text-primary);
+  cursor: pointer;
+  transition: border-color var(--os-dur-fast) var(--os-ease-default),
+              background var(--os-dur-fast) var(--os-ease-default);
+}
+
+.dock-btn.selected {
+  border-color: var(--os-accent);
+  background: var(--os-accent-subtle);
+  color: var(--os-accent);
+}
+
+.dock-btn:hover:not(.selected) {
+  background: var(--os-surface-hover);
+}
+
+/* ── Badge ── */
+.badge-todo {
+  font-size: 10px;
+  font-weight: var(--os-weight-medium);
+  text-transform: none;
+  letter-spacing: 0;
+  background: var(--os-warning-subtle, rgba(255, 165, 0, 0.12));
+  color: var(--os-warning, #e6a817);
+  border: 1px solid currentColor;
+  border-radius: var(--os-radius-sm);
+  padding: 1px 6px;
+}
+
+/* ── Responsive ── */
+@media (prefers-reduced-motion: reduce) {
+  .tab-btn, .dock-btn {
+    transition: none;
+  }
+}
