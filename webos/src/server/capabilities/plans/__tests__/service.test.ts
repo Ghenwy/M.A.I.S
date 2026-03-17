@@ -6,25 +6,8 @@ import * as path from 'node:path';
 import { execSync } from 'node:child_process';
 
 // Import functions to test
-import {
-  readPlanJson,
-  extractAgentsFromPlanJson,
-  countSubphases,
-  determinePlanStatusFromJson,
-  computeConfidence,
-  loadAllPlans,
-  getPlanListPayload,
-  getPlanAnalyticsPayload,
-  getPlanWorkloadPayload,
-  archiveStalePlans,
-  getExecutorStatusPayload,
-  deletePlan,
-  writeStatusOverride,
-  removeStatusOverride,
-  findPlanFilePath,
-  loadMarkdownPlans,
-  loadPlanCreatorPlans,
-} from '../service';
+// Import the functions as module exports
+import * as plansService from '../service';
 
 // Mock external dependencies - use vi.fn() directly
 vi.mock('node:fs');
@@ -59,18 +42,18 @@ describe('Plans Service - Core Functions', () => {
   describe('readPlanJson', () => {
     it('should parse valid JSON file', async () => {
       const mockData = { plan_id: 'test-plan', status: 'completed' };
-      vi.mocked(fsp.readFile).mockResolvedValue(JSON.stringify(mockData));
+      fsp.readFile.mockResolvedValue(JSON.stringify(mockData));
 
-      const result = await readPlanJson('/test/path.json');
+      const result = await plansService.readPlanJson('/test/path.json');
 
       expect(result).toEqual(mockData);
       expect(fsp.readFile).toHaveBeenCalledWith('/test/path.json', 'utf-8');
     });
 
     it('should return null on JSON parse error', async () => {
-      vi.mocked(fsp.readFile).mockResolvedValue('invalid json {');
+      fsp.readFile.mockResolvedValue('invalid json {');
 
-      const result = await readPlanJson('/test/path.json');
+      const result = await plansService.readPlanJson('/test/path.json');
 
       expect(result).toBeNull();
     });
@@ -78,7 +61,7 @@ describe('Plans Service - Core Functions', () => {
     it('should return null on file read error', async () => {
       fsp.readFile.mockRejectedValue(new Error('File not found'));
 
-      const result = await readPlanJson('/test/path.json');
+      const result = await plansService.readPlanJson('/test/path.json');
 
       expect(result).toBeNull();
     });
@@ -94,7 +77,7 @@ describe('Plans Service - Core Functions', () => {
         }
       };
 
-      const result = extractAgentsFromPlanJson(data);
+      const result = plansService.extractAgentsFromPlanJson(data);
 
       expect(result).toEqual(['mais_front_one', 'mais_back_two', 'mais_qa_three']);
     });
@@ -117,7 +100,7 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      const result = extractAgentsFromPlanJson(data);
+      const result = plansService.extractAgentsFromPlanJson(data);
 
       expect(result).toEqual(['mais_front_one', 'mais_back_two', 'mais_qa_three']);
     });
@@ -125,7 +108,7 @@ describe('Plans Service - Core Functions', () => {
     it('should handle missing agent_assignment_summary and phases', () => {
       const data = {};
 
-      const result = extractAgentsFromPlanJson(data);
+      const result = plansService.extractAgentsFromPlanJson(data);
 
       expect(result).toEqual([]);
     });
@@ -138,7 +121,7 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      const result = extractAgentsFromPlanJson(data);
+      const result = plansService.extractAgentsFromPlanJson(data);
 
       expect(result).toEqual([]);
     });
@@ -154,7 +137,7 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      const result = countSubphases(data);
+      const result = plansService.countSubphases(data);
 
       expect(result).toBe(5);
     });
@@ -162,7 +145,7 @@ describe('Plans Service - Core Functions', () => {
     it('should handle missing phases', () => {
       const data = {};
 
-      const result = countSubphases(data);
+      const result = plansService.countSubphases(data);
 
       expect(result).toBe(0);
     });
@@ -175,7 +158,7 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      const result = countSubphases(data);
+      const result = plansService.countSubphases(data);
 
       expect(result).toBe(0);
     });
@@ -184,28 +167,28 @@ describe('Plans Service - Core Functions', () => {
   describe('determinePlanStatusFromJson', () => {
     it('should map completed status', () => {
       const data = { status: 'completed' };
-      expect(determinePlanStatusFromJson(data)).toBe('completed');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('completed');
 
       data.status = 'done';
-      expect(determinePlanStatusFromJson(data)).toBe('completed');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('completed');
     });
 
     it('should map cancelled status', () => {
       const data = { status: 'cancelled' };
-      expect(determinePlanStatusFromJson(data)).toBe('cancelled');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('cancelled');
     });
 
     it('should map awaiting_approval status', () => {
       const data = { status: 'awaiting_approval' };
-      expect(determinePlanStatusFromJson(data)).toBe('awaiting_approval');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('awaiting_approval');
     });
 
     it('should map in_progress status', () => {
       const data = { status: 'in_progress' };
-      expect(determinePlanStatusFromJson(data)).toBe('in_progress');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('in_progress');
 
       data.status = 'active';
-      expect(determinePlanStatusFromJson(data)).toBe('in_progress');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('in_progress');
     });
 
     it('should infer completed from subphases', () => {
@@ -220,17 +203,17 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      expect(determinePlanStatusFromJson(data)).toBe('completed');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('completed');
     });
 
     it('should default to in_progress for empty status', () => {
       const data = { status: '' };
-      expect(determineStatusFromJson(data)).toBe('in_progress');
+      expect(plansService.determinePlanStatusFromJson(data)).toBe('in_progress');
     });
 
     it('should default to in_progress for unknown status', () => {
       const data = { status: 'unknown' };
-      expect(determinePlanStatusFromJson(data)).toBe('in_progress');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('in_progress');
     });
 
     it('should handle mixed subphase statuses', () => {
@@ -245,7 +228,7 @@ describe('Plans Service - Core Functions', () => {
         ]
       };
 
-      expect(determinePlanStatusFromJson(data)).toBe('in_progress');
+      expect(plansService.plansService.determinePlanStatusFromJson(data)).toBe('in_progress');
     });
   });
 
@@ -260,7 +243,7 @@ describe('Plans Service - Core Functions', () => {
         intentCount: 5
       };
 
-      const result = computeConfidence(plan);
+      const result = plansService.computeConfidence(plan);
 
       // Base: 0.6
       // Scope PoC: +0.12
@@ -281,7 +264,7 @@ describe('Plans Service - Core Functions', () => {
         intentCount: 1
       };
 
-      const result = computeConfidence(plan);
+      const result = plansService.computeConfidence(plan);
 
       // Base: 0.6
       // Scope Enterprise: -0.05
@@ -328,7 +311,7 @@ describe('Plans Service - Core Functions', () => {
         intentCount: 5
       };
 
-      const result = computeConfidence(plan);
+      const result = plansService.computeConfidence(plan);
 
       // Base: 0.6
       // Scope unknown: +0.03
@@ -358,12 +341,12 @@ describe('Plans Service - Integration Functions', () => {
         status: 'completed'
       };
 
-      vi.mocked(fsp.readdir).mockResolvedValue([
+      fsp.readdir.mockResolvedValue([
         { isDirectory: () => true, name: 'plan-1' } as fs.Dirent,
         { isDirectory: () => false, name: 'file.txt' } as fs.Dirent
       ]);
 
-      vi.mocked(fsp.readFile).mockResolvedValue(JSON.stringify(mockData));
+      fsp.readFile.mockResolvedValue(JSON.stringify(mockData));
 
       const result = await loadPlanCreatorPlans(mockMaisRoot);
 
@@ -384,7 +367,7 @@ describe('Plans Service - Integration Functions', () => {
     });
 
     it('should skip invalid JSON files', async () => {
-      vi.mocked(fsp.readdir).mockResolvedValue([
+      fsp.readdir.mockResolvedValue([
         { isDirectory: () => true, name: 'plan-1' }
       ]);
 
@@ -401,13 +384,13 @@ describe('Plans Service - Integration Functions', () => {
       const mockContent = '# Test Plan\nScope: MVP\n';
       const mockStat = { mtime: new Date() };
 
-      vi.mocked(fsp.readdir).mockResolvedValue([
+      fsp.readdir.mockResolvedValue([
         { isFile: () => true, name: 'test.md' },
         { isFile: () => false, name: 'dir' }
       ]);
 
-      vi.mocked(fsp.readFile).mockResolvedValue(mockContent);
-      vi.mocked(fsp.stat).mockResolvedValue(mockStat);
+      fsp.readFile.mockResolvedValue(mockContent);
+      fsp.stat.mockResolvedValue(mockStat);
 
       const result = await loadMarkdownPlans('/test/dir');
 
@@ -417,7 +400,7 @@ describe('Plans Service - Integration Functions', () => {
     });
 
     it('should handle read errors gracefully', async () => {
-      vi.mocked(fsp.readdir).mockResolvedValue([
+      fsp.readdir.mockResolvedValue([
         { isFile: () => true, name: 'test.md' }
       ]);
 
@@ -477,9 +460,9 @@ describe('Plans Service - Integration Functions', () => {
       const mockFilePath = '/test/path.md';
       const mockStat = { isDirectory: () => false };
 
-      vi.mocked(fsp.access).mockResolvedValue();
-      vi.mocked(fsp.stat).mockResolvedValue(mockStat);
-      vi.mocked(fsp.unlink).mockResolvedValue();
+      fsp.access.mockResolvedValue();
+      fsp.stat.mockResolvedValue(mockStat);
+      fsp.unlink.mockResolvedValue();
       vi.mocked(removeStatusOverride).mockResolvedValue();
 
       await deletePlan(mockMaisRoot, 'test-plan');
@@ -492,8 +475,8 @@ describe('Plans Service - Integration Functions', () => {
       const mockDirPath = '/test/dir';
       const mockStat = { isDirectory: () => true };
 
-      vi.mocked(fsp.access).mockResolvedValue();
-      vi.mocked(fsp.stat).mockResolvedValue(mockStat);
+      fsp.access.mockResolvedValue();
+      fsp.stat.mockResolvedValue(mockStat);
       vi.mocked(fsp.rm).mockResolvedValue();
       vi.mocked(removeStatusOverride).mockResolvedValue();
 
@@ -718,7 +701,7 @@ describe('Plans Service - Integration Functions', () => {
 
     it('should return stale when toon file is old', async () => {
       const oldStat = { mtimeMs: Date.now() - 11 * 60 * 1000 };
-      vi.mocked(fsp.stat).mockResolvedValue(oldStat);
+      fsp.stat.mockResolvedValue(oldStat);
       vi.mocked(loadAllPlans).mockResolvedValue([]);
 
       const result = await getExecutorStatusPayload(mockMaisRoot);
@@ -730,8 +713,8 @@ describe('Plans Service - Integration Functions', () => {
       const recentStat = { mtimeMs: Date.now() - 5 * 60 * 1000 };
       const mockContent = { plan_id: 'active-plan', status: 'in_progress' };
 
-      vi.mocked(fsp.stat).mockResolvedValue(recentStat);
-      vi.mocked(fsp.readFile).mockResolvedValue(JSON.stringify(mockContent));
+      fsp.stat.mockResolvedValue(recentStat);
+      fsp.readFile.mockResolvedValue(JSON.stringify(mockContent));
       vi.mocked(loadAllPlans).mockResolvedValue([
         { planId: 'last-completed', projectName: 'Last Completed', status: 'completed', createdAt: '2023-01-01T00:00:00.000Z' }
       ]);
@@ -753,7 +736,7 @@ describe('Plans Service - Integration Functions', () => {
   describe('Status Override Functions', () => {
     it('should write status override', async () => {
       const mockOverrides = {};
-      vi.mocked(fsp.readFile).mockResolvedValue('{}');
+      fsp.readFile.mockResolvedValue('{}');
 
       await writeStatusOverride(mockMaisRoot, 'test-plan', 'completed');
 
@@ -769,7 +752,7 @@ describe('Plans Service - Integration Functions', () => {
     });
 
     it('should remove status override', async () => {
-      vi.mocked(fsp.readFile).mockResolvedValue(JSON.stringify({
+      fsp.readFile.mockResolvedValue(JSON.stringify({
         'test-plan': { status: 'completed', updatedAt: '2023-01-01T00:00:00.000Z' }
       }));
 
@@ -783,7 +766,7 @@ describe('Plans Service - Integration Functions', () => {
     });
 
     it('should not remove non-existent override', async () => {
-      vi.mocked(fsp.readFile).mockResolvedValue('{}');
+      fsp.readFile.mockResolvedValue('{}');
 
       await removeStatusOverride(mockMaisRoot, 'non-existent');
 
