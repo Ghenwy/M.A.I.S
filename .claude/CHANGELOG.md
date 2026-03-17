@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-17 14:39 UTC                                                                   Total Commits: 641  
+|  Generated: 2026-03-17 15:21 UTC                                                                   Total Commits: 644  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 641 commits | 223 features | 184 fixes | Last: 17 mar 2026
+[R] 644 commits | 226 features | 184 fixes | Last: 17 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   267 commits  (38.1/day)
-|     Last 30d:  602 commits  (20.1/day)
-|     Last 90d:  641 commits  (7.1/day)
+|     Last 30d:  605 commits  (20.2/day)
+|     Last 90d:  644 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (91)
+|   [*] NEW (93)
 |   ------------------------------------------------------------------------
-|   [37d9ccf9] 09/03 - feat(game-changing-features): add HR-007 autopilot mode (v4.3)
 |   [cfa5b305] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [777f5183] 09/03 - feat(token-audit): implement 7 features for mais_token_audit
 |   [88d320a4] 09/03 - feat(script_fixer): add findings-filter.js and fix-metrics.js scripts
@@ -119,6 +118,9 @@
 |   [de9d4517] 17/03 - feat(webos): enterprise hardening - Security P0, CleanCode P0, Frontend P1
 |   [5ae94c83] 17/03 - feat(webos): P2 batches 1-2 complete - Security, CI, WebSocket, App Testing
 |   [840e8f62] 17/03 - feat(webos): P2 batch 3 complete - A11y Core enhancements
+|   [27c76e80] 17/03 - feat(webos): P2 batch 4 partial - Server Testing + CleanCode
+|   [08ec44fe] 17/03 - feat(webos): P2 batch 4 partial - Server Testing + CleanCode
+|   [bf023bdf] 17/03 - feat(webos): P2 batch 5 partial - A11y Extended + Mutation Setup
 |
 |   [!] FIX (98)
 |   ------------------------------------------------------------------------
@@ -260,10 +262,8 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (46)
+|   [~] CHORE (44)
 |   ------------------------------------------------------------------------
-|   [37c12afb] 09/03 - chore(deps): upgrade claude-agent-sdk to 0.2.71 and grammy to 1.41.1
-|   [c1e5daa6] 09/03 - chore(maintenance): clean up 66 orphan scripts, exclude 16 protected files
 |   [22b04ffe] 09/03 - chore(scripts): P3 hygiene pass (strict mode, owner headers, ASCII, parseFrontmatter dedup)
 |   [54a4f909] 09/03 - chore(changelog): update CHANGELOG + skills index post-fix
 |   [f0a8b6f5] 09/03 - chore(audit): full framework integrity sync -- 51 discrepancies resolved
@@ -324,10 +324,10 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 9 - 29 commit(s)
+|   [CAL] Mon, Mar 9 - 32 commit(s)
 |       [?] REFACTOR: 4
-|       [*] NEW: 18
-|       [~] CHORE: 2
+|       [*] NEW: 19
+|       [~] CHORE: 4
 |       [!] FIX: 5
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)

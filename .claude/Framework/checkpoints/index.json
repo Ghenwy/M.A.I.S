@@ -1,6 +1,30 @@
 {
   "checkpoints": [
     {
+      "id": "checkpoint-2026-03-17T15-22-14-032Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-17T15:22:14.032Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-17T15-22-14-020Z",
+      "label": "test-checkpoint-1773760934020",
+      "created_at": "2026-03-17T15:22:14.021Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-17T15-21-16-882Z",
+      "label": "old-test-checkpoint",
+      "created_at": "2026-03-17T15:21:16.882Z",
+      "files_count": 5
+    },
+    {
+      "id": "checkpoint-2026-03-17T15-21-16-863Z",
+      "label": "test-checkpoint-1773760876862",
+      "created_at": "2026-03-17T15:21:16.863Z",
+      "files_count": 5
+    },
+    {
       "id": "checkpoint-2026-03-17T12-57-22-756Z",
       "label": "old-test-checkpoint",
       "created_at": "2026-03-17T12:57:22.760Z",
@@ -95,31 +119,7 @@
       "label": "test-checkpoint-1773658661072",
       "created_at": "2026-03-16T10:57:41.073Z",
       "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T10-57-13-021Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-16T10:57:13.021Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T10-57-13-009Z",
-      "label": "test-checkpoint-1773658633008",
-      "created_at": "2026-03-16T10:57:13.009Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T10-56-21-149Z",
-      "label": "old-test-checkpoint",
-      "created_at": "2026-03-16T10:56:21.149Z",
-      "files_count": 5
-    },
-    {
-      "id": "checkpoint-2026-03-16T10-56-21-139Z",
-      "label": "test-checkpoint-1773658581139",
-      "created_at": "2026-03-16T10:56:21.140Z",
-      "files_count": 5
     }
   ],
-  "last_updated": "2026-03-17T12:57:22.765Z"
+  "last_updated": "2026-03-17T15:22:14.035Z"
 }

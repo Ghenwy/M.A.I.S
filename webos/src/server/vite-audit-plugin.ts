@@ -12,10 +12,37 @@
  * @version 1.0.0
  */
 import type { Plugin, ViteDevServer } from 'vite';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as http from 'node:http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
 import { loggingMiddleware } from './middleware/logging';
+
+const SCHEDULE_CONFIG_PATH = path.resolve(
+  process.cwd(),
+  '../.claude/Framework/config/mais-audit-schedule.json'
+);
+
+const REPORTS_DIR = path.resolve(
+  process.cwd(),
+  '../.claude/Framework/reports/mais-audit'
+);
+
+function readSchedulerConfig(): { enabled: boolean; interval?: string; time?: string } {
+  try {
+    const raw = fs.readFileSync(SCHEDULE_CONFIG_PATH, 'utf8');
+    return JSON.parse(raw) as { enabled: boolean; interval?: string; time?: string };
+  } catch {
+    return { enabled: false };
+  }
+}
+
+function writeSchedulerConfig(config: unknown): void {
+  const dir = path.dirname(SCHEDULE_CONFIG_PATH);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(SCHEDULE_CONFIG_PATH, JSON.stringify(config, null, 2), 'utf8');
+}
 
 // Types
 interface AuditRunRequest {
@@ -354,16 +381,28 @@ export function viteAuditPlugin(): Plugin {
         }
 
         const runId = match[1];
-        const run = activeRuns.get(runId);
 
+        // Try to load persisted report from disk first
+        const reportFile = path.join(REPORTS_DIR, `audit-${runId}.json`);
+        try {
+          const raw = fs.readFileSync(reportFile, 'utf8');
+          const reportData = JSON.parse(raw) as unknown;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: true, data: reportData }));
+          return;
+        } catch {
+          // Report not on disk — fall back to in-memory run
+        }
+
+        const run = activeRuns.get(runId);
         if (!run) {
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ ok: false, error: `Run '${runId}' not found`, correlation_id: getCorrelationId(req) }));
+          res.end(JSON.stringify({ ok: false, error: `Report '${runId}' not found`, correlation_id: getCorrelationId(req) }));
           return;
         }
 
-        // Return placeholder report (full implementation would load from storage)
+        // Return in-memory run data while audit is still active
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
@@ -373,20 +412,7 @@ export function viteAuditPlugin(): Plugin {
             scope: run.scope,
             options: run.options,
             status: run.status,
-            progress: run.progress.progress,
-            healthScore: {
-              overall: 0,
-              grade: '?',
-              dimensions: { tokens: 0, cleanCode: 0, quality: 0, security: 0 }
-            },
-            findings: [],
-            summary: {
-              totalFindings: 0,
-              bySeverity: { critical: 0, high: 0, medium: 0, low: 0 },
-              byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 }
-            },
-            remediation: [],
-            generatedAt: new Date().toISOString()
+            progress: run.progress.progress
           }
         }));
       });
@@ -400,16 +426,16 @@ export function viteAuditPlugin(): Plugin {
           return;
         }
 
-        // Return scheduler status (placeholder - would integrate with actual scheduler)
+        const schedulerConfig = readSchedulerConfig();
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
           data: {
-            enabled: false,
-            mode: 'disabled',
+            enabled: schedulerConfig.enabled,
+            mode: schedulerConfig.enabled ? 'active' : 'disabled',
             nextRun: null,
             lastRun: null,
-            interval: 'daily',
+            interval: schedulerConfig.interval ?? 'daily',
             scope: { type: 'mais', paths: ['.claude/'] }
           }
         }));
@@ -428,13 +454,14 @@ export function viteAuditPlugin(): Plugin {
         req.on('data', chunk => { body += chunk; });
         req.on('end', async () => {
           try {
-            const config = JSON.parse(body);
+            const config = JSON.parse(body) as unknown;
 
-            // Placeholder - would integrate with actual scheduler
-            console.log('[AuditPlugin] Scheduler config updated:', config);
+            // Persist config to disk
+            writeSchedulerConfig(config);
 
+            console.log('[AuditPlugin] Scheduler config persisted');
             res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ ok: true, data: { updated: true } }));
+            res.end(JSON.stringify({ ok: true, data: config }));
           } catch (error) {
             res.statusCode = 400;
             res.setHeader('Content-Type', 'application/json');
