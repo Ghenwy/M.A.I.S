@@ -161,7 +161,7 @@ export interface AuditProgress {
 }
 
 export interface WSMessage {
-  type: 'subscribe' | 'unsubscribe' | 'progress' | 'complete' | 'error';
+  type: 'subscribe' | 'unsubscribe' | 'progress' | 'complete' | 'error' | 'ping' | 'pong';
   runId?: string;
   data?: AuditProgress | AuditResult | { error: string };
 }

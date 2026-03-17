@@ -21,12 +21,16 @@ export class WebSocketAdapter implements WebSocketPort {
   private ws: WebSocket | null = null;
   private subscriptions: Map<string, Set<ProgressCallback>> = new Map();
   private reconnectAttempts: number = 0;
-  private maxReconnectAttempts: number = 3;
+  private consecutiveFailures: number = 0;
+  private maxReconnectAttempts: number = 10;
   private reconnectDelay: number = 1000;
   private pollingFallback: boolean = false;
   private pollingInterval: ReturnType<typeof setInterval> | null = null;
   private connectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private reconnectTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private healthCheckInterval: ReturnType<typeof setInterval> | null = null;
+  private lastPongTime: number = 0;
+  private lastSuccessfulConnection: number = 0;
 
   constructor(baseUrl: string = '') {
     // Determine WebSocket URL from HTTP base URL
@@ -58,13 +62,21 @@ export class WebSocketAdapter implements WebSocketPort {
         this.ws.onopen = () => {
           console.log('[WebSocketAdapter] Connected');
           this.reconnectAttempts = 0;
+          this.consecutiveFailures = 0;
+          this.lastSuccessfulConnection = Date.now();
           this.pollingFallback = false;
+          this.startHealthCheck();
           resolve();
         };
 
         this.ws.onmessage = (event) => {
           try {
             const message: WSMessage = JSON.parse(event.data);
+            // Handle pong response for health check
+            if (message.type === 'pong') {
+              this.lastPongTime = Date.now();
+              return;
+            }
             this.handleMessage(message);
           } catch (error) {
             console.error('[WebSocketAdapter] Failed to parse message:', error);
@@ -73,6 +85,7 @@ export class WebSocketAdapter implements WebSocketPort {
 
         this.ws.onerror = (error) => {
           console.error('[WebSocketAdapter] Error:', error);
+          this.consecutiveFailures++;
           if (this.reconnectAttempts === 0) {
             // First connection attempt failed, try fallback
             this.startPollingFallback();
@@ -81,19 +94,31 @@ export class WebSocketAdapter implements WebSocketPort {
         };
 
         this.ws.onclose = (event) => {
-          console.log('[WebSocketAdapter] Disconnected:', event.code);
+          console.log(`[WebSocketAdapter] Disconnected: code=${event.code} reason=${event.reason || 'none'} wasClean=${event.wasClean}`);
+
+          // Enhanced logging for error 1006 (abnormal closure)
+          if (event.code === 1006) {
+            console.error('[WebSocketAdapter] WebSocket error 1006: abnormal closure - connection lost without Close frame');
+            const uptime = this.lastSuccessfulConnection > 0
+              ? `${Math.round((Date.now() - this.lastSuccessfulConnection) / 1000)}s`
+              : 'unknown';
+            console.error(`[WebSocketAdapter] Last successful connection: ${uptime} ago`);
+            this.consecutiveFailures++;
+          }
+
           if (!event.wasClean && this.reconnectAttempts < this.maxReconnectAttempts) {
             this.scheduleReconnect();
           }
         };
 
-        // Timeout for initial connection
+        // Timeout for initial connection (increased to 10s for slow networks)
         this.connectionTimeoutId = setTimeout(() => {
           if (this.ws?.readyState !== WebSocket.OPEN) {
+            console.warn('[WebSocketAdapter] Connection timeout after 10000ms');
             this.startPollingFallback();
             resolve(); // Resolve to not block
           }
-        }, 5000);
+        }, 10000);
       } catch (error) {
         console.error('[WebSocketAdapter] Connection failed:', error);
         this.startPollingFallback();
@@ -116,6 +141,12 @@ export class WebSocketAdapter implements WebSocketPort {
     if (this.reconnectTimeoutId) {
       clearTimeout(this.reconnectTimeoutId);
       this.reconnectTimeoutId = null;
+    }
+
+    // Clear health check interval
+    if (this.healthCheckInterval) {
+      clearInterval(this.healthCheckInterval);
+      this.healthCheckInterval = null;
     }
 
     if (this.pollingInterval) {
@@ -187,34 +218,47 @@ export class WebSocketAdapter implements WebSocketPort {
       const progress = message.data as AuditProgress;
       const callbacks = this.subscriptions.get(message.runId);
       if (callbacks) {
-        for (const callback of callbacks) {
-          callback(progress);
-        }
+        callbacks.forEach(callback => callback(progress));
       }
     } else if (message.type === 'complete' && message.runId && message.data) {
       // Final progress with 100%
       const result = message.data as AuditProgress;
       const callbacks = this.subscriptions.get(message.runId);
       if (callbacks) {
-        for (const callback of callbacks) {
-          callback(result);
-        }
+        callbacks.forEach(callback => callback(result));
       }
     }
   }
 
   private scheduleReconnect(): void {
     this.reconnectAttempts++;
-    const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
 
-    console.log(`[WebSocketAdapter] Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`);
+    // Circuit breaker: after 5 consecutive failures, wait 60s
+    if (this.consecutiveFailures >= 5) {
+      console.warn('[WebSocketAdapter] Circuit breaker open: 5 consecutive failures detected');
+      console.warn('[WebSocketAdapter] Waiting 60s before next reconnection attempt');
+      this.reconnectTimeoutId = setTimeout(async () => {
+        this.consecutiveFailures = 0; // Reset after circuit breaker cooldown
+        this.scheduleReconnect();
+      }, 60000);
+      return;
+    }
+
+    // Exponential backoff with jitter
+    const baseDelay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
+    const jitter = Math.random() * 1000; // 0-1000ms randomization
+    const delay = Math.min(baseDelay + jitter, 30000); // Cap at 30s max
+
+    console.log(`[WebSocketAdapter] Reconnecting in ${Math.round(delay)}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
 
     this.reconnectTimeoutId = setTimeout(async () => {
       try {
         await this.connect();
       } catch (error) {
         console.error('[WebSocketAdapter] Reconnect failed:', error);
+        this.consecutiveFailures++;
         if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+          console.error('[WebSocketAdapter] Max reconnection attempts reached, switching to polling fallback');
           this.startPollingFallback();
         }
       }
@@ -229,21 +273,47 @@ export class WebSocketAdapter implements WebSocketPort {
 
     // Poll for progress updates every 2 seconds
     this.pollingInterval = setInterval(async () => {
-      for (const [runId, callbacks] of this.subscriptions) {
+      this.subscriptions.forEach(async (callbacks, runId) => {
         try {
           const response = await fetch(`${this.baseUrl}/api/audit/run/${runId}`);
           if (response.ok) {
             const data = await response.json();
             if (data.progress) {
-              for (const callback of callbacks) {
-                callback(data.progress);
-              }
+              callbacks.forEach(callback => callback(data.progress));
             }
           }
         } catch (error) {
           // Silently fail polling
         }
-      }
+      });
     }, 2000);
+  }
+
+  private startHealthCheck(): void {
+    // Clear any existing health check
+    if (this.healthCheckInterval) {
+      clearInterval(this.healthCheckInterval);
+    }
+
+    this.lastPongTime = Date.now();
+    console.log('[WebSocketAdapter] Starting health check ping/pong');
+
+    // Send ping every 30s
+    this.healthCheckInterval = setInterval(() => {
+      if (this.ws?.readyState === WebSocket.OPEN) {
+        this.send({ type: 'ping' });
+        console.log('[WebSocketAdapter] Health check ping sent');
+
+        // Check if pong received within 10s
+        setTimeout(() => {
+          const timeSinceLastPong = Date.now() - this.lastPongTime;
+          if (timeSinceLastPong > 10000) {
+            console.warn('[WebSocketAdapter] Health check failed: no pong received within 10s');
+            console.warn('[WebSocketAdapter] Closing connection and reconnecting');
+            this.ws?.close(1000, 'Health check timeout');
+          }
+        }, 10000);
+      }
+    }, 30000);
   }
 }
