@@ -16,6 +16,8 @@ import { LauncherService } from '../services/LauncherService';
 import { StateStore } from '../wm/StateStore';
 import { AudioService } from '../services/AudioService';
 import { MetricsService } from '../services/MetricsService';
+import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
+import { SettingsService } from '../services/SettingsService';
 
 // Type definitions for Svelte components
 type SvelteComponentConstructor = ReturnType<typeof mount>;
@@ -123,8 +125,15 @@ export async function initShell(
   mountTopPanel(root, bus);
   mountDock(root, bus);
 
+  // --- Settings Persistence ---
+  await SettingsService.init(vfs);
+  console.log('[Shell] SettingsService initialized');
+
   // --- Metrics Service (shared poll — TopPanel + VitalsBar subscribe) ---
   MetricsService.start();
+
+  // --- Notifications ---
+  NotificationService.init(bus);
 
   // --- Audio Service ---
   AudioService.init();
@@ -132,6 +141,9 @@ export async function initShell(
   bus.on('window:close', () => AudioService.play('window-close'));
   bus.on('notification:show', () => AudioService.play('notification'));
   bus.on('os:boot', () => AudioService.play('boot'));
+
+  // --- Keyboard Navigation (WCAG 2.1.2) ---
+  KeyboardNavigationService.init();
 
   // Resume AudioContext on first user gesture (autoplay policy compliance)
   const resumeAudioOnce = () => {
