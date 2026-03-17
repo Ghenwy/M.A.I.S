@@ -12,11 +12,23 @@
   import { SessionOrchestrator } from './domain/sessions/SessionOrchestrator';
   import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
   import type { Message } from './domain/chat/Message';
+  import { toMarkdown, toJSON, triggerDownload } from './domain/export/SessionExporter';
   import { randomUUID } from './utils/uuid';
   import { RunLauncher } from './domain/run/RunLauncher';
   import type { RunProcess } from './domain/run/RunLauncher';
-  import { createProvider, defaultProviderConfig } from './providers/ProviderFactory';
+  import { createProvider } from './providers/ProviderFactory';
   import type { ProviderConfig } from './providers/ProviderFactory';
+  import {
+    type ThemeMode,
+    type CheckStatus,
+    PROVIDER_MODEL_LABELS,
+    loadProviderConfig,
+    deriveActiveModelLabel,
+    buildSendOptions,
+    createUserMessage,
+    patchZaiCliSettings,
+  } from './domain/state/useMaiStackState';
+  import { estimateConversationTokens, getContextLimit } from './domain/state/useContextMetrics';
   import ChatPanel from './components/ChatPanel.svelte';
   import InputBar from './components/InputBar.svelte';
   import Sidebar from './components/Sidebar.svelte';
@@ -26,6 +38,11 @@
   import MaiStackHeader from './components/MaiStackHeader.svelte';
   import './maistack.css';
   import { ShellGitAdapter } from './providers/ShellGitAdapter';
+  import {
+    applySyntaxTheme,
+    getSyntaxThemeId,
+    type SyntaxThemeId,
+  } from './domain/themes/SyntaxThemes';
 
   interface Props {
     bus: EventBus;
@@ -33,8 +50,6 @@
   }
 
   const { bus, windowId }: Props = $props();
-
-  type ThemeMode = 'light' | 'dark';
 
   // ── Theme sync ──────────────────────────────────────────────────────────────
   let theme = $state<ThemeMode>((SettingsService.getSync('theme') as ThemeMode | null) ?? 'light');
@@ -49,20 +64,29 @@
     return unsubTheme;
   });
 
+  // ── Syntax theme ────────────────────────────────────────────────────────────
+  let syntaxTheme = $state<SyntaxThemeId>(getSyntaxThemeId());
+
+  // Ref to the maistack container element for scoped CSS var injection
+  let maistackEl = $state<HTMLElement | null>(null);
+
+  $effect(() => {
+    if (maistackEl) {
+      applySyntaxTheme(maistackEl, syntaxTheme);
+    }
+  });
+
+  function handleSyntaxThemeChange(id: SyntaxThemeId): void {
+    syntaxTheme = id;
+    SettingsService.set('maistack.syntaxTheme', id);
+  }
+
   // ── Provider + Engine ───────────────────────────────────────────────────────
   // MAIS project root is served from the express server cwd.
   const MAIS_ROOT =
     (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
     '/home/eco-user/projects/M.A.I.S';
 
-  // Provider config — load from SettingsService, merging with defaults so that
-  // newly added provider keys are always present even in persisted configs.
-  function loadProviderConfig(): ProviderConfig {
-    const stored = SettingsService.getSync('maistack.providerConfig') as ProviderConfig | null;
-    const defaults = defaultProviderConfig();
-    if (!stored) return defaults;
-    return { ...defaults, ...stored, providers: { ...defaults.providers, ...stored.providers } };
-  }
   let providerConfig = $state<ProviderConfig>(loadProviderConfig());
 
   let provider = $derived(createProvider(providerConfig));
@@ -87,8 +111,6 @@
   // Provider settings + theme
   let providerSettingsOpen = $state(false);
 
-  // Model chip: label + verification status
-  type CheckStatus = 'idle' | 'checking' | 'ok' | 'error';
   let providerCheckStatus = $state<CheckStatus>('idle');
 
   // ── Footer metrics state ────────────────────────────────────────────────────────────────────
@@ -101,22 +123,7 @@
   let sessionOrchestrator = $derived(new SessionOrchestrator({ sessionManager: sessionMgr, engine }));
   let eventProcessor = $derived(new EngineEventProcessor({ sessionManager: sessionMgr }));
 
-  const PROVIDER_MODEL_LABELS: Record<string, string> = {
-    'claude-cli': 'Claude CLI',
-    anthropic: 'Anthropic',
-    'openai-compat': 'OpenAI Compat',
-    glm: 'Z.AI Direct',
-    openrouter: 'OpenRouter',
-    'zai-claude-cli': 'Z.AI GLM',
-  };
-
-  const activeModelLabel = $derived.by(() => {
-    const pid = providerConfig.activeProvider;
-    const p = providerConfig.providers[pid];
-    const base = PROVIDER_MODEL_LABELS[pid] ?? pid;
-    const model = ('model' in p && p.model) ? p.model : '';
-    return model ? model : base;
-  });
+  const activeModelLabel = $derived(deriveActiveModelLabel(providerConfig));
 
   async function handleCheckProvider(): Promise<void> {
     if (providerCheckStatus === 'checking') return;
@@ -278,83 +285,48 @@
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
     if (isStreaming) return;
-    const errorCleared = eventProcessor.clearError({ messages, streamingMessageId, chatError });
-    chatError = errorCleared.chatError;
+    chatError = eventProcessor.clearError({ messages, streamingMessageId, chatError }).chatError;
 
     let convId: string;
     try {
       convId = await ensureSession();
     } catch {
-      // Session ensure failed: surface error and abort send
-      const errorState = eventProcessor.setError({ messages, streamingMessageId, chatError }, 'Could not start session');
-      chatError = errorState.chatError;
+      chatError = eventProcessor.setError({ messages, streamingMessageId, chatError }, 'Could not start session').chatError;
       return;
     }
 
-    // Append user message to UI immediately (optimistic)
-    const userMsg: Message = {
-      id: randomUUID(),
-      role: 'user',
-      content: text,
-      timestamp: Date.now(),
-      conversationId: convId,
-    };
+    const userMsg = createUserMessage(text, convId);
     messages = [...messages, userMsg];
-
-    // Persist user message
     sessionMgr.saveMessage(convId, userMsg).catch((e) => console.warn('[MaiStack]', e));
 
-    // Update session title from first user message
-    const orchestrator = sessionOrchestrator;
-    const sessionResult = await orchestrator.updateSessionTitleFromFirstMessage(
-      { sessions, activeSessionId },
-      convId,
-      text
+    const sessionResult = await sessionOrchestrator.updateSessionTitleFromFirstMessage(
+      { sessions, activeSessionId }, convId, text,
     );
     sessions = sessionResult.sessions;
 
-    // Pass resumeId if the active session has a claudeSessionId from a prior exchange
-    const activeMeta = sessions.find((s) => s.id === convId);
-    const sendOpts = activeMeta?.claudeSessionId ? { resumeId: activeMeta.claudeSessionId } : undefined;
-
     try {
-      await engine.sendMessage(text, convId, sendOpts);
+      await engine.sendMessage(text, convId, buildSendOptions(sessions, convId));
     } catch {
-      // Send error: ChatEngine emits message:error event, no handler needed here
+      // ChatEngine emits message:error event
     }
   }
 
   // ── Provider settings ─────────────────────────────────────────────────────────
   async function handleSaveProviderConfig(newConfig: ProviderConfig): Promise<void> {
-    // Cancel any active stream before switching provider.
     if (activeSessionId) {
       engine.cancelMessage(activeSessionId);
       streamingMessageId = null;
     }
-
-    const prev = providerConfig.activeProvider;
-    const next = newConfig.activeProvider;
-
-    // Patch settings.local.json when switching to/from Z.AI Claude Code GLM.
-    if (next === 'zai-claude-cli' && prev !== 'zai-claude-cli') {
-      await fetch('/api/zai/patch-cli-settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'glm', apiKey: newConfig.providers['zai-claude-cli'].apiKey }),
-      }).catch((e: unknown) => { console.warn('[ZaiCLI] patch failed:', e); });
-    } else if (prev === 'zai-claude-cli' && next !== 'zai-claude-cli') {
-      await fetch('/api/zai/patch-cli-settings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'restore' }),
-      }).catch((e: unknown) => { console.warn('[ZaiCLI] restore failed:', e); });
-    }
-
+    await patchZaiCliSettings(providerConfig.activeProvider, newConfig.activeProvider, newConfig);
     providerConfig = newConfig;
     SettingsService.set('maistack.providerConfig', newConfig as unknown as string);
   }
 
   const activeProviderLabel = $derived(provider.name);
+
+  // ── Context metrics ───────────────────────────────────────────────────────────
+  let contextTokens = $derived(estimateConversationTokens(messages));
+  let contextLimit = $derived(getContextLimit(providerConfig.activeProvider));
 
   // ── Theme toggle ──────────────────────────────────────────────────────────────
   function handleThemeToggle(): void {
@@ -402,6 +374,50 @@
     }
   }
 
+  async function handleExportSession(sessionId: string, format: 'md' | 'json'): Promise<void> {
+    try {
+      const meta = sessions.find((s) => s.id === sessionId);
+      if (!meta) return;
+
+      // Load messages for session from disk
+      let msgs: Message[] = [];
+      if (sessionId === activeSessionId) {
+        // Use in-memory messages if session is active
+        msgs = [...messages];
+      } else {
+        // Load from disk
+        const fullSession = await sessionMgr.loadSession(sessionId);
+        if (fullSession) {
+          msgs = fullSession.messages;
+        }
+      }
+
+      const exportableSession = {
+        title: meta.title,
+        createdAt: meta.createdAt,
+        updatedAt: meta.updatedAt,
+        providerId: meta.providerId,
+        messages: msgs,
+      };
+
+      // Sanitize filename: remove special chars
+      const safeTitle = meta.title.replace(/[^a-zA-Z0-9\-_]/g, '_');
+      const filename =
+        format === 'md'
+          ? `${safeTitle}_${Date.now()}.md`
+          : `${safeTitle}_${Date.now()}.json`;
+
+      if (format === 'md') {
+        triggerDownload(toMarkdown(exportableSession), filename, 'text/markdown');
+      } else {
+        triggerDownload(toJSON(exportableSession), filename, 'application/json');
+      }
+    } catch {
+      // Export failed: best-effort, no error UI required for this optional feature
+      console.warn('[MaiStack] Export failed for session:', sessionId);
+    }
+  }
+
   // ── Open Git window ───────────────────────────────────────────────────────────
   function handleOpenGit(): void {
     bus.emit('app:launch', { appId: 'maistack-git' });
@@ -446,6 +462,7 @@
   data-window-id={windowId}
   role="application"
   aria-label="MaiStack IDE"
+  bind:this={maistackEl}
 >
   <Sidebar
     {sessions}
@@ -470,11 +487,13 @@
       runProcessCount={runProcesses.filter((p) => p.status === 'running').length}
       activeProviderLabel={activeProviderLabel}
       {theme}
+      {syntaxTheme}
       onOpenSessions={() => (sessionBrowserVisible = true)}
       onOpenGit={handleOpenGit}
       onOpenProviderSettings={() => (providerSettingsOpen = true)}
       onThemeToggle={handleThemeToggle}
       onToggleRunPanel={() => (runPanelVisible = !runPanelVisible)}
+      onSyntaxThemeChange={handleSyntaxThemeChange}
     />
 
     <div class="maistack-body">
@@ -493,6 +512,8 @@
         {gitBranch}
         {tokenSpeed}
         messageCount={messages.length}
+        {contextTokens}
+        {contextLimit}
       />
     </div>
 
@@ -517,6 +538,7 @@
       onDeleteSession={handleDeleteSession}
       onRenameSession={handleRenameSession}
       onToggleFavorite={handleToggleFavorite}
+      onExportSession={handleExportSession}
       onClose={() => (sessionBrowserVisible = false)}
     />
   {/if}

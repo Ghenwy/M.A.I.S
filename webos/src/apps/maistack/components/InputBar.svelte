@@ -1,5 +1,6 @@
 <script lang="ts">
   import CommandAutocomplete from './CommandAutocomplete.svelte';
+  import ContextBar from './ContextBar.svelte';
 
   // InputBar: textarea + send/stop buttons.
   // - Auto-resizes textarea up to MAX_HEIGHT_PX.
@@ -16,6 +17,8 @@
     gitBranch?: string;
     tokenSpeed?: number | null;
     messageCount?: number;
+    contextTokens?: number;
+    contextLimit?: number;
   }
 
   const {
@@ -27,6 +30,8 @@
     gitBranch = '',
     tokenSpeed = null,
     messageCount = 0,
+    contextTokens = 0,
+    contextLimit = 128000,
   }: Props = $props();
 
   const MAX_HEIGHT_PX = 208;
@@ -201,7 +206,13 @@
         {#if messageCount > 0}
           <span class="input-bar-metric">~{messageCount}</span>
         {/if}
-        {#if gitBranch}
+        {#if contextTokens > 0 || contextLimit > 0}
+          <ContextBar
+            tokens={contextTokens}
+            limit={contextLimit}
+            {gitBranch}
+          />
+        {:else if gitBranch}
           <span class="input-bar-metric">{gitBranch}</span>
         {/if}
       </div>
