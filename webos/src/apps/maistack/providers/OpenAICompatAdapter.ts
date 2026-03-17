@@ -126,6 +126,7 @@ export class OpenAICompatAdapter implements ProviderAdapter {
             try {
               event = JSON.parse(data) as OpenAIStreamChunk;
             } catch {
+              // Malformed SSE event: skip and continue (graceful degradation)
               continue;
             }
 

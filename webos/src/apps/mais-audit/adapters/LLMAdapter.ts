@@ -6,7 +6,7 @@
  */
 
 import type { LLMPort } from '../domain/ports';
-import type { GapAnalysis, Finding, Recommendation } from '../domain/types';
+import type { GapAnalysis, Finding, Gap, Drift, Recommendation } from '../domain/types';
 
 interface GapAnalysisRequest {
   scope: { type: string; paths: string[] };
@@ -228,24 +228,24 @@ Output as JSON array of prioritized recommendations:
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
         return {
-          gaps: (parsed.gaps ?? []).map((g: any, i: number) => ({
+          gaps: (parsed.gaps ?? []).map((g: Partial<Gap>, i: number) => ({
             id: g.id || `G-${String(i + 1).padStart(3, '0')}`,
-            type: g.type || 'unknown',
+            type: g.type || 'missing_error_handling',
             severity: g.severity || 'medium',
             description: g.description || '',
             location: g.location,
             impact: g.impact || '',
-            suggestedFix: g.suggestedFix || g.suggestedFix
+            suggestedFix: g.suggestedFix
           })),
-          drifts: (parsed.drifts ?? []).map((d: any, i: number) => ({
+          drifts: (parsed.drifts ?? []).map((d: Partial<Drift>, i: number) => ({
             id: d.id || `D-${String(i + 1).padStart(3, '0')}`,
-            type: d.type || 'unknown',
+            type: d.type || 'config_drift',
             expected: d.expected || '',
             actual: d.actual || '',
             description: d.description || '',
             severity: d.severity || 'medium'
           })),
-          recommendations: (parsed.recommendations ?? []).map((r: any, i: number) => ({
+          recommendations: (parsed.recommendations ?? []).map((r: Partial<Recommendation>, i: number) => ({
             priority: r.priority ?? i + 1,
             action: r.action || '',
             impact: r.impact || '',
@@ -278,7 +278,7 @@ Output as JSON array of prioritized recommendations:
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
         if (Array.isArray(parsed)) {
-          return parsed.map((r: any, i: number) => ({
+          return parsed.map((r: Partial<Recommendation>, i: number) => ({
             priority: r.priority ?? i + 1,
             action: r.action || '',
             impact: r.impact || '',

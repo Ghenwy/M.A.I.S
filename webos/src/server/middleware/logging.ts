@@ -82,3 +82,4 @@ export function getLogs(): LogEntry[] {
 export function clearLogs(): void {
   logs.length = 0;
 }
+

@@ -129,6 +129,7 @@ export class OpenRouterAdapter implements ProviderAdapter {
             try {
               event = JSON.parse(data) as OpenRouterStreamChunk;
             } catch {
+              // Malformed SSE event: skip and continue (graceful degradation)
               continue;
             }
 

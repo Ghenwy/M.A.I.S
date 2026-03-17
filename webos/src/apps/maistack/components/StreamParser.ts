@@ -56,6 +56,7 @@ export function parseStreamChunk(line: string): StreamChunk | null {
   try {
     parsed = JSON.parse(trimmed) as Record<string, unknown>;
   } catch {
+    // Non-JSON line: skip malformed SSE chunks (graceful degradation)
     return null;
   }
 

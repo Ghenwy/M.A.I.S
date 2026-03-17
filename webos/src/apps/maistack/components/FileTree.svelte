@@ -87,6 +87,7 @@
       try {
         node.children = await fetchChildren(node.path, node.depth + 1);
       } catch {
+        // Directory read failed: mark as empty to prevent infinite retry
         node.children = [];
       }
     }
@@ -106,7 +107,7 @@
         parent.expanded = true;
         allNodes = [...allNodes];
       } catch {
-        // best effort
+        // Non-blocking refresh: UI remains functional on fetch failure
       }
     }
   }

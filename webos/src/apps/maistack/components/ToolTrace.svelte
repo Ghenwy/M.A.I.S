@@ -22,6 +22,7 @@
     try {
       return JSON.stringify(value, null, 2);
     } catch {
+      // Circular or unstringifiable value: fall back to toString
       return String(value);
     }
   }

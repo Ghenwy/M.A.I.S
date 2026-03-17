@@ -111,6 +111,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           try {
             sseEvent = JSON.parse(rawData) as typeof sseEvent;
           } catch {
+            // Malformed SSE JSON: skip line (graceful degradation)
             continue;
           }
 
@@ -261,10 +262,12 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           try {
             return [JSON.parse(line) as SessionLogRecord];
           } catch {
+            // Malformed log line: skip (partial log degradation)
             return [];
           }
         });
     } catch {
+      // Session read failed: return empty log (graceful degradation)
       return [];
     }
   }

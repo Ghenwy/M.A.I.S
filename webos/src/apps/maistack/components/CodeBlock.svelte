@@ -68,7 +68,7 @@
         copyTimer = null;
       }, 2000);
     } catch {
-      // Clipboard API not available — silent fail
+      // Clipboard API unavailable or denied: feature degrades gracefully
     }
   }
 

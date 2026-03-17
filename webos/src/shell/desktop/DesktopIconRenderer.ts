@@ -29,6 +29,7 @@ export class DesktopIconRenderer {
   private bus: EventBus;
   private dragController: DesktopIconDragController | null;
   private iconLabels: Map<string, string>;
+  private onSelectCallback: ((appId: string, cell: HTMLElement) => void) | null;
   private boundListeners: Map<string, TrackedListener> = new Map();
   private handlerIdCounter = 0;
 
@@ -36,12 +37,14 @@ export class DesktopIconRenderer {
     el: HTMLElement,
     bus: EventBus,
     dragController: DesktopIconDragController | null,
-    iconLabels: Map<string, string>
+    iconLabels: Map<string, string>,
+    onSelectCallback?: (appId: string, cell: HTMLElement) => void
   ) {
     this.el = el;
     this.bus = bus;
     this.dragController = dragController;
     this.iconLabels = iconLabels;
+    this.onSelectCallback = onSelectCallback || null;
   }
 
   /**
@@ -226,6 +229,11 @@ export class DesktopIconRenderer {
    * Select icon (highlight)
    */
   private selectIcon(appId: string, cell: HTMLElement): void {
+    // Call callback synchronously if provided (for immediate visual feedback)
+    if (this.onSelectCallback) {
+      this.onSelectCallback(appId, cell);
+    }
+    // Also emit event for other potential listeners
     this.bus.emit('desktop:select', { appId, cell });
   }
 

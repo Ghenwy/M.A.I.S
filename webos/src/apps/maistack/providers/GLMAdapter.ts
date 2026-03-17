@@ -133,6 +133,7 @@ export class GLMAdapter implements ProviderAdapter {
             try {
               event = JSON.parse(data) as AnthropicStreamEvent;
             } catch {
+              // Malformed SSE event: skip and continue (graceful degradation)
               continue;
             }
 

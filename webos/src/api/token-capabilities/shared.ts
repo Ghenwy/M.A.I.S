@@ -1,5 +1,6 @@
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const require = createRequire(import.meta.url);
 const ALLOWED_ORIGINS = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
@@ -20,12 +21,12 @@ export function resolveTokenProjectModule(...segments: string[]): string {
   return path.resolve(getTokenScriptsRoot(), ...segments);
 }
 
-export function sendJSON<T>(res: any, data: T, status = 200): void {
+export function sendJSON<T>(res: ServerResponse, data: T, status = 200): void {
   res.writeHead(status, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(data));
 }
 
-export function parseBody(req: any): Promise<Record<string, unknown>> {
+export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let body = '';
     req.on('data', (chunk: Buffer) => {
@@ -35,6 +36,7 @@ export function parseBody(req: any): Promise<Record<string, unknown>> {
       try {
         resolve(JSON.parse(body || '{}'));
       } catch {
+        // Malformed JSON in request body: reject with explicit error
         reject(new Error('Invalid JSON'));
       }
     });
@@ -42,7 +44,7 @@ export function parseBody(req: any): Promise<Record<string, unknown>> {
   });
 }
 
-export function setupTokenCors(req: any, res: any): void {
+export function setupTokenCors(req: IncomingMessage, res: ServerResponse): void {
   const origin = req.headers.origin || '';
   const isAllowed = ALLOWED_ORIGINS.some(
     (candidate) => origin === candidate || origin.startsWith(`${candidate}:`)

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { setupFakeTimers, cleanupFakeTimers } from '../utils/testHelpers';
 
 /**
  * Component Chaos Tests - P5 Chaos Engineering
@@ -7,11 +8,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 describe('Component Chaos Tests', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
+    setupFakeTimers();
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    cleanupFakeTimers();
     vi.clearAllMocks();
   });
 

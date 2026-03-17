@@ -25,6 +25,8 @@ export class WebSocketAdapter implements WebSocketPort {
   private reconnectDelay: number = 1000;
   private pollingFallback: boolean = false;
   private pollingInterval: ReturnType<typeof setInterval> | null = null;
+  private connectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private reconnectTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   constructor(baseUrl: string = '') {
     // Determine WebSocket URL from HTTP base URL
@@ -86,7 +88,7 @@ export class WebSocketAdapter implements WebSocketPort {
         };
 
         // Timeout for initial connection
-        setTimeout(() => {
+        this.connectionTimeoutId = setTimeout(() => {
           if (this.ws?.readyState !== WebSocket.OPEN) {
             this.startPollingFallback();
             resolve(); // Resolve to not block
@@ -104,6 +106,18 @@ export class WebSocketAdapter implements WebSocketPort {
    * Disconnect from WebSocket
    */
   disconnect(): void {
+    // Clear connection timeout
+    if (this.connectionTimeoutId) {
+      clearTimeout(this.connectionTimeoutId);
+      this.connectionTimeoutId = null;
+    }
+
+    // Clear reconnect timeout
+    if (this.reconnectTimeoutId) {
+      clearTimeout(this.reconnectTimeoutId);
+      this.reconnectTimeoutId = null;
+    }
+
     if (this.pollingInterval) {
       clearInterval(this.pollingInterval);
       this.pollingInterval = null;
@@ -195,7 +209,7 @@ export class WebSocketAdapter implements WebSocketPort {
 
     console.log(`[WebSocketAdapter] Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts})`);
 
-    setTimeout(async () => {
+    this.reconnectTimeoutId = setTimeout(async () => {
       try {
         await this.connect();
       } catch (error) {

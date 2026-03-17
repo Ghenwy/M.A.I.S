@@ -24,6 +24,18 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as crypto from 'node:crypto';
 import type { OAuthTokenStore, AccessTokenRecord } from '../capabilities/oauth/token-store';
 
+interface OAuthRequest extends IncomingMessage {
+  oauthToken?: OAuthTokenContext;
+  correlationId?: string;
+}
+
+interface OAuthResponse {
+  status(code: number): OAuthResponse;
+  json(data: unknown): OAuthResponse;
+  writeHead(code: number, headers: Record<string, string>): void;
+  end(data?: string): void;
+}
+
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -44,6 +56,7 @@ declare module 'http' {
   }
 }
 
+
 // ---------------------------------------------------------------------------
 // Middleware factories
 // ---------------------------------------------------------------------------
@@ -58,7 +71,7 @@ declare module 'http' {
  * @param tokenStore - The same store used by the authorization server
  */
 export function oauthResourceGuard(tokenStore: OAuthTokenStore) {
-  return async (req: any, res: any, next?: () => void): Promise<void> => {
+  return async (req: OAuthRequest, res: OAuthResponse, next?: () => void): Promise<void> => {
     const correlationId = req.correlationId || req.headers?.['x-correlation-id'] || crypto.randomUUID();
     req.correlationId = correlationId;
 
@@ -129,7 +142,7 @@ export function oauthResourceGuard(tokenStore: OAuthTokenStore) {
  * @param requiredScopes - One or more scope strings that must ALL be present
  */
 export function requireScope(...requiredScopes: string[]) {
-  return (req: any, res: any, next?: () => void): void => {
+  return (req: OAuthRequest, res: OAuthResponse, next?: () => void): void => {
     const correlationId = req.correlationId || crypto.randomUUID();
 
     if (!req.oauthToken) {
@@ -169,8 +182,8 @@ function extractBearerToken(authHeader?: string): string | null {
   return token.length > 0 ? token : null;
 }
 
-function sendJson(res: any, status: number, data: unknown): void {
-  if (res.status && typeof res.status === 'function') {
+function sendJson(res: OAuthResponse, status: number, data: unknown): void {
+  if ('status' in res && typeof res.status === 'function') {
     res.status(status).json(data);
   } else {
     res.writeHead(status, { 'Content-Type': 'application/json' });

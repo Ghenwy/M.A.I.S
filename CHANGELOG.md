@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-17 11:27 UTC                                                                   Total Commits: 636  
+|  Generated: 2026-03-17 12:13 UTC                                                                   Total Commits: 637  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 636 commits | 218 features | 184 fixes | Last: 17 mar 2026
+[R] 637 commits | 219 features | 184 fixes | Last: 17 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   270 commits  (38.6/day)
-|     Last 30d:  597 commits  (19.9/day)
-|     Last 90d:  636 commits  (7.1/day)
+|     Last 7d:   266 commits  (38.0/day)
+|     Last 30d:  598 commits  (19.9/day)
+|     Last 90d:  637 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -26,11 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (92)
+|   [*] NEW (90)
 |   ------------------------------------------------------------------------
-|   [847be382] 09/03 - feat(plan-mode): add autonomy engine + evaluation benchmarks
-|   [eea7a636] 09/03 - feat(plan-mode): implement 8 features v2.1 (G-6, G-2, MR-4, MR-1, MR-2, G-8, GC-4, GC-2)
-|   [edf7116c] 09/03 - feat(evals): add evaluation structure for game-changing features
 |   [54d360b1] 09/03 - feat(game-changing-features): default=efficiency with gap analysis
 |   [88629bc6] 09/03 - feat(prompts): add 37-scripts-forensic-audit (12 dimensions, 166+ scripts)
 |   [233fdb2e] 09/03 - feat: Add strategic features analysis and retention analysis for notification system
@@ -120,10 +117,10 @@
 |   [d344c314] 16/03 - feat(webos): auto-fullscreen on boot + dock auto-width
 |   [f0b3e118] 16/03 - feat(webos): desktop context menus + icon drag & drop with persistence
 |   [010b64c4] 17/03 - feat(webos): MaiStack GitOps, FileTree refactor, Dashboard components
+|   [62113af3] 17/03 - feat(webos): slash command autocomplete + keyboard navigation + security
 |
-|   [!] FIX (99)
+|   [!] FIX (98)
 |   ------------------------------------------------------------------------
-|   [11d9b98a] 09/03 - fix(10x-skill): FULL revert to v4.0 (all files)
 |   [4abd1bac] 09/03 - fix(bot-daemon): add 30s timeout to Grammy Bot API client (AP-BACK-002 P0)
 |   [d9c30e97] 09/03 - fix(scripts): P1 add timeout to spawnSync calls in hardening-utils.js
 |   [68983d6a] 09/03 - fix(scripts): P1 metrics format unification and preflight version dynamic reading
@@ -223,9 +220,8 @@
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |
-|   [?] REFACTOR (9)
+|   [?] REFACTOR (8)
 |   ------------------------------------------------------------------------
-|   [f1c94718] 09/03 - refactor(prompts): reduce 36-full-forensic -22% LOC
 |   [da28e13b] 09/03 - refactor(CommandInterpreter): reduce CCN violations from 43 to <20
 |   [9f573831] 09/03 - refactor(scripts): P2 LOC gate compliance -- extract sub-modules from 3 oversized scripts
 |   [601131e0] 09/03 - refactor(agent-scorecard): eliminate CCN violations from 33 to 0
@@ -327,11 +323,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 9 - 21 commit(s)
-|       [?] REFACTOR: 3
-|       [*] NEW: 12
+|   [CAL] Mon, Mar 9 - 26 commit(s)
+|       [?] REFACTOR: 4
+|       [*] NEW: 15
 |       [~] CHORE: 2
-|       [!] FIX: 4
+|       [!] FIX: 5
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)
 |       [*] NEW: 2
@@ -412,7 +408,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 419/1000
+|                                   Auto-generated from git log | Lines: 415/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

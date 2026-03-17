@@ -125,6 +125,7 @@
       const result = await provider.healthCheck();
       providerCheckStatus = result.ok ? 'ok' : 'error';
     } catch {
+      // Health check failed: mark error state (fallback to error status)
       providerCheckStatus = 'error';
     }
   }
@@ -220,6 +221,7 @@
       chatError = null;
       streamingMessageId = null;
     } catch {
+      // Session creation failed: surface error to user via UI state
       chatError = 'Failed to create new chat session';
     } finally {
       loadingSession = false;
@@ -246,6 +248,7 @@
         }
       }
     } catch {
+      // Session load failed: surface error to user (fallback to error state)
       chatError = 'Failed to load session';
     } finally {
       loadingSession = false;
@@ -282,6 +285,7 @@
     try {
       convId = await ensureSession();
     } catch {
+      // Session ensure failed: surface error and abort send
       const errorState = eventProcessor.setError({ messages, streamingMessageId, chatError }, 'Could not start session');
       chatError = errorState.chatError;
       return;
@@ -316,7 +320,7 @@
     try {
       await engine.sendMessage(text, convId, sendOpts);
     } catch {
-      // Error already emitted via message:error event
+      // Send error: ChatEngine emits message:error event, no handler needed here
     }
   }
 
@@ -394,7 +398,7 @@
         messages = [];
       }
     } catch {
-      // best-effort
+      // Delete failed: non-blocking, user can retry (best-effort cleanup)
     }
   }
 
@@ -413,6 +417,7 @@
     try {
       sessions = await sessionMgr.listSessions();
     } catch {
+      // Session list failed: start with empty list (graceful degradation)
       sessions = [];
     }
     // Fetch git branch for footer metrics
@@ -421,7 +426,7 @@
       const status = await gitAdapter.status();
       gitBranch = status.branch;
     } catch {
-      // Silently fail - git not available
+      // Git unavailable: footer metrics omit branch (non-blocking)
     }
   });
 

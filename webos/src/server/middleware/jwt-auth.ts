@@ -19,6 +19,19 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as crypto from 'node:crypto';
 
+interface AuthenticatedRequest extends IncomingMessage {
+  id?: string;
+  user?: JwtPayload;
+  correlationId?: string;
+}
+
+interface ExpressCompatibleResponse {
+  status(code: number): ExpressCompatibleResponse;
+  json(data: unknown): ExpressCompatibleResponse;
+}
+
+type MiddlewareResponse = ServerResponse | ExpressCompatibleResponse;
+
 /**
  * Custom error class hierarchy for JWT validation.
  * Single responsibility: identify failure type.
@@ -164,13 +177,13 @@ function checkTokenExpiry(payload: Record<string, unknown>): boolean {
  * Send JSON response via ServerResponse.
  * Compatible with Express, Vite, and raw Node.js HTTP.
  */
-function sendJsonResponse(res: any, statusCode: number, data: unknown): void {
+function sendJsonResponse(res: MiddlewareResponse, statusCode: number, data: unknown): void {
   // Support both Express res.status().json() and raw ServerResponse
-  if (res.status && typeof res.status === 'function') {
-    res.status(statusCode).json(data);
+  if ('status' in res && typeof res.status === 'function') {
+    (res as ExpressCompatibleResponse).status(statusCode).json(data);
   } else {
-    res.writeHead(statusCode, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify(data));
+    (res as ServerResponse).writeHead(statusCode, { 'Content-Type': 'application/json' });
+    (res as ServerResponse).end(JSON.stringify(data));
   }
 }
 
@@ -178,7 +191,7 @@ function sendJsonResponse(res: any, statusCode: number, data: unknown): void {
  * Attach structured log entry to request context.
  * Used for correlation and error tracking across layers.
  */
-function attachLogger(req: any, correlationId: string): (entry: Omit<LogEntry, 'correlation_id'>) => void {
+function attachLogger(req: AuthenticatedRequest, correlationId: string): (entry: Omit<LogEntry, 'correlation_id'>) => void {
   req.correlationId = correlationId;
   return (entry) => {
     const logEntry: LogEntry = {
@@ -217,7 +230,7 @@ function attachLogger(req: any, correlationId: string): (entry: Omit<LogEntry, '
 export function createJwtAuthMiddleware() {
   const jwtSecret = validateJwtSecret();
 
-  return (req: any, res: ServerResponse | any, next?: () => void): void => {
+  return (req: AuthenticatedRequest, res: MiddlewareResponse, next?: () => void): void => {
     const correlationId = req.id || crypto.randomUUID();
     const log = attachLogger(req, correlationId);
 
@@ -347,6 +360,6 @@ export interface JwtPayload {
 /**
  * Type guard to safely extract user from request.
  */
-export function isAuthenticatedRequest(req: any): req is Request & { user: JwtPayload } {
-  return req.user && typeof req.user === 'object' && typeof req.user.sub === 'string';
+export function isAuthenticatedRequest(req: AuthenticatedRequest): req is AuthenticatedRequest & { user: JwtPayload } {
+  return req.user !== undefined && typeof req.user === 'object' && typeof req.user.sub === 'string';
 }
