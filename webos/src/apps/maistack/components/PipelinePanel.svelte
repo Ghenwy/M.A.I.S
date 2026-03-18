@@ -211,21 +211,21 @@
     flex-direction: column;
     gap: 0.2rem;
     padding: 0.6rem 0.75rem;
-    border: 1px solid var(--os-border, #e2e8f0);
+    border: 1px solid var(--ms-border, rgba(78, 89, 108, 0.13));
     border-radius: 6px;
-    background: var(--os-surface, #fff);
+    background: var(--ms-surface, rgba(255, 255, 255, 0.94));
     cursor: pointer;
     text-align: left;
     transition: border-color 0.15s, background 0.15s;
   }
 
   .pipeline-template-card:hover:not(:disabled) {
-    border-color: var(--os-primary, #3b82f6);
+    border-color: var(--ms-accent-warm, #f26522);
   }
 
   .pipeline-template-card--selected {
-    border-color: var(--os-primary, #3b82f6);
-    background: var(--os-primary-muted, #eff6ff);
+    border-color: var(--ms-accent-warm, #f26522);
+    background: var(--ms-accent-warm-soft, rgba(242, 101, 34, 0.12));
   }
 
   .pipeline-template-card:disabled {
@@ -236,12 +236,12 @@
   .pipeline-template-name {
     font-weight: 600;
     font-size: 0.8rem;
-    color: var(--os-fg, #1e293b);
+    color: var(--ms-text, #2a2931);
   }
 
   .pipeline-template-desc {
     font-size: 0.72rem;
-    color: var(--os-fg-muted, #64748b);
+    color: var(--ms-text-meta, #8c8896);
   }
 
   .pipeline-step-list {
@@ -258,7 +258,7 @@
     align-items: center;
     gap: 0.5rem;
     font-size: 0.78rem;
-    color: var(--os-fg, #1e293b);
+    color: var(--ms-text, #2a2931);
   }
 
   .step-status {
@@ -272,26 +272,26 @@
   }
 
   .step-status--pending {
-    color: var(--os-fg-muted, #94a3b8);
+    color: var(--ms-text-meta, #8c8896);
     border: 1.5px solid currentColor;
   }
 
   .step-status--running {
-    color: var(--os-info, #3b82f6);
+    color: var(--ms-info-muted, #65748a);
   }
 
   .step-status--done {
-    color: var(--os-success, #22c55e);
+    color: var(--ms-success, #16924f);
     border: 1.5px solid currentColor;
   }
 
   .step-status--failed {
-    color: var(--os-error, #ef4444);
+    color: var(--ms-danger, #d93636);
     border: 1.5px solid currentColor;
   }
 
   .step-status--cancelled {
-    color: var(--os-fg-muted, #94a3b8);
+    color: var(--ms-text-meta, #8c8896);
     border: 1.5px solid currentColor;
   }
 
@@ -325,8 +325,8 @@
   .step-command {
     font-size: 0.68rem;
     font-family: monospace;
-    color: var(--os-fg-muted, #64748b);
-    background: var(--os-code-bg, #f1f5f9);
+    color: var(--ms-text-meta, #8c8896);
+    background: var(--ms-code-bg, #eef3f8);
     padding: 0.1rem 0.3rem;
     border-radius: 3px;
     max-width: 130px;
@@ -352,21 +352,21 @@
   }
 
   .pipeline-run-btn {
-    background: var(--os-primary, #3b82f6);
+    background: var(--ms-accent-warm, #f26522);
     color: #fff;
   }
 
   .pipeline-run-btn:hover {
-    background: var(--os-primary-dark, #2563eb);
+    background: var(--ms-accent-warm-deep, #c95114);
   }
 
   .pipeline-cancel-btn {
-    background: var(--os-error, #ef4444);
+    background: var(--ms-danger, #d93636);
     color: #fff;
   }
 
   .pipeline-cancel-btn:hover {
-    background: var(--os-error-dark, #dc2626);
+    background: var(--ms-danger, #d93636);
   }
 
   .pipeline-output-wrapper {
@@ -378,8 +378,8 @@
   .pipeline-output {
     height: 100%;
     overflow-y: auto;
-    background: var(--os-code-bg, #0f172a);
-    color: var(--os-code-fg, #e2e8f0);
+    background: var(--ms-code-bg, #eef3f8);
+    color: var(--ms-code-text, #221f27);
     font-family: monospace;
     font-size: 0.7rem;
     padding: 0.5rem;

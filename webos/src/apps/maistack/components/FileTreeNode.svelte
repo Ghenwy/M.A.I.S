@@ -64,7 +64,7 @@
     width: 100%;
     text-align: left;
     font-size: 12px;
-    color: var(--os-text);
+    color: var(--ms-text, #2a2931);
     border-radius: 4px;
     transition: background 0.1s;
     white-space: nowrap;
@@ -72,17 +72,17 @@
   }
 
   .file-tree-node-btn:hover {
-    background: var(--os-surface);
+    background: var(--ms-surface-hover, rgba(255, 255, 255, 0.68));
   }
 
   .file-tree-node-btn:focus-visible {
-    outline: 2px solid var(--os-accent);
+    outline: 2px solid var(--ms-accent-warm, #f26522);
     outline-offset: -2px;
   }
 
   .file-tree-node-arrow {
     font-size: 9px;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-meta, #8c8896);
     flex-shrink: 0;
     width: 10px;
     display: inline-block;
@@ -94,7 +94,7 @@
 
   .file-tree-node-icon {
     font-size: 10px;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-meta, #8c8896);
     flex-shrink: 0;
     font-family: monospace;
   }

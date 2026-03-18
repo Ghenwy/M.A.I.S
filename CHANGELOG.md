@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-17 17:27 UTC                                                                   Total Commits: 653  
+|  Generated: 2026-03-18 00:34 UTC                                                                   Total Commits: 662  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 653 commits | 229 features | 185 fixes | Last: 17 mar 2026
+[R] 662 commits | 230 features | 189 fixes | Last: 18 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   253 commits  (36.1/day)
-|     Last 30d:  614 commits  (20.5/day)
-|     Last 90d:  653 commits  (7.3/day)
+|     Last 7d:   244 commits  (34.9/day)
+|     Last 30d:  621 commits  (20.7/day)
+|     Last 90d:  662 commits  (7.4/day)
 |
 +======================================================================================================================
 
@@ -28,7 +28,6 @@
 |
 |   [*] NEW (93)
 |   ------------------------------------------------------------------------
-|   [ce0465fc] 10/03 - feat(dashboard): add Agent KB 4th tier to MemoryExplorer
 |   [4e9c5b23] 10/03 - feat(dashboard): add 90s graceful degradation polling + fixture fallbacks (closes #70)
 |   [062bb9fe] 10/03 - feat(dashboard): add AgentBenchmarkPanel for agent quality tracking (closes #71)
 |   [562657b5] 10/03 - feat(dashboard): add skeleton shimmer screens to all 14 polling components
@@ -121,14 +120,10 @@
 |   [d7da8fd6] 17/03 - feat(webos): mais-audit quality and security adapters
 |   [ddb8334d] 17/03 - feat(webos/mais-audit): A-grade hardening — eliminate simulation, CSRF coverage, TS strict
 |   [8d4f7d69] 17/03 - feat(maistack): MR-3 Context Window Visualizer
+|   [2dd49e9a] 17/03 - feat(webos/maistack): Phase 2-3 10x batch — MR-1, GC-3, GC-4 + Sidebar wiring
 |
-|   [!] FIX (86)
+|   [!] FIX (85)
 |   ------------------------------------------------------------------------
-|   [dee29f03] 09/03 - fix(memory): correct agentMemory.json schema + init guard in memory-writers
-|   [acf86bd6] 10/03 - fix(tests): repair 8 failing test suites — root causes fixed, not patched
-|   [735cb8b4] 10/03 - fix(notification-hook): move memory writes before Telegram config guard (GAP-1)
-|   [de468caf] 10/03 - fix(notifications): resolve 3 issues from mais_sec_one B-04 audit
-|   [bea6e59a] 10/03 - fix(dashboard): correct agent filter in AgentUsageDonut + AgentHeatmap
 |   [c25a20c2] 10/03 - fix(agent-eval): correct grade/classification bugs + add 9 new tests + framework integration
 |   [a0c471fc] 10/03 - fix(dashboard): resolve WEBOS_ROOT race + fixture fallbacks for Observatory/Cascade/Plans
 |   [f5aba6ac] 10/03 - fix(vite): set server.allowedHosts:true for tunnel and external access
@@ -210,6 +205,10 @@
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |   [7e7d6671] 17/03 - fix(webos): WCAG AA text tokens - priority accessibility fix
+|   [83c952e9] 17/03 - fix(webos/maistack): remove unused imports and variables — TS strict cleanup
+|   [d6e1a5d1] 17/03 - fix(webos): Initialize critical services - P0/P1 bugs resolved
+|   [f85e728b] 17/03 - fix(wm): Add DOM focus to WindowManager.focusWindow() - P1 accessibility
+|   [6e8030e8] 17/03 - fix(webos): resolve T-01/T-03 CSRF endpoint + T-07 E2E submit key
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -218,9 +217,8 @@
 |   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
 |   [1db70cf0] 17/03 - refactor(webos): stryker config renamed to .cjs for ES modules compatibility
 |
-|   [#] DOCS (8)
+|   [#] DOCS (7)
 |   ------------------------------------------------------------------------
-|   [8bcb1a80] 10/03 - docs(root): expand CLAUDE.md with anti-patterns, agent routing table, and WebOS context
 |   [433728fc] 10/03 - docs(dashboard): add DASHBOARD-DATA-STATUS.md — data sources, polling map, fixture transi...
 |   [ce072f37] 10/03 - docs(prd): add Enterprise PRD for Agent Lab + RSI Loop (cli-agent-lab-0025)
 |   [4e93a73a] 11/03 - docs(templates): add Soft Warn Zone + Hard Block columns to decision-matrix
@@ -231,13 +229,13 @@
 |
 |   [+] TEST (7)
 |   ------------------------------------------------------------------------
-|   [8b7bbf0e] 09/03 - test(audit): WebOS nuclear audit -- 844 tests, 83.29% coverage, 0 TS errors
-|   [aea83f3a] 10/03 - test(notifications): add templates.js unit tests (23 tests, 0 failures)
 |   [8aeaadb0] 10/03 - test(agent-lab): add E2E suite with Playwright — 70 tests, 12 spec files
 |   [12907a2f] 11/03 - test(benchmark): add integration tests and runner registration
 |   [c8e85999] 12/03 - test(integration): add comprehensive tests for POST /users endpoint
 |   [6c8f9a49] 17/03 - test(webos): batch 4 server test infrastructure
 |   [75aee314] 17/03 - test(webos): apps exploration E2E suite + comprehensive coverage
+|   [d78048d5] 17/03 - test(webos/maistack): 8 Playwright E2E specs for 10x features — 30 tests
+|   [15910f1e] 18/03 - test(webos/e2e): full audit + fix broken selectors in apps-exploration
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -248,17 +246,8 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (44)
+|   [~] CHORE (37)
 |   ------------------------------------------------------------------------
-|   [f0a8b6f5] 09/03 - chore(audit): full framework integrity sync -- 51 discrepancies resolved
-|   [915794f0] 09/03 - chore(framework): commit post-audit artifacts — changelogs, checkpoints, agent-memory, index
-|   [cffb0911] 09/03 - chore(gitignore): purge 161 auto-generated files from tracking
-|   [14b547d2] 09/03 - chore(gitignore): untrack cache/memory-deltas.jsonl (already gitignored, was pre-tracked)
-|   [403b1b1a] 09/03 - chore(audit): council deprecated cleanup — 13 scripts + 6 workspace dirs + 11 phantom refs
-|   [e02e4b6d] 09/03 - chore(state): update changelogs and indexes post-council cleanup
-|   [a7fa3121] 10/03 - chore(framework): cleanup stale artifacts + fix agent frontmatters + extend MemoryExplorer
-|   [c60f1f8b] 10/03 - chore(audit): fix 7 remaining inventory drifts post-audit
-|   [0e25708c] 10/03 - chore(changelog): update post-session fixes (416 commits, 103 fixes)
 |   [e605e6a0] 10/03 - chore(changelog): update post-session — agent-eval grade refactor + benchmark panel
 |   [60fb2645] 10/03 - chore(agents): expand MEMORY section with heartbeat and domain-health protocol
 |   [0eaea77c] 10/03 - chore(changelog): sync changelogs post grade-refactor + RSI documentation
@@ -294,6 +283,8 @@
 |   [7eb767de] 16/03 - chore: add council analysis outputs and test results
 |   [82da264a] 17/03 - chore(root): framework dependencies and mais-audit persistence
 |   [e4b9c956] 17/03 - chore(hygiene): remove 920 MB of build artifacts + lock .gitignore
+|   [4e6b5251] 17/03 - chore(e2e): update visual regression screenshots + remove stale lock
+|   [500aada4] 17/03 - chore(framework): repository hygiene — remove stale/deprecated artifacts
 |
 |   [=] OTHER (8)
 |   ------------------------------------------------------------------------
@@ -310,11 +301,15 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 9 - 55 commit(s)
+|   [CAL] Tue, Mar 10 - 1 commit(s)
+|       [#] DOCS: 1
+|
+|   [CAL] Mon, Mar 9 - 72 commit(s)
 |       [?] REFACTOR: 9
-|       [*] NEW: 22
-|       [~] CHORE: 6
-|       [!] FIX: 18
+|       [*] NEW: 23
+|       [~] CHORE: 15
+|       [!] FIX: 23
+|       [+] TEST: 2
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)
 |       [*] NEW: 2
@@ -377,15 +372,12 @@
 |       [*] NEW: 12
 |       [~] CHORE: 1
 |
-|   [CAL] Wed, Feb 25 - 2 commit(s)
-|       [=] OTHER: 2
-|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 39 commits
+|   [CAL] February 2026: 41 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -395,7 +387,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 402/1000
+|                                   Auto-generated from git log | Lines: 394/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

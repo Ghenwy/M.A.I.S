@@ -89,7 +89,7 @@
   .health-score-num {
     font-size: 36px;
     font-weight: 700;
-    color: var(--ms-text, #e0e0e0);
+    color: var(--ms-text, #2a2931);
     line-height: 1;
   }
 
@@ -98,7 +98,7 @@
     border-radius: 4px;
     font-weight: 600;
     font-size: 14px;
-    background: var(--ms-accent, #4a9eff);
+    background: var(--ms-accent-warm, #f26522);
     color: white;
   }
 
@@ -122,27 +122,27 @@
   }
 
   .health-dim-name {
-    color: var(--ms-text-secondary, #888);
+    color: var(--ms-text-secondary, #5c5966);
     font-size: 12px;
     font-weight: 500;
   }
 
   .health-dim-score {
-    color: var(--ms-text, #e0e0e0);
+    color: var(--ms-text, #2a2931);
     font-weight: 600;
     font-size: 12px;
   }
 
   .health-dim-bar {
     height: 6px;
-    background: var(--ms-border, #333);
+    background: var(--ms-border, rgba(78, 89, 108, 0.13));
     border-radius: 3px;
     overflow: hidden;
   }
 
   .health-dim-fill {
     height: 100%;
-    background: var(--ms-accent, #4a9eff);
+    background: var(--ms-accent-warm, #f26522);
     border-radius: 3px;
     transition: width 0.3s ease-out;
   }
@@ -156,7 +156,7 @@
 
   .health-skeleton {
     height: 20px;
-    background: var(--ms-border, #333);
+    background: var(--ms-border, rgba(78, 89, 108, 0.13));
     border-radius: 4px;
     animation: pulse 1.5s ease-in-out infinite;
   }
@@ -178,17 +178,17 @@
   }
 
   .health-error-msg {
-    color: var(--ms-error, #e74c3c);
+    color: var(--ms-danger, #d93636);
     margin-bottom: 8px;
     font-size: 12px;
   }
 
   .health-retry-btn {
     padding: 4px 12px;
-    border: 1px solid var(--ms-border, #333);
+    border: 1px solid var(--ms-border, rgba(78, 89, 108, 0.13));
     border-radius: 4px;
     background: transparent;
-    color: var(--ms-text, #ccc);
+    color: var(--ms-text, #2a2931);
     cursor: pointer;
     font-size: 12px;
     font-weight: 500;
@@ -196,12 +196,12 @@
   }
 
   .health-retry-btn:hover {
-    background: var(--ms-surface-hover, #2a2a2a);
-    border-color: var(--ms-text, #ccc);
+    background: var(--ms-surface-hover, rgba(255, 255, 255, 0.68));
+    border-color: var(--ms-text, #2a2931);
   }
 
   .health-retry-btn:focus-visible {
-    outline: 2px solid var(--ms-accent, #4a9eff);
+    outline: 2px solid var(--ms-accent-warm, #f26522);
     outline-offset: 2px;
   }
 </style>
