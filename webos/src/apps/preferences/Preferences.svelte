@@ -110,11 +110,9 @@
         </div>
       </PreferenceSection>
 
-      <div class="section">
-        <h3 class="section-title">Dock Position <span class="badge-todo">Pending refactor</span></h3>
+      <PreferenceSection title="Dock Position">
         <div class="dock-row">{#each dockDisplays as dock}<button class="dock-btn" class:selected={dock.selected} onclick={() => setDockPosition(dock.position)} aria-pressed={dock.selected}>{dock.label}</button>{/each}</div>
-        <p class="hint">Dock repositioning requires a UI update — setting is saved and will take effect in a future release.</p>
-      </div>
+      </PreferenceSection>
     {/if}
 
     {#if activeTab === 'about'}
@@ -125,9 +123,5 @@
 
 <style>
   .preferences { display: flex; flex-direction: column; height: 100%; background: var(--os-surface-base); color: var(--os-text-primary); font-family: var(--os-font-ui); overflow: hidden; }
-  .section { display: flex; flex-direction: column; gap: var(--os-space-3); }
-  .section-title { margin: 0; font-size: var(--os-text-xs); font-weight: var(--os-weight-semibold); text-transform: uppercase; letter-spacing: 0.08em; color: var(--os-text-secondary); display: flex; align-items: center; gap: var(--os-space-2); }
-  .badge-todo { font-size: 10px; font-weight: var(--os-weight-medium); text-transform: none; letter-spacing: 0; background: var(--os-warning-subtle, rgba(255, 165, 0, 0.12)); color: var(--os-warning, #e6a817); border: 1px solid currentColor; border-radius: var(--os-radius-sm); padding: 1px 6px; }
-  .hint { margin: 0; font-size: var(--os-text-xs); color: var(--os-text-muted); line-height: 1.5; }
   .slider-row { display: flex; align-items: center; gap: var(--os-space-3); }
 </style>

@@ -79,6 +79,12 @@ export async function initShell(
   await SettingsService.init(vfs);
   console.log('[Shell] SettingsService initialized');
 
+  // Apply saved dock position if different from constructor default ('right')
+  const savedDockPos = SettingsService.getSync('dockPosition');
+  if (savedDockPos && savedDockPos !== 'right') {
+    bus.emit('dock:position:change', { position: savedDockPos });
+  }
+
   // --- Metrics Service (shared poll — TopPanel + VitalsBar subscribe) ---
   MetricsService.start();
 

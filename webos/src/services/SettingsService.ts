@@ -17,7 +17,7 @@ export interface OSSettings {
 
 const DEFAULT_SETTINGS: OSSettings = {
   theme: 'light',
-  dockPosition: 'bottom',
+  dockPosition: 'right',
   fontSize: 13,
   wallpaper: '',
   soundEnabled: true,

@@ -155,28 +155,19 @@ export class ShellDock {
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private currentFocusIndex: number = 0;
   private hoverZone: HTMLElement | null = null;
+  private currentPosition: 'bottom' | 'left' | 'right' = 'right';
   private unsubOpen: (() => void) | null = null;
   private unsubClose: (() => void) | null = null;
   private unsubPosition: (() => void) | null = null;
 
-  constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
+  constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[], initialPosition: 'bottom' | 'left' | 'right' = 'right') {
     this.apps = apps ?? BUILT_IN_APPS;
+    this.currentPosition = initialPosition;
     this.el = document.createElement('div');
     this.el.id = 'os-dock-container';
     this.el.setAttribute('role', 'toolbar');
     this.el.setAttribute('aria-label', 'Application dock');
-    this.el.style.cssText = [
-      'position: fixed',
-      'bottom: var(--os-space-3)',
-      'left: 50%',
-      'transform: translateX(-50%)',
-      'z-index: 5000',
-      'display: flex',
-      'align-items: flex-end',
-      'padding: var(--os-space-2) var(--os-space-4)',
-      'gap: var(--os-space-2)',
-      'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
-    ].join(';');
+    this.el.style.cssText = this.buildInitialCss(initialPosition);
     this.el.className = 'os-glass-dock';
 
     this.apps.forEach((app) => this.renderIcon(app));
@@ -197,7 +188,45 @@ export class ShellDock {
     });
   }
 
+  private buildInitialCss(pos: 'bottom' | 'left' | 'right'): string {
+    const shared = [
+      'position: fixed',
+      'z-index: 5000',
+      'display: flex',
+      'padding: var(--os-space-2) var(--os-space-4)',
+      'gap: var(--os-space-2)',
+      'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
+    ];
+    switch (pos) {
+      case 'bottom':
+        return [...shared,
+          'bottom: var(--os-space-3)',
+          'left: 50%',
+          'transform: translateX(-50%)',
+          'align-items: flex-end',
+          'flex-direction: row',
+        ].join(';');
+      case 'left':
+        return [...shared,
+          'left: var(--os-space-3)',
+          'top: 50%',
+          'transform: translateY(-50%)',
+          'align-items: center',
+          'flex-direction: column',
+        ].join(';');
+      case 'right':
+        return [...shared,
+          'right: var(--os-space-3)',
+          'top: 50%',
+          'transform: translateY(-50%)',
+          'align-items: center',
+          'flex-direction: column',
+        ].join(';');
+    }
+  }
+
   private applyPosition(pos: 'bottom' | 'left' | 'right'): void {
+    this.currentPosition = pos;
     switch (pos) {
       case 'bottom':
         this.el.style.bottom = 'var(--os-space-3)';
@@ -217,32 +246,32 @@ export class ShellDock {
         break;
       case 'left':
         this.el.style.left = 'var(--os-space-3)';
-        this.el.style.bottom = '50%';
+        this.el.style.top = '50%';
         this.el.style.right = 'auto';
-        this.el.style.top = 'auto';
-        this.el.style.transform = 'translateY(50%)';
+        this.el.style.bottom = 'auto';
+        this.el.style.transform = 'translateY(-50%)';
         this.el.style.flexDirection = 'column';
         if (this.hoverZone) {
           this.hoverZone.style.left = '0';
+          this.hoverZone.style.top = '0';
           this.hoverZone.style.bottom = '0';
           this.hoverZone.style.right = 'auto';
-          this.hoverZone.style.top = '0';
           this.hoverZone.style.width = '8px';
           this.hoverZone.style.height = 'auto';
         }
         break;
       case 'right':
         this.el.style.right = 'var(--os-space-3)';
-        this.el.style.bottom = '50%';
+        this.el.style.top = '50%';
         this.el.style.left = 'auto';
-        this.el.style.top = 'auto';
-        this.el.style.transform = 'translateY(50%)';
+        this.el.style.bottom = 'auto';
+        this.el.style.transform = 'translateY(-50%)';
         this.el.style.flexDirection = 'column';
         if (this.hoverZone) {
           this.hoverZone.style.right = '0';
+          this.hoverZone.style.top = '0';
           this.hoverZone.style.bottom = '0';
           this.hoverZone.style.left = 'auto';
-          this.hoverZone.style.top = '0';
           this.hoverZone.style.width = '8px';
           this.hoverZone.style.height = 'auto';
         }
@@ -252,17 +281,21 @@ export class ShellDock {
     this.hideDock();
   }
 
+  private buildHoverZoneCss(pos: 'bottom' | 'left' | 'right'): string {
+    const shared = ['position: fixed', 'z-index: 4999', 'cursor: default'];
+    switch (pos) {
+      case 'bottom':
+        return [...shared, 'bottom: 0', 'left: 0', 'right: 0', 'height: 8px', 'width: auto', 'top: auto'].join(';');
+      case 'right':
+        return [...shared, 'right: 0', 'top: 0', 'bottom: 0', 'width: 8px', 'height: auto', 'left: auto'].join(';');
+      case 'left':
+        return [...shared, 'left: 0', 'top: 0', 'bottom: 0', 'width: 8px', 'height: auto', 'right: auto'].join(';');
+    }
+  }
+
   private setupAutohide(parent: HTMLElement): void {
     const hoverZone = document.createElement('div');
-    hoverZone.style.cssText = [
-      'position: fixed',
-      'bottom: 0',
-      'left: 0',
-      'right: 0',
-      'height: 8px',
-      'z-index: 4999',
-      'cursor: default',
-    ].join(';');
+    hoverZone.style.cssText = this.buildHoverZoneCss(this.currentPosition);
 
     hoverZone.addEventListener('mouseenter', () => this.showDock());
 
@@ -319,7 +352,17 @@ export class ShellDock {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
-    this.el.style.transform = 'translateX(-50%) translateY(0)';
+    switch (this.currentPosition) {
+      case 'bottom':
+        this.el.style.transform = 'translateX(-50%) translateY(0)';
+        break;
+      case 'right':
+        this.el.style.transform = 'translateX(0) translateY(-50%)';
+        break;
+      case 'left':
+        this.el.style.transform = 'translateX(0) translateY(-50%)';
+        break;
+    }
   }
 
   private scheduleHide(): void {
@@ -328,7 +371,17 @@ export class ShellDock {
   }
 
   private hideDock(): void {
-    this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
+    switch (this.currentPosition) {
+      case 'bottom':
+        this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
+        break;
+      case 'right':
+        this.el.style.transform = 'translateX(calc(100% + 12px)) translateY(-50%)';
+        break;
+      case 'left':
+        this.el.style.transform = 'translateX(calc(-100% - 12px)) translateY(-50%)';
+        break;
+    }
   }
 
   private renderIcon(app: AppManifest): void {
@@ -449,6 +502,6 @@ export class ShellDock {
   }
 }
 
-export function mountDock(parent: HTMLElement, bus: EventBus, apps?: AppManifest[]): ShellDock {
-  return new ShellDock(parent, bus, apps);
+export function mountDock(parent: HTMLElement, bus: EventBus, apps?: AppManifest[], initialPosition?: 'bottom' | 'left' | 'right'): ShellDock {
+  return new ShellDock(parent, bus, apps, initialPosition);
 }
