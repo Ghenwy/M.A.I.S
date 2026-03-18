@@ -502,17 +502,24 @@ export class CliStreamParser {
     const usage = msg?.['usage'] as Record<string, unknown> | undefined;
     if (!usage) return [];
 
+    // Total context = uncached input + cache creation + cache read.
+    // The stream's message_start event includes all three Anthropic cache fields.
     const inputTokens = typeof usage['input_tokens'] === 'number' ? usage['input_tokens'] : 0;
-    const outputTokens = typeof usage['output_tokens'] === 'number' ? usage['output_tokens'] : 0;
-    return [{ type: 'usage', usage: { inputTokens, outputTokens } }];
+    const cacheCreation = typeof usage['cache_creation_input_tokens'] === 'number'
+      ? usage['cache_creation_input_tokens'] : 0;
+    const cacheRead = typeof usage['cache_read_input_tokens'] === 'number'
+      ? usage['cache_read_input_tokens'] : 0;
+    const totalContext = inputTokens + cacheCreation + cacheRead;
+
+    // outputTokens = 0 at message_start. Context bar only needs the input side.
+    return [{ type: 'usage', usage: { inputTokens: totalContext, outputTokens: 0 } }];
   }
 
-  private parseMessageDelta(parsed: Record<string, unknown>): StreamChunk[] {
-    const usage = parsed['usage'] as Record<string, unknown> | undefined;
-    if (!usage) return [];
-
-    const outputTokens = typeof usage['output_tokens'] === 'number' ? usage['output_tokens'] : 0;
-    return [{ type: 'usage', usage: { inputTokens: 0, outputTokens } }];
+  private parseMessageDelta(_parsed: Record<string, unknown>): StreamChunk[] {
+    // message_delta only carries final output_tokens — irrelevant for context bar.
+    // Emitting { inputTokens: 0, outputTokens: N } here would overwrite the good
+    // totalContext from message_start, so we skip the usage event entirely.
+    return [];
   }
 
   private mapTaskNotificationStatus(status: string): 'done' | 'error' | 'cancelled' | null {

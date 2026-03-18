@@ -171,30 +171,17 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      // ── Real context usage from session JSONL ──────────────────────────
-      // The stream-json format does NOT include sessionId in its events, so
-      // extractedSessionId is typically undefined. Fallback chain:
-      // 1. extractedSessionId (from stream — future CLI versions may include it)
-      // 2. opts.resumeId (stored claudeSessionId from previous turn)
-      // 3. Discover newest JSONL in project directory (first-turn fallback)
-      const jsonlSessionId = extractedSessionId
-        ?? opts?.resumeId
-        ?? await this.discoverNewestSessionId();
-
+      // ── Optional JSONL enrichment (turn 2+ only) ────────────────────
+      // Primary context data comes from parseMessageStart() (cache tokens).
+      // JSONL read is a secondary override when we have a known session ID.
+      const jsonlSessionId = extractedSessionId ?? opts?.resumeId;
       if (jsonlSessionId) {
         const records = await this.readSessionLogRecords(jsonlSessionId);
         const usage = extractContextUsage(records);
         if (usage) {
-          // Context bar shows "X / 200K" — only the input side counts toward
-          // the context window limit. outputTokens is set to 0 because
-          // MaiStack.svelte sums inputTokens + outputTokens for realTokenCount,
-          // and we want the bar to reflect totalContext only (matching CLI status).
           yield {
             type: 'usage',
-            usage: {
-              inputTokens: usage.totalContext,
-              outputTokens: 0,
-            },
+            usage: { inputTokens: usage.totalContext, outputTokens: 0 },
           };
         }
       }
@@ -275,46 +262,6 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       }
 
       await this.sleep(BACKGROUND_POLL_MS, signal);
-    }
-  }
-
-  /**
-   * Discover the most recently modified session JSONL in the Claude project directory.
-   * Used as first-turn fallback when the stream doesn't provide sessionId.
-   */
-  private async discoverNewestSessionId(): Promise<string | undefined> {
-    const slug = this.sessionProjectSlug();
-    const segments = this.cwd.split('/').filter(Boolean);
-    const userHome =
-      segments.length >= 2
-        ? `/${segments[0]}/${segments[1]}`
-        : '/home/eco-user';
-    const projectDir = `${userHome}/.claude/projects/${slug}`;
-
-    try {
-      const res = await fetchWithCsrf(SHELL_EXEC_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cmd: 'ls',
-          args: ['-t', projectDir].join('\x00'),
-          cwd: this.cwd,
-        }),
-      });
-
-      if (!res.ok) return undefined;
-      const json = (await res.json()) as { ok?: boolean; stdout?: string };
-      if (!json.ok || typeof json.stdout !== 'string') return undefined;
-
-      const firstJsonl = json.stdout
-        .split('\n')
-        .map((f) => f.trim())
-        .find((f) => f.endsWith('.jsonl'));
-
-      return firstJsonl ? firstJsonl.replace(/\.jsonl$/, '') : undefined;
-    } catch {
-      // Directory listing failed: graceful degradation (no real usage data)
-      return undefined;
     }
   }
 

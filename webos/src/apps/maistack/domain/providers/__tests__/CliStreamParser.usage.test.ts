@@ -13,7 +13,7 @@ describe('CliStreamParser — usage chunks', () => {
   });
 
   describe('parseChunks with message_start', () => {
-    it('emits a usage chunk with inputTokens from message_start (AC-1.1)', () => {
+    it('emits totalContext = input + cache_creation + cache_read (AC-1.1)', () => {
       const event: Record<string, unknown> = {
         type: 'message_start',
         message: {
@@ -22,7 +22,9 @@ describe('CliStreamParser — usage chunks', () => {
           content: [],
           model: 'claude-opus-4',
           usage: {
-            input_tokens: 1500,
+            input_tokens: 2,
+            cache_creation_input_tokens: 43205,
+            cache_read_input_tokens: 0,
             output_tokens: 0,
           },
         },
@@ -32,11 +34,11 @@ describe('CliStreamParser — usage chunks', () => {
       const usageChunk = chunks.find((c): c is StreamChunk & { type: 'usage' } => c.type === 'usage');
 
       expect(usageChunk).toBeDefined();
-      expect(usageChunk?.usage?.inputTokens).toBe(1500);
+      expect(usageChunk?.usage?.inputTokens).toBe(43207); // 2 + 43205 + 0
       expect(usageChunk?.usage?.outputTokens).toBe(0);
     });
 
-    it('emits outputTokens from message_start usage when non-zero', () => {
+    it('computes totalContext without cache fields (uncached session)', () => {
       const event: Record<string, unknown> = {
         type: 'message_start',
         message: {
@@ -51,8 +53,10 @@ describe('CliStreamParser — usage chunks', () => {
       const usageChunk = chunks.find((c) => c.type === 'usage');
 
       expect(usageChunk).toBeDefined();
+      // No cache fields → totalContext = input_tokens only
       expect(usageChunk?.usage?.inputTokens).toBe(800);
-      expect(usageChunk?.usage?.outputTokens).toBe(25);
+      // outputTokens always 0 for context bar (input side only)
+      expect(usageChunk?.usage?.outputTokens).toBe(0);
     });
 
     it('returns no usage chunk when message_start has no usage field', () => {
@@ -69,10 +73,29 @@ describe('CliStreamParser — usage chunks', () => {
 
       expect(usageChunk).toBeUndefined();
     });
+
+    it('includes cache_read_input_tokens in totalContext', () => {
+      const event: Record<string, unknown> = {
+        type: 'message_start',
+        message: {
+          usage: {
+            input_tokens: 1,
+            cache_creation_input_tokens: 2000,
+            cache_read_input_tokens: 100000,
+            output_tokens: 0,
+          },
+        },
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+
+      expect(usageChunk?.usage?.inputTokens).toBe(102001); // 1 + 2000 + 100000
+    });
   });
 
   describe('parseChunks with message_delta', () => {
-    it('emits a usage chunk with outputTokens from message_delta (AC-1.2)', () => {
+    it('returns empty array — message_delta does not emit usage (AC-1.2)', () => {
       const event: Record<string, unknown> = {
         type: 'message_delta',
         delta: { stop_reason: 'end_turn' },
@@ -82,13 +105,11 @@ describe('CliStreamParser — usage chunks', () => {
       };
 
       const chunks = parser.parseChunks(event);
-      const usageChunk = chunks.find((c) => c.type === 'usage');
-
-      expect(usageChunk).toBeDefined();
-      expect(usageChunk?.usage?.outputTokens).toBe(250);
+      // message_delta skips usage to avoid overwriting totalContext from message_start
+      expect(chunks).toHaveLength(0);
     });
 
-    it('emits inputTokens=0 for message_delta usage (output-only event)', () => {
+    it('returns empty array even with large output_tokens', () => {
       const event: Record<string, unknown> = {
         type: 'message_delta',
         usage: {
@@ -97,23 +118,17 @@ describe('CliStreamParser — usage chunks', () => {
       };
 
       const chunks = parser.parseChunks(event);
-      const usageChunk = chunks.find((c) => c.type === 'usage');
-
-      expect(usageChunk).toBeDefined();
-      expect(usageChunk?.usage?.inputTokens).toBe(0);
-      expect(usageChunk?.usage?.outputTokens).toBe(150);
+      expect(chunks).toHaveLength(0);
     });
 
-    it('returns no usage chunk when message_delta has no usage field', () => {
+    it('returns empty array when message_delta has no usage field', () => {
       const event: Record<string, unknown> = {
         type: 'message_delta',
         delta: { stop_reason: 'end_turn' },
       };
 
       const chunks = parser.parseChunks(event);
-      const usageChunk = chunks.find((c) => c.type === 'usage');
-
-      expect(usageChunk).toBeUndefined();
+      expect(chunks).toHaveLength(0);
     });
   });
 
