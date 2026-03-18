@@ -4,6 +4,7 @@ import type { StreamChunk } from '../ProviderAdapter';
 
 // AC-1.1: message_start event with usage.input_tokens -> StreamChunk type='usage'
 // AC-1.2: message_delta event with usage.output_tokens -> StreamChunk type='usage'
+// AC-1.3: assistant event (Claude Code format) with message.usage -> StreamChunk type='usage'
 
 describe('CliStreamParser — usage chunks', () => {
   let parser: CliStreamParser;
@@ -129,6 +130,120 @@ describe('CliStreamParser — usage chunks', () => {
 
       const chunks = parser.parseChunks(event);
       expect(chunks).toHaveLength(0);
+    });
+  });
+
+  describe('parseChunks with assistant event (Claude Code stream format)', () => {
+    it('emits usage chunk with totalContext from message.usage (AC-1.3)', () => {
+      // Real Claude Code stream-json format: type=assistant with message.usage
+      const event: Record<string, unknown> = {
+        type: 'assistant',
+        message: {
+          id: 'msg_01HBpBC4QcMFbQpkJmWHUQUT',
+          role: 'assistant',
+          content: [{ type: 'text', text: 'OK' }],
+          model: 'claude-sonnet-4-6',
+          usage: {
+            input_tokens: 3,
+            cache_creation_input_tokens: 28652,
+            cache_read_input_tokens: 12746,
+            output_tokens: 1,
+          },
+        },
+        session_id: 'a68f86f3-2c45-4ce4-9e5b-1c1f56ec7304',
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+      const textChunk = chunks.find((c) => c.type === 'text');
+
+      // Usage: 3 + 28652 + 12746 = 41401
+      expect(usageChunk).toBeDefined();
+      expect(usageChunk?.usage?.inputTokens).toBe(41401);
+      expect(usageChunk?.usage?.outputTokens).toBe(0);
+      // Text should also be emitted
+      expect(textChunk).toBeDefined();
+      expect(textChunk?.text).toBe('OK');
+    });
+
+    it('emits usage chunk even when content is empty', () => {
+      const event: Record<string, unknown> = {
+        type: 'assistant',
+        message: {
+          content: [],
+          usage: {
+            input_tokens: 500,
+            cache_creation_input_tokens: 0,
+            cache_read_input_tokens: 80000,
+            output_tokens: 50,
+          },
+        },
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+
+      expect(usageChunk).toBeDefined();
+      expect(usageChunk?.usage?.inputTokens).toBe(80500); // 500 + 0 + 80000
+      expect(usageChunk?.usage?.outputTokens).toBe(0);
+    });
+
+    it('emits usage chunk when content is not an array (usage-only record)', () => {
+      const event: Record<string, unknown> = {
+        type: 'assistant',
+        message: {
+          usage: {
+            input_tokens: 10,
+            cache_creation_input_tokens: 1000,
+            cache_read_input_tokens: 5000,
+            output_tokens: 200,
+          },
+        },
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+
+      expect(usageChunk).toBeDefined();
+      expect(usageChunk?.usage?.inputTokens).toBe(6010); // 10 + 1000 + 5000
+    });
+
+    it('returns only text when assistant event has no usage field', () => {
+      const event: Record<string, unknown> = {
+        type: 'assistant',
+        message: {
+          content: [{ type: 'text', text: 'Hello' }],
+          // no usage field
+        },
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+      const textChunk = chunks.find((c) => c.type === 'text');
+
+      expect(usageChunk).toBeUndefined();
+      expect(textChunk).toBeDefined();
+      expect(textChunk?.text).toBe('Hello');
+    });
+
+    it('handles missing cache fields by defaulting to 0', () => {
+      const event: Record<string, unknown> = {
+        type: 'assistant',
+        message: {
+          content: [{ type: 'text', text: 'test' }],
+          usage: {
+            input_tokens: 2000,
+            output_tokens: 100,
+            // no cache fields
+          },
+        },
+      };
+
+      const chunks = parser.parseChunks(event);
+      const usageChunk = chunks.find((c) => c.type === 'usage');
+
+      expect(usageChunk).toBeDefined();
+      expect(usageChunk?.usage?.inputTokens).toBe(2000); // 2000 + 0 + 0
     });
   });
 

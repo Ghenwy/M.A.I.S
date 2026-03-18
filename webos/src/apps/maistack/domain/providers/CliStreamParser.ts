@@ -128,8 +128,17 @@ export class CliStreamParser {
   private parseAssistantEvent(parsed: Record<string, unknown>): StreamChunk[] {
     const chunks: StreamChunk[] = [];
     const msg = parsed['message'] as Record<string, unknown> | undefined;
-    const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
 
+    // Extract real token usage from the assistant event.
+    // Claude Code stream-json format includes message.usage on every assistant turn
+    // with input_tokens, cache_creation_input_tokens, cache_read_input_tokens, output_tokens.
+    // totalContext = input + cache_creation + cache_read (matches CLI status bar).
+    const usageChunk = this.extractUsageFromMessage(msg);
+    if (usageChunk) {
+      chunks.push(usageChunk);
+    }
+
+    const content = msg?.['content'] as Array<Record<string, unknown>> | undefined;
     if (!Array.isArray(content)) {
       return chunks;
     }
@@ -497,13 +506,15 @@ export class CliStreamParser {
     return taskState;
   }
 
-  private parseMessageStart(parsed: Record<string, unknown>): StreamChunk[] {
-    const msg = parsed['message'] as Record<string, unknown> | undefined;
+  /**
+   * Extract a usage StreamChunk from a message object's usage field.
+   * Shared by parseAssistantEvent (Claude Code format) and parseMessageStart (Anthropic API format).
+   * totalContext = input_tokens + cache_creation_input_tokens + cache_read_input_tokens.
+   */
+  private extractUsageFromMessage(msg: Record<string, unknown> | undefined): StreamChunk | null {
     const usage = msg?.['usage'] as Record<string, unknown> | undefined;
-    if (!usage) return [];
+    if (!usage) return null;
 
-    // Total context = uncached input + cache creation + cache read.
-    // The stream's message_start event includes all three Anthropic cache fields.
     const inputTokens = typeof usage['input_tokens'] === 'number' ? usage['input_tokens'] : 0;
     const cacheCreation = typeof usage['cache_creation_input_tokens'] === 'number'
       ? usage['cache_creation_input_tokens'] : 0;
@@ -511,8 +522,16 @@ export class CliStreamParser {
       ? usage['cache_read_input_tokens'] : 0;
     const totalContext = inputTokens + cacheCreation + cacheRead;
 
-    // outputTokens = 0 at message_start. Context bar only needs the input side.
-    return [{ type: 'usage', usage: { inputTokens: totalContext, outputTokens: 0 } }];
+    // Context bar only needs the input side — output tokens don't count toward the 200K limit.
+    return { type: 'usage', usage: { inputTokens: totalContext, outputTokens: 0 } };
+  }
+
+  private parseMessageStart(parsed: Record<string, unknown>): StreamChunk[] {
+    // Anthropic API streaming format: message_start carries initial usage in message.usage.
+    // Delegates to shared extractUsageFromMessage().
+    const msg = parsed['message'] as Record<string, unknown> | undefined;
+    const chunk = this.extractUsageFromMessage(msg);
+    return chunk ? [chunk] : [];
   }
 
   private parseMessageDelta(_parsed: Record<string, unknown>): StreamChunk[] {

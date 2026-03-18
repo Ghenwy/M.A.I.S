@@ -171,18 +171,25 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      // ── Optional JSONL enrichment (turn 2+ only) ────────────────────
-      // Primary context data comes from parseMessageStart() (cache tokens).
+      // ── Optional JSONL enrichment (secondary override) ────────────────
+      // Primary context data comes from parseAssistantEvent() (stream usage).
       // JSONL read is a secondary override when we have a known session ID.
       const jsonlSessionId = extractedSessionId ?? opts?.resumeId;
+      console.debug('[ClaudeCLI] JSONL enrichment: extractedSessionId=%s, resumeId=%s, jsonlSessionId=%s',
+        extractedSessionId ?? 'none', opts?.resumeId ?? 'none', jsonlSessionId ?? 'none');
       if (jsonlSessionId) {
         const records = await this.readSessionLogRecords(jsonlSessionId);
+        console.debug('[ClaudeCLI] JSONL records read: %d', records.length);
         const usage = extractContextUsage(records);
         if (usage) {
+          console.debug('[ClaudeCLI] JSONL usage: totalContext=%d (input=%d, cacheCreate=%d, cacheRead=%d)',
+            usage.totalContext, usage.inputTokens, usage.cacheCreationTokens, usage.cacheReadTokens);
           yield {
             type: 'usage',
             usage: { inputTokens: usage.totalContext, outputTokens: 0 },
           };
+        } else {
+          console.debug('[ClaudeCLI] JSONL enrichment: no usage found in records');
         }
       }
 
@@ -268,12 +275,19 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   private async readSessionLogRecords(sessionId: string): Promise<SessionLogRecord[]> {
     const path = this.resolveSessionLogPath(sessionId);
     try {
+      console.debug('[ClaudeCLI] Reading JSONL: %s', path);
       const res = await fetch(`${FS_READ_ENDPOINT}?path=${encodeURIComponent(path)}`);
-      if (!res.ok) return [];
+      if (!res.ok) {
+        console.debug('[ClaudeCLI] JSONL read failed: HTTP %d', res.status);
+        return [];
+      }
       const json = await res.json() as { ok?: boolean; data?: string };
-      if (!json.ok || typeof json.data !== 'string') return [];
+      if (!json.ok || typeof json.data !== 'string') {
+        console.debug('[ClaudeCLI] JSONL read: ok=%s, dataType=%s', json.ok, typeof json.data);
+        return [];
+      }
 
-      return json.data
+      const records = json.data
         .split('\n')
         .filter((line) => line.trim().length > 0)
         .flatMap((line) => {
@@ -284,8 +298,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
             return [];
           }
         });
-    } catch {
-      // Session read failed: return empty log (graceful degradation)
+      console.debug('[ClaudeCLI] JSONL parsed: %d records from %s', records.length, path);
+      return records;
+    } catch (err) {
+      console.debug('[ClaudeCLI] JSONL read error: %s', err instanceof Error ? err.message : String(err));
       return [];
     }
   }
