@@ -91,8 +91,8 @@ class SettingsServiceImpl {
           return json.data.userDataDir;
         }
       }
-    } catch {
-      // backend unavailable — use fallback
+    } catch (err) {
+      console.warn('[SettingsService] resolveUserDataDir failed:', err instanceof Error ? err.message : String(err));
     }
     return FALLBACK_USER_DATA_DIR;
   }
@@ -110,7 +110,8 @@ class SettingsServiceImpl {
       try {
         const parsed = JSON.parse(result.data) as Partial<OSSettings>;
         this.settings = { ...DEFAULT_SETTINGS, ...parsed };
-      } catch {
+      } catch (err) {
+        console.warn('[SettingsService] JSON parse failed, using defaults:', err instanceof Error ? err.message : String(err));
         this.settings = { ...DEFAULT_SETTINGS };
       }
     } else {

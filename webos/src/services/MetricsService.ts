@@ -59,7 +59,8 @@ class MetricsServiceClass {
         this.online = true;
         this.notify(json.data);
       }
-    } catch {
+    } catch (err) {
+      console.warn('[MetricsService] poll failed:', err instanceof Error ? err.message : String(err));
       this.online = false;
     }
   }

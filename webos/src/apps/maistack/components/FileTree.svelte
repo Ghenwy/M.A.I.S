@@ -86,8 +86,8 @@
     if (node.children === null) {
       try {
         node.children = await fetchChildren(node.path, node.depth + 1);
-      } catch {
-        // Directory read failed: mark as empty to prevent infinite retry
+      } catch (err) {
+        console.warn('[FileTree] toggleExpand fetch failed:', err instanceof Error ? err.message : String(err));
         node.children = [];
       }
     }
@@ -106,8 +106,8 @@
         parent.children = await fetchChildren(parent.path, parent.depth + 1);
         parent.expanded = true;
         allNodes = [...allNodes];
-      } catch {
-        // Non-blocking refresh: UI remains functional on fetch failure
+      } catch (err) {
+        console.warn('[FileTree] refreshNode fetch failed:', err instanceof Error ? err.message : String(err));
       }
     }
   }

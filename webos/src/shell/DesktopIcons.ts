@@ -10,20 +10,17 @@ import { DesktopIconDragController } from './desktop/DesktopIconDragController';
 import { DesktopContextMenuHandler } from './desktop/DesktopContextMenuHandler';
 import { DesktopIconRenderer } from './desktop/DesktopIconRenderer';
 import type { DesktopShortcut } from './desktop/types';
+import { BuiltInAppRegistry } from './AppRegistry';
 
-export const DESKTOP_SHORTCUTS: DesktopShortcut[] = [
-  { appId: 'terminal',       label: 'Terminal',    icon: 'terminal' },
-  { appId: 'file-explorer',  label: 'Files',       icon: 'folder' },
-  { appId: 'text-editor',    label: 'Editor',      icon: 'edit' },
-  { appId: 'calculator',     label: 'Calculator',  icon: 'calculator' },
-  { appId: 'image-viewer',   label: 'Images',      icon: 'image' },
-  { appId: 'system-monitor', label: 'Monitor',     icon: 'monitor' },
-  { appId: 'preferences',      label: 'Preferences', icon: 'settings' },
-  { appId: 'mais-dashboard',   label: 'Dashboard',   icon: 'mais-dashboard' },
-  { appId: 'maistack',         label: 'MaiStack',    icon: 'maistack' },
-  { appId: 'maistack-git',     label: 'Git',         icon: 'maistack-git' },
-  { appId: 'mais-audit',     label: 'Audit',        icon: 'mais-audit' },
-];
+// Derived from AppRegistry — single source of truth for app manifests.
+// DesktopShortcut shape: { appId, label, icon } maps to AppManifest { id, name, icon }.
+export const DESKTOP_SHORTCUTS: DesktopShortcut[] = BuiltInAppRegistry.getAll().map(
+  ({ manifest }) => ({
+    appId: manifest.id,
+    label: manifest.name,
+    icon: manifest.icon,
+  }),
+);
 
 export const ICON_SVG: Record<string, string> = {
   terminal: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
@@ -48,6 +45,7 @@ export class DesktopIcons {
   private iconLabels: Map<string, string> = new Map();
   private bus: EventBus;
   private parent: HTMLElement;
+  private contextMenuHandlerFn: ((e: Event) => void) | null = null;
 
   constructor(parent: HTMLElement, bus: EventBus) {
     this.parent = parent;
@@ -122,7 +120,7 @@ export class DesktopIcons {
   }
 
   private setupContextMenuHandlers(): void {
-    const contextMenuHandler = (e: Event) => {
+    this.contextMenuHandlerFn = (e: Event) => {
       const me = e as MouseEvent;
       const target = me.target as HTMLElement | null;
 
@@ -148,7 +146,7 @@ export class DesktopIcons {
       }
     };
 
-    this.parent.addEventListener('contextmenu', contextMenuHandler, true);
+    this.parent.addEventListener('contextmenu', this.contextMenuHandlerFn, true);
   }
 
   private organizeIcons(): void {
@@ -181,6 +179,11 @@ export class DesktopIcons {
   }
 
   destroy(): void {
+    if (this.contextMenuHandlerFn) {
+      this.parent.removeEventListener('contextmenu', this.contextMenuHandlerFn, true);
+      this.contextMenuHandlerFn = null;
+    }
+
     if (this.dragController) {
       this.dragController.destroy();
     }

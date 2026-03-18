@@ -7,6 +7,7 @@ import { sanitizeHtml } from '../services/SanitizerService';
 export class PopoverManager {
   private activePopover: HTMLElement | null = null;
   private dismissHandler: ((e: MouseEvent) => void) | null = null;
+  private escHandler: ((e: KeyboardEvent) => void) | null = null;
   private lastFocusedElement: Element | null = null;
 
   create(html: string, anchor: HTMLElement): void {
@@ -34,8 +35,18 @@ export class PopoverManager {
     const left = Math.max(8, anchorRect.left + anchorRect.width / 2 - 100);
     pop.style.left = `${left}px`;
 
+    pop.setAttribute('tabindex', '-1');
     document.body.appendChild(pop);
     this.activePopover = pop;
+
+    this.escHandler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.dismiss();
+      }
+    };
+    document.addEventListener('keydown', this.escHandler);
 
     this.dismissHandler = (e: MouseEvent) => {
       if (!pop.contains(e.target as Node) && !anchor.contains(e.target as Node)) {
@@ -44,6 +55,7 @@ export class PopoverManager {
     };
     setTimeout(() => {
       document.addEventListener('click', this.dismissHandler!);
+      pop.focus();
     }, 0);
   }
 
@@ -63,6 +75,10 @@ export class PopoverManager {
     if (this.dismissHandler) {
       document.removeEventListener('click', this.dismissHandler);
       this.dismissHandler = null;
+    }
+    if (this.escHandler) {
+      document.removeEventListener('keydown', this.escHandler);
+      this.escHandler = null;
     }
     if (this.lastFocusedElement instanceof HTMLElement) {
       this.lastFocusedElement.focus();

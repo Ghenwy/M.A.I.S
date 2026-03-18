@@ -8,6 +8,7 @@
   import { constrainContextMenuPosition } from '../../utils/contextMenuPosition';
   import { getAppForFile } from './fileAssociations';
   import { getUserDataDir } from '../../services/SettingsService';
+  import ContextMenuOverlay from './ContextMenuOverlay.svelte';
   import {
     contextMenuOpen as cmOpen,
     contextMenuOpenWithEditor as cmOpenEditor,
@@ -539,32 +540,21 @@
 
   <!-- Context menu -->
   {#if contextMenu.visible && contextMenu.entry}
-    <div
-      bind:this={contextMenuEl}
-      class="context-menu file-explorer-context-menu"
-      style="top:{adjustedContextMenuPos.y}px; left:{adjustedContextMenuPos.x}px"
-      onkeydown={(e) => e.key === 'Escape' && closeContextMenu()}
-      role="menu"
-      aria-label="Context menu for {contextMenu.entry?.name || 'item'}"
-    >
-      <button class="context-item" role="menuitem" onclick={handleContextMenuOpen} aria-label="Open {contextMenu.entry?.name || 'item'}">Open</button>
-      {#if contextMenu.entry && contextMenu.entry.type !== 'directory'}
-        <button class="context-item" role="menuitem" onclick={handleContextMenuOpenWithEditor} aria-label="Open {contextMenu.entry.name} with Editor">Open with Editor</button>
-      {/if}
-      <button class="context-item" role="menuitem" onclick={handleContextMenuRename} aria-label="Rename {contextMenu.entry?.name || 'item'}">Rename</button>
-      <div class="context-separator"></div>
-      <button class="context-item context-item-danger" role="menuitem" onclick={handleContextMenuDelete} aria-label="Delete {contextMenu.entry?.name || 'item'}">Delete</button>
-      <div class="context-separator"></div>
-      <button class="context-item" role="menuitem" onclick={handleContextMenuCopyPath} aria-label="Copy path of {contextMenu.entry?.name || 'item'}">Copy Path</button>
-      {#if contextMenu.entry.type === 'directory'}
-        <div class="context-separator"></div>
-        {#if quickAccessPaths.includes(contextMenu.entry.path)}
-          <button class="context-item" role="menuitem" onclick={handleContextMenuUnpin} aria-label="Remove {contextMenu.entry.name} from Quick Access">Remove from Quick Access</button>
-        {:else}
-          <button class="context-item" role="menuitem" onclick={handleContextMenuPin} aria-label="Pin {contextMenu.entry.name} to Quick Access">Pin to Quick Access</button>
-        {/if}
-      {/if}
-    </div>
+    <ContextMenuOverlay
+      entry={contextMenu.entry}
+      x={adjustedContextMenuPos.x}
+      y={adjustedContextMenuPos.y}
+      isInQuickAccess={quickAccessPaths.includes(contextMenu.entry.path)}
+      onClose={closeContextMenu}
+      onOpen={handleContextMenuOpen}
+      onOpenWithEditor={handleContextMenuOpenWithEditor}
+      onRename={handleContextMenuRename}
+      onDelete={handleContextMenuDelete}
+      onCopyPath={handleContextMenuCopyPath}
+      onPin={handleContextMenuPin}
+      onUnpin={handleContextMenuUnpin}
+      onMount={(el) => { contextMenuEl = el; }}
+    />
   {/if}
 </div>
 
@@ -594,14 +584,7 @@
   .inline-input-bar { display: flex; align-items: center; gap: var(--os-space-2); padding: var(--os-space-2) var(--os-space-3); border-bottom: 1px solid var(--os-border-subtle); background-color: var(--os-surface-raised); }
   .inline-label { font-size: var(--os-text-sm); color: var(--os-text-secondary); white-space: nowrap; }
   .inline-input { flex: 1; padding: var(--os-space-1) var(--os-space-2); border: 1px solid var(--os-border-focus); border-radius: var(--os-radius-sm); background-color: var(--os-surface-sunken); color: var(--os-text-primary); font-family: var(--os-font-ui); font-size: var(--os-text-sm); outline: none; }
-  .context-menu { position: absolute; z-index: var(--z-popover); min-width: 160px; background-color: var(--os-surface-raised); border: 1px solid var(--os-border-default); border-radius: var(--os-radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.35); padding: var(--os-space-1) 0; overflow: hidden; }
-  .context-item { display: block; width: 100%; padding: var(--os-space-2) var(--os-space-4); background: transparent; border: none; color: var(--os-text-primary); font-size: var(--os-text-sm); text-align: left; cursor: pointer; transition: background-color var(--os-dur-fast); }
-  .context-item:hover { background-color: var(--os-accent-subtle); }
-  .context-item-danger { color: var(--os-error); }
-  .context-item-danger:hover { background-color: var(--os-error-subtle); }
-  .context-separator { height: 1px; background-color: var(--os-border-subtle); margin: var(--os-space-1) 0; }
-
   @media (prefers-reduced-motion: reduce) {
-    .nav-btn, .breadcrumb-segment, .toolbar-btn, .context-item { transition: none; }
+    .nav-btn, .breadcrumb-segment, .toolbar-btn { transition: none; }
   }
 </style>

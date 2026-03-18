@@ -135,26 +135,26 @@ class KeyboardNavigationServiceImpl {
       const topLayer = this.focusStack[this.focusStack.length - 1];
       const combo = this.buildCombo(e);
 
-      topLayer.shortcuts.forEach((handler, registeredCombo) => {
+      for (const [registeredCombo, handler] of topLayer.shortcuts) {
         if (combo === registeredCombo) {
           handler();
           e.preventDefault();
           e.stopPropagation();
           return true;
         }
-      });
+      }
     }
 
     // Check global shortcuts
     const combo = this.buildCombo(e);
-    this.globalShortcuts.forEach((handler, registeredCombo) => {
+    for (const [registeredCombo, handler] of this.globalShortcuts) {
       if (combo === registeredCombo) {
         handler();
         e.preventDefault();
         e.stopPropagation();
         return true;
       }
-    });
+    }
 
     return false;
   }

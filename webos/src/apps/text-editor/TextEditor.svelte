@@ -7,6 +7,8 @@
   import TabBar from './components/TabBar.svelte';
   import StatusBar from './components/StatusBar.svelte';
   import Toolbar from './components/Toolbar.svelte';
+  import GoToLineBar from './components/GoToLineBar.svelte';
+  import ConfirmCloseDialog from './components/ConfirmCloseDialog.svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
 
   interface Props {
@@ -345,32 +347,19 @@
   {/if}
 
   {#if showGoToLine}
-    <div class="goto-bar">
-      <label class="goto-label" for="goto-input">Go to Line:</label>
-      <input
-        id="goto-input"
-        type="number"
-        min="1"
-        bind:value={goToLineValue}
-        onkeydown={(e) => { if (e.key === 'Enter') handleGoToLineSubmit(); if (e.key === 'Escape') { showGoToLine = false; } }}
-        class="goto-input"
-        placeholder="Line number"
-      />
-      <button class="toolbar-btn" onclick={handleGoToLineSubmit}>Go</button>
-      <button class="toolbar-btn" onclick={() => { showGoToLine = false; }}>Cancel</button>
-    </div>
+    <GoToLineBar
+      value={goToLineValue}
+      onValueChange={(v) => { goToLineValue = v; }}
+      onSubmit={handleGoToLineSubmit}
+      onClose={() => { showGoToLine = false; }}
+    />
   {/if}
 
   {#if confirmCloseTabId}
-    <div class="confirm-overlay">
-      <div class="confirm-dialog">
-        <p class="confirm-msg">Unsaved changes will be lost. Close tab?</p>
-        <div class="confirm-actions">
-          <button class="toolbar-btn confirm-btn--danger" onclick={() => doCloseTab(confirmCloseTabId!)}>Discard & Close</button>
-          <button class="toolbar-btn" onclick={cancelCloseTab}>Cancel</button>
-        </div>
-      </div>
-    </div>
+    <ConfirmCloseDialog
+      onConfirm={() => doCloseTab(confirmCloseTabId!)}
+      onCancel={cancelCloseTab}
+    />
   {/if}
 
   <div class="editor-container">
@@ -549,88 +538,4 @@
     box-shadow: inset 0 0 0 2px var(--os-border-focus);
   }
 
-  /* ── Go-to-line bar ── */
-  .goto-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-surface-raised);
-    border-bottom: 1px solid var(--os-border-default);
-    flex-shrink: 0;
-  }
-
-  .goto-label {
-    font-size: var(--os-text-sm);
-    color: var(--os-text-secondary);
-    white-space: nowrap;
-  }
-
-  .goto-input {
-    width: 80px;
-    padding: var(--os-space-1) var(--os-space-2);
-    background: var(--os-surface-base);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    color: var(--os-text-primary);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-sm);
-    /* outline suppressed: :focus-visible provides box-shadow ring below (WCAG 2.4.7) */
-    outline: none;
-  }
-
-  .goto-input:focus {
-    border-color: var(--os-accent);
-  }
-
-  .goto-input:focus-visible {
-    /* WCAG 2.4.7: visible focus indicator for keyboard users */
-    border-color: var(--os-accent);
-    box-shadow: var(--os-shadow-focus);
-  }
-
-  /* ── Close confirmation overlay ── */
-  .confirm-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--z-modal-backdrop);
-  }
-
-  .confirm-dialog {
-    background: var(--os-surface-raised);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-md);
-    padding: var(--os-space-4);
-    min-width: 260px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--os-space-3);
-  }
-
-  .confirm-msg {
-    margin: 0;
-    font-size: var(--os-text-sm);
-    color: var(--os-text-primary);
-  }
-
-  .confirm-actions {
-    display: flex;
-    gap: var(--os-space-2);
-    justify-content: flex-end;
-  }
-
-  .confirm-btn--danger {
-    /* AP-STY-003 exception: !important required to override .confirm-btn background
-     * set by the shared confirm dialog pattern. Specificity increase not viable
-     * without HTML restructure. Justified 2026-03-12. */
-    background: var(--os-error, #e53e3e) !important;
-  }
-
-  .confirm-btn--danger:hover {
-    opacity: 0.85;
-  }
 </style>

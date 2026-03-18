@@ -38,6 +38,7 @@ export class MetricsWidget {
       'flex-shrink: 0',
     ].join(';');
     wrapper.setAttribute('title', 'CPU: —');
+    wrapper.setAttribute('aria-label', 'CPU usage: —');
 
     const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
@@ -117,7 +118,10 @@ export class MetricsWidget {
     this.textEl.textContent = String(cpu);
 
     const wrapper = this.textEl.closest<HTMLElement>('[title]');
-    if (wrapper) wrapper.setAttribute('title', `CPU: ${cpu}%`);
+    if (wrapper) {
+      wrapper.setAttribute('title', `CPU: ${cpu}%`);
+      wrapper.setAttribute('aria-label', `CPU usage: ${cpu}%`);
+    }
   }
 
   private startPolling(): void {

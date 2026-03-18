@@ -138,7 +138,7 @@
   });
 </script>
 
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape') {/* TODO */} }} />
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape') { e.preventDefault(); activateTab('ci'); } }} />
 
 <section class="github-panel" aria-label="GitHub Panel">
   <header class="panel-header">

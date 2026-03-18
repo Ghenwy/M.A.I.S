@@ -70,7 +70,9 @@ export async function fetchWithCsrf(
         };
       } catch (retryErr) {
         // Both attempts failed — throw so caller gets a clear error
-        throw new Error(`[CsrfService] Failed to get CSRF token after retry: ${retryErr}`);
+        throw new Error(
+          `[CsrfService] Failed to get CSRF token after retry: ${retryErr instanceof Error ? retryErr.message : 'unknown error'}`
+        );
       }
     }
   }
@@ -93,7 +95,8 @@ export async function fetchWithCsrf(
         return fetch(url, options);
       }
     } catch {
-      // Not JSON or different error, return original response
+      // Not JSON or different 403 error — return original response as-is
+      // No warn needed: this is expected behavior for non-CSRF 403s (e.g., authorization)
     }
   }
 

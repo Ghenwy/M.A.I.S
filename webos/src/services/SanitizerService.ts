@@ -11,13 +11,13 @@ const SVG_ALLOW_LIST: Record<string, string[]> = {
 
 const HTML_ALLOW_LIST: Record<string, string[]> = {
   // Container elements
-  'div': ['style', 'class', 'id', 'data-*'],
-  'span': ['style', 'class', 'id'],
+  'div': ['style', 'class', 'id', 'data-*', 'role', 'tabindex', 'aria-label', 'aria-labelledby', 'aria-describedby', 'aria-modal', 'aria-hidden'],
+  'span': ['style', 'class', 'id', 'role', 'tabindex', 'aria-label', 'aria-hidden'],
   'p': ['style', 'class'],
 
   // Interactive elements
-  'button': ['style', 'class', 'type', 'disabled', 'aria-label', 'aria-pressed'],
-  'input': ['style', 'class', 'type', 'min', 'max', 'value', 'placeholder', 'disabled', 'aria-label'],
+  'button': ['style', 'class', 'type', 'disabled', 'role', 'tabindex', 'aria-label', 'aria-pressed', 'aria-expanded', 'aria-haspopup', 'aria-controls'],
+  'input': ['style', 'class', 'type', 'min', 'max', 'value', 'placeholder', 'disabled', 'tabindex', 'aria-label', 'aria-describedby', 'aria-required', 'aria-invalid'],
 
   // Links and media
   'a': ['href', 'target', 'rel', 'class', 'style'],

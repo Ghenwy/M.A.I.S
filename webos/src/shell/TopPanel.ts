@@ -232,8 +232,8 @@ export class TopPanel {
           avatar.textContent = this.systemInfo.user.charAt(0).toUpperCase();
         }
       }
-    } catch {
-      // Server not available, keep defaults
+    } catch (err) {
+      console.warn('[TopPanel] fetchSystemInfo failed:', err instanceof Error ? err.message : String(err));
     }
   }
 

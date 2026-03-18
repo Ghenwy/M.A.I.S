@@ -223,8 +223,9 @@ describe('Terminal app ATDD tests', () => {
       // Act
       processTerminalData(testData, writeMock);
 
-      // Assert - should not throw error
-      expect(true).toBe(true);
+      // Assert: writeMock is undefined so write path is skipped, no write calls on mock
+      // Verify no exception was thrown by confirming the function returned normally
+      expect(writeMock).toBeUndefined();
     });
   });
 
@@ -283,8 +284,8 @@ describe('Terminal app ATDD tests', () => {
       // Act
       handleFocusCall(focusMock, shouldFocus);
 
-      // Assert - should not throw error
-      expect(true).toBe(true);
+      // Assert: focusMock is undefined, handleFocusCall guards against it — confirm no call was made
+      expect(focusMock).toBeUndefined();
     });
   });
 

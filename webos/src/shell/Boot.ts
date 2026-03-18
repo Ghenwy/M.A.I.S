@@ -18,6 +18,7 @@ import { AudioService } from '../services/AudioService';
 import { MetricsService } from '../services/MetricsService';
 import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
 import { SettingsService } from '../services/SettingsService';
+import { BuiltInAppRegistry } from './AppRegistry';
 
 // Type definitions for Svelte components
 type SvelteComponentConstructor = ReturnType<typeof mount>;
@@ -52,57 +53,6 @@ export interface WindowManagerLike {
   closeWindow(id: string): void;
   focusWindow(id: string): void;
   getWindows(): { id: string }[];
-}
-
-type ComponentLoader = () => Promise<SvelteComponentExport>;
-
-const APP_LOADERS: Record<string, ComponentLoader> = {
-  'terminal': () => import('../apps/terminal/Terminal.svelte'),
-  'file-explorer': () => import('../apps/file-explorer/FileExplorer.svelte'),
-  'text-editor': () => import('../apps/text-editor/TextEditor.svelte'),
-  'calculator': () => import('../apps/calculator/Calculator.svelte'),
-  'image-viewer': () => import('../apps/image-viewer/ImageViewer.svelte'),
-  'system-monitor': () => import('../apps/system-monitor/SystemMonitor.svelte'),
-  'preferences': () => import('../apps/preferences/Preferences.svelte'),
-  'mais-dashboard': () => import('../apps/mais-dashboard/MaisDashboard.svelte'),
-  'maistack': () => import('../apps/maistack/MaiStack.svelte'),
-  'maistack-git': () => import('../apps/maistack/MaiStackGit.svelte'),
-  'mais-audit': () => import('../apps/mais-audit/MaisAudit.svelte'),
-};
-
-function buildAppProps(
-  appId: string,
-  vfs: VirtualFileSystem,
-  bus: EventBus,
-  args?: Record<string, unknown>,
-): Record<string, unknown> | { [key: string]: unknown } {
-  switch (appId) {
-    case 'terminal':
-      return { vfs, bus, windowId: args?._windowId };
-    case 'file-explorer':
-      return { vfs, bus };
-    case 'text-editor':
-      return { vfs, filePath: args?.filePath };
-    case 'image-viewer':
-      return {
-        imageList: args?.filePath ? [args.filePath] : (args?.imageList ?? []),
-      };
-    case 'system-monitor':
-      return { wmState: StateStore.getState(), bus };
-    case 'preferences':
-      return { bus };
-    case 'mais-dashboard':
-      return { bus, windowId: args?._windowId };
-    case 'maistack':
-      return { bus, windowId: args?._windowId };
-    case 'maistack-git':
-      return { bus, windowId: args?._windowId };
-    case 'mais-audit':
-      return { bus, windowId: args?._windowId };
-    case 'calculator':
-    default:
-      return {};
-  }
 }
 
 export async function initShell(
@@ -145,14 +95,14 @@ export async function initShell(
   // --- Keyboard Navigation (WCAG 2.1.2) ---
   KeyboardNavigationService.init();
 
-  // Resume AudioContext on first user gesture (autoplay policy compliance)
+  // Resume AudioContext on first user gesture (autoplay policy compliance).
+  // Uses { once: true } for self-cleaning — bypasses trackGlobalListener intentionally
+  // so a stale reference is never held in the global cleanup registry after firing.
   const resumeAudioOnce = () => {
     AudioService.resumeOnGesture();
-    document.removeEventListener('click', resumeAudioOnce);
-    document.removeEventListener('keydown', resumeAudioOnce);
   };
-  trackGlobalListener(document, 'click', resumeAudioOnce);
-  trackGlobalListener(document, 'keydown', resumeAudioOnce);
+  document.addEventListener('click', resumeAudioOnce, { once: true });
+  document.addEventListener('keydown', resumeAudioOnce, { once: true });
 
   // Telegram auto-start on boot — if credentials present and bot not running
   bus.on('os:boot', async () => {
@@ -185,30 +135,25 @@ export async function initShell(
           cwd: MAIS_ROOT,
         }),
       });
-    } catch { /* non-blocking — boot continues regardless */ }
+    } catch (err) {
+      console.warn('[Boot] Telegram auto-start failed:', err instanceof Error ? err.message : String(err));
+    }
   });
 
   // --- App Mount Pipeline ---
-  const manifests = new Map(BUILT_IN_APPS.map((m) => [m.id, m]));
   const mountedApps: Map<string, SvelteComponentConstructor> = new Map();
 
   LauncherService.init(bus, BUILT_IN_APPS);
 
   bus.on('app:launch', async ({ appId, args, filePath }) => {
-    const manifest = manifests.get(appId);
-    if (!manifest) {
+    const entry = BuiltInAppRegistry.load(appId);
+    if (!entry) {
       console.warn(`[Shell] Unknown app: ${appId}`);
       return;
     }
 
-    const loader = APP_LOADERS[appId];
-    if (!loader) {
-      console.warn(`[Shell] No loader for app: ${appId}`);
-      return;
-    }
-
     const mergedArgs = { ...args, ...(filePath ? { filePath } : {}) };
-    const windowId = wm.createWindow(manifest, mergedArgs);
+    const windowId = wm.createWindow(entry.manifest, mergedArgs);
 
     const contentEl = document.querySelector<HTMLElement>(
       `[data-window-id="${windowId}"] [data-content]`,
@@ -219,15 +164,16 @@ export async function initShell(
     }
 
     try {
-      const module = await loader();
+      const module = await entry.loader() as SvelteComponentExport;
       const Component = module.default;
-      const props = buildAppProps(appId, vfs, bus, { ...mergedArgs, _windowId: windowId });
+      const props = BuiltInAppRegistry.buildRuntimeProps(appId, vfs, bus, { ...mergedArgs, _windowId: windowId });
       // Dynamically loaded Svelte components need type assertion for mount
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const comp = mount(Component as typeof SearchOverlay, { target: contentEl, props: props as any });
       mountedApps.set(windowId, comp);
     } catch (err) {
       console.error(`[Shell] Failed to mount ${appId}:`, err);
-      contentEl.textContent = `Failed to load ${manifest.name}`;
+      contentEl.textContent = `Failed to load ${entry.manifest.name}`;
     }
   });
 

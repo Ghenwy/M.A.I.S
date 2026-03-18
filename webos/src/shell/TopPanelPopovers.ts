@@ -38,7 +38,7 @@ export function buildVolumePopover(): string {
     `<input type="range" min="0" max="100" value="${escapeHtml(String(vol))}" `,
     'class="vol-slider" ',
     'style="width:100%;accent-color:var(--os-accent);cursor:pointer" ',
-    'aria-label="Volume slider" />',
+    `aria-label="Volume slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${escapeHtml(String(vol))}" />`,
     `<div class="vol-label" style="color:var(--os-text-muted);font-size:var(--os-text-xs);text-align:center">${escapeHtml(String(vol))}%</div>`,
     `<button class="vol-mute" style="background:var(--os-accent-subtle);border:1px solid var(--os-border-default);border-radius:var(--os-radius-sm);padding:4px 8px;color:var(--os-text-primary);font-family:var(--os-font-ui);font-size:var(--os-text-xs);cursor:pointer">${enabled ? 'Mute' : 'Unmute'}</button>`,
     '</div>',
