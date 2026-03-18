@@ -328,6 +328,17 @@ export class ChatEngine {
       return openDispatch.dispatchId;
     }
 
+    // For non-agent tools: merge into the most recent tool-only dispatch
+    // when no text block has been interleaved since the last tool call.
+    // This groups consecutive Read/Grep/Bash calls into one visual block
+    // instead of creating a separate dispatch per sequential tool call.
+    if ((tool.kind ?? 'tool') !== 'agent') {
+      const lastBlock = renderBlocks[renderBlocks.length - 1];
+      if (lastBlock?.type === 'dispatch' && lastBlock.agents.length === 0) {
+        return lastBlock.dispatchId;
+      }
+    }
+
     const dispatchId = randomUUID();
     this.ensureDispatchBlock(message, dispatchId, tool.startedAt ?? Date.now());
     return dispatchId;
