@@ -14,8 +14,8 @@ function makeEventBus(): EventBus {
 }
 
 describe('BUILT_IN_APPS', () => {
-  it('should have exactly 10 entries (includes maistack + maistack-git added in SP-04)', () => {
-    expect(BUILT_IN_APPS).toHaveLength(10);
+  it('should have exactly 11 entries (includes maistack + maistack-git + mais-audit)', () => {
+    expect(BUILT_IN_APPS).toHaveLength(11);
   });
 
   it('should include terminal app', () => {
@@ -98,6 +98,58 @@ describe('mountDock', () => {
     const dock = mountDock(parent, bus);
     dock.destroy();
     expect(parent.querySelector('#os-dock-container')).toBeNull();
+    document.body.removeChild(parent);
+  });
+
+  it('should default to right position with vertical layout', () => {
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    const bus = makeEventBus();
+    const dock = mountDock(parent, bus);
+    const container = parent.querySelector<HTMLElement>('#os-dock-container');
+    expect(container?.style.flexDirection).toBe('column');
+    expect(container?.style.right).toBe('var(--os-space-3)');
+    expect(container?.style.top).toBe('50%');
+    dock.destroy();
+    document.body.removeChild(parent);
+  });
+
+  it('should accept bottom position and use horizontal layout', () => {
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    const bus = makeEventBus();
+    const dock = mountDock(parent, bus, undefined, 'bottom');
+    const container = parent.querySelector<HTMLElement>('#os-dock-container');
+    expect(container?.style.flexDirection).toBe('row');
+    expect(container?.style.bottom).toBe('var(--os-space-3)');
+    expect(container?.style.left).toBe('50%');
+    dock.destroy();
+    document.body.removeChild(parent);
+  });
+
+  it('should respond to dock:position:change bus event', () => {
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    const bus = makeEventBus();
+
+    // Capture the position change handler
+    let positionHandler: ((data: { position: string }) => void) | null = null;
+    (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: (data: { position: string }) => void) => {
+      if (event === 'dock:position:change') positionHandler = cb;
+      return () => {};
+    });
+
+    const dock = mountDock(parent, bus);
+    const container = parent.querySelector<HTMLElement>('#os-dock-container');
+
+    // Initially right
+    expect(container?.style.flexDirection).toBe('column');
+
+    // Simulate position change to bottom
+    positionHandler?.({ position: 'bottom' });
+    expect(container?.style.flexDirection).toBe('row');
+
+    dock.destroy();
     document.body.removeChild(parent);
   });
 });
