@@ -13,6 +13,7 @@ import { fetchWithCsrf } from '../../../services/CsrfService';
 import { CliStreamParser } from '../domain/providers/CliStreamParser';
 import { CliBackgroundWatcher, type SessionLogRecord } from '../domain/providers/CliBackgroundWatcher';
 import { getCliFlags, getDefaultMode } from '../domain/permissions/PermissionMode';
+import { extractContextUsage } from '../domain/context/ContextUsageExtractor';
 
 // SSE streaming endpoint (real-time output, no timeout needed)
 const SHELL_STREAM_ENDPOINT = '/api/shell/stream';
@@ -167,6 +168,24 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           abortController.signal,
         )) {
           yield chunk;
+        }
+      }
+
+      // Read JSONL for real context usage (input + cache tokens) after stream ends.
+      // By the time we get here, Claude CLI has already written to the session JSONL.
+      // This yields the JSONL-based usage as the FINAL usage chunk, overriding any
+      // earlier stream-based estimates (which only report uncached input_tokens: 1).
+      if (extractedSessionId) {
+        const records = await this.readSessionLogRecords(extractedSessionId);
+        const usage = extractContextUsage(records);
+        if (usage) {
+          yield {
+            type: 'usage',
+            usage: {
+              inputTokens: usage.totalContext,
+              outputTokens: usage.outputTokens,
+            },
+          };
         }
       }
 
