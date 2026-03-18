@@ -12,7 +12,7 @@
   import { deriveLegacyToolGroups, statusTone } from '../domain/chat/ToolGrouper';
   import { relativeTime } from '../domain/chat/TimeUtils';
   import CodeBlock from './CodeBlock.svelte';
-  import EditDiffPreviewCard from './EditDiffPreview.svelte';
+  import EditDiffGroup from './EditDiffGroup.svelte';
   import AgentDispatch from './AgentDispatch.svelte';
   import AgentRoster from './AgentRoster.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
@@ -204,9 +204,7 @@
             {@const blockDiffs = editDiffsByDispatchId.get(block.dispatchId) ?? []}
             {#if blockDiffs.length > 0}
               <div class="msg-phase msg-phase--diffs">
-                {#each blockDiffs as diff (diff.id)}
-                  <EditDiffPreviewCard {diff} />
-                {/each}
+                <EditDiffGroup diffs={blockDiffs} />
               </div>
             {/if}
           {/if}
@@ -244,9 +242,7 @@
           {@const legacyDispatchDiffs = editDiffsByDispatchId.get(legacyAgentBlock.dispatchId) ?? []}
           {#if legacyDispatchDiffs.length > 0}
             <div class="msg-phase msg-phase--diffs">
-              {#each legacyDispatchDiffs as diff (diff.id)}
-                <EditDiffPreviewCard {diff} />
-              {/each}
+              <EditDiffGroup diffs={legacyDispatchDiffs} />
             </div>
           {/if}
         {:else if legacyToolGroups.length > 0}
@@ -288,9 +284,7 @@
           </div>
           {#if ungroupedEditDiffs.length > 0}
             <div class="msg-phase msg-phase--diffs">
-              {#each ungroupedEditDiffs as diff (diff.id)}
-                <EditDiffPreviewCard {diff} />
-              {/each}
+              <EditDiffGroup diffs={ungroupedEditDiffs} />
             </div>
           {/if}
         {/if}
