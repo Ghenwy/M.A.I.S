@@ -3,6 +3,8 @@
   // Handles: message list, streaming state, empty state, error state.
 
   import { onDestroy, onMount, tick } from 'svelte';
+  import { fly } from 'svelte/transition';
+  import { cubicOut } from 'svelte/easing';
   import type { Message } from '../domain/chat/Message';
   import MessageBubble from './MessageBubble.svelte';
 
@@ -211,6 +213,7 @@
   {#if hasUserManuallyScrolledUp && !isAtBottom}
     <button
       class="chat-panel-scroll-btn"
+      transition:fly={{ y: 16, duration: 240, easing: cubicOut }}
       onclick={() => scrollToBottom(true, 'smooth')}
       aria-label="Scroll to latest message"
     >
@@ -251,6 +254,7 @@
 
   .chat-panel-empty-logo {
     margin-bottom: 4px;
+    animation: ms-enter-soft var(--ms-dur-base) var(--ms-ease-emphasized) both;
   }
 
   .chat-panel-empty-title {
@@ -259,6 +263,7 @@
     font-weight: 700;
     color: var(--ms-text-title, #16151b);
     letter-spacing: var(--ms-tracking-tight, -0.02em);
+    animation: ms-enter-soft var(--ms-dur-base) var(--ms-ease-emphasized) 80ms both;
   }
 
   .chat-panel-empty-hint {
@@ -267,6 +272,7 @@
     color: var(--ms-text-label, #5c5966);
     max-width: 300px;
     line-height: 1.6;
+    animation: ms-enter-soft var(--ms-dur-base) var(--ms-ease-emphasized) 160ms both;
   }
 
   .chat-panel-empty-chips {
@@ -275,6 +281,7 @@
     gap: 8px;
     justify-content: center;
     margin-top: 12px;
+    animation: ms-enter-soft var(--ms-dur-base) var(--ms-ease-emphasized) 240ms both;
   }
 
   .chat-panel-empty-chip {

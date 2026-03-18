@@ -1,10 +1,19 @@
 /* MessageBubble component styles */
 
+/* -- Scroll-driven reveal (MR-7) ------------------------------------- */
+.message-reveal {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.message-reveal--visible {
+  animation: ms-enter-soft var(--ms-dur-base, 240ms) var(--ms-ease-emphasized, ease-out) forwards;
+}
+
 .msg-row {
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  animation: ms-enter-soft var(--ms-dur-base, 240ms) var(--ms-ease-standard, ease-out);
 }
 
 .msg-row--user {
@@ -218,6 +227,21 @@
 .tool-chip-error {
   font-size: 10px;
   line-height: 1;
+}
+
+.message-tool-traces {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msg-phase--tools + .msg-phase--markdown {
+  margin-top: 14px;
+}
+
+.msg-phase--markdown + .msg-phase--tools {
+  margin-top: 10px;
 }
 
 .msg-meta {

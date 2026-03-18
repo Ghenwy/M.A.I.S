@@ -500,14 +500,10 @@
 
 .smc-icon--spin {
   opacity: 0.8;
-  animation: smc-spin 0.8s linear infinite;
+  animation: ms-rotate 0.8s linear infinite;
 }
 
-@keyframes smc-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+/* smc-spin removed — uses global ms-rotate from maistack.css */
 
 /* Responsive */
 @media (max-width: 920px) {

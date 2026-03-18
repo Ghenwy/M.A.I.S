@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
+  import { spring } from 'svelte/motion';
+  import { fly } from 'svelte/transition';
   import type { EditDiffPreview } from '../domain/chat/EditDiff';
   import type { ToolStatus } from '../domain/chat/Message';
   import EditDiffPreviewCard from './EditDiffPreview.svelte';
@@ -12,6 +13,8 @@
   const { diffs }: Props = $props();
 
   let expanded = $state(false);
+  const heightSpring = spring(0, { stiffness: 0.15, damping: 0.7 });
+  let bodyContentEl: HTMLDivElement | undefined;
 
   const totalAdded = $derived(diffs.reduce((sum, d) => sum + d.addedLines, 0));
   const totalRemoved = $derived(diffs.reduce((sum, d) => sum + d.removedLines, 0));
@@ -41,6 +44,14 @@
       toggle();
     }
   }
+
+  $effect(() => {
+    if (expanded && bodyContentEl) {
+      heightSpring.set(bodyContentEl.scrollHeight);
+    } else {
+      heightSpring.set(0);
+    }
+  });
 </script>
 
 {#if diffs.length === 1}
@@ -86,19 +97,21 @@
         {/if}
       </span>
 
-      <span class="edit-diff-group-chevron" aria-hidden="true">
-        {expanded ? '\u25B4' : '\u25BE'}
-      </span>
+      <span class="edit-diff-group-chevron" class:edit-diff-group-chevron--open={expanded} aria-hidden="true">&#9662;</span>
     </button>
 
     {#if expanded}
       <div
         class="edit-diff-group-body"
-        transition:slide={{ duration: 320, easing: cubicOut }}
+        style="height: {$heightSpring}px; overflow: hidden;"
       >
-        {#each diffs as diff (diff.id)}
-          <EditDiffPreviewCard {diff} />
-        {/each}
+        <div bind:this={bodyContentEl}>
+          {#each diffs as diff, idx (diff.id)}
+            <div transition:fly={{ y: 12, duration: 240, delay: Math.min(idx * 60, 360), easing: cubicOut }}>
+              <EditDiffPreviewCard {diff} />
+            </div>
+          {/each}
+        </div>
       </div>
     {/if}
   </section>
@@ -218,17 +231,22 @@
   }
 
   .edit-diff-group-chevron {
+    display: inline-block;
     flex-shrink: 0;
     font-size: 10px;
     color: var(--ms-text-meta, #8c8896);
     transition: transform var(--ms-dur-fast, 140ms) var(--ms-ease-standard, ease);
   }
 
-  .edit-diff-group--expanded .edit-diff-group-chevron {
-    transform: rotate(0deg);
+  .edit-diff-group-chevron--open {
+    transform: rotate(180deg);
   }
 
   .edit-diff-group-body {
+    overflow: hidden;
+  }
+
+  .edit-diff-group-body > div {
     display: flex;
     flex-direction: column;
     gap: 8px;

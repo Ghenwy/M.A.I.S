@@ -52,7 +52,7 @@
   >
     <span class="tool-trace-icon" aria-hidden="true">&#9881;</span>
     <span class="tool-trace-label">AI used tool: <strong>{tool.name}</strong></span>
-    <span class="tool-trace-chevron" aria-hidden="true">{expanded ? '▲' : '▼'}</span>
+    <span class="tool-trace-chevron" class:tool-trace-chevron--open={expanded} aria-hidden="true">&#9662;</span>
   </button>
 
   {#if expanded}
@@ -82,7 +82,7 @@
 
 <style>
   .tool-trace {
-    border: 1px solid var(--os-border);
+    border: 1px solid var(--ms-border-soft);
     border-radius: 6px;
     overflow: hidden;
     margin: 4px 0;
@@ -94,22 +94,22 @@
     align-items: center;
     gap: 6px;
     padding: 6px 10px;
-    background: var(--os-surface);
+    background: var(--ms-surface-1);
     border: none;
     cursor: pointer;
     width: 100%;
     text-align: left;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-label);
     font-size: 12px;
-    transition: background 0.15s;
+    transition: background var(--ms-dur-fast) var(--ms-ease-standard);
   }
 
   .tool-trace-header:hover {
-    background: var(--os-bg);
+    background: var(--ms-surface-0);
   }
 
   .tool-trace-header:focus-visible {
-    outline: 2px solid var(--os-accent);
+    outline: 2px solid var(--ms-accent-warm);
     outline-offset: -2px;
   }
 
@@ -120,23 +120,29 @@
 
   .tool-trace-label {
     flex: 1;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-label);
   }
 
   .tool-trace-label strong {
-    color: var(--os-text, #333);
+    color: var(--ms-text-body);
     font-weight: 600;
   }
 
   .tool-trace-chevron {
+    display: inline-block;
     font-size: 10px;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-label);
+    transition: transform var(--ms-dur-fast) var(--ms-ease-standard);
+  }
+
+  .tool-trace-chevron--open {
+    transform: rotate(180deg);
   }
 
   .tool-trace-body {
     padding: 8px 10px;
-    background: var(--os-bg);
-    border-top: 1px solid var(--os-border);
+    background: var(--ms-surface-0);
+    border-top: 1px solid var(--ms-border-soft);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -147,15 +153,15 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-label);
     margin-bottom: 4px;
   }
 
   .tool-trace-pre {
     margin: 0;
     padding: 6px 8px;
-    background: var(--os-surface);
-    border: 1px solid var(--os-border);
+    background: var(--ms-surface-1);
+    border: 1px solid var(--ms-border-soft);
     border-radius: 4px;
     font-family: 'JetBrains Mono', 'Fira Code', monospace;
     font-size: 11px;
@@ -166,13 +172,13 @@
 
   .tool-trace-truncated {
     font-size: 10px;
-    color: var(--os-text-secondary, #888);
+    color: var(--ms-text-label);
     font-style: italic;
   }
 
   .tool-trace-pending {
     font-size: 11px;
-    color: var(--os-warning);
+    color: var(--ms-warning, var(--os-warning));
     font-style: italic;
   }
 </style>

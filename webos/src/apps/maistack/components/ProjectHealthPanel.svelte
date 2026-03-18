@@ -158,18 +158,10 @@
     height: 20px;
     background: var(--ms-border, rgba(78, 89, 108, 0.13));
     border-radius: 4px;
-    animation: pulse 1.5s ease-in-out infinite;
+    animation: ms-pulse 1.5s ease-in-out infinite;
   }
 
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 0.4;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
+  /* pulse removed — uses global ms-pulse from maistack.css */
 
   /* Error state */
   .health-error {

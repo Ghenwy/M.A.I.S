@@ -17,6 +17,8 @@
   import AgentRoster from './AgentRoster.svelte';
   import MarkdownBody from './MarkdownBody.svelte';
   import ThinkingIndicator from './ThinkingIndicator.svelte';
+  import ToolTrace from './ToolTrace.svelte';
+  import { reveal } from '../utils/reveal';
   import './message-bubble.css';
 
   interface Props {
@@ -49,6 +51,14 @@
   });
 
   const ungroupedEditDiffs = $derived(editDiffsByDispatchId.get('__ungrouped__') ?? []);
+
+  /** Plain tool uses: not agents, not edit-related diffs. For ToolTrace display. */
+  const editDiffToolIds = $derived(new Set(editDiffPreviews.map((d) => d.id)));
+  const plainToolUses = $derived(
+    (message.toolUses ?? []).filter(
+      (t) => (t.kind ?? 'tool') !== 'agent' && !editDiffToolIds.has(t.id),
+    ),
+  );
 
   const parsedTextSections = $derived.by(() => {
     const sections = new Map<string, AssistantSection[]>();
@@ -141,13 +151,91 @@
   }
 </script>
 
+<!-- Snippet: render a single AssistantSection (markdown or roster) with optional cursor -->
+{#snippet renderSection(section: AssistantSection, showCursor: boolean)}
+  {#if section.kind === 'markdown'}
+    <div class="msg-phase msg-phase--markdown">
+      <div class="msg-bubble-content msg-bubble-content--md">
+        <MarkdownBody content={section.content} />
+        {#if showCursor}
+          <span class="msg-bubble-cursor" aria-hidden="true"></span>
+        {/if}
+      </div>
+    </div>
+  {:else}
+    <div class="msg-phase msg-phase--roster">
+      <AgentRoster
+        rows={section.rows}
+        showIndex={section.showIndex}
+        indexLabel={section.indexLabel}
+        domainLabel={section.domainLabel}
+        scopeLabel={section.scopeLabel}
+      />
+    </div>
+  {/if}
+{/snippet}
+
+<!-- Snippet: render plainToolUses as ToolTrace list -->
+{#snippet renderToolTraces()}
+  {#if plainToolUses.length > 0}
+    <div class="msg-phase msg-phase--tools">
+      <div class="message-tool-traces">
+        {#each plainToolUses as tool (tool.id)}
+          <ToolTrace {tool} />
+        {/each}
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
+<!-- Snippet: render legacy tool-chip summary -->
+{#snippet renderToolChips()}
+  <div class="tool-summary" aria-label="Tools used">
+    {#each legacyToolGroups as group (group.groupKey)}
+      {@const tone = statusTone(group.status)}
+      <span
+        class="tool-chip"
+        class:tool-chip--running={tone === 'running'}
+        class:tool-chip--done={tone === 'done'}
+        class:tool-chip--error={tone === 'error'}
+      >
+        <span class="tool-chip-icon" aria-hidden="true">
+          <svg
+            viewBox="0 0 12 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.2"
+            width="10"
+            height="10"
+          >
+            <circle cx="6" cy="6" r="2.5" />
+            <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7" />
+          </svg>
+        </span>
+        <span class="tool-chip-label">{group.displayName}</span>
+        {#if group.count > 1}
+          <span class="tool-chip-count">x{group.count}</span>
+        {/if}
+        {#if tone === 'running'}
+          <span class="tool-chip-spin" aria-hidden="true"></span>
+        {:else if tone === 'done'}
+          <span class="tool-chip-check" aria-hidden="true">&#10003;</span>
+        {:else}
+          <span class="tool-chip-error" aria-hidden="true">&#10005;</span>
+        {/if}
+      </span>
+    {/each}
+  </div>
+{/snippet}
+
 <div
-  class="msg-row message-bubble"
+  class="msg-row message-bubble message-reveal"
   class:msg-row--user={message.role === 'user'}
   class:msg-row--assistant={message.role === 'assistant'}
   data-role={message.role}
   role="article"
   aria-label="{message.role} message"
+  use:reveal
 >
   {#if message.role === 'assistant'}
     <div class="msg-avatar msg-avatar--ai" aria-hidden="true">
@@ -176,26 +264,7 @@
           {#if block.type === 'text' && block.content}
             {@const sections = parsedTextSections.get(block.id) ?? []}
             {#each sections as section (section.id)}
-              {#if section.kind === 'markdown'}
-                <div class="msg-phase msg-phase--markdown">
-                  <div class="msg-bubble-content msg-bubble-content--md">
-                    <MarkdownBody content={section.content} />
-                    {#if streaming && section.id === lastMarkdownSectionId}
-                      <span class="msg-bubble-cursor" aria-hidden="true"></span>
-                    {/if}
-                  </div>
-                </div>
-              {:else}
-                <div class="msg-phase msg-phase--roster">
-                  <AgentRoster
-                    rows={section.rows}
-                    showIndex={section.showIndex}
-                    indexLabel={section.indexLabel}
-                    domainLabel={section.domainLabel}
-                    scopeLabel={section.scopeLabel}
-                  />
-                </div>
-              {/if}
+              {@render renderSection(section, streaming && section.id === lastMarkdownSectionId)}
             {/each}
           {:else if block.type === 'dispatch'}
             <div class="msg-phase msg-phase--dispatch">
@@ -209,29 +278,11 @@
             {/if}
           {/if}
         {/each}
+        {@render renderToolTraces()}
       {:else}
         {#if message.content}
           {#each legacySections as section (section.id)}
-            {#if section.kind === 'markdown'}
-              <div class="msg-phase msg-phase--markdown">
-                <div class="msg-bubble-content msg-bubble-content--md">
-                  <MarkdownBody content={section.content} />
-                  {#if streaming && !legacyAgentBlock && section.id === lastMarkdownSectionId}
-                    <span class="msg-bubble-cursor" aria-hidden="true"></span>
-                  {/if}
-                </div>
-              </div>
-            {:else}
-              <div class="msg-phase msg-phase--roster">
-                <AgentRoster
-                  rows={section.rows}
-                  showIndex={section.showIndex}
-                  indexLabel={section.indexLabel}
-                  domainLabel={section.domainLabel}
-                  scopeLabel={section.scopeLabel}
-                />
-              </div>
-            {/if}
+            {@render renderSection(section, streaming && !legacyAgentBlock && section.id === lastMarkdownSectionId)}
           {/each}
         {/if}
 
@@ -246,47 +297,13 @@
             </div>
           {/if}
         {:else if legacyToolGroups.length > 0}
-          <div class="tool-summary" aria-label="Tools used">
-            {#each legacyToolGroups as group (group.groupKey)}
-              {@const tone = statusTone(group.status)}
-              <span
-                class="tool-chip"
-                class:tool-chip--running={tone === 'running'}
-                class:tool-chip--done={tone === 'done'}
-                class:tool-chip--error={tone === 'error'}
-              >
-                <span class="tool-chip-icon" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.2"
-                    width="10"
-                    height="10"
-                  >
-                    <circle cx="6" cy="6" r="2.5" />
-                    <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7" />
-                  </svg>
-                </span>
-                <span class="tool-chip-label">{group.displayName}</span>
-                {#if group.count > 1}
-                  <span class="tool-chip-count">x{group.count}</span>
-                {/if}
-                {#if tone === 'running'}
-                  <span class="tool-chip-spin" aria-hidden="true"></span>
-                {:else if tone === 'done'}
-                  <span class="tool-chip-check" aria-hidden="true">&#10003;</span>
-                {:else}
-                  <span class="tool-chip-error" aria-hidden="true">&#10005;</span>
-                {/if}
-              </span>
-            {/each}
-          </div>
+          {@render renderToolChips()}
           {#if ungroupedEditDiffs.length > 0}
             <div class="msg-phase msg-phase--diffs">
               <EditDiffGroup diffs={ungroupedEditDiffs} />
             </div>
           {/if}
+          {@render renderToolTraces()}
         {/if}
       {/if}
     {:else if message.content}

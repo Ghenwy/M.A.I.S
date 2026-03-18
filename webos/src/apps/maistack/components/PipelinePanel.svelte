@@ -303,10 +303,6 @@
     background: currentColor;
   }
 
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-
   .step-spinner {
     display: block;
     width: 10px;
@@ -314,7 +310,7 @@
     border: 1.5px solid currentColor;
     border-top-color: transparent;
     border-radius: 50%;
-    animation: spin 0.7s linear infinite;
+    animation: ms-rotate 0.7s linear infinite;
   }
 
   .step-label {

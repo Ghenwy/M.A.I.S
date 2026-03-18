@@ -1,11 +1,15 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { cubicOut } from 'svelte/easing';
-  import { slide } from 'svelte/transition';
+  import { spring } from 'svelte/motion';
+  import { fly } from 'svelte/transition';
   import type { DispatchRenderBlock, ToolGroup } from '../domain/chat/Message';
   import { buildDispatchSummary, buildAgentState, statusTone } from '../domain/dispatch/AgentStatusTracker';
   import AgentStatusCard from './AgentStatusCard.svelte';
   import './agent-dispatch.css';
+
+  const heightSpring = spring(0, { stiffness: 0.15, damping: 0.7 });
+  let contentEl: HTMLDivElement | undefined;
 
   interface Props {
     block: DispatchRenderBlock;
@@ -68,6 +72,14 @@
       completionPulseTimer = undefined;
     }, 920);
   });
+
+  $effect(() => {
+    if (!block.collapsed && agents.length > 0 && contentEl) {
+      heightSpring.set(contentEl.scrollHeight);
+    } else {
+      heightSpring.set(0);
+    }
+  });
 </script>
 
 <div
@@ -125,12 +137,14 @@
   {#if !block.collapsed && agents.length > 0}
     <div
       class="dispatch-list-shell"
-      transition:slide={{ duration: 360, easing: cubicOut }}
+      style="height: {$heightSpring}px; overflow: hidden;"
     >
-      <div class="dispatch-list">
-        {#each agents as tool (tool.id)}
+      <div class="dispatch-list" bind:this={contentEl}>
+        {#each agents as tool, idx (tool.id)}
           {@const agentState = buildAgentState(tool, block.startedAt, now)}
-          <AgentStatusCard {agentState} />
+          <div transition:fly={{ y: 12, duration: 240, delay: Math.min(idx * 60, 360), easing: cubicOut }}>
+            <AgentStatusCard {agentState} />
+          </div>
         {/each}
       </div>
     </div>

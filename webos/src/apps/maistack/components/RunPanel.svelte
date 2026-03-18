@@ -249,15 +249,12 @@
   .run-status-dot--pending { background: var(--os-text-secondary, #888); }
   .run-status-dot--running {
     background: var(--os-info, #3b82f6);
-    animation: pulse 1.2s ease-in-out infinite;
+    animation: ms-pulse 1.2s ease-in-out infinite;
   }
   .run-status-dot--done { background: var(--os-success, #22c55e); }
   .run-status-dot--error { background: var(--os-error, #ef4444); }
 
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-  }
+  /* pulse removed — uses global ms-pulse from maistack.css */
 
   .run-kill-btn {
     display: flex;

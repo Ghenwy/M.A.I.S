@@ -1,7 +1,9 @@
 <script lang="ts">
   // ThinkingIndicator: animated "Claude is thinking" state for MaiStack chat.
-  // Shows 3 bouncing MAIS-orange dots + rotating contextual phrases.
+  // Shows 3 spring-physics bouncing MAIS-orange dots + rotating contextual phrases.
   // Replaces the empty streaming bubble while waiting for first token.
+
+  import { spring } from 'svelte/motion';
 
   const PHRASES = [
     'Pensando',
@@ -29,24 +31,60 @@
   let phraseIdx = $state(0);
   let fading = $state(false);
 
+  const dot1Y = spring(0, { stiffness: 0.3, damping: 0.4 });
+  const dot2Y = spring(0, { stiffness: 0.3, damping: 0.4 });
+  const dot3Y = spring(0, { stiffness: 0.3, damping: 0.4 });
+
   $effect(() => {
+    const cycle = () => {
+      dot1Y.set(-5);
+      setTimeout(() => dot2Y.set(-5), 180);
+      setTimeout(() => dot3Y.set(-5), 360);
+      setTimeout(() => {
+        dot1Y.set(0);
+        dot2Y.set(0);
+        dot3Y.set(0);
+      }, 600);
+    };
+    cycle();
+    const interval = setInterval(cycle, 1200);
+    return () => clearInterval(interval);
+  });
+
+  $effect(() => {
+    let swapTimer: ReturnType<typeof setTimeout> | undefined;
     const timer = setInterval(() => {
       fading = true;
-      const swap = setTimeout(() => {
+      swapTimer = setTimeout(() => {
         phraseIdx = (phraseIdx + 1) % PHRASES.length;
         fading = false;
+        swapTimer = undefined;
       }, 240);
-      return () => clearTimeout(swap);
     }, 4400);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (swapTimer) clearTimeout(swapTimer);
+    };
   });
 </script>
 
-<div class="thinking" role="status" aria-label="Claude está pensando">
+<div class="thinking" role="status" aria-label="Claude esta pensando">
   <div class="thinking-dots" aria-hidden="true">
-    <span class="dot dot-1"></span>
-    <span class="dot dot-2"></span>
-    <span class="dot dot-3"></span>
+    <span
+      class="dot"
+      class:dot--peak={$dot1Y < -2}
+      style="transform: translateY({$dot1Y}px)"
+    ></span>
+    <span
+      class="dot"
+      class:dot--peak={$dot2Y < -2}
+      style="transform: translateY({$dot2Y}px)"
+    ></span>
+    <span
+      class="dot"
+      class:dot--peak={$dot3Y < -2}
+      style="transform: translateY({$dot3Y}px)"
+    ></span>
   </div>
   <span class="thinking-label" class:thinking-label--fade={fading}>
     {PHRASES[phraseIdx]}
@@ -62,7 +100,7 @@
     min-height: 28px;
   }
 
-  /* ── Three-dot bounce ───────────────────────────────────────────── */
+  /* -- Three-dot spring bounce ---------------------------------------- */
   .thinking-dots {
     display: flex;
     align-items: center;
@@ -77,32 +115,20 @@
     border-radius: 50%;
     background: var(--ms-orange, #F26522);
     opacity: 0.85;
-    animation: ms-bounce 1.2s ease-in-out infinite;
+    transition: background var(--ms-dur-fast, 140ms) var(--ms-ease-standard, ease);
   }
 
-  .dot-1 { animation-delay: 0ms; }
-  .dot-2 { animation-delay: 180ms; }
-  .dot-3 { animation-delay: 360ms; }
-
-  @keyframes ms-bounce {
-    0%, 60%, 100% {
-      transform: translateY(0);
-      opacity: 0.5;
-    }
-    30% {
-      transform: translateY(-5px);
-      opacity: 1;
-      background: var(--ms-orange-dark, #C2410C);
-    }
+  .dot--peak {
+    background: var(--ms-orange-dark, #C2410C);
   }
 
-  /* ── Rotating phrase ────────────────────────────────────────────── */
+  /* -- Rotating phrase ------------------------------------------------ */
   .thinking-label {
     font-size: 12.5px;
     color: var(--ms-text-secondary, #71717A);
     font-style: italic;
     letter-spacing: 0.01em;
-    transition: opacity 0.24s ease, transform 0.24s ease;
+    transition: opacity var(--ms-dur-base) var(--ms-ease-standard), transform var(--ms-dur-base) var(--ms-ease-standard);
     opacity: 1;
     transform: translateY(0);
   }
