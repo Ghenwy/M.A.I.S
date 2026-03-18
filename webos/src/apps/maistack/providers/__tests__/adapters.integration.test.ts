@@ -813,8 +813,8 @@ describe('GLMAdapter (integration)', () => {
   });
 
   it('should yield error chunk when stream contains an error event', async () => {
-    // Arrange
-    const errorBody = 'data: {"error":{"message":"Rate limit exceeded","code":"rate_limit"}}\n\n';
+    // Arrange — Z.AI proxy uses Anthropic error event format: { type: 'error', error: { type, message } }
+    const errorBody = 'data: {"type":"error","error":{"type":"overloaded_error","message":"Rate limit exceeded"}}\n\n';
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
@@ -834,12 +834,12 @@ describe('GLMAdapter (integration)', () => {
     }
   });
 
-  it('healthCheck() should call GLM /models endpoint and return ok=true on 200', async () => {
-    // Arrange
+  it('healthCheck() should call Z.AI proxy health endpoint and return ok=true on 200', async () => {
+    // Arrange — proxy returns { ok: true } (Z.AI proxy contract, not direct bigmodel.cn)
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ data: [] }),
+      json: () => Promise.resolve({ ok: true }),
     } as unknown as Response);
 
     const adapter = new GLMAdapter(settings);
@@ -850,17 +850,17 @@ describe('GLMAdapter (integration)', () => {
     // Assert
     expect(health.ok).toBe(true);
     expect(fetchSpy).toHaveBeenCalledWith(
-      expect.stringContaining('bigmodel.cn'),
+      expect.stringContaining('/api/zai/health'),
       expect.any(Object),
     );
   });
 
-  it('healthCheck() should include Authorization header with Bearer token', async () => {
-    // Arrange
+  it('healthCheck() should include apiKey as query param in the proxy health URL', async () => {
+    // Arrange — proxy receives apiKey via query string (no Authorization header)
     fetchSpy.mockResolvedValue({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ data: [] }),
+      json: () => Promise.resolve({ ok: true }),
     } as unknown as Response);
 
     const adapter = new GLMAdapter({ apiKey: 'my-secret-key', model: 'glm-4-flash' });
@@ -868,11 +868,10 @@ describe('GLMAdapter (integration)', () => {
     // Act
     await adapter.healthCheck();
 
-    // Assert
+    // Assert — apiKey is forwarded as query param, not as Authorization header
     const callArgs = fetchSpy.mock.calls[0];
-    const init = callArgs[1] as RequestInit;
-    const headers = init.headers as Record<string, string>;
-    expect(headers['Authorization']).toBe('Bearer my-secret-key');
+    const url = callArgs[0] as string;
+    expect(url).toContain('apiKey=my-secret-key');
   });
 
   it('cancel() should not throw when conversationId was never started', () => {

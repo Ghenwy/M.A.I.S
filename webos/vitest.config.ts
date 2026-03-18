@@ -23,6 +23,7 @@ export default defineConfig({
     exclude: ['e2e/**', 'src/__tests__/e2e/**', 'node_modules/**', 'dist/**'],
     environment: 'jsdom',
     globals: true,
+    setupFiles: ['src/__tests__/setup/vitest.setup.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'lcov', 'json'],

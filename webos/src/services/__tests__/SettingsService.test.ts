@@ -7,7 +7,20 @@ import { makeMockVFS } from '../../__tests__/utils/testHelpers';
 
 describe('SettingsService', () => {
   beforeEach(() => {
-    // Reset internal state between tests via re-init with no VFS
+    // Reset singleton internal state between tests so each test gets a clean slate.
+    // SettingsService.init() guards with initPromise — must clear it before re-init.
+    const svc = SettingsService as any;
+    svc.initPromise = null;
+    svc.settings = {
+      theme: 'light',
+      dockPosition: 'right',
+      fontSize: 13,
+      wallpaper: '',
+      soundEnabled: true,
+      soundVolume: 50,
+    };
+    svc.vfs = null;
+    svc.listeners = new Set();
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no server')));
   });
 

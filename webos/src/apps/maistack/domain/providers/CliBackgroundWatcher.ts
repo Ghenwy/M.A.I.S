@@ -36,6 +36,7 @@ export class CliBackgroundWatcher {
   private readonly state: CliStreamState;
   private readonly watchStartedAt: number;
   private allTasksCompletedAt: number | undefined;
+  private receivedBackgroundAssistantText = false;
 
   constructor(
     state: CliStreamState,
@@ -47,9 +48,12 @@ export class CliBackgroundWatcher {
 
   shouldContinue(): boolean {
     if (this.state.pendingAsyncAgentToolIds.size === 0) {
+      // All async agents completed. Stop immediately if we already
+      // received the final assistant text from the background log.
+      if (this.receivedBackgroundAssistantText) {
+        return false;
+      }
       this.allTasksCompletedAt ??= Date.now();
-      // Continue if we haven't seen any assistant text yet after tasks completed
-      // or if we're still within the grace period
       return Date.now() - this.allTasksCompletedAt < 60_000;
     }
     this.allTasksCompletedAt = undefined;
@@ -119,10 +123,12 @@ export class CliBackgroundWatcher {
 
       if (text) {
         this.state.lastAssistantText += text;
+        this.receivedBackgroundAssistantText = true;
         chunks.push({ type: 'text', text });
       }
     } else if (typeof content === 'string' && observedAt > this.watchStartedAt && content) {
       this.state.lastAssistantText += content;
+      this.receivedBackgroundAssistantText = true;
       chunks.push({ type: 'text', text: content });
     }
 

@@ -54,7 +54,7 @@ export async function handleAuditStatus(
         last_run: lastRun,
         last_score: null,
         last_grade: null,
-        mode: enabled ? 'active' : 'disabled',
+        mode: enabled ? 'active' : 'stub_compat',
       },
     });
   } catch (error: unknown) {
