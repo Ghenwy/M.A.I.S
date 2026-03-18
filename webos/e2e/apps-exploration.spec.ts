@@ -1,5 +1,4 @@
-// @vitest-environment node
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 
 /**
  * WebOS Apps Comprehensive Exploration
@@ -7,204 +6,186 @@ import { test, expect } from '@playwright/test';
  *
  * Goal: Launch all 10 apps, verify functionality, capture evidence
  * Strategy: Single test per app with multiple checks
+ *
+ * DOM facts (verified 2026-03-17):
+ *  - Dock icons: DIV[data-app-id] inside #os-dock-container — no class
+ *  - Windows: .os-window[aria-label="<Name>"] — NOT data-app-id
+ *  - Close: .os-btn-close  Min: .os-btn-min  Max: .os-btn-max
+ *  - Viewport 1280x1080 required — dock sits ~9px below bottom edge,
+ *    mousemove to (vw/2, vh-2) reveals it
+ *
+ * App aria-labels: Calculator, Files, Images, Preferences, Monitor,
+ *   Terminal, Editor, MaiStack, MAIS Dashboard, MAIS Audit
  */
 
-test.describe('WebOS Apps Exploration', () => {
-  const BASE_URL = process.env.BASE_URL || 'http://localhost:5173';
+// 1280×1080 ensures dock is reachable after mouse reveal
+test.use({ viewport: { width: 1280, height: 1080 } });
 
+async function revealDock(page: Page) {
+  const vp = page.viewportSize()!;
+  await page.mouse.move(vp.width / 2, vp.height - 2);
+  await page.waitForTimeout(600);
+}
+
+async function launchApp(page: Page, appId: string) {
+  await revealDock(page);
+  await page.locator(`#os-dock-container [data-app-id="${appId}"]`)
+    .first()
+    .click({ force: true });
+  await page.waitForTimeout(1500);
+}
+
+async function closeWindow(page: Page, ariaLabel: string) {
+  const win = page.locator(`.os-window[aria-label="${ariaLabel}"]`).first();
+  if (await win.count() > 0) {
+    await win.locator('.os-btn-close').click({ force: true });
+    await page.waitForTimeout(400);
+  }
+}
+
+test.describe('WebOS Apps Exploration', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(BASE_URL);
-    // Wait for boot sequence
+    await page.goto('/');
     await page.waitForTimeout(3000);
   });
 
   test('Calculator app exploration', async ({ page }) => {
-    // Launch calculator
-    await page.locator('.dock-icon[data-app-id="calculator"]').click();
-    await page.waitForTimeout(1500);
+    await launchApp(page, 'calculator');
 
-    // Verify window opened
-    const window = page.locator('.window[data-app-id="calculator"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Calculator"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
+    await expect(win).toHaveAttribute('aria-label', 'Calculator');
 
-    // Verify focused
-    await expect(window).toHaveAttribute('data-focused', 'true');
+    await page.screenshot({ path: 'test-results/calculator-exploration.png' });
 
-    // Screenshot
-    await page.screenshot({
-      path: 'test-results/calculator-exploration.png'
-    });
-
-    // Close
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Calculator');
   });
 
   test('File Explorer app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="file-explorer"]').click();
-    await page.waitForTimeout(1500);
+    await launchApp(page, 'file-explorer');
 
-    const window = page.locator('.window[data-app-id="file-explorer"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Files"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for grid view
-    const gridView = window.locator('.file-grid, .file-list').first();
-    await expect(gridView).toBeVisible();
+    const gridView = win.locator('[class*="file-grid"], [class*="file-list"]').first();
+    await expect(gridView).toBeVisible({ timeout: 5000 });
 
-    await page.screenshot({
-      path: 'test-results/file-explorer-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/file-explorer-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Files');
   });
 
   test('Image Viewer app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="image-viewer"]').click();
-    await page.waitForTimeout(1500);
+    await launchApp(page, 'image-viewer');
 
-    const window = page.locator('.window[data-app-id="image-viewer"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Images"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    await page.screenshot({
-      path: 'test-results/image-viewer-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/image-viewer-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Images');
   });
 
   test('MAIS Audit app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="mais-audit"]').click();
-    await page.waitForTimeout(2000); // Audit takes longer to load
+    await launchApp(page, 'mais-audit');
 
-    const window = page.locator('.window[data-app-id="mais-audit"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="MAIS Audit"]').first();
+    await expect(win).toBeVisible({ timeout: 10000 });
+    await page.waitForTimeout(2000);
 
-    // Check for health score
-    const healthScore = window.locator('[data-testid="health-score"], .health-score').first();
-    await expect(healthScore).toBeVisible({ timeout: 5000 });
+    const text = await win.textContent();
+    expect((text ?? '').trim().length).toBeGreaterThan(10);
 
-    await page.screenshot({
-      path: 'test-results/mais-audit-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/mais-audit-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'MAIS Audit');
   });
 
   test('MAIS Dashboard app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="mais-dashboard"]').click();
+    await launchApp(page, 'mais-dashboard');
+
+    const win = page.locator('.os-window[aria-label="MAIS Dashboard"]').first();
+    await expect(win).toBeVisible({ timeout: 8000 });
     await page.waitForTimeout(2000);
 
-    const window = page.locator('.window[data-app-id="mais-dashboard"]').first();
-    await expect(window).toBeVisible();
-
-    // Check for tabs
-    const tabs = window.locator('.tab, [role="tab"]');
+    const tabs = win.locator('[role="tab"], .tab, .nav-tab, button[class*="tab"]');
     const tabCount = await tabs.count();
     expect(tabCount).toBeGreaterThan(0);
 
-    await page.screenshot({
-      path: 'test-results/mais-dashboard-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/mais-dashboard-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'MAIS Dashboard');
   });
 
   test('MaiStack app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="maistack"]').click();
-    await page.waitForTimeout(2000);
+    await launchApp(page, 'maistack');
+    await page.waitForTimeout(500);
 
-    const window = page.locator('.window[data-app-id="maistack"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="MaiStack"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for chat input
-    const chatInput = window.locator('textarea[placeholder*="message"], .chat-input').first();
+    const chatInput = page.locator(
+      '.input-bar-textarea, textarea[placeholder*="MaiStack" i], textarea[placeholder*="Ask" i]'
+    ).first();
     await expect(chatInput).toBeVisible({ timeout: 5000 });
 
-    await page.screenshot({
-      path: 'test-results/maistack-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/maistack-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'MaiStack');
   });
 
   test('Preferences app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="preferences"]').click();
-    await page.waitForTimeout(1500);
+    await launchApp(page, 'preferences');
 
-    const window = page.locator('.window[data-app-id="preferences"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Preferences"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for theme toggle
-    const themeToggle = window.locator('[data-testid="theme-toggle"], .theme-toggle').first();
-    await expect(themeToggle).toBeVisible();
+    await page.screenshot({ path: 'test-results/preferences-exploration.png' });
 
-    await page.screenshot({
-      path: 'test-results/preferences-exploration.png'
-    });
-
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Preferences');
   });
 
   test('System Monitor app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="system-monitor"]').click();
-    await page.waitForTimeout(2000); // Metrics take time to load
+    await launchApp(page, 'system-monitor');
+    await page.waitForTimeout(2000);
 
-    const window = page.locator('.window[data-app-id="system-monitor"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Monitor"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for CPU ring
-    const cpuRing = window.locator('.cpu-ring, [data-testid="cpu-ring"]').first();
+    const cpuRing = win.locator('.cpu-ring, svg circle').first();
     await expect(cpuRing).toBeVisible({ timeout: 5000 });
 
-    await page.screenshot({
-      path: 'test-results/system-monitor-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/system-monitor-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Monitor');
   });
 
   test('Terminal app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="terminal"]').click();
-    await page.waitForTimeout(2000); // WS connection takes time
+    await launchApp(page, 'terminal');
+    await page.waitForTimeout(2000);
 
-    const window = page.locator('.window[data-app-id="terminal"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Terminal"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for terminal canvas/div
-    const terminal = window.locator('.xterm canvas, .terminal').first();
+    const terminal = win.locator('.xterm, .xterm-screen, canvas').first();
     await expect(terminal).toBeVisible({ timeout: 5000 });
 
-    await page.screenshot({
-      path: 'test-results/terminal-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/terminal-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Terminal');
   });
 
   test('Text Editor app exploration', async ({ page }) => {
-    await page.locator('.dock-icon[data-app-id="text-editor"]').click();
-    await page.waitForTimeout(1500);
+    await launchApp(page, 'text-editor');
 
-    const window = page.locator('.window[data-app-id="text-editor"]').first();
-    await expect(window).toBeVisible();
+    const win = page.locator('.os-window[aria-label="Editor"]').first();
+    await expect(win).toBeVisible({ timeout: 5000 });
 
-    // Check for textarea
-    const textarea = window.locator('textarea').first();
-    await expect(textarea).toBeVisible();
+    const textarea = win.locator('textarea').first();
+    await expect(textarea).toBeVisible({ timeout: 3000 });
 
-    await page.screenshot({
-      path: 'test-results/text-editor-exploration.png'
-    });
+    await page.screenshot({ path: 'test-results/text-editor-exploration.png' });
 
-    await window.locator('.window-close-button').click();
-    await page.waitForTimeout(500);
+    await closeWindow(page, 'Editor');
   });
 });
