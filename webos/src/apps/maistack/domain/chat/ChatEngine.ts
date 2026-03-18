@@ -19,6 +19,7 @@ export type ChatEventType =
   | 'message:chunk'
   | 'message:done'
   | 'message:error'
+  | 'message:usage'
   | 'history:clear';
 
 export interface ChatEvent {
@@ -29,6 +30,7 @@ export interface ChatEvent {
   error?: string;
   sessionId?: string;  // Claude CLI session ID, present on message:done
   metrics?: { tokensSoFar: number; tokensPerSecond: number };  // Token metrics during streaming
+  usage?: { inputTokens: number; outputTokens: number };  // Real token counts from CLI stream
 }
 
 export type ChatEventCallback = (event: ChatEvent) => void;
@@ -121,6 +123,11 @@ export class ChatEngine {
       for await (const chunk of this.provider.send(content, conversationId, mergedOpts)) {
         if (chunk.type === 'heartbeat') {
           this.emit({ type: 'message:chunk', chunk, conversationId });
+          continue;
+        }
+
+        if (chunk.type === 'usage') {
+          this.emit({ type: 'message:usage', chunk, conversationId, usage: chunk.usage });
           continue;
         }
 

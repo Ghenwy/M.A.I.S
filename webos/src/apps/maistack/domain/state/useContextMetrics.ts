@@ -65,3 +65,13 @@ export function formatTokenCount(tokens: number): string {
 export function formatContextLabel(tokens: number, limit: number): string {
   return `${formatTokenCount(tokens)} / ${formatTokenCount(limit)}`;
 }
+
+/**
+ * Prefer real token count from CLI stream over estimated value.
+ * Returns real when it is a positive number; falls back to estimated otherwise.
+ * real=null means no real data received yet (non-CLI provider or fresh session).
+ * real=0 is treated as no data — the stream hasn't reported meaningful usage yet.
+ */
+export function preferRealTokens(real: number | null, estimated: number): number {
+  return real !== null && real > 0 ? real : estimated;
+}

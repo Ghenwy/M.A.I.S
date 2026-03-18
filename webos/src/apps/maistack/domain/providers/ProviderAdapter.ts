@@ -13,7 +13,8 @@ export interface SendOptions {
 }
 
 export interface StreamChunk {
-  type: 'text' | 'tool_use' | 'tool_result' | 'error' | 'done' | 'heartbeat';
+  type: 'text' | 'tool_use' | 'tool_result' | 'error' | 'done' | 'heartbeat' | 'usage';
+  usage?: { inputTokens: number; outputTokens: number };
   text?: string;
   toolName?: string;
   toolKind?: ToolKind;

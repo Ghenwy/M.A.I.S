@@ -189,12 +189,19 @@
   {:else}
     <div class="chat-panel-messages" bind:this={messagesEl}>
       {#each messages as msg, i (msg.id)}
-        <MessageBubble
-          message={msg}
-          streaming={streamingMessageId === msg.id}
-          messageIndex={i}
-          onEditMessage={onEditMessage}
-        />
+        {#if msg.isCompactNotice}
+          <div class="compact-notice" role="status" aria-label="Context compacted">
+            <span class="compact-notice-icon" aria-hidden="true">&#10227;</span>
+            <span class="compact-notice-text">{msg.content}</span>
+          </div>
+        {:else}
+          <MessageBubble
+            message={msg}
+            streaming={streamingMessageId === msg.id}
+            messageIndex={i}
+            onEditMessage={onEditMessage}
+          />
+        {/if}
       {/each}
     </div>
   {/if}
@@ -315,6 +322,33 @@
     padding-bottom: 12px;
     width: min(100%, 960px);
     align-self: center;
+  }
+
+  .compact-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: var(--ms-surface-1, rgba(255, 255, 255, 0.92));
+    border: 1px solid var(--ms-border-soft, rgba(90, 72, 58, 0.14));
+    border-left: 3px solid var(--ms-accent-warm, #f26522);
+    font-size: 0.85rem;
+    color: var(--ms-text-label, #5c5966);
+    width: min(100%, 960px);
+    align-self: center;
+    box-shadow: var(--ms-shadow-1);
+  }
+
+  .compact-notice-icon {
+    font-size: 14px;
+    color: var(--ms-accent-warm, #f26522);
+    flex-shrink: 0;
+  }
+
+  .compact-notice-text {
+    flex: 1;
+    min-width: 0;
   }
 
   .chat-panel-error {

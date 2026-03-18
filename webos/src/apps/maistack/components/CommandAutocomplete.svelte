@@ -66,20 +66,40 @@
   function updatePosition(): void {
     void tick().then(() => {
       if (!menuEl) return;
-
       const rect = menuEl.getBoundingClientRect();
       const menuWidth = rect.width || menuEl.offsetWidth;
       const menuHeight = rect.height || menuEl.offsetHeight;
       const gap = 8;
-      const preferredTop = anchorRect.top - menuHeight - gap;
-      const fallbackTop = anchorRect.bottom + gap;
-      const requestedTop = preferredTop >= gap ? preferredTop : fallbackTop;
-      const adjusted = constrainContextMenuPosition(
-        { x: anchorRect.left, y: requestedTop },
-        { width: menuWidth, height: menuHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-      );
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
 
+      let requestedX: number;
+      let requestedY: number;
+
+      const rightX = anchorRect.left + anchorRect.width + gap;
+      if (rightX + menuWidth + gap <= vw) {
+        // Preferred: RIGHT of textarea
+        requestedX = rightX;
+        requestedY = anchorRect.top;
+      } else if (anchorRect.left - menuWidth - gap >= gap) {
+        // Fallback 1: LEFT of textarea
+        requestedX = anchorRect.left - menuWidth - gap;
+        requestedY = anchorRect.top;
+      } else if (anchorRect.top - menuHeight - gap >= gap) {
+        // Fallback 2: ABOVE textarea
+        requestedX = anchorRect.left;
+        requestedY = anchorRect.top - menuHeight - gap;
+      } else {
+        // Fallback 3: BELOW textarea
+        requestedX = anchorRect.left;
+        requestedY = anchorRect.bottom + gap;
+      }
+
+      const adjusted = constrainContextMenuPosition(
+        { x: requestedX, y: requestedY },
+        { width: menuWidth, height: menuHeight },
+        { width: vw, height: vh },
+      );
       adjustedPos = { left: adjusted.x, top: adjusted.y };
     });
   }
@@ -166,7 +186,7 @@
         aria-label="{item.name} - {item.description}"
       >
         <span class="autocomplete-name">/{item.name}</span>
-        <span class="autocomplete-type">{item.type}</span>
+        <span class="autocomplete-type" class:is-native={item.type === 'native'}>{item.type}</span>
         <span class="autocomplete-desc">{item.description}</span>
       </button>
     {/each}
@@ -179,7 +199,7 @@
     z-index: 1000;
     min-width: 320px;
     max-width: 420px;
-    max-height: min(280px, calc(100vh - 16px));
+    max-height: min(380px, calc(100vh - 16px));
     overflow-y: auto;
     background: rgba(255, 255, 255, 0.06);
     border-radius: 16px;
@@ -283,6 +303,18 @@
   :global([data-theme="dark"]) .autocomplete-type{
     color: #F26522;
     background: rgba(242, 101, 34, 0.22);
+  }
+
+  /* Native badge: muted blue-gray — visually distinct from skill/command orange */
+  .autocomplete-type.is-native{
+    color: var(--ms-text-muted, #5a7080);
+    background: var(--ms-surface-2, rgba(80, 110, 130, 0.12));
+  }
+
+  :global(.dark) .autocomplete-type.is-native,
+  :global([data-theme="dark"]) .autocomplete-type.is-native{
+    color: var(--ms-text-muted-dark, #8ab0c0);
+    background: var(--ms-surface-2-dark, rgba(80, 150, 180, 0.18));
   }
 
   .autocomplete-desc{

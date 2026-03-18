@@ -1,4 +1,6 @@
-export type SlashItemType = 'skill' | 'command';
+import { getNativeCommands } from '../domain/commands/NativeCommandRegistry';
+
+export type SlashItemType = 'skill' | 'command' | 'native';
 
 export interface SlashCatalogItem {
   name: string;
@@ -114,10 +116,19 @@ async function loadSlashCatalogInternal(fetchImpl: typeof fetch): Promise<SlashC
     });
   }
 
+  for (const native of getNativeCommands()) {
+    items.set(`native:${native.name}`, {
+      name: native.name,
+      description: native.description,
+      type: 'native',
+    });
+  }
+
+  const TYPE_ORDER: Record<SlashItemType, number> = { command: -1, skill: 0, native: 1 };
+
   return Array.from(items.values()).sort((a, b) => {
-    if (a.type !== b.type) {
-      return a.type === 'command' ? -1 : 1;
-    }
+    const orderDiff = TYPE_ORDER[a.type] - TYPE_ORDER[b.type];
+    if (orderDiff !== 0) return orderDiff;
     return a.name.localeCompare(b.name);
   });
 }

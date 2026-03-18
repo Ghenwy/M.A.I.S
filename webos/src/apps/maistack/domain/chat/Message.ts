@@ -52,6 +52,11 @@ export interface DispatchRenderBlock {
 
 export type MessageRenderBlock = TextRenderBlock | DispatchRenderBlock;
 
+export interface CompactMeta {
+  tokensBefore: number;
+  tokensAfter: number;
+}
+
 export interface Message {
   id: string;
   role: Role;
@@ -60,4 +65,6 @@ export interface Message {
   conversationId: string;
   toolUses?: ToolUse[];
   renderBlocks?: MessageRenderBlock[];
+  isCompactNotice?: boolean;
+  compactMeta?: CompactMeta;
 }

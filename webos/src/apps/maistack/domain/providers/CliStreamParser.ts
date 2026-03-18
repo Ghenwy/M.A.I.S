@@ -80,6 +80,10 @@ export class CliStreamParser {
       chunks.push(...this.parseContentBlockDelta(parsed));
     } else if (type === 'content_block_start') {
       chunks.push(...this.parseContentBlockStart(parsed));
+    } else if (type === 'message_start') {
+      chunks.push(...this.parseMessageStart(parsed));
+    } else if (type === 'message_delta') {
+      chunks.push(...this.parseMessageDelta(parsed));
     } else if (type === 'message_stop' || type === 'done') {
       chunks.push({ type: 'done' });
     } else if (type === 'error') {
@@ -486,6 +490,24 @@ export class CliStreamParser {
     };
     this.state.taskStateByTaskId.set(taskId, taskState);
     return taskState;
+  }
+
+  private parseMessageStart(parsed: Record<string, unknown>): StreamChunk[] {
+    const msg = parsed['message'] as Record<string, unknown> | undefined;
+    const usage = msg?.['usage'] as Record<string, unknown> | undefined;
+    if (!usage) return [];
+
+    const inputTokens = typeof usage['input_tokens'] === 'number' ? usage['input_tokens'] : 0;
+    const outputTokens = typeof usage['output_tokens'] === 'number' ? usage['output_tokens'] : 0;
+    return [{ type: 'usage', usage: { inputTokens, outputTokens } }];
+  }
+
+  private parseMessageDelta(parsed: Record<string, unknown>): StreamChunk[] {
+    const usage = parsed['usage'] as Record<string, unknown> | undefined;
+    if (!usage) return [];
+
+    const outputTokens = typeof usage['output_tokens'] === 'number' ? usage['output_tokens'] : 0;
+    return [{ type: 'usage', usage: { inputTokens: 0, outputTokens } }];
   }
 
   private mapTaskNotificationStatus(status: string): 'done' | 'error' | 'cancelled' | null {

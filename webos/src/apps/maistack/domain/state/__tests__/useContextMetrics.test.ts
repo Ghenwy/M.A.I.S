@@ -7,6 +7,7 @@ import {
   contextWarningLevel,
   formatTokenCount,
   formatContextLabel,
+  preferRealTokens,
 } from '../useContextMetrics';
 import type { Message } from '../../chat/Message';
 
@@ -151,6 +152,28 @@ describe('useContextMetrics', () => {
       expect(formatContextLabel(50000, 200000)).toBe('50.0K / 200.0K');
       expect(formatContextLabel(500, 128000)).toBe('500 / 128.0K');
       expect(formatContextLabel(0, 200000)).toBe('0 / 200.0K');
+    });
+  });
+
+  describe('preferRealTokens', () => {
+    it('returns real value when real is a positive number (AC-1.4)', () => {
+      expect(preferRealTokens(1500, 2000)).toBe(1500);
+    });
+
+    it('returns estimated when real is null (AC-1.4 fallback)', () => {
+      expect(preferRealTokens(null, 2000)).toBe(2000);
+    });
+
+    it('returns estimated when real is 0 (treat zero as no data)', () => {
+      expect(preferRealTokens(0, 2000)).toBe(2000);
+    });
+
+    it('returns large real value correctly', () => {
+      expect(preferRealTokens(50000, 1000)).toBe(50000);
+    });
+
+    it('returns estimated when real is null and estimated is 0', () => {
+      expect(preferRealTokens(null, 0)).toBe(0);
     });
   });
 });

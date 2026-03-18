@@ -27,7 +27,12 @@
     createUserMessage,
     patchZaiCliSettings,
   } from './domain/state/useMaiStackState';
-  import { estimateConversationTokens, getContextLimit } from './domain/state/useContextMetrics';
+  import {
+    estimateConversationTokens,
+    formatTokenCount,
+    getContextLimit,
+    preferRealTokens,
+  } from './domain/state/useContextMetrics';
   import ChatPanel from './components/ChatPanel.svelte';
   import InputBar from './components/InputBar.svelte';
   import Sidebar from './components/Sidebar.svelte';
@@ -128,6 +133,13 @@
   let tokenSpeed = $state<number | null>(null);
   let streamStartTime = $state<number>(0);
 
+  // Real token count from Claude CLI stream (null = no real data, use estimate)
+  let realTokenCount = $state<number | null>(null);
+
+  // Compact detection: set before engine.sendMessage(), cleared after notification is injected
+  let compactPending = $state(false);
+  let tokensBefore = $state(0);
+
   // Derive engine from provider (must come after state declarations)
   let engine = $derived(new ChatEngine(provider));
   let sessionOrchestrator = $derived(new SessionOrchestrator({ sessionManager: sessionMgr, engine }));
@@ -174,6 +186,11 @@
       streamingMessageId = newState.streamingMessageId;
       chatError = newState.chatError;
 
+      // Reset compact state on error
+      if (event.type === 'message:error') {
+        compactPending = false;
+      }
+
       // Track token speed during streaming
       if (event.type === 'message:start') {
         streamStartTime = Date.now();
@@ -191,6 +208,23 @@
         }
       } else if (event.type === 'message:done') {
         tokenSpeed = null;
+        if (compactPending) {
+          compactPending = false;
+          const tokensAfter = realTokenCount ?? estimateConversationTokens(messages);
+          const compactNotice: Message = {
+            id: `compact-${Date.now()}`,
+            role: 'assistant',
+            content: `Context compacted: ${formatTokenCount(tokensBefore)} -> ${formatTokenCount(tokensAfter)} tokens`,
+            timestamp: Date.now(),
+            conversationId: activeSessionId ?? '',
+            isCompactNotice: true,
+            compactMeta: { tokensBefore, tokensAfter },
+          };
+          messages = [...messages, compactNotice];
+        }
+      } else if (event.type === 'message:usage' && event.usage) {
+        // Real token count from CLI stream: sum input + output for context bar
+        realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
       }
 
       // Sync session state for ClaudeSessionId persistence
@@ -237,6 +271,7 @@
       messages = [];
       chatError = null;
       streamingMessageId = null;
+      realTokenCount = null;
     } catch {
       // Session creation failed: surface error to user via UI state
       chatError = 'Failed to create new chat session';
@@ -259,6 +294,7 @@
       if (result) {
         sessions = result.sessions;
         activeSessionId = result.activeSessionId;
+        realTokenCount = null;
         const session = await sessionMgr.loadSession(sessionId);
         if (session) {
           messages = [...session.messages];
@@ -324,11 +360,18 @@
     );
     sessions = sessionResult.sessions;
 
+    // Detect /compact before sending: capture token count for before/after comparison
+    if (text.trim().toLowerCase() === '/compact') {
+      compactPending = true;
+      tokensBefore = contextTokens;
+    }
+
     try {
       const sendOpts = { ...buildSendOptions(sessions, convId), permissionMode };
       await engine.sendMessage(text, convId, sendOpts);
     } catch {
-      // ChatEngine emits message:error event
+      // ChatEngine emits message:error event; reset compact state on failure
+      compactPending = false;
     }
   }
 
@@ -346,7 +389,7 @@
   const activeProviderLabel = $derived(provider.name);
 
   // ── Context metrics ───────────────────────────────────────────────────────────
-  let contextTokens = $derived(estimateConversationTokens(messages));
+  let contextTokens = $derived(preferRealTokens(realTokenCount, estimateConversationTokens(messages)));
   let contextLimit = $derived(getContextLimit(providerConfig.activeProvider));
 
   // ── Theme toggle ──────────────────────────────────────────────────────────────
@@ -364,6 +407,7 @@
       engine.cancelMessage(activeSessionId);
     }
     streamingMessageId = null;
+    compactPending = false;
   }
 
   // ── Run panel controls ────────────────────────────────────────────────────────
