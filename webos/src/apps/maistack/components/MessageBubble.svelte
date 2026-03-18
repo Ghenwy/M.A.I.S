@@ -52,11 +52,11 @@
 
   const ungroupedEditDiffs = $derived(editDiffsByDispatchId.get('__ungrouped__') ?? []);
 
-  /** Plain tool uses: not agents, not edit-related diffs. For ToolTrace display. */
+  /** Plain tool uses: not agents, not dispatched, not edit-related diffs. For ToolTrace display. */
   const editDiffToolIds = $derived(new Set(editDiffPreviews.map((d) => d.id)));
   const plainToolUses = $derived(
     (message.toolUses ?? []).filter(
-      (t) => (t.kind ?? 'tool') !== 'agent' && !editDiffToolIds.has(t.id),
+      (t) => (t.kind ?? 'tool') !== 'agent' && !editDiffToolIds.has(t.id) && !t.dispatchId,
     ),
   );
 
@@ -303,7 +303,6 @@
               <EditDiffGroup diffs={ungroupedEditDiffs} />
             </div>
           {/if}
-          {@render renderToolTraces()}
         {/if}
       {/if}
     {:else if message.content}
