@@ -171,25 +171,35 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      // Read JSONL for real context usage (input + cache tokens) after stream ends.
-      // By the time we get here, Claude CLI has already written to the session JSONL.
-      // This yields the JSONL-based usage as the FINAL usage chunk, overriding any
-      // earlier stream-based estimates (which only report uncached input_tokens: 1).
-      if (extractedSessionId) {
-        const records = await this.readSessionLogRecords(extractedSessionId);
+      // ── Real context usage from session JSONL ──────────────────────────
+      // The stream-json format does NOT include sessionId in its events, so
+      // extractedSessionId is typically undefined. Fallback chain:
+      // 1. extractedSessionId (from stream — future CLI versions may include it)
+      // 2. opts.resumeId (stored claudeSessionId from previous turn)
+      // 3. Discover newest JSONL in project directory (first-turn fallback)
+      const jsonlSessionId = extractedSessionId
+        ?? opts?.resumeId
+        ?? await this.discoverNewestSessionId();
+
+      if (jsonlSessionId) {
+        const records = await this.readSessionLogRecords(jsonlSessionId);
         const usage = extractContextUsage(records);
         if (usage) {
+          // Context bar shows "X / 200K" — only the input side counts toward
+          // the context window limit. outputTokens is set to 0 because
+          // MaiStack.svelte sums inputTokens + outputTokens for realTokenCount,
+          // and we want the bar to reflect totalContext only (matching CLI status).
           yield {
             type: 'usage',
             usage: {
               inputTokens: usage.totalContext,
-              outputTokens: usage.outputTokens,
+              outputTokens: 0,
             },
           };
         }
       }
 
-      yield { type: 'done', sessionId: extractedSessionId };
+      yield { type: 'done', sessionId: extractedSessionId ?? jsonlSessionId };
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
         yield { type: 'done' };
@@ -265,6 +275,46 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       }
 
       await this.sleep(BACKGROUND_POLL_MS, signal);
+    }
+  }
+
+  /**
+   * Discover the most recently modified session JSONL in the Claude project directory.
+   * Used as first-turn fallback when the stream doesn't provide sessionId.
+   */
+  private async discoverNewestSessionId(): Promise<string | undefined> {
+    const slug = this.sessionProjectSlug();
+    const segments = this.cwd.split('/').filter(Boolean);
+    const userHome =
+      segments.length >= 2
+        ? `/${segments[0]}/${segments[1]}`
+        : '/home/eco-user';
+    const projectDir = `${userHome}/.claude/projects/${slug}`;
+
+    try {
+      const res = await fetchWithCsrf(SHELL_EXEC_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cmd: 'ls',
+          args: ['-t', projectDir].join('\x00'),
+          cwd: this.cwd,
+        }),
+      });
+
+      if (!res.ok) return undefined;
+      const json = (await res.json()) as { ok?: boolean; stdout?: string };
+      if (!json.ok || typeof json.stdout !== 'string') return undefined;
+
+      const firstJsonl = json.stdout
+        .split('\n')
+        .map((f) => f.trim())
+        .find((f) => f.endsWith('.jsonl'));
+
+      return firstJsonl ? firstJsonl.replace(/\.jsonl$/, '') : undefined;
+    } catch {
+      // Directory listing failed: graceful degradation (no real usage data)
+      return undefined;
     }
   }
 

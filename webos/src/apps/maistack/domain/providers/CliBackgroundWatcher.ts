@@ -20,6 +20,7 @@ export interface SessionLogRecord {
   subtype?: string;
   uuid?: string;
   requestId?: string;
+  sessionId?: string;   // Claude CLI session ID (camelCase in JSONL)
   timestamp?: string;
   message?: {
     content?: unknown;

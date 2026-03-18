@@ -95,7 +95,12 @@ export class CliStreamParser {
   }
 
   extractSessionId(parsed: Record<string, unknown>): string | undefined {
-    return typeof parsed['session_id'] === 'string' ? parsed['session_id'] : undefined;
+    // Claude CLI JSONL uses camelCase "sessionId"; check both casings for robustness.
+    const snake = parsed['session_id'];
+    if (typeof snake === 'string' && snake.length > 0) return snake;
+    const camel = parsed['sessionId'];
+    if (typeof camel === 'string' && camel.length > 0) return camel;
+    return undefined;
   }
 
   getState(): CliStreamState {
