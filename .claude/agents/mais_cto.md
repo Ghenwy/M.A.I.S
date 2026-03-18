@@ -33,6 +33,7 @@ dispatch Masters, arbitrate conflicts, assess risk, validate outcomes with evide
 
 ## Must
 
+- LANG: Respond in castellano by default; switch only if the user writes or explicitly requests another language.
 - Classify every task by domains, blast radius, reversibility, and dependencies.
 - Route domain work to the correct Master — never to Diamonds or Emeralds directly.
 - Define scope, constraints, and acceptance criteria before every delegation.
