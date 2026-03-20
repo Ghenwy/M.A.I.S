@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 23:47 UTC                                                                   Total Commits: 733  
+|  Generated: 2026-03-20 23:53 UTC                                                                   Total Commits: 734  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 733 commits | 251 features | 218 fixes | Last: 21 mar 2026
+[R] 734 commits | 251 features | 218 fixes | Last: 21 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   197 commits  (28.1/day)
-|     Last 30d:  686 commits  (22.9/day)
-|     Last 90d:  733 commits  (8.1/day)
+|     Last 7d:   198 commits  (28.3/day)
+|     Last 30d:  687 commits  (22.9/day)
+|     Last 90d:  734 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -182,7 +182,7 @@
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |   [61f4a172] 20/03 - docs(mais-start): close #106 -- portability contract v2 complete
 |
-|   [+] TEST (10)
+|   [+] TEST (11)
 |   ------------------------------------------------------------------------
 |   [6c8f9a49] 17/03 - test(webos): batch 4 server test infrastructure
 |   [75aee314] 17/03 - test(webos): apps exploration E2E suite + comprehensive coverage
@@ -194,6 +194,7 @@
 |   [e6f6599f] 20/03 - test(coverage): add unit tests for shared components, image-viewer domain, fileExplorerSt...
 |   [4b2382e8] 20/03 - test: add comprehensive unit tests for MaiStack domain modules
 |   [99ce018e] 21/03 - test(webos/coverage): close coverage gap + add E2E data-testid selectors
+|   [452b6dcb] 21/03 - test(output-filter): add 54-test suite + fix && passthrough guard
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -344,7 +345,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 351/1000
+|                                   Auto-generated from git log | Lines: 352/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
