@@ -1,0 +1,42 @@
+[
+  {
+    "query": "analiza el directorio webos/src/services/ para encontrar codigo muerto, hay varios exports que creo que ya no se usan desde el refactor del Boot.ts",
+    "should_trigger": true
+  },
+  {
+    "query": "I suspect there are memory leak patterns in the webos shell components -- scan TopPanel.ts, Dock.ts, and Boot.ts for uncleaned intervals, event listeners, and orphaned subscriptions",
+    "should_trigger": true
+  },
+  {
+    "query": "find all duplicate code blocks across webos/src/apps/, especially copy-pasted SVG icon rendering and event handler boilerplate between the 7 built-in apps",
+    "should_trigger": true
+  },
+  {
+    "query": "detecta unused exports en todo el proyecto webos/src/ y genera un reporte con la lista de funciones, clases y constantes que no tienen ningun import",
+    "should_trigger": true
+  },
+  {
+    "query": "run copy-paste detection on the .claude/core/scripts/ directory, I think several utility scripts have duplicated validation logic that should be extracted to shared/",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito que mais-quality-tools genere tests para cubrir los edge cases del SessionManager.ts en maistack, especialmente timeout y reconexion",
+    "should_trigger": false
+  },
+  {
+    "query": "puntua el modulo webos/src/shell/Boot.ts segun CleanCode gates: CCN maximo 15, LOC maximo 125 por funcion, nesting depth maximo 5",
+    "should_trigger": false
+  },
+  {
+    "query": "run mais-security-tools to check if there are any SQL injection or command injection vulnerabilities in the webos server API handlers",
+    "should_trigger": false
+  },
+  {
+    "query": "evaluate the architecture of the webos backend plugin system and recommend improvements to the dependency injection pattern",
+    "should_trigger": false
+  },
+  {
+    "query": "ejecuta el cleancode audit en webos/src/apps/maistack/ y reporta violaciones de single responsibility y cyclomatic complexity",
+    "should_trigger": false
+  }
+]

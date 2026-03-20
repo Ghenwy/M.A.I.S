@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Crea un issue en GitLab para trackear el bug del pipeline de deploy que falla en el stage de integration tests del proyecto nexica-api",
+    "should_trigger": true
+  },
+  {
+    "query": "Trigger the CI/CD pipeline for branch feature/auth-refactor on gitlab.nexica.com and show me the job status once it starts",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito crear un merge request en GitLab desde feature/webos-settings hacia develop con descripcion detallada y asignar a @vicente como reviewer",
+    "should_trigger": true
+  },
+  {
+    "query": "Lista todos los pipelines fallidos de la ultima semana en el proyecto nexica-api de GitLab y dame un resumen de las causas de fallo",
+    "should_trigger": true
+  },
+  {
+    "query": "Gestiona las ramas en GitLab: elimina las branches ya mergeadas en el proyecto backend-services y lista las que tienen MRs abiertos",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a GitHub issue for the WebOS performance regression we found in the TopPanel CPU ring polling",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz commit de los cambios y pushea al remoto origin en la rama feature/MaiStack",
+    "should_trigger": false
+  },
+  {
+    "query": "Write the .gitlab-ci.yml configuration file with stages for lint, test, build, and deploy with proper caching",
+    "should_trigger": false
+  },
+  {
+    "query": "Review the pull request #47 on GitHub and check if all CI checks passed before merging",
+    "should_trigger": false
+  },
+  {
+    "query": "Analiza el codigo del modulo de autenticacion y busca code smells, bugs potenciales y problemas de seguridad",
+    "should_trigger": false
+  }
+]

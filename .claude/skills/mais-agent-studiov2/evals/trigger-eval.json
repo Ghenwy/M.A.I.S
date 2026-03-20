@@ -1,0 +1,42 @@
+[
+  {
+    "query": "usa agent studio v2 para crear un agente robusto mais_infra_master con contract kernel validado, semantic linting y confidence score minimo de 85",
+    "should_trigger": true
+  },
+  {
+    "query": "I need an adversarial benchmark for mais_qa_one -- test it against edge cases like malformed inputs, ambiguous specs, and conflicting requirements",
+    "should_trigger": true
+  },
+  {
+    "query": "corrige mais_front_worker_3 sin drift usando el kernel de contratos v2, valida que el frontmatter pase semantic linting y que el smoke benchmark supere el threshold",
+    "should_trigger": true
+  },
+  {
+    "query": "run hardening cycle on all 7 master-tier agents: validate contract compliance, run semantic lint, execute smoke benchmarks, and output confidence scores",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito crear mais_data_worker_1 con el studio v2, quiero que el proceso incluya validacion de contrato local, linting semantico y un benchmark de confianza antes de commitear",
+    "should_trigger": true
+  },
+  {
+    "query": "crea un nuevo agente mais_ops_worker_2 con el studio basico, solo necesito el frontmatter y la spec sin benchmark",
+    "should_trigger": false
+  },
+  {
+    "query": "quiero crear una skill nueva mais-monitoring con triggers para alertas y metricas de sistema",
+    "should_trigger": false
+  },
+  {
+    "query": "run a full code quality audit on the webos/src directory checking CCN, LOC limits, and nesting depth violations",
+    "should_trigger": false
+  },
+  {
+    "query": "ejecuta los tests de integracion del modulo de autenticacion en .claude/core/test/integration/ y reporta cobertura",
+    "should_trigger": false
+  },
+  {
+    "query": "benchmark the mais_back_worker_1 agent using the v1 studio flow without contract kernel or semantic linting",
+    "should_trigger": false
+  }
+]

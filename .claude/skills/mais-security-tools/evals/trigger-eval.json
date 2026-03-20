@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Ejecuta un escaneo de secretos en todo el repositorio -- busca tokens, API keys, passwords hardcodeados que se hayan colado en el codigo fuente o en archivos de configuracion",
+    "should_trigger": true
+  },
+  {
+    "query": "Run a pentest against the webos backend endpoints: check for injection vulnerabilities, authentication bypass, and insecure direct object references on /api/settings and /api/system/info",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito evidencia de compliance para la auditoria ISO 27001 -- genera los reportes de seguridad con hallazgos, remediaciones aplicadas, y estado actual de vulnerabilidades",
+    "should_trigger": true
+  },
+  {
+    "query": "Prioriza los CVEs encontrados en las dependencias de webos/package.json -- necesito saber cuales son explotables en nuestro contexto y cuales podemos diferir",
+    "should_trigger": true
+  },
+  {
+    "query": "Check the HTTP security headers on http://localhost:5173 -- verify Content-Security-Policy, X-Frame-Options, HSTS, and X-Content-Type-Options are properly configured",
+    "should_trigger": true
+  },
+  {
+    "query": "Ejecuta el pipeline de production readiness completo para el release v2.0 -- las 18 fases automaticas incluyendo security, testing, y cleancode",
+    "should_trigger": false
+  },
+  {
+    "query": "Analiza el codigo de webos/src/shell/TopPanel.ts buscando codigo muerto, funciones duplicadas, y memory leaks en los event listeners",
+    "should_trigger": false
+  },
+  {
+    "query": "Implementa el middleware de autenticacion JWT para el backend de webos con refresh tokens, rate limiting por IP, y proteccion contra brute force",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa que las funciones del modulo Boot.ts cumplan los gates de CleanCode: CCN <= 15, max 125 LOC, nesting <= 5 niveles",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera tests unitarios para las funciones de validacion de input en el formulario de login cubriendo inyeccion SQL y XSS en los campos",
+    "should_trigger": false
+  }
+]

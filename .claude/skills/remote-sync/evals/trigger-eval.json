@@ -1,0 +1,42 @@
+[
+  {
+    "query": "/remote-sync",
+    "should_trigger": true
+  },
+  {
+    "query": "Actualiza el remoto con los cambios locales del framework, necesito que develop2 tenga la ultima version de .claude/ y los scripts de core/",
+    "should_trigger": true
+  },
+  {
+    "query": "Sincroniza con develop2 los ultimos cambios que hice en los agentes y las skills, el servidor remoto esta desactualizado",
+    "should_trigger": true
+  },
+  {
+    "query": "Sync the remote server with my local MAIS+ framework, I updated several rules files and the memory tier that need to be pushed to develop2",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito hacer push de los archivos del framework al servidor develop2, la ultima sincronizacion fue hace 3 dias y hay muchos cambios pendientes",
+    "should_trigger": true
+  },
+  {
+    "query": "Haz git push de la rama feature/MaiStack al origin en GitHub, ya tengo los commits listos para subir",
+    "should_trigger": false
+  },
+  {
+    "query": "Deploy the webos application to the production server, run the build first and then copy the dist/ folder to the hosting",
+    "should_trigger": false
+  },
+  {
+    "query": "Sincroniza el repositorio con GitHub, quiero hacer push de los commits locales y abrir un PR contra master",
+    "should_trigger": false
+  },
+  {
+    "query": "Quiero hacer un backup local de todos los archivos de configuracion del framework antes de hacer cambios destructivos",
+    "should_trigger": false
+  },
+  {
+    "query": "Commitea los cambios actuales del proyecto y haz push a la rama remota en GitHub con el mensaje 'feat: add new skills'",
+    "should_trigger": false
+  }
+]

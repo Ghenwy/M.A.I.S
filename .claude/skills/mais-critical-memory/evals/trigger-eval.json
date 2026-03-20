@@ -1,0 +1,42 @@
+[
+  {
+    "query": "No vuelvas a hacer eso jamas: no se puede usar shell: true en child_process dentro del webOS server, casi se nos cuela un RCE en /webos/server/plugins/terminal.ts",
+    "should_trigger": true
+  },
+  {
+    "query": "Save this permanently as a golden rule: agent frontmatter files must ONLY have these 8 fields -- name, description, model, color, memory, background, tools, skills. We had to fix all 34 agents last time.",
+    "should_trigger": true
+  },
+  {
+    "query": "Memoria critica: la correccion del patron IPC en TopPanel.ts requiere SIEMPRE 3 pasos -- classList, bus.emit, y SettingsService.set. Si falta uno se rompe Wallpaper o la persistencia. Guardalo para siempre.",
+    "should_trigger": true
+  },
+  {
+    "query": "Lesson learned que no se puede perder: nunca correr npm install en el root del proyecto como side effect, solo en el subdirectorio correspondiente (webos/, agent-lab/). Nos contamino package.json la ultima vez.",
+    "should_trigger": true
+  },
+  {
+    "query": "Never do this again: when mocking node-pty in vitest, the vi.mock factory must use dynamic imports, not static requires. This broke the entire shell-stream test suite and took 3 hours to debug.",
+    "should_trigger": true
+  },
+  {
+    "query": "Ejecuta /mais-learn para guardar los aprendizajes de esta sesion sobre el refactor del sistema de eventos en el webOS",
+    "should_trigger": false
+  },
+  {
+    "query": "Comprime el contexto porque estamos al 85% de capacidad y necesito espacio para seguir trabajando en el plan",
+    "should_trigger": false
+  },
+  {
+    "query": "Documenta en el ADR la decision de usar Svelte 5 runes en lugar de Svelte 4 stores para el state management del webOS",
+    "should_trigger": false
+  },
+  {
+    "query": "Busca en frameworkMemory todos los K-XXXXXX relacionados con errores de TypeScript strict mode en el proyecto webOS",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera el changelog con los cambios de esta semana incluyendo el fix del terminal PTY y el nuevo componente de preferencias",
+    "should_trigger": false
+  }
+]

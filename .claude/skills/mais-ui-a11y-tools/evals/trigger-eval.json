@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Ejecuta una auditoria de accesibilidad completa en webos/src/apps/preferences/Preferences.svelte, necesito verificar contraste WCAG AA en todos los elementos interactivos",
+    "should_trigger": true
+  },
+  {
+    "query": "Check color contrast ratios for the TopPanel component, the mini CPU ring text on dark background might fail WCAG AA for small text at 4.5:1 minimum",
+    "should_trigger": true
+  },
+  {
+    "query": "Detecta problemas de RTL en el layout del dashboard, los iconos del Dock se solapan cuando cambio a idioma arabe y la direccion del texto se invierte",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito verificar que todos los botones y elementos interactivos del shell tienen focus visible correcto, especialmente el theme toggle y los iconos del TopPanel",
+    "should_trigger": true
+  },
+  {
+    "query": "Run the a11y tools on the entire webos/src/shell/ directory to check WCAG AA compliance, I need a report with all contrast failures, missing focus indicators, and RTL issues",
+    "should_trigger": true
+  },
+  {
+    "query": "Revisa el design system del proyecto y audita la consistencia de los tokens de color, tipografia y spacing entre todos los componentes del dashboard",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea un componente Button reutilizable en Svelte con variantes primary/secondary/ghost, estados hover/active/disabled y soporte para iconos left/right",
+    "should_trigger": false
+  },
+  {
+    "query": "El color de fondo del panel lateral no cambia cuando hago toggle de dark mode, necesito debugear los estilos CSS del Dock.ts para encontrar el bug",
+    "should_trigger": false
+  },
+  {
+    "query": "Escribe tests E2E con Playwright para verificar que el flujo de login funciona correctamente en el MaiStack app, incluyendo el redirect despues de OAuth",
+    "should_trigger": false
+  },
+  {
+    "query": "Optimiza el bundle CSS del proyecto, hay muchas clases duplicadas y el archivo global.css tiene 2000 lineas que podrian reducirse con variables CSS custom",
+    "should_trigger": false
+  }
+]

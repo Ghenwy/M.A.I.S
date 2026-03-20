@@ -1,0 +1,42 @@
+[
+  {
+    "query": "implementa la feature de drag-and-drop para reordenar iconos en el desktop de webos, debe funcionar con touch events tambien",
+    "should_trigger": true
+  },
+  {
+    "query": "fix the bug in webos/src/shell/Dock.ts where clicking an already-open app doesn't minimize it -- the window state toggles incorrectly when isMinimized is true",
+    "should_trigger": true
+  },
+  {
+    "query": "refactor the SettingsService.ts to use a proper observer pattern instead of the current ad-hoc subscribe mechanism, keep backward compatibility",
+    "should_trigger": true
+  },
+  {
+    "query": "puntua este modulo webos/src/apps/maistack/SessionManager.ts segun las quality gates de CleanCode: CCN, LOC, nesting depth y single responsibility",
+    "should_trigger": true
+  },
+  {
+    "query": "arregla el memory leak en TopPanel.ts donde el cpuPollTimer no se limpia correctamente cuando el panel se destruye durante un hot module reload",
+    "should_trigger": true
+  },
+  {
+    "query": "genera tests unitarios para el modulo CpuRing.svelte cubriendo los tres rangos de color del CPU y el caso de error de red",
+    "should_trigger": false
+  },
+  {
+    "query": "usa mais-code-analysis para detectar codigo muerto y exports no usados en el directorio webos/src/services/",
+    "should_trigger": false
+  },
+  {
+    "query": "evaluate the overall system architecture of webos and recommend whether we should use hexagonal or clean architecture for the backend plugins",
+    "should_trigger": false
+  },
+  {
+    "query": "run mais-security-tools to audit the webos server for potential XSS vectors in the terminal websocket handler",
+    "should_trigger": false
+  },
+  {
+    "query": "necesito que mais-quality-tools genere un reporte de cobertura de tests para todo el directorio webos/src/ con thresholds de lines 70% y branches 50%",
+    "should_trigger": false
+  }
+]

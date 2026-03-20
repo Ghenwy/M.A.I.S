@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Genera el changelog antes del release v10.3.3, incluye todos los commits desde el tag v10.3.2 en adelante",
+    "should_trigger": true
+  },
+  {
+    "query": "I need to update the CHANGELOG.md with all the features we merged this sprint into feature/MaiStack branch",
+    "should_trigger": true
+  },
+  {
+    "query": "genera notas de version para la release candidate, asegurate de incluir breaking changes y migration notes segun conventional commits",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you run the release notes generator and make sure the quality gates pass? We have commits from 3 different feature branches merged today",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito analizar el commit history de las ultimas 2 semanas y generar un changelog agrupado por feat/fix/chore para el stakeholder review",
+    "should_trigger": true
+  },
+  {
+    "query": "muestrame el git log de los ultimos 20 commits con --oneline para ver que se ha mergeado esta semana",
+    "should_trigger": false
+  },
+  {
+    "query": "How should I write the commit message for this refactor? I want to follow conventional commits format for the authentication module",
+    "should_trigger": false
+  },
+  {
+    "query": "usa /mais-git-sync para hacer push de los cambios al branch feature/MaiStack y sincronizar con el issue #16",
+    "should_trigger": false
+  },
+  {
+    "query": "I need to bump the version number in package.json from 2.1.0 to 2.2.0 and update all references in the codebase",
+    "should_trigger": false
+  },
+  {
+    "query": "haz un git rebase interactivo para squashear los ultimos 5 commits antes de mergear a master",
+    "should_trigger": false
+  }
+]

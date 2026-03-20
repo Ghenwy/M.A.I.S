@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Genera la documentacion tecnica completa del proyecto webos/ incluyendo arquitectura, servicios, y guia de APIs para desarrolladores",
+    "should_trigger": true
+  },
+  {
+    "query": "I need an onboarding guide for new developers joining the MAIS+ project -- cover setup, key concepts, architecture overview, and first-task walkthrough",
+    "should_trigger": true
+  },
+  {
+    "query": "Documenta el proyecto entero: quiero context bootstrap, docs tecnicas, docs publicas y guia de onboarding en una sola pasada",
+    "should_trigger": true
+  },
+  {
+    "query": "Create public-facing documentation for the WebOS shell API so external contributors understand the plugin system, event bus, and settings service",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito un context bootstrap document para que un nuevo agente de IA pueda entender rapidamente la estructura del codebase sin leer todo el codigo fuente",
+    "should_trigger": true
+  },
+  {
+    "query": "Genera el changelog con los ultimos commits siguiendo conventional commits format",
+    "should_trigger": false
+  },
+  {
+    "query": "Write an ADR for the decision to migrate from Redux to Zustand in the dashboard app, including alternatives considered and consequences",
+    "should_trigger": false
+  },
+  {
+    "query": "Add JSDoc comments to all exported functions in webos/src/services/SettingsService.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "Update the README.md in webos/ to fix the broken installation instructions and add the new environment variables",
+    "should_trigger": false
+  },
+  {
+    "query": "Guarda en frameworkMemory lo que aprendimos hoy sobre el patron de IPC del theme change",
+    "should_trigger": false
+  }
+]

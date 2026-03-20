@@ -1,0 +1,42 @@
+[
+  {
+    "query": "El contexto esta saturado, llevamos mas de 80% de uso y necesito comprimir memoria antes de seguir con el plan de implementacion del modulo de pagos en /webos/src/apps/payments/",
+    "should_trigger": true
+  },
+  {
+    "query": "Compress the context please, we are running low and I need space to work on the backend refactor of SettingsService.ts",
+    "should_trigger": true
+  },
+  {
+    "query": "Busca en frameworkMemory si hay algun K-XXXXXX relacionado con errores de encoding en frontmatter de agentes, recuerdo que lo guardamos la semana pasada",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito reconstruir el indice de contexto porque los deltas acumulados desde la sesion anterior estan causando inconsistencias en la memoria del framework",
+    "should_trigger": true
+  },
+  {
+    "query": "How is the context health looking? I want to check if we need to compact deltas before dispatching the mais_dev_team for the API gateway feature",
+    "should_trigger": true
+  },
+  {
+    "query": "Guarda en memoria lo que aprendimos hoy sobre el patron de inyeccion de dependencias en los workers de backend, fue una sesion muy productiva",
+    "should_trigger": false
+  },
+  {
+    "query": "Almacena esta correccion critica: nunca usar innerHTML en componentes Svelte del webOS, siempre usar textContent o DOMPurify",
+    "should_trigger": false
+  },
+  {
+    "query": "Run the framework health check with --strict to validate all agents and skills before the release gate",
+    "should_trigger": false
+  },
+  {
+    "query": "Necesito que leas la memoria de la sesion anterior y apliques los patrones P-XXXXXX que guardamos sobre naming conventions",
+    "should_trigger": false
+  },
+  {
+    "query": "Ejecuta /mais-learn para persistir los hallazgos de esta sesion de debugging del terminal WebSocket en webos/server/",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Necesito crear un nuevo agente mais_devops_worker_1 tier emerald para el dominio de CI/CD pipelines, con tools desktopCommander y skills mais-github-actions",
+    "should_trigger": true
+  },
+  {
+    "query": "Run a benchmark on mais_back_worker_2 to evaluate its performance on API design tasks and compare against the master tier baseline",
+    "should_trigger": true
+  },
+  {
+    "query": "el agente mais_front_one tiene drift en su frontmatter, le faltan fields y el token count esta fuera de rango para diamond tier. Corrigelo",
+    "should_trigger": true
+  },
+  {
+    "query": "migra mais_qa_worker_1 de haiku a sonnet, actualizando su tier de emerald a diamond y ajustando el token budget acorde",
+    "should_trigger": true
+  },
+  {
+    "query": "abre el agent studio y refactoriza mais_sec_one para que incluya las nuevas skills mais-security-tools y mais-code-analysis en su spec",
+    "should_trigger": true
+  },
+  {
+    "query": "quiero crear una nueva skill para manejar deployments a Kubernetes con templates de helm charts",
+    "should_trigger": false
+  },
+  {
+    "query": "review the code in webos/src/shell/Boot.ts and suggest improvements to the app loader pattern",
+    "should_trigger": false
+  },
+  {
+    "query": "edita el archivo .claude/agents/mais_cto.md para corregir un typo en la description, cambia 'archicture' por 'architecture'",
+    "should_trigger": false
+  },
+  {
+    "query": "despacha mais_back_one para implementar el endpoint POST /api/settings con validacion de schema usando zod",
+    "should_trigger": false
+  },
+  {
+    "query": "usa /mais_council para debatir la arquitectura del nuevo modulo de notificaciones entre mais_cto, mais_back_master y mais_sec_master",
+    "should_trigger": false
+  }
+]
