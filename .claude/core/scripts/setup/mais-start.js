@@ -24,8 +24,8 @@ const { execSync } = require('child_process');
 
 const VERSION = '10.3.2';
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
-const PROJECT_ROOT = process.cwd();
-const REQUIRED_PACKAGES = ['@toon-format/toon', 'glob'];
+const PROJECT_ROOT = require(path.join(__dirname, '../shared/project-root')).getProjectRoot();
+const CORE_PACKAGES = ['@toon-format/toon', 'glob', 'js-yaml'];
 const CLAUDE_DIR = path.join(PROJECT_ROOT, '.claude');
 const FRAMEWORK_DEPS_DIR = path.join(CLAUDE_DIR, 'core');
 
@@ -40,7 +40,9 @@ const REQUIRED_DIRS = [
   '.claude/Framework/agents',
   '.claude/Framework/commands',
   '.claude/Framework/docs',
-  '.claude/Framework/research'
+  '.claude/Framework/research',
+  'webos/user-data',
+  '.claude/agent-memory'
 ];
 
 const DIAGNOSE_PATTERNS = [
@@ -90,6 +92,7 @@ const SETTINGS_TEMPLATE = {
     'Bash(node:*)', 'Bash(npx:*)', 'Bash(claude:*)', 'Bash(git:*)', 'Bash(npm:*)', 'Bash(rg:*)',
     'mcp__desktopCommander__*', 'mcp__playwright__*', 'WebSearch' ], defaultMode: 'default' },
   model: 'glm-4.7',
+  secrets: {},
   hooks: { SessionStart: [], SubagentStart: [], TaskCompleted: [], SubagentStop: [], SessionEnd: [] },
   statusLine: { type: 'command', command: 'node .claude/core/scripts/operativa/status-line.js' },
   outputStyle: 'mais-montse', spinnerTipsEnabled: true, alwaysThinkingEnabled: true,
@@ -99,7 +102,7 @@ const SETTINGS_TEMPLATE = {
 // Dependency bundle for installer/validator mixins
 const MIXIN_DEPS = {
   CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR,
-  REQUIRED_DIRS, REQUIRED_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
+  REQUIRED_DIRS, CORE_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
 };
 
 class MaisInitializer {
@@ -178,8 +181,9 @@ class MaisInitializer {
     console.log(`--------------------------------------------------`);
 
     const labels = {
-      npm: 'NPM Deps   ', dirs: 'Directories ', memory: 'Memory     ',
-      settings: 'Settings   ', preflight: 'Preflight  ', webos: 'WebOS      '
+      npm: 'Framework   ', dirs: 'Directories ', memory: 'Memory      ',
+      settings: 'Settings    ', preflight: 'Preflight   ', webos: 'WebOS       ',
+      claudeCli: 'Claude CLI  ', mcp: 'MCP Servers '
     };
     for (const [k, label] of Object.entries(labels)) {
       const s = health.components[k];

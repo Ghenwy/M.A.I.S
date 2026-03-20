@@ -1,0 +1,25 @@
+{
+  "name": "mais-framework-deps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "MAIS+ Framework dependency manifest (committed source of truth).",
+  "dependencies": {
+    "@toon-format/toon": "^2.1.0",
+    "glob": "^13.0.6",
+    "js-yaml": "^4.1.1"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.2.71",
+    "@grammyjs/auto-retry": "2.0.2",
+    "@grammyjs/ratelimiter": "^1.2.1",
+    "better-sqlite3": "^12.6.2",
+    "grammy": "^1.41.1",
+    "node-cron": "^4.2.1",
+    "pino": "10.3.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5",
+    "svgo": "^3.3.3"
+  }
+}

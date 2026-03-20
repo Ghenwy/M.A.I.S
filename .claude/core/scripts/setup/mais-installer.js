@@ -21,7 +21,7 @@ const EXEC_STDIO_PIPE = { stdio: 'pipe' };
  */
 function applyTo(instance, {
   CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR,
-  REQUIRED_DIRS, REQUIRED_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
+  REQUIRED_DIRS, CORE_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
 }) {
 
   instance.ensureNpmDependencies = function ensureNpmDependencies() {
@@ -29,39 +29,45 @@ function applyTo(instance, {
     const pkgJsonPath = path.join(FRAMEWORK_DEPS_DIR, 'package.json');
     const nodeModulesPath = path.join(FRAMEWORK_DEPS_DIR, 'node_modules');
 
+    // Gate: package.json must exist (committed source). Missing = incomplete copy.
     if (!fs.existsSync(pkgJsonPath)) {
-      this.log('create', 'Creating package.json for framework dependencies...');
-      try {
-        fs.writeFileSync(pkgJsonPath, JSON.stringify({
-          name: 'mais-framework-deps', version: '1.0.0', private: true,
-          description: 'MAIS+ Framework internal dependencies. Do not edit manually.'
-        }, null, 2));
-      } catch (error) {
-        this.results.npm.failed.push({ pkg: 'package.json', error: error.message });
-        this.errors.push(`Failed to create package.json: ${error.message}`);
-        this.diagnose(error.message);
-        return false;
-      }
+      this.results.npm.failed.push({ pkg: 'package.json', error: 'missing' });
+      this.errors.push(
+        'START-NPM-003: package.json missing in .claude/core/ -- incomplete copy. ' +
+        'Ensure .claude/core/package.json was included in the copy.'
+      );
+      return false;
     }
 
-    const missingPackages = REQUIRED_PACKAGES.filter(pkg =>
+    const missingPackages = CORE_PACKAGES.filter(pkg =>
       !fs.existsSync(path.join(nodeModulesPath, pkg))
     );
 
-    if (missingPackages.length > 0) {
-      this.log('warn', `Missing packages: ${missingPackages.join(', ')} - installing...`);
+    if (!fs.existsSync(nodeModulesPath) || missingPackages.length > 0) {
+      const reason = !fs.existsSync(nodeModulesPath) ? 'node_modules absent' : `missing: ${missingPackages.join(', ')}`;
+      this.log('warn', `npm install required (${reason})`);
       const timer = this.showProgress('Installing npm dependencies');
       try {
-        execSync(`npm install ${missingPackages.join(' ')}`, {
-          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR, timeout: 60000
+        execSync('npm install --no-audit --no-fund', {
+          encoding: 'utf8', stdio: 'pipe', cwd: FRAMEWORK_DEPS_DIR, timeout: 120000
         });
         this.clearProgress(timer);
         this.log('ok', 'Framework dependencies installed');
-        this.results.npm.installed.push(...missingPackages);
-        this.results.checks.passed.push(`npm deps: INSTALLED (${missingPackages.join(', ')})`);
+
+        // Verify core packages are present after install
+        const stillMissing = CORE_PACKAGES.filter(pkg =>
+          !fs.existsSync(path.join(nodeModulesPath, pkg))
+        );
+        if (stillMissing.length > 0) {
+          this.results.npm.failed.push({ pkg: stillMissing.join(','), error: 'post-install missing' });
+          this.errors.push(`npm install succeeded but packages missing: ${stillMissing.join(', ')}`);
+          return false;
+        }
+        this.results.npm.installed.push(...CORE_PACKAGES);
+        this.results.checks.passed.push(`npm deps: INSTALLED (${CORE_PACKAGES.join(', ')})`);
       } catch (error) {
         this.clearProgress(timer);
-        this.results.npm.failed.push({ pkg: missingPackages.join(','), error: error.message });
+        this.results.npm.failed.push({ pkg: CORE_PACKAGES.join(','), error: error.message });
         this.errors.push(`npm install failed: ${error.message}`);
         this.diagnose(error.message);
         return false;
