@@ -29,7 +29,6 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 ## MCP Infrastructure
 
 ```
-desktopCommander: Terminal + File ops (preferred)
 playwright:        UI testing + Browser automation
 Setup: node .claude/core/scripts/setup/mcp-setup.js --install
 ```

@@ -109,14 +109,12 @@ last_verified: "2026-03-13"
 
 ## 1. Required MCPs
 ```
-desktopCommander: Terminal + File ops + Process management
-playwright:        UI testing + Browser automation + Smoke tests
+playwright: UI testing + Browser automation + Smoke tests
 ```
 
 ## 2. Terminal Operations Priority
 ```
-1. mcp__desktopCommander__* (preferred - extended capabilities)
-2. Bash tool (fallback - basic execution)
+1. Bash tool (primary execution)
 ```
 
 ## 3. MCP Availability Check
