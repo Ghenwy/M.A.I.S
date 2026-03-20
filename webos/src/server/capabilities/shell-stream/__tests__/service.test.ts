@@ -12,10 +12,11 @@ vi.mock('node:child_process', () => ({
   spawn: vi.fn(),
 }));
 
-// Force node-pty import to fail — uses the spawn fallback path in all tests
-vi.mock('node-pty', () => {
-  throw new Error('node-pty not available');
-});
+// Force node-pty path to fail — uses the spawn fallback path in all tests.
+// The factory must RETURN a module (not throw) for dynamic imports to be intercepted.
+vi.mock('node-pty', () => ({
+  spawn: () => { throw new Error('node-pty not available in test environment'); },
+}));
 
 // ─── Import under test (after mocks) ────────────────────────────────────────
 
