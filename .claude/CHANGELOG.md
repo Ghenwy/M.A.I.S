@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 22:49 UTC                                                                   Total Commits: 725  
+|  Generated: 2026-03-20 22:59 UTC                                                                   Total Commits: 726  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 725 commits | 249 features | 216 fixes | Last: 20 mar 2026
+[R] 726 commits | 250 features | 216 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   189 commits  (27.0/day)
-|     Last 30d:  678 commits  (22.6/day)
-|     Last 90d:  725 commits  (8.1/day)
+|     Last 7d:   190 commits  (27.1/day)
+|     Last 30d:  679 commits  (22.6/day)
+|     Last 90d:  726 commits  (8.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (64)
+|   [*] NEW (65)
 |   ------------------------------------------------------------------------
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
@@ -92,6 +92,7 @@
 |   [73f4071a] 20/03 - feat(maistack): implement conversation fork tabs (issue #110)
 |   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |   [1eabbd3a] 20/03 - feat(output-filter): implement MAIS Output Filter Engine v1.0
+|   [142233c9] 20/03 - feat(output-filter): independent head+tail windows + fix ENOENT bug in run.js
 |
 |   [!] FIX (69)
 |   ------------------------------------------------------------------------
@@ -336,7 +337,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 343/1000
+|                                   Auto-generated from git log | Lines: 344/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
