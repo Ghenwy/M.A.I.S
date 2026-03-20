@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 19:03 UTC                                                                   Total Commits: 713  
+|  Generated: 2026-03-20 20:32 UTC                                                                   Total Commits: 716  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 713 commits | 248 features | 210 fixes | Last: 20 mar 2026
+[R] 716 commits | 248 features | 211 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   177 commits  (25.3/day)
-|     Last 30d:  666 commits  (22.2/day)
-|     Last 90d:  713 commits  (7.9/day)
+|     Last 7d:   180 commits  (25.7/day)
+|     Last 30d:  669 commits  (22.3/day)
+|     Last 90d:  716 commits  (8.0/day)
 |
 +======================================================================================================================
 
@@ -92,7 +92,7 @@
 |   [73f4071a] 20/03 - feat(maistack): implement conversation fork tabs (issue #110)
 |   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |
-|   [!] FIX (63)
+|   [!] FIX (64)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -157,6 +157,7 @@
 |   [471ffd54] 20/03 - fix(webos): patch CVE HIGH flatted + add fetch timeouts in Boot.ts (closes #118, #119)
 |   [1efe8387] 20/03 - fix(maistack): fix fork tab sessionId sync — BUG-001/002/003/004
 |   [b3c9e711] 20/03 - fix(webos/coverage): switch from v8 to istanbul provider (closes #120 partial)
+|   [266c7f32] 20/03 - fix(tests): eliminate 2 flaky tests + resolve CVE HIGH flatted (G4+G5a)
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -189,7 +190,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (30)
+|   [~] CHORE (32)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -221,6 +222,8 @@
 |   [1033d25d] 20/03 - chore(changelog): update CHANGELOG for permission mode selector fix
 |   [9f352d79] 20/03 - chore(changelog): update CHANGELOG for skill chip feature (issue #112)
 |   [befa5cf9] 20/03 - chore(changelog): update CHANGELOG for message queue feature (issue #114)
+|   [b4386317] 20/03 - chore(changelog): update CHANGELOG for quality pipeline fixes (#118 #119 #120)
+|   [f81f2ad7] 20/03 - chore(gitignore): ignore entire .claude/Framework/temp/ directory
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -324,7 +327,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 331/1000
+|                                   Auto-generated from git log | Lines: 334/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

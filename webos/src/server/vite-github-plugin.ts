@@ -366,8 +366,9 @@ export function viteGithubPlugin(): Plugin {
 
         } catch (err) {
           // AP-BACK-004: never swallow errors — log and return 500
+          // H-06 fix: sanitize error details — never expose stack traces to clients.
           console.error('[github-plugin]', err);
-          sendJSON(res, { ok: false, error: String(err) }, 500);
+          sendJSON(res, { ok: false, error: 'Internal server error' }, 500);
         }
       });
     },

@@ -7,6 +7,7 @@
  * - delegates to capability routers
  */
 import type { Plugin } from 'vite';
+import type { IncomingMessage } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import helmet from 'helmet';
@@ -15,7 +16,7 @@ import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
 import {
-  createLegacyCsrfProtection,
+  createCsrfProtection,
   createRateLimiter,
   handleOptions,
   sendJSON,
@@ -128,14 +129,18 @@ function createSecurityMiddleware() {
   };
 }
 
-const csrfProtection = createLegacyCsrfProtection();
+// H-01 fix: replace static-token legacy protection with rotating per-session tokens.
+// Synthetic userId 'webos-local' is used for the unauthenticated local dev context.
+const csrf = createCsrfProtection();
+const csrfValidate = (req: IncomingMessage): boolean =>
+  csrf.validate(req, 'webos-local').valid;
 const rateLimiter = createRateLimiter(500, 60_000);
 const securityMiddleware = createSecurityMiddleware();
 const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRename, handleFsCopy } = createFilesystemWriteHandlers(
-  csrfProtection.validate
+  csrfValidate
 );
-const { handleShellExec } = createShellExecHandler(csrfProtection.validate);
-const { handleShellStream } = createShellStreamHandler(csrfProtection.validate);
+const { handleShellExec } = createShellExecHandler(csrfValidate);
+const { handleShellStream } = createShellStreamHandler(csrfValidate);
 
 const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/list', handleFsList],
@@ -143,7 +148,18 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/raw', handleFsRaw],
   ['/api/fs/stat', handleFsStat],
   ['/api/fs/exists', handleFsExists],
-  ['/api/csrf-token', async (ctx) => sendJSON(ctx.res, { ok: true, token: csrfProtection.token })],
+  ['/api/csrf-token', async (ctx) => {
+    // H-01: generate rotating token bound to 'webos-local' synthetic session.
+    // H-02: do NOT expose token in JSON body.
+    //       Use double-submit cookie: non-HttpOnly so browser JS can read
+    //       document.cookie and echo the value in the x-csrf-token header.
+    const tokenData = csrf.generateToken('webos-local');
+    // Override the HttpOnly flag from generateToken — required for double-submit:
+    // JS must be able to read the cookie to copy it into the request header.
+    const cookie = `csrf_token=${tokenData.token}; SameSite=Strict; Path=/; Max-Age=${Math.floor(20 * 60)}`;
+    ctx.res.setHeader('Set-Cookie', cookie);
+    sendJSON(ctx.res, { ok: true });
+  }],
   ['/api/fs/write', handleFsWrite],
   ['/api/fs/append', handleFsAppend],
   ['/api/fs/mkdir', handleFsMkdir],

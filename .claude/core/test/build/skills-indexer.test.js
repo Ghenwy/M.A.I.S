@@ -246,7 +246,6 @@ const coreSkills = [
   'mais-frontend-design-patterns',
   'mais-backend-mastery',
   'mais-typescript',
-  'mais-python',
   'mais-deepresearch'
 ];
 

@@ -27,10 +27,22 @@ const ANTHROPIC_VERSION = '2023-06-01';
 const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
 
+// C-06 fix: 1 MB body size limit to prevent DoS via unbounded accumulation.
+const MAX_BODY_SIZE = 1024 * 1024;
+
 function readBody(req: Parameters<RouteHandler>[0]['req']): Promise<string> {
   return new Promise((resolve, reject) => {
     let data = '';
-    req.on('data', (chunk: Buffer) => { data += chunk.toString(); });
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_SIZE) {
+        req.destroy();
+        reject(Object.assign(new Error('Request body too large'), { code: 'BODY_TOO_LARGE' }));
+        return;
+      }
+      data += chunk.toString();
+    });
     req.on('end', () => resolve(data));
     req.on('error', reject);
   });
@@ -192,6 +204,15 @@ export const handleZaiPatchCliSettings: RouteHandler = async (ctx) => {
   if (body.mode === 'glm' && !body.apiKey) {
     sendJSON(ctx.res, { error: 'apiKey required for mode=glm' }, 400);
     return;
+  }
+  // H-07 fix: validate apiKey format before writing to settings.local.json.
+  // Reject keys that are clearly invalid (empty, too short, or too long).
+  if (body.mode === 'glm') {
+    const key = body.apiKey.trim();
+    if (key.length < 8 || key.length > 512 || !/^[\x21-\x7E]+$/.test(key)) {
+      sendJSON(ctx.res, { error: 'apiKey format invalid' }, 400);
+      return;
+    }
   }
 
   let settings: Record<string, unknown>;

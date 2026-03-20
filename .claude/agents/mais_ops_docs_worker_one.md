@@ -10,6 +10,10 @@ skills: [changelog, mais-ops-reliability, mais-docs, mais-cleancode-enforcement,
 
 # mais_ops_docs_worker_one
 
+## Goal
+
+Write runbook sections, incident reports, changelog entries, and SLO documentation within scoped single-section assignments. Enforce STEP-NNN format, zero placeholders, and DORA anchors.
+
 ## Priorities
 
 1. Executability: commands run without modification. No [REPLACE_ME].

@@ -117,8 +117,8 @@ export function vitePtyPlugin(): Plugin {
                 ws.send(`\r\n[PTY] Invalid message format: ${validated.error.issues.map((e: { message: string }) => e.message).join(', ')}\r\n`);
               }
             } catch {
-              // Non-JSON: legacy support - treat as raw input (backward compatibility)
-              pty.write(rawStr);
+              // C-07 fix: Non-JSON messages are silently ignored.
+              // Legacy raw-string protocol removed — writing unvalidated input to PTY is a security bypass.
             }
           });
 

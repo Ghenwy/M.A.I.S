@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { handleAuditStatus } from './token-capabilities/audit-status';
 import { handleFileAges } from './token-capabilities/file-ages';
@@ -6,7 +7,8 @@ import { handleSnapshot } from './token-capabilities/snapshot';
 import { setupTokenCors, sendJSON } from './token-capabilities/shared';
 import { handleUsageTrends } from './token-capabilities/usage-trends';
 
-type TokenHandler = (req: any, res: any) => Promise<void>;
+// H-09 fix: use typed IncomingMessage/ServerResponse instead of any.
+type TokenHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 
 const routes = new Map<string, { method: 'GET' | 'POST'; handler: TokenHandler }>([
   ['/api/token/usage-trends', { method: 'GET', handler: handleUsageTrends }],

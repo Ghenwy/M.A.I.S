@@ -26,10 +26,20 @@ export function sendJSON<T>(res: ServerResponse, data: T, status = 200): void {
   res.end(JSON.stringify(data));
 }
 
+// C-06 fix: 1 MB body size limit to prevent DoS via unbounded accumulation.
+const MAX_BODY_SIZE = 1024 * 1024;
+
 export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let body = '';
+    let size = 0;
     req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_SIZE) {
+        req.destroy();
+        reject(Object.assign(new Error('Request body too large'), { code: 'BODY_TOO_LARGE' }));
+        return;
+      }
       body += chunk.toString();
     });
     req.on('end', () => {

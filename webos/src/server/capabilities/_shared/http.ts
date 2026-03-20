@@ -8,10 +8,20 @@ const DEFAULT_ALLOWED_ORIGINS = ['http://localhost', 'http://127.0.0.1', 'http:/
 // CORS fallback origin for development — override via DEV_ORIGIN env var.
 const DEV_ORIGIN = process.env.DEV_ORIGIN ?? 'http://localhost:5173';
 
+// C-06 fix: enforce 1 MB body size limit to prevent DoS via unbounded accumulation.
+const MAX_BODY_SIZE = 1024 * 1024; // 1 MB
+
 export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let body = '';
+    let size = 0;
     req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_SIZE) {
+        req.destroy();
+        reject(Object.assign(new Error('Request body too large'), { code: 'BODY_TOO_LARGE' }));
+        return;
+      }
       body += chunk.toString();
     });
     req.on('end', () => {

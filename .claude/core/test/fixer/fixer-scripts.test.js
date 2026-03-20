@@ -94,7 +94,8 @@ function testAnalysisResolver() {
   });
 
   test('analysis-resolver --detect should handle missing directory', () => {
-    const output = runScript('analysis-resolver.js', '--detect');
+    // Use a fake project-id that cannot exist to ensure deterministic result
+    const output = runScript('analysis-resolver.js', '--detect --project-id FAKE-TEST-NONEXISTENT-XYZ-999');
     const result = parseJsonOutput(output);
     // Should return success=false with ANALYST-DIR-NOT-FOUND or ANALYSIS-NOT-FOUND
     if (result.success !== false) {

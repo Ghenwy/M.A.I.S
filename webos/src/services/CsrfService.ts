@@ -1,13 +1,37 @@
 /**
  * CSRF Token Service
- * Fetches and caches CSRF tokens for POST requests
+ * Fetches and caches CSRF tokens for POST requests.
+ *
+ * H-01/H-02: server now sets a non-HttpOnly double-submit cookie (csrf_token).
+ * The token is NO LONGER returned in the JSON body ({ok:true} only).
+ * This service reads the token from document.cookie after the GET /api/csrf-token
+ * call causes the server to issue the Set-Cookie header.
  */
+
+const CSRF_COOKIE_NAME = 'csrf_token';
 
 let cachedToken: string | null = null;
 let tokenPromise: Promise<string> | null = null;
 
 /**
- * Get CSRF token from server, caching the result
+ * Read the csrf_token value from document.cookie.
+ * Returns null if the cookie is absent or running in a non-browser context.
+ */
+function readCsrfCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie
+    .split(';')
+    .map(c => c.trim())
+    .find(c => c.startsWith(`${CSRF_COOKIE_NAME}=`));
+  if (!match) return null;
+  const value = match.slice(CSRF_COOKIE_NAME.length + 1);
+  return value || null;
+}
+
+/**
+ * Get CSRF token from server, caching the result.
+ * Triggers GET /api/csrf-token so the server sets the double-submit cookie,
+ * then reads the token value from document.cookie.
  */
 export async function getCsrfToken(): Promise<string> {
   // Return cached token if available
@@ -16,15 +40,19 @@ export async function getCsrfToken(): Promise<string> {
   // If already fetching, wait for that promise
   if (tokenPromise) return tokenPromise;
 
-  // Fetch new token
   tokenPromise = fetch('/api/csrf-token')
     .then(res => res.json())
-    .then(data => {
-      if (data.ok && data.token) {
-        cachedToken = data.token as string;
-        return cachedToken;
+    .then((data: { ok?: boolean }) => {
+      if (!data.ok) {
+        throw new Error('Failed to get CSRF token: server returned not-ok');
       }
-      throw new Error('Failed to get CSRF token');
+      // H-02: token is delivered via Set-Cookie, not in the response body.
+      const token = readCsrfCookie();
+      if (!token) {
+        throw new Error('Failed to get CSRF token: cookie not set by server');
+      }
+      cachedToken = token;
+      return cachedToken;
     })
     .finally(() => {
       tokenPromise = null;

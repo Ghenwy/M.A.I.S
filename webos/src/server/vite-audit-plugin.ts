@@ -12,12 +12,57 @@
  * @version 1.0.0
  */
 import type { Plugin, ViteDevServer } from 'vite';
+import type { IncomingMessage } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { z } from 'zod';
 import { WebSocketServer, WebSocket } from 'ws';
 import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
 import { loggingMiddleware } from './middleware/logging';
 import { createLogger } from './capabilities/_shared/logger';
+
+// H-03/H-04 fix: 1 MB body size limit (DoS prevention).
+const MAX_BODY_SIZE = 1024 * 1024;
+
+function readLimitedBody(req: IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    let size = 0;
+    req.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY_SIZE) {
+        req.destroy();
+        reject(Object.assign(new Error('Request body too large'), { code: 'BODY_TOO_LARGE' }));
+        return;
+      }
+      data += chunk.toString();
+    });
+    req.on('end', () => resolve(data));
+    req.on('error', reject);
+  });
+}
+
+// H-03 fix: Zod schema for POST /api/audit/run body validation.
+const auditRunSchema = z.object({
+  scope: z.object({
+    type: z.enum(['webos', 'mais', 'full', 'custom']),
+    paths: z.array(z.string()).max(50),
+    excludePatterns: z.array(z.string()).max(50).optional(),
+  }),
+  options: z.object({
+    deepAnalysis: z.boolean(),
+    llmAnalysis: z.boolean(),
+    generateReport: z.boolean(),
+    format: z.enum(['json', 'markdown', 'html']),
+  }),
+});
+
+// H-04 fix: Zod schema for PATCH /api/audit/scheduler/config body validation.
+const schedulerConfigSchema = z.object({
+  enabled: z.boolean(),
+  interval: z.enum(['hourly', 'daily', 'weekly']).optional(),
+  time: z.string().max(10).optional(),
+});
 
 const logger = createLogger('vite-audit-plugin');
 
@@ -87,9 +132,24 @@ function setupWebSocket(server: ViteDevServer): void {
 
   wss = new WebSocketServer({ noServer: true });
 
+  // H-05 fix: validate Origin header to prevent cross-origin WebSocket abuse.
+  const ALLOWED_WS_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
+
   // Handle upgrade requests for /api/audit/progress
   httpServer.on('upgrade', (request, socket, head) => {
     if (request.url === '/api/audit/progress') {
+      const origin = request.headers.origin || '';
+      const isAllowed = !origin || (() => {
+        try {
+          const hostname = new URL(origin).hostname;
+          return ALLOWED_WS_HOSTS.includes(hostname);
+        } catch { return false; }
+      })();
+      if (!isAllowed) {
+        socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+        socket.destroy();
+        return;
+      }
       wss!.handleUpgrade(request, socket, head, (ws) => {
         wss!.emit('connection', ws, request);
       });
@@ -175,30 +235,43 @@ export function viteAuditPlugin(): Plugin {
           return;
         }
 
-        let body = '';
-        req.on('data', chunk => { body += chunk; });
-        req.on('end', () => {
-          try {
-            // Validate request shape (body must be parseable AuditRunRequest)
-            JSON.parse(body) as AuditRunRequest;
-            const runId = generateRunId();
-            const startedAt = new Date().toISOString();
+        // H-03 fix: enforced body size limit + Zod schema validation.
+        let rawBody: string;
+        try {
+          rawBody = await readLimitedBody(req);
+        } catch (err) {
+          const code = (err as { code?: string }).code;
+          res.statusCode = code === 'BODY_TOO_LARGE' ? 413 : 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: code === 'BODY_TOO_LARGE' ? 'Request body too large' : 'Read error', correlation_id: getCorrelationId(req) }));
+          return;
+        }
 
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({
-              ok: true,
-              data: { runId, status: 'initiated', startedAt, message: 'Audit initiated client-side' }
-            }));
-          } catch (error) {
-            res.statusCode = 400;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({
-              ok: false,
-              error: `Invalid request: ${error instanceof Error ? error.message : 'Unknown error'}`,
-              correlation_id: getCorrelationId(req)
-            }));
-          }
-        });
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rawBody);
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON', correlation_id: getCorrelationId(req) }));
+          return;
+        }
+
+        const validated = auditRunSchema.safeParse(parsed);
+        if (!validated.success) {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: validated.error.issues[0]?.message ?? 'Invalid request', correlation_id: getCorrelationId(req) }));
+          return;
+        }
+
+        const runId = generateRunId();
+        const startedAt = new Date().toISOString();
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({
+          ok: true,
+          data: { runId, status: 'initiated', startedAt, message: 'Audit initiated client-side' }
+        }));
       });
 
       // GET /api/audit/run/:runId - Get run status
@@ -319,28 +392,40 @@ export function viteAuditPlugin(): Plugin {
           return;
         }
 
-        let body = '';
-        req.on('data', chunk => { body += chunk; });
-        req.on('end', async () => {
-          try {
-            const config = JSON.parse(body) as unknown;
+        // H-04 fix: enforced body size limit + Zod schema validation before writing to disk.
+        let rawBody: string;
+        try {
+          rawBody = await readLimitedBody(req);
+        } catch (err) {
+          const code = (err as { code?: string }).code;
+          res.statusCode = code === 'BODY_TOO_LARGE' ? 413 : 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: code === 'BODY_TOO_LARGE' ? 'Request body too large' : 'Read error', correlation_id: getCorrelationId(req) }));
+          return;
+        }
 
-            // Persist config to disk
-            writeSchedulerConfig(config);
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(rawBody);
+        } catch {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'Invalid JSON', correlation_id: getCorrelationId(req) }));
+          return;
+        }
 
-            logger.info({ message: 'Scheduler config persisted' });
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ ok: true, data: config }));
-          } catch (error) {
-            res.statusCode = 400;
-            res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({
-              ok: false,
-              error: `Invalid config: ${error instanceof Error ? error.message : 'Unknown error'}`,
-              correlation_id: getCorrelationId(req)
-            }));
-          }
-        });
+        const validated = schedulerConfigSchema.safeParse(parsed);
+        if (!validated.success) {
+          res.statusCode = 400;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: validated.error.issues[0]?.message ?? 'Invalid config', correlation_id: getCorrelationId(req) }));
+          return;
+        }
+
+        writeSchedulerConfig(validated.data);
+        logger.info({ message: 'Scheduler config persisted' });
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({ ok: true, data: validated.data }));
       });
     }
   };
