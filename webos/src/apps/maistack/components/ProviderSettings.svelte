@@ -21,15 +21,6 @@
   // Local mutable copy of config — only committed on Save.
   let localConfig = $state<ProviderConfig>(JSON.parse(JSON.stringify(initialConfig)));
 
-  // Show/hide state per provider key field (never logged).
-  let showKeys = $state<Record<string, boolean>>({
-    anthropic: false,
-    'openai-compat': false,
-    glm: false,
-    openrouter: false,
-    'zai-claude-cli': false,
-  });
-
   // Re-sync local config when initialConfig prop changes (e.g., external load).
   $effect(() => {
     localConfig = JSON.parse(JSON.stringify(initialConfig));
@@ -94,10 +85,6 @@
     onClose();
   }
 
-  function toggleShowKey(providerId: string): void {
-    showKeys = { ...showKeys, [providerId]: !showKeys[providerId] };
-  }
-
   function updateProvider<K extends keyof ProviderConfig['providers']>(
     providerId: K,
     updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K],
@@ -159,9 +146,7 @@
     <div class="ps-body">
       <ProviderConfigSections
         {localConfig}
-        {showKeys}
         onUpdateProvider={updateProvider}
-        onToggleShowKey={toggleShowKey}
         onActiveProviderChange={handleActiveProviderChange}
       />
     </div>

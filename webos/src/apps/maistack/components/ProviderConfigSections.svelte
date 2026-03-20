@@ -4,23 +4,26 @@
 
   import type { ProviderConfig } from '../providers/ProviderFactory';
   import { type ProviderId, PROVIDER_IDS, PROVIDER_LABELS } from '../domain/providers/types';
+  import ApiKeyField from './ApiKeyField.svelte';
+  import ModelSelectField, { type ModelOption } from './ModelSelectField.svelte';
+  import BaseUrlField from './BaseUrlField.svelte';
 
   interface Props {
     localConfig: ProviderConfig;
-    showKeys: Record<string, boolean>;
     onUpdateProvider: <K extends keyof ProviderConfig['providers']>(
       providerId: K,
       updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K],
     ) => void;
-    onToggleShowKey: (providerId: string) => void;
     onActiveProviderChange: (pid: ProviderId) => void;
   }
 
-  const { localConfig, showKeys, onUpdateProvider, onToggleShowKey, onActiveProviderChange }: Props = $props();
+  const { localConfig, onUpdateProvider, onActiveProviderChange }: Props = $props();
 
-  // SVG path data for show/hide key icons — avoids repetition in template
-  const EYE_SLASH_PATH = 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24';
-  const EYE_OPEN_PATH = 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z';
+  const GLM_OPTIONS: ModelOption[] = [
+    { value: 'GLM-5', label: 'GLM-5 (Opus)' },
+    { value: 'GLM-4.7', label: 'GLM-4.7 (Sonnet)' },
+    { value: 'GLM-4.6', label: 'GLM-4.6 (Haiku)' },
+  ];
 </script>
 
 <!-- Active provider selector -->
@@ -80,297 +83,117 @@
 
     <!-- Anthropic API -->
     {#if pid === 'anthropic'}
-      <div class="ps-field">
-        <label class="ps-label" for="ps-anthropic-model">Model</label>
-        <input
-          id="ps-anthropic-model"
-          class="ps-input"
-          type="text"
-          placeholder="claude-3-5-sonnet-20241022"
-          value={localConfig.providers.anthropic.model}
-          oninput={(e) => onUpdateProvider('anthropic', (provider) => ({
-            ...provider,
-            model: (e.target as HTMLInputElement).value,
-          }))}
-          aria-label="Anthropic model ID"
-        />
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-anthropic-key">API Key</label>
-        <div class="ps-key-row">
-          <input
-            id="ps-anthropic-key"
-            class="ps-input ps-key-input"
-            type={showKeys['anthropic'] ? 'text' : 'password'}
-            placeholder="sk-ant-..."
-            value={localConfig.providers.anthropic.apiKey}
-            oninput={(e) => onUpdateProvider('anthropic', (provider) => ({
-              ...provider,
-              apiKey: (e.target as HTMLInputElement).value,
-            }))}
-            autocomplete="off"
-            aria-label="Anthropic API key"
-          />
-          <button
-            type="button"
-            class="ps-show-key"
-            onclick={() => onToggleShowKey('anthropic')}
-            aria-label={showKeys['anthropic'] ? 'Hide API key' : 'Show API key'}
-            title={showKeys['anthropic'] ? 'Hide' : 'Show'}
-          >
-            {#if showKeys['anthropic']}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_SLASH_PATH}/>
-                <line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            {:else}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_OPEN_PATH}/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            {/if}
-          </button>
-        </div>
-      </div>
+      <ModelSelectField
+        id="ps-anthropic-model"
+        label="Model"
+        placeholder="claude-3-5-sonnet-20241022"
+        value={localConfig.providers.anthropic.model}
+        ariaLabel="Anthropic model ID"
+        onInput={(v) => onUpdateProvider('anthropic', (p) => ({ ...p, model: v }))}
+      />
+      <ApiKeyField
+        id="ps-anthropic-key"
+        label="API Key"
+        placeholder="sk-ant-..."
+        value={localConfig.providers.anthropic.apiKey}
+        ariaLabel="Anthropic API key"
+        onInput={(v) => onUpdateProvider('anthropic', (p) => ({ ...p, apiKey: v }))}
+      />
     {/if}
 
     <!-- OpenAI Compatible -->
     {#if pid === 'openai-compat'}
-      <div class="ps-field">
-        <label class="ps-label" for="ps-compat-baseurl">Base URL</label>
-        <input
-          id="ps-compat-baseurl"
-          class="ps-input"
-          type="url"
-          placeholder="http://localhost:11434/v1"
-          value={localConfig.providers['openai-compat'].baseUrl}
-          oninput={(e) => onUpdateProvider('openai-compat', (provider) => ({
-            ...provider,
-            baseUrl: (e.target as HTMLInputElement).value,
-          }))}
-          aria-label="OpenAI compatible base URL"
-        />
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-compat-model">Model</label>
-        <input
-          id="ps-compat-model"
-          class="ps-input"
-          type="text"
-          placeholder="llama3"
-          value={localConfig.providers['openai-compat'].model}
-          oninput={(e) => onUpdateProvider('openai-compat', (provider) => ({
-            ...provider,
-            model: (e.target as HTMLInputElement).value,
-          }))}
-          aria-label="OpenAI compatible model ID"
-        />
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-compat-key">API Key <span class="ps-optional">(optional)</span></label>
-        <div class="ps-key-row">
-          <input
-            id="ps-compat-key"
-            class="ps-input ps-key-input"
-            type={showKeys['openai-compat'] ? 'text' : 'password'}
-            placeholder="Leave empty for local servers"
-            value={localConfig.providers['openai-compat'].apiKey}
-            oninput={(e) => onUpdateProvider('openai-compat', (provider) => ({
-              ...provider,
-              apiKey: (e.target as HTMLInputElement).value,
-            }))}
-            autocomplete="off"
-            aria-label="OpenAI compatible API key"
-          />
-          <button
-            type="button"
-            class="ps-show-key"
-            onclick={() => onToggleShowKey('openai-compat')}
-            aria-label={showKeys['openai-compat'] ? 'Hide API key' : 'Show API key'}
-            title={showKeys['openai-compat'] ? 'Hide' : 'Show'}
-          >
-            {#if showKeys['openai-compat']}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_SLASH_PATH}/><line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            {:else}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_OPEN_PATH}/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            {/if}
-          </button>
-        </div>
-      </div>
+      <BaseUrlField
+        id="ps-compat-baseurl"
+        label="Base URL"
+        placeholder="http://localhost:11434/v1"
+        value={localConfig.providers['openai-compat'].baseUrl}
+        ariaLabel="OpenAI compatible base URL"
+        onInput={(v) => onUpdateProvider('openai-compat', (p) => ({ ...p, baseUrl: v }))}
+      />
+      <ModelSelectField
+        id="ps-compat-model"
+        label="Model"
+        placeholder="llama3"
+        value={localConfig.providers['openai-compat'].model}
+        ariaLabel="OpenAI compatible model ID"
+        onInput={(v) => onUpdateProvider('openai-compat', (p) => ({ ...p, model: v }))}
+      />
+      <ApiKeyField
+        id="ps-compat-key"
+        label="API Key"
+        placeholder="Leave empty for local servers"
+        value={localConfig.providers['openai-compat'].apiKey}
+        ariaLabel="OpenAI compatible API key"
+        optional={true}
+        onInput={(v) => onUpdateProvider('openai-compat', (p) => ({ ...p, apiKey: v }))}
+      />
     {/if}
 
     <!-- GLM / Z.AI -->
     {#if pid === 'glm'}
-      <div class="ps-field">
-        <label class="ps-label" for="ps-glm-model">Model</label>
-        <select
-          id="ps-glm-model"
-          class="ps-input"
-          value={localConfig.providers.glm.model}
-          onchange={(e) => onUpdateProvider('glm', (provider) => ({
-            ...provider,
-            model: (e.target as HTMLSelectElement).value,
-          }))}
-          aria-label="Z.AI GLM model"
-        >
-          <option value="GLM-5">GLM-5 (Opus)</option>
-          <option value="GLM-4.7">GLM-4.7 (Sonnet)</option>
-          <option value="GLM-4.6">GLM-4.6 (Haiku)</option>
-        </select>
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-glm-key">API Key</label>
-        <div class="ps-key-row">
-          <input
-            id="ps-glm-key"
-            class="ps-input ps-key-input"
-            type={showKeys['glm'] ? 'text' : 'password'}
-            placeholder="ZhipuAI API key"
-            value={localConfig.providers.glm.apiKey}
-            oninput={(e) => onUpdateProvider('glm', (provider) => ({
-              ...provider,
-              apiKey: (e.target as HTMLInputElement).value,
-            }))}
-            autocomplete="off"
-            aria-label="GLM API key"
-          />
-          <button
-            type="button"
-            class="ps-show-key"
-            onclick={() => onToggleShowKey('glm')}
-            aria-label={showKeys['glm'] ? 'Hide API key' : 'Show API key'}
-            title={showKeys['glm'] ? 'Hide' : 'Show'}
-          >
-            {#if showKeys['glm']}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_SLASH_PATH}/><line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            {:else}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_OPEN_PATH}/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            {/if}
-          </button>
-        </div>
-      </div>
+      <ModelSelectField
+        id="ps-glm-model"
+        label="Model"
+        value={localConfig.providers.glm.model}
+        ariaLabel="Z.AI GLM model"
+        type="select"
+        options={GLM_OPTIONS}
+        onInput={(v) => onUpdateProvider('glm', (p) => ({ ...p, model: v }))}
+      />
+      <ApiKeyField
+        id="ps-glm-key"
+        label="API Key"
+        placeholder="ZhipuAI API key"
+        value={localConfig.providers.glm.apiKey}
+        ariaLabel="GLM API key"
+        onInput={(v) => onUpdateProvider('glm', (p) => ({ ...p, apiKey: v }))}
+      />
     {/if}
 
     <!-- Z.AI Claude Code GLM -->
     {#if pid === 'zai-claude-cli'}
       <p class="ps-note">Routes Claude CLI (OAuth) through Z.AI. Full project context preserved. Clicking Save patches <code>settings.local.json</code>. Switching back to Claude CLI restores the original Anthropic vars automatically.</p>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-zai-cli-model">Model</label>
-        <select
-          id="ps-zai-cli-model"
-          class="ps-input"
-          value={localConfig.providers['zai-claude-cli'].model}
-          onchange={(e) => onUpdateProvider('zai-claude-cli', (provider) => ({
-            ...provider,
-            model: (e.target as HTMLSelectElement).value,
-          }))}
-          aria-label="Z.AI Claude Code GLM model"
-        >
-          <option value="GLM-5">GLM-5 (Opus)</option>
-          <option value="GLM-4.7">GLM-4.7 (Sonnet)</option>
-          <option value="GLM-4.6">GLM-4.6 (Haiku)</option>
-        </select>
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-zai-cli-key">Z.AI API Key</label>
-        <div class="ps-key-row">
-          <input
-            id="ps-zai-cli-key"
-            class="ps-input ps-key-input"
-            type={showKeys['zai-claude-cli'] ? 'text' : 'password'}
-            placeholder="Z.AI API key"
-            value={localConfig.providers['zai-claude-cli'].apiKey}
-            oninput={(e) => onUpdateProvider('zai-claude-cli', (provider) => ({
-              ...provider,
-              apiKey: (e.target as HTMLInputElement).value,
-            }))}
-            autocomplete="off"
-            aria-label="Z.AI API key for Claude Code GLM"
-          />
-          <button
-            type="button"
-            class="ps-show-key"
-            onclick={() => onToggleShowKey('zai-claude-cli')}
-            aria-label={showKeys['zai-claude-cli'] ? 'Hide API key' : 'Show API key'}
-            title={showKeys['zai-claude-cli'] ? 'Hide' : 'Show'}
-          >
-            {#if showKeys['zai-claude-cli']}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_SLASH_PATH}/><line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            {:else}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_OPEN_PATH}/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            {/if}
-          </button>
-        </div>
-      </div>
+      <ModelSelectField
+        id="ps-zai-cli-model"
+        label="Model"
+        value={localConfig.providers['zai-claude-cli'].model}
+        ariaLabel="Z.AI Claude Code GLM model"
+        type="select"
+        options={GLM_OPTIONS}
+        onInput={(v) => onUpdateProvider('zai-claude-cli', (p) => ({ ...p, model: v }))}
+      />
+      <ApiKeyField
+        id="ps-zai-cli-key"
+        label="Z.AI API Key"
+        placeholder="Z.AI API key"
+        value={localConfig.providers['zai-claude-cli'].apiKey}
+        ariaLabel="Z.AI API key for Claude Code GLM"
+        onInput={(v) => onUpdateProvider('zai-claude-cli', (p) => ({ ...p, apiKey: v }))}
+      />
     {/if}
 
     <!-- OpenRouter -->
     {#if pid === 'openrouter'}
-      <div class="ps-field">
-        <label class="ps-label" for="ps-openrouter-model">Model</label>
-        <input
-          id="ps-openrouter-model"
-          class="ps-input"
-          type="text"
-          placeholder="anthropic/claude-3.5-sonnet"
-          value={localConfig.providers.openrouter.model}
-          oninput={(e) => onUpdateProvider('openrouter', (provider) => ({
-            ...provider,
-            model: (e.target as HTMLInputElement).value,
-          }))}
-          aria-label="OpenRouter model ID"
-        />
-      </div>
-      <div class="ps-field">
-        <label class="ps-label" for="ps-openrouter-key">API Key</label>
-        <div class="ps-key-row">
-          <input
-            id="ps-openrouter-key"
-            class="ps-input ps-key-input"
-            type={showKeys['openrouter'] ? 'text' : 'password'}
-            placeholder="sk-or-..."
-            value={localConfig.providers.openrouter.apiKey}
-            oninput={(e) => onUpdateProvider('openrouter', (provider) => ({
-              ...provider,
-              apiKey: (e.target as HTMLInputElement).value,
-            }))}
-            autocomplete="off"
-            aria-label="OpenRouter API key"
-          />
-          <button
-            type="button"
-            class="ps-show-key"
-            onclick={() => onToggleShowKey('openrouter')}
-            aria-label={showKeys['openrouter'] ? 'Hide API key' : 'Show API key'}
-            title={showKeys['openrouter'] ? 'Hide' : 'Show'}
-          >
-            {#if showKeys['openrouter']}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_SLASH_PATH}/><line x1="1" y1="1" x2="23" y2="23"/>
-              </svg>
-            {:else}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                <path d={EYE_OPEN_PATH}/><circle cx="12" cy="12" r="3"/>
-              </svg>
-            {/if}
-          </button>
-        </div>
-      </div>
+      <ModelSelectField
+        id="ps-openrouter-model"
+        label="Model"
+        placeholder="anthropic/claude-3.5-sonnet"
+        value={localConfig.providers.openrouter.model}
+        ariaLabel="OpenRouter model ID"
+        onInput={(v) => onUpdateProvider('openrouter', (p) => ({ ...p, model: v }))}
+      />
+      <ApiKeyField
+        id="ps-openrouter-key"
+        label="API Key"
+        placeholder="sk-or-..."
+        value={localConfig.providers.openrouter.apiKey}
+        ariaLabel="OpenRouter API key"
+        onInput={(v) => onUpdateProvider('openrouter', (p) => ({ ...p, apiKey: v }))}
+      />
     {/if}
   </fieldset>
 {/each}
-
 <style>
   @import './provider-settings.css';
   @import './provider-fields.css';
