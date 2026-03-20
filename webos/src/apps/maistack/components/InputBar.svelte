@@ -249,7 +249,8 @@
             aria-label="Queue message"
             title="Queue message (Ctrl+Enter)"
           >
-            Q
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" width="11" height="11" aria-hidden="true"><circle cx="6" cy="6" r="5"/><polyline points="6,3 6,6 8.2,7.4"/></svg>
+            Queue
             {#if queueSize > 0}
               <span class="input-bar-queue-badge" aria-label="{queueSize} queued">{queueSize}</span>
             {/if}
@@ -465,7 +466,7 @@
     border: 1px solid rgba(242, 101, 34, 0.18);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     position: relative;
-    min-width: 48px;
+    min-width: 76px;
   }
 
   .input-bar-action--queue:hover:not(:disabled) {
