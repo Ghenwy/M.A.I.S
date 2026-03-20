@@ -83,6 +83,15 @@
       title={canCreateFork ? 'Fork conversation (max 3 tabs)' : 'Maximum tabs reached (3)'}
     >+</button>
   </div>
+{:else}
+  <button
+    class="ms-tab ms-tab--add ms-tab--add-solo"
+    aria-label="New fork tab"
+    aria-disabled={!canCreateFork}
+    disabled={!canCreateFork}
+    onclick={onCreateFork}
+    title={canCreateFork ? 'Fork conversation (max 3 tabs)' : 'Maximum tabs reached (3)'}
+  >+</button>
 {/if}
 
 <style>
@@ -143,9 +152,8 @@
   }
 
   .ms-tab--pending {
-    border-style: dashed;
-    border-bottom-color: var(--ms-accent, #F26522);
-    opacity: 0.8;
+    opacity: 0.6;
+    font-style: italic;
   }
 
   .ms-tab--add {
@@ -158,6 +166,20 @@
   .ms-tab--add:disabled {
     opacity: 0.4;
     cursor: not-allowed;
+  }
+
+  /* Solo mode: standalone fork button when only root tab exists */
+  .ms-tab--add-solo {
+    height: 28px;
+    margin: 2px 4px;
+    border-radius: 4px;
+    border: 1px solid var(--ms-border, #E4E4E7);
+    flex-shrink: 0;
+  }
+
+  .ms-tab--add-solo:hover:not(:disabled) {
+    border-color: var(--ms-accent, #F26522);
+    color: var(--ms-accent, #F26522);
   }
 
   .ms-tab__label {
