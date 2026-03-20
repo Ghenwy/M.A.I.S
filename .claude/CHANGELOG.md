@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 10:16 UTC                                                                   Total Commits: 686  
+|  Generated: 2026-03-20 10:19 UTC                                                                   Total Commits: 687  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 686 commits | 239 features | 198 fixes | Last: 20 mar 2026
+[R] 687 commits | 239 features | 199 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   160 commits  (22.9/day)
-|     Last 30d:  639 commits  (21.3/day)
-|     Last 90d:  686 commits  (7.6/day)
+|     Last 7d:   161 commits  (23.0/day)
+|     Last 30d:  640 commits  (21.3/day)
+|     Last 90d:  687 commits  (7.6/day)
 |
 +======================================================================================================================
 
@@ -89,7 +89,7 @@
 |   [8a2200da] 18/03 - feat(webos/maistack): fix context window meter with real JSONL usage data
 |   [b21d80ca] 20/03 - feat(mais-start): portability contract v2
 |
-|   [!] FIX (55)
+|   [!] FIX (56)
 |   ------------------------------------------------------------------------
 |   [5f2760bb] 12/03 - fix(agents): strengthen mais_ops_docs_worker_one SCOPE GATE step 0
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
@@ -146,6 +146,7 @@
 |   [ba142d69] 20/03 - fix(mais-start): restore log() output and printSummary() Health Card
 |   [65d8af49] 20/03 - fix(maistack): production readiness — CCN, types, tests, security
 |   [7f4ca2c3] 20/03 - fix(mais-start): gitignore integrity + 15-dir coverage + START-NPM-003 diagnose
+|   [0317bc15] 20/03 - fix(mais-start): auto-install MCPs when missing instead of warning-only
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -307,7 +308,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 314/1000
+|                                   Auto-generated from git log | Lines: 315/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
