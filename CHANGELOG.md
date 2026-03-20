@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 13:42 UTC                                                                   Total Commits: 694  
+|  Generated: 2026-03-20 13:51 UTC                                                                   Total Commits: 695  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 694 commits | 241 features | 201 fixes | Last: 20 mar 2026
+[R] 695 commits | 241 features | 202 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   163 commits  (23.3/day)
-|     Last 30d:  647 commits  (21.6/day)
-|     Last 90d:  694 commits  (7.7/day)
+|     Last 7d:   164 commits  (23.4/day)
+|     Last 30d:  648 commits  (21.6/day)
+|     Last 90d:  695 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -87,7 +87,7 @@
 |   [17ee66f3] 20/03 - feat(webos): production-readiness audit & remediation — 9 phases, 42 findings
 |   [cac378cc] 20/03 - feat(skills): add trigger eval wrapper + audit all 30 skills for undertriggering
 |
-|   [!] FIX (57)
+|   [!] FIX (58)
 |   ------------------------------------------------------------------------
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
 |   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
@@ -146,6 +146,7 @@
 |   [0317bc15] 20/03 - fix(mais-start): auto-install MCPs when missing instead of warning-only
 |   [e5c148d1] 20/03 - fix(webos/tests): fix node-pty vi.mock factory for dynamic imports in shell-stream tests
 |   [0066b82b] 20/03 - fix(skills): optimize 23 skill descriptions for trigger accuracy
+|   [bbed9374] 20/03 - fix(maistack): copy button invisible in dark mode — use surface-sunken background
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -310,7 +311,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 317/1000
+|                                   Auto-generated from git log | Lines: 318/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

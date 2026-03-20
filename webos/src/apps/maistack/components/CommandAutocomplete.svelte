@@ -115,7 +115,7 @@
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       selectedIndex = (selectedIndex - 1 + filtered.length) % filtered.length;
-    } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+    } else if ((e.key === 'Enter' || e.key === 'Tab') && filtered[selectedIndex]) {
       e.preventDefault();
       selectCurrent(filtered[selectedIndex]);
     } else if (e.key === 'Escape') {
@@ -126,7 +126,7 @@
 
   function handleDocumentKeydown(e: KeyboardEvent): void {
     if (!filtered.length && e.key !== 'Escape') return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === 'Escape') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === 'Tab' || e.key === 'Escape') {
       handleKeydown(e);
     }
   }
