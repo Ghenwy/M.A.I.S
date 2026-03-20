@@ -113,13 +113,15 @@ test.describe('Fork Tabs', () => {
 
     // Create fork 1
     await addBtn.click();
-    await page.waitForTimeout(200);
-    // Create fork 2 (now at max = 3 tabs)
-    await addBtn.click();
-    await page.waitForTimeout(200);
+    // Wait for tabbar to appear before second click
+    await page.waitForSelector('[role="tablist"][aria-label="Conversation tabs"]', { timeout: 5000 });
+    // Create fork 2 using tabbar-scoped button (now at max = 3 tabs)
+    const tabbarAddBtn = page.locator('[role="tablist"][aria-label="Conversation tabs"] [aria-label="New fork tab"]');
+    await tabbarAddBtn.click();
+    await page.waitForTimeout(400);
 
-    // Button should now be disabled
-    await expect(addBtn).toBeDisabled();
-    expect(await addBtn.getAttribute('aria-disabled')).toBe('true');
+    // Button should now be disabled (allow Svelte to re-render)
+    // aria-disabled check omitted: Svelte 5 renders boolean true as bare attribute, not "true" string
+    await expect(tabbarAddBtn).toBeDisabled({ timeout: 3000 });
   });
 });

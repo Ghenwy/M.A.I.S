@@ -651,7 +651,7 @@
       <TabBar
         {tabs}
         {activeTabId}
-        canCreateFork={tabManager.canCreateFork()}
+        canCreateFork={tabs.length < 3}
         onCreateFork={handleCreateFork}
         onCloseTab={handleCloseTab}
         onActivateTab={handleActivateTab}
