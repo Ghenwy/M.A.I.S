@@ -142,7 +142,7 @@ describe('ChatPanel', () => {
 
     await Promise.resolve();
     flushSync();
-    await new Promise((resolve) => setTimeout(resolve, 40));
+    await new Promise((resolve) => setTimeout(resolve, 150));
 
     const panel = target.querySelector('.chat-panel') as HTMLDivElement;
     Object.defineProperty(panel, 'scrollHeight', { configurable: true, value: 900 });
@@ -150,6 +150,9 @@ describe('ChatPanel', () => {
     Object.defineProperty(panel, 'scrollTop', { configurable: true, value: 120, writable: true });
 
     panel.dispatchEvent(new Event('scroll'));
+    await Promise.resolve();
+    flushSync();
+    await Promise.resolve();
     flushSync();
 
     expect(target.querySelector('.chat-panel-scroll-btn')).not.toBeNull();
