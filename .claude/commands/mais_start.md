@@ -163,7 +163,7 @@ Weighted formula across 8 components:
 | Preflight | 15% | 0 errors (70 if warnings only) |
 | WebOS | 10% | `webos/node_modules` exists OR `webos/` absent (100% if N/A) |
 | Claude CLI | 5% | `claude --version` succeeds |
-| MCP Servers | 10% | Both `desktopCommander` + `playwright` in `~/.claude.json` |
+| MCP Servers | 10% | Both `desktopCommander` + `playwright` in `~/.claude.json` (auto-installed if missing) |
 
 ### Exit Codes
 

@@ -90,28 +90,45 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
 
   instance.checkMcpServers = function checkMcpServers() {
     const os = require('os');
-    const configPath = path.join(os.homedir(), '.claude.json');
-    if (!fs.existsSync(configPath)) {
-      this.warnings.push(
-        'MCP config not found (~/.claude.json). Run: node .claude/core/scripts/setup/mcp-setup.js --install'
-      );
+    const mcpSetupPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'setup', 'mcp-setup.js');
+
+    const getMissing = () => {
+      const cfgPath = path.join(os.homedir(), '.claude.json');
+      if (!fs.existsSync(cfgPath)) return ['desktopCommander', 'playwright'];
+      try {
+        const servers = (JSON.parse(fs.readFileSync(cfgPath, 'utf8'))).mcpServers || {};
+        return ['desktopCommander', 'playwright'].filter(s => !servers[s]);
+      } catch { return ['desktopCommander', 'playwright']; }
+    };
+
+    let missing = getMissing();
+    if (missing.length === 0) {
+      this.results.checks.passed.push('MCP servers: desktopCommander + playwright OK');
       return;
     }
-    try {
-      const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-      const servers = config.mcpServers || {};
-      const required = ['desktopCommander', 'playwright'];
-      const missing = required.filter(s => !servers[s]);
-      if (missing.length > 0) {
-        this.warnings.push(
-          `MCP servers missing: ${missing.join(', ')}. Run: node .claude/core/scripts/setup/mcp-setup.js --install`
-        );
-      } else {
-        this.results.checks.passed.push('MCP servers: desktopCommander + playwright OK');
-      }
-    } catch {
-      this.warnings.push('MCP config parse error (~/.claude.json)');
+
+    // Auto-install missing MCPs (idempotent, safe to run multiple times)
+    this.log('warn', `MCP servers missing: ${missing.join(', ')} -- auto-installing...`);
+    if (fs.existsSync(mcpSetupPath)) {
+      const timer = this.showProgress('Installing MCP servers');
+      try {
+        execSync(`node "${mcpSetupPath}" --install`, {
+          encoding: 'utf8', stdio: 'pipe', timeout: 60000
+        });
+        this.clearProgress(timer);
+        missing = getMissing();
+        if (missing.length === 0) {
+          this.log('ok', 'MCP servers installed: desktopCommander + playwright');
+          this.results.checks.passed.push('MCP servers: desktopCommander + playwright (auto-installed)');
+          return;
+        }
+      } catch { this.clearProgress(timer); }
     }
+
+    // Still missing after install attempt -- warn only, never error
+    this.warnings.push(
+      `MCP servers missing: ${missing.join(', ')}. Run: node .claude/core/scripts/setup/mcp-setup.js --install`
+    );
   };
 
   instance.runValidationTests = function runValidationTests() {
