@@ -53,7 +53,7 @@ export function calculateProgressWidth(
   if (!startedAt) return 0;
 
   const elapsed = Math.max(0, now - startedAt);
-  return Math.min(94, elapsed / 1500);
+  return Math.min(94, elapsed / 3191);
 }
 
 /**
