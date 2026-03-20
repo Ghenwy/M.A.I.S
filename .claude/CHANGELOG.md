@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 19:00 UTC                                                                   Total Commits: 711  
+|  Generated: 2026-03-20 19:03 UTC                                                                   Total Commits: 713  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 711 commits | 248 features | 208 fixes | Last: 20 mar 2026
+[R] 713 commits | 248 features | 210 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   175 commits  (25.0/day)
-|     Last 30d:  664 commits  (22.1/day)
-|     Last 90d:  711 commits  (7.9/day)
+|     Last 7d:   177 commits  (25.3/day)
+|     Last 30d:  666 commits  (22.2/day)
+|     Last 90d:  713 commits  (7.9/day)
 |
 +======================================================================================================================
 
@@ -92,7 +92,7 @@
 |   [73f4071a] 20/03 - feat(maistack): implement conversation fork tabs (issue #110)
 |   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |
-|   [!] FIX (61)
+|   [!] FIX (63)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -155,6 +155,8 @@
 |   [4361846c] 20/03 - fix(maistack): remove dashed border from pending fork tabs, fix E2E selectors
 |   [ae4945d1] 20/03 - fix(maistack): fix canCreateFork Svelte 5 reactivity bug + E2E tests
 |   [471ffd54] 20/03 - fix(webos): patch CVE HIGH flatted + add fetch timeouts in Boot.ts (closes #118, #119)
+|   [1efe8387] 20/03 - fix(maistack): fix fork tab sessionId sync — BUG-001/002/003/004
+|   [b3c9e711] 20/03 - fix(webos/coverage): switch from v8 to istanbul provider (closes #120 partial)
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -322,7 +324,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 329/1000
+|                                   Auto-generated from git log | Lines: 331/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
