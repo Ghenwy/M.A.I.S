@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 09:36 UTC                                                                   Total Commits: 683  
+|  Generated: 2026-03-20 10:09 UTC                                                                   Total Commits: 685  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 683 commits | 238 features | 196 fixes | Last: 20 mar 2026
+[R] 685 commits | 239 features | 197 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   159 commits  (22.7/day)
-|     Last 30d:  636 commits  (21.2/day)
-|     Last 90d:  683 commits  (7.6/day)
+|     Last 30d:  638 commits  (21.3/day)
+|     Last 90d:  685 commits  (7.6/day)
 |
 +======================================================================================================================
 
@@ -26,10 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (61)
+|   [*] NEW (60)
 |   ------------------------------------------------------------------------
-|   [d0975bf8] 12/03 - feat(backend): add bulk insert endpoint with transaction support (BACK-W3-03)
-|   [e7e8e0f3] 12/03 - feat(middleware): implement in-memory rate limiter (100 req / 15 min per IP)
 |   [de18529e] 12/03 - feat(agents): CORRECT cycle Equipo 3 -- back_worker_one P2, ops_docs P0(gap), qa_w2 P0(gap)
 |   [35bccddd] 12/03 - feat(agents): promote mais_qa_worker_two and mais_ops_docs_worker_one to sonnet
 |   [9186c431] 12/03 - feat(agents): promote and correct mais_qa_worker_two + mais_ops_docs_worker_one
@@ -89,8 +87,9 @@
 |   [3a3514ad] 18/03 - feat(webos/dock): default dock position to right, fix position-aware show/hide/autohide
 |   [99e91c8f] 18/03 - feat(webos/maistack): implement all 4 items from Issue #105
 |   [8a2200da] 18/03 - feat(webos/maistack): fix context window meter with real JSONL usage data
+|   [b21d80ca] 20/03 - feat(mais-start): portability contract v2
 |
-|   [!] FIX (53)
+|   [!] FIX (54)
 |   ------------------------------------------------------------------------
 |   [5f2760bb] 12/03 - fix(agents): strengthen mais_ops_docs_worker_one SCOPE GATE step 0
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
@@ -145,6 +144,7 @@
 |   [a00b431d] 18/03 - fix(maistack): read cache tokens from stream message_start for accurate context bar
 |   [fc68d5b5] 18/03 - fix(maistack): extract real context usage from assistant events in Claude Code stream
 |   [ba142d69] 20/03 - fix(mais-start): restore log() output and printSummary() Health Card
+|   [65d8af49] 20/03 - fix(maistack): production readiness — CCN, types, tests, security
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -216,8 +216,8 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 12 - 9 commit(s)
-|       [*] NEW: 7
+|   [CAL] Thu, Mar 12 - 11 commit(s)
+|       [*] NEW: 9
 |       [!] FIX: 1
 |       [+] TEST: 1
 |

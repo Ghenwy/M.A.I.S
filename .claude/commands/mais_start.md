@@ -88,21 +88,25 @@ Runs only if `webos/` directory exists:
 - `build-essential` check on Linux (make/gcc/g++ for node-pty)
 - Installs `webos/node_modules` via `npm install` if missing
 
-### PASO 1: Directory Structure (13 directories)
+### PASO 1: Directory Structure (15 directories)
 
-| # | Directory |
-|---|-----------|
-| 1 | `.claude/Memory/` |
-| 2 | `.claude/Framework/temp/agents/` |
-| 3 | `.claude/Framework/temp/scripts/` |
-| 4 | `.claude/Framework/temp/logs/` |
-| 5 | `.claude/Framework/temp/cache/` |
-| 6 | `.claude/Framework/preflight/certificates/` |
-| 7 | `.claude/Framework/preflight/escalations/` |
-| 8 | `.claude/Framework/agents/` |
-| 9 | `.claude/Framework/commands/` |
-| 10 | `.claude/Framework/docs/` |
-| 11 | `.claude/Framework/research/` |
+| # | Directory | Note |
+|---|-----------|------|
+| 1 | `.claude/Memory/` | |
+| 2 | `.claude/Framework/temp/agents/` | |
+| 3 | `.claude/Framework/temp/scripts/` | |
+| 4 | `.claude/Framework/temp/logs/` | |
+| 5 | `.claude/Framework/temp/cache/` | |
+| 6 | `.claude/Framework/preflight/certificates/` | |
+| 7 | `.claude/Framework/preflight/escalations/` | |
+| 8 | `.claude/Framework/agents/` | |
+| 9 | `.claude/Framework/commands/` | |
+| 10 | `.claude/Framework/docs/` | |
+| 11 | `.claude/Framework/research/` | |
+| 12 | `webos/user-data/` | gitignored -- portability |
+| 13 | `.claude/agent-memory/` | gitignored -- portability |
+| 14 | `.claude/Framework/cache/` | gitignored -- portability |
+| 15 | `.claude/Framework/plans/` | gitignored -- portability |
 
 ### PASO 2: Memory Files
 

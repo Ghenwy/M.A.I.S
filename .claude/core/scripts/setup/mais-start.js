@@ -42,7 +42,9 @@ const REQUIRED_DIRS = [
   '.claude/Framework/docs',
   '.claude/Framework/research',
   'webos/user-data',
-  '.claude/agent-memory'
+  '.claude/agent-memory',
+  '.claude/Framework/cache',
+  '.claude/Framework/plans'
 ];
 
 const DIAGNOSE_PATTERNS = [
@@ -64,7 +66,10 @@ const DIAGNOSE_PATTERNS = [
     cause: 'Network connectivity issue (npm registry)',
     fix: 'Check internet. Try: npm config set registry https://registry.npmjs.org/' },
   { pattern: /Cannot find module/i, code: 'START-MOD-001',
-    cause: 'Missing Node.js module', fix: 'Run /mais_start to reinstall dependencies' }
+    cause: 'Missing Node.js module', fix: 'Run /mais_start to reinstall dependencies' },
+  { pattern: /START-NPM-003|package\.json missing.*incomplete/i, code: 'START-NPM-003',
+    cause: 'package.json absent in .claude/core/ (incomplete copy)',
+    fix: 'Restore: git checkout HEAD -- .claude/core/package.json or copy from source' }
 ];
 
 function buildMemoryTemplates() {
