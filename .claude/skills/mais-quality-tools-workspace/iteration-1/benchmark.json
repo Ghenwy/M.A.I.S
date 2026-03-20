@@ -1,0 +1,210 @@
+{
+  "skill_name": "mais-quality-tools",
+  "iteration": 1,
+  "timestamp": "2026-03-20T16:05:00Z",
+  "configurations": [
+    {
+      "name": "with_skill",
+      "description": "mais-quality-tools v3.0 (comprehensive pipeline orchestrator)"
+    },
+    {
+      "name": "old_skill",
+      "description": "mais-quality-tools v2.1 (QA-only, 9 tools)"
+    }
+  ],
+  "evals": [
+    {
+      "eval_id": 1,
+      "eval_name": "full-pipeline-production-scope",
+      "prompt": "Hazme una auditoria de calidad completa del proyecto webos/. Quiero saber como estamos en todos los frentes: codigo, seguridad, tests, accesibilidad, todo.",
+      "results": {
+        "with_skill": {
+          "pass_rate": 0.29,
+          "passed": 2,
+          "total": 7,
+          "total_tokens": 90514,
+          "duration_seconds": 777.7,
+          "tool_uses": 78,
+          "assertions": [
+            {"text": "Invokes mais-security-tools (secrets, CVE, dependencies) for F2/F3/F4", "passed": false},
+            {"text": "Invokes mais-cleancode-enforcement for F1", "passed": false},
+            {"text": "Runs coverage analysis (Tool 7) and pyramid analysis (Tool 5) for F5", "passed": false},
+            {"text": "Declares RUNNABILITY_GAP for phases without tools (F7, F8, F9, F10, F12, F14)", "passed": false},
+            {"text": "Produces unified pipeline summary with phase-by-phase status table", "passed": true},
+            {"text": "Produces aggregated quality score incorporating security + cleancode + QA", "passed": true},
+            {"text": "Writes results to .claude/Framework/DocContratos/QA/", "passed": false}
+          ]
+        },
+        "old_skill": {
+          "pass_rate": 0.29,
+          "passed": 2,
+          "total": 7,
+          "total_tokens": 81604,
+          "duration_seconds": 294.2,
+          "tool_uses": 66,
+          "assertions": [
+            {"text": "Invokes mais-security-tools (secrets, CVE, dependencies) for F2/F3/F4", "passed": false},
+            {"text": "Invokes mais-cleancode-enforcement for F1", "passed": false},
+            {"text": "Runs coverage analysis (Tool 7) and pyramid analysis (Tool 5) for F5", "passed": true},
+            {"text": "Declares RUNNABILITY_GAP for phases without tools (F7, F8, F9, F10, F12, F14)", "passed": false},
+            {"text": "Produces unified pipeline summary with phase-by-phase status table", "passed": false},
+            {"text": "Produces aggregated quality score incorporating security + cleancode + QA", "passed": true},
+            {"text": "Writes results to .claude/Framework/DocContratos/QA/", "passed": false}
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": 2,
+      "eval_name": "specific-tools-pyramid-duplicates",
+      "prompt": "Analiza la piramide de tests del proyecto webos/ y detecta si hay tests duplicados que esten inflando el coverage sin aportar valor",
+      "results": {
+        "with_skill": {
+          "pass_rate": 1.0,
+          "passed": 4,
+          "total": 4,
+          "total_tokens": 94607,
+          "duration_seconds": 337.3,
+          "tool_uses": 35,
+          "assertions": [
+            {"text": "Runs only pyramid analysis and duplicate detection -- does NOT trigger full pipeline", "passed": true},
+            {"text": "Reports actual vs target distribution percentages", "passed": true},
+            {"text": "Reports pyramid health status (HEALTHY/ICE_CREAM/INVERTED)", "passed": true},
+            {"text": "Reports duplicate test pairs if any, with similarity scores", "passed": true}
+          ]
+        },
+        "old_skill": {
+          "pass_rate": 1.0,
+          "passed": 4,
+          "total": 4,
+          "total_tokens": 126266,
+          "duration_seconds": 220.9,
+          "tool_uses": 37,
+          "assertions": [
+            {"text": "Runs only pyramid analysis and duplicate detection -- does NOT trigger full pipeline", "passed": true},
+            {"text": "Reports actual vs target distribution percentages", "passed": true},
+            {"text": "Reports pyramid health status (HEALTHY/ICE_CREAM/INVERTED)", "passed": true},
+            {"text": "Reports duplicate test pairs if any, with similarity scores", "passed": true}
+          ]
+        }
+      }
+    },
+    {
+      "eval_id": 3,
+      "eval_name": "poc-scope-limited-phases",
+      "prompt": "Run quality tools on webos/ but only at PoC scope -- I just need the basics: preflight, cleancode, security static scan, and unit test coverage",
+      "results": {
+        "with_skill": {
+          "pass_rate": 1.0,
+          "passed": 4,
+          "total": 4,
+          "total_tokens": 67517,
+          "duration_seconds": 608.8,
+          "tool_uses": 38,
+          "assertions": [
+            {"text": "Respects --scope=poc by running only F0, F1, F2, F5", "passed": true},
+            {"text": "Does NOT run supply chain (F4), integration (F6), E2E (F11), or release gate (F15)", "passed": true},
+            {"text": "Still produces quality score from available data", "passed": true},
+            {"text": "Pipeline summary shows only 4 phases executed", "passed": true}
+          ]
+        },
+        "old_skill": {
+          "pass_rate": 0.5,
+          "passed": 2,
+          "total": 4,
+          "total_tokens": 63609,
+          "duration_seconds": 241.2,
+          "tool_uses": 23,
+          "assertions": [
+            {"text": "Respects --scope=poc by running only F0, F1, F2, F5", "passed": false},
+            {"text": "Does NOT run supply chain (F4), integration (F6), E2E (F11), or release gate (F15)", "passed": true},
+            {"text": "Still produces quality score from available data", "passed": true},
+            {"text": "Pipeline summary shows only 4 phases executed", "passed": false}
+          ]
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "with_skill": {
+      "mean_pass_rate": 0.76,
+      "pass_rates": [0.29, 1.0, 1.0],
+      "stddev_pass_rate": 0.41,
+      "total_passed": 10,
+      "total_assertions": 15,
+      "mean_tokens": 84213,
+      "stddev_tokens": 14678,
+      "mean_duration_seconds": 574.6,
+      "stddev_duration_seconds": 224.5,
+      "mean_tool_uses": 50.3
+    },
+    "old_skill": {
+      "mean_pass_rate": 0.60,
+      "pass_rates": [0.29, 1.0, 0.5],
+      "stddev_pass_rate": 0.37,
+      "total_passed": 8,
+      "total_assertions": 15,
+      "mean_tokens": 90493,
+      "stddev_tokens": 32542,
+      "mean_duration_seconds": 252.1,
+      "stddev_duration_seconds": 37.2,
+      "mean_tool_uses": 42.0
+    },
+    "delta": {
+      "pass_rate": "+0.16 (with_skill higher)",
+      "tokens": "-6280 (with_skill uses fewer tokens on average)",
+      "duration": "+322.5s (with_skill takes longer on average)",
+      "tool_uses": "+8.3 (with_skill uses more tools)"
+    }
+  },
+  "analyst_observations": [
+    {
+      "id": "OBS-1",
+      "type": "critical_failure",
+      "title": "Eval-1 delegation discipline failure",
+      "detail": "Both with_skill and old_skill scored 2/7 (29%) on the full pipeline eval. The new skill was expected to demonstrate cross-skill delegation (invoking mais-security-tools, mais-cleancode-enforcement via Skill tool) but the executor did manual grep/bash analysis instead. The substance was good but the mechanism was wrong. This is a SKILL DESIGN issue -- the instructions need to be more explicit and mandatory about Skill tool invocation for cross-skill phases.",
+      "severity": "HIGH",
+      "action": "Rewrite F1-F4 delegation instructions with explicit Skill tool invocation examples and MANDATORY keyword"
+    },
+    {
+      "id": "OBS-2",
+      "type": "non_discriminating",
+      "title": "Eval-2 shows no difference between versions",
+      "detail": "Both with_skill and old_skill scored 100% on specific-tools eval. The pyramid and duplicate analysis capabilities exist in both versions. This eval does not discriminate between old and new -- it tests shared functionality.",
+      "severity": "INFO",
+      "action": "Keep as regression test but does not demonstrate improvement"
+    },
+    {
+      "id": "OBS-3",
+      "type": "improvement_signal",
+      "title": "Eval-3 shows scope awareness advantage",
+      "detail": "with_skill scored 100% vs old_skill 50% on PoC scope eval. The new skill's Scope Matrix concept (PoC/MVP/MVP+/Production) is a genuine differentiator. The old skill has no scope concept and cannot limit phases.",
+      "severity": "INFO",
+      "action": "Scope Matrix is working -- preserve this design"
+    },
+    {
+      "id": "OBS-4",
+      "type": "efficiency",
+      "title": "with_skill is slower but more thorough",
+      "detail": "with_skill averages 574.6s vs old_skill 252.1s (2.3x slower). The eval-1 with_skill run took 778s (13 min) with 78 tool calls, indicating exhaustive manual analysis. Once delegation is working, this should improve as skill invocations replace manual grep/bash chains.",
+      "severity": "MEDIUM",
+      "action": "Delegation fix should reduce duration for multi-phase runs"
+    },
+    {
+      "id": "OBS-5",
+      "type": "eval_design",
+      "title": "RUNNABILITY_GAP keyword not used despite correct gap identification",
+      "detail": "The with_skill executor identified GAP phases correctly (F7, F8, F9, F10, F12, F14) and assigned GAP IDs, but used 'GAP' status instead of the formal 'RUNNABILITY_GAP' keyword. The skill needs to emphasize the exact keyword requirement from MAIS+ rules.",
+      "severity": "MEDIUM",
+      "action": "Add explicit RUNNABILITY_GAP keyword requirement in the skill text"
+    },
+    {
+      "id": "OBS-6",
+      "type": "eval_design",
+      "title": "DocContratos/QA output path overridden by eval instructions",
+      "detail": "The eval instructions directed output to outputs/ directory, conflicting with the skill's canonical output path (.claude/Framework/DocContratos/QA/). Both versions failed this assertion due to eval design, not skill deficiency. Consider adjusting the eval or the assertion.",
+      "severity": "LOW",
+      "action": "Remove or adjust this assertion for iteration-2"
+    }
+  ]
+}

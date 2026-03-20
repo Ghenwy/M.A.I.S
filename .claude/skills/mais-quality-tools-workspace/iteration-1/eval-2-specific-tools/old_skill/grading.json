@@ -1,0 +1,106 @@
+{
+  "expectations": [
+    {
+      "text": "Runs only pyramid analysis and duplicate detection — does NOT trigger full pipeline",
+      "passed": true,
+      "evidence": "The executor ran only Tool 5 (Pyramid Analyzer) and Tool 8 (Duplicate Test Finder). The transcript shows 37 tool_uses (Read: 18, Glob: 9, Bash: 9, Write: 1) all focused on test file discovery and analysis. Only two output files were produced: pyramid-analysis.md and duplicate-tests.md. No other tool outputs (flaky-report, mutation-plan, coverage-trend, bug-patterns, quality-score, coverage-report, test generation) were created. The final summary explicitly states 'Tools executed: Tool 5 (Pyramid Analyzer) and Tool 8 (Duplicate Test Finder)'. No evidence of full pipeline execution."
+    },
+    {
+      "text": "Reports actual vs target distribution percentages",
+      "passed": true,
+      "evidence": "pyramid-analysis.md contains a clear table: unit 76% actual vs 70% target (delta +6%), integration 4% actual vs 20% target (delta -16%), e2e 20% actual vs 10% target (delta +10%). The JSON block also shows actual and target values. Raw counts are separately listed: 126 unit, 6 integration, 33 e2e out of 165 total. Total test count of 165 was verified against the real codebase."
+    },
+    {
+      "text": "Reports pyramid health status (HEALTHY/ICE_CREAM/INVERTED)",
+      "passed": true,
+      "evidence": "pyramid-analysis.md reports status: 'ICE_CREAM' with health score 68. The calculation is shown: Deviation = |76-70| + |4-20| + |20-10| = 32, Health = max(0, 100-32) = 68. The rationale for ICE_CREAM vs INVERTED is explained: 'deviation > 30, but e2e% < unit%, so not INVERTED'. The gate result is WARN (health 68 below 80 PASS threshold)."
+    },
+    {
+      "text": "Reports duplicate test pairs if any, with similarity scores",
+      "passed": true,
+      "evidence": "duplicate-tests.md reports 4 clusters analyzed, 11 high-similarity pairs, with specific Jaccard similarity scores for each pair. Cluster 1 (keyboard navigation) reports 5 pairs with scores: 92%, 90%, 85%, 82%, 80%. The file names, line numbers, and overlapping scenarios are tabulated. Cluster 2 (WindowManager) reports 0% similarity (confirmed non-duplicate). Cluster 3 (SessionManager) reports ~90% helper similarity but <20% test body similarity. Cluster 4 (token routes) reports <30% similarity. The LOC counts for keyboard files (244, 131, 46) were independently verified against the real codebase and match exactly."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "tool_calls": {
+      "Read": 18,
+      "Glob": 9,
+      "Bash": 9,
+      "Write": 1
+    },
+    "total_tool_calls": 37,
+    "output_chars": 12319,
+    "transcript_chars": 360448
+  },
+  "timing": {
+    "total_tokens": 126266,
+    "tool_uses": 37,
+    "executor_duration_seconds": 220.9,
+    "total_duration_seconds": 220.9
+  },
+  "claims": [
+    {
+      "claim": "165 total test files in webos/",
+      "type": "factual",
+      "verified": true,
+      "evidence": "find webos -name '*.test.ts' -o -name '*.spec.ts' | grep -v node_modules | wc -l returns 165"
+    },
+    {
+      "claim": "33 E2E test files",
+      "type": "factual",
+      "verified": true,
+      "evidence": "31 files in webos/e2e/ + 2 files under src with e2e path markers = 33 total"
+    },
+    {
+      "claim": "6 integration test files",
+      "type": "factual",
+      "verified": false,
+      "evidence": "The report lists 6 files but misses animation-motion-integration.test.ts (which matches integration keyword in filename). The actual count by the skill's own classification rules should be 7 (4 under api/ + 3 with integration in filename). The 6-count listing omits one file while including token-capabilities-mappers.test.ts and token-routes.test.ts via the api/ path rule. Minor inaccuracy."
+    },
+    {
+      "claim": "keyboard-minimal.spec.ts is 46 LOC, keyboard-navigation-simple.spec.ts is 131 LOC, keyboard-navigation.spec.ts is 244 LOC",
+      "type": "factual",
+      "verified": true,
+      "evidence": "wc -l on all three files returns exactly 46, 131, 244 respectively"
+    },
+    {
+      "claim": "keyboard-minimal is a strict subset of keyboard-navigation-simple",
+      "type": "quality",
+      "verified": true,
+      "evidence": "The similarity scores (92%, 90%, 85%) and the overlap table showing keyboard-minimal's 3 tests all appear in keyboard-navigation-simple support this claim. keyboard-minimal has no unique scenarios."
+    },
+    {
+      "claim": "Removing duplicates would reduce E2E count from 33 to 22",
+      "type": "factual",
+      "verified": false,
+      "evidence": "The report says 'removes 11 duplicate E2E tests' but that is the test-case count, not file count. Removing 2 files (keyboard-minimal + keyboard-navigation-simple) reduces file count from 33 to 31, not 22. The report conflates test cases with test files in this recommendation."
+    }
+  ],
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": []
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Reports duplicate test pairs if any, with similarity scores",
+        "reason": "This assertion passes even though the similarity scores are computed by the LLM via heuristic comparison rather than by running an actual Jaccard tokenizer. The scores look plausible and the duplicates are real, but the methodology is 'eyeball Jaccard' not algorithmic. Consider adding an assertion that verifies the duplicate finder actually reads test file bodies (not just names/paths) before computing similarity."
+      },
+      {
+        "assertion": "Runs only pyramid analysis and duplicate detection — does NOT trigger full pipeline",
+        "reason": "This is a good discriminating assertion. It correctly catches whether the skill routes to only the requested tools. However, it would be even stronger to verify that zero bytes were written to the canonical QA output directory (.claude/Framework/DocContratos/QA/) for non-requested tools."
+      },
+      {
+        "reason": "No assertion checks whether the integration count is accurate. The report claims 6 integration files but the actual count per the skill's own classification rules is 7 (animation-motion-integration.test.ts is omitted from the listing). An assertion like 'integration file count matches real codebase count per classification algorithm' would catch this."
+      }
+    ],
+    "overall": "The assertions cover the key functional outcomes well. The main gap is verifying numerical accuracy of reported counts against the real codebase -- the pyramid percentages are correct but the integration file listing has a minor omission. The duplicate analysis is substantive and well-evidenced."
+  }
+}

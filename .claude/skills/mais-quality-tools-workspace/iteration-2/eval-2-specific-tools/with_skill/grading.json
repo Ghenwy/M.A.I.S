@@ -1,0 +1,69 @@
+{
+  "expectations": [
+    {
+      "text": "Runs only pyramid + duplicate detection, NOT full pipeline",
+      "passed": true,
+      "evidence": "The outputs/ directory contains exactly 2 files: pyramid-analysis.md and duplicate-tests.md. No other tool outputs (complexity, coverage, security, full pipeline report) were generated, confirming the agent selectively ran only the pyramid analyzer (Tool 5) and duplicate test finder (Tool 8)."
+    },
+    {
+      "text": "Reports actual vs target distribution",
+      "passed": true,
+      "evidence": "pyramid-analysis.md contains a Classification Summary table with columns for Layer, Count, Actual %, Target %, and Delta. It reports Unit at 76% actual vs 70% target (+6%), Integration at 4% vs 20% (-16%), and E2E at 20% vs 10% (+10%)."
+    },
+    {
+      "text": "Reports pyramid health status",
+      "passed": true,
+      "evidence": "pyramid-analysis.md includes a Health Score section reporting 68/100 with status ICE_CREAM (deviation=32, exceeds 30 threshold). It explains the ice-cream-cone shape diagnosis: integration tests critically underrepresented at 4% vs 20% target, E2E overweight at 2x target ratio."
+    },
+    {
+      "text": "Reports duplicate test pairs if any",
+      "passed": true,
+      "evidence": "duplicate-tests.md reports 1,250 total duplicate pairs (42 cross-file, 1,208 same-file) organized into 6 clusters with specific file names, test names, similarity percentages, and assessments (LEGITIMATE/FALSE POSITIVE/TRUE DUPLICATION). Includes actionable recommendations per cluster."
+    }
+  ],
+  "summary": {
+    "passed": 4,
+    "failed": 0,
+    "total": 4,
+    "pass_rate": 1.0
+  },
+  "execution_metrics": {
+    "tool_calls": {
+      "note": "Agent transcript file (a2a8a6c4a973a84a2.output) not found at expected path; tool call breakdown unavailable. Available task IDs in session directory did not include this ID."
+    },
+    "total_tool_calls": -1
+  },
+  "timing": {
+    "total_tokens": 88413,
+    "tool_uses": 39,
+    "total_duration_seconds": 467.7
+  },
+  "claims": [
+    {
+      "claim": "ShellGitAdapter.test.ts is 1,120 LOC",
+      "type": "factual",
+      "verified": true,
+      "evidence": "wc -l confirms exactly 1,120 lines in webos/src/apps/maistack/providers/__tests__/ShellGitAdapter.test.ts. The LOC claim is accurate."
+    },
+    {
+      "claim": "3 keyboard navigation E2E files exist: keyboard-navigation.spec.ts, keyboard-navigation-simple.spec.ts, keyboard-minimal.spec.ts",
+      "type": "factual",
+      "verified": true,
+      "evidence": "find confirms all 3 files exist in webos/e2e/. A 4th file keyboard-navigation.test.ts exists in src/__tests__/acceptance/ which the report also acknowledges."
+    },
+    {
+      "claim": "VFS adapter test files exist for LocalStorageAdapter, IDBAdapter, and MemoryAdapter",
+      "type": "factual",
+      "verified": true,
+      "evidence": "find confirms LocalStorageAdapter.test.ts, IDBAdapter.test.ts, and MemoryAdapter.test.ts all exist in webos/src/vfs/__tests__/."
+    }
+  ],
+  "eval_feedback": {
+    "suggestions": [
+      "The pyramid report claims 165 total test files, but the real codebase has 335 test files (via find). The agent may have applied a filter or deduplication heuristic that excluded some files, but this discrepancy (roughly 2x) should be investigated and the counting methodology documented in the output.",
+      "The agent transcript was not found at the expected path (a2a8a6c4a973a84a2.output). The task ID in eval metadata may need updating or the transcript was generated under a different session ID. This prevented grading execution_metrics.tool_calls.",
+      "Consider adding a verification step where the agent explicitly states which tools it chose NOT to run and why, to make the selective execution assertion easier to grade with evidence from the transcript."
+    ],
+    "overall": "Strong pass (4/4). All assertions met with clear evidence in the output files. The agent correctly limited execution to pyramid analysis and duplicate detection (2 of N available tools), produced well-structured reports with actual vs target distributions, health scoring with ICE_CREAM status, and detailed duplicate pair analysis with 6 clusters, assessments, and recommendations. Three factual claims verified against the real codebase were all accurate (ShellGitAdapter LOC=1120, 3 keyboard navigation E2E files, 3 VFS adapter test files). The one concern is the total test file count discrepancy (165 reported vs 335 actual) which does not affect any assertion but suggests the counting methodology needs documentation."
+  }
+}
