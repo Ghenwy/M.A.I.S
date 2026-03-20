@@ -132,7 +132,7 @@
     font-size: 11px;
     border: 1px solid var(--os-border);
     border-radius: 4px;
-    background: transparent;
+    background: var(--os-surface-sunken, rgba(0, 0, 0, 0.1));
     color: var(--os-text-secondary, #888);
     cursor: pointer;
     transition: background 0.15s, color 0.15s;

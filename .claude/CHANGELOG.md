@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 12:19 UTC                                                                   Total Commits: 692  
+|  Generated: 2026-03-20 13:42 UTC                                                                   Total Commits: 694  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 692 commits | 241 features | 200 fixes | Last: 20 mar 2026
+[R] 694 commits | 241 features | 201 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   161 commits  (23.0/day)
-|     Last 30d:  645 commits  (21.5/day)
-|     Last 90d:  692 commits  (7.7/day)
+|     Last 7d:   163 commits  (23.3/day)
+|     Last 30d:  647 commits  (21.6/day)
+|     Last 90d:  694 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -87,7 +87,7 @@
 |   [17ee66f3] 20/03 - feat(webos): production-readiness audit & remediation — 9 phases, 42 findings
 |   [cac378cc] 20/03 - feat(skills): add trigger eval wrapper + audit all 30 skills for undertriggering
 |
-|   [!] FIX (56)
+|   [!] FIX (57)
 |   ------------------------------------------------------------------------
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
 |   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
@@ -145,6 +145,7 @@
 |   [7f4ca2c3] 20/03 - fix(mais-start): gitignore integrity + 15-dir coverage + START-NPM-003 diagnose
 |   [0317bc15] 20/03 - fix(mais-start): auto-install MCPs when missing instead of warning-only
 |   [e5c148d1] 20/03 - fix(webos/tests): fix node-pty vi.mock factory for dynamic imports in shell-stream tests
+|   [0066b82b] 20/03 - fix(skills): optimize 23 skill descriptions for trigger accuracy
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -177,7 +178,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (26)
+|   [~] CHORE (27)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -205,6 +206,7 @@
 |   [a7199939] 18/03 - chore(agents): remove tools field from mais_cto frontmatter
 |   [025f3d40] 18/03 - chore(agents): clarify LANG rule scope in mais_cto — chat only, not docs/artifacts
 |   [1164ca54] 20/03 - chore(webos): npm install + gitignore runtime state files
+|   [7a8dcf54] 20/03 - chore(config): remove desktopCommander MCP completely
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -308,7 +310,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 315/1000
+|                                   Auto-generated from git log | Lines: 317/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
