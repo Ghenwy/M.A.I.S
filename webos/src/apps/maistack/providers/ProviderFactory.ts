@@ -4,7 +4,6 @@
 import type { ProviderAdapter } from '../domain/providers/ProviderAdapter';
 import type { ProviderConfig } from '../domain/providers/types';
 import { ClaudeCLIAdapter } from './ClaudeCLIAdapter';
-import { ZaiClaudeCLIAdapter } from './ZaiClaudeCLIAdapter';
 import { AnthropicAdapter } from './AnthropicAdapter';
 import { OpenAICompatAdapter } from './OpenAICompatAdapter';
 import { GLMAdapter } from './GLMAdapter';
@@ -32,7 +31,9 @@ export function createProvider(config: ProviderConfig): ProviderAdapter {
       return new ClaudeCLIAdapter();
 
     case 'zai-claude-cli':
-      return new ZaiClaudeCLIAdapter();
+      // Z.AI routed through Claude CLI OAuth — no separate adapter needed.
+      // Config-alias maintained for backward compatibility with saved settings.
+      return new ClaudeCLIAdapter();
 
     case 'anthropic':
       return new AnthropicAdapter();

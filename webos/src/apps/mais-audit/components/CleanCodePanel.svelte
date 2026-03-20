@@ -21,7 +21,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState: _runState, orchestrator: _orchestrator }: Props = $props();
 
   // CleanCode data
   let health = $state<{

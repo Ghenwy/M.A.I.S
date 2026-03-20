@@ -319,8 +319,10 @@ describe('ClaudeCLIAdapter (integration)', () => {
     const progressResults = chunks.filter((chunk) => chunk.type === 'tool_result' && String(chunk.toolId).startsWith('task_async_1:progress:'));
 
     expect(agentToolUses).toHaveLength(1);
-    expect(progressToolUses.map((chunk) => chunk.toolName)).toEqual(['Bash', 'Read']);
-    expect(progressToolUses.map((chunk) => chunk.groupKey)).toEqual(['bash', 'read']);
+    type ToolUseChunk = Extract<StreamChunk, { type: 'tool_use' }>;
+    const progressToolUseChunks = progressToolUses as ToolUseChunk[];
+    expect(progressToolUseChunks.map((chunk) => chunk.toolName)).toEqual(['Bash', 'Read']);
+    expect(progressToolUseChunks.map((chunk) => chunk.groupKey)).toEqual(['bash', 'read']);
     expect(agentResults).toHaveLength(1);
     expect(agentResults[0]).toMatchObject({
       type: 'tool_result',
@@ -503,6 +505,14 @@ describe('ClaudeCLIAdapter (integration)', () => {
           ok: true,
           status: 200,
           body: stringToStream(wrapNdjsonAsSse(initialNdjson)),
+        } as unknown as Response);
+      }
+
+      if (url.startsWith('/api/fs/exists')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ ok: true, data: true }),
         } as unknown as Response);
       }
 

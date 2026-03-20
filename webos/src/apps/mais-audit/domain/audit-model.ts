@@ -36,7 +36,7 @@ export const PANEL_LOADERS: Record<string, () => Promise<ComponentModule>> = {
 // Audit run state
 export interface AuditRunState {
   runId: string | null;
-  status: 'idle' | 'pending' | 'running' | 'completed' | 'failed';
+  status: 'idle' | 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
   progress: AuditProgress | null;
   healthScore: HealthScore | null;
   findings: Finding[];
@@ -58,6 +58,9 @@ export const DEFAULT_OPTIONS: AuditOptions = {
   generateReport: true,
   format: 'json'
 };
+
+// Re-export AuditOrchestrator so components can import it from this module
+export type { AuditOrchestrator } from './AuditOrchestrator';
 
 // Local storage key for active tab
 const STORAGE_KEY = 'mais-audit-tab';

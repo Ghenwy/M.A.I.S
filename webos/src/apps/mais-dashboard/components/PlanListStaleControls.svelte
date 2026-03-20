@@ -13,7 +13,7 @@
   {#if archiveResult}
     <span class="archive-result">{archiveResult}</span>
   {/if}
-  <select id="stale-threshold" name="stale-threshold" class="threshold-select" bind:value={staleThreshold} onchange={(e) => onThresholdChange(parseInt(e.currentTarget.value))} aria-label="Stale threshold">
+  <select id="stale-threshold" name="stale-threshold" class="threshold-select" value={staleThreshold} onchange={(e) => onThresholdChange(parseInt(e.currentTarget.value))} aria-label="Stale threshold">
     <option value={30}>30d</option>
     <option value={60}>60d</option>
     <option value={90}>90d</option>

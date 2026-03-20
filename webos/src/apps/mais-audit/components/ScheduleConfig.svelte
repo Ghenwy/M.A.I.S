@@ -7,7 +7,7 @@
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
-  import type { ScheduleConfig as ScheduleConfigType, AuditScope, AuditOptions } from '../domain/types';
+  import type { ScheduleConfig as ScheduleConfigType } from '../domain/types';
   import { onMount } from 'svelte';
 
   interface Props {
@@ -15,7 +15,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState: _runState, orchestrator }: Props = $props();
 
   // Schedule config state
   let config = $state<ScheduleConfigType>({
@@ -172,7 +172,7 @@
       </div>
       <div class="scope-paths">
         <label>Paths to audit:</label>
-        {#each config.scope.paths as path, i}
+        {#each config.scope.paths as _path, i}
           <input
             type="text"
             bind:value={config.scope.paths[i]}

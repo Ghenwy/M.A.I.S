@@ -39,6 +39,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
   private abortControllers: Map<string, AbortController> = new Map();
 
+  // Cache of session IDs whose JSONL files are confirmed missing on disk.
+  // Prevents repeated 404 fetches for stale/garbage-collected Claude CLI sessions.
+  private missingSessionIds: Set<string> = new Set();
+
   async *send(
     message: string,
     conversationId: string,
@@ -47,36 +51,16 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const abortController = new AbortController();
     this.abortControllers.set(conversationId, abortController);
     const parser = new CliStreamParser();
+    const args = this.buildCliArgs(message, opts);
 
-    // Build claude CLI args — permission flags are dynamic (backward compat: default = bypass)
-    const permFlags = getCliFlags(opts?.permissionMode ?? getDefaultMode());
-    const args: string[] = [
-      ...permFlags,
-      '--agent', 'mais_cto',
-      '--output-format', 'stream-json',
-      '--verbose',
-      '--print',
-    ];
-    if (opts?.model) {
-      args.push('--model', opts.model);
-    }
-    if (opts?.resumeId) {
-      args.push('--resume', opts.resumeId);
-    }
-    args.push('--', message);
-
-    // Safety timeout — abort after 5 minutes max
+    // Safety timeout — abort after session max
     const timeoutId = setTimeout(() => abortController.abort(), MAX_SESSION_MS);
 
     try {
       const res = await fetchWithCsrf(SHELL_STREAM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cmd: 'claude',
-          args: args.join('\x00'),
-          cwd: this.cwd,
-        }),
+        body: JSON.stringify({ cmd: 'claude', args: args.join('\x00'), cwd: this.cwd }),
         signal: abortController.signal,
       });
 
@@ -86,75 +70,13 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         return;
       }
 
-      // Parse SSE stream
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let extractedSessionId: string | undefined;
-      let streamEndedAt: number | undefined;
-
-      streamLoop: while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-
-        // Split on double-newline (SSE event separator)
-        const events = buffer.split('\n\n');
-        buffer = events.pop() ?? '';
-
-        for (const event of events) {
-          const dataLine = event.split('\n').find((l) => l.startsWith('data: '));
-          if (!dataLine) continue;
-
-          const rawData = dataLine.slice(6).trim();
-          if (!rawData) continue;
-
-          let sseEvent: { type: string; data?: string; code?: number; error?: string };
-          try {
-            sseEvent = JSON.parse(rawData) as typeof sseEvent;
-          } catch {
-            // Malformed SSE JSON: skip line (graceful degradation)
-            continue;
-          }
-
-          if (sseEvent.type === 'stdout' && sseEvent.data) {
-            for (const parsed of parser.consumeStdoutObjects(sseEvent.data)) {
-              const sessionId = parser.extractSessionId(parsed);
-              if (sessionId && !extractedSessionId) {
-                extractedSessionId = sessionId;
-              }
-              const chunks = parser.parseChunks(parsed);
-              for (const chunk of chunks) {
-                if (chunk.type === 'done') continue;
-                yield chunk;
-              }
-            }
-          } else if (sseEvent.type === 'stderr' && sseEvent.data) {
-            // Log server-side stderr but don't surface unless no stdout came through
-            console.debug('[ClaudeCLI] stderr:', sseEvent.data);
-          } else if (sseEvent.type === 'exit') {
-            streamEndedAt = Date.now();
-            break streamLoop;
-          } else if (sseEvent.type === 'error') {
-            yield { type: 'error', error: sseEvent.error ?? 'Stream error' };
-            yield { type: 'done' };
-            return;
-          }
-        }
+      // Parse SSE stream — results written into the meta holder
+      const meta: { sessionId?: string; endedAt?: number } = {};
+      for await (const chunk of this.parseSseStream(res.body, parser, meta)) {
+        yield chunk;
       }
 
-      for (const parsed of parser.flushStdoutObjects()) {
-        const sessionId = parser.extractSessionId(parsed);
-        if (sessionId && !extractedSessionId) {
-          extractedSessionId = sessionId;
-        }
-        const chunks = parser.parseChunks(parsed);
-        for (const chunk of chunks) {
-          if (chunk.type === 'done') continue;
-          yield chunk;
-        }
-      }
+      const { sessionId: extractedSessionId, endedAt: streamEndedAt } = meta;
 
       if (
         extractedSessionId &&
@@ -171,27 +93,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         }
       }
 
-      // ── Optional JSONL enrichment (secondary override) ────────────────
-      // Primary context data comes from parseAssistantEvent() (stream usage).
-      // JSONL read is a secondary override when we have a known session ID.
+      // Optional JSONL enrichment: secondary override for context usage
       const jsonlSessionId = extractedSessionId ?? opts?.resumeId;
-      console.debug('[ClaudeCLI] JSONL enrichment: extractedSessionId=%s, resumeId=%s, jsonlSessionId=%s',
-        extractedSessionId ?? 'none', opts?.resumeId ?? 'none', jsonlSessionId ?? 'none');
-      if (jsonlSessionId) {
-        const records = await this.readSessionLogRecords(jsonlSessionId);
-        console.debug('[ClaudeCLI] JSONL records read: %d', records.length);
-        const usage = extractContextUsage(records);
-        if (usage) {
-          console.debug('[ClaudeCLI] JSONL usage: totalContext=%d (input=%d, cacheCreate=%d, cacheRead=%d)',
-            usage.totalContext, usage.inputTokens, usage.cacheCreationTokens, usage.cacheReadTokens);
-          yield {
-            type: 'usage',
-            usage: { inputTokens: usage.totalContext, outputTokens: 0 },
-          };
-        } else {
-          console.debug('[ClaudeCLI] JSONL enrichment: no usage found in records');
-        }
-      }
+      yield* this.enrichWithJsonl(jsonlSessionId);
 
       yield { type: 'done', sessionId: extractedSessionId ?? jsonlSessionId };
     } catch (err: unknown) {
@@ -205,6 +109,107 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     } finally {
       clearTimeout(timeoutId);
       this.abortControllers.delete(conversationId);
+    }
+  }
+
+  /**
+   * Build claude CLI argument array from send options.
+   * Permission flags are dynamic (backward compat: default = bypass).
+   */
+  private buildCliArgs(message: string, opts?: SendOptions): string[] {
+    const permFlags = getCliFlags(opts?.permissionMode ?? getDefaultMode());
+    const args: string[] = [
+      ...permFlags,
+      '--agent', 'mais_cto',
+      '--output-format', 'stream-json',
+      '--verbose',
+      '--print',
+    ];
+    if (opts?.model) args.push('--model', opts.model);
+    if (opts?.resumeId) args.push('--resume', opts.resumeId);
+    args.push('--', message);
+    return args;
+  }
+
+  /**
+   * Parse the SSE ReadableStream from the shell/stream endpoint.
+   * Yields StreamChunks and writes sessionId + endedAt into the meta holder.
+   * Returns early with error+done chunks on stream-level errors.
+   */
+  private async *parseSseStream(
+    body: ReadableStream<Uint8Array>,
+    parser: CliStreamParser,
+    meta: { sessionId?: string; endedAt?: number },
+  ): AsyncIterable<StreamChunk> {
+    const reader = body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    streamLoop: while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const events = buffer.split('\n\n');
+      buffer = events.pop() ?? '';
+
+      for (const event of events) {
+        const dataLine = event.split('\n').find((l) => l.startsWith('data: '));
+        if (!dataLine) continue;
+
+        const rawData = dataLine.slice(6).trim();
+        if (!rawData) continue;
+
+        let sseEvent: { type: string; data?: string; code?: number; error?: string };
+        try {
+          sseEvent = JSON.parse(rawData) as typeof sseEvent;
+        } catch {
+          // Malformed SSE JSON: skip line (graceful degradation)
+          continue;
+        }
+
+        if (sseEvent.type === 'stdout' && sseEvent.data) {
+          for (const parsed of parser.consumeStdoutObjects(sseEvent.data)) {
+            const sessionId = parser.extractSessionId(parsed);
+            if (sessionId && !meta.sessionId) meta.sessionId = sessionId;
+            for (const chunk of parser.parseChunks(parsed)) {
+              if (chunk.type === 'done') continue;
+              yield chunk;
+            }
+          }
+        } else if (sseEvent.type === 'exit') {
+          meta.endedAt = Date.now();
+          break streamLoop;
+        } else if (sseEvent.type === 'error') {
+          yield { type: 'error', error: sseEvent.error ?? 'Stream error' };
+          yield { type: 'done' };
+          return;
+        }
+        // sseEvent.type === 'stderr': intentionally suppressed (non-blocking)
+      }
+    }
+
+    // Flush remaining buffered objects after stream ends
+    for (const parsed of parser.flushStdoutObjects()) {
+      const sessionId = parser.extractSessionId(parsed);
+      if (sessionId && !meta.sessionId) meta.sessionId = sessionId;
+      for (const chunk of parser.parseChunks(parsed)) {
+        if (chunk.type === 'done') continue;
+        yield chunk;
+      }
+    }
+  }
+
+  /**
+   * Optional JSONL enrichment: read session log records and emit usage chunk.
+   * Primary context comes from parseAssistantEvent() (stream); this is a secondary override.
+   */
+  private async *enrichWithJsonl(sessionId: string | undefined): AsyncIterable<StreamChunk> {
+    if (!sessionId) return;
+    const records = await this.readSessionLogRecords(sessionId);
+    const usage = extractContextUsage(records);
+    if (usage) {
+      yield { type: 'usage', usage: { inputTokens: usage.totalContext, outputTokens: 0 } };
     }
   }
 
@@ -262,6 +267,11 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const watcher = new CliBackgroundWatcher(parserState, watchStartedAt);
 
     while (!signal.aborted && watcher.shouldContinue()) {
+      // Stop polling if the session's JSONL file was confirmed missing
+      if (this.missingSessionIds.has(sessionId)) {
+        break;
+      }
+
       const records = await this.readSessionLogRecords(sessionId);
 
       for (const chunk of watcher.parseSessionLogRecords(records)) {
@@ -273,17 +283,32 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   }
 
   private async readSessionLogRecords(sessionId: string): Promise<SessionLogRecord[]> {
+    // Short-circuit for sessions already known to be missing on disk.
+    // Once a JSONL file is gone (GC'd by Claude Code), it will not reappear.
+    if (this.missingSessionIds.has(sessionId)) {
+      return [];
+    }
+
     const path = this.resolveSessionLogPath(sessionId);
+
+    // Pre-check existence to avoid fetch() 404 (browser logs network errors for non-2xx).
+    const fileExists = await this.checkFileExists(path);
+    if (!fileExists) {
+      this.missingSessionIds.add(sessionId);
+      return [];
+    }
+
     try {
-      console.debug('[ClaudeCLI] Reading JSONL: %s', path);
       const res = await fetch(`${FS_READ_ENDPOINT}?path=${encodeURIComponent(path)}`);
       if (!res.ok) {
-        console.debug('[ClaudeCLI] JSONL read failed: HTTP %d', res.status);
+        // Mark as missing on 404 to prevent future attempts
+        if (res.status === 404) {
+          this.missingSessionIds.add(sessionId);
+        }
         return [];
       }
       const json = await res.json() as { ok?: boolean; data?: string };
       if (!json.ok || typeof json.data !== 'string') {
-        console.debug('[ClaudeCLI] JSONL read: ok=%s, dataType=%s', json.ok, typeof json.data);
         return [];
       }
 
@@ -298,11 +323,25 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
             return [];
           }
         });
-      console.debug('[ClaudeCLI] JSONL parsed: %d records from %s', records.length, path);
       return records;
     } catch (err) {
-      console.debug('[ClaudeCLI] JSONL read error: %s', err instanceof Error ? err.message : String(err));
       return [];
+    }
+  }
+
+  /**
+   * Check if a file exists on disk via /api/fs/exists (returns JSON, no 404 on miss).
+   * Used to avoid fetch() calls that would produce browser-visible 404 network errors.
+   */
+  private async checkFileExists(path: string): Promise<boolean> {
+    try {
+      const res = await fetch(`/api/fs/exists?path=${encodeURIComponent(path)}`);
+      if (!res.ok) return false;
+      const json = await res.json() as { ok: boolean; data?: boolean };
+      return json.ok === true && json.data === true;
+    } catch {
+      // Network error on existence check: assume file might exist, let read attempt proceed.
+      return true;
     }
   }
 

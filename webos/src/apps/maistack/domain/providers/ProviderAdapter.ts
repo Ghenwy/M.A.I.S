@@ -12,26 +12,39 @@ export interface SendOptions {
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 
-export interface StreamChunk {
-  type: 'text' | 'tool_use' | 'tool_result' | 'error' | 'done' | 'heartbeat' | 'usage';
-  usage?: { inputTokens: number; outputTokens: number };
-  text?: string;
-  toolName?: string;
-  toolKind?: ToolKind;
-  toolDisplayName?: string;
-  toolSummary?: string;
-  toolInput?: unknown;
-  toolId?: string;       // id to match tool_use with tool_result
-  toolResult?: unknown;  // payload for tool_result type
-  groupKey?: string;
-  dispatchId?: string;
-  toolStatus?: ToolStatus;
-  startedAt?: number;
-  completedAt?: number;
-  dispatchedAt?: number; // Unix ms: when send() was called — propagates real elapsed time
-  error?: string;
-  sessionId?: string;  // Only for type: 'done' -- Claude CLI session ID
-}
+export type StreamChunk =
+  | { type: 'text'; text: string }
+  | {
+      type: 'tool_use';
+      toolId: string;
+      toolName: string;
+      toolKind: ToolKind;
+      toolDisplayName: string;
+      toolSummary?: string;
+      toolInput?: unknown;
+      groupKey: string;
+      startedAt: number;
+      dispatchedAt?: number;
+    }
+  | {
+      type: 'tool_result';
+      toolId: string;
+      toolName?: string;
+      toolKind?: ToolKind;
+      toolDisplayName?: string;
+      toolSummary?: string;
+      toolResult: unknown;
+      groupKey?: string;
+      completedAt: number;
+      toolStatus: ToolStatus;
+    }
+  | { type: 'error'; error: string }
+  | { type: 'done'; sessionId?: string }
+  | { type: 'heartbeat' }
+  | {
+      type: 'usage';
+      usage: { inputTokens: number; outputTokens: number };
+    };
 
 export interface HealthStatus {
   ok: boolean;

@@ -11,7 +11,7 @@
     onDelete: (planId: string, planName: string) => void;
   }
 
-  const { plan, position, updatingId, deletingId, onStatusChange, onDelete }: Props = $props();
+  const { plan, position, updatingId: _updatingId, deletingId, onStatusChange, onDelete }: Props = $props();
 
   const ALL_STATUSES = ['in_progress', 'awaiting_approval', 'completed', 'cancelled', 'archived'] as const;
 

@@ -1,7 +1,8 @@
 // Domain layer: Tool grouping and status logic
 // Extracted from MessageBubble for testability
 
-import type { ToolGroup, ToolStatus, ToolUse } from './Message';
+import type { ToolGroup, ToolUse } from './Message';
+export { statusTone } from '../dispatch/AgentStatusTracker';
 
 /**
  * Derive tool groups from tool uses
@@ -56,12 +57,4 @@ export function deriveLegacyToolGroups(message: {
   return Array.from(groups.values());
 }
 
-/**
- * Derive tone for status display
- * Maps detailed status to running/done/error
- */
-export function statusTone(status: ToolStatus): 'running' | 'done' | 'error' {
-  if (status === 'done') return 'done';
-  if (status === 'error' || status === 'cancelled') return 'error';
-  return 'running';
-}
+

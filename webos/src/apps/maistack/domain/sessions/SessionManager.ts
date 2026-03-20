@@ -85,7 +85,14 @@ export class SessionManager {
     const messages: Message[] = raw
       .split('\n')
       .filter((line) => line.trim().length > 0)
-      .map((line) => JSON.parse(line) as Message);
+      .flatMap((line) => {
+        try {
+          return [JSON.parse(line) as Message];
+        } catch {
+          // Skip malformed JSONL lines
+          return [];
+        }
+      });
 
     return { ...meta, messages };
   }

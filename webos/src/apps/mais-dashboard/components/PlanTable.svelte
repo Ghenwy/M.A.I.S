@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PlanSummary, SortCol, SortDir } from './PlanList.types';
-  import { statusColors, statusLabels, formatDate, truncate, PAGE_SIZE } from './PlanList.types';
+  import { statusColors, statusLabels, formatDate, truncate } from './PlanList.types';
 
   interface Props {
     plans: PlanSummary[];

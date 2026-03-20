@@ -7,14 +7,12 @@
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
-  import type { Recommendation } from '../domain/types';
-
   interface Props {
     bus: EventBus;
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
 
   // Recommendations from LLM analysis
   const recommendations = $derived(runState.llmAnalysis?.recommendations ?? []);
@@ -142,7 +140,7 @@
     <section class="section">
       <h3>Prioritized Actions ({filteredRecommendations().length})</h3>
       <div class="recommendations-list">
-        {#each filteredRecommendations() as rec, i}
+        {#each filteredRecommendations() as rec}
           <div class="recommendation-card" class:priority-high={rec.priority <= 3} class:effort-low={rec.effort === 'low'}>
             <div class="rec-header">
               <span class="rec-priority">#{rec.priority}</span>

@@ -270,7 +270,7 @@ describe('CliStreamParser — usage chunks', () => {
       const chunks = parser.parseChunks(event);
       expect(chunks).toHaveLength(1);
       expect(chunks[0].type).toBe('error');
-      expect(chunks[0].error).toBe('rate_limit');
+      expect(chunks[0]).toMatchObject({ error: 'rate_limit' });
     });
 
     it('content_block_delta emits text chunk', () => {
@@ -281,7 +281,7 @@ describe('CliStreamParser — usage chunks', () => {
       const chunks = parser.parseChunks(event);
       expect(chunks).toHaveLength(1);
       expect(chunks[0].type).toBe('text');
-      expect(chunks[0].text).toBe('hello');
+      expect(chunks[0]).toMatchObject({ text: 'hello' });
     });
 
     it('unknown type returns empty array', () => {

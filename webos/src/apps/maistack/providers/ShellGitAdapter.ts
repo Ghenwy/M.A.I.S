@@ -129,7 +129,7 @@ function parseAheadBehind(output: string): { ahead: number; behind: number } {
 // ── ShellGitAdapter ───────────────────────────────────────────────────────────
 
 export class ShellGitAdapter implements GitPort {
-  constructor(private readonly cwd: string) {}
+  constructor(private readonly cwd: string) { }
 
   async status(): Promise<GitStatus> {
     const [porcelainResult, branchResult] = await Promise.all([

@@ -12,6 +12,12 @@ import type {
   ToolUse,
 } from './Message';
 import { randomUUID } from '../../utils/uuid';
+import {
+  inferToolKind,
+  deriveToolDisplayName,
+  deriveToolSummary,
+  normalizeGroupKey,
+} from '../shared/ToolMetaNormalizer';
 
 export type ChatEventType =
   | 'message:start'
@@ -48,7 +54,6 @@ export class ChatEngine {
   private history: Map<string, Message[]> = new Map();
   private listeners: ChatEventCallback[] = [];
   private cancelledConversationIds: Set<string> = new Set();
-  private streamingMetrics: StreamingMetrics | null = null;
 
   constructor(private provider: ProviderAdapter) {}
 
@@ -110,7 +115,7 @@ export class ChatEngine {
     this.emit({ type: 'message:start', message: this.cloneMessage(assistantMessage), conversationId });
 
     // Initialize token metrics tracking
-    this.streamingMetrics = {
+    const metrics: StreamingMetrics = {
       startTime: Date.now(),
       lastChunkTime: Date.now(),
       totalTokens: 0,
@@ -121,70 +126,8 @@ export class ChatEngine {
 
     try {
       for await (const chunk of this.provider.send(content, conversationId, mergedOpts)) {
-        if (chunk.type === 'heartbeat') {
-          this.emit({ type: 'message:chunk', chunk, conversationId });
-          continue;
-        }
-
-        if (chunk.type === 'usage') {
-          this.emit({ type: 'message:usage', chunk, conversationId, usage: chunk.usage });
-          continue;
-        }
-
-        if (chunk.type === 'text' && chunk.text !== undefined) {
-          this.appendTextChunk(assistantMessage, chunk.text);
-
-          // Track token metrics
-          if (this.streamingMetrics) {
-            const now = Date.now();
-            const chunkTokens = this.estimateTokens(chunk.text);
-            this.streamingMetrics.totalTokens += chunkTokens;
-
-            // Calculate instant speed
-            const elapsed = (now - this.streamingMetrics.lastChunkTime) / 1000;
-            if (elapsed > 0.1) {  // Minimum 100ms between samples
-              const instantSpeed = chunkTokens / elapsed;
-              this.streamingMetrics.speeds.push(instantSpeed);
-              if (this.streamingMetrics.speeds.length > 5) {
-                this.streamingMetrics.speeds.shift();
-              }
-              this.streamingMetrics.lastChunkTime = now;
-            }
-
-            const avgSpeed = this.calculateAvgSpeed();
-
-            this.emit({
-              type: 'message:chunk',
-              chunk,
-              conversationId,
-              metrics: {
-                tokensSoFar: this.streamingMetrics.totalTokens,
-                tokensPerSecond: avgSpeed
-              }
-            });
-          } else {
-            this.emit({ type: 'message:chunk', chunk, conversationId });
-          }
-
-          this.emitUpdate(assistantMessage, conversationId);
-          continue;
-        }
-
-        if (chunk.type === 'tool_use' || chunk.type === 'tool_result') {
-          this.upsertTool(assistantMessage, chunk);
-          this.emit({ type: 'message:chunk', chunk, conversationId });
-          this.emitUpdate(assistantMessage, conversationId);
-          if (chunk.type === 'tool_use') {
-            await this.waitForPaint();
-          }
-          continue;
-        }
-
-        if (chunk.type === 'error') {
-          throw new Error(chunk.error ?? 'Provider error');
-        }
-
-        if (chunk.type === 'done') {
+        const result = await this.processStreamChunk(chunk, assistantMessage, conversationId, metrics);
+        if (result === 'done' && chunk.type === 'done') {
           doneSessionId = chunk.sessionId;
           break;
         }
@@ -197,9 +140,6 @@ export class ChatEngine {
 
       const errorMsg = err instanceof Error ? err.message : String(err);
       this.emit({ type: 'message:error', error: errorMsg, conversationId });
-
-      // Reset token metrics on error
-      this.streamingMetrics = null;
 
       this.cancelledConversationIds.delete(conversationId);
       throw err;
@@ -223,11 +163,124 @@ export class ChatEngine {
       sessionId: doneSessionId,
     });
 
-    // Reset token metrics
-    this.streamingMetrics = null;
-
     this.cancelledConversationIds.delete(conversationId);
     return this.cloneMessage(assistantMessage);
+  }
+
+  private async processStreamChunk(
+    chunk: StreamChunk,
+    assistantMessage: Message,
+    conversationId: string,
+    metrics: StreamingMetrics,
+  ): Promise<'done' | 'continue'> {
+    if (chunk.type === 'heartbeat') {
+      this.emit({ type: 'message:chunk', chunk, conversationId });
+      return 'continue';
+    }
+
+    if (chunk.type === 'usage') {
+      this.handleUsageChunk(chunk, conversationId);
+      return 'continue';
+    }
+
+    if (chunk.type === 'text' && chunk.text !== undefined) {
+      this.handleTextChunk(chunk, assistantMessage, conversationId, metrics);
+      return 'continue';
+    }
+
+    if (chunk.type === 'tool_use' || chunk.type === 'tool_result') {
+      await this.handleToolChunk(chunk, assistantMessage, conversationId);
+      return 'continue';
+    }
+
+    if (chunk.type === 'error') {
+      this.handleErrorChunk(chunk);
+      return 'continue';
+    }
+
+    if (chunk.type === 'done') {
+      return 'done';
+    }
+
+    return 'continue';
+  }
+
+  private handleTextChunk(
+    chunk: StreamChunk,
+    assistantMessage: Message,
+    conversationId: string,
+    metrics: StreamingMetrics,
+  ): void {
+    if (chunk.type === 'text') {
+      this.appendTextChunk(assistantMessage, chunk.text);
+      this.updateTokenMetrics(chunk.text, metrics);
+      this.emitTextChunkEvent(chunk, conversationId, metrics);
+      this.emitUpdate(assistantMessage, conversationId);
+    }
+  }
+
+  private handleUsageChunk(chunk: StreamChunk, conversationId: string): void {
+    if (chunk.type === 'usage') {
+      this.emit({ type: 'message:usage', chunk, conversationId, usage: chunk.usage });
+    }
+  }
+
+  private async handleToolChunk(
+    chunk: StreamChunk,
+    assistantMessage: Message,
+    conversationId: string,
+  ): Promise<void> {
+    this.upsertTool(assistantMessage, chunk);
+    this.emit({ type: 'message:chunk', chunk, conversationId });
+    this.emitUpdate(assistantMessage, conversationId);
+    if (chunk.type === 'tool_use') {
+      await this.waitForPaint();
+    }
+  }
+
+  private handleErrorChunk(chunk: StreamChunk): void {
+    if (chunk.type === 'error') {
+      throw new Error(chunk.error);
+    }
+  }
+
+  private updateTokenMetrics(text: string, metrics: StreamingMetrics): void {
+    const now = Date.now();
+    const chunkTokens = this.estimateTokens(text);
+    metrics.totalTokens += chunkTokens;
+
+    const elapsed = (now - metrics.lastChunkTime) / 1000;
+    if (elapsed > 0.1) {
+      const instantSpeed = chunkTokens / elapsed;
+      metrics.speeds.push(instantSpeed);
+      if (metrics.speeds.length > 5) {
+        metrics.speeds.shift();
+      }
+      metrics.lastChunkTime = now;
+    }
+  }
+
+  private emitTextChunkEvent(
+    chunk: StreamChunk,
+    conversationId: string,
+    metrics: StreamingMetrics,
+  ): void {
+    const avgSpeed = this.calculateSpeedFromMetrics(metrics);
+    this.emit({
+      type: 'message:chunk',
+      chunk,
+      conversationId,
+      metrics: {
+        tokensSoFar: metrics.totalTokens,
+        tokensPerSecond: avgSpeed
+      }
+    });
+  }
+
+  private calculateSpeedFromMetrics(metrics: StreamingMetrics): number {
+    if (metrics.speeds.length === 0) return 0;
+    const sum = metrics.speeds.reduce((a, b) => a + b, 0);
+    return Math.round(sum / metrics.speeds.length);
   }
 
   cancelMessage(conversationId: string): void {
@@ -268,29 +321,50 @@ export class ChatEngine {
   }
 
   private upsertTool(message: Message, chunk: StreamChunk): void {
-    const toolId = chunk.toolId ?? randomUUID();
+    if (chunk.type !== 'tool_use' && chunk.type !== 'tool_result') return;
+
+    const toolId = chunk.toolId;
     const tools = message.toolUses ?? [];
     const existing = tools.find((tool) => tool.id === toolId);
-    const input = chunk.toolInput ?? existing?.input ?? {};
-    const rawName = chunk.toolName ?? existing?.rawName ?? existing?.name ?? 'tool';
-    const kind = chunk.toolKind ?? existing?.kind ?? this.inferToolKind(rawName, input);
-    const displayName =
-      chunk.toolDisplayName ??
-      existing?.displayName ??
-      this.deriveToolDisplayName(kind, rawName, input, toolId);
-    const groupKey = chunk.groupKey ?? existing?.groupKey ?? this.normalizeGroupKey(rawName);
-    const summary = chunk.toolSummary ?? existing?.summary ?? this.deriveToolSummary(input);
-    const chunkStartedAt = chunk.startedAt ?? chunk.dispatchedAt;
+
+    let input: unknown;
+    let rawName: string;
+    let kind: ToolKind;
+    let displayName: string;
+    let groupKey: string;
+    let summary: string | undefined;
+    let chunkStartedAt: number | undefined;
+
+    if (chunk.type === 'tool_use') {
+      // All fields required in the discriminated union — use directly
+      input = chunk.toolInput ?? existing?.input ?? {};
+      rawName = chunk.toolName;
+      kind = chunk.toolKind;
+      displayName = chunk.toolDisplayName;
+      groupKey = chunk.groupKey;
+      summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
+      chunkStartedAt = chunk.startedAt ?? chunk.dispatchedAt;
+    } else {
+      // tool_result type
+      input = existing?.input ?? {};
+      rawName = chunk.toolName ?? existing?.rawName ?? existing?.name ?? 'tool';
+      kind = chunk.toolKind ?? existing?.kind ?? inferToolKind(rawName, input);
+      displayName = chunk.toolDisplayName ?? existing?.displayName ?? deriveToolDisplayName(kind, rawName, input, toolId);
+      groupKey = chunk.groupKey ?? existing?.groupKey ?? normalizeGroupKey(rawName);
+      summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
+      chunkStartedAt = undefined;
+    }
+
     const startedAt =
       existing?.startedAt !== undefined
         ? chunkStartedAt !== undefined
           ? Math.min(existing.startedAt, chunkStartedAt)
           : existing.startedAt
-        : chunkStartedAt ?? chunk.completedAt ?? Date.now();
+        : chunkStartedAt ?? (chunk.type === 'tool_result' ? chunk.completedAt : undefined) ?? Date.now();
     const nextStatus = this.resolveToolStatus(existing, chunk);
     const completedAt =
       chunk.type === 'tool_result'
-        ? chunk.completedAt ?? Date.now()
+        ? chunk.completedAt
         : existing?.completedAt;
 
     const baseTool: ToolUse = {
@@ -305,7 +379,7 @@ export class ChatEngine {
       startedAt,
       completedAt,
       groupKey,
-      dispatchId: existing?.dispatchId ?? chunk.dispatchId,
+      dispatchId: existing?.dispatchId,
       summary,
     };
 
@@ -400,7 +474,7 @@ export class ChatEngine {
     const groups = new Map<string, ToolGroup>();
 
     for (const tool of tools) {
-      const key = tool.groupKey ?? this.normalizeGroupKey(tool.rawName ?? tool.name);
+      const key = tool.groupKey ?? normalizeGroupKey(tool.rawName ?? tool.name);
       const existing = groups.get(key);
       const status = tool.status ?? 'running';
       const displayName = tool.displayName ?? tool.rawName ?? tool.name;
@@ -493,70 +567,14 @@ export class ChatEngine {
 
   private resolveToolStatus(existing: ToolUse | undefined, chunk: StreamChunk): ToolStatus {
     if (chunk.type === 'tool_result') {
-      return chunk.toolStatus ?? 'done';
+      return chunk.toolStatus;
     }
 
     if (this.isTerminalStatus(existing?.status)) {
       return existing!.status!;
     }
 
-    return chunk.toolStatus ?? 'running';
-  }
-
-  private inferToolKind(rawName: string, input: unknown): ToolKind {
-    if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
-      return 'agent';
-    }
-
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      if (
-        typeof record['subagent_type'] === 'string' ||
-        typeof record['subject'] === 'string'
-      ) {
-        return 'agent';
-      }
-    }
-
-    return 'tool';
-  }
-
-  private deriveToolDisplayName(
-    kind: ToolKind,
-    rawName: string,
-    input: unknown,
-    toolId: string,
-  ): string {
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      const preferred =
-        record['subagent_type'] ??
-        record['name'] ??
-        record['subject'];
-      if (typeof preferred === 'string' && preferred.trim().length > 0) {
-        return preferred;
-      }
-    }
-
-    if (kind === 'agent') {
-      return `agent:${toolId.slice(0, 8)}`;
-    }
-
-    return rawName;
-  }
-
-  private deriveToolSummary(input: unknown): string | undefined {
-    if (!input || typeof input !== 'object') return undefined;
-    const record = input as Record<string, unknown>;
-    const summary = record['description'] ?? record['prompt'] ?? record['subject'];
-    if (typeof summary !== 'string' || summary.trim().length === 0) {
-      return undefined;
-    }
-    return summary.length > 90 ? `${summary.slice(0, 87)}...` : summary;
-  }
-
-  private normalizeGroupKey(rawName: string): string {
-    return rawName.trim().toLowerCase().replace(/\s+/g, '-');
+    return 'running';
   }
 
   private isTerminalStatus(status: ToolStatus | undefined): boolean {
@@ -568,12 +586,6 @@ export class ChatEngine {
       message.renderBlocks = [];
     }
     return message.renderBlocks;
-  }
-
-  private calculateAvgSpeed(): number {
-    if (!this.streamingMetrics || this.streamingMetrics.speeds.length === 0) return 0;
-    const sum = this.streamingMetrics.speeds.reduce((a, b) => a + b, 0);
-    return Math.round(sum / this.streamingMetrics.speeds.length);
   }
 
   private estimateTokens(text: string): number {

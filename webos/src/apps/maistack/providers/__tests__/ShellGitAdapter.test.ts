@@ -4,7 +4,6 @@
 // Mocks only external I/O (fetchWithCsrf) — no internal logic mocked.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { GitStatus, GitCommit, GitBranchInfo, GitFile } from '../ShellGitAdapter';
 import { ShellGitAdapter } from '../ShellGitAdapter';
 
 // Mock CsrfService — external I/O dependency

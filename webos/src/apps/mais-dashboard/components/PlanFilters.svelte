@@ -30,7 +30,7 @@
       name="plan-list-search"
       class="search-input"
       placeholder="Search plans..."
-      bind:value={searchQuery}
+      value={searchQuery}
       oninput={(e) => onSearchChange(e.currentTarget.value)}
       aria-label="Search plans"
       autocomplete="off"

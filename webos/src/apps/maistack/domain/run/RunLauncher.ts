@@ -73,7 +73,8 @@ export class RunLauncher {
     // Try streaming first; fall back to exec if /api/shell/stream is unavailable.
     try {
       await this.launchStream(process);
-    } catch {
+    } catch (err) {
+      console.warn('[RunLauncher] stream launch failed, falling back to exec:', err instanceof Error ? err.message : String(err));
       await this.launchExec(process);
     }
 

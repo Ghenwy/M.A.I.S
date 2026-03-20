@@ -62,7 +62,7 @@
     }
     const btn = e.currentTarget as HTMLElement;
     const btnRect = btn.getBoundingClientRect();
-    const cRect = containerRef?.getBoundingClientRect() ?? { top: 0, left: 0 };
+    const cRect = containerRef?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
     dropdownPos = calculateDropdownPosition(btnRect, cRect);
     openDropdownId = planId;
   }

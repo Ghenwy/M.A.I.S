@@ -60,7 +60,6 @@ export class WebSocketAdapter implements WebSocketPort {
         this.ws = new WebSocket(wsUrl);
 
         this.ws.onopen = () => {
-          console.log('[WebSocketAdapter] Connected');
           this.reconnectAttempts = 0;
           this.consecutiveFailures = 0;
           this.lastSuccessfulConnection = Date.now();
@@ -94,7 +93,6 @@ export class WebSocketAdapter implements WebSocketPort {
         };
 
         this.ws.onclose = (event) => {
-          console.log(`[WebSocketAdapter] Disconnected: code=${event.code} reason=${event.reason || 'none'} wasClean=${event.wasClean}`);
 
           // Enhanced logging for error 1006 (abnormal closure)
           if (event.code === 1006) {
@@ -249,8 +247,6 @@ export class WebSocketAdapter implements WebSocketPort {
     const jitter = Math.random() * 1000; // 0-1000ms randomization
     const delay = Math.min(baseDelay + jitter, 30000); // Cap at 30s max
 
-    console.log(`[WebSocketAdapter] Reconnecting in ${Math.round(delay)}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
-
     this.reconnectTimeoutId = setTimeout(async () => {
       try {
         await this.connect();
@@ -268,7 +264,6 @@ export class WebSocketAdapter implements WebSocketPort {
   private startPollingFallback(): void {
     if (this.pollingFallback) return;
 
-    console.log('[WebSocketAdapter] Starting polling fallback');
     this.pollingFallback = true;
 
     // Poll for progress updates every 2 seconds
@@ -296,13 +291,11 @@ export class WebSocketAdapter implements WebSocketPort {
     }
 
     this.lastPongTime = Date.now();
-    console.log('[WebSocketAdapter] Starting health check ping/pong');
 
     // Send ping every 30s
     this.healthCheckInterval = setInterval(() => {
       if (this.ws?.readyState === WebSocket.OPEN) {
         this.send({ type: 'ping' });
-        console.log('[WebSocketAdapter] Health check ping sent');
 
         // Check if pong received within 10s
         setTimeout(() => {

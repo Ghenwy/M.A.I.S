@@ -13,7 +13,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
 
   // LLM analysis data
   const llmAnalysis = $derived(runState.llmAnalysis);

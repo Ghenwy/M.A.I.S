@@ -3,17 +3,8 @@
 // Hexagonal architecture: domain layer — isolated, testable, framework-agnostic.
 
 import type { StreamChunk } from '../providers/ProviderAdapter';
-import type { ToolKind } from '../../domain/chat/Message';
 import type { CliStreamState } from './CliStreamParser';
-
-interface CliToolMeta {
-  rawName: string;
-  kind: ToolKind;
-  displayName: string;
-  summary?: string;
-  groupKey: string;
-  startedAt: number;
-}
+import { normalizeToolMeta } from '../shared/ToolMetaNormalizer';
 
 export interface SessionLogRecord {
   type: string;
@@ -85,6 +76,11 @@ export class CliBackgroundWatcher {
   }
 
   private parseSessionLogRecord(parsed: SessionLogRecord): StreamChunk[] {
+    // Guard: validate input record exists and has required type field
+    if (!parsed || typeof parsed.type !== 'string') {
+      return [];
+    }
+
     const recordKey = this.buildSessionLogRecordKey(parsed);
     if (this.state.seenSessionLogRecordKeys.has(recordKey)) {
       return [];
@@ -92,7 +88,7 @@ export class CliBackgroundWatcher {
 
     const observedAt = this.recordTimestampMs(parsed) ?? Date.now();
     const chunks: StreamChunk[] = [];
-    const type = parsed.type ?? '';
+    const type = parsed.type;
 
     if (type === 'assistant') {
       chunks.push(...this.parseAssistantRecord(parsed, observedAt));
@@ -218,7 +214,7 @@ export class CliBackgroundWatcher {
     }
 
     this.state.seenToolUseIds.add(toolId);
-    const meta = this.normalizeToolMeta(
+    const meta = normalizeToolMeta(
       String(block['name'] ?? ''),
       block['input'],
       toolId,
@@ -238,82 +234,6 @@ export class CliBackgroundWatcher {
       startedAt: meta.startedAt,
       dispatchedAt: meta.startedAt,
     };
-  }
-
-  private normalizeToolMeta(
-    rawName: string,
-    input: unknown,
-    toolId: string,
-    observedAt: number,
-  ): CliToolMeta {
-    const kind = this.inferToolKind(rawName, input);
-    const displayName = this.deriveToolDisplayName(kind, rawName, input, toolId);
-    const summary = this.deriveToolSummary(input);
-
-    return {
-      rawName,
-      kind,
-      displayName,
-      summary,
-      groupKey: this.normalizeGroupKey(rawName),
-      startedAt: observedAt,
-    };
-  }
-
-  private inferToolKind(rawName: string, input: unknown): ToolKind {
-    if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
-      return 'agent';
-    }
-
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      if (
-        typeof record['subagent_type'] === 'string' ||
-        typeof record['subject'] === 'string'
-      ) {
-        return 'agent';
-      }
-    }
-
-    return 'tool';
-  }
-
-  private deriveToolDisplayName(
-    kind: ToolKind,
-    rawName: string,
-    input: unknown,
-    toolId: string,
-  ): string {
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      const preferred =
-        record['subagent_type'] ??
-        record['name'] ??
-        record['subject'];
-      if (typeof preferred === 'string' && preferred.trim().length > 0) {
-        return preferred;
-      }
-    }
-
-    if (kind === 'agent') {
-      return `agent:${toolId.slice(0, 8)}`;
-    }
-
-    return rawName;
-  }
-
-  private deriveToolSummary(input: unknown): string | undefined {
-    if (!input || typeof input !== 'object') return undefined;
-    const record = input as Record<string, unknown>;
-    const raw = record['description'] ?? record['prompt'] ?? record['subject'];
-    if (typeof raw !== 'string' || raw.trim().length === 0) {
-      return undefined;
-    }
-    return raw.length > 90 ? `${raw.slice(0, 87)}...` : raw;
-  }
-
-  private normalizeGroupKey(rawName: string): string {
-    return rawName.trim().toLowerCase().replace(/\s+/g, '-');
   }
 
   private buildSessionLogRecordKey(parsed: SessionLogRecord): string {

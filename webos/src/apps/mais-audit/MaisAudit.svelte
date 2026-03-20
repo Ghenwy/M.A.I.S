@@ -22,7 +22,7 @@
     DEFAULT_SCOPE,
     DEFAULT_OPTIONS
   } from './domain/audit-model';
-  import type { AuditProgress, HealthScore, Finding, GapAnalysis } from './domain/types';
+  import type { AuditProgress } from './domain/types';
   import { AuditOrchestrator } from './domain/AuditOrchestrator';
   import {
     TokenAdapter,
@@ -36,7 +36,7 @@
   } from './adapters/index';
 
   interface Props { bus: EventBus; windowId?: string; }
-  const { bus, windowId }: Props = $props();
+  const { bus, windowId: _windowId }: Props = $props();
 
   // Theme
   let theme = $state<'light' | 'dark'>(
@@ -63,8 +63,9 @@
   let orchestrator: AuditOrchestrator | null = null;
   let wsAdapter: WebSocketAdapter | null = null;
 
-  // Panel cache for lazy loading — { default: unknown } matches Svelte's dynamic component shape
-  const panelCache = new Map<string, Promise<{ default: unknown }>>();
+  // Panel cache for lazy loading — { default: any } matches Svelte's dynamic component shape
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const panelCache = new Map<string, Promise<{ default: any }>>();
 
   const loadPanel = (id: string) => {
     if (!panelCache.has(id)) {

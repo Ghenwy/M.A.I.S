@@ -3,16 +3,13 @@
 // Hexagonal architecture: domain layer — isolated, testable, framework-agnostic.
 
 import type { StreamChunk } from '../providers/ProviderAdapter';
-import type { ToolKind } from '../../domain/chat/Message';
+import {
+  type ToolMeta,
+  normalizeToolMeta,
+  normalizeGroupKey,
+} from '../shared/ToolMetaNormalizer';
 
-interface CliToolMeta {
-  rawName: string;
-  kind: ToolKind;
-  displayName: string;
-  summary?: string;
-  groupKey: string;
-  startedAt: number;
-}
+type CliToolMeta = ToolMeta;
 
 interface CliTaskState {
   toolUseId: string;
@@ -32,6 +29,7 @@ export interface CliStreamState {
 
 export class CliStreamParser {
   private state: CliStreamState;
+  private readonly eventHandlers: Map<string, (parsed: Record<string, unknown>) => StreamChunk[]> = new Map();
 
   constructor() {
     this.state = {
@@ -44,6 +42,19 @@ export class CliStreamParser {
       stdoutBuffer: '',
       seenSessionLogRecordKeys: new Set(),
     };
+
+    // Initialize dispatch handlers
+    this.eventHandlers.set('assistant', (p) => this.parseAssistantEvent(p));
+    this.eventHandlers.set('user', (p) => this.parseUserEvent(p));
+    this.eventHandlers.set('system', (p) => this.parseSystemEvent(p));
+    this.eventHandlers.set('ping', () => [{ type: 'heartbeat' }]);
+    this.eventHandlers.set('content_block_delta', (p) => this.parseContentBlockDelta(p));
+    this.eventHandlers.set('content_block_start', (p) => this.parseContentBlockStart(p));
+    this.eventHandlers.set('message_start', (p) => this.parseMessageStart(p));
+    this.eventHandlers.set('message_delta', (p) => this.parseMessageDelta(p));
+    this.eventHandlers.set('message_stop', () => [{ type: 'done' }]);
+    this.eventHandlers.set('done', () => [{ type: 'done' }]);
+    this.eventHandlers.set('error', (p) => this.parseErrorEvent(p));
   }
 
   consumeStdoutObjects(data: string): Record<string, unknown>[] {
@@ -65,33 +76,17 @@ export class CliStreamParser {
   }
 
   parseChunks(parsed: Record<string, unknown>): StreamChunk[] {
-    const type = parsed['type'];
-    const chunks: StreamChunk[] = [];
-
-    if (type === 'assistant') {
-      chunks.push(...this.parseAssistantEvent(parsed));
-    } else if (type === 'user') {
-      chunks.push(...this.parseUserEvent(parsed));
-    } else if (type === 'system') {
-      chunks.push(...this.parseSystemEvent(parsed));
-    } else if (type === 'ping') {
-      chunks.push({ type: 'heartbeat' });
-    } else if (type === 'content_block_delta') {
-      chunks.push(...this.parseContentBlockDelta(parsed));
-    } else if (type === 'content_block_start') {
-      chunks.push(...this.parseContentBlockStart(parsed));
-    } else if (type === 'message_start') {
-      chunks.push(...this.parseMessageStart(parsed));
-    } else if (type === 'message_delta') {
-      chunks.push(...this.parseMessageDelta(parsed));
-    } else if (type === 'message_stop' || type === 'done') {
-      chunks.push({ type: 'done' });
-    } else if (type === 'error') {
-      const errObj = parsed['error'] as Record<string, unknown> | undefined;
-      chunks.push({ type: 'error', error: String(errObj?.['message'] ?? 'Unknown error') });
+    const type = parsed['type'] as string | undefined;
+    if (!type || typeof type !== 'string') {
+      return [];
     }
 
-    return chunks;
+    const handler = this.eventHandlers.get(type);
+    if (handler) {
+      return handler(parsed);
+    }
+
+    return [];
   }
 
   extractSessionId(parsed: Record<string, unknown>): string | undefined {
@@ -273,7 +268,7 @@ export class CliStreamParser {
         toolUseId,
         description,
       },
-      groupKey: this.normalizeGroupKey(lastToolName),
+      groupKey: normalizeGroupKey(lastToolName),
       startedAt: Date.now(),
     }];
   }
@@ -353,7 +348,7 @@ export class CliStreamParser {
       }
 
       this.state.seenToolUseIds.add(toolId);
-      const meta = this.normalizeToolMeta(
+      const meta = normalizeToolMeta(
         String(block['name'] ?? ''),
         block['input'],
         toolId,
@@ -391,7 +386,7 @@ export class CliStreamParser {
     }
 
     this.state.seenToolUseIds.add(toolId);
-    const meta = this.normalizeToolMeta(
+    const meta = normalizeToolMeta(
       String(block['name'] ?? ''),
       block['input'],
       toolId,
@@ -411,82 +406,6 @@ export class CliStreamParser {
       startedAt: meta.startedAt,
       dispatchedAt: meta.startedAt,
     };
-  }
-
-  private normalizeToolMeta(
-    rawName: string,
-    input: unknown,
-    toolId: string,
-    observedAt: number,
-  ): CliToolMeta {
-    const kind = this.inferToolKind(rawName, input);
-    const displayName = this.deriveToolDisplayName(kind, rawName, input, toolId);
-    const summary = this.deriveToolSummary(input);
-
-    return {
-      rawName,
-      kind,
-      displayName,
-      summary,
-      groupKey: this.normalizeGroupKey(rawName),
-      startedAt: observedAt,
-    };
-  }
-
-  private inferToolKind(rawName: string, input: unknown): ToolKind {
-    if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
-      return 'agent';
-    }
-
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      if (
-        typeof record['subagent_type'] === 'string' ||
-        typeof record['subject'] === 'string'
-      ) {
-        return 'agent';
-      }
-    }
-
-    return 'tool';
-  }
-
-  private deriveToolDisplayName(
-    kind: ToolKind,
-    rawName: string,
-    input: unknown,
-    toolId: string,
-  ): string {
-    if (input && typeof input === 'object') {
-      const record = input as Record<string, unknown>;
-      const preferred =
-        record['subagent_type'] ??
-        record['name'] ??
-        record['subject'];
-      if (typeof preferred === 'string' && preferred.trim().length > 0) {
-        return preferred;
-      }
-    }
-
-    if (kind === 'agent') {
-      return `agent:${toolId.slice(0, 8)}`;
-    }
-
-    return rawName;
-  }
-
-  private deriveToolSummary(input: unknown): string | undefined {
-    if (!input || typeof input !== 'object') return undefined;
-    const record = input as Record<string, unknown>;
-    const raw = record['description'] ?? record['prompt'] ?? record['subject'];
-    if (typeof raw !== 'string' || raw.trim().length === 0) {
-      return undefined;
-    }
-    return raw.length > 90 ? `${raw.slice(0, 87)}...` : raw;
-  }
-
-  private normalizeGroupKey(rawName: string): string {
-    return rawName.trim().toLowerCase().replace(/\s+/g, '-');
   }
 
   private ensureTaskState(taskId: string, toolUseId: string): CliTaskState {
@@ -546,5 +465,13 @@ export class CliStreamParser {
     if (status === 'failed' || status === 'error') return 'error';
     if (status === 'cancelled' || status === 'canceled') return 'cancelled';
     return null;
+  }
+
+  private parseErrorEvent(parsed: Record<string, unknown>): StreamChunk[] {
+    const errObj = parsed['error'] as Record<string, unknown> | undefined;
+    return [{
+      type: 'error',
+      error: String(errObj?.['message'] ?? 'Unknown error'),
+    }];
   }
 }

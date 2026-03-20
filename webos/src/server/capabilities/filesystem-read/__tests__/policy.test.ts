@@ -19,13 +19,14 @@ describe('filesystem-read policy', () => {
       path.resolve.mockImplementation((p: string) => p);
 
       expect(isPathAllowed('/home/user/file.txt')).toBe(true);
-      expect(isPathAllowed('/etc/config.json')).toBe(true);
-      expect(isPathAllowed('/var/log/app.log')).toBe(true);
       expect(isPathAllowed('/tmp/tempfile')).toBe(true);
-      expect(isPathAllowed('/usr/bin/ls')).toBe(true);
-      expect(isPathAllowed('/opt/app/data')).toBe(true);
-      expect(isPathAllowed('/root/config')).toBe(true);
       expect(isPathAllowed('/')).toBe(true);
+      // System directories excluded from allowed roots (security boundary)
+      expect(isPathAllowed('/etc/config.json')).toBe(false);
+      expect(isPathAllowed('/var/log/app.log')).toBe(false);
+      expect(isPathAllowed('/usr/bin/ls')).toBe(false);
+      expect(isPathAllowed('/opt/app/data')).toBe(false);
+      expect(isPathAllowed('/root/config')).toBe(false);
     });
 
     it('denies paths outside allowed roots', () => {
@@ -33,9 +34,9 @@ describe('filesystem-read policy', () => {
 
       expect(isPathAllowed('/outside/path/file.txt')).toBe(false); // Resolves to /outside/path... doesn't start with allowed root
       expect(isPathAllowed('/home/user/.ssh/id_rsa')).toBe(true); // Resolves to /home/user/.ssh... starts with /home
-      expect(isPathAllowed('/var/www/html/index.html')).toBe(true); // Resolves to /var/www/html... starts with /var
-      expect(isPathAllowed('/usr/local/bin/app')).toBe(true); // Resolves to /usr/local/bin... starts with /usr
-      expect(isPathAllowed('/opt/local/data')).toBe(true); // Resolves to /opt/local/data... starts with /opt
+      expect(isPathAllowed('/var/www/html/index.html')).toBe(false); // /var not in ALLOWED_ROOTS
+      expect(isPathAllowed('/usr/local/bin/app')).toBe(false); // /usr not in ALLOWED_ROOTS
+      expect(isPathAllowed('/opt/local/data')).toBe(false); // /opt not in ALLOWED_ROOTS
       expect(isPathAllowed('/dev/tty0')).toBe(false); // Resolves to /dev/tty0... doesn't start with allowed root
       expect(isPathAllowed('/proc/version')).toBe(false); // Resolves to /proc/version... doesn't start with allowed root
       expect(isPathAllowed('/sys/kernel/version')).toBe(false); // Resolves to /sys/kernel/version... doesn't start with allowed root
@@ -111,17 +112,12 @@ describe('filesystem-read policy', () => {
     it('contains expected allowed roots', () => {
       expect(ALLOWED_ROOTS).toEqual([
         '/home',
-        '/etc',
-        '/var',
         '/tmp',
-        '/usr',
-        '/opt',
-        '/root',
       ]);
     });
 
     it('does not contain forbidden roots', () => {
-      const forbiddenRoots = ['/dev', '/proc', '/sys', '/tmp-outside'];
+      const forbiddenRoots = ['/dev', '/proc', '/sys', '/tmp-outside', '/etc', '/var', '/usr', '/opt', '/root'];
       forbiddenRoots.forEach(root => {
         expect(ALLOWED_ROOTS).not.toContain(root);
       });

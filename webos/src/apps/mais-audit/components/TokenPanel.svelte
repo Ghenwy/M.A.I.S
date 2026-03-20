@@ -17,7 +17,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState: _runState, orchestrator: _orchestrator }: Props = $props();
 
   // Token data from API
   let fileAges = $state<Record<string, { count: number; risk: string }>>({});

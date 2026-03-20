@@ -16,7 +16,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus, runState, orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
 
   // Derived values from runState
   const healthScore = $derived(runState.healthScore);

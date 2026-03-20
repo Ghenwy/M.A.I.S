@@ -77,7 +77,6 @@ export async function initShell(
 
   // --- Settings Persistence ---
   await SettingsService.init(vfs);
-  console.log('[Shell] SettingsService initialized');
 
   // Apply saved dock position if different from constructor default ('right')
   const savedDockPos = SettingsService.getSync('dockPosition');
