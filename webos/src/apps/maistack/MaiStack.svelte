@@ -201,13 +201,22 @@
         realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
       }
 
-      // Sync session state for ClaudeSessionId persistence
+      // Sync session state for ClaudeSessionId persistence + permissionMode tracking
       if (event.type === 'message:done' && event.sessionId && activeSessionId) {
         const idx = sessions.findIndex((s) => s.id === activeSessionId);
-        if (idx !== -1 && !sessions[idx].claudeSessionId) {
-          sessions = sessions.map((s, i) =>
-            i === idx ? { ...s, claudeSessionId: event.sessionId } : s
-          );
+        if (idx !== -1) {
+          const needsUpdate =
+            !sessions[idx].claudeSessionId ||
+            sessions[idx].claudeSessionId !== event.sessionId ||
+            sessions[idx].permissionMode !== permissionMode;
+
+          if (needsUpdate) {
+            sessions = sessions.map((s, i) =>
+              i === idx
+                ? { ...s, claudeSessionId: event.sessionId, permissionMode }
+                : s
+            );
+          }
         }
       }
     });
@@ -223,7 +232,8 @@
     const result = await orchestrator.handleNewChat(
       { sessions, activeSessionId },
       provider.id,
-      streamingMessageId
+      streamingMessageId,
+      permissionMode
     );
     sessions = result.sessions;
     activeSessionId = result.activeSessionId;
@@ -238,7 +248,8 @@
       const result = await orchestrator.handleNewChat(
         { sessions, activeSessionId },
         provider.id,
-        activeSessionId
+        activeSessionId,
+        permissionMode
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
@@ -336,7 +347,7 @@
     }
 
     try {
-      const sendOpts = { ...buildSendOptions(sessions, convId), permissionMode };
+      const sendOpts = buildSendOptions(sessions, convId, permissionMode) ?? { permissionMode };
       await engine.sendMessage(text, convId, sendOpts);
     } catch {
       // ChatEngine emits message:error event; reset compact state on failure

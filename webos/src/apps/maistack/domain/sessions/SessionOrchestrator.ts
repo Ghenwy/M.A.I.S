@@ -31,7 +31,8 @@ export class SessionOrchestrator {
   async handleNewChat(
     currentState: SessionState,
     providerId: string,
-    conversationId: string | null
+    conversationId: string | null,
+    permissionMode?: string
   ): Promise<SessionState> {
     const { sessionManager, engine } = this.deps;
 
@@ -40,7 +41,7 @@ export class SessionOrchestrator {
       engine.cancelMessage(conversationId);
     }
 
-    const meta = await sessionManager.createSession(providerId);
+    const meta = await sessionManager.createSession(providerId, undefined, permissionMode);
     const sessions = [meta, ...currentState.sessions];
     const activeSessionId = meta.id;
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 15:21 UTC                                                                   Total Commits: 697  
+|  Generated: 2026-03-20 16:28 UTC                                                                   Total Commits: 700  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 697 commits | 242 features | 203 fixes | Last: 20 mar 2026
+[R] 700 commits | 244 features | 204 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   162 commits  (23.1/day)
-|     Last 30d:  650 commits  (21.7/day)
-|     Last 90d:  697 commits  (7.7/day)
+|     Last 7d:   164 commits  (23.4/day)
+|     Last 30d:  653 commits  (21.8/day)
+|     Last 90d:  700 commits  (7.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (57)
+|   [*] NEW (59)
 |   ------------------------------------------------------------------------
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
@@ -85,10 +85,11 @@
 |   [17ee66f3] 20/03 - feat(webos): production-readiness audit & remediation — 9 phases, 42 findings
 |   [cac378cc] 20/03 - feat(skills): add trigger eval wrapper + audit all 30 skills for undertriggering
 |   [c33a5696] 20/03 - feat(maistack): add Tab key support to slash command autocomplete
+|   [2079e053] 20/03 - feat(maistack): replace blink cursor with animated SVG loading indicator
+|   [3ee3f0ad] 20/03 - feat(quality-tools): ship eval evidence for mais-quality-tools v3.1
 |
 |   [!] FIX (57)
 |   ------------------------------------------------------------------------
-|   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
 |   [d60e8bae] 13/03 - fix(ci): resolve P0/P1 workflow issues + add dependency-review
@@ -145,6 +146,7 @@
 |   [0066b82b] 20/03 - fix(skills): optimize 23 skill descriptions for trigger accuracy
 |   [bbed9374] 20/03 - fix(maistack): copy button invisible in dark mode — use surface-sunken background
 |   [602e5bbb] 20/03 - fix(rules): remove unsupported frontmatter fields from all 16 rule files
+|   [087198a3] 20/03 - fix(maistack): slow down progress bar — 94% cap now at 300s
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -219,9 +221,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 12 - 20 commit(s)
+|   [CAL] Thu, Mar 12 - 21 commit(s)
 |       [*] NEW: 15
-|       [!] FIX: 4
+|       [!] FIX: 5
 |       [+] TEST: 1
 |
 |   [CAL] Wed, Mar 11 - 35 commit(s)
@@ -309,7 +311,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 316/1000
+|                                   Auto-generated from git log | Lines: 318/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

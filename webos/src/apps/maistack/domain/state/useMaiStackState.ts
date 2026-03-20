@@ -48,11 +48,22 @@ export function deriveActiveModelLabel(config: ProviderConfig): string {
 export function buildSendOptions(
   sessions: readonly SessionMeta[],
   conversationId: string,
+  currentPermissionMode: string,
 ): SendOptions | undefined {
   const activeMeta = sessions.find((s) => s.id === conversationId);
-  return activeMeta?.claudeSessionId
-    ? { resumeId: activeMeta.claudeSessionId }
-    : undefined;
+  if (!activeMeta) return undefined;
+
+  const opts: SendOptions = { permissionMode: currentPermissionMode };
+
+  if (activeMeta.claudeSessionId) {
+    opts.resumeId = activeMeta.claudeSessionId;
+    // Mode changed since session was created/last forked -> fork to apply new mode
+    if (activeMeta.permissionMode && activeMeta.permissionMode !== currentPermissionMode) {
+      opts.forkSession = true;
+    }
+  }
+
+  return opts;
 }
 
 export function createUserMessage(text: string, conversationId: string): Message {

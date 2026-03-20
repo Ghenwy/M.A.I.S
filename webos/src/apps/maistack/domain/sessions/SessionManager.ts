@@ -13,6 +13,7 @@ export interface SessionMeta {
   model?: string;
   messageCount: number;
   claudeSessionId?: string;  // Claude CLI session ID for --resume
+  permissionMode?: string;   // Active permission mode for this session (for fork detection)
   favorite?: boolean;        // true = pinned to top of session list
 }
 
@@ -40,7 +41,7 @@ export class SessionManager {
     return `${this.maisRoot}/${SESSIONS_SUBPATH}/${sessionId}.meta.json`;
   }
 
-  async createSession(providerId: string, model?: string): Promise<SessionMeta> {
+  async createSession(providerId: string, model?: string, permissionMode?: string): Promise<SessionMeta> {
     const id = randomUUID();
     const meta: SessionMeta = {
       id,
@@ -50,6 +51,7 @@ export class SessionManager {
       providerId,
       model,
       messageCount: 0,
+      permissionMode,
     };
 
     await this.writeMeta(meta);

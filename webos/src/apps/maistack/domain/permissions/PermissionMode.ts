@@ -1,58 +1,55 @@
 // PermissionMode: pure domain module — zero infrastructure imports.
-// Defines the 4 Claude CLI permission modes and their flag mappings.
+// Defines the 3 Claude CLI permission modes matching Shift+Tab cycle.
 
-export type PermissionModeId = 'bypass' | 'plan' | 'ask' | 'deny';
+export type PermissionModeId = 'bypass' | 'acceptEdits' | 'plan';
 
 export interface PermissionMode {
   id: PermissionModeId;
   label: string;
   description: string;
-  icon: string;
+  icon: string;       // SVG indicator type: 'play' | 'pause'
+  indicator: string;  // Terminal-style text indicator
 }
 
+// Shift+Tab cycle: bypass -> acceptEdits -> plan -> bypass
 export const PERMISSION_MODES: PermissionMode[] = [
   {
     id: 'bypass',
     label: 'Bypass',
     description: 'Skip all permission checks',
-    icon: 'lightning',
+    icon: 'play',
+    indicator: 'bypass permissions on',
+  },
+  {
+    id: 'acceptEdits',
+    label: 'Accept Edits',
+    description: 'Auto-accept file edits, prompt for bash/MCP',
+    icon: 'play',
+    indicator: 'accept edits on',
   },
   {
     id: 'plan',
-    label: 'Plan Only',
-    description: 'Read-only tools allowed',
-    icon: 'list',
-  },
-  {
-    id: 'ask',
-    label: 'Ask',
-    description: 'Claude CLI asks for each tool',
-    icon: 'question',
-  },
-  {
-    id: 'deny',
-    label: 'Deny All',
-    description: 'Deny all tool use',
-    icon: 'ban',
+    label: 'Plan',
+    description: 'Read-only — no file writes or shell execution',
+    icon: 'pause',
+    indicator: 'plan mode on',
   },
 ];
 
 /**
  * Returns the CLI flags for the given permission mode.
- * Unknown modes return [] (safe fallback — no flags injected).
+ * Unknown/legacy modes (ask, deny) fall back to bypass (safe default for MAIS+).
  */
 export function getCliFlags(modeId: PermissionModeId | string): string[] {
   switch (modeId) {
     case 'bypass':
       return ['--dangerously-skip-permissions'];
+    case 'acceptEdits':
+      return ['--permission-mode', 'acceptEdits'];
     case 'plan':
-      return ['--allowedTools', 'Read,Glob,Grep,WebSearch,WebFetch'];
-    case 'ask':
-      return [];
-    case 'deny':
-      return ['--permission-mode', 'deny'];
+      return ['--permission-mode', 'plan'];
     default:
-      return [];
+      return ['--dangerously-skip-permissions'];  // safe fallback = bypass
   }
 }
 
@@ -62,4 +59,14 @@ export function getCliFlags(modeId: PermissionModeId | string): string[] {
  */
 export function getDefaultMode(): PermissionModeId {
   return 'bypass';
+}
+
+/**
+ * Cycle to next mode — replicates Shift+Tab behavior in Claude CLI.
+ * bypass -> acceptEdits -> plan -> bypass
+ */
+export function getNextMode(current: PermissionModeId): PermissionModeId {
+  const cycle: PermissionModeId[] = ['bypass', 'acceptEdits', 'plan'];
+  const idx = cycle.indexOf(current);
+  return cycle[(idx + 1) % cycle.length];
 }

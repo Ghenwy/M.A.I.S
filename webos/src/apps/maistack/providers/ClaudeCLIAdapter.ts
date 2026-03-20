@@ -126,7 +126,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
       '--print',
     ];
     if (opts?.model) args.push('--model', opts.model);
-    if (opts?.resumeId) args.push('--resume', opts.resumeId);
+    if (opts?.resumeId) {
+      args.push('--resume', opts.resumeId);
+      if (opts?.forkSession) args.push('--fork-session');
+    }
     args.push('--', message);
     return args;
   }

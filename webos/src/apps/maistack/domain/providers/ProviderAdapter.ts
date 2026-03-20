@@ -8,7 +8,8 @@ export interface SendOptions {
   systemPrompt?: string;
   temperature?: number;
   resumeId?: string;        // Claude CLI --resume <session-id>
-  permissionMode?: string;  // Claude CLI permission mode (bypass|plan|ask|deny)
+  forkSession?: boolean;    // Claude CLI --fork-session: new session ID on resume (mode change)
+  permissionMode?: string;  // Claude CLI permission mode (bypass|acceptEdits|plan)
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 

@@ -100,25 +100,52 @@ describe('useMaiStackState', () => {
   });
 
   describe('buildSendOptions', () => {
-    it('should return resumeId when session has claudeSessionId', () => {
+    it('should include permissionMode and resumeId when session has claudeSessionId', () => {
       const sessions = [
-        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 1, claudeSessionId: 'cls-123' },
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 1, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
       ];
-      const opts = buildSendOptions(sessions, 's1');
-      expect(opts).toEqual({ resumeId: 'cls-123' });
+      const opts = buildSendOptions(sessions, 's1', 'bypass');
+      expect(opts).toEqual({ resumeId: 'cls-123', permissionMode: 'bypass' });
     });
 
-    it('should return undefined when no claudeSessionId', () => {
+    it('should include permissionMode only when no claudeSessionId (new session)', () => {
       const sessions = [
         { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 1 },
       ];
-      const opts = buildSendOptions(sessions, 's1');
-      expect(opts).toBeUndefined();
+      const opts = buildSendOptions(sessions, 's1', 'bypass');
+      expect(opts).toEqual({ permissionMode: 'bypass' });
     });
 
     it('should return undefined for unknown session', () => {
-      const opts = buildSendOptions([], 'nonexistent');
+      const opts = buildSendOptions([], 'nonexistent', 'bypass');
       expect(opts).toBeUndefined();
+    });
+
+    it('should set forkSession when permissionMode changed from stored value', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.forkSession).toBe(true);
+      expect(opts?.resumeId).toBe('cls-123');
+      expect(opts?.permissionMode).toBe('plan');
+    });
+
+    it('should not set forkSession when permissionMode matches stored value', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'acceptEdits' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'acceptEdits');
+      expect(opts?.forkSession).toBeUndefined();
+    });
+
+    it('should not set forkSession when session has no stored permissionMode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.forkSession).toBeUndefined();
+      expect(opts?.resumeId).toBe('cls-123');
     });
   });
 
