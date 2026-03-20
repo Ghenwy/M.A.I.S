@@ -11,6 +11,8 @@ import type { SessionMeta } from './sessions/SessionManager';
 import { SessionManager } from './sessions/SessionManager';
 import { toMarkdown, toJSON, triggerDownload } from './export/SessionExporter';
 import { formatTokenCount, estimateConversationTokens } from './state/useContextMetrics';
+import type { ChatEvent } from './chat/ChatEngine';
+import type { ConversationTab } from './tabs/ConversationTab';
 
 /**
  * Fetch the current git branch name from the shell adapter.
@@ -139,4 +141,51 @@ export async function exportSession(
   } else {
     triggerDownload(toJSON(exportableSession), filename, 'application/json');
   }
+}
+
+export interface SessionSyncResult {
+  sessions: SessionMeta[];
+  tabs: ConversationTab[];
+}
+
+/**
+ * Sync claudeSessionId and permissionMode into sessions + tabs when message:done fires.
+ * Pure transformation — mutates tab via markForkComplete (class method), returns new arrays.
+ * Called from the engine $effect after EngineEventProcessor updates are applied.
+ */
+export function syncSessionOnMessageDone(
+  event: ChatEvent,
+  tab: ConversationTab | undefined,
+  tabs: ConversationTab[],
+  sessions: SessionMeta[],
+  activeSessionId: string,
+  permissionMode: string,
+): SessionSyncResult {
+  if (event.type !== 'message:done' || !event.sessionId) {
+    return { sessions, tabs };
+  }
+
+  let nextTabs = tabs;
+  if (tab && tab.type === 'fork' && tab.forkPending) {
+    tab.markForkComplete(event.sessionId);
+    nextTabs = [...tabs]; // Signal Svelte that tab metadata changed
+  }
+
+  const idx = sessions.findIndex((s) => s.id === activeSessionId);
+  if (idx === -1) return { sessions, tabs: nextTabs };
+
+  const needsUpdate =
+    !sessions[idx].claudeSessionId ||
+    sessions[idx].claudeSessionId !== event.sessionId ||
+    sessions[idx].permissionMode !== permissionMode;
+
+  if (!needsUpdate) return { sessions, tabs: nextTabs };
+
+  const nextSessions = sessions.map((s, i) =>
+    i === idx ? { ...s, claudeSessionId: event.sessionId, permissionMode } : s,
+  );
+  if (tab && !tab.forkPending) {
+    tab.claudeSessionId = event.sessionId!;
+  }
+  return { sessions: nextSessions, tabs: nextTabs };
 }

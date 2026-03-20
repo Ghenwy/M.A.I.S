@@ -54,6 +54,7 @@
     computeTokenSpeed,
     buildCompactNotice,
     fetchGitBranch,
+    syncSessionOnMessageDone,
   } from './domain/useMaiStackEffects';
   import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
   import { enqueue, dequeue, canEnqueue } from './domain/queue/MessageQueue';
@@ -230,31 +231,9 @@
 
       // Sync session state for ClaudeSessionId persistence + permissionMode tracking
       if (event.type === 'message:done' && event.sessionId && activeSessionId) {
-        // For fork tabs: capture the new CLI session ID on first message done.
-        if (tab && tab.type === 'fork' && tab.forkPending) {
-          tab.markForkComplete(event.sessionId);
-          tabs = [...tabs]; // Signal Svelte that tab metadata changed
-        }
-
-        const idx = sessions.findIndex((s) => s.id === activeSessionId);
-        if (idx !== -1) {
-          const needsUpdate =
-            !sessions[idx].claudeSessionId ||
-            sessions[idx].claudeSessionId !== event.sessionId ||
-            sessions[idx].permissionMode !== permissionMode;
-
-          if (needsUpdate) {
-            sessions = sessions.map((s, i) =>
-              i === idx
-                ? { ...s, claudeSessionId: event.sessionId, permissionMode }
-                : s
-            );
-            // Also keep the tab's own claudeSessionId in sync for non-fork tabs
-            if (tab && !tab.forkPending) {
-              tab.claudeSessionId = event.sessionId;
-            }
-          }
-        }
+        const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
+        sessions = synced.sessions;
+        tabs = synced.tabs;
       }
     });
     return () => {

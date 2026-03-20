@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { exec as execCb } from 'node:child_process';
+import { execFile as execFileCb } from 'node:child_process';
 import { planArchiveStaleSchema, planDeleteSchema, planStatusPatchSchema, type NormalizedPlan } from './schema';
 
 async function readPlanJson(filePath: string): Promise<Record<string, unknown> | null> {
@@ -314,9 +314,9 @@ interface GitContext {
 let gitContextCache: { ctx: GitContext; ts: number } | null = null;
 const GIT_CACHE_TTL_MS = 5 * 60_000;
 
-function execAsync(cmd: string, cwd: string): Promise<string> {
+function execAsync(file: string, args: string[], cwd: string): Promise<string> {
   return new Promise((resolve) => {
-    execCb(cmd, { cwd, timeout: 6000 }, (error, stdout) => {
+    execFileCb(file, args, { cwd, timeout: 6000 }, (error, stdout) => {
       resolve(error ? '' : stdout);
     });
   });
@@ -329,8 +329,8 @@ async function getGitContext(maisRoot: string): Promise<GitContext> {
   }
 
   const [logOutput, branchOutput] = await Promise.all([
-    execAsync('git log --all --format=%s -300', maisRoot),
-    execAsync('git branch -a --format=%(refname:short)', maisRoot),
+    execAsync('git', ['log', '--all', '--format=%s', '-300'], maisRoot),
+    execAsync('git', ['branch', '-a', '--format=%(refname:short)'], maisRoot),
   ]);
   const commitMessages = logOutput.split('\n').filter(Boolean);
   const commitIssues = new Set<string>();

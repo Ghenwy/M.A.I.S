@@ -14,7 +14,7 @@ async function boot(): Promise<void> {
     // FIX: Use data.data.maisRoot (new endpoint format) or data.root (legacy)
     const maisRoot = data.data?.maisRoot || data.root;
     if (data.ok && maisRoot) {
-      (window as any).WEBOS_ROOT = maisRoot;
+      window.WEBOS_ROOT = maisRoot;
 
     }
   } catch (err) {

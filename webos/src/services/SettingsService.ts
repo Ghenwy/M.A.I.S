@@ -84,7 +84,8 @@ class SettingsServiceImpl {
 
   private async resolveUserDataDir(): Promise<string> {
     try {
-      const res = await fetch('/api/system/info');
+      // M-06 fix: add 5s timeout to prevent indefinite hang.
+      const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         const json = await res.json() as { ok: boolean; data?: { userDataDir?: string } };
         if (json.ok && json.data?.userDataDir) {

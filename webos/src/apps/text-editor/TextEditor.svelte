@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { SyntaxHighlighter } from './SyntaxHighlighter';
   import { BracketMatcher, type BracketMatch } from './BracketMatcher';
   import { type Tab, detectLanguage, createTab, getIndentation } from './TabManager';
@@ -43,6 +43,14 @@
       openFile(filePath);
     } else {
       createNewTab();
+    }
+  });
+
+  // M-15 fix: clear debounce timer on unmount to prevent memory leak.
+  onDestroy(() => {
+    if (undoDebounceTimer) {
+      clearTimeout(undoDebounceTimer);
+      undoDebounceTimer = null;
     }
   });
 
