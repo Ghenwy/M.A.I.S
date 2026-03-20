@@ -73,6 +73,8 @@ function isPassthrough(command) {
   if (command.includes('<<')) return true;                        // heredoc
   if (command.includes(' | ')) return true;                       // pipe
   if (command.includes(' > ')) return true;                       // redirect
+  if (command.includes(' && ')) return true;                      // compound commands
+  if (command.includes(' ; ')) return true;                       // sequential commands
   if (command.includes('$(')) return true;                        // subshell $()
   if (command.includes('`')) return true;                         // subshell backtick
   if (command.startsWith('node .claude/core/scripts/output-filter/')) return true; // recursion guard

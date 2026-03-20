@@ -1,0 +1,549 @@
+#!/usr/bin/env node
+/**
+ * MAIS+ Output Filter Engine — Test Suite
+ *
+ * Covers: filter-engine.js (unit), hook.js (unit), run.js (smoke/integration),
+ *         analytics.js (unit), catalog/*.json (integration), gh.json (functional).
+ *
+ * Layers:
+ *   Unit        — pure functions, no I/O (filter-engine, hook passthrough, catalog)
+ *   Integration — run.js spawns real processes (git, node)
+ *   Smoke       — hook stdin/stdout contract + analytics JSONL
+ *
+ * @created 2026-03-21
+ * @author MAIS+ Framework
+ */
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+const { execSync, spawnSync } = require('child_process');
+
+const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
+const FILTER_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/output-filter');
+const CATALOG_DIR = path.join(FILTER_DIR, 'catalog');
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+
+let testsRun = 0;
+let testsPassed = 0;
+let testsFailed = 0;
+const failures = [];
+
+function runTest(name, fn) {
+  testsRun++;
+  try {
+    fn();
+    testsPassed++;
+    process.stdout.write('  [PASS] ' + name + '\n');
+  } catch (e) {
+    testsFailed++;
+    failures.push({ name, error: e.message });
+    process.stdout.write('  [FAIL] ' + name + ': ' + e.message + '\n');
+  }
+}
+
+function assert(condition, msg) {
+  if (!condition) throw new Error(msg || 'Assertion failed');
+}
+
+function loadCatalog(file) {
+  return JSON.parse(fs.readFileSync(path.join(CATALOG_DIR, file), 'utf8'));
+}
+
+// Reload modules fresh (avoid require cache pollution between test sections)
+function requireFresh(rel) {
+  const abs = path.join(FILTER_DIR, rel);
+  delete require.cache[require.resolve(abs)];
+  return require(abs);
+}
+
+// ── Section 1: filter-engine.js — UNIT ───────────────────────────────────────
+
+process.stdout.write('\n[filter-engine.js] Unit tests\n');
+
+const { applyFilter } = requireFresh('filter-engine.js');
+
+runTest('identity: no filter fields → lines unchanged', function () {
+  const lines = ['a', 'b', 'c'];
+  const r = applyFilter(lines, {});
+  assert(r.lines.length === 3, 'expected 3, got ' + r.lines.length);
+  assert(!r.short_circuited, 'should not short-circuit');
+});
+
+runTest('strip_ansi removes escape codes', function () {
+  const lines = ['\x1b[32mhello\x1b[0m', 'plain'];
+  const r = applyFilter(lines, { strip_ansi: true });
+  assert(r.lines[0] === 'hello', 'ANSI not stripped: ' + r.lines[0]);
+  assert(r.lines[1] === 'plain', 'plain line changed');
+});
+
+runTest('replace: regex substitution applied', function () {
+  const lines = ['abc123def456'];
+  const r = applyFilter(lines, { replace: [{ pattern: '\\d+', replacement: 'N' }] });
+  assert(r.lines[0] === 'abcNdefN', 'got: ' + r.lines[0]);
+});
+
+runTest('match_output: short-circuits on match', function () {
+  const lines = ['nothing to commit', 'working tree clean'];
+  const r = applyFilter(lines, {
+    match_output: 'nothing to commit',
+    match_output_response: 'nothing to commit, working tree clean'
+  });
+  assert(r.short_circuited === true, 'expected short_circuited');
+  assert(r.lines[0] === 'nothing to commit, working tree clean');
+});
+
+runTest('match_output: no match → continues pipeline', function () {
+  const lines = ['modified: foo.js'];
+  const r = applyFilter(lines, { match_output: 'nothing to commit' });
+  assert(!r.short_circuited, 'should not short-circuit');
+  assert(r.lines[0] === 'modified: foo.js');
+});
+
+runTest('strip_lines_matching: drops matching lines', function () {
+  const lines = ['keep this', '/node_modules/foo', 'keep too', '    at node:internal'];
+  const r = applyFilter(lines, { strip_lines_matching: ['/node_modules/', '^\\s+at node:'] });
+  assert(r.lines.length === 2, 'expected 2, got ' + r.lines.length);
+  assert(r.lines[0] === 'keep this');
+  assert(r.lines[1] === 'keep too');
+});
+
+runTest('keep_lines_matching: whitelist-only mode', function () {
+  const lines = ['PASS foo', 'noise noise', 'FAIL bar', 'more noise'];
+  const r = applyFilter(lines, { keep_lines_matching: ['PASS|FAIL'] });
+  assert(r.lines.length === 2, 'expected 2, got ' + r.lines.length);
+  assert(r.lines[0] === 'PASS foo');
+  assert(r.lines[1] === 'FAIL bar');
+});
+
+runTest('strip takes precedence over keep (mutually exclusive)', function () {
+  const lines = ['drop me', 'keep me'];
+  const r = applyFilter(lines, {
+    strip_lines_matching: ['^drop'],
+    keep_lines_matching: ['keep|drop']
+  });
+  // strip ran → keep ignored
+  assert(r.lines.length === 1 && r.lines[0] === 'keep me', 'got: ' + JSON.stringify(r.lines));
+});
+
+runTest('truncate_lines_at: hard char limit per line', function () {
+  const lines = ['x'.repeat(200), 'short'];
+  const r = applyFilter(lines, { truncate_lines_at: 80 });
+  assert(r.lines[0].length === 80, 'expected 80, got ' + r.lines[0].length);
+  assert(r.lines[1] === 'short');
+});
+
+runTest('head_lines only: keep first N', function () {
+  const lines = Array.from({ length: 100 }, function (_, i) { return 'line ' + i; });
+  const r = applyFilter(lines, { head_lines: 10 });
+  assert(r.lines.length === 10, 'expected 10');
+  assert(r.lines[9] === 'line 9');
+});
+
+runTest('tail_lines only: keep last N', function () {
+  const lines = Array.from({ length: 100 }, function (_, i) { return 'line ' + i; });
+  const r = applyFilter(lines, { tail_lines: 5 });
+  assert(r.lines.length === 5, 'expected 5');
+  assert(r.lines[0] === 'line 95', 'expected line 95, got ' + r.lines[0]);
+});
+
+runTest('head+tail independent windows: separator inserted', function () {
+  const lines = Array.from({ length: 100 }, function (_, i) { return 'L' + i; });
+  const r = applyFilter(lines, { head_lines: 10, tail_lines: 10 });
+  assert(r.lines.length === 21, 'expected 21, got ' + r.lines.length);
+  assert(r.lines[10].indexOf('omitted') !== -1, 'separator missing: ' + r.lines[10]);
+  assert(r.lines[10].indexOf('80') !== -1, 'wrong omitted count: ' + r.lines[10]);
+  assert(r.lines[0] === 'L0', 'wrong head start');
+  assert(r.lines[20] === 'L99', 'wrong tail end');
+});
+
+runTest('head+tail overlap: keep all lines (no separator)', function () {
+  const r = applyFilter(['a', 'b', 'c'], { head_lines: 5, tail_lines: 5 });
+  assert(r.lines.length === 3, 'expected 3 (overlap), got ' + r.lines.length);
+  assert(r.lines.indexOf('[MAIS-FILTER') === -1, 'should not have separator');
+});
+
+runTest('head+tail gh-scale: 4176 lines → 1201', function () {
+  const lines = Array.from({ length: 4176 }, function (_, i) { return 'c' + i; });
+  const r = applyFilter(lines, { head_lines: 600, tail_lines: 600 });
+  assert(r.lines.length === 1201, 'expected 1201, got ' + r.lines.length);
+  const sep = r.lines[600];
+  assert(sep.indexOf('2976') !== -1, 'wrong omitted in separator: ' + sep);
+});
+
+runTest('max_lines: absolute cap applied after head/tail', function () {
+  const lines = Array.from({ length: 200 }, function (_, i) { return 'x' + i; });
+  const r = applyFilter(lines, { max_lines: 50 });
+  assert(r.lines.length === 50, 'expected 50, got ' + r.lines.length);
+});
+
+runTest('on_empty: fallback message when pipeline produces nothing', function () {
+  const lines = ['drop me'];
+  const r = applyFilter(lines, {
+    strip_lines_matching: ['.'],
+    on_empty: '[MAIS-FILTER: complete]'
+  });
+  assert(r.lines.length === 1, 'expected fallback line');
+  assert(r.lines[0] === '[MAIS-FILTER: complete]', 'got: ' + r.lines[0]);
+});
+
+runTest('null/invalid filter: passthrough without crash', function () {
+  const lines = ['a', 'b'];
+  assert(applyFilter(lines, null).lines.length === 2);
+  assert(applyFilter(lines, 'string').lines.length === 2);
+  assert(applyFilter(lines, undefined).lines.length === 2);
+});
+
+// ── Section 2: hook.js — UNIT (passthrough guards) ───────────────────────────
+
+process.stdout.write('\n[hook.js] Passthrough guard unit tests\n');
+
+// Extract isPassthrough from source without side effects
+const hookSrc = fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8');
+const isPassthroughMatch = hookSrc.match(/function isPassthrough[\s\S]*?\n\}/);
+assert(isPassthroughMatch, 'isPassthrough not found in hook.js');
+// eslint-disable-next-line no-new-func
+const isPassthrough = new Function('return ' + isPassthroughMatch[0])();
+
+runTest('heredoc << → passthrough', function () {
+  assert(isPassthrough('git commit -m "$(cat <<EOF\nfoo\nEOF\n)"') === true);
+});
+
+runTest('pipe | → passthrough', function () {
+  assert(isPassthrough('git log | head -10') === true);
+});
+
+runTest('redirect > → passthrough', function () {
+  assert(isPassthrough('echo foo > file.txt') === true);
+});
+
+runTest('subshell $( → passthrough', function () {
+  assert(isPassthrough('echo $(date)') === true);
+});
+
+runTest('backtick → passthrough', function () {
+  assert(isPassthrough('echo `date`') === true);
+});
+
+runTest('node .claude/ MAIS script → passthrough', function () {
+  assert(isPassthrough('node .claude/core/scripts/foo.js') === true);
+});
+
+runTest('output-filter recursion guard → passthrough', function () {
+  assert(isPassthrough('node .claude/core/scripts/output-filter/hook.js') === true);
+});
+
+runTest('double-quoted multi-word arg → passthrough', function () {
+  assert(isPassthrough('git commit -m "feat: bar baz"') === true);
+  assert(isPassthrough('echo "hello world"') === true);
+});
+
+runTest('--json flag → passthrough (preserve full JSON)', function () {
+  assert(isPassthrough('gh issue view 115 --json number,title,body') === true);
+  assert(isPassthrough('gh pr view 5 --json title,body') === true);
+});
+
+runTest('simple git commands → NOT passthrough (goes to filter)', function () {
+  assert(isPassthrough('git status --porcelain') === false);
+  assert(isPassthrough('git log --oneline -10') === false);
+  assert(isPassthrough('npm test') === false);
+  assert(isPassthrough('gh issue view 115') === false);
+  assert(isPassthrough('gh issue view 115 --comments') === false);
+});
+
+// ── Section 3: hook.js — SMOKE (stdin/stdout contract) ───────────────────────
+
+process.stdout.write('\n[hook.js] Smoke tests (stdin/stdout contract)\n');
+
+function pipeToHook(jsonInput) {
+  const result = spawnSync('node', [path.join(FILTER_DIR, 'hook.js')], {
+    input: JSON.stringify(jsonInput),
+    encoding: 'utf8',
+    cwd: PROJECT_ROOT
+  });
+  try { return JSON.parse(result.stdout); } catch (_e) { return null; }
+}
+
+runTest('git status → returns updatedInput with run.js', function () {
+  const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'git status --porcelain' } });
+  assert(out !== null, 'hook returned non-JSON');
+  const updated = out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
+  assert(updated && updated.command, 'no updatedInput.command');
+  assert(updated.command.includes('run.js'), 'command should reference run.js');
+  assert(updated.command.includes('git status --porcelain'), 'original command missing');
+});
+
+runTest('non-Bash tool → returns {}', function () {
+  const out = pipeToHook({ tool_name: 'Read', tool_input: { file_path: '/tmp/foo' } });
+  assert(JSON.stringify(out) === '{}', 'expected {}, got ' + JSON.stringify(out));
+});
+
+runTest('git commit -m "msg with spaces" → returns {} (passthrough)', function () {
+  const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'git commit -m "feat: bar baz"' } });
+  assert(JSON.stringify(out) === '{}', 'expected passthrough {}, got ' + JSON.stringify(out));
+});
+
+runTest('gh issue view --json → returns {} (passthrough)', function () {
+  const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'gh issue view 115 --json number,title' } });
+  assert(JSON.stringify(out) === '{}', 'expected passthrough for --json');
+});
+
+runTest('npm test → returns updatedInput', function () {
+  const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'npm test' } });
+  const updated = out && out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
+  assert(updated && updated.command.includes('run.js'), 'npm test should be intercepted');
+});
+
+runTest('invalid JSON input → returns {} without crash', function () {
+  const result = spawnSync('node', [path.join(FILTER_DIR, 'hook.js')], {
+    input: 'NOT_JSON',
+    encoding: 'utf8',
+    cwd: PROJECT_ROOT
+  });
+  assert(result.status === 0, 'hook crashed on bad input');
+  assert(result.stdout.trim() === '{}', 'expected {}');
+});
+
+// ── Section 4: catalog/*.json — INTEGRATION ───────────────────────────────────
+
+process.stdout.write('\n[catalog] Integration tests (all filters on synthetic input)\n');
+
+const catalogFiles = fs.readdirSync(CATALOG_DIR).filter(function (f) { return f.endsWith('.json'); });
+
+runTest('all catalog files are valid JSON', function () {
+  catalogFiles.forEach(function (f) {
+    const content = fs.readFileSync(path.join(CATALOG_DIR, f), 'utf8');
+    let parsed;
+    try { parsed = JSON.parse(content); } catch (e) { throw new Error(f + ': ' + e.message); }
+    assert(Array.isArray(parsed), f + ': expected array');
+  });
+});
+
+runTest('every filter has name and match_command', function () {
+  catalogFiles.forEach(function (f) {
+    const defs = loadCatalog(f);
+    defs.forEach(function (d) {
+      assert(typeof d.name === 'string' && d.name.length > 0, f + ': filter missing name');
+      assert(typeof d.match_command === 'string' && d.match_command.length > 0, d.name + ': missing match_command');
+    });
+  });
+});
+
+runTest('every match_command is a valid regex', function () {
+  catalogFiles.forEach(function (f) {
+    const defs = loadCatalog(f);
+    defs.forEach(function (d) {
+      try { new RegExp(d.match_command); } catch (e) { throw new Error(d.name + ': invalid regex: ' + e.message); }
+    });
+  });
+});
+
+runTest('no duplicate filter names across all catalogs', function () {
+  const seen = {};
+  catalogFiles.forEach(function (f) {
+    const defs = loadCatalog(f);
+    defs.forEach(function (d) {
+      if (seen[d.name]) throw new Error('Duplicate filter name: ' + d.name + ' (in ' + f + ' and ' + seen[d.name] + ')');
+      seen[d.name] = f;
+    });
+  });
+});
+
+runTest('all 20 original filters survive engine (synthetic 200-line input)', function () {
+  const synth = Array.from({ length: 200 }, function (_, i) { return 'line ' + i; });
+  catalogFiles.filter(function (f) { return f !== 'gh.json'; }).forEach(function (f) {
+    const defs = loadCatalog(f);
+    defs.forEach(function (d) {
+      const r = applyFilter(synth, d);
+      assert(Array.isArray(r.lines), d.name + ': applyFilter returned non-array');
+    });
+  });
+});
+
+// ── Section 5: gh.json — FUNCTIONAL ──────────────────────────────────────────
+
+process.stdout.write('\n[gh.json] Functional tests\n');
+
+const ghFilters = loadCatalog('gh.json');
+
+runTest('gh.json has exactly 11 filters', function () {
+  assert(ghFilters.length === 11, 'expected 11, got ' + ghFilters.length);
+});
+
+runTest('gh_issue_view_comments listed before gh_issue_view (priority order)', function () {
+  const names = ghFilters.map(function (d) { return d.name; });
+  const commentsIdx = names.indexOf('gh_issue_view_comments');
+  const viewIdx = names.indexOf('gh_issue_view');
+  assert(commentsIdx < viewIdx, '--comments filter must precede plain view filter');
+});
+
+runTest('gh_issue_view_comments: 4176 lines → 1201 with separator', function () {
+  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view_comments'; });
+  const lines = Array.from({ length: 4176 }, function (_, i) { return 'comment ' + i; });
+  const r = applyFilter(lines, filter);
+  assert(r.lines.length === 1201, 'expected 1201, got ' + r.lines.length);
+  assert(r.lines[600].indexOf('omitted') !== -1, 'separator missing');
+});
+
+runTest('gh_issue_view: 38-line real-size not truncated (max_lines:60)', function () {
+  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
+  const lines = Array.from({ length: 38 }, function (_, i) { return 'field:' + i; });
+  const r = applyFilter(lines, filter);
+  assert(r.lines.length === 38, 'expected 38 unchanged, got ' + r.lines.length);
+});
+
+runTest('gh_issue_view: 90-line input capped to 60', function () {
+  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
+  const lines = Array.from({ length: 90 }, function (_, i) { return 'line ' + i; });
+  const r = applyFilter(lines, filter);
+  assert(r.lines.length === 60, 'expected 60, got ' + r.lines.length);
+});
+
+runTest('gh_issue_list: truncates lines at 120 chars', function () {
+  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_list'; });
+  const lines = [{ length: 200 }].map(function () { return 'x'.repeat(200); });
+  const r = applyFilter(lines, filter);
+  assert(r.lines[0].length === 120, 'expected 120, got ' + r.lines[0].length);
+});
+
+runTest('gh_run_list: max_lines:20 applies', function () {
+  const filter = ghFilters.find(function (d) { return d.name === 'gh_run_list'; });
+  const lines = Array.from({ length: 50 }, function (_, i) { return 'run ' + i; });
+  const r = applyFilter(lines, filter);
+  assert(r.lines.length === 20, 'expected 20, got ' + r.lines.length);
+});
+
+runTest('match_command routing: --comments before view, pr before pr-create', function () {
+  function findMatch(cmd) {
+    for (var i = 0; i < ghFilters.length; i++) {
+      if (new RegExp(ghFilters[i].match_command).test(cmd)) return ghFilters[i].name;
+    }
+    return null;
+  }
+  assert(findMatch('gh issue view 115 --comments') === 'gh_issue_view_comments', 'wrong match for --comments');
+  assert(findMatch('gh issue view 115') === 'gh_issue_view', 'wrong match for plain view');
+  assert(findMatch('gh issue list') === 'gh_issue_list');
+  assert(findMatch('gh issue create') === 'gh_issue_create');
+  assert(findMatch('gh pr view 5') === 'gh_pr_view');
+  assert(findMatch('gh pr list') === 'gh_pr_list');
+  assert(findMatch('gh pr create') === 'gh_pr_create');
+  assert(findMatch('gh run view 123') === 'gh_run_view');
+  assert(findMatch('gh run list --limit 10') === 'gh_run_list');
+  assert(findMatch('gh workflow list') === 'gh_workflow');
+  assert(findMatch('gh release list') === 'gh_release');
+});
+
+// ── Section 6: run.js — INTEGRATION (real process spawning) ──────────────────
+
+process.stdout.write('\n[run.js] Integration tests (real process spawning)\n');
+
+function runRunJs(args) {
+  const result = spawnSync('node', [path.join(FILTER_DIR, 'run.js'), '--'].concat(args), {
+    encoding: 'utf8',
+    cwd: PROJECT_ROOT
+  });
+  return { stdout: result.stdout || '', stderr: result.stderr || '', status: result.status };
+}
+
+runTest('run.js -- git status: exits 0 and prints MAIS-FILTER footer', function () {
+  const r = runRunJs(['git', 'status']);
+  assert(r.status === 0, 'exit code: ' + r.status + '\n' + r.stderr);
+  assert(r.stdout.includes('[MAIS-FILTER:'), 'no filter footer in output');
+});
+
+runTest('run.js -- git log --oneline -5: exits 0 with footer', function () {
+  const r = runRunJs(['git', 'log', '--oneline', '-5']);
+  assert(r.status === 0, 'exit code: ' + r.status);
+  assert(r.stdout.includes('[MAIS-FILTER:'), 'no filter footer');
+});
+
+runTest('run.js single-argv split: "git status --porcelain" as one string', function () {
+  // Simulate what hook.js passes via shell (entire command as one arg)
+  const result = spawnSync('node', [path.join(FILTER_DIR, 'run.js'), '--', 'git status --porcelain'], {
+    encoding: 'utf8',
+    cwd: PROJECT_ROOT
+  });
+  assert(result.status === 0, 'ENOENT regression: exit ' + result.status + '\n' + result.stderr);
+  assert(result.stdout.includes('[MAIS-FILTER:'), 'no footer (filter not applied)');
+});
+
+runTest('run.js -- unknown command: no filter, exits with command exit code', function () {
+  const r = runRunJs(['node', '--version']);
+  assert(r.status === 0, 'node --version should exit 0');
+  // No filter → no MAIS-FILTER footer (node_mais_script only matches node .claude/ scripts)
+  // stdout should contain the node version
+  assert(r.stdout.trim().length > 0, 'expected some output');
+});
+
+// ── Section 7: analytics.js — UNIT ───────────────────────────────────────────
+
+process.stdout.write('\n[analytics.js] Unit tests\n');
+
+const STATS_FILE = path.join(PROJECT_ROOT, '.claude/Framework/temp/filter-stats-TEST.jsonl');
+
+// Patch STATS_FILE path for isolated test
+const analyticsSrc = fs.readFileSync(path.join(FILTER_DIR, 'analytics.js'), 'utf8');
+const testAnalyticsSrc = analyticsSrc.replace(
+  /var STATS_FILE = .*?;/,
+  'var STATS_FILE = ' + JSON.stringify(STATS_FILE) + ';'
+);
+const tmpAnalyticsPath = path.join(PROJECT_ROOT, '.claude/Framework/temp/analytics-test-shim.js');
+fs.mkdirSync(path.dirname(tmpAnalyticsPath), { recursive: true });
+fs.writeFileSync(tmpAnalyticsPath, testAnalyticsSrc, 'utf8');
+delete require.cache[require.resolve(tmpAnalyticsPath)];
+const analytics = require(tmpAnalyticsPath);
+
+// Cleanup before test
+if (fs.existsSync(STATS_FILE)) fs.unlinkSync(STATS_FILE);
+
+runTest('gain() on empty file returns zero stats', function () {
+  const g = analytics.gain();
+  assert(g.count === 0, 'expected 0, got ' + g.count);
+  assert(g.avg_pct === 0);
+  assert(Array.isArray(g.top_commands) && g.top_commands.length === 0);
+});
+
+runTest('append() writes entry to JSONL', function () {
+  analytics.append({ ts: '2026-01-01T00:00:00Z', cmd: 'git', orig_lines: 100, filt_lines: 20, pct: 80, short_circuited: false });
+  assert(fs.existsSync(STATS_FILE), 'JSONL file not created');
+  const lines = fs.readFileSync(STATS_FILE, 'utf8').split('\n').filter(Boolean);
+  assert(lines.length === 1, 'expected 1 entry, got ' + lines.length);
+});
+
+runTest('gain() computes avg_pct and top_commands after append', function () {
+  analytics.append({ ts: '2026-01-01T00:00:01Z', cmd: 'npm', orig_lines: 200, filt_lines: 40, pct: 80, short_circuited: false });
+  analytics.append({ ts: '2026-01-01T00:00:02Z', cmd: 'git', orig_lines: 50, filt_lines: 10, pct: 80, short_circuited: false });
+  const g = analytics.gain();
+  assert(g.count === 3, 'expected 3 entries, got ' + g.count);
+  assert(g.avg_pct === 80, 'expected avg 80, got ' + g.avg_pct);
+  assert(g.top_commands.length > 0, 'no top_commands');
+});
+
+runTest('append() never throws on bad data', function () {
+  analytics.append(null);
+  analytics.append({ pct: 'not-a-number' });
+  // No throw = pass
+});
+
+// Cleanup shim + test file
+try {
+  fs.unlinkSync(STATS_FILE);
+  fs.unlinkSync(tmpAnalyticsPath);
+} catch (_e) {}
+
+// ── Summary ───────────────────────────────────────────────────────────────────
+
+process.stdout.write('\n');
+if (testsFailed > 0) {
+  process.stdout.write('[FAIL] ' + testsFailed + ' failures:\n');
+  failures.forEach(function (f) {
+    process.stdout.write('  - ' + f.name + ': ' + f.error + '\n');
+  });
+}
+process.stdout.write('Results: ' + testsPassed + '/' + testsRun + ' passed');
+if (testsFailed > 0) process.stdout.write(', ' + testsFailed + ' FAILED');
+process.stdout.write('\n');
+
+process.exit(testsFailed > 0 ? 1 : 0);

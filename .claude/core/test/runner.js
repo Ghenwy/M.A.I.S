@@ -28,10 +28,11 @@
  * v2.27: Added gradeReportBridge suite -- LLM grading bridge (69 suites)
  * v2.28: Added gate contracts suite -- fail-closed hardening coverage (70 suites)
  * v2.29: Added agentStudioDashboard suite + mais-agent-studio GROUP_PRESET (71 suites)
+ * v2.30: Added outputFilter suite -- 54 tests: unit, smoke, integration, functional, E2E (72 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
- * @version 2.29.0
+ * @version 2.30.0
  */
 
 const fs = require('fs');
@@ -168,6 +169,11 @@ const TEST_SUITES = {
   scripts: {
     name: 'CLI Scripts',
     path: 'scripts/scripts.test.js',
+    critical: true
+  },
+  outputFilter: {
+    name: 'Output Filter Engine',
+    path: 'scripts/output-filter.test.js',
     critical: true
   },
   integration: {
