@@ -75,7 +75,10 @@ function createOptionalJwtMiddleware() {
   return createJwtAuthMiddleware();
 }
 
-const jwtMiddleware = createOptionalJwtMiddleware();
+// C-01: Declared at module scope but initialized lazily inside configureServer.
+// Module-level evaluation would throw during `npm run build` (NODE_ENV=production,
+// no JWT_SECRET) because the build process imports this module without starting a server.
+let jwtMiddleware: ReturnType<typeof createOptionalJwtMiddleware> = null;
 
 function handleAgentEvalSummary(maisRoot: string) {
   return async (ctx: Parameters<RouteHandler>[0]) => {
@@ -238,6 +241,8 @@ export function viteFilesystemPlugin(): Plugin {
       );
     },
     configureServer(server) {
+      // C-01: Initialize JWT middleware here (server context only, not during build).
+      jwtMiddleware = createOptionalJwtMiddleware();
       agentEvalSummaryHandler = handleAgentEvalSummary(maisRoot);
 
       // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown
