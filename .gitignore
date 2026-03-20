@@ -93,18 +93,15 @@ debug_*
 
 # Remote workspace configuration (server-specific credentials)
 .claude/core/playBooks/remote-workspace-setup.md
-.claude/Framework/temp/develop2-*
+
+# Temp directory — all runtime artifacts (never versioned)
+.claude/Framework/temp/
 
 # Runtime audit and heartbeat logs (append-only, not versioned)
 .claude/Framework/logs/mais-audit.jsonl
 .claude/Framework/logs/recovery-log.jsonl
 .claude/Framework/logs/agent-comms.jsonl
 .claude/Framework/logs/agent-heartbeat.jsonl
-
-# Bot IPC runtime state (pid, sync state, audit log — machine-local)
-.claude/Framework/temp/bot-ipc/
-.claude/Framework/temp/status-line-state.json
-.claude/Framework/temp/github-audit.jsonl
 
 # Scope matrix learning data (regenerable per session)
 .claude/core/scopeMatrix/learning-data.json
@@ -145,9 +142,6 @@ webos/coverage/
 webos/test-results/
 test-results/
 webos/e2e/screenshots/
-
-# Mock service logs (prevent runaway growth)
-.claude/Framework/temp/*.log
 
 # Stryker mutation testing reports (HTML + temp files)
 webos/mutation-reports/
