@@ -2,7 +2,7 @@
 // Unit tests for ToolMetaNormalizer shared utilities.
 // BDD format: describe + it('should...'). AAA pattern.
 // Pure functions — no I/O, no mocks required.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   normalizeToolMeta,
   inferToolKind,
@@ -10,6 +10,7 @@ import {
   deriveToolSummary,
   normalizeGroupKey,
 } from '../ToolMetaNormalizer';
+import { initSkillRegistry } from '../SkillRegistry';
 
 // ─── normalizeToolMeta ──────────────────────────────────────────────────────
 
@@ -92,6 +93,41 @@ describe('inferToolKind()', () => {
   it('should return "tool" when input is null or not an object', () => {
     expect(inferToolKind('SomeTool', null)).toBe('tool');
     expect(inferToolKind('SomeTool', 'string input')).toBe('tool');
+  });
+});
+
+// ─── inferToolKind — skill detection ────────────────────────────────────────
+
+describe('inferToolKind() — skill detection', () => {
+  beforeEach(() => {
+    initSkillRegistry(['mais-git-sync', 'mais-context', 'mais-learn']);
+  });
+
+  afterEach(() => {
+    initSkillRegistry([]); // reset to avoid contaminating other suites
+  });
+
+  it('should return "skill" for mais-git-sync when registry is populated', () => {
+    expect(inferToolKind('mais-git-sync', {})).toBe('skill');
+  });
+
+  it('should return "skill" for mais-context when registry is populated', () => {
+    expect(inferToolKind('mais-context', {})).toBe('skill');
+  });
+
+  it('should return "tool" for Bash (not in skill registry)', () => {
+    expect(inferToolKind('Bash', { command: 'ls' })).toBe('tool');
+  });
+
+  it('should return "agent" for Agent even with skill registry populated', () => {
+    expect(inferToolKind('Agent', { subagent_type: 'mais_back_one' })).toBe('agent');
+  });
+
+  it('should return "tool" for mais-git-sync when registry is empty (graceful degradation)', () => {
+    // Arrange: override to empty registry
+    initSkillRegistry([]);
+    // Act + Assert
+    expect(inferToolKind('mais-git-sync', {})).toBe('tool');
   });
 });
 

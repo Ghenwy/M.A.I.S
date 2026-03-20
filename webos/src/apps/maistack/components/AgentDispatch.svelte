@@ -154,37 +154,65 @@
     <div class="dispatch-tools" aria-label="Tool groups">
       {#each toolGroups as group (group.groupKey)}
         {@const tone = groupTone(group)}
-        <span
-          class="dispatch-tool-chip"
-          class:dispatch-tool-chip--running={tone === 'running'}
-          class:dispatch-tool-chip--done={tone === 'done'}
-          class:dispatch-tool-chip--error={tone === 'error'}
-        >
-          <span class="dispatch-tool-icon" aria-hidden="true">
-            <svg
-              viewBox="0 0 12 12"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.2"
-              width="10"
-              height="10"
-            >
-              <circle cx="6" cy="6" r="2.5"/>
-              <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7"/>
-            </svg>
+        {#if group.toolKind === 'skill'}
+          <span
+            class="dispatch-tool-chip dispatch-tool-chip--skill"
+            class:dispatch-tool-chip--running={tone === 'running'}
+            class:dispatch-tool-chip--done={tone === 'done'}
+            class:dispatch-tool-chip--error={tone === 'error'}
+            title={group.displayName}
+          >
+            <span class="dispatch-tool-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="10" height="10" aria-hidden="true">
+                <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z"/>
+              </svg>
+            </span>
+            <span class="dispatch-tool-label">{group.displayName}</span>
+            <span class="dispatch-tool-skill-badge">SKILL</span>
+            {#if group.count > 1}
+              <span class="dispatch-tool-count">x{group.count}</span>
+            {/if}
+            {#if tone === 'running'}
+              <span class="dispatch-tool-spin" aria-hidden="true"></span>
+            {:else if tone === 'done'}
+              <span class="dispatch-tool-check" aria-hidden="true">&#10003;</span>
+            {:else}
+              <span class="dispatch-tool-error" aria-hidden="true">&#10005;</span>
+            {/if}
           </span>
-          <span class="dispatch-tool-label">{group.displayName}</span>
-          {#if group.count > 1}
-            <span class="dispatch-tool-count">x{group.count}</span>
-          {/if}
-          {#if tone === 'running'}
-            <span class="dispatch-tool-spin" aria-hidden="true"></span>
-          {:else if tone === 'done'}
-            <span class="dispatch-tool-check" aria-hidden="true">&#10003;</span>
-          {:else}
-            <span class="dispatch-tool-error" aria-hidden="true">&#10005;</span>
-          {/if}
-        </span>
+        {:else}
+          <span
+            class="dispatch-tool-chip"
+            class:dispatch-tool-chip--running={tone === 'running'}
+            class:dispatch-tool-chip--done={tone === 'done'}
+            class:dispatch-tool-chip--error={tone === 'error'}
+          >
+            <span class="dispatch-tool-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                width="10"
+                height="10"
+              >
+                <circle cx="6" cy="6" r="2.5"/>
+                <path d="M6 1v1M6 10v1M1 6h1M10 6h1M2.5 2.5l.7.7M8.8 8.8l.7.7M2.5 9.5l.7-.7M8.8 3.2l.7-.7"/>
+              </svg>
+            </span>
+            <span class="dispatch-tool-label">{group.displayName}</span>
+            {#if group.count > 1}
+              <span class="dispatch-tool-count">x{group.count}</span>
+            {/if}
+            {#if tone === 'running'}
+              <span class="dispatch-tool-spin" aria-hidden="true"></span>
+            {:else if tone === 'done'}
+              <span class="dispatch-tool-check" aria-hidden="true">&#10003;</span>
+            {:else}
+              <span class="dispatch-tool-error" aria-hidden="true">&#10005;</span>
+            {/if}
+          </span>
+        {/if}
       {/each}
     </div>
   {/if}

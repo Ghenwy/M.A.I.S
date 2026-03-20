@@ -3,6 +3,7 @@
 // Used by ChatEngine, CliStreamParser, and CliBackgroundWatcher.
 
 import type { ToolKind } from '../chat/Message';
+import { isSkill } from './SkillRegistry';
 
 export interface ToolMeta {
   rawName: string;
@@ -34,6 +35,8 @@ export function normalizeToolMeta(
 }
 
 export function inferToolKind(rawName: string, input: unknown): ToolKind {
+  if (isSkill(rawName)) return 'skill';
+
   if (rawName === 'Agent' || rawName === 'Task' || rawName.startsWith('Task')) {
     return 'agent';
   }

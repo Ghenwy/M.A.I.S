@@ -2,7 +2,7 @@
 // Pure types - no framework or infrastructure imports.
 
 export type Role = 'user' | 'assistant' | 'system';
-export type ToolKind = 'agent' | 'tool';
+export type ToolKind = 'agent' | 'tool' | 'skill';
 export type ToolStatus = 'running' | 'done' | 'error' | 'cancelled';
 
 export interface ToolGroup {
@@ -15,6 +15,7 @@ export interface ToolGroup {
   cancelledCount: number;
   status: ToolStatus;
   toolIds: string[];
+  toolKind?: ToolKind;
 }
 
 export interface ToolUse {

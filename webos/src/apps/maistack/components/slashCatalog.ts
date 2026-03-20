@@ -1,4 +1,5 @@
 import { getNativeCommands } from '../domain/commands/NativeCommandRegistry';
+import { initSkillRegistry } from '../domain/shared/SkillRegistry';
 
 export type SlashItemType = 'skill' | 'command' | 'native';
 
@@ -94,6 +95,8 @@ async function loadSlashCatalogInternal(fetchImpl: typeof fetch): Promise<SlashC
 
   const items = new Map<string, SlashCatalogItem>();
 
+  const skillNames: string[] = [];
+
   for (const skill of skillsIndex?.skills ?? []) {
     const name = toSkillName(skill);
     if (!name) continue;
@@ -103,7 +106,10 @@ async function loadSlashCatalogInternal(fetchImpl: typeof fetch): Promise<SlashC
       description: normalizeDescription(skill.description || skill.purpose, 'Framework skill'),
       type: 'skill',
     });
+    skillNames.push(name);
   }
+
+  initSkillRegistry(skillNames);
 
   for (const command of contextTreeIndex?.commands ?? []) {
     const name = command.name?.trim();

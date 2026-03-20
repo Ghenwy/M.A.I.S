@@ -490,6 +490,7 @@ export class ChatEngine {
           cancelledCount: status === 'cancelled' ? 1 : 0,
           status,
           toolIds: [tool.id],
+          toolKind: tool.kind,
         });
         continue;
       }
