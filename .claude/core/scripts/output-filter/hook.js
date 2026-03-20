@@ -80,6 +80,8 @@ function isPassthrough(command) {
   // Quoted multi-word args: splitting by whitespace would mangle them.
   // e.g. git commit -m "fix: something with spaces"
   if (/"[^"]*\s[^"]*"/.test(command)) return true;
+  // --json flag: Claude needs the full structured JSON to parse it. Never truncate.
+  if (/ --json/.test(command)) return true;
   return false;
 }
 
