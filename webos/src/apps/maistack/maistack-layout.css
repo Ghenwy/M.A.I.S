@@ -31,6 +31,11 @@
   min-height: 0;
 }
 
+/* Tab bar — sits between MaiStackHeader and maistack-body, hidden when single tab */
+.maistack-tabbar {
+  flex-shrink: 0;
+}
+
 /* Collapsible run panel */
 .maistack-run-panel {
   height: 200px;

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 16:58 UTC                                                                   Total Commits: 703  
+|  Generated: 2026-03-20 17:09 UTC                                                                   Total Commits: 704  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 703 commits | 246 features | 204 fixes | Last: 20 mar 2026
+[R] 704 commits | 246 features | 204 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   167 commits  (23.9/day)
-|     Last 30d:  656 commits  (21.9/day)
-|     Last 90d:  703 commits  (7.8/day)
+|     Last 7d:   168 commits  (24.0/day)
+|     Last 30d:  657 commits  (21.9/day)
+|     Last 90d:  704 commits  (7.8/day)
 |
 +======================================================================================================================
 
@@ -181,7 +181,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (28)
+|   [~] CHORE (29)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -211,6 +211,7 @@
 |   [1164ca54] 20/03 - chore(webos): npm install + gitignore runtime state files
 |   [7a8dcf54] 20/03 - chore(config): remove desktopCommander MCP completely
 |   [1033d25d] 20/03 - chore(changelog): update CHANGELOG for permission mode selector fix
+|   [9f352d79] 20/03 - chore(changelog): update CHANGELOG for skill chip feature (issue #112)
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -314,7 +315,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 321/1000
+|                                   Auto-generated from git log | Lines: 322/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

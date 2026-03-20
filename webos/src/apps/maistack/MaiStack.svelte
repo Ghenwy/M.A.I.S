@@ -9,6 +9,10 @@
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import { forkConversation } from './domain/chat/MessageEditor';
+  import { TabManager } from './domain/tabs/TabManager';
+  import type { ConversationTab } from './domain/tabs/ConversationTab';
+  import { isCliFork, buildForkSendOptions } from './domain/tabs/ForkStrategy';
+  import TabBar from './components/TabBar.svelte';
   import type { SessionMeta } from './domain/sessions/SessionManager';
   import { SessionOrchestrator } from './domain/sessions/SessionOrchestrator';
   import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
@@ -96,6 +100,17 @@
   const sessionMgr = new SessionManager(MAIS_ROOT);
   const runLauncher = new RunLauncher();
 
+  // ── Tab management ───────────────────────────────────────────────────────────
+  // One ChatEngine + EngineEventProcessor per tab; provider is shared + swappable.
+  const tabManager = new TabManager({
+    createEngine: () => new ChatEngine(provider),
+    createEventProcessor: () => new EngineEventProcessor({ sessionManager: sessionMgr }),
+  });
+  const _rootTab = tabManager.createRootTab();
+  let tabs = $state<ConversationTab[]>([_rootTab]);
+  let activeTabId = $state<string>(_rootTab.id);
+  let activeTab = $derived(tabs.find((t) => t.id === activeTabId) ?? tabs[0]);
+
   // ── State ────────────────────────────────────────────────────────────────────
   let messages = $state<Message[]>([]);
   let sessions = $state<SessionMeta[]>([]);
@@ -132,10 +147,10 @@
   let compactPending = $state(false);
   let tokensBefore = $state(0);
 
-  // Derive engine from provider (must come after state declarations)
-  let engine = $derived(new ChatEngine(provider));
+  // Derive engine/processor from the active tab; sessionOrchestrator follows engine.
+  let engine = $derived(activeTab.engine);
   let sessionOrchestrator = $derived(new SessionOrchestrator({ sessionManager: sessionMgr, engine }));
-  let eventProcessor = $derived(new EngineEventProcessor({ sessionManager: sessionMgr }));
+  let eventProcessor = $derived(activeTab.eventProcessor);
 
   const activeModelLabel = $derived(deriveActiveModelLabel(providerConfig));
 
@@ -162,7 +177,8 @@
 
   // ── Chat engine event handling (via EngineEventProcessor) ─────────────────
   $effect(() => {
-    // Use derived values inside effect
+    // Capture tab context for this subscription lifetime.
+    const tabId = activeTabId;
     const currentEngine = engine;
     const currentEventProcessor = eventProcessor;
 
@@ -177,6 +193,14 @@
       messages = newState.messages;
       streamingMessageId = newState.streamingMessageId;
       chatError = newState.chatError;
+
+      // Persist state to tab for restoration on tab switch.
+      const tab = tabs.find((t) => t.id === tabId);
+      if (tab) {
+        tab.state.messages = newState.messages;
+        tab.state.streamingMessageId = newState.streamingMessageId;
+        tab.state.chatError = newState.chatError;
+      }
 
       // Reset compact state on error
       if (event.type === 'message:error') {
@@ -197,12 +221,18 @@
           messages = [...messages, buildCompactNotice(tokensBefore, messages, realTokenCount, activeSessionId)];
         }
       } else if (event.type === 'message:usage' && event.usage) {
-        // Real token count from CLI stream: sum input + output for context bar
         realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
+        if (tab) tab.state.realTokenCount = realTokenCount;
       }
 
       // Sync session state for ClaudeSessionId persistence + permissionMode tracking
       if (event.type === 'message:done' && event.sessionId && activeSessionId) {
+        // For fork tabs: capture the new CLI session ID on first message done.
+        if (tab && tab.type === 'fork' && tab.forkPending) {
+          tab.markForkComplete(event.sessionId);
+          tabs = [...tabs]; // Signal Svelte that tab metadata changed
+        }
+
         const idx = sessions.findIndex((s) => s.id === activeSessionId);
         if (idx !== -1) {
           const needsUpdate =
@@ -216,6 +246,10 @@
                 ? { ...s, claudeSessionId: event.sessionId, permissionMode }
                 : s
             );
+            // Also keep the tab's own claudeSessionId in sync for non-fork tabs
+            if (tab && !tab.forkPending) {
+              tab.claudeSessionId = event.sessionId;
+            }
           }
         }
       }
@@ -223,6 +257,14 @@
     return () => {
       unsubEngine();
     };
+  });
+
+  // ── Sync provider to all tab engines when provider changes ─────────────────
+  $effect(() => {
+    const currentProvider = provider;
+    for (const tab of tabs) {
+      tab.engine.setProvider(currentProvider);
+    }
   });
 
   // ── Session management (via SessionOrchestrator) ───────────────────────────
@@ -237,6 +279,11 @@
     );
     sessions = result.sessions;
     activeSessionId = result.activeSessionId;
+    // Keep the active tab's sessionId in sync with the MaiStack session.
+    const tab = tabs.find((t) => t.id === activeTabId);
+    if (tab && result.activeSessionId) {
+      tab.sessionId = result.activeSessionId;
+    }
     return result.activeSessionId!;
   }
 
@@ -318,6 +365,65 @@
     handleSend(newContent);
   }
 
+  // ── Tab handlers ──────────────────────────────────────────────────────────────
+  function handleCreateFork(): void {
+    try {
+      const { tab, warning } = tabManager.createForkTab();
+      // Snapshot current $state into root tab before switching
+      const prevTab = tabs.find((t) => t.id === activeTabId);
+      if (prevTab) {
+        prevTab.state.messages = messages;
+        prevTab.state.streamingMessageId = streamingMessageId;
+        prevTab.state.chatError = chatError;
+        prevTab.state.realTokenCount = realTokenCount;
+      }
+      tabs = [...tabManager.tabs];
+      activeTabId = tab.id;
+      messages = [...tab.state.messages];
+      streamingMessageId = null;
+      chatError = null;
+      realTokenCount = null;
+      activeSessionId = null; // Fork tab has no session until first message
+      if (warning) console.info('[MaiStack fork]', warning);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      chatError = msg === 'MAX_TABS_REACHED' ? 'Maximum tabs reached (3)' : msg;
+    }
+  }
+
+  function handleCloseTab(tabId: string): void {
+    tabManager.closeTab(tabId);
+    tabs = [...tabManager.tabs];
+    const newActive = tabManager.getActiveTab();
+    if (!newActive) return;
+    activeTabId = newActive.id;
+    messages = [...newActive.state.messages];
+    streamingMessageId = newActive.state.streamingMessageId;
+    chatError = newActive.state.chatError;
+    realTokenCount = newActive.state.realTokenCount;
+    activeSessionId = newActive.sessionId;
+  }
+
+  function handleActivateTab(tabId: string): void {
+    // Save current $state to the departing tab
+    const prev = tabs.find((t) => t.id === activeTabId);
+    if (prev) {
+      prev.state.messages = messages;
+      prev.state.streamingMessageId = streamingMessageId;
+      prev.state.chatError = chatError;
+      prev.state.realTokenCount = realTokenCount;
+    }
+    tabManager.setActiveTab(tabId);
+    activeTabId = tabId;
+    const newTab = tabs.find((t) => t.id === tabId);
+    if (!newTab) return;
+    messages = [...newTab.state.messages];
+    streamingMessageId = newTab.state.streamingMessageId;
+    chatError = newTab.state.chatError;
+    realTokenCount = newTab.state.realTokenCount;
+    activeSessionId = newTab.sessionId;
+  }
+
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
     if (isStreaming) return;
@@ -347,7 +453,17 @@
     }
 
     try {
-      const sendOpts = buildSendOptions(sessions, convId, permissionMode) ?? { permissionMode };
+      const currentTab = tabs.find((t) => t.id === activeTabId);
+      let sendOpts = buildSendOptions(sessions, convId, permissionMode) ?? { permissionMode };
+
+      // Fork first-message: attach --fork-session for CLI providers.
+      if (currentTab?.type === 'fork' && currentTab.forkPending) {
+        if (isCliFork(providerConfig.activeProvider)) {
+          sendOpts = buildForkSendOptions(currentTab.parentClaudeSessionId, permissionMode);
+        }
+        // API providers: messages already snapshotted in-memory — no special opts needed.
+      }
+
       await engine.sendMessage(text, convId, sendOpts);
     } catch {
       // ChatEngine emits message:error event; reset compact state on failure
@@ -447,10 +563,8 @@
   });
 
   onDestroy(() => {
-    // unsubTheme + unsubEngine are managed by $effect (auto-cleaned on destroy).
-    if (activeSessionId) {
-      engine.cancelMessage(activeSessionId);
-    }
+    // $effect auto-cleans unsubEngine. Destroy all tab engines.
+    tabManager.destroyAll();
   });
 
   const isStreaming = $derived(streamingMessageId !== null);
@@ -498,8 +612,19 @@
       onPermissionModeChange={handlePermissionModeChange}
     />
 
+    <div class="maistack-tabbar">
+      <TabBar
+        {tabs}
+        {activeTabId}
+        canCreateFork={tabManager.canCreateFork()}
+        onCreateFork={handleCreateFork}
+        onCloseTab={handleCloseTab}
+        onActivateTab={handleActivateTab}
+      />
+    </div>
+
     <div class="maistack-body">
-      {#key activeSessionId ?? 'empty-session'}
+      {#key activeTabId}
         <ChatPanel
           {messages}
           {streamingMessageId}
