@@ -22,6 +22,7 @@
   aria-selected={selectedPath === node.path}
   aria-level={node.depth + 1}
   data-node-path={node.path}
+  data-testid="file-tree-entry"
 >
   <button
     class="file-tree-node-btn"

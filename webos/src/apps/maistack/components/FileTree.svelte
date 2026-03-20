@@ -162,7 +162,7 @@
   onMount(loadRoot);
 </script>
 
-<div class="file-tree" role="region" aria-label="File tree" oncontextmenu={onContextMenu}>
+<div class="file-tree" role="region" aria-label="File tree" oncontextmenu={onContextMenu} data-testid="file-tree">
   <FileTreeToolbar loading={loading} onRefresh={loadRoot} />
 
   <FileTreeStateView

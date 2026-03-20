@@ -46,6 +46,16 @@ export default defineConfig({
         'src/apps/**/fileAssociations.ts',
         // App-specific non-logic files
         'src/apps/system-monitor/SystemMetrics.ts',
+        // Example/template files — not production logic, not unit-testable
+        'src/middleware/auth-middleware.example.ts',
+        // E2E spec — runs under Playwright, not vitest jsdom
+        'src/apps/maistack/e2e/maistack.spec.ts',
+        // Test utility — not production code
+        'src/__tests__/utils/testHelpers.ts',
+        // Svelte 5 rune composables in .ts files — require Svelte compiler context
+        // not available in vitest jsdom. Tested indirectly via adapter/component tests.
+        'src/apps/maistack/providers/useGitState.ts',
+        'src/apps/mais-dashboard/components/plan/usePlans.ts',
       ],
       // Generate coverage report even when tests fail
       reportOnFailure: true,

@@ -3,87 +3,127 @@ import { PANEL_LOADERS, getPanelIdsForTab } from '../PanelRegistry';
 
 describe('PanelRegistry', () => {
   describe('PANEL_LOADERS', () => {
-    it('should export PANEL_LOADERS object', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS).toBeDefined();
-      expect(typeof PANEL_LOADERS).toBe('object');
-    });
-
-    it('should have overview-observatory panel', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['overview-observatory']).toBeDefined();
-      expect(typeof PANEL_LOADERS['overview-observatory']).toBe('function');
-    });
-
-    it('should have all memory tab panels registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['memory-explorer']).toBeDefined();
-      expect(PANEL_LOADERS['memory-cascade']).toBeDefined();
-      expect(PANEL_LOADERS['memory-economics']).toBeDefined();
-    });
-
-    it('should have all agents tab panels registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['agents-roster']).toBeDefined();
-      expect(PANEL_LOADERS['agents-insights']).toBeDefined();
-      expect(PANEL_LOADERS['agents-activity']).toBeDefined();
-    });
-
-    it('should have plans-analytics panel', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['plans-analytics']).toBeDefined();
-    });
-
-    it('should have all intelligence tab panels registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['intel-engine']).toBeDefined();
-      expect(PANEL_LOADERS['intel-remediation']).toBeDefined();
-      expect(PANEL_LOADERS['intel-session']).toBeDefined();
-      expect(PANEL_LOADERS['intel-report']).toBeDefined();
-    });
-
-    it('should have all quality tab panels registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['quality-cleancode']).toBeDefined();
-      expect(PANEL_LOADERS['quality-benchmark']).toBeDefined();
-      expect(PANEL_LOADERS['quality-studio']).toBeDefined();
-    });
-
-    it('should have all tools tab panels registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['tools-terminal']).toBeDefined();
-      expect(PANEL_LOADERS['tools-telegram']).toBeDefined();
-      expect(PANEL_LOADERS['tools-alerts']).toBeDefined();
-    });
-
-    it('should have github-panel registered', () => {
-      // Arrange & Act & Assert
-      expect(PANEL_LOADERS['github-panel']).toBeDefined();
-    });
-
-    it('should have at least 16 panels registered', () => {
+    it('should have exactly 19 panels registered', () => {
       // Arrange & Act
       const panelCount = Object.keys(PANEL_LOADERS).length;
 
       // Assert
-      expect(panelCount).toBeGreaterThanOrEqual(16);
+      expect(panelCount).toBe(19);
     });
 
-    it('should return functions for all loaders', () => {
-      // Arrange & Act & Assert
-      Object.values(PANEL_LOADERS).forEach((loader) => {
-        expect(typeof loader).toBe('function');
+    it('should have overview-observatory loader as a function', () => {
+      // Arrange & Act
+      const loader = PANEL_LOADERS['overview-observatory'];
+
+      // Assert
+      expect(typeof loader).toBe('function');
+    });
+
+    it('should have all 3 memory tab panels as functions', () => {
+      // Arrange
+      const memoryPanels = ['memory-explorer', 'memory-cascade', 'memory-economics'];
+
+      // Act & Assert
+      memoryPanels.forEach((id) => {
+        expect(typeof PANEL_LOADERS[id]).toBe('function');
       });
     });
 
-    it('should have consistent naming convention (kebab-case)', () => {
+    it('should have all 3 agents tab panels as functions', () => {
+      // Arrange
+      const agentsPanels = ['agents-roster', 'agents-insights', 'agents-activity'];
+
+      // Act & Assert
+      agentsPanels.forEach((id) => {
+        expect(typeof PANEL_LOADERS[id]).toBe('function');
+      });
+    });
+
+    it('should have plans-analytics loader as a function', () => {
+      // Arrange & Act
+      const loader = PANEL_LOADERS['plans-analytics'];
+
+      // Assert
+      expect(typeof loader).toBe('function');
+    });
+
+    it('should have all 4 intelligence tab panels as functions', () => {
+      // Arrange
+      const intelPanels = ['intel-engine', 'intel-remediation', 'intel-session', 'intel-report'];
+
+      // Act & Assert
+      intelPanels.forEach((id) => {
+        expect(typeof PANEL_LOADERS[id]).toBe('function');
+      });
+    });
+
+    it('should have all 3 quality tab panels as functions', () => {
+      // Arrange
+      const qualityPanels = ['quality-cleancode', 'quality-benchmark', 'quality-studio'];
+
+      // Act & Assert
+      qualityPanels.forEach((id) => {
+        expect(typeof PANEL_LOADERS[id]).toBe('function');
+      });
+    });
+
+    it('should have all 3 tools tab panels as functions', () => {
+      // Arrange
+      const toolsPanels = ['tools-terminal', 'tools-telegram', 'tools-alerts'];
+
+      // Act & Assert
+      toolsPanels.forEach((id) => {
+        expect(typeof PANEL_LOADERS[id]).toBe('function');
+      });
+    });
+
+    it('should have github-panel loader as a function', () => {
+      // Arrange & Act
+      const loader = PANEL_LOADERS['github-panel'];
+
+      // Assert
+      expect(typeof loader).toBe('function');
+    });
+
+    it('should not have any non-function values', () => {
+      // Arrange & Act
+      const loaderValues = Object.values(PANEL_LOADERS);
+
+      // Assert
+      loaderValues.forEach((value) => {
+        expect(typeof value).toBe('function');
+      });
+    });
+
+    it('should follow kebab-case naming for all panel IDs', () => {
       // Arrange & Act
       const panelIds = Object.keys(PANEL_LOADERS);
 
       // Assert
       panelIds.forEach((id) => {
         expect(id).toMatch(/^[a-z]+-[a-z]+(-[a-z]+)?$/);
+        // Verify no underscores, no camelCase, no uppercase
+        expect(id).not.toMatch(/_|[A-Z]/);
       });
+    });
+
+    it('should not have empty string keys', () => {
+      // Arrange & Act
+      const panelIds = Object.keys(PANEL_LOADERS);
+
+      // Assert
+      panelIds.forEach((id) => {
+        expect(id.length).toBeGreaterThan(0);
+      });
+    });
+
+    it('should have unique panel IDs', () => {
+      // Arrange & Act
+      const panelIds = Object.keys(PANEL_LOADERS);
+      const uniqueIds = new Set(panelIds);
+
+      // Assert
+      expect(panelIds.length).toBe(uniqueIds.size);
     });
   });
 

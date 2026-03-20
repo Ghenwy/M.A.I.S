@@ -65,7 +65,7 @@
 
   <!-- Operation error banner -->
   {#if s.opError}
-    <div class="git-op-error" role="alert">{s.opError}</div>
+    <div class="git-op-error" role="alert" data-testid="git-feedback">{s.opError}</div>
   {/if}
 
   <!-- Content -->

@@ -11,7 +11,7 @@
   const { gitStatus, onStage, onUnstage, onViewDiff, opLoading }: Props = $props();
 </script>
 
-<div class="git-status-panel">
+<div class="git-status-panel" data-testid="git-status-panel">
   {#if gitStatus.staged.length > 0}
     <div class="git-section">
       <div class="git-section-header">Staged ({gitStatus.staged.length})</div>

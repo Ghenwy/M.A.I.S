@@ -104,6 +104,7 @@
     onclick={onOpenProviderSettings}
     aria-label="Configure AI provider: {activeProviderLabel}"
     title="Configure AI provider"
+    data-testid="active-provider-badge"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
       <circle cx="12" cy="12" r="3"/>

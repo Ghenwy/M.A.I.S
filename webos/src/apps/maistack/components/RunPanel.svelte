@@ -101,6 +101,7 @@
           role="log"
           aria-label="Process output for {selectedProcess.command}"
           aria-live="polite"
+          data-testid="run-output"
         >
           <div class="run-output-header">
             <code class="run-output-cmd">{selectedProcess.command} {selectedProcess.args.join(' ')}</code>
