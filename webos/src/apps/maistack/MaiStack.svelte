@@ -56,6 +56,7 @@
     fetchGitBranch,
   } from './domain/useMaiStackEffects';
   import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
+  import { enqueue, dequeue, canEnqueue } from './domain/queue/MessageQueue';
 
   interface Props {
     bus: EventBus;
@@ -146,6 +147,7 @@
   let realTokenCount = $state<number | null>(null); // null = no real data, use estimate
   let compactPending = $state(false);
   let tokensBefore = $state(0);
+  let messageQueue = $state<string[]>([]);
 
   // Derive engine/processor from the active tab; sessionOrchestrator follows engine.
   let engine = $derived(activeTab.engine);
@@ -220,6 +222,7 @@
           compactPending = false;
           messages = [...messages, buildCompactNotice(tokensBefore, messages, realTokenCount, activeSessionId)];
         }
+        processNextQueued();
       } else if (event.type === 'message:usage' && event.usage) {
         realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
         if (tab) tab.state.realTokenCount = realTokenCount;
@@ -376,6 +379,7 @@
         prevTab.state.streamingMessageId = streamingMessageId;
         prevTab.state.chatError = chatError;
         prevTab.state.realTokenCount = realTokenCount;
+        prevTab.state.queuedMessages = [...messageQueue];
       }
       tabs = [...tabManager.tabs];
       activeTabId = tab.id;
@@ -383,11 +387,15 @@
       streamingMessageId = null;
       chatError = null;
       realTokenCount = null;
+      messageQueue = [];
       activeSessionId = null; // Fork tab has no session until first message
       if (warning) console.info('[MaiStack fork]', warning);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      chatError = msg === 'MAX_TABS_REACHED' ? 'Maximum tabs reached (3)' : msg;
+      chatError =
+        msg === 'MAX_TABS_REACHED' ? 'Maximum tabs reached (3)' :
+        msg === 'NO_SESSION_TO_FORK' ? 'Send a message first to start a conversation before forking.' :
+        msg;
     }
   }
 
@@ -401,6 +409,7 @@
     streamingMessageId = newActive.state.streamingMessageId;
     chatError = newActive.state.chatError;
     realTokenCount = newActive.state.realTokenCount;
+    messageQueue = [...newActive.state.queuedMessages];
     activeSessionId = newActive.sessionId;
   }
 
@@ -412,6 +421,7 @@
       prev.state.streamingMessageId = streamingMessageId;
       prev.state.chatError = chatError;
       prev.state.realTokenCount = realTokenCount;
+      prev.state.queuedMessages = [...messageQueue];
     }
     tabManager.setActiveTab(tabId);
     activeTabId = tabId;
@@ -421,6 +431,7 @@
     streamingMessageId = newTab.state.streamingMessageId;
     chatError = newTab.state.chatError;
     realTokenCount = newTab.state.realTokenCount;
+    messageQueue = [...newTab.state.queuedMessages];
     activeSessionId = newTab.sessionId;
   }
 
@@ -504,6 +515,30 @@
     }
     streamingMessageId = null;
     compactPending = false;
+    processNextQueued();
+  }
+
+  // ── Message queue ──────────────────────────────────────────────────────────────
+  function syncQueueToTab(): void {
+    const tab = tabs.find((t) => t.id === activeTabId);
+    if (tab) tab.state.queuedMessages = [...messageQueue];
+  }
+
+  function handleQueue(text: string): boolean {
+    if (!canEnqueue(messageQueue, text)) return false;
+    messageQueue = enqueue(messageQueue, text);
+    syncQueueToTab();
+    return true;
+  }
+
+  function processNextQueued(): void {
+    if (messageQueue.length === 0) return;
+    const result = dequeue(messageQueue);
+    messageQueue = result.rest;
+    syncQueueToTab();
+    if (result.next) {
+      queueMicrotask(() => handleSend(result.next!));
+    }
   }
 
   // ── Run panel controls ────────────────────────────────────────────────────────
@@ -635,6 +670,8 @@
       <InputBar
         onSend={handleSend}
         onStop={handleStop}
+        onQueue={handleQueue}
+        queueSize={messageQueue.length}
         disabled={loadingSession}
         streaming={isStreaming}
         {gitBranch}

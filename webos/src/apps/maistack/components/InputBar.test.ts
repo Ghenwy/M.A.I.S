@@ -116,7 +116,7 @@ describe('InputBar', () => {
 
     expect(target.querySelector('.input-bar-card--streaming')).not.toBeNull();
     expect(target.querySelector('.input-bar-action--stop')?.textContent).toContain('Stop');
-    expect(target.textContent).toContain('Streaming response');
+    expect(target.textContent).toContain('Streaming');
 
     unmount(app);
   });

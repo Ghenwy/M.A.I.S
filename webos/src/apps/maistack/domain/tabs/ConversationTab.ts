@@ -48,6 +48,7 @@ export class ConversationTab {
       streamingMessageId: null,
       chatError: null,
       realTokenCount: null,
+      queuedMessages: [],
     };
   }
 
@@ -68,6 +69,7 @@ export class ConversationTab {
       streamingMessageId: null,
       chatError: null,
       realTokenCount: null,
+      queuedMessages: [],
     };
   }
 }

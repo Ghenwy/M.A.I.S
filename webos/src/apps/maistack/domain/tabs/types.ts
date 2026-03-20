@@ -10,4 +10,5 @@ export interface TabState {
   streamingMessageId: string | null;
   chatError: string | null;
   realTokenCount: number | null;
+  queuedMessages: string[];
 }

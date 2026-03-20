@@ -11,6 +11,8 @@
   interface Props {
     onSend: (text: string) => void;
     onStop: () => void;
+    onQueue?: (text: string) => boolean;
+    queueSize?: number;
     disabled?: boolean;
     streaming?: boolean;
     submitOnEnter?: boolean;
@@ -24,6 +26,8 @@
   const {
     onSend,
     onStop,
+    onQueue = undefined,
+    queueSize = 0,
     disabled = false,
     streaming = false,
     submitOnEnter = false,
@@ -45,6 +49,7 @@
   let autocompleteAnchor = $state({ top: 0, left: 0, bottom: 0, width: 0 });
 
   const canSend = $derived(value.trim().length > 0 && !streaming && !disabled);
+  const canQueue = $derived(value.trim().length > 0 && streaming);
 
   interface SlashToken {
     query: string;
@@ -145,6 +150,17 @@
     onSend(text);
   }
 
+  function queueMessage() {
+    const text = value.trim();
+    if (!text || !streaming || !onQueue) return;
+    const accepted = onQueue(text);
+    if (!accepted) return;
+    value = '';
+    showAutocomplete = false;
+    slashQuery = '';
+    if (textareaEl) textareaEl.style.height = `${MIN_HEIGHT_PX}px`;
+  }
+
   function handleKeydown(e: KeyboardEvent) {
     const isMod = e.ctrlKey || e.metaKey;
 
@@ -152,6 +168,13 @@
       if (e.key === 'Enter' || e.key === 'Escape') {
         e.preventDefault();
       }
+      return;
+    }
+
+    // Queue during streaming: Ctrl/Cmd+Enter
+    if (streaming && isMod && e.key === 'Enter') {
+      e.preventDefault();
+      queueMessage();
       return;
     }
 
@@ -171,7 +194,7 @@
     submitOnEnter ? 'Enter to send · Shift+Enter for newline' : 'Ctrl+Enter to send',
   );
   const footerHint = $derived(
-    streaming ? 'Streaming response · Stop to interrupt' : hintText,
+    streaming ? 'Streaming \u00B7 Ctrl+Enter to queue' : hintText,
   );
 </script>
 
@@ -219,6 +242,18 @@
       <span class="input-bar-hint" aria-live="polite">{footerHint}</span>
       <div class="input-bar-actions">
         {#if streaming}
+          <button
+            class="input-bar-action input-bar-action--queue"
+            onclick={queueMessage}
+            disabled={!canQueue}
+            aria-label="Queue message"
+            title="Queue message (Ctrl+Enter)"
+          >
+            Q
+            {#if queueSize > 0}
+              <span class="input-bar-queue-badge" aria-label="{queueSize} queued">{queueSize}</span>
+            {/if}
+          </button>
           <button
             class="input-bar-action input-bar-action--stop"
             onclick={onStop}
@@ -422,6 +457,44 @@
     background: rgba(217, 54, 54, 0.12);
     box-shadow: 0 10px 18px rgba(217, 54, 54, 0.12);
     transform: translateY(-1px);
+  }
+
+  .input-bar-action--queue {
+    background: rgba(242, 101, 34, 0.08);
+    color: var(--ms-orange, #F26522);
+    border: 1px solid rgba(242, 101, 34, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    position: relative;
+    min-width: 48px;
+  }
+
+  .input-bar-action--queue:hover:not(:disabled) {
+    background: rgba(242, 101, 34, 0.14);
+    box-shadow: 0 8px 14px rgba(242, 101, 34, 0.10);
+    transform: translateY(-1px);
+  }
+
+  .input-bar-action--queue:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .input-bar-queue-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--ms-orange, #F26522);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
   }
 
   .input-bar-action:focus-visible {
