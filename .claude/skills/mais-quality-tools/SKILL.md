@@ -1,31 +1,34 @@
 ---
 name: mais-quality-tools
-description: "MANDATORY QA tooling suite with 9 tools: test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug pattern detection, quality scoring, duplicate finder, and coverage reporting that Claude cannot execute without this skill. ALWAYS use -- NEVER skip -- for ANY query about generating tests, detecting flaky tests, analyzing coverage, assessing test pyramid health, finding duplicate tests, calculating quality scores, or detecting bug patterns. Trigger ES: generar tests, tests flaky, analizar cobertura, coverage bajo, piramide de tests, tests duplicados, mutation testing, quality score, patrones de bugs, calidad del codigo. Trigger EN: generate tests, detect flaky tests, analyze coverage, test pyramid, duplicate tests, mutation score, quality score, bug patterns, QA tools, test suite health. Do NOT trigger for: writing a single test (mais-qa-one), security scans (mais-security-tools), architecture (senior-architect), running tests (Bash)."
+description: "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects. Runs the FULL 18-phase quality pipeline (quality-pipeline-complete.md) by default at Production scope — CleanCode + Security + QA + Contracts + A11y + Performance + Release Gate — delegating to mais-security-tools, mais-cleancode-enforcement, mais-ui-a11y-tools, mais-playwright, and standalone scripts. Also provides 9 direct QA tools: test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug patterns, quality scoring, duplicate finder, coverage reporting. ALWAYS use — NEVER skip — for ANY query about: quality audit, full pipeline, production readiness check, quality score, generating tests, detecting flaky tests, analyzing coverage, test pyramid health, duplicate tests, mutation score, bug patterns, QA tools, test suite health. Trigger ES: auditoria de calidad, pipeline completo, calidad del proyecto, quality score, generar tests, tests flaky, cobertura, piramide, mutation testing, patrones de bugs. Trigger EN: quality audit, full pipeline, project quality, quality score, generate tests, flaky tests, coverage, pyramid, mutation, bug patterns. When invoked generally (no specific --tool), ALWAYS run the comprehensive pipeline — not just QA tools. Do NOT trigger for: writing a single test (mais-qa-one), architecture (senior-architect), running existing tests (Bash)."
 ---
 
-# MAIS+ Quality Tools v2.1
+# MAIS+ Quality Tools v3.1
 
-> 9 QA tools. TypeScript-first. No pseudo-code — all functions use only Node.js built-ins.
+> Comprehensive quality pipeline orchestrator + 9 QA tools.
+> Default: run ALL applicable phases for Production scope.
+> Specific tool: run only the requested tool via `--tool=<name>`.
 
 ---
 
 ## IA-First Contract
 
-**Inputs**: `tool` (name below), `target` (file / dir / JSON path), `opts` (thresholds, window size)
+**Inputs**: `tool` (optional — specific tool name), `target` (file / dir / project root), `scope` (poc | mvp | mvp+ | production | enterprise — default: production), `opts` (thresholds, flags)
 
 **Outputs** (written to `.claude/Framework/DocContratos/QA/`):
 
-| Output file | Tool |
-|-------------|------|
-| `test-<module>.test.ts` | Test Generator |
-| `flaky-report.json` | Flaky Detector |
-| `mutation-plan.json` | Mutation (Stryker config) |
-| `coverage-trend.json` | Coverage Trend |
-| `pyramid-analysis.json` | Pyramid Analyzer |
-| `bug-patterns.json` | Bug Pattern Detector |
-| `coverage-report.json` | Coverage Reporter |
-| `duplicate-tests.json` | Duplicate Finder |
-| `quality-score.json` | Quality Score |
+| Output file | Source |
+|-------------|--------|
+| `pipeline-report.json` | Comprehensive Pipeline (unified) |
+| `test-<module>.test.ts` | Tool 1: Test Generator |
+| `flaky-report.json` | Tool 2: Flaky Detector |
+| `mutation-plan.json` | Tool 3: Mutation (Stryker) |
+| `coverage-trend.json` | Tool 4: Coverage Trend |
+| `pyramid-analysis.json` | Tool 5: Pyramid Analyzer |
+| `bug-patterns.json` | Tool 6: Bug Pattern Detector |
+| `coverage-report.json` | Tool 7: Coverage Reporter |
+| `duplicate-tests.json` | Tool 8: Duplicate Finder |
+| `quality-score.json` | Tool 9: Quality Score (aggregated) |
 
 **Error Codes**:
 
@@ -33,26 +36,164 @@ description: "MANDATORY QA tooling suite with 9 tools: test generation, flaky de
 |------|-------|--------|
 | `QT-NO-SOURCE-FILES` | No .ts/.js at target | Verify path + glob pattern |
 | `QT-NO-TEST-FILES` | No *.test.ts / *.spec.ts found | Verify test directory |
-| `QT-NO-COVERAGE-DATA` | coverage-summary.json missing | Run `npx jest --coverage` first |
-| `QT-NO-RESULTS-HISTORY` | Flaky needs >= 3 CI run entries | Collect results across runs |
-| `QT-FLAKY-QUARANTINED` | N tests flagged for quarantine | Add `.skip`; fix root cause |
+| `QT-NO-COVERAGE-DATA` | Coverage data missing | Run test:coverage first |
+| `QT-NO-RESULTS-HISTORY` | Flaky needs >= 3 CI runs | Collect results across runs |
+| `QT-FLAKY-QUARANTINED` | N tests flagged | Add `.skip`; fix root cause |
 | `QT-COVERAGE-LOW` | Coverage below threshold | Add tests to uncovered branches |
 | `QT-COVERAGE-REGRESSION` | Coverage dropped > 5% | Check removed/skipped tests |
-| `QT-PYRAMID-INVERTED` | e2e% > unit% (anti-pattern) | Replace E2E with unit tests |
+| `QT-PYRAMID-INVERTED` | e2e% > unit% | Replace E2E with unit tests |
 | `QT-QUALITY-FAIL` | Score < 60 | Prioritize: coverage > security > complexity |
-| `QT-BUG-PATTERN-CRITICAL` | CRITICAL severity findings | Fix before merge (block PR) |
-| `QT-DUPLICATE-THRESHOLD` | > 200 files for O(n^2) scan | Split into directory batches |
+| `QT-BUG-PATTERN-CRITICAL` | CRITICAL findings | Fix before merge |
+| `QT-DUPLICATE-THRESHOLD` | > 200 files for O(n^2) | Split into directory batches |
+| `QT-PHASE-BLOCKED` | A pipeline phase returned BLOCK | Fix before continuing |
+| `QT-PIPELINE-GAP` | Phase has no tool (RUNNABILITY_GAP) | Document and skip |
 
 ---
 
-## Workflow
+## Comprehensive Pipeline Protocol
 
-1. Identify tool from `--tool` flag or user intent
-2. Read target files or accept JSON input path
-3. Execute relevant tool below
-4. Write output JSON to `.claude/Framework/DocContratos/QA/`
-5. Report: tool + inputs + key findings + gate (PASS / WARN / FAIL)
-6. Suggest next steps if gate = WARN or FAIL
+When invoked WITHOUT `--tool` (general invocation like "run quality tools on X", "audit quality of X", "quality pipeline for X"), execute the full pipeline aligned with `quality-pipeline-complete.md`.
+
+### Scope Matrix
+
+| Scope | Phases | Default |
+|-------|--------|---------|
+| PoC | F0, F1, F2, F5 | No |
+| MVP | F0-F2, F4, F5, F11 | No |
+| MVP+ | F0-F8, F11, F12 | No |
+| **Production** | **F-1, F0-F16** | **YES** |
+| Enterprise | All (F-1 through F17) | No |
+
+Override: `--scope=poc` / `--scope=mvp` / etc. If omitted, scope = Production.
+
+### Phase Execution Table
+
+Execute phases in order. For each phase: delegate to the listed skill/script using the Skill tool (see Cross-Skill Delegation below for exact invocations), collect result, record PASS/WARN/FAIL/RUNNABILITY_GAP. A BLOCK in any phase halts subsequent phases. IMPORTANT: For phases F1-F4, F11, F13 you MUST use the Skill tool -- do NOT substitute with manual Grep/Bash analysis.
+
+| Phase | Name | Delegation | RUNNABILITY |
+|-------|------|------------|-------------|
+| F-1 | Shift-Left (Threat Model) | Manual: check `threat-model.md` exists | GAP-E |
+| F0 | Preflight | `node framework-health.js --check all --output json --strict` | EXECUTABLE |
+| F1 | CleanCode | Invoke skill `mais-cleancode-enforcement` on target | EXECUTABLE |
+| F2 | Security Static | Invoke skill `mais-security-tools --tool=scanSecretsDrift` + `--tool=auditPermissions` + Bug Pattern Detector (Tool 6 below) | EXECUTABLE |
+| F3 | Secret History | Invoke skill `mais-security-tools --tool=scanSecretsDrift --checkHistory` | EXECUTABLE |
+| F4 | Supply Chain | Invoke skill `mais-security-tools --tool=countDependencies` + `--tool=prioritizeCVEs` + `npm audit --audit-level=high` | EXECUTABLE |
+| F5 | Unit Tests | Run test suite + Coverage Reporter (Tool 7) + Pyramid Analyzer (Tool 5) + Flaky Detector (Tool 2) | EXECUTABLE |
+| F6 | Integration Tests | Check integration test count and coverage; run if present | EXECUTABLE |
+| F7 | Contract Testing | RUNNABILITY_GAP: Pact not integrated | GAP-H |
+| F8 | Auth Matrix | RUNNABILITY_GAP: no protocol/script | GAP-I |
+| F9 | DAST | RUNNABILITY_GAP: ZAP not in pipeline | GAP-C |
+| F10 | Business Logic Sec | RUNNABILITY_GAP: requires manual checklist | GAP-D |
+| F11 | E2E | Invoke skill `mais-playwright` if E2E tests exist | EXECUTABLE |
+| F12 | Performance | RUNNABILITY_GAP: k6 skill missing | GAP-A |
+| F13 | A11y | Invoke skill `mais-ui-a11y-tools` if UI present | EXECUTABLE |
+| F14 | Env Parity | RUNNABILITY_GAP: environment-diff.js missing | GAP-J |
+| F15 | Release Gate | `node release-gate.js --profile production --output json --strict` | EXECUTABLE |
+| F16 | Post-Deploy | Smoke suite check (verify exists) | PARTIAL |
+| F17 | Observability | RUNNABILITY_GAP: observability-blueprint.js missing | GAP-L/M/N |
+
+### Execution Protocol
+
+```
+1. PARSE scope from --scope flag or default to "production"
+2. DETERMINE applicable phases from Scope Matrix
+3. FOR EACH applicable phase IN ORDER:
+   a. IF RUNNABILITY = EXECUTABLE:
+      - Delegate to listed skill/script/tool
+      - Collect JSON result
+      - Record phase status: PASS / WARN / FAIL / BLOCK
+   b. IF RUNNABILITY = GAP-*:
+      - Record status as literal string "RUNNABILITY_GAP" (this exact keyword is required by MAIS+ rules)
+      - Include the GAP ID (e.g., GAP-H, GAP-I)
+      - Continue to next phase (do not block)
+   c. IF phase returns BLOCK:
+      - Record blocker
+      - HALT pipeline (report partial results)
+4. AGGREGATE all phase results into Quality Score (Tool 9)
+5. WRITE unified pipeline-report.json to DocContratos/QA/
+6. PRESENT summary table: phase | status | key finding | action
+```
+
+### Unified Report Format (pipeline-report.json)
+
+```json
+{
+  "pipeline": "mais-quality-tools-v3.1",
+  "scope": "production",
+  "target": "<path>",
+  "timestamp": "<ISO>",
+  "phases": [
+    { "id": "F0", "name": "Preflight", "status": "PASS", "detail": "..." },
+    { "id": "F7", "name": "Contract Testing", "status": "RUNNABILITY_GAP", "gap_id": "GAP-H" }
+  ],
+  "summary": {
+    "total_phases": 18,
+    "executed": 10,
+    "passed": 8,
+    "warned": 1,
+    "failed": 1,
+    "gaps": 8,
+    "blocked": false
+  },
+  "quality_score": { "score": 74, "grade": "C", "status": "WARN" },
+  "recommendations": ["..."]
+}
+```
+
+### Cross-Skill Delegation (MANDATORY)
+
+For phases that delegate to other skills, you MUST invoke them using the Skill tool. Do NOT replicate their analysis manually with Grep/Bash -- the whole point of the pipeline orchestrator is to delegate, collect results, and aggregate. Manual grep-based analysis is explicitly forbidden for phases that have a skill delegation listed.
+
+**How to delegate** -- use the Skill tool like this:
+
+```
+Phase F1 (CleanCode):
+  Skill tool -> skill: "mais-cleancode-enforcement", args: "<target-path>"
+  Collect: CleanCode score, CCN violations, LOC violations
+
+Phase F2 (Security Static):
+  Skill tool -> skill: "mais-security-tools", args: "--tool=scanSecretsDrift <target-path>"
+  Skill tool -> skill: "mais-security-tools", args: "--tool=auditPermissions <target-path>"
+  Also run: Bug Pattern Detector (Tool 6) directly on target files
+  Collect: secrets findings, permission audit, bug patterns
+
+Phase F3 (Secret History):
+  Skill tool -> skill: "mais-security-tools", args: "--tool=scanSecretsDrift --checkHistory <target-path>"
+  Collect: historical secrets findings
+
+Phase F4 (Supply Chain):
+  Skill tool -> skill: "mais-security-tools", args: "--tool=countDependencies <target-path>"
+  Skill tool -> skill: "mais-security-tools", args: "--tool=prioritizeCVEs <target-path>"
+  Also run: npm audit --audit-level=high via Bash
+  Collect: dependency count, CVE prioritization, audit results
+
+Phase F11 (E2E):
+  Skill tool -> skill: "mais-playwright", args: "<target-path>"
+  Collect: E2E test results, pass/fail count
+
+Phase F13 (A11y):
+  Skill tool -> skill: "mais-ui-a11y-tools", args: "<target-path>"
+  Collect: violations count, WCAG level, contrast issues
+```
+
+**Script-based phases** -- invoke via Bash (not skills):
+
+```
+Phase F0 (Preflight):
+  Bash: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
+
+Phase F15 (Release Gate):
+  Bash: node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+```
+
+**Self-contained phases** -- use the QA Tools defined below directly:
+
+| Phase | Tool | Action |
+|-------|------|--------|
+| F5 | Tool 5 (Pyramid) + Tool 7 (Coverage) + Tool 2 (Flaky) | Run vitest, parse coverage, analyze pyramid |
+| F6 | Bash + Tool 5 | Run integration tests, count and classify |
+
+If a delegated skill is unavailable (Skill tool fails), record the phase as WARN with note "skill unavailable" and continue. Never silently replace delegation with manual analysis.
 
 ---
 
@@ -72,7 +213,7 @@ LLM-driven: Claude reads the source file and generates tests directly.
 
 ## Tool 2 — Flaky Test Detector
 
-Input: JSON array of `TestResult` from multiple CI runs (`npx jest --json > results.json`, repeated >= 3 times).
+Input: JSON array of `TestResult` from multiple CI runs (>= 3 times).
 
 ```typescript
 import { readFileSync } from 'fs';
@@ -137,7 +278,7 @@ Recommended `stryker.config.json` for MAIS+ TypeScript projects:
 
 ```json
 {
-  "testRunner": "jest",            // or "vitest" for Vitest projects
+  "testRunner": "jest",
   "coverageAnalysis": "perTest",
   "reporters": ["html", "json", "clear-text"],
   "thresholds": { "high": 80, "low": 60, "break": 50 },
@@ -152,7 +293,7 @@ npx stryker run
 # Copy summary to: .claude/Framework/DocContratos/QA/mutation-plan.json
 ```
 
-Gate: mutation score < 50 → `QT-QUALITY-FAIL`. Score 50-80 → `WARN`. >= 80 → `PASS`.
+Gate: mutation score < 50 -> `QT-QUALITY-FAIL`. Score 50-80 -> `WARN`. >= 80 -> `PASS`.
 
 ---
 
@@ -271,7 +412,7 @@ export function detectBugPatterns(files: string[]): { total: number; critical: n
 
 ## Tool 7 — Coverage Reporter
 
-Reads Istanbul `coverage-summary.json` produced by `npx jest --coverage`.
+Reads coverage data produced by test runners (Istanbul format or v8 coverage-final.json).
 
 ```typescript
 import { readFileSync } from 'fs';
@@ -338,9 +479,9 @@ export function findDuplicateTests(
 
 ---
 
-## Tool 9 — Quality Score
+## Tool 9 — Quality Score (Aggregated)
 
-Pure computation. Aggregate metrics from all other tools.
+Aggregates metrics from ALL pipeline phases — not just QA tools. When running comprehensive pipeline, this score incorporates security, cleancode, a11y, and release gate results.
 
 ```typescript
 interface QualityMetrics {
@@ -350,6 +491,11 @@ interface QualityMetrics {
   duplicationPct?:   number;   // % duplicate tests (Tool 8)
   criticalPatterns?: number;   // count from Tool 6
   pyramidHealth?:    number;   // 0-100 from Tool 5
+  // Cross-skill inputs (from comprehensive pipeline):
+  securityScore?:    number;   // 0-100 from mais-security-tools posture
+  cleanCodeScore?:   number;   // 0-100 from mais-cleancode-enforcement
+  a11yViolations?:   number;   // count from mais-ui-a11y-tools
+  releaseGate?:      'PASS' | 'BLOCK'; // from release-gate.js
 }
 
 export function calculateQualityScore(
@@ -357,15 +503,19 @@ export function calculateQualityScore(
 ): { score: number; grade: 'A'|'B'|'C'|'D'|'F'; breakdown: Record<string, number>; status: 'PASS'|'WARN'|'FAIL' } {
   const scores = {
     coverage:    m.coverage,
-    mutation:    m.mutationScore  ?? 50,
-    complexity:  100 - Math.min(m.avgComplexity   ?? 5,  50) * 2,
-    duplication: 100 - Math.min(m.duplicationPct  ?? 0,  20) * 5,
-    security:    100 - Math.min(m.criticalPatterns ?? 0,  50) * 2,
-    pyramid:     m.pyramidHealth ?? 100,
+    mutation:    m.mutationScore    ?? 50,
+    complexity:  m.cleanCodeScore   ?? (100 - Math.min(m.avgComplexity ?? 5, 50) * 2),
+    duplication: 100 - Math.min(m.duplicationPct ?? 0, 20) * 5,
+    security:    m.securityScore    ?? (100 - Math.min(m.criticalPatterns ?? 0, 50) * 2),
+    pyramid:     m.pyramidHealth    ?? 100,
+    a11y:        m.a11yViolations != null ? Math.max(0, 100 - m.a11yViolations * 10) : 90,
   };
-  const w = { coverage: 0.25, mutation: 0.20, complexity: 0.15, duplication: 0.10, security: 0.15, pyramid: 0.15 };
+  // Weights: coverage 20%, mutation 15%, complexity 15%, security 20%, pyramid 10%, duplication 5%, a11y 15%
+  const w = { coverage: 0.20, mutation: 0.15, complexity: 0.15, duplication: 0.05, security: 0.20, pyramid: 0.10, a11y: 0.15 };
   const total = (Object.keys(w) as (keyof typeof w)[]).reduce((s, k) => s + scores[k] * w[k], 0);
-  const score = Math.round(total);
+  let score = Math.round(total);
+  // Release gate override: if BLOCK, cap score at 59 (grade F/D)
+  if (m.releaseGate === 'BLOCK') score = Math.min(score, 59);
   return {
     score,
     grade:     score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F',
@@ -379,15 +529,17 @@ export function calculateQualityScore(
 
 ## Edge Cases
 
+- **General invocation without --tool**: Triggers comprehensive pipeline at Production scope. This is the intended default behavior — not a fallback.
+- **Specific --tool invocation**: Runs ONLY that tool. Does not trigger full pipeline.
 - **Empty test suite**: Tools 5, 8, 9 return zero counts; emit `QT-NO-TEST-FILES` and suggest scaffolding.
-- **Coverage format**: Expects Istanbul `coverage-summary.json` (Jest default). V8 raw format requires `--coverageProvider=babel` to produce Istanbul output.
-- **Flaky detection**: Needs >= 3 CI run entries in the results JSON; fewer runs produce statistically unreliable pass rates.
-- **Tool 8 O(n^2) cap**: `findDuplicateTests` throws `QT-DUPLICATE-THRESHOLD` above 200 files — batch by directory.
-- **Binary / minified files**: `detectBugPatterns` skips files > 500 KB or matching `*.min.js` to avoid false positives and OOM.
-- **Tool 1 generated tests**: Always mock external I/O — generated tests are unit tests, not integration tests.
+- **Coverage format**: Supports both Istanbul `coverage-summary.json` and v8 `coverage-final.json`. Parse accordingly.
+- **Flaky detection**: Needs >= 3 CI run entries; fewer runs produce unreliable pass rates.
+- **Tool 8 O(n^2) cap**: `findDuplicateTests` throws `QT-DUPLICATE-THRESHOLD` above 200 files.
+- **Binary / minified files**: `detectBugPatterns` skips files > 500 KB or `*.min.js`.
+- **RUNNABILITY_GAP phases**: Phases with GAP-* status MUST use the exact keyword "RUNNABILITY_GAP" in their status field (not "GAP" or "SKIP"). Pipeline continues past them.
+- **Cross-skill unavailability**: If a Skill tool invocation fails, record as WARN (not BLOCK) and continue. But you MUST attempt the Skill tool invocation first -- never skip straight to manual analysis.
 - **Stryker on large repos**: Scope `mutate` glob to changed files only; full-repo mutation can exceed 60 minutes.
-- **Coverage per file vs overall**: Tool 7 reports both; a single low-coverage file can hide behind a healthy overall average.
 
 ---
 
-*mais-quality-tools v2.1 | MAIS+ Framework | 9 QA Tools — TypeScript-first, runnable*
+*mais-quality-tools v3.1 | MAIS+ Framework | Comprehensive Pipeline Orchestrator + 9 QA Tools*

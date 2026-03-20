@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 13:51 UTC                                                                   Total Commits: 695  
+|  Generated: 2026-03-20 15:21 UTC                                                                   Total Commits: 697  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 695 commits | 241 features | 202 fixes | Last: 20 mar 2026
+[R] 697 commits | 242 features | 203 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   164 commits  (23.4/day)
-|     Last 30d:  648 commits  (21.6/day)
-|     Last 90d:  695 commits  (7.7/day)
+|     Last 7d:   162 commits  (23.1/day)
+|     Last 30d:  650 commits  (21.7/day)
+|     Last 90d:  697 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -26,10 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (58)
+|   [*] NEW (57)
 |   ------------------------------------------------------------------------
-|   [3f24aae6] 12/03 - feat: MAIS+ v10.3.2 — framework hardening, webOS capabilities, agent-lab refactor, policy...
-|   [8627bf45] 12/03 - feat: Add comprehensive integration test reports for authentication service
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
 |   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
@@ -86,11 +84,10 @@
 |   [b21d80ca] 20/03 - feat(mais-start): portability contract v2
 |   [17ee66f3] 20/03 - feat(webos): production-readiness audit & remediation — 9 phases, 42 findings
 |   [cac378cc] 20/03 - feat(skills): add trigger eval wrapper + audit all 30 skills for undertriggering
+|   [c33a5696] 20/03 - feat(maistack): add Tab key support to slash command autocomplete
 |
-|   [!] FIX (58)
+|   [!] FIX (57)
 |   ------------------------------------------------------------------------
-|   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
-|   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
 |   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -147,6 +144,7 @@
 |   [e5c148d1] 20/03 - fix(webos/tests): fix node-pty vi.mock factory for dynamic imports in shell-stream tests
 |   [0066b82b] 20/03 - fix(skills): optimize 23 skill descriptions for trigger accuracy
 |   [bbed9374] 20/03 - fix(maistack): copy button invisible in dark mode — use surface-sunken background
+|   [602e5bbb] 20/03 - fix(rules): remove unsupported frontmatter fields from all 16 rule files
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -221,9 +219,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 12 - 16 commit(s)
-|       [*] NEW: 13
-|       [!] FIX: 2
+|   [CAL] Thu, Mar 12 - 20 commit(s)
+|       [*] NEW: 15
+|       [!] FIX: 4
 |       [+] TEST: 1
 |
 |   [CAL] Wed, Mar 11 - 35 commit(s)
@@ -311,7 +309,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 318/1000
+|                                   Auto-generated from git log | Lines: 316/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

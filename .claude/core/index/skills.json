@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-20T13:42:09.059Z",
+  "generated": "2026-03-20T15:11:42.687Z",
   "version": "1.0.0",
   "totalSkills": 32,
   "summary": {
@@ -649,10 +649,17 @@
       "name": "mais-quality-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY QA tooling suite with 9 tools: test generation, flaky detection, mutation testing, coverage trends, pyramid analysis, bug pattern detection, quality scoring, duplicate finder, and coverage reporting that Claude cannot execute without this skill. ALWAYS use -- NEVER skip -- for ANY query about generating tests, detecting flaky tests, analyzing coverage, assessing test pyramid health, find...",
-      "purpose": "MANDATORY QA tooling suite with 9 tools: test generation, flaky detection, mutation testing,...",
+      "description": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects. Runs the FULL 18-phase quality pipeline (quality-pipeline-complete.md) by default at Production scope — CleanCode + Security + QA + Contracts + A11y + Performance + Release Gate — delegating to mais-security-tools, mais-cleancode-enforcement, mais-ui-a11y-tools, mais-playwright, and standalone scripts. Also provides 9 direct...",
+      "purpose": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "9 direct QA tools: test generation",
+        "flaky detection",
+        "mutation testing",
+        "coverage trends",
+        "pyramid analysis",
+        "bug patterns"
+      ],
       "invocation": {
         "cli": "/mais-quality-tools",
         "tool": "Skill",

@@ -136,14 +136,10 @@
 }
 
 .msg-bubble-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 14px;
-  background: var(--ms-accent-warm, #f26522);
-  border-radius: 1px;
-  animation: ms-cursor-blink 1s step-end infinite;
-  vertical-align: text-bottom;
-  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 4px;
 }
 
 .tool-summary {

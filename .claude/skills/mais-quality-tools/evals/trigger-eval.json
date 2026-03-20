@@ -1,42 +1,82 @@
 [
   {
+    "query": "Hazme una auditoria de calidad completa del proyecto webos/. Quiero saber como estamos en todos los frentes: codigo, seguridad, tests, accesibilidad, todo.",
+    "should_trigger": true,
+    "rationale": "Full quality audit — exact match for comprehensive pipeline"
+  },
+  {
     "query": "Genera tests para el modulo webos/src/services/SettingsService.ts -- necesito unit tests que cubran getSync, subscribe, set, y los edge cases cuando el archivo no existe",
-    "should_trigger": true
+    "should_trigger": true,
+    "rationale": "Specific tool request (Tool 1 Test Generator)"
   },
   {
     "query": "We have flaky tests in the shell-stream suite that fail intermittently on CI. Detect which tests are flaky and analyze the root cause patterns",
-    "should_trigger": true
+    "should_trigger": true,
+    "rationale": "Specific tool request (Tool 2 Flaky Detector)"
   },
   {
     "query": "Ejecuta mutation testing sobre webos/src/shell/Boot.ts para ver si los tests existentes realmente detectan bugs o son triviales",
-    "should_trigger": true
+    "should_trigger": true,
+    "rationale": "Specific tool request (Tool 3 Mutation)"
   },
   {
     "query": "Analiza la piramide de tests del proyecto webos/ -- quiero saber si estamos top-heavy en E2E o si la distribucion unit/integration/e2e es saludable",
-    "should_trigger": true
+    "should_trigger": true,
+    "rationale": "Specific tool request (Tool 5 Pyramid)"
   },
   {
     "query": "Dame el quality score del modulo de autenticacion y detecta si hay tests duplicados que esten inflando artificialmente el coverage sin aportar valor real",
-    "should_trigger": true
+    "should_trigger": true,
+    "rationale": "Specific tools (Tool 8 + Tool 9)"
+  },
+  {
+    "query": "Necesito una auditoria completa antes del release -- scope production. Corre todo: cleancode, seguridad, tests, a11y, release gate",
+    "should_trigger": true,
+    "rationale": "Comprehensive pipeline request with explicit production scope"
+  },
+  {
+    "query": "Haz un check rapido de calidad en webos/ solo lo basico -- scope PoC, no necesito el pipeline completo",
+    "should_trigger": true,
+    "rationale": "Scope-limited pipeline request (PoC)"
   },
   {
     "query": "Busca codigo muerto en webos/src/ -- exports no usados, funciones unreachable, y imports que ya no se referencian en ningun sitio",
-    "should_trigger": false
+    "should_trigger": false,
+    "rationale": "Dead code analysis belongs to mais-code-analysis skill"
   },
   {
     "query": "Verifica que todas las funciones en Boot.ts cumplan el limite de complejidad ciclomatica CCN <= 15 y el maximo de 125 LOC por funcion",
-    "should_trigger": false
+    "should_trigger": false,
+    "rationale": "Direct CleanCode enforcement belongs to mais-cleancode-enforcement"
   },
   {
     "query": "Run the existing vitest suite with npm test and show me the results -- just execute the tests that are already written",
-    "should_trigger": false
+    "should_trigger": false,
+    "rationale": "Running existing tests is a Bash task, not quality analysis"
   },
   {
     "query": "Automatiza el flujo de usuario en el navegador: abre la app, navega al system monitor, y verifica que el CPU ring se renderiza correctamente con Playwright",
-    "should_trigger": false
+    "should_trigger": false,
+    "rationale": "Browser automation belongs to mais-playwright skill"
   },
   {
     "query": "Escanea las dependencias del proyecto buscando CVEs criticos y prioriza cuales parchear primero segun severidad CVSS",
-    "should_trigger": false
+    "should_trigger": false,
+    "rationale": "Direct CVE scanning belongs to mais-security-tools when invoked specifically for security only"
+  },
+  {
+    "query": "Quiero que prepares el proyecto para deploy a produccion -- necesito el go/no-go completo con todas las gates",
+    "should_trigger": false,
+    "rationale": "Production readiness belongs to mais-prod-ready skill"
+  },
+  {
+    "query": "Dame un analisis de la arquitectura del proyecto: deuda tecnica, patrones, anti-patrones, y recomendaciones de refactor",
+    "should_trigger": false,
+    "rationale": "Architecture analysis belongs to senior-architect skill"
+  },
+  {
+    "query": "Revisa la accesibilidad de los componentes del dashboard -- contraste, ARIA, navegacion por teclado, screen reader compatibility",
+    "should_trigger": false,
+    "rationale": "Direct a11y audit belongs to mais-ui-a11y-tools when invoked specifically for a11y only"
   }
 ]
