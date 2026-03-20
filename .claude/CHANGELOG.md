@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 23:12 UTC                                                                   Total Commits: 729  
+|  Generated: 2026-03-20 23:36 UTC                                                                   Total Commits: 732  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 729 commits | 251 features | 216 fixes | Last: 21 mar 2026
+[R] 732 commits | 251 features | 218 fixes | Last: 21 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   193 commits  (27.6/day)
-|     Last 30d:  682 commits  (22.7/day)
-|     Last 90d:  729 commits  (8.1/day)
+|     Last 7d:   196 commits  (28.0/day)
+|     Last 30d:  685 commits  (22.8/day)
+|     Last 90d:  732 commits  (8.1/day)
 |
 +======================================================================================================================
 
@@ -95,7 +95,7 @@
 |   [142233c9] 20/03 - feat(output-filter): independent head+tail windows + fix ENOENT bug in run.js
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
 |
-|   [!] FIX (69)
+|   [!] FIX (71)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -166,6 +166,8 @@
 |   [c5e91548] 20/03 - fix(tests): align CsrfService tests with double-submit cookie pattern
 |   [d8ad7610] 20/03 - fix(a11y): add aria-label to ProcessList table and kill buttons (M-04/A11y)
 |   [fbe2769f] 20/03 - fix(output-filter): bump npm_run max_lines 60 -> 90
+|   [93aa573c] 21/03 - fix(security): wire JWT auth middleware to all protected API routes (C-01)
+|   [28330c41] 21/03 - fix(security): lazy-init JWT middleware in configureServer to prevent build failure
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -180,7 +182,7 @@
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |   [61f4a172] 20/03 - docs(mais-start): close #106 -- portability contract v2 complete
 |
-|   [+] TEST (9)
+|   [+] TEST (10)
 |   ------------------------------------------------------------------------
 |   [6c8f9a49] 17/03 - test(webos): batch 4 server test infrastructure
 |   [75aee314] 17/03 - test(webos): apps exploration E2E suite + comprehensive coverage
@@ -191,6 +193,7 @@
 |   [19abc995] 20/03 - test(webos/maistack): add comprehensive unit tests for ShellGitAdapter
 |   [e6f6599f] 20/03 - test(coverage): add unit tests for shared components, image-viewer domain, fileExplorerSt...
 |   [4b2382e8] 20/03 - test: add comprehensive unit tests for MaiStack domain modules
+|   [99ce018e] 21/03 - test(webos/coverage): close coverage gap + add E2E data-testid selectors
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -340,7 +343,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 347/1000
+|                                   Auto-generated from git log | Lines: 350/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
