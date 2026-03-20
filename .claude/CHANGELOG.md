@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 16:48 UTC                                                                   Total Commits: 702  
+|  Generated: 2026-03-20 16:58 UTC                                                                   Total Commits: 703  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 702 commits | 245 features | 204 fixes | Last: 20 mar 2026
+[R] 703 commits | 246 features | 204 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   166 commits  (23.7/day)
-|     Last 30d:  655 commits  (21.8/day)
-|     Last 90d:  702 commits  (7.8/day)
+|     Last 7d:   167 commits  (23.9/day)
+|     Last 30d:  656 commits  (21.9/day)
+|     Last 90d:  703 commits  (7.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (60)
+|   [*] NEW (61)
 |   ------------------------------------------------------------------------
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
@@ -88,6 +88,7 @@
 |   [2079e053] 20/03 - feat(maistack): replace blink cursor with animated SVG loading indicator
 |   [3ee3f0ad] 20/03 - feat(quality-tools): ship eval evidence for mais-quality-tools v3.1
 |   [deaa3842] 20/03 - feat(maistack): fix permission mode selector — 3-mode Shift+Tab cycle (issue #107)
+|   [102b76b4] 20/03 - feat(maistack): surface skill invocations in chat stream (issue #112)
 |
 |   [!] FIX (57)
 |   ------------------------------------------------------------------------
@@ -313,7 +314,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 320/1000
+|                                   Auto-generated from git log | Lines: 321/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
