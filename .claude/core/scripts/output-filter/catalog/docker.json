@@ -1,0 +1,15 @@
+[
+  {
+    "name": "docker_ps",
+    "match_command": "^docker\\s+ps",
+    "strip_ansi": true,
+    "max_lines": 30,
+    "truncate_lines_at": 150
+  },
+  {
+    "name": "docker_images",
+    "match_command": "^docker\\s+images",
+    "strip_ansi": true,
+    "max_lines": 30
+  }
+]

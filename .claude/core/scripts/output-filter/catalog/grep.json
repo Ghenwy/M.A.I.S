@@ -1,0 +1,14 @@
+[
+  {
+    "name": "grep",
+    "match_command": "^grep\\s",
+    "max_lines": 100,
+    "truncate_lines_at": 200
+  },
+  {
+    "name": "rg",
+    "match_command": "^rg\\s",
+    "max_lines": 100,
+    "truncate_lines_at": 200
+  }
+]

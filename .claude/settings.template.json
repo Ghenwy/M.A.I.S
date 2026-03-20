@@ -57,7 +57,17 @@
         ]
       }
     ],
-    "PreToolUse": [],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/core/scripts/output-filter/hook.js"
+          }
+        ]
+      }
+    ],
     "PostToolUse": [],
     "PostToolUseFailure": [],
     "Notification": [

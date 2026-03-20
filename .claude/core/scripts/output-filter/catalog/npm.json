@@ -1,0 +1,26 @@
+[
+  {
+    "name": "npm_test",
+    "match_command": "^npm\\s+(test|run\\s+test|t$)",
+    "strip_ansi": true,
+    "strip_lines_matching": ["/node_modules/", "^\\s+at \\S+\\.js:\\d+", "^\\s+at node:"],
+    "keep_lines_matching": ["PASS|FAIL|SKIP", "Error:|Expected|Received|●", "Tests?:|Suites?:|passing|failing|pending|todo", "\\d+ (passing|failing|pending)", "npm ERR"],
+    "max_lines": 100,
+    "on_empty": "[MAIS-FILTER: npm test complete, check exit code]"
+  },
+  {
+    "name": "npm_install",
+    "match_command": "^npm\\s+install",
+    "strip_ansi": true,
+    "replace": [{"pattern": ".+\\r", "replacement": ""}],
+    "keep_lines_matching": ["added \\d+|removed \\d+|updated \\d+", "npm warn|npm err", "vulnerabilit"],
+    "max_lines": 15,
+    "on_empty": "[MAIS-FILTER: npm install complete]"
+  },
+  {
+    "name": "npm_run",
+    "match_command": "^npm\\s+run",
+    "strip_ansi": true,
+    "max_lines": 60
+  }
+]
