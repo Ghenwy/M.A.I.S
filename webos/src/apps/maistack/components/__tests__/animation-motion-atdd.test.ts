@@ -201,22 +201,18 @@ describe('Gem-19: Scroll Button Fly', () => {
 
 describe('Gem-20: Empty State Entrance', () => {
   it('AT-UNIT-010: ChatPanel.svelte empty state elements should have staggered animation-delay (0ms, 80ms, 160ms, 240ms)', () => {
-    const src = readComponent('ChatPanel.svelte');
-    const styleBlock = extractStyleBlock(src);
-    // Check for staggered delays in the empty state elements
-    // Expected: animation delays of 0ms (or no delay), 80ms, 160ms, 240ms
-    expect(styleBlock).toMatch(/80ms\s+both/);
-    expect(styleBlock).toMatch(/160ms\s+both/);
-    expect(styleBlock).toMatch(/240ms\s+both/);
+    // CSS extracted to chat-panel.css (D-06 decomposition)
+    const css = readFile('components/chat-panel.css');
+    expect(css).toMatch(/80ms\s+both/);
+    expect(css).toMatch(/160ms\s+both/);
+    expect(css).toMatch(/240ms\s+both/);
   });
 
   it('AT-UNIT-011: ChatPanel.svelte empty state should use ms-enter-soft keyframe reference', () => {
-    const src = readComponent('ChatPanel.svelte');
-    const styleBlock = extractStyleBlock(src);
-    // The empty state elements should reference ms-enter-soft
-    expect(styleBlock).toMatch(/ms-enter-soft/);
-    // Specifically on empty state elements
-    const emptyLogoRule = styleBlock.match(/\.chat-panel-empty-logo\s*\{[^}]+\}/)?.[0] ?? '';
+    // CSS extracted to chat-panel.css (D-06 decomposition)
+    const css = readFile('components/chat-panel.css');
+    expect(css).toMatch(/ms-enter-soft/);
+    const emptyLogoRule = css.match(/\.chat-panel-empty-logo\s*\{[^}]+\}/)?.[0] ?? '';
     expect(emptyLogoRule).toContain('ms-enter-soft');
   });
 });
@@ -224,17 +220,21 @@ describe('Gem-20: Empty State Entrance', () => {
 // -- Gem-15: Wire ToolTrace --------------------------------------------------
 
 describe('Gem-15: Wire ToolTrace', () => {
-  it('AT-UNIT-012: MessageBubble.svelte should import ToolTrace', () => {
+  it('AT-UNIT-012: MessageBubble.svelte should delegate tool traces to BubbleToolTraces sub-component', () => {
+    // ToolTrace rendering delegated to BubbleToolTraces (D-08 decomposition)
     const src = readComponent('MessageBubble.svelte');
     const scriptBlock = extractScriptBlock(src);
-    expect(scriptBlock).toMatch(/import\s+ToolTrace\s+from/);
+    expect(scriptBlock).toMatch(/import\s+BubbleToolTraces\s+from/);
+    // BubbleToolTraces sub-component imports ToolTrace
+    const tracesSrc = readComponent('BubbleToolTraces.svelte');
+    expect(tracesSrc).toMatch(/import\s+ToolTrace\s+from/);
   });
 
-  it('AT-UNIT-013: MessageBubble.svelte should render ToolTrace for tool_use messages', () => {
+  it('AT-UNIT-013: MessageBubble.svelte should render BubbleToolTraces for tool_use messages', () => {
+    // ToolTrace rendering delegated to BubbleToolTraces (D-08 decomposition)
     const src = readComponent('MessageBubble.svelte');
     const template = extractTemplate(src);
-    // The template should contain <ToolTrace tag
-    expect(template).toMatch(/<ToolTrace\s/);
+    expect(template).toMatch(/<BubbleToolTraces\s/);
   });
 });
 

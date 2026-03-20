@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 20:47 UTC                                                                   Total Commits: 718  
+|  Generated: 2026-03-20 21:23 UTC                                                                   Total Commits: 720  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 718 commits | 249 features | 212 fixes | Last: 20 mar 2026
+[R] 720 commits | 249 features | 213 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   182 commits  (26.0/day)
-|     Last 30d:  671 commits  (22.4/day)
-|     Last 90d:  718 commits  (8.0/day)
+|     Last 7d:   184 commits  (26.3/day)
+|     Last 30d:  673 commits  (22.4/day)
+|     Last 90d:  720 commits  (8.0/day)
 |
 +======================================================================================================================
 
@@ -93,7 +93,7 @@
 |   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |   [1eabbd3a] 20/03 - feat(output-filter): implement MAIS Output Filter Engine v1.0
 |
-|   [!] FIX (65)
+|   [!] FIX (66)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -160,12 +160,14 @@
 |   [b3c9e711] 20/03 - fix(webos/coverage): switch from v8 to istanbul provider (closes #120 partial)
 |   [266c7f32] 20/03 - fix(tests): eliminate 2 flaky tests + resolve CVE HIGH flatted (G4+G5a)
 |   [1c8898fe] 20/03 - fix(security): remediate CRITICAL C-02..C-08 + HIGH H-01..H-09 — WebOS server hardening
+|   [8c38b250] 20/03 - fix(security): M-03 exec->execFile + quality hardening (M-06/M-15/L-11/ESLint)
 |
-|   [?] REFACTOR (3)
+|   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
 |   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
 |   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
 |   [1db70cf0] 17/03 - refactor(webos): stryker config renamed to .cjs for ES modules compatibility
+|   [abf45902] 20/03 - refactor(cleancode): D-01..D-10 component decomposition — all 10 LOC gates pass
 |
 |   [#] DOCS (3)
 |   ------------------------------------------------------------------------
@@ -329,7 +331,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 336/1000
+|                                   Auto-generated from git log | Lines: 338/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

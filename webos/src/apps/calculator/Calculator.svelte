@@ -196,8 +196,8 @@
   </div>
 
   <div class="display-section">
-    <div class="expression-display">{expression || '0'}</div>
-    <div class="result-display">{display}</div>
+    <div class="expression-display" aria-live="polite">{expression || '0'}</div>
+    <div class="result-display" aria-live="polite" role="status">{display}</div>
   </div>
 
   <div class="buttons-section">
@@ -225,16 +225,16 @@
       {/each}
 
       <div class="button-row">
-        <button class="btn btn-extended" onclick={() => handleToggleSign()}>+/-</button>
+        <button class="btn btn-extended" onclick={() => handleToggleSign()} aria-label="Toggle sign">+/-</button>
         <button class="btn" onclick={() => handleButtonClick('.')}>.</button>
         <button class="btn" onclick={() => handleButtonClick('=')}>=</button>
       </div>
     {:else}
       <div class="button-row">
-        <button class="btn-function" onclick={() => handleClear()}>C</button>
-        <button class="btn-function" onclick={() => handleClearEntry()}>CE</button>
-        <button class="btn-function" onclick={() => handleBackspace()}>⌫</button>
-        <button class="btn-function" onclick={() => handleToggleSign()}>+/-</button>
+        <button class="btn-function" onclick={() => handleClear()} aria-label="Clear all">C</button>
+        <button class="btn-function" onclick={() => handleClearEntry()} aria-label="Clear entry">CE</button>
+        <button class="btn-function" onclick={() => handleBackspace()} aria-label="Backspace">⌫</button>
+        <button class="btn-function" onclick={() => handleToggleSign()} aria-label="Toggle sign">+/-</button>
       </div>
 
       {#each scientificButtons as row}
@@ -245,6 +245,7 @@
               class:btn-operator={['+', '-', '*', '/', '='].includes(btn)}
               class:btn-function={['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'pi', 'e'].includes(btn)}
               onclick={() => handleButtonClick(btn)}
+              aria-label={btn === '=' ? 'Equals' : btn === '*' ? 'Multiply' : btn === '/' ? 'Divide' : btn === '+' ? 'Plus' : btn === '-' ? 'Minus' : btn === 'sin' ? 'Sine' : btn === 'cos' ? 'Cosine' : btn === 'tan' ? 'Tangent' : btn === 'log' ? 'Logarithm' : btn === 'ln' ? 'Natural logarithm' : btn === 'sqrt' ? 'Square root' : btn === 'pi' ? 'Pi' : btn === 'e' ? "Euler's number" : btn === '(' ? 'Left parenthesis' : btn === ')' ? 'Right parenthesis' : btn === '^' ? 'Power' : btn}
             >
               {btn}
             </button>

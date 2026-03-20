@@ -5,12 +5,14 @@ import { clearHealthCache } from '../../domain/state/useProjectHealth';
 
 describe('ProjectHealthPanel.svelte', () => {
   beforeEach(() => {
+    vi.useFakeTimers();
     vi.clearAllMocks();
     clearHealthCache();
   });
 
   afterEach(() => {
     clearHealthCache();
+    vi.useRealTimers();
   });
 
   it('renders loading skeleton initially', () => {
@@ -36,7 +38,7 @@ describe('ProjectHealthPanel.svelte', () => {
     mount(ProjectHealthPanel, { target });
 
     // Wait for async effect to complete
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     const scoreText = target.textContent;
     expect(scoreText).toContain('85');
@@ -50,7 +52,7 @@ describe('ProjectHealthPanel.svelte', () => {
 
     mount(ProjectHealthPanel, { target });
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     const errorText = target.textContent;
     expect(errorText).toContain('Network error');
@@ -76,7 +78,7 @@ describe('ProjectHealthPanel.svelte', () => {
 
     mount(ProjectHealthPanel, { target });
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     const content = target.textContent;
     expect(content).toContain('Code Quality');
@@ -97,7 +99,7 @@ describe('ProjectHealthPanel.svelte', () => {
 
     mount(ProjectHealthPanel, { target });
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     expect(target.textContent).toContain('90');
   });
@@ -116,7 +118,7 @@ describe('ProjectHealthPanel.svelte', () => {
 
     mount(ProjectHealthPanel, { target });
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     const fillDiv = target.querySelector('.health-dim-fill') as HTMLElement;
     expect(fillDiv).toBeTruthy();
@@ -140,14 +142,14 @@ describe('ProjectHealthPanel.svelte', () => {
 
     mount(ProjectHealthPanel, { target });
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     const retryBtn = target.querySelector('.health-retry-btn') as HTMLButtonElement;
     expect(retryBtn).toBeTruthy();
 
     retryBtn?.click();
 
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await vi.runAllTimersAsync();
 
     expect(target.textContent).toContain('85');
   });
