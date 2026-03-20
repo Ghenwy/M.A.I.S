@@ -25,7 +25,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['src/__tests__/setup/vitest.setup.ts'],
     coverage: {
-      provider: 'v8',
+      provider: 'istanbul',
       reporter: ['text', 'html', 'lcov', 'json'],
       reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
