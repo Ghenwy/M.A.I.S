@@ -1,15 +1,6 @@
 ---
 name: mais-agent-studiov2
-description: |
-  MAIS+ Agent Studio v2 for creating, correcting, migrating, benchmarking, and hardening MAIS+ agents with a local contract kernel, semantic linting, smoke benchmarks, confidence scoring, and an antifragile learning loop.
-  MUST BE USED automatically when:
-  (1) creating a new MAIS+ agent from scratch and validating it before acceptance;
-  (2) correcting or rewriting existing MAIS+ agents while preserving intent;
-  (3) benchmarking MAIS+ agents with evidence, confidence, and adversarial tasks;
-  (4) migrating legacy MAIS+ agents to the canonical template format;
-  (5) comparing v1 vs v2 studio behavior or analyzing agent-quality regressions.
-  Use proactively on: "agent studio v2", "crea un agente robusto", "benchmark adversarial", "corrige agente sin drift", "evalua calidad del agente", "compara studios", "hardening de agentes", "mejora mais_*".
-  Do NOT use for: skill creation outside MAIS+ agents, general code review, or non-agent markdown files.
+description: "MAIS+ Agent Studio v2 -- the ADVANCED studio with contract kernel, semantic linting, smoke benchmarks, confidence scoring, and antifragile learning loop. ALWAYS use v2 when requesting: contract-driven validation, semantic agent linting, confidence-scored benchmarks, adversarial tasks, differential diagnosis, or intent fingerprint preservation. MUST BE USED for: (1) creating agents with full validation pipeline; (2) correcting agents with intent-preserving differential diagnosis; (3) benchmarking with 3-phase grading, confidence scoring, and adversarial tasks; (4) migrating legacy agents to canonical template; (5) comparing v1 vs v2 behavior. Triggers ES: agent studio v2, crea agente robusto, benchmark adversarial, corrige agente sin drift, evalua calidad del agente, hardening de agentes, linting semantico, kernel de contrato. Triggers EN: agent studio v2, contract kernel, semantic linting, confidence scoring, adversarial benchmark, antifragile loop, differential diagnosis. For STANDARD agent work WITHOUT v2 features, use mais-agent-studio (v1)."
 ---
 
 # MAIS+ Agent Studio v2

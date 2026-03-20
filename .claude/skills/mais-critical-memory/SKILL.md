@@ -1,35 +1,6 @@
 ---
 name: mais-critical-memory
-description: |
-  Critical memory vault for MAIS+ projects. Stores and retrieves the highest-priority
-  corrections, methodologies, and operational patterns using a node/subnode hierarchy.
-  LLM-driven: Claude decides importance and relevance -- no keyword heuristics.
-
-  SAVE (invoke immediately, without asking) when any of these occur:
-  - A mistake was made that must never repeat (permanent correction)
-  - A methodology changes how ALL future similar work is done
-  - A dangerous anti-pattern or hard constraint is discovered
-  - User says (ES): "no vuelvas a hacer eso", "guarda esto para siempre", "memoria critica",
-    "correccion critica", "regla permanente", "anota esto", "metodologia clave",
-    "nunca hacer esto", "patron que no debo olvidar", "esto debe quedar guardado",
-    "apunta esto bien", "esto no se puede olvidar", "leccion aprendida", "regla de oro",
-    "trampa a evitar", "para la proxima vez recuerda", "esto rompe todo", "error que se repite",
-    "asi se hace siempre", "constraint critico", "forma correcta de hacer esto",
-    "guarda este patron", "warning permanente", "que no se te olvide nunca"
-  - User says (EN): "save this permanently", "critical correction", "never do this again",
-    "permanent rule", "key methodology", "must not forget", "save this pattern",
-    "critical finding to keep", "always do this this way", "note this permanently",
-    "lesson learned", "golden rule", "this is a footgun", "make note of this",
-    "always remember this", "this breaks everything", "critical trap", "store this pattern",
-    "for future reference always", "never forget this", "log this as a rule",
-    "this is how we always do it", "important constraint", "avoid this at all costs"
-
-  RECALL (invoke proactively): at session start to surface relevant critical knowledge,
-  and before any non-trivial implementation, fix, agent dispatch, or architectural decision.
-  Dispatched subagents: read the index before starting domain work.
-
-  Workspace: .claude/skills/mais-critical-memory/workspace/
-  Not for: ephemeral notes, things already in CLAUDE.md, rules/*.md, or MEMORY.md.
+description: "MANDATORY critical memory vault for MAIS+ projects. Stores and retrieves permanent corrections, methodologies, golden rules, and dangerous anti-patterns via node/subnode hierarchy that Claude cannot manage without this skill. SAVE: invoke when a mistake must never repeat, a methodology changes future work, or user marks something permanent. RECALL: invoke at session start and before non-trivial work. ALWAYS use -- NEVER skip -- for ANY request to save or recall critical lessons. Trigger ES: memoria critica, correccion critica, regla permanente, leccion aprendida, regla de oro, nunca hacer esto, guarda este patron, esto rompe todo. Trigger EN: critical correction, permanent rule, lesson learned, golden rule, never do this again, save this pattern, critical memory. Do NOT trigger for: ephemeral notes, content already in CLAUDE.md, rules/*.md, or MEMORY.md."
 ---
 
 # mais-critical-memory v1.1

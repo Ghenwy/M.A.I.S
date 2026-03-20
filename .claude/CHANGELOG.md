@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 11:09 UTC                                                                   Total Commits: 688  
+|  Generated: 2026-03-20 12:19 UTC                                                                   Total Commits: 692  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 688 commits | 239 features | 199 fixes | Last: 20 mar 2026
+[R] 692 commits | 241 features | 200 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:   161 commits  (23.0/day)
-|     Last 30d:  641 commits  (21.4/day)
-|     Last 90d:  688 commits  (7.6/day)
+|     Last 30d:  645 commits  (21.5/day)
+|     Last 90d:  692 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -26,11 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (59)
+|   [*] NEW (58)
 |   ------------------------------------------------------------------------
-|   [35bccddd] 12/03 - feat(agents): promote mais_qa_worker_two and mais_ops_docs_worker_one to sonnet
-|   [9186c431] 12/03 - feat(agents): promote and correct mais_qa_worker_two + mais_ops_docs_worker_one
-|   [d1961e2f] 12/03 - feat(webos): replace autopilot scores with LLM benchmark grades in dashboard
 |   [3f24aae6] 12/03 - feat: MAIS+ v10.3.2 — framework hardening, webOS capabilities, agent-lab refactor, policy...
 |   [8627bf45] 12/03 - feat: Add comprehensive integration test reports for authentication service
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
@@ -87,10 +84,11 @@
 |   [99e91c8f] 18/03 - feat(webos/maistack): implement all 4 items from Issue #105
 |   [8a2200da] 18/03 - feat(webos/maistack): fix context window meter with real JSONL usage data
 |   [b21d80ca] 20/03 - feat(mais-start): portability contract v2
+|   [17ee66f3] 20/03 - feat(webos): production-readiness audit & remediation — 9 phases, 42 findings
+|   [cac378cc] 20/03 - feat(skills): add trigger eval wrapper + audit all 30 skills for undertriggering
 |
 |   [!] FIX (56)
 |   ------------------------------------------------------------------------
-|   [5f2760bb] 12/03 - fix(agents): strengthen mais_ops_docs_worker_one SCOPE GATE step 0
 |   [caf6e1f1] 12/03 - fix(agents): mais_cto S(94) -- migrate legacy, benchmark 3 rounds, prevent root garbage
 |   [9d7905b2] 12/03 - fix(benchmark): block npm install + package.json mutation during benchmark tasks
 |   [eb3d9d03] 12/03 - fix(agents): patch 3 P2 defects from Master tier re-benchmark
@@ -146,6 +144,7 @@
 |   [65d8af49] 20/03 - fix(maistack): production readiness — CCN, types, tests, security
 |   [7f4ca2c3] 20/03 - fix(mais-start): gitignore integrity + 15-dir coverage + START-NPM-003 diagnose
 |   [0317bc15] 20/03 - fix(mais-start): auto-install MCPs when missing instead of warning-only
+|   [e5c148d1] 20/03 - fix(webos/tests): fix node-pty vi.mock factory for dynamic imports in shell-stream tests
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -178,7 +177,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (25)
+|   [~] CHORE (26)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -205,6 +204,7 @@
 |   [500aada4] 17/03 - chore(framework): repository hygiene — remove stale/deprecated artifacts
 |   [a7199939] 18/03 - chore(agents): remove tools field from mais_cto frontmatter
 |   [025f3d40] 18/03 - chore(agents): clarify LANG rule scope in mais_cto — chat only, not docs/artifacts
+|   [1164ca54] 20/03 - chore(webos): npm install + gitignore runtime state files
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -218,9 +218,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Thu, Mar 12 - 12 commit(s)
-|       [*] NEW: 10
-|       [!] FIX: 1
+|   [CAL] Thu, Mar 12 - 16 commit(s)
+|       [*] NEW: 13
+|       [!] FIX: 2
 |       [+] TEST: 1
 |
 |   [CAL] Wed, Mar 11 - 35 commit(s)

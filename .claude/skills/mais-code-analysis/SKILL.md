@@ -1,19 +1,6 @@
 ---
 name: mais-code-analysis
-description: >-
-  Static code analysis runtime for JS/TS/Python/Java/Go: dead code detection
-  (unused exports, unreachable paths), memory leak patterns (goroutine leaks,
-  setInterval without clear, file open without close, static collection growth),
-  and duplicate code finder (exact + normalized block matching). Produces JSON
-  reports in .claude/Framework/reports/code-analysis/.
-  ALWAYS invoke when anyone mentions: codigo muerto, dead code, codigo sin usar,
-  funciones que nadie llama, exports sin usar, unused exports, unreachable code,
-  codigo inalcanzable, memory leak, fuga de memoria, leak de memoria, setInterval
-  sin limpiar, goroutine leak, recursos sin liberar, codigo repetido, duplicate
-  code, duplicacion de codigo, codigo duplicado, copy-paste detection, cuanto
-  codigo repetido hay, hay leaks, encuentra funciones muertas, limpia el codigo,
-  find unused, code quality analysis, analisis de calidad, o cualquier solicitud
-  de auditar, limpiar o encontrar desperdicio en una codebase.
+description: "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis. Claude cannot execute static code analysis without this skill -- it provides 3 real runtime tools (findDeadCode, detectMemoryLeaks, findDuplicateCode) for JS/TS/Python/Java/Go that produce JSON reports in .claude/Framework/reports/code-analysis/. ALWAYS use this skill instead of Agent tool, Read tool, or manual grep when analyzing code quality. NEVER skip this skill for: unused exports, unreachable code paths, setInterval without clear, goroutine leaks, file open without close, static collection growth, copy-paste detection, or normalized block fingerprinting. Trigger keywords ES: codigo muerto, codigo sin usar, funciones que nadie llama, exports sin usar, codigo inalcanzable, fuga de memoria, leak de memoria, setInterval sin limpiar, recursos sin liberar, codigo repetido, duplicacion de codigo, cuanto codigo repetido hay, limpia el codigo, analisis de calidad, auditar codebase. Trigger keywords EN: dead code, unused exports, unreachable code, memory leak, goroutine leak, duplicate code, copy-paste detection, find unused, code quality analysis, clean up codebase, find dead functions."
 ---
 
 # MAIS+ Code Analysis v1.1
