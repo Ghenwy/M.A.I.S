@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 16:58 UTC                                                                   Total Commits: 703  
+|  Generated: 2026-03-20 17:31 UTC                                                                   Total Commits: 705  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 703 commits | 246 features | 204 fixes | Last: 20 mar 2026
+[R] 705 commits | 247 features | 204 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   167 commits  (23.9/day)
-|     Last 30d:  656 commits  (21.9/day)
-|     Last 90d:  703 commits  (7.8/day)
+|     Last 7d:   169 commits  (24.1/day)
+|     Last 30d:  658 commits  (21.9/day)
+|     Last 90d:  705 commits  (7.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (61)
+|   [*] NEW (62)
 |   ------------------------------------------------------------------------
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
@@ -89,6 +89,7 @@
 |   [3ee3f0ad] 20/03 - feat(quality-tools): ship eval evidence for mais-quality-tools v3.1
 |   [deaa3842] 20/03 - feat(maistack): fix permission mode selector — 3-mode Shift+Tab cycle (issue #107)
 |   [102b76b4] 20/03 - feat(maistack): surface skill invocations in chat stream (issue #112)
+|   [73f4071a] 20/03 - feat(maistack): implement conversation fork tabs (issue #110)
 |
 |   [!] FIX (57)
 |   ------------------------------------------------------------------------
@@ -181,7 +182,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (28)
+|   [~] CHORE (29)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -211,6 +212,7 @@
 |   [1164ca54] 20/03 - chore(webos): npm install + gitignore runtime state files
 |   [7a8dcf54] 20/03 - chore(config): remove desktopCommander MCP completely
 |   [1033d25d] 20/03 - chore(changelog): update CHANGELOG for permission mode selector fix
+|   [9f352d79] 20/03 - chore(changelog): update CHANGELOG for skill chip feature (issue #112)
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -314,7 +316,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 321/1000
+|                                   Auto-generated from git log | Lines: 323/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
