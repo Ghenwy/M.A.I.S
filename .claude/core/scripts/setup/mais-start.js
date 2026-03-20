@@ -130,7 +130,7 @@ class MaisInitializer {
       error: `${c.red}[ERROR]${c.reset}`, info: `${c.cyan}[INFO]${c.reset}`,
       step: `${c.bold}[STEP]${c.reset}`, create: `${c.green}[CREATE]${c.reset}`
     };
-
+    console.log(`  ${prefix[level] || prefix.info} ${msg}`);
   }
 
   getFrameworkVersion() {
@@ -171,6 +171,12 @@ class MaisInitializer {
     const grade = health.total >= 90 ? 'A' : health.total >= 75 ? 'B'
       : health.total >= 50 ? 'C' : 'F';
 
+    console.log(`\n${c.bold}==================================================${c.reset}`);
+    console.log(`  MAIS+ Framework Health Card`);
+    console.log(`${c.bold}==================================================${c.reset}`);
+    console.log(`  Score: ${c.bold}${health.total}/100 (${grade})${c.reset}`);
+    console.log(`--------------------------------------------------`);
+
     const labels = {
       npm: 'NPM Deps   ', dirs: 'Directories ', memory: 'Memory     ',
       settings: 'Settings   ', preflight: 'Preflight  ', webos: 'WebOS      '
@@ -178,16 +184,16 @@ class MaisInitializer {
     for (const [k, label] of Object.entries(labels)) {
       const s = health.components[k];
       const col = s >= 80 ? c.green : s >= 50 ? c.yellow : c.red;
-
+      console.log(`  ${label} [${col}${bar(s)}${c.reset}] ${s}%`);
     }
+
+    console.log(`${c.bold}==================================================${c.reset}`);
 
     if (this.errors.length > 0) {
-
-
+      this.errors.forEach(e => console.log(`  ${c.red}[ERROR]${c.reset} ${e}`));
     }
     if (this.warnings.length > 0) {
-
-
+      this.warnings.forEach(w => console.log(`  ${c.yellow}[WARN]${c.reset} ${w}`));
     }
 
     const exitCode = this.errors.length === 0
@@ -196,9 +202,12 @@ class MaisInitializer {
     const statusLabel = ['READY', 'DEGRADED', 'BLOCKED', 'FAILED'][exitCode];
     const statusColor = [c.green, c.yellow, c.red, c.red][exitCode];
 
+    console.log(`  Status: ${statusColor}${c.bold}${statusLabel}${c.reset} (exit ${exitCode})`);
+    console.log(`${c.bold}==================================================${c.reset}\n`);
+
     if (exitCode === 0 || exitCode === 1) {
       if (exitCode === 1) {
-
+        console.log(`  ${c.yellow}Framework operational. Review warnings above.${c.reset}\n`);
       }
     }
 
