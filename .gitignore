@@ -101,6 +101,11 @@ debug_*
 .claude/Framework/logs/agent-comms.jsonl
 .claude/Framework/logs/agent-heartbeat.jsonl
 
+# Bot IPC runtime state (pid, sync state, audit log — machine-local)
+.claude/Framework/temp/bot-ipc/
+.claude/Framework/temp/status-line-state.json
+.claude/Framework/temp/github-audit.jsonl
+
 # Scope matrix learning data (regenerable per session)
 .claude/core/scopeMatrix/learning-data.json
 
