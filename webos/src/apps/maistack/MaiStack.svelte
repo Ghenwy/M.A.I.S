@@ -272,7 +272,12 @@
 
   // ── Session management (via SessionOrchestrator) ───────────────────────────
   async function ensureSession(): Promise<string> {
-    if (activeSessionId) return activeSessionId;
+    if (activeSessionId) {
+      // Ensure active tab always has sessionId in sync (guard for new chat / load session paths)
+      const tab = tabs.find((t) => t.id === activeTabId);
+      if (tab && !tab.sessionId) tab.sessionId = activeSessionId;
+      return activeSessionId;
+    }
     const orchestrator = sessionOrchestrator;
     const result = await orchestrator.handleNewChat(
       { sessions, activeSessionId },
@@ -303,6 +308,12 @@
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
+      // Sync root tab sessionId + reset claudeSessionId for fork correctness (BUG-001/BUG-002)
+      const rootTab = tabs[0];
+      if (rootTab && result.activeSessionId) {
+        rootTab.sessionId = result.activeSessionId;
+        rootTab.claudeSessionId = null;
+      }
       messages = [];
       chatError = null;
       streamingMessageId = null;
@@ -329,6 +340,11 @@
       if (result) {
         sessions = result.sessions;
         activeSessionId = result.activeSessionId;
+        // Sync root tab sessionId so fork button works after session load (BUG-001)
+        const rootTab = tabs[0];
+        if (rootTab && result.activeSessionId) {
+          rootTab.sessionId = result.activeSessionId;
+        }
         realTokenCount = null;
         const session = await sessionMgr.loadSession(sessionId);
         if (session) {

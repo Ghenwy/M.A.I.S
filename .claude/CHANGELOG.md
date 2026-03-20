@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 17:31 UTC                                                                   Total Commits: 705  
+|  Generated: 2026-03-20 19:00 UTC                                                                   Total Commits: 711  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 705 commits | 247 features | 204 fixes | Last: 20 mar 2026
+[R] 711 commits | 248 features | 208 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   169 commits  (24.1/day)
-|     Last 30d:  658 commits  (21.9/day)
-|     Last 90d:  705 commits  (7.8/day)
+|     Last 7d:   175 commits  (25.0/day)
+|     Last 30d:  664 commits  (22.1/day)
+|     Last 90d:  711 commits  (7.9/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (62)
+|   [*] NEW (63)
 |   ------------------------------------------------------------------------
 |   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
 |   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
@@ -90,8 +90,9 @@
 |   [deaa3842] 20/03 - feat(maistack): fix permission mode selector — 3-mode Shift+Tab cycle (issue #107)
 |   [102b76b4] 20/03 - feat(maistack): surface skill invocations in chat stream (issue #112)
 |   [73f4071a] 20/03 - feat(maistack): implement conversation fork tabs (issue #110)
+|   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |
-|   [!] FIX (57)
+|   [!] FIX (61)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -150,6 +151,10 @@
 |   [bbed9374] 20/03 - fix(maistack): copy button invisible in dark mode — use surface-sunken background
 |   [602e5bbb] 20/03 - fix(rules): remove unsupported frontmatter fields from all 16 rule files
 |   [087198a3] 20/03 - fix(maistack): slow down progress bar — 94% cap now at 300s
+|   [ab807889] 20/03 - fix(maistack): replace Q button label with clock icon + Queue text (issue #114)
+|   [4361846c] 20/03 - fix(maistack): remove dashed border from pending fork tabs, fix E2E selectors
+|   [ae4945d1] 20/03 - fix(maistack): fix canCreateFork Svelte 5 reactivity bug + E2E tests
+|   [471ffd54] 20/03 - fix(webos): patch CVE HIGH flatted + add fetch timeouts in Boot.ts (closes #118, #119)
 |
 |   [?] REFACTOR (3)
 |   ------------------------------------------------------------------------
@@ -182,7 +187,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (29)
+|   [~] CHORE (30)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -213,6 +218,7 @@
 |   [7a8dcf54] 20/03 - chore(config): remove desktopCommander MCP completely
 |   [1033d25d] 20/03 - chore(changelog): update CHANGELOG for permission mode selector fix
 |   [9f352d79] 20/03 - chore(changelog): update CHANGELOG for skill chip feature (issue #112)
+|   [befa5cf9] 20/03 - chore(changelog): update CHANGELOG for message queue feature (issue #114)
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -316,7 +322,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 323/1000
+|                                   Auto-generated from git log | Lines: 329/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
