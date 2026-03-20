@@ -13,7 +13,6 @@
   import { SessionOrchestrator } from './domain/sessions/SessionOrchestrator';
   import { EngineEventProcessor } from './domain/chat/EngineEventProcessor';
   import type { Message } from './domain/chat/Message';
-  import { toMarkdown, toJSON, triggerDownload } from './domain/export/SessionExporter';
   import { RunLauncher } from './domain/run/RunLauncher';
   import type { RunProcess } from './domain/run/RunLauncher';
   import { createProvider } from './providers/ProviderFactory';
@@ -29,7 +28,6 @@
   } from './domain/state/useMaiStackState';
   import {
     estimateConversationTokens,
-    formatTokenCount,
     getContextLimit,
     preferRealTokens,
   } from './domain/state/useContextMetrics';
@@ -41,12 +39,18 @@
   import ProviderSettings from './components/ProviderSettings.svelte';
   import MaiStackHeader from './components/MaiStackHeader.svelte';
   import './maistack.css';
-  import { ShellGitAdapter } from './providers/ShellGitAdapter';
   import {
-    applySyntaxTheme,
     getSyntaxThemeId,
     type SyntaxThemeId,
   } from './domain/themes/SyntaxThemes';
+  import {
+    subscribeThemeBus,
+    applyContainerSyntaxTheme,
+    exportSession,
+    computeTokenSpeed,
+    buildCompactNotice,
+    fetchGitBranch,
+  } from './domain/useMaiStackEffects';
   import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
 
   interface Props {
@@ -60,13 +64,7 @@
   let theme = $state<ThemeMode>((SettingsService.getSync('theme') as ThemeMode | null) ?? 'light');
 
   $effect(() => {
-    const unsubTheme = bus.on('theme:change', (ev: { mode: ThemeMode }) => {
-      theme = ev.mode;
-      // Apply DOM changes for MaiStack-internal dark mode styling
-      document.documentElement.classList.toggle('dark', ev.mode === 'dark');
-      document.documentElement.setAttribute('data-theme', ev.mode);
-    });
-    return unsubTheme;
+    return subscribeThemeBus(bus, (mode) => { theme = mode; });
   });
 
   // ── Syntax theme ────────────────────────────────────────────────────────────
@@ -76,9 +74,7 @@
   let maistackEl = $state<HTMLElement | null>(null);
 
   $effect(() => {
-    if (maistackEl) {
-      applySyntaxTheme(maistackEl, syntaxTheme);
-    }
+    applyContainerSyntaxTheme(maistackEl, syntaxTheme);
   });
 
   function handleSyntaxThemeChange(id: SyntaxThemeId): void {
@@ -128,15 +124,11 @@
 
   let providerCheckStatus = $state<CheckStatus>('idle');
 
-  // ── Footer metrics state ────────────────────────────────────────────────────────────────────
+  // Footer metrics + compact detection
   let gitBranch = $state<string>('');
   let tokenSpeed = $state<number | null>(null);
   let streamStartTime = $state<number>(0);
-
-  // Real token count from Claude CLI stream (null = no real data, use estimate)
-  let realTokenCount = $state<number | null>(null);
-
-  // Compact detection: set before engine.sendMessage(), cleared after notification is injected
+  let realTokenCount = $state<number | null>(null); // null = no real data, use estimate
   let compactPending = $state(false);
   let tokensBefore = $state(0);
 
@@ -196,31 +188,13 @@
         streamStartTime = Date.now();
         tokenSpeed = null;
       } else if (event.type === 'message:chunk' && event.chunk?.type === 'text' && streamStartTime > 0) {
-        const elapsed = (Date.now() - streamStartTime) / 1000;
-        if (elapsed > 0.5) {
-          // Rough estimate: ~4 chars per token
-          const totalChars = messages.reduce((sum: number, m) => {
-            if (m.role === 'assistant') return sum + m.content.length;
-            return sum;
-          }, 0) + (event.chunk.text?.length || 0);
-          const estimatedTokens = Math.round(totalChars / 4);
-          tokenSpeed = Math.round(estimatedTokens / elapsed);
-        }
+        const speed = computeTokenSpeed(messages, event.chunk.text?.length ?? 0, streamStartTime);
+        if (speed !== null) tokenSpeed = speed;
       } else if (event.type === 'message:done') {
         tokenSpeed = null;
         if (compactPending) {
           compactPending = false;
-          const tokensAfter = realTokenCount ?? estimateConversationTokens(messages);
-          const compactNotice: Message = {
-            id: `compact-${Date.now()}`,
-            role: 'assistant',
-            content: `Context compacted: ${formatTokenCount(tokensBefore)} -> ${formatTokenCount(tokensAfter)} tokens`,
-            timestamp: Date.now(),
-            conversationId: activeSessionId ?? '',
-            isCompactNotice: true,
-            compactMeta: { tokensBefore, tokensAfter },
-          };
-          messages = [...messages, compactNotice];
+          messages = [...messages, buildCompactNotice(tokensBefore, messages, realTokenCount, activeSessionId)];
         }
       } else if (event.type === 'message:usage' && event.usage) {
         // Real token count from CLI stream: sum input + output for context bar
@@ -310,20 +284,15 @@
 
   // ── Session rename + favorite ─────────────────────────────────────────────────
   async function handleRenameSession(sessionId: string, newTitle: string): Promise<void> {
-    const orchestrator = sessionOrchestrator;
-    const result = await orchestrator.handleRenameSession(
-      { sessions, activeSessionId },
-      sessionId,
-      newTitle
+    const result = await sessionOrchestrator.handleRenameSession(
+      { sessions, activeSessionId }, sessionId, newTitle,
     );
     sessions = result.sessions;
   }
 
   async function handleToggleFavorite(sessionId: string): Promise<void> {
-    const orchestrator = sessionOrchestrator;
-    const result = await orchestrator.handleToggleFavorite(
-      { sessions, activeSessionId },
-      sessionId
+    const result = await sessionOrchestrator.handleToggleFavorite(
+      { sessions, activeSessionId }, sessionId,
     );
     sessions = result.sessions;
   }
@@ -424,16 +393,12 @@
   // ── Session browser controls ──────────────────────────────────────────────────
   async function handleDeleteSession(sessionId: string): Promise<void> {
     try {
-      const orchestrator = sessionOrchestrator;
-      const result = await orchestrator.handleDeleteSession(
-        { sessions, activeSessionId },
-        sessionId
+      const result = await sessionOrchestrator.handleDeleteSession(
+        { sessions, activeSessionId }, sessionId,
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
-      if (activeSessionId === null) {
-        messages = [];
-      }
+      if (activeSessionId === null) messages = [];
     } catch {
       // Delete failed: non-blocking, user can retry (best-effort cleanup)
     }
@@ -441,42 +406,7 @@
 
   async function handleExportSession(sessionId: string, format: 'md' | 'json'): Promise<void> {
     try {
-      const meta = sessions.find((s) => s.id === sessionId);
-      if (!meta) return;
-
-      // Load messages for session from disk
-      let msgs: Message[] = [];
-      if (sessionId === activeSessionId) {
-        // Use in-memory messages if session is active
-        msgs = [...messages];
-      } else {
-        // Load from disk
-        const fullSession = await sessionMgr.loadSession(sessionId);
-        if (fullSession) {
-          msgs = fullSession.messages;
-        }
-      }
-
-      const exportableSession = {
-        title: meta.title,
-        createdAt: meta.createdAt,
-        updatedAt: meta.updatedAt,
-        providerId: meta.providerId,
-        messages: msgs,
-      };
-
-      // Sanitize filename: remove special chars
-      const safeTitle = meta.title.replace(/[^a-zA-Z0-9\-_]/g, '_');
-      const filename =
-        format === 'md'
-          ? `${safeTitle}_${Date.now()}.md`
-          : `${safeTitle}_${Date.now()}.json`;
-
-      if (format === 'md') {
-        triggerDownload(toMarkdown(exportableSession), filename, 'text/markdown');
-      } else {
-        triggerDownload(toJSON(exportableSession), filename, 'application/json');
-      }
+      await exportSession(sessionId, format, sessions, activeSessionId, messages, sessionMgr);
     } catch {
       // Export failed: best-effort, no error UI required for this optional feature
       console.warn('[MaiStack] Export failed for session:', sessionId);
@@ -501,14 +431,8 @@
       // Session list failed: start with empty list (graceful degradation)
       sessions = [];
     }
-    // Fetch git branch for footer metrics
-    try {
-      const gitAdapter = new ShellGitAdapter(MAIS_ROOT);
-      const status = await gitAdapter.status();
-      gitBranch = status.branch;
-    } catch {
-      // Git unavailable: footer metrics omit branch (non-blocking)
-    }
+    // Fetch git branch for footer metrics (non-blocking, best-effort)
+    gitBranch = await fetchGitBranch(MAIS_ROOT);
   });
 
   onDestroy(() => {
@@ -622,46 +546,5 @@
 </div>
 
 <style>
-  .maistack {
-    display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 100%;
-    background: var(--ms-bg, #F9FAFB);
-    color: var(--ms-text, #18181B);
-    font-family: var(--ms-font-ui, system-ui, sans-serif);
-    overflow: hidden;
-    font-size: 13px;
-    position: relative;
-  }
-
-  /* Dark mode inherits from WebOS CSS vars toggled by theme:change via SettingsService.
-     --ms-* tokens swap automatically via .maistack-app.dark in maistack.css */
-
-  .maistack-main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    min-width: 0;
-  }
-
-  /* Body: chat + input */
-  .maistack-body {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    min-height: 0;
-  }
-
-  /* Collapsible run panel */
-  .maistack-run-panel {
-    height: 200px;
-    min-height: 140px;
-    max-height: 320px;
-    flex-shrink: 0;
-    border-top: 1px solid var(--ms-border, #E4E4E7);
-    overflow: hidden;
-  }
+  @import './maistack-layout.css';
 </style>

@@ -34,11 +34,11 @@
   const gradeColor = $derived(
     !healthScore
       ? 'var(--mais-text-mute)'
-      : healthScore.grade === 'A' ? '#22c55e'
-      : healthScore.grade === 'B' ? '#84cc16'
-      : healthScore.grade === 'C' ? '#eab308'
-      : healthScore.grade === 'D' ? '#f97316'
-      : '#ef4444'
+      : healthScore.grade === 'A' ? 'var(--os-success)'
+      : healthScore.grade === 'B' ? '#84cc16' /* TODO: token needed — no lime/chartreuse token exists */
+      : healthScore.grade === 'C' ? 'var(--mais-warning)'
+      : healthScore.grade === 'D' ? 'var(--mais-orange)'
+      : 'var(--os-error)'
   );
 
   // Dimensions for bars
@@ -290,10 +290,10 @@
     transition: width 0.5s ease;
   }
 
-  .bar-fill.tokens { background: #3b82f6; }
-  .bar-fill.cleancode { background: #22c55e; }
-  .bar-fill.quality { background: #a855f7; }
-  .bar-fill.security { background: #f59e0b; }
+  .bar-fill.tokens { background: var(--os-info); }
+  .bar-fill.cleancode { background: var(--os-success); }
+  .bar-fill.quality { background: var(--mais-purple); }
+  .bar-fill.security { background: var(--mais-warning); }
 
   .findings-grid {
     display: grid;
@@ -311,20 +311,20 @@
     border: 1px solid var(--mais-border);
   }
 
-  .finding-card.critical { border-left: 4px solid #ef4444; }
-  .finding-card.high { border-left: 4px solid #f97316; }
-  .finding-card.medium { border-left: 4px solid #eab308; }
-  .finding-card.low { border-left: 4px solid #22c55e; }
+  .finding-card.critical { border-left: 4px solid var(--os-error); }
+  .finding-card.high { border-left: 4px solid var(--mais-orange); }
+  .finding-card.medium { border-left: 4px solid var(--mais-warning); }
+  .finding-card.low { border-left: 4px solid var(--os-success); }
 
   .finding-count {
     font-size: 1.5rem;
     font-weight: 700;
   }
 
-  .finding-card.critical .finding-count { color: #ef4444; }
-  .finding-card.high .finding-count { color: #f97316; }
-  .finding-card.medium .finding-count { color: #eab308; }
-  .finding-card.low .finding-count { color: #22c55e; }
+  .finding-card.critical .finding-count { color: var(--os-error); }
+  .finding-card.high .finding-count { color: var(--mais-orange); }
+  .finding-card.medium .finding-count { color: var(--mais-warning); }
+  .finding-card.low .finding-count { color: var(--os-success); }
 
   .finding-label {
     font-size: 0.75rem;

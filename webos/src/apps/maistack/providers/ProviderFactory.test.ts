@@ -10,7 +10,6 @@ import { AnthropicAdapter } from './AnthropicAdapter';
 import { OpenAICompatAdapter } from './OpenAICompatAdapter';
 import { GLMAdapter } from './GLMAdapter';
 import { OpenRouterAdapter } from './OpenRouterAdapter';
-import { ZaiClaudeCLIAdapter } from './ZaiClaudeCLIAdapter';
 
 const ZAI_CLI_STUB = { enabled: false, apiKey: '', model: 'GLM-5' } as const;
 
@@ -129,7 +128,7 @@ describe('ProviderFactory', () => {
       expect(adapter.id).toBe('openrouter');
     });
 
-    it('should return a ZaiClaudeCLIAdapter when activeProvider is "zai-claude-cli"', () => {
+    it('should return a ClaudeCLIAdapter when activeProvider is "zai-claude-cli" (config-alias)', () => {
       // Arrange
       const config: ProviderConfig = {
         activeProvider: 'zai-claude-cli',
@@ -147,8 +146,9 @@ describe('ProviderFactory', () => {
       const adapter = createProvider(config);
 
       // Assert
-      expect(adapter).toBeInstanceOf(ZaiClaudeCLIAdapter);
-      expect(adapter.id).toBe('zai-claude-cli');
+      // 'zai-claude-cli' is a config-alias to ClaudeCLIAdapter — no separate adapter class
+      expect(adapter).toBeInstanceOf(ClaudeCLIAdapter);
+      expect(adapter.id).toBe('claude-cli');
     });
 
     it('should throw when activeProvider is an unknown value (exhaustive guard)', () => {

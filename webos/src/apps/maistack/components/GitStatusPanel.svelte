@@ -134,10 +134,10 @@
     flex-shrink: 0;
   }
 
-  .git-file-status--M { color: #f59e0b; }
-  .git-file-status--A { color: #22c55e; }
-  .git-file-status--D { color: #ef4444; }
-  .git-file-status--R { color: #3b82f6; }
+  .git-file-status--M { color: var(--mais-warning); }
+  .git-file-status--A { color: var(--os-success); }
+  .git-file-status--D { color: var(--os-error); }
+  .git-file-status--R { color: var(--os-info); }
   .git-file-status--\? { color: var(--ms-text-secondary); }
 
   .git-file-path {
@@ -183,6 +183,6 @@
   .git-file-action:disabled { opacity: 0.4; cursor: not-allowed; }
   .git-file-action:focus-visible { outline: 2px solid var(--ms-orange); outline-offset: 1px; }
 
-  .git-file-item--staged .git-file-path { color: #22c55e; }
+  .git-file-item--staged .git-file-path { color: var(--os-success); }
   .git-empty { padding: 20px 12px; text-align: center; color: var(--ms-text-secondary); font-size: 12px; }
 </style>

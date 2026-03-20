@@ -1,8 +1,10 @@
 {
-  "last_heartbeat": "2026-03-18T12:23:47.980Z",
-  "last_update": "2026-03-18T12:23:47.980Z",
-  "claude_status": "busy",
-  "cli_session_id": "33c9d16e-429c-4d94-944e-887a808ddb0d",
-  "cli_session_ts": "2026-03-18T12:20:47.523Z",
-  "last_idle_ts": "2026-03-18T09:01:38.107Z"
+  "last_heartbeat": "2026-03-20T11:02:32.791Z",
+  "last_update": "2026-03-20T11:04:05.821Z",
+  "claude_status": "idle",
+  "last_idle_ts": "2026-03-20T11:04:05.810Z",
+  "session_active": false,
+  "test_field": "contract-test",
+  "cli_session_id": "f01cc48b-e3ef-4ddc-8378-b2027e41c5f6",
+  "cli_session_ts": "2026-03-20T11:02:32.792Z"
 }

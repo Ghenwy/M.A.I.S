@@ -54,15 +54,15 @@
   }
 
   .git-badge--ahead {
-    background: rgba(34,197,94,0.15);
-    color: #166534;
-    border: 1px solid rgba(34,197,94,0.3);
+    background: var(--os-success-subtle);
+    color: #166534; /* TODO: token needed — dark green on light success bg, no token exists */
+    border: 1px solid var(--os-halo-success);
   }
 
   .git-badge--behind {
-    background: rgba(245,158,11,0.15);
-    color: #92400e;
-    border: 1px solid rgba(245,158,11,0.3);
+    background: var(--os-warning-subtle);
+    color: #92400e; /* TODO: token needed — dark amber on light warning bg, no token exists */
+    border: 1px solid var(--os-wash-warning);
   }
 
   /* ── Tabs ─────────────────────────────────────────────────────────────── */
@@ -105,7 +105,7 @@
   .git-tab-count {
     font-size: 10px;
     background: var(--ms-orange);
-    color: #fff;
+    color: var(--mais-white);
     border-radius: 8px;
     padding: 0 5px;
     min-width: 16px;
@@ -115,8 +115,8 @@
   /* ── Op error ─────────────────────────────────────────────────────────── */
   .git-op-error {
     padding: 4px 10px;
-    background: rgba(239, 68, 68, 0.10);
-    color: #ef4444;
+    background: var(--os-error-subtle);
+    color: var(--os-error);
     font-size: 11px;
     flex-shrink: 0;
   }
@@ -138,7 +138,7 @@
     font-size: 12px;
   }
 
-  .git-error { color: #ef4444; }
+  .git-error { color: var(--os-error); }
 
   /* ── Sections ─────────────────────────────────────────────────────────── */
   .git-section { padding: 6px 0; }
@@ -187,10 +187,10 @@
     flex-shrink: 0;
   }
 
-  .git-file-status--M { color: #f59e0b; }
-  .git-file-status--A { color: #22c55e; }
-  .git-file-status--D { color: #ef4444; }
-  .git-file-status--R { color: #3b82f6; }
+  .git-file-status--M { color: var(--mais-warning); }
+  .git-file-status--A { color: var(--os-success); }
+  .git-file-status--D { color: var(--os-error); }
+  .git-file-status--R { color: var(--os-info); }
   .git-file-status--\? { color: var(--ms-text-secondary); }
 
   .git-file-path {
@@ -237,7 +237,7 @@
   .git-file-action:focus-visible { outline: 2px solid var(--ms-orange); outline-offset: 1px; }
 
   /* Status panel staged */
-  .git-file-item--staged .git-file-path { color: #22c55e; }
+  .git-file-item--staged .git-file-path { color: var(--os-success); }
 
   /* ── Diff panel ───────────────────────────────────────────────────────── */
   .git-diff-panel {
@@ -266,7 +266,7 @@
     font-family: var(--ms-font-mono);
     font-size: 11px;
     line-height: 1.5;
-    background: rgba(244,244,245,0.70);
+    background: rgba(244,244,245,0.70); /* TODO: token needed — glass surface at 70% opacity, no --ms-glass-content token */
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }
@@ -278,21 +278,21 @@
   }
 
   .diff-add {
-    background: rgba(34, 197, 94, 0.08);
-    color: #166534;
-    border-left: 2px solid #22c55e;
+    background: var(--os-wash-success);
+    color: #166534; /* TODO: token needed — dark green text on success wash, no token */
+    border-left: 2px solid var(--os-success);
   }
 
   .diff-del {
-    background: rgba(239, 68, 68, 0.08);
-    color: #991b1b;
-    border-left: 2px solid #ef4444;
+    background: var(--os-wash-error);
+    color: #991b1b; /* TODO: token needed — dark red text on error wash, no token */
+    border-left: 2px solid var(--os-error);
   }
 
   .diff-hunk {
-    background: rgba(99, 102, 241, 0.08);
-    color: #4338ca;
-    border-left: 2px solid #6366f1;
+    background: rgba(99, 102, 241, 0.08); /* TODO: token needed — indigo wash, no --os-indigo-subtle token */
+    color: #4338ca; /* TODO: token needed — dark indigo text, no token */
+    border-left: 2px solid var(--mais-indigo);
   }
 
   .diff-meta { color: var(--ms-text-secondary); }
@@ -447,14 +447,14 @@
 
   .git-btn--primary {
     background: var(--ms-orange-gradient);
-    color: #fff;
+    color: var(--mais-white);
     border: none;
-    box-shadow: 3px 3px 8px rgba(194,65,12,0.3), -1px -1px 4px rgba(255,130,50,0.2);
+    box-shadow: 3px 3px 8px rgba(194,65,12,0.3), -1px -1px 4px rgba(255,130,50,0.2); /* TODO: token needed — ms-orange shadow, no shadow token for orange */
   }
 
   .git-btn--primary:hover {
     transform: translateY(-1px);
-    box-shadow: 4px 4px 12px rgba(194,65,12,0.4), -1px -1px 4px rgba(255,130,50,0.25);
+    box-shadow: 4px 4px 12px rgba(194,65,12,0.4), -1px -1px 4px rgba(255,130,50,0.25); /* TODO: token needed */
     opacity: 1;
   }
 

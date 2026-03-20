@@ -6,7 +6,7 @@ import { ensurePathAllowed } from '../filesystem-read/policy';
 import { shellExecSchema } from './schema';
 
 export const ALLOWED_SHELL_COMMANDS = [
-  'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude', 'bash',
+  'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude',
 ];
 
 export async function validateShellRequest(ctx: RequestContext) {

@@ -3,7 +3,16 @@
  * Tests for vite-cleancode-plugin
  * Covers: plugin name, getMaisRoot, /api/cleancode endpoints, error handling.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { existsSync } from 'node:fs';
+
+// Top-level vi.mock — Vitest hoists this automatically.
+// Must be at module scope; inline vi.mock inside describe/it does NOT work correctly.
+// existsSync is replaced with vi.fn() so vi.mocked(existsSync) works in per-test overrides.
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return { ...actual, existsSync: vi.fn(actual.existsSync) };
+});
 
 function makeReq(method: string, url: string) {
   return { method, url, headers: {} } as any;
@@ -80,10 +89,8 @@ describe('/api/cleancode/profiles endpoint', () => {
   });
 
   it('should return ok:true with empty profiles when summary file missing', async () => {
-    vi.mock('node:fs', async () => {
-      const actual = await vi.importActual<typeof import('node:fs')>('node:fs');
-      return { ...actual, existsSync: vi.fn().mockReturnValue(false) };
-    });
+    // existsSync is replaced with vi.fn() at top-level; override per-test here
+    vi.mocked(existsSync).mockReturnValue(false);
 
     const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
     const plugin = viteCleanCodePlugin();
@@ -109,10 +116,7 @@ describe('/api/cleancode/profiles endpoint', () => {
 
   it('should return 405 for non-GET requests', async () => {
     vi.resetModules();
-    vi.mock('node:fs', async () => {
-      const actual = await vi.importActual<typeof import('node:fs')>('node:fs');
-      return { ...actual, existsSync: vi.fn().mockReturnValue(false) };
-    });
+    vi.mocked(existsSync).mockReturnValue(false);
 
     const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
     const plugin = viteCleanCodePlugin();

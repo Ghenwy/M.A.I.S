@@ -33,7 +33,7 @@
     onMount: onMountCallback,
   }: Props = $props();
 
-  let menuEl: HTMLDivElement | undefined;
+  let menuEl = $state<HTMLDivElement | undefined>(undefined);
 
   $effect(() => {
     if (menuEl && onMountCallback) {

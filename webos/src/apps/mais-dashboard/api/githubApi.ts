@@ -65,7 +65,7 @@ async function get<T>(url: string): Promise<T | null> {
   const res = await fetch(url);
   const d = (await res.json()) as ApiResponse<T>;
   if ('ok' in d && d.ok === false) return null;
-  return Array.isArray(d) ? d : ((d as { data?: T; runs?: T }).data ?? (d as { runs?: T }).runs ?? null);
+  return Array.isArray(d) ? (d as unknown as T) : ((d as { data?: T; runs?: T }).data ?? (d as { runs?: T }).runs ?? null);
 }
 
 export const githubApi = {

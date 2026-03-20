@@ -66,11 +66,13 @@ describe('RunLauncher', () => {
   let fetchSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     launcher = new RunLauncher();
     fetchSpy = vi.spyOn(globalThis, 'fetch');
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.resetAllMocks();
     fetchSpy.mockRestore();
   });
@@ -93,7 +95,7 @@ describe('RunLauncher', () => {
       const process = await launcher.launch('echo', ['hello']);
 
       // Allow async stream reading to complete
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       expect(process).toBeDefined();
@@ -122,7 +124,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('ls', ['-la']);
-      await new Promise((r) => setTimeout(r, 150));
+      await vi.runAllTimersAsync();
 
       // Assert — stream should have collected output into the process
       const retrieved = launcher.getProcess(process.id);
@@ -141,7 +143,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cat', ['file.txt']);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -157,7 +159,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('true', []);
-      await new Promise((r) => setTimeout(r, 100));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -173,7 +175,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('false', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -191,7 +193,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 150));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -206,7 +208,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('partial', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -248,7 +250,7 @@ describe('RunLauncher', () => {
 
       // Act
       await launcher.launch('cmd', ['arg']);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -275,7 +277,7 @@ describe('RunLauncher', () => {
 
       // Act
       await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -291,7 +293,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('echo', ['hello']);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -310,7 +312,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('missing-cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -332,7 +334,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -348,7 +350,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -369,7 +371,7 @@ describe('RunLauncher', () => {
       // Act
       const process = await launcher.launch('cmd', []);
       launcher.onOutput(process.id, (line) => outputLines.push(line));
-      await new Promise((r) => setTimeout(r, 100));
+      await vi.runAllTimersAsync();
 
       // Assert — process should collect raw SSE data as output
       const retrieved = launcher.getProcess(process.id);
@@ -391,7 +393,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 100));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -457,7 +459,7 @@ describe('RunLauncher', () => {
       fetchSpy.mockResolvedValueOnce(createStreamResponse(sseContent));
 
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Act
       launcher.kill(process.id);
@@ -480,7 +482,7 @@ describe('RunLauncher', () => {
       );
 
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Act
       launcher.clearCompleted();
@@ -497,7 +499,7 @@ describe('RunLauncher', () => {
         .mockRejectedValueOnce(new Error('fail'));
 
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Act
       launcher.clearCompleted();
@@ -517,7 +519,7 @@ describe('RunLauncher', () => {
       const processId = process.id;
 
       // Allow stream to start reading but not complete
-      await new Promise((r) => setTimeout(r, 30));
+      await vi.runAllTimersAsync();
 
       // Act — clear before exit event arrives
       launcher.clearCompleted();
@@ -537,7 +539,7 @@ describe('RunLauncher', () => {
       );
 
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       const outputSpy = vi.fn();
       launcher.onOutput(process.id, outputSpy);
@@ -571,7 +573,7 @@ describe('RunLauncher', () => {
         .mockResolvedValueOnce(await createExecResponse('out2', '', 0));
 
       await launcher.launch('cmd1', []);
-      await new Promise((r) => setTimeout(r, 10));
+      await vi.runAllTimersAsync();
       await launcher.launch('cmd2', []);
 
       // Act
@@ -603,7 +605,7 @@ describe('RunLauncher', () => {
       const process = await launcher.launch('cmd', []);
       const callback = vi.fn();
       launcher.onOutput(process.id, callback);
-      await new Promise((r) => setTimeout(r, 200));
+      await vi.runAllTimersAsync();
 
       // Assert — callback should be invoked or output should be collected
       const retrieved = launcher.getProcess(process.id);
@@ -626,7 +628,7 @@ describe('RunLauncher', () => {
       const unsubscribe = launcher.onOutput(process.id, callback1);
       launcher.onOutput(process.id, callback2);
       unsubscribe();
-      await new Promise((r) => setTimeout(r, 150));
+      await vi.runAllTimersAsync();
 
       // Assert — unsubscribe function removed callback1 from active subscribers
       expect(callback1).not.toHaveBeenCalled();
@@ -645,7 +647,7 @@ describe('RunLauncher', () => {
       const cb2 = vi.fn();
       launcher.onOutput(process.id, cb1);
       launcher.onOutput(process.id, cb2);
-      await new Promise((r) => setTimeout(r, 150));
+      await vi.runAllTimersAsync();
 
       // Assert — process should complete successfully with subscribers attached
       const retrieved = launcher.getProcess(process.id);
@@ -665,7 +667,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('silent-cmd', []);
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -710,7 +712,7 @@ describe('RunLauncher', () => {
 
       // Act
       const process = await launcher.launch('cmd', []);
-      await new Promise((r) => setTimeout(r, 100));
+      await vi.runAllTimersAsync();
 
       // Assert
       const retrieved = launcher.getProcess(process.id);
@@ -731,7 +733,7 @@ describe('RunLauncher', () => {
       const statusProgression: (string | undefined)[] = [];
       statusProgression.push(process.status);
 
-      await new Promise((r) => setTimeout(r, 50));
+      await vi.runAllTimersAsync();
 
       const final = launcher.getProcess(process.id);
       statusProgression.push(final?.status);

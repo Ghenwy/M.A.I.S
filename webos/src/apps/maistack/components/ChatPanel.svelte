@@ -18,9 +18,9 @@
 
   const { messages, streamingMessageId, error, onEditMessage }: Props = $props();
 
-  let scrollEl: HTMLDivElement;
+  let scrollEl = $state<HTMLDivElement | undefined>(undefined);
   let messagesEl = $state<HTMLDivElement | undefined>(undefined);
-  let bottomSentinelEl: HTMLDivElement;
+  let bottomSentinelEl = $state<HTMLDivElement | undefined>(undefined);
   let programmaticScroll = false;
   let isAtBottom = $state(true);
   let hasUserManuallyScrolledUp = $state(false);

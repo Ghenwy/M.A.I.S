@@ -1,17 +1,7 @@
 import { escapeHtml } from '../utils/sanitize';
 import { SettingsService } from '../services/SettingsService';
 import { AudioService } from '../services/AudioService';
-
-interface SystemInfo {
-  hostname: string;
-  platform: string;
-  arch: string;
-  release: string;
-  user: string;
-  homeDir: string;
-  cpuCores: number;
-  totalMemory: number;
-}
+import type { SystemInfo } from './types';
 
 export function buildWifiPopover(systemInfo: SystemInfo | null): string {
   const hostname = escapeHtml(systemInfo?.hostname || 'unknown');

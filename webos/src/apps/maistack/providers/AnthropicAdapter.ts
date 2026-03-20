@@ -8,6 +8,10 @@ import type {
   StreamChunk,
   HealthStatus,
 } from '../domain/providers/ProviderAdapter';
+import {
+  type AnthropicStreamEvent,
+  parseAnthropicSseEvent,
+} from '../domain/providers/parseAnthropicSseEvent';
 
 // WebOS server proxy endpoint — keeps the API key server-side (not in browser).
 const ANTHROPIC_PROXY_ENDPOINT = '/api/anthropic/messages';
@@ -21,19 +25,12 @@ const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
 
 // Anthropic SSE event shapes (subset needed for streaming).
-interface AnthropicStreamEvent {
-  type: string;
-  index?: number;
-  delta?: { type: string; text?: string };
-  content_block?: { type: string; name?: string; input?: unknown };
-  error?: { type: string; message: string };
-}
-
 export class AnthropicAdapter implements ProviderAdapter {
   readonly id = 'anthropic-api';
   readonly name = 'Anthropic API';
 
   private abortControllers: Map<string, AbortController> = new Map();
+  private toolIdsByIndex: Map<number, string> = new Map();
 
   async *send(
     message: string,
@@ -42,6 +39,7 @@ export class AnthropicAdapter implements ProviderAdapter {
   ): AsyncIterable<StreamChunk> {
     const abortController = new AbortController();
     this.abortControllers.set(conversationId, abortController);
+    this.toolIdsByIndex.clear();
 
     const timeoutId = setTimeout(() => abortController.abort(), READ_TIMEOUT_MS);
 
@@ -116,7 +114,7 @@ export class AnthropicAdapter implements ProviderAdapter {
               continue;
             }
 
-            const chunk = this.parseStreamEvent(event);
+            const chunk = parseAnthropicSseEvent(event, 'Anthropic', this.toolIdsByIndex);
             if (chunk) yield chunk;
           }
         }
@@ -176,31 +174,4 @@ export class AnthropicAdapter implements ProviderAdapter {
     }
   }
 
-  private parseStreamEvent(event: AnthropicStreamEvent): StreamChunk | null {
-    if (event.type === 'content_block_delta') {
-      if (event.delta?.type === 'text_delta' && event.delta.text !== undefined) {
-        return { type: 'text', text: event.delta.text };
-      }
-    }
-
-    if (event.type === 'content_block_start') {
-      if (event.content_block?.type === 'tool_use') {
-        return {
-          type: 'tool_use',
-          toolName: String(event.content_block.name ?? ''),
-          toolInput: event.content_block.input,
-        };
-      }
-    }
-
-    if (event.type === 'message_stop') {
-      return { type: 'done' };
-    }
-
-    if (event.type === 'error') {
-      return { type: 'error', error: event.error?.message ?? 'Anthropic stream error' };
-    }
-
-    return null;
-  }
 }

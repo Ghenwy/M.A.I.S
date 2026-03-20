@@ -19,6 +19,13 @@
   let imageElement: HTMLImageElement | null = $state(null);
   let containerElement: HTMLDivElement | null = $state(null);
 
+  // Derive accessible filename from path for alt text
+  const filename = $derived(
+    imageState.path
+      ? imageState.path.split('/').pop() ?? imageState.path
+      : 'Image'
+  );
+
   export { imageElement, containerElement };
 </script>
 
@@ -42,7 +49,7 @@
       <img
         bind:this={imageElement}
         src={imageState.url}
-        alt=""
+        alt={filename}
         onload={onImageLoad}
         onerror={onImageError}
         class="image"

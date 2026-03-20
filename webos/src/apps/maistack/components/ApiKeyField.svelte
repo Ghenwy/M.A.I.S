@@ -58,44 +58,11 @@
 </div>
 
 <style>
-  .ps-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .ps-label {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--os-text-secondary, #666);
-  }
+  @import './provider-fields.css';
 
   .ps-optional {
     font-weight: 400;
     font-style: italic;
-  }
-
-  .ps-input {
-    width: 100%;
-    padding: 6px 10px;
-    border: 1px solid var(--os-border, #e5e7eb);
-    border-radius: 6px;
-    background: var(--os-bg, #fff);
-    color: var(--os-text, #111);
-    font-size: 12px;
-    font-family: var(--ms-font-mono, monospace);
-    outline: none;
-    box-sizing: border-box;
-    transition: border-color var(--ms-transition, 150ms ease);
-  }
-
-  .ps-input:focus {
-    border-color: var(--os-accent, #3b82f6);
-  }
-
-  .ps-input:focus-visible {
-    outline: 2px solid var(--os-accent, #3b82f6);
-    outline-offset: -1px;
   }
 
   .ps-key-row {

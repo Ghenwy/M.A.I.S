@@ -1,12 +1,12 @@
 {
-  "generated": "2026-03-17T15:21:56.440Z",
+  "generated": "2026-03-20T11:01:47.774Z",
   "version": "1.0.0",
-  "totalSkills": 31,
+  "totalSkills": 32,
   "summary": {
     "byCategory": {
       "frontend": 2,
       "backend": 1,
-      "languages": 2,
+      "languages": 3,
       "architecture": 3,
       "ops": 2,
       "research": 3,
@@ -76,7 +76,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 2
+      "count": 3
     },
     {
       "id": "architecture",
@@ -237,6 +237,20 @@
         "cli": "/mais-docs",
         "tool": "Skill",
         "args": "skill: \"mais-docs\""
+      }
+    },
+    {
+      "name": "mais-prod-ready",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "MANDATORY production readiness pipeline. Runs 18 automated quality phases (security + testing + cleancode + a11y + performance + release gate) that Claude cannot execute without this skill's structured protocol. ALWAYS use — NEVER skip or handle directly — for ANY query about: releasing to production, deploy readiness, go/no-go decisions, QA iterations, full quality audits, finding all bugs, zero ...",
+      "purpose": "MANDATORY production readiness pipeline",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-prod-ready",
+        "tool": "Skill",
+        "args": "skill: \"mais-prod-ready\""
       }
     },
     {

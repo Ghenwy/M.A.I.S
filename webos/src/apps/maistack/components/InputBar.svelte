@@ -38,7 +38,7 @@
   const MIN_HEIGHT_PX = 52;
 
   let value = $state('');
-  let textareaEl: HTMLTextAreaElement;
+  let textareaEl = $state<HTMLTextAreaElement | undefined>(undefined);
   let isFocused = $state(false);
   let showAutocomplete = $state(false);
   let slashQuery = $state('');

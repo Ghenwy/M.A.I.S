@@ -27,7 +27,16 @@ export interface UsePlansReturn {
   syncPlans: (plans: PlanSummary[]) => void;
 }
 
-export function usePlans(initialPlans: PlanSummary[], onRefresh?: () => void): UsePlansReturn {
+/**
+ * confirmFn: optional async function that resolves to true when user confirms.
+ * Inject from the Svelte layer to replace window.confirm() with a dialog.
+ * Falls back to window.confirm() when not provided.
+ */
+export function usePlans(
+  initialPlans: PlanSummary[],
+  onRefresh?: () => void,
+  confirmFn?: (message: string) => Promise<boolean>
+): UsePlansReturn {
   let localPlans = $state<PlanSummary[]>([...initialPlans]);
   let updatingId = $state<string | null>(null);
   let deletingId = $state<string | null>(null);
@@ -72,9 +81,10 @@ export function usePlans(initialPlans: PlanSummary[], onRefresh?: () => void): U
   }
 
   async function deletePlan(planId: string, planName: string): Promise<void> {
-    const confirmed = window.confirm(
-      `Delete plan "${planName}"?\n\nThis will permanently remove the plan file from disk. This cannot be undone.`
-    );
+    const message = `Delete plan "${planName}"?\n\nThis will permanently remove the plan file from disk. This cannot be undone.`;
+    const confirmed = confirmFn
+      ? await confirmFn(message)
+      : window.confirm(message);
     if (!confirmed) return;
 
     deletingId = planId;

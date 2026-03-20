@@ -194,30 +194,4 @@ export class SessionOrchestrator {
     return { sessions, activeSessionId: currentState.activeSessionId };
   }
 
-  /**
-   * Persist Claude CLI session ID after message completion
-   */
-  async persistClaudeSessionId(
-    currentState: SessionState,
-    conversationId: string,
-    claudeSessionId: string
-  ): Promise<SessionState> {
-    const { sessionManager } = this.deps;
-
-    const idx = currentState.sessions.findIndex((s) => s.id === conversationId);
-    if (idx === -1 || currentState.sessions[idx].claudeSessionId) {
-      return currentState;
-    }
-
-    const sessions = currentState.sessions.map((s, i) =>
-      i === idx ? { ...s, claudeSessionId } : s
-    );
-
-    // Async persist - don't await
-    sessionManager.updateMeta(conversationId, { claudeSessionId }).catch((e) =>
-      console.warn('[SessionOrchestrator] claudeSessionId update failed:', e)
-    );
-
-    return { sessions, activeSessionId: currentState.activeSessionId };
-  }
 }

@@ -6,8 +6,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { RouteHandler } from '../_shared/context';
 import { sendJSON } from '../_shared/http';
+import { createLogger } from '../_shared/logger';
 
-const LOG_FILE = path.resolve('/tmp/zai-model.log');
+const logger = createLogger('zai-proxy');
+
+// Log file path for model tracking — override via ZAI_LOG_PATH env var.
+const ZAI_LOG_PATH = process.env.ZAI_LOG_PATH ?? '/tmp/zai-model.log';
+const LOG_FILE = path.resolve(ZAI_LOG_PATH);
 
 // settings.local.json lives one level up from webos/ (i.e. the MAIS project root).
 const SETTINGS_LOCAL_PATH = path.resolve(process.cwd(), '..', '.claude', 'settings.local.json');
@@ -16,7 +21,8 @@ const SETTINGS_LOCAL_PATH = path.resolve(process.cwd(), '..', '.claude', 'settin
 const BACKUP_KEY = '_zai_backup';
 const ZAI_MODEL_VARS = ['ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN'] as const;
 
-const Z_AI_BASE = 'https://api.z.ai/api/anthropic';
+// Z.AI API base URL — override via ZAI_API_BASE env var.
+const Z_AI_BASE = process.env.ZAI_API_BASE ?? 'https://api.z.ai/api/anthropic';
 const ANTHROPIC_VERSION = '2023-06-01';
 const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
@@ -103,7 +109,7 @@ export const handleZaiMessages: RouteHandler = async (ctx) => {
               const evt = JSON.parse(dataMatch[1]) as { type?: string; message?: { model?: string } };
               if (evt.type === 'message_start' && evt.message?.model) {
                 const entry = `${new Date().toISOString()} model_actual="${evt.message.model}" requested="${body.payload?.['model']}"\n`;
-                console.log('[Z.AI]', entry.trim());
+                logger.info({ message: entry.trim() });
                 fs.appendFileSync(LOG_FILE, entry);
                 modelLogged = true;
               }
@@ -128,11 +134,11 @@ export const handleZaiMessages: RouteHandler = async (ctx) => {
 };
 
 export const handleZaiHealth: RouteHandler = async (ctx) => {
-  const url = new URL(ctx.req.url ?? '/', `http://${ctx.req.headers.host}`);
-  const apiKey = url.searchParams.get('apiKey') ?? '';
+  const authHeader = ctx.req.headers.authorization ?? '';
+  const apiKey = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
 
   if (!apiKey) {
-    sendJSON(ctx.res, { ok: false, error: 'Missing apiKey query param' }, 400);
+    sendJSON(ctx.res, { ok: false, error: 'Missing Authorization: Bearer <key> header' }, 400);
     return;
   }
 

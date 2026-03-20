@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Milestone } from '../api/githubApi';
-  import { githubApi, formatDate } from '../api/githubApi';
+  import { formatDate } from '../api/githubApi';
 
   interface Props {
     milestones: Milestone[] | null;

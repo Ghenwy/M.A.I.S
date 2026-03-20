@@ -25,14 +25,7 @@ export function createClickHandlers(
   };
 
   // Double-click kept for backward compatibility but behaves same as single-click
-  const handleDoubleClick: ClickHandler = (node) => {
-    setSelectedPath(node.path);
-    if (node.isDir) {
-      toggleExpand(node);
-    } else {
-      onOpenFile?.(node.path);
-    }
-  };
+  const handleDoubleClick: ClickHandler = (node) => handleClick(node);
 
   return { handleClick, handleDoubleClick };
 }

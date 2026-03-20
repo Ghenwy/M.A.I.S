@@ -146,7 +146,7 @@
   .row-link:hover { text-decoration: underline; }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.6);
-    display: flex; align-items: center; justify-content: center; z-index: 1000;
+    display: flex; align-items: center; justify-content: center; z-index: var(--z-modal);
   }
   .modal-card {
     background: var(--mais-bg-elevated); border: 1px solid var(--db-border-sub);

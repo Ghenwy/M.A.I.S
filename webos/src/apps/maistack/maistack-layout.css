@@ -1,0 +1,42 @@
+/* MaiStack root layout styles.
+   Dark mode: --ms-* tokens swap via .maistack-app.dark in maistack.css */
+
+.maistack {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  background: var(--ms-bg, #F9FAFB);
+  color: var(--ms-text, #18181B);
+  font-family: var(--ms-font-ui, system-ui, sans-serif);
+  overflow: hidden;
+  font-size: 13px;
+  position: relative;
+}
+
+.maistack-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Body: chat + input */
+.maistack-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Collapsible run panel */
+.maistack-run-panel {
+  height: 200px;
+  min-height: 140px;
+  max-height: 320px;
+  flex-shrink: 0;
+  border-top: 1px solid var(--ms-border, #E4E4E7);
+  overflow: hidden;
+}

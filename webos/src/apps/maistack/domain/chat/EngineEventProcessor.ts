@@ -72,17 +72,18 @@ export class EngineEventProcessor {
     event: ChatEvent,
     currentState: ProcessorState
   ): ProcessorState {
-    if (!event.message) {
+    const msg = event.message;
+    if (!msg) {
       return currentState;
     }
 
-    const exists = currentState.messages.some((m) => m.id === event.message!.id);
+    const exists = currentState.messages.some((m) => m.id === msg.id);
 
     return {
       ...currentState,
       messages: exists
-        ? currentState.messages.map((m) => (m.id === event.message!.id ? event.message! : m))
-        : [...currentState.messages, event.message],
+        ? currentState.messages.map((m) => (m.id === msg.id ? msg : m))
+        : [...currentState.messages, msg],
     };
   }
 
@@ -90,16 +91,17 @@ export class EngineEventProcessor {
     event: ChatEvent,
     currentState: ProcessorState
   ): ProcessorState {
-    if (!event.message) {
+    const msg = event.message;
+    if (!msg) {
       return { ...currentState, streamingMessageId: null };
     }
 
-    const exists = currentState.messages.some((m) => m.id === event.message!.id);
+    const exists = currentState.messages.some((m) => m.id === msg.id);
 
     return {
       messages: exists
-        ? currentState.messages.map((m) => (m.id === event.message!.id ? event.message! : m))
-        : [...currentState.messages, event.message],
+        ? currentState.messages.map((m) => (m.id === msg.id ? msg : m))
+        : [...currentState.messages, msg],
       streamingMessageId: null,
       chatError: null,
     };

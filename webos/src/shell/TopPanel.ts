@@ -7,18 +7,9 @@ import { MetricsWidget } from './MetricsWidget';
 import { PanelIcons, createIconButton, createAvatarCircle } from './PanelIcons';
 import { PopoverManager } from './PopoverManager';
 
-type ThemeMode = 'light' | 'dark';
+import type { SystemInfo } from './types';
 
-interface SystemInfo {
-  hostname: string;
-  platform: string;
-  arch: string;
-  release: string;
-  user: string;
-  homeDir: string;
-  cpuCores: number;
-  totalMemory: number;
-}
+type ThemeMode = 'light' | 'dark';
 
 /**
  * TopPanel — Main top bar component (refactored).
@@ -83,9 +74,8 @@ export class TopPanel {
 
   private applyTheme(mode: ThemeMode): void {
     this.currentTheme = mode;
-    document.documentElement.classList.toggle('dark', mode === 'dark');
-    document.documentElement.setAttribute('data-theme', mode);
-    this.bus.emit('theme:change', { mode });
+    // Delegate to ThemeService to ensure class, data-theme, bus, and persist are all applied.
+    applyGlobalTheme(mode);
     this.updateThemeButton();
   }
 

@@ -1,0 +1,82 @@
+[
+  {
+    "query": "estamos listos para el deploy? el cliente quiere ver la app en produccion manana y necesito validar todo antes de subir — seguridad, tests, rendimiento, todo",
+    "should_trigger": true
+  },
+  {
+    "query": "quiero hacer una iteracion qa completa del proyecto webos antes del release de la semana que viene, analisis completo de calidad de principio a fin",
+    "should_trigger": true
+  },
+  {
+    "query": "can we release this version? the PM is asking for a go/no-go and I need a full pre-deploy check covering security, tests, performance, and accessibility",
+    "should_trigger": true
+  },
+  {
+    "query": "analiza en busca de bugs y detecta todos los fallos posibles en el proyecto, necesito que funcione al 100% sin gaps ni problemas antes de publicar",
+    "should_trigger": true
+  },
+  {
+    "query": "run the complete quality pipeline on webos/src/apps/maistack — I want to know if this module is safe to ship to production with zero defects",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito un audit completo del repo: seguridad estatica, tests, supply chain, contracts, accesibilidad, performance y release gate. Todo. Pipeline de calidad completo.",
+    "should_trigger": true
+  },
+  {
+    "query": "is this codebase production ready? we're cutting a release branch tomorrow and I need evidence that security, testing, and quality gates all pass",
+    "should_trigger": true
+  },
+  {
+    "query": "preparar para produccion: revisar calidad total, asegurar que no tenga vulnerabilidades, que los tests pasen, que el bundle este bien, cero defectos",
+    "should_trigger": true
+  },
+  {
+    "query": "do a comprehensive pre-production validation on the entire project — threat model, cleancode, OWASP scan, unit tests, e2e, performance load test, a11y audit, release gate",
+    "should_trigger": true
+  },
+  {
+    "query": "dejar funcionando al 100% esto antes del deploy, que funcione por completo, funcionalidad completa, sin errores, revisar calidad total y hacer sign-off de release",
+    "should_trigger": true
+  },
+  {
+    "query": "necesito escribir tests unitarios para el modulo SessionManager.ts, genera los tests con mock del WebSocket y coverage de los edge cases",
+    "should_trigger": false
+  },
+  {
+    "query": "run a security scan on the login endpoint — check for XSS, SQL injection, and missing headers. just that endpoint, not the whole project",
+    "should_trigger": false
+  },
+  {
+    "query": "la complejidad ciclomatica de la funcion processMessage() es 22, necesito refactorizarla para bajarla a menos de 15 segun las reglas de cleancode",
+    "should_trigger": false
+  },
+  {
+    "query": "generate a comprehensive test suite for the ProviderFactory class — happy path, error cases, edge cases with different provider configs",
+    "should_trigger": false
+  },
+  {
+    "query": "check the color contrast ratios on the mais-dashboard, need to verify WCAG AA compliance on the dark theme specifically",
+    "should_trigger": false
+  },
+  {
+    "query": "find dead code and unused exports in webos/src/apps/maistack/ — I suspect there are several functions nobody calls after the last refactor",
+    "should_trigger": false
+  },
+  {
+    "query": "define SLOs for the WebOS API service: availability 99.9%, latency p95 under 200ms. Set up error budget tracking and alert thresholds",
+    "should_trigger": false
+  },
+  {
+    "query": "tenemos un incidente en produccion, el endpoint /api/terminal/ws esta devolviendo errores 503 intermitentes, necesito coordinar la respuesta al incidente",
+    "should_trigger": false
+  },
+  {
+    "query": "el bundle de JavaScript del dashboard pesa 1.2MB, necesito optimizarlo con code splitting y lazy loading para bajar de 700KB",
+    "should_trigger": false
+  },
+  {
+    "query": "analiza la arquitectura del proyecto maistack y genera un ADR para la decision de usar SessionOrchestrator vs un patron mas simple de state machine",
+    "should_trigger": false
+  }
+]

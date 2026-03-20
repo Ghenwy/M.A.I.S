@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { PR } from '../api/githubApi';
-  import { githubApi, formatDate } from '../api/githubApi';
+  import { formatDate } from '../api/githubApi';
 
   interface Props {
     prs: PR[] | null;

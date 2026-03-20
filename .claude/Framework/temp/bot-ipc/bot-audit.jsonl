@@ -2053,3 +2053,16 @@
 {"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T11:34:22.555Z"}
 {"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T11:44:57.080Z"}
 {"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T11:44:57.400Z"}
+{"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T13:01:57.854Z"}
+{"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T13:01:57.972Z"}
+{"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T13:50:39.263Z"}
+{"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T15:08:58.931Z"}
+{"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T15:08:59.050Z"}
+{"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T15:19:16.942Z"}
+{"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T15:19:17.165Z"}
+{"event":"GATEWAY_STARTED","port":3334,"ts":"2026-03-18T16:07:05.382Z"}
+{"event":"STARTUP_ERROR","error":"Call to 'getUpdates' failed! (409: Conflict: terminated by other getUpdates request; make sure that only one bot instance is running)","ts":"2026-03-18T16:07:08.466Z"}
+{"event":"AUTH_DENIED","userId":9999999,"text":"/status","ts":"2026-03-20T08:58:43.437Z"}
+{"event":"TEST_EVENT","userId":123,"detail":"unit test","ts":"2026-03-20T08:58:43.441Z"}
+{"event":"AUTH_DENIED","userId":9999999,"text":"/status","ts":"2026-03-20T08:59:37.486Z"}
+{"event":"TEST_EVENT","userId":123,"detail":"unit test","ts":"2026-03-20T08:59:37.489Z"}

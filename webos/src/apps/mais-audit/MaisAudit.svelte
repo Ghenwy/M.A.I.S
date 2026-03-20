@@ -335,7 +335,7 @@
     border-radius: 4px;
     font-size: 0.75rem;
     text-decoration: none;
-    z-index: 100;
+    z-index: var(--z-dropdown);
     transition: top 0.15s;
   }
 

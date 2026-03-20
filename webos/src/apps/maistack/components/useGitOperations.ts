@@ -1,7 +1,7 @@
 // useGitOperations — Git operations composable.
 // Extracted business logic for staging, committing, pushing, pulling, and branch operations.
 
-import type { GitService } from '../domain/git';
+import type { GitPort } from '../providers/ShellGitAdapter';
 import type { GitFile, GitBranchInfo } from '../domain/git';
 
 export interface GitOperationsState {
@@ -17,7 +17,7 @@ export interface GitOperationsState {
 }
 
 export function useGitOperations(
-  gitService: GitService,
+  gitService: GitPort,
   loadStatus: () => Promise<void>,
   loadBranches: () => Promise<void>
 ): GitOperationsState {

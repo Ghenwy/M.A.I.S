@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EventBus } from '../../../ipc/types';
-  import { githubApi, type CiRun, type Issue, type PR, type Branch, type Milestone, type DoraData, type WeekData } from '../api/githubApi';
+  import { type CiRun, type Issue, type PR, type Branch, type Milestone, type DoraData, type WeekData } from '../api/githubApi';
   import DoraDashboard from './DoraDashboard.svelte';
   import IssueVelocity from './IssueVelocity.svelte';
   import AnalyticsExport from './AnalyticsExport.svelte';
@@ -67,7 +67,7 @@
     try {
       const res = await fetch(url);
       const d = await res.json() as T | { ok?: boolean; data?: T };
-      state.data = (Array.isArray(d) ? d : d.data ?? null) as T | null;
+      state.data = (Array.isArray(d) ? (d as unknown as T) : (d as { data?: T }).data ?? null);
     } catch (e) {
       state.error = e instanceof Error ? e.message : 'Failed to fetch';
     } finally {

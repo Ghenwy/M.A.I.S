@@ -273,8 +273,8 @@
 
   .sub-tab.active {
     color: var(--mais-green);
-    border-color: rgba(34, 197, 94, 0.35);
-    background: rgba(34, 197, 94, 0.10);
+    border-color: var(--os-halo-success);
+    background: var(--os-success-subtle);
   }
 
   .card-body {
@@ -293,9 +293,9 @@
 
   .warning-chip {
     font-size: 0.75rem;
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.12);
-    border: 1px solid rgba(251, 191, 36, 0.25);
+    color: var(--os-warning-text);
+    background: var(--os-warning-subtle);
+    border: 1px solid var(--os-wash-warning);
     border-radius: 999px;
     padding: 0.25rem 0.6rem;
   }
@@ -340,8 +340,8 @@
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     color: var(--mais-green);
-    background: rgba(34, 197, 94, 0.10);
-    border: 1px solid rgba(34, 197, 94, 0.2);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     white-space: nowrap;
   }
 
@@ -403,7 +403,7 @@
 .warning-list {
     margin: var(--mais-space-3) 0 0;
     padding-left: 1rem;
-    color: #fbbf24;
+    color: var(--os-warning-text);
     font-size: 0.75rem;
   }
 
@@ -423,7 +423,7 @@
   }
 
   .state-error {
-    color: #fca5a5;
+    color: var(--os-error);
   }
 
   .sk-wrap {

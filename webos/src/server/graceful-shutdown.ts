@@ -203,22 +203,20 @@ export function setupGracefulShutdown(config: Partial<ShutdownConfig> = {}): voi
     cleanupCallbacks: config.cleanupCallbacks ?? [],
   };
 
-  // Force exit timeout guard
-  const forceExitTimer = setTimeout(() => {
-    if (state.isShuttingDown) {
+  // SIGTERM handler (container orchestration, systemd)
+  // Force-exit timer starts when the signal arrives, not at setup time.
+  const handleSigterm = () => {
+    const forceExitTimer = setTimeout(() => {
       const duration = Date.now() - (state.startTime || 0);
       logShutdown('Graceful shutdown timeout - forcing exit', {
         duration_ms: duration,
         timeout_ms: fullConfig.timeout,
       });
       process.exit(1);
-    }
-  }, fullConfig.timeout);
+    }, fullConfig.timeout);
 
-  // SIGTERM handler (container orchestration, systemd)
-  const handleSigterm = () => {
-    clearTimeout(forceExitTimer);
-    performShutdown(fullConfig, 'SIGTERM').catch((err) => {
+    performShutdown(fullConfig, 'SIGTERM').then(() => clearTimeout(forceExitTimer)).catch((err) => {
+      clearTimeout(forceExitTimer);
       console.error('[GRACEFUL-SHUTDOWN] Unhandled SIGTERM error:', err);
       process.exit(1);
     });
@@ -226,8 +224,17 @@ export function setupGracefulShutdown(config: Partial<ShutdownConfig> = {}): voi
 
   // SIGINT handler (Ctrl+C)
   const handleSigint = () => {
-    clearTimeout(forceExitTimer);
-    performShutdown(fullConfig, 'SIGINT').catch((err) => {
+    const forceExitTimer = setTimeout(() => {
+      const duration = Date.now() - (state.startTime || 0);
+      logShutdown('Graceful shutdown timeout - forcing exit', {
+        duration_ms: duration,
+        timeout_ms: fullConfig.timeout,
+      });
+      process.exit(1);
+    }, fullConfig.timeout);
+
+    performShutdown(fullConfig, 'SIGINT').then(() => clearTimeout(forceExitTimer)).catch((err) => {
+      clearTimeout(forceExitTimer);
       console.error('[GRACEFUL-SHUTDOWN] Unhandled SIGINT error:', err);
       process.exit(1);
     });

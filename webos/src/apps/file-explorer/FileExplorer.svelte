@@ -9,6 +9,7 @@
   import { getAppForFile } from './fileAssociations';
   import { getUserDataDir } from '../../services/SettingsService';
   import ContextMenuOverlay from './ContextMenuOverlay.svelte';
+  import ConfirmDialog from '../../components/ConfirmDialog.svelte';
   import {
     contextMenuOpen as cmOpen,
     contextMenuOpenWithEditor as cmOpenEditor,
@@ -44,6 +45,11 @@
   });
   let inlineInputEl: HTMLInputElement | null = $state(null);
 
+  // ConfirmDialog state (replaces native confirm())
+  let confirmDialog: { visible: boolean; title: string; message: string; onConfirm: () => void } = $state({
+    visible: false, title: '', message: '', onConfirm: () => {},
+  });
+
   $effect(() => {
     if (inlineInput.active && inlineInputEl) {
       inlineInputEl.focus();
@@ -68,7 +74,7 @@
     return {
       vfs, bus, currentPath,
       loadDirectory: (p: string, h: boolean) => loadDirectory(p, h),
-      openFile: (entry: FSEntry) => handleOpenFile({ detail: entry } as CustomEvent<FSEntry>),
+      openFile: (entry: FSEntry) => handleOpenFile(entry),
       pinToQuickAccess, unpinFromQuickAccess,
       setError: (msg: string) => { errorMessage = msg; },
     };
@@ -118,8 +124,8 @@
     await saveQuickAccess();
   }
 
-  function handleUnpin(event: CustomEvent<string>) {
-    unpinFromQuickAccess(event.detail);
+  function handleUnpin(path: string) {
+    unpinFromQuickAccess(path);
   }
 
   let unsubscribeVfsChange: (() => void) | null = null;
@@ -202,12 +208,11 @@
     isLoading = false;
   }
 
-  function handleNavigate(event: CustomEvent<string>) {
-    loadDirectory(event.detail);
+  function handleNavigate(path: string) {
+    loadDirectory(path);
   }
 
-  function handleOpenFile(event: CustomEvent<FSEntry>) {
-    const entry = event.detail;
+  function handleOpenFile(entry: FSEntry) {
     const appId = getAppForFile(entry.name);
     if (!appId) return;
     bus.emit('app:launch', { appId, filePath: entry.path });
@@ -229,8 +234,7 @@
     loadDirectory(next, false);
   }
 
-  function handleSelectEntry(event: CustomEvent<string>) {
-    const path = event.detail;
+  function handleSelectEntry(path: string) {
     if (selectedEntries.has(path)) {
       selectedEntries.delete(path);
     } else {
@@ -325,8 +329,15 @@
     if (!contextMenu.entry) return;
     const entry = contextMenu.entry;
     closeContextMenu();
-    if (!confirm(`Delete "${entry.name}"?`)) return;
-    cmDelete(entry, cmDeps());
+    confirmDialog = {
+      visible: true,
+      title: 'Delete Item',
+      message: `Delete "${entry.name}"?`,
+      onConfirm: () => {
+        confirmDialog = { ...confirmDialog, visible: false };
+        cmDelete(entry, cmDeps());
+      },
+    };
   }
 
   function handleContextMenuCopyPath() {
@@ -360,7 +371,16 @@
     }
     if (e.key === 'Delete' && selectedEntries.size > 0) {
       e.preventDefault();
-      if (confirm(`Delete ${selectedEntries.size} item(s)?`)) handleDelete();
+      const count = selectedEntries.size;
+      confirmDialog = {
+        visible: true,
+        title: 'Delete Items',
+        message: `Delete ${count} item(s)?`,
+        onConfirm: () => {
+          confirmDialog = { ...confirmDialog, visible: false };
+          handleDelete();
+        },
+      };
     }
     if ((e.ctrlKey || e.metaKey) && e.key === 'c' && selectedEntries.size === 1) {
       e.preventDefault();
@@ -408,8 +428,8 @@
   <Sidebar
     currentPath={currentPath}
     quickAccessPaths={quickAccessPaths}
-    on:navigate={handleNavigate}
-    on:unpin={handleUnpin}
+    onNavigate={handleNavigate}
+    onUnpin={handleUnpin}
   />
 
   <div class="main-content">
@@ -522,18 +542,18 @@
       <FileList
         entries={filteredEntries}
         selectedEntries={selectedEntries}
-        on:navigate={handleNavigate}
-        on:selectEntry={handleSelectEntry}
-        on:selectAll={handleSelectAll}
-        on:openFile={handleOpenFile}
+        onNavigate={handleNavigate}
+        onSelectEntry={handleSelectEntry}
+        onSelectAll={handleSelectAll}
+        onOpenFile={handleOpenFile}
       />
     {:else}
       <FileGrid
         entries={filteredEntries}
         selectedEntries={selectedEntries}
-        on:navigate={handleNavigate}
-        on:selectEntry={handleSelectEntry}
-        on:openFile={handleOpenFile}
+        onNavigate={handleNavigate}
+        onSelectEntry={handleSelectEntry}
+        onOpenFile={handleOpenFile}
       />
     {/if}
   </div>
@@ -557,6 +577,16 @@
     />
   {/if}
 </div>
+
+<ConfirmDialog
+  visible={confirmDialog.visible}
+  title={confirmDialog.title}
+  message={confirmDialog.message}
+  confirmLabel="Delete"
+  danger={true}
+  onConfirm={confirmDialog.onConfirm}
+  onCancel={() => { confirmDialog = { ...confirmDialog, visible: false }; }}
+/>
 
 <style>
   .file-explorer-container { display: flex; height: 100%; background-color: var(--os-surface-base); color: var(--os-text-primary); font-family: var(--os-font-ui); position: relative; outline: none; }

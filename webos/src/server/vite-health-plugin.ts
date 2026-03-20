@@ -10,6 +10,7 @@
  * @version 2.0.0
  */
 import type { Plugin } from 'vite';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as os from 'node:os';
@@ -43,7 +44,7 @@ const CHECK_TIMEOUT_MS = 2000;
  * Health check endpoint - returns 200 if service is running.
  * Used by load balancers and orchestrators for liveness probe.
  */
-function handleHealth(_req: any, res: any): void {
+function handleHealth(_req: IncomingMessage, res: ServerResponse): void {
   res.setHeader('Content-Type', 'application/json');
   res.end(
     JSON.stringify({
@@ -59,7 +60,7 @@ function handleHealth(_req: any, res: any): void {
  * Readiness check endpoint - verifies critical dependencies.
  * Used by orchestrators to determine if service can accept traffic.
  */
-async function handleReady(_req: any, res: any): Promise<void> {
+async function handleReady(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   res.setHeader('Content-Type', 'application/json');
 
   // Check critical dependencies
@@ -84,7 +85,7 @@ async function handleReady(_req: any, res: any): Promise<void> {
  * Returns healthy/degraded/unhealthy status with per-dependency matrix.
  * AP-BACK-005 compliant: explicit timeouts on all checks.
  */
-async function handleDetailedHealth(_req: any, res: any): Promise<void> {
+async function handleDetailedHealth(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   res.setHeader('Content-Type', 'application/json');
 
   const checks: DetailedHealthResponse['checks'] = {};

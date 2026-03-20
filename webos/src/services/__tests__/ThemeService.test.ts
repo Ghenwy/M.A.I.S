@@ -36,15 +36,15 @@ describe('ThemeService', () => {
   // -------------------------------------------------------------------------
 
   describe('applyGlobalTheme("dark")', () => {
-    it('should add theme-dark class to document.documentElement', async () => {
+    it('should add dark class to document.documentElement', async () => {
       // Arrange
       const { applyGlobalTheme } = await loadWithMocks();
 
       // Act
       applyGlobalTheme('dark');
 
-      // Assert
-      expect(document.documentElement.classList.contains('theme-dark')).toBe(true);
+      // Assert — 'dark' is the canonical class matching tokens.css selectors (:root.dark)
+      expect(document.documentElement.classList.contains('dark')).toBe(true);
     });
 
     it('should set data-theme attribute to dark', async () => {
@@ -82,17 +82,16 @@ describe('ThemeService', () => {
   });
 
   describe('applyGlobalTheme("light")', () => {
-    it('should add theme-light class and remove theme-dark', async () => {
+    it('should remove dark class when switching to light', async () => {
       // Arrange
       const { applyGlobalTheme } = await loadWithMocks();
-      document.documentElement.classList.add('theme-dark');
+      document.documentElement.classList.add('dark');
 
       // Act
       applyGlobalTheme('light');
 
-      // Assert
-      expect(document.documentElement.classList.contains('theme-light')).toBe(true);
-      expect(document.documentElement.classList.contains('theme-dark')).toBe(false);
+      // Assert — 'dark' class is toggled off; no 'theme-light' class is added
+      expect(document.documentElement.classList.contains('dark')).toBe(false);
     });
 
     it('should set data-theme attribute to light', async () => {

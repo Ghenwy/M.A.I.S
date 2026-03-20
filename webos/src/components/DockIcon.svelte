@@ -1,28 +1,25 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import type { AppManifest } from '../apps/types';
 
   interface Props {
     manifest: AppManifest;
     isActive?: boolean;
     isRunning?: boolean;
+    onLaunch?: (payload: { appId: string }) => void;
   }
 
   let {
     manifest,
     isActive = false,
     isRunning = false,
+    onLaunch,
   }: Props = $props();
-
-  const dispatch = createEventDispatcher<{
-    launch: { appId: string };
-  }>();
 
   let bouncing = $state(false);
 
   function handleClick() {
     bouncing = true;
-    dispatch('launch', { appId: manifest.id });
+    onLaunch?.({ appId: manifest.id });
   }
 
   function handleAnimationEnd() {

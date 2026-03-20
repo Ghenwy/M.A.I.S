@@ -84,6 +84,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | agent-eval.md | Agent evaluation protocol and scoring criteria | DRAFT |
 | flaky-test-remediation.md | Flaky test detection and root cause remediation | DRAFT |
 | rsi-loop.md | RSI loop execution and monitoring protocol | DRAFT |
+| quality-pipeline-complete.md | Complete quality pipeline: 13 phases, CleanCode+Sec+QA+Perf+Release | 2026-03-20 |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 

@@ -17,6 +17,9 @@ import * as path from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
 import { loggingMiddleware } from './middleware/logging';
+import { createLogger } from './capabilities/_shared/logger';
+
+const logger = createLogger('vite-audit-plugin');
 
 const SCHEDULE_CONFIG_PATH = path.resolve(
   process.cwd(),
@@ -94,7 +97,7 @@ function setupWebSocket(server: ViteDevServer): void {
   });
 
   wss.on('connection', (ws, request) => {
-    console.log('[AuditPlugin] WebSocket client connected');
+    logger.info({ message: 'WebSocket client connected' });
 
     ws.on('message', (data) => {
       try {
@@ -325,7 +328,7 @@ export function viteAuditPlugin(): Plugin {
             // Persist config to disk
             writeSchedulerConfig(config);
 
-            console.log('[AuditPlugin] Scheduler config persisted');
+            logger.info({ message: 'Scheduler config persisted' });
             res.setHeader('Content-Type', 'application/json');
             res.end(JSON.stringify({ ok: true, data: config }));
           } catch (error) {

@@ -1,25 +1,26 @@
 <script lang="ts">
   import type { FSEntry } from '../../vfs/types';
-  import { createEventDispatcher } from 'svelte';
 
   interface Props {
     entries: FSEntry[];
     selectedEntries: Set<string>;
+    onNavigate?: (path: string) => void;
+    onSelectEntry?: (path: string) => void;
+    onOpenFile?: (entry: FSEntry) => void;
   }
 
-  let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; openFile: FSEntry }>();
+  let { entries, selectedEntries, onNavigate, onSelectEntry, onOpenFile }: Props = $props();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
-      dispatch('navigate', entry.path);
+      onNavigate?.(entry.path);
     } else {
-      dispatch('openFile', entry);
+      onOpenFile?.(entry);
     }
   }
 
   function handleClick(entry: FSEntry) {
-    dispatch('selectEntry', entry.path);
+    onSelectEntry?.(entry.path);
   }
 
   function getFileIcon(entry: FSEntry): string {

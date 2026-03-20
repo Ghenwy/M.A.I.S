@@ -9,7 +9,7 @@
   import './agent-dispatch.css';
 
   const heightSpring = spring(0, { stiffness: 0.15, damping: 0.7 });
-  let contentEl: HTMLDivElement | undefined;
+  let contentEl = $state<HTMLDivElement | undefined>(undefined);
 
   interface Props {
     block: DispatchRenderBlock;

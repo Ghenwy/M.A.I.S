@@ -5,6 +5,7 @@
  */
 
 import pino from 'pino';
+import { randomUUID } from 'node:crypto';
 
 export interface StructuredLog {
   timestamp_utc: string;
@@ -109,7 +110,7 @@ export function createLogger(module: string) {
       }
     },
     debug(log: Omit<StructuredLog, 'level'> & { level?: 'debug' }) {
-      if (logLevel === 'debug' && !shouldSample()) {
+      if (logLevel === 'debug' && shouldSample()) {
         logger.debug({ ...log, module, timestamp_utc: new Date().toISOString() });
       }
     },
@@ -118,7 +119,7 @@ export function createLogger(module: string) {
 
 // Utility for creating correlation ID
 export function generateCorrelationId(): string {
-  return require('crypto').randomUUID();
+  return randomUUID();
 }
 
 // Enhanced logger with sampling for high-volume logs
@@ -126,12 +127,12 @@ export function createSampledLogger(module: string, rate: number = sampleRate) {
   return {
     ...createLogger(module),
     info: (log: Omit<StructuredLog, 'level'> & { level?: 'info' }) => {
-      if (!shouldSample()) {
+      if (shouldSample()) {
         createLogger(module).info(log);
       }
     },
     warn: (log: Omit<StructuredLog, 'level'> & { level?: 'warn' }) => {
-      if (!shouldSample()) {
+      if (shouldSample()) {
         createLogger(module).warn(log);
       }
     },

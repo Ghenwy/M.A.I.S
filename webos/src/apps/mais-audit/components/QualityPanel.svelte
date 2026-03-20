@@ -41,7 +41,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cmd: 'echo', args: [tool], cwd: '.' })
       });
-      console.log('[QualityPanel] Invoked quality tool:', tool);
+      if (import.meta.env.DEV) console.log('[QualityPanel] Invoked quality tool:', tool);
     } catch (err) {
       console.error('[QualityPanel] Tool invocation failed:', err);
     }

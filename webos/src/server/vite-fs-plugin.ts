@@ -94,7 +94,7 @@ function createSecurityMiddleware() {
     contentSecurityPolicy: isDev ? false : { // Disable CSP in dev for Vite HMR
       directives: {
         'default-src': ["'self'"],
-        'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'", "'strict-dynamic'"],
+        'script-src': ["'self'", "'unsafe-inline'", "'strict-dynamic'"],
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         'img-src': ["'self'", 'data:', 'https:', 'http:'],
         'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://r2cdn.perplexity.ai'],

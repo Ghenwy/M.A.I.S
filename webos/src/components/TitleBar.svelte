@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { createEventDispatcher } from 'svelte';
   import TrafficLights from './TrafficLights.svelte';
 
   interface Props {
@@ -8,6 +7,10 @@
     isDraggable?: boolean;
     showTrafficLights?: boolean;
     toolbar?: Snippet;
+    onClose?: () => void;
+    onMinimize?: () => void;
+    onMaximize?: () => void;
+    onDragstart?: (e: MouseEvent) => void;
   }
 
   let {
@@ -15,19 +18,16 @@
     isDraggable = true,
     showTrafficLights = true,
     toolbar,
+    onClose,
+    onMinimize,
+    onMaximize,
+    onDragstart,
   }: Props = $props();
-
-  const dispatch = createEventDispatcher<{
-    close: void;
-    minimize: void;
-    maximize: void;
-    dragstart: MouseEvent;
-  }>();
 
   function onMouseDown(e: MouseEvent) {
     if (!isDraggable) return;
     if ((e.target as HTMLElement).closest('.traffic-lights')) return;
-    dispatch('dragstart', e);
+    onDragstart?.(e);
   }
 </script>
 
@@ -41,9 +41,9 @@
   {#if showTrafficLights}
     <div class="titlebar-controls">
       <TrafficLights
-        on:close={() => dispatch('close')}
-        on:minimize={() => dispatch('minimize')}
-        on:maximize={() => dispatch('maximize')}
+        onClose={onClose}
+        onMinimize={onMinimize}
+        onMaximize={onMaximize}
       />
     </div>
   {/if}

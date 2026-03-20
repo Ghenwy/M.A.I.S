@@ -104,12 +104,12 @@ class RateLimitStore {
 
     if (this.failureCount >= this.circuitConfig.failureThreshold) {
       this.circuitState = CircuitState.OPEN;
-      console.error({
+      console.error(JSON.stringify({
         timestamp_utc: new Date().toISOString(),
         level: 'warn',
         message: 'Rate limiter circuit breaker opened - using fallback',
         failureCount: this.failureCount
-      });
+      }));
     }
   }
 
@@ -123,11 +123,11 @@ class RateLimitStore {
       this.halfOpenCallCount++;
       if (this.halfOpenCallCount >= this.circuitConfig.halfOpenMaxCalls) {
         this.circuitState = CircuitState.CLOSED;
-        console.error({
+        console.error(JSON.stringify({
           timestamp_utc: new Date().toISOString(),
           level: 'info',
           message: 'Rate limiter circuit breaker closed - Redis recovered'
-        });
+        }));
       }
     }
   }
@@ -157,12 +157,12 @@ class RateLimitStore {
       return result.current;
     } catch (err) {
       const error = err as Error;
-      console.error({
+      console.error(JSON.stringify({
         timestamp_utc: new Date().toISOString(),
         level: 'warn',
         message: 'Redis rate limit failed, using fallback',
         error: error.message
-      });
+      }));
       this.recordFailure();
       return -1;
     }
@@ -297,12 +297,12 @@ async function getStore(): Promise<RateLimitStore> {
       redisClient = redisModule.getRedisClient ? await redisModule.getRedisClient() : null;
     } catch (err) {
       const error = err as Error;
-      console.error({
+      console.error(JSON.stringify({
         timestamp_utc: new Date().toISOString(),
         level: 'warn',
         message: 'Redis client unavailable for rate limiting, using fallback',
         error: error.message
-      });
+      }));
     }
   }
 
@@ -423,7 +423,7 @@ function handleSync(
       );
 
       // Log rate limit hit (structured logging: AP-BACK standard)
-      console.error({
+      console.error(JSON.stringify({
         timestamp_utc: new Date(now).toISOString(),
         correlation_id: correlationId,
         level: 'warn',
@@ -432,7 +432,7 @@ function handleSync(
         current,
         maxRequests: config.maxRequests,
         backend: 'fallback'
-      });
+      }));
 
       return;
     }
@@ -451,13 +451,13 @@ function handleSync(
     const error = err as Error;
     const correlationId = getCorrelationId(req);
 
-    console.error({
+    console.error(JSON.stringify({
       timestamp_utc: new Date().toISOString(),
       correlation_id: correlationId,
       level: 'error',
       message: 'Rate limiter middleware error',
       error: error.message
-    });
+    }));
 
     // Allow request to proceed (fail open for reliability)
     next();
@@ -513,7 +513,7 @@ async function handleAsync(
       );
 
       // Log rate limit hit (structured logging: AP-BACK standard)
-      console.error({
+      console.error(JSON.stringify({
         timestamp_utc: new Date(now).toISOString(),
         correlation_id: correlationId,
         level: 'warn',
@@ -522,7 +522,7 @@ async function handleAsync(
         current,
         maxRequests: config.maxRequests,
         backend: currentStore.getCircuitState() === CircuitState.CLOSED ? 'redis' : 'fallback'
-      });
+      }));
 
       return;
     }
@@ -541,13 +541,13 @@ async function handleAsync(
     const error = err as Error;
     const correlationId = getCorrelationId(req);
 
-    console.error({
+    console.error(JSON.stringify({
       timestamp_utc: new Date().toISOString(),
       correlation_id: correlationId,
       level: 'error',
       message: 'Rate limiter middleware error',
       error: error.message
-    });
+    }));
 
     // Allow request to proceed (fail open for reliability)
     next();

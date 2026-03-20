@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Branch } from '../api/githubApi';
-  import { githubApi, shortSha } from '../api/githubApi';
+  import { shortSha } from '../api/githubApi';
 
   interface Props {
     branches: Branch[] | null;

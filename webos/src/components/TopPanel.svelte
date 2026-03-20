@@ -1,16 +1,12 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import { onMount, onDestroy } from 'svelte';
 
   interface Props {
     theme?: 'light' | 'dark';
+    onThemeToggle?: (payload: { mode: 'light' | 'dark' }) => void;
   }
 
-  let { theme = 'light' }: Props = $props();
-
-  const dispatch = createEventDispatcher<{
-    themeToggle: { mode: 'light' | 'dark' };
-  }>();
+  let { theme = 'light', onThemeToggle }: Props = $props();
 
   let clockStr = $state('');
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -26,7 +22,7 @@
   function toggleTheme() {
     const next = theme === 'light' ? 'dark' : 'light';
     theme = next;
-    dispatch('themeToggle', { mode: next });
+    onThemeToggle?.({ mode: next });
     document.documentElement.classList.toggle('dark', next === 'dark');
     document.documentElement.setAttribute('data-theme', next);
   }

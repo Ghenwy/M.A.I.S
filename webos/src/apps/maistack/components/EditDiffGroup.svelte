@@ -14,7 +14,7 @@
 
   let expanded = $state(false);
   const heightSpring = spring(0, { stiffness: 0.15, damping: 0.7 });
-  let bodyContentEl: HTMLDivElement | undefined;
+  let bodyContentEl = $state<HTMLDivElement | undefined>(undefined);
 
   const totalAdded = $derived(diffs.reduce((sum, d) => sum + d.addedLines, 0));
   const totalRemoved = $derived(diffs.reduce((sum, d) => sum + d.removedLines, 0));

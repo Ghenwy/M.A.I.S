@@ -161,7 +161,7 @@
 <style>
   .ftcm {
     position: fixed;
-    z-index: 9999;
+    z-index: var(--z-debug);
     min-width: 170px;
     background: var(--ms-surface, #fff);
     border: 1px solid var(--ms-border, #E4E4E7);

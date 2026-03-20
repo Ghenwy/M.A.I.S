@@ -60,7 +60,7 @@
     font-family: var(--ms-font-mono);
     font-size: 11px;
     line-height: 1.5;
-    background: rgba(244,244,245,0.70);
+    background: rgba(244,244,245,0.70); /* TODO: token needed — glass surface at 70% opacity */
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }
@@ -72,21 +72,21 @@
   }
 
   .diff-add {
-    background: rgba(34, 197, 94, 0.08);
-    color: #166534;
-    border-left: 2px solid #22c55e;
+    background: var(--os-wash-success);
+    color: #166534; /* TODO: token needed — dark green text on success wash */
+    border-left: 2px solid var(--os-success);
   }
 
   .diff-del {
-    background: rgba(239, 68, 68, 0.08);
-    color: #991b1b;
-    border-left: 2px solid #ef4444;
+    background: var(--os-wash-error);
+    color: #991b1b; /* TODO: token needed — dark red text on error wash */
+    border-left: 2px solid var(--os-error);
   }
 
   .diff-hunk {
-    background: rgba(99, 102, 241, 0.08);
-    color: #4338ca;
-    border-left: 2px solid #6366f1;
+    background: rgba(99, 102, 241, 0.08); /* TODO: token needed — indigo wash */
+    color: #4338ca; /* TODO: token needed — dark indigo text */
+    border-left: 2px solid var(--mais-indigo);
   }
 
   .diff-meta { color: var(--ms-text-secondary); }

@@ -7,6 +7,7 @@
  * @version 1.0.0
  */
 import type { IncomingMessage, ServerResponse } from 'http';
+import type { RequestWithCorrelation } from './types';
 
 /**
  * Add correlation ID to request/response chain.
@@ -22,7 +23,7 @@ export function correlationMiddleware(
     `corr-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
 
   res.setHeader('x-correlation-id', correlationId);
-  (req as any).correlationId = correlationId;
+  (req as RequestWithCorrelation).correlationId = correlationId;
   next();
 }
 
@@ -30,5 +31,5 @@ export function correlationMiddleware(
  * Extract correlation ID from request.
  */
 export function getCorrelationId(req: IncomingMessage): string {
-  return (req as any).correlationId || 'unknown';
+  return (req as RequestWithCorrelation).correlationId || 'unknown';
 }

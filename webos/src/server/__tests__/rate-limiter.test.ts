@@ -434,22 +434,23 @@ describe('Rate Limiter Middleware', () => {
 
       expect(consoleErrorSpy).toHaveBeenCalled();
 
-      // Verify structured logging
+      // Verify structured logging — args are JSON strings since fix 5.5
       const calls = consoleErrorSpy.mock.calls;
       const errorLog = calls.find(call => {
         const arg = call[0];
-        return (
-          typeof arg === 'object' &&
-          arg.timestamp_utc &&
-          arg.correlation_id &&
-          arg.level &&
-          arg.message
-        );
+        if (typeof arg !== 'string') return false;
+        try {
+          const parsed = JSON.parse(arg);
+          return parsed.timestamp_utc && parsed.correlation_id && parsed.level && parsed.message;
+        } catch {
+          return false;
+        }
       });
 
       expect(errorLog).toBeDefined();
-      expect((errorLog as any)?.[0]?.level).toBe('warn');
-      expect((errorLog as any)?.[0]?.correlation_id).toBe(correlationId);
+      const parsed = JSON.parse((errorLog as any)?.[0]);
+      expect(parsed?.level).toBe('warn');
+      expect(parsed?.correlation_id).toBe(correlationId);
 
       consoleErrorSpy.mockRestore();
     });

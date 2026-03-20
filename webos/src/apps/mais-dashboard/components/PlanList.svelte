@@ -14,6 +14,7 @@
   import PlanTableRow from './PlanTableRow.svelte';
   import PlanStatusDropdown from './PlanStatusDropdown.svelte';
   import PlanDetailPanel from './PlanDetailPanel.svelte';
+  import ConfirmDialog from '../../../components/ConfirmDialog.svelte';
   import { usePlanFilters } from './plan/usePlanFilters.js';
   import { usePlans } from './plan/usePlans.js';
 
@@ -23,9 +24,32 @@
   }
   const { plans, onRefresh }: Props = $props();
 
+  // ConfirmDialog state for delete confirmation
+  let confirmState = $state({
+    visible: false,
+    message: '',
+    resolve: (_: boolean) => {},
+  });
+
+  function showConfirm(message: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      confirmState = { visible: true, message, resolve };
+    });
+  }
+
+  function handleConfirmOk(): void {
+    confirmState.resolve(true);
+    confirmState = { ...confirmState, visible: false };
+  }
+
+  function handleConfirmCancel(): void {
+    confirmState.resolve(false);
+    confirmState = { ...confirmState, visible: false };
+  }
+
   // Composables
   const filters = usePlanFilters();
-  const planOps = usePlans(plans, onRefresh);
+  const planOps = usePlans(plans, onRefresh, showConfirm);
 
   // Dropdown state
   let openDropdownId = $state<string | null>(null);
@@ -176,6 +200,16 @@
     />
   {/if}
 </div>
+
+<ConfirmDialog
+  visible={confirmState.visible}
+  title="Delete Plan"
+  message={confirmState.message}
+  confirmLabel="Delete"
+  danger={true}
+  onConfirm={handleConfirmOk}
+  onCancel={handleConfirmCancel}
+/>
 
 <style>
   .plan-list-container {

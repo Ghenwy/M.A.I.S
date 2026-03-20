@@ -196,7 +196,7 @@
 <style>
   .autocomplete-dropdown {
     position: fixed;
-    z-index: 1000;
+    z-index: var(--z-modal);
     min-width: 320px;
     max-width: 420px;
     max-height: min(380px, calc(100vh - 16px));

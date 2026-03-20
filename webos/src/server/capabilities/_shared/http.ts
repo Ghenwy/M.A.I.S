@@ -5,6 +5,9 @@ import type { CapabilityError } from './errors';
 
 const DEFAULT_ALLOWED_ORIGINS = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
 
+// CORS fallback origin for development — override via DEV_ORIGIN env var.
+const DEV_ORIGIN = process.env.DEV_ORIGIN ?? 'http://localhost:5173';
+
 export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
     let body = '';
@@ -53,7 +56,7 @@ export function setupCors(
   );
   ctx.res.setHeader(
     'Access-Control-Allow-Origin',
-    isAllowed ? origin : 'http://localhost:5173'
+    isAllowed ? origin : DEV_ORIGIN
   );
   ctx.res.setHeader('Access-Control-Allow-Methods', allowedMethods);
   ctx.res.setHeader('Access-Control-Allow-Headers', allowedHeaders);
