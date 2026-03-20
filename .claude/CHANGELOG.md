@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 22:21 UTC                                                                   Total Commits: 724  
+|  Generated: 2026-03-20 22:49 UTC                                                                   Total Commits: 725  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 724 commits | 249 features | 215 fixes | Last: 20 mar 2026
+[R] 725 commits | 249 features | 216 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   188 commits  (26.9/day)
-|     Last 30d:  677 commits  (22.6/day)
-|     Last 90d:  724 commits  (8.0/day)
+|     Last 7d:   189 commits  (27.0/day)
+|     Last 30d:  678 commits  (22.6/day)
+|     Last 90d:  725 commits  (8.1/day)
 |
 +======================================================================================================================
 
@@ -93,7 +93,7 @@
 |   [a214cf25] 20/03 - feat(maistack): implement message queue for streaming UX (issue #114)
 |   [1eabbd3a] 20/03 - feat(output-filter): implement MAIS Output Filter Engine v1.0
 |
-|   [!] FIX (68)
+|   [!] FIX (69)
 |   ------------------------------------------------------------------------
 |   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
 |   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
@@ -163,6 +163,7 @@
 |   [8c38b250] 20/03 - fix(security): M-03 exec->execFile + quality hardening (M-06/M-15/L-11/ESLint)
 |   [c5e91548] 20/03 - fix(tests): align CsrfService tests with double-submit cookie pattern
 |   [d8ad7610] 20/03 - fix(a11y): add aria-label to ProcessList table and kill buttons (M-04/A11y)
+|   [fbe2769f] 20/03 - fix(output-filter): bump npm_run max_lines 60 -> 90
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -335,7 +336,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 342/1000
+|                                   Auto-generated from git log | Lines: 343/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

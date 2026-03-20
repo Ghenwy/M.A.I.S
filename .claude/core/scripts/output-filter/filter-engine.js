@@ -1,7 +1,9 @@
 'use strict';
 // filter-engine.js -- Pure domain logic. No I/O. Zero external deps.
-// 8-stage pipeline: strip_ansi -> replace -> match_output -> strip_lines_matching
-//   -> keep_lines_matching -> truncate_lines_at -> head_lines -> tail_lines -> max_lines
+// 9-stage pipeline: strip_ansi -> replace -> match_output -> strip_lines_matching
+//   -> keep_lines_matching -> truncate_lines_at -> head_lines+tail_lines -> max_lines
+// Note: when both head_lines AND tail_lines are set, they act as independent windows
+//   on the same array (head block + omission separator + tail block), not sequentially.
 
 const ANSI_RE = /(\x1b\[[0-9;]*[a-zA-Z])/g;
 
@@ -122,7 +124,9 @@ function stageHeadLines(lines, n) {
 }
 
 /**
- * Stage 8: tail_lines -- keep last N lines (applied after head_lines).
+ * Stage 8: tail_lines -- keep last N lines.
+ * When used alone: applied after head_lines sequentially.
+ * When used with head_lines: applied to original array independently (see applyFilter).
  * @param {string[]} lines
  * @param {number|undefined} n
  * @returns {string[]}
@@ -190,11 +194,31 @@ function applyFilter(lines, filter) {
   // Stage 6
   current = stageTruncateLinesAt(current, filter.truncate_lines_at);
 
-  // Stage 7
-  current = stageHeadLines(current, filter.head_lines);
+  // Stages 7+8: head/tail windows
+  var hasHead = typeof filter.head_lines === 'number';
+  var hasTail = typeof filter.tail_lines === 'number';
 
-  // Stage 8
-  current = stageTailLines(current, filter.tail_lines);
+  if (hasHead && hasTail) {
+    // Independent windows: head and tail slice the same pre-stage array.
+    // Concatenate with omission separator when arrays do not overlap.
+    var headCount = filter.head_lines;
+    var tailCount = filter.tail_lines;
+    if (current.length > headCount + tailCount) {
+      var headBlock = current.slice(0, headCount);
+      var tailBlock = current.slice(-tailCount);
+      var omitted = current.length - headCount - tailCount;
+      current = headBlock.concat(
+        ['[MAIS-FILTER: ... ' + omitted + ' lines omitted ...]'],
+        tailBlock
+      );
+    }
+    // else: arrays overlap or exactly fit — keep all lines unchanged
+  } else {
+    // Stage 7: head only (passthrough if undefined)
+    current = stageHeadLines(current, filter.head_lines);
+    // Stage 8: tail only (passthrough if undefined)
+    current = stageTailLines(current, filter.tail_lines);
+  }
 
   // Stage 9
   current = stageMaxLines(current, filter.max_lines);

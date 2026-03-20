@@ -66,6 +66,13 @@ function main() {
   }
 
   var cmdArgs = argv.slice(sepIdx + 1);
+
+  // hook.js wraps the original command in single quotes so the shell passes it
+  // as ONE argv string (e.g. "git status --porcelain"). Split it back into tokens.
+  if (cmdArgs.length === 1 && cmdArgs[0].indexOf(' ') !== -1) {
+    cmdArgs = cmdArgs[0].split(/\s+/);
+  }
+
   var cmd = cmdArgs[0];
   var args = cmdArgs.slice(1);
 

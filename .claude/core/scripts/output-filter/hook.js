@@ -77,6 +77,9 @@ function isPassthrough(command) {
   if (command.includes('`')) return true;                         // subshell backtick
   if (command.startsWith('node .claude/core/scripts/output-filter/')) return true; // recursion guard
   if (command.startsWith('node .claude/')) return true;           // MAIS scripts passthrough
+  // Quoted multi-word args: splitting by whitespace would mangle them.
+  // e.g. git commit -m "fix: something with spaces"
+  if (/"[^"]*\s[^"]*"/.test(command)) return true;
   return false;
 }
 
