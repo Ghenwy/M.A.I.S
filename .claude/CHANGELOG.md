@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 21:51 UTC                                                                   Total Commits: 722  
+|  Generated: 2026-03-20 22:21 UTC                                                                   Total Commits: 724  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 722 commits | 249 features | 215 fixes | Last: 20 mar 2026
+[R] 724 commits | 249 features | 215 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   186 commits  (26.6/day)
-|     Last 30d:  675 commits  (22.5/day)
-|     Last 90d:  722 commits  (8.0/day)
+|     Last 7d:   188 commits  (26.9/day)
+|     Last 30d:  677 commits  (22.6/day)
+|     Last 90d:  724 commits  (8.0/day)
 |
 +======================================================================================================================
 
@@ -177,7 +177,7 @@
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |   [61f4a172] 20/03 - docs(mais-start): close #106 -- portability contract v2 complete
 |
-|   [+] TEST (7)
+|   [+] TEST (9)
 |   ------------------------------------------------------------------------
 |   [6c8f9a49] 17/03 - test(webos): batch 4 server test infrastructure
 |   [75aee314] 17/03 - test(webos): apps exploration E2E suite + comprehensive coverage
@@ -186,6 +186,8 @@
 |   [7e9be9e2] 18/03 - test(webos/shell): add dock position-aware tests and fix BUILT_IN_APPS count
 |   [c6ae139c] 18/03 - test(webos/maistack): add NativeCommandRegistry unit tests
 |   [19abc995] 20/03 - test(webos/maistack): add comprehensive unit tests for ShellGitAdapter
+|   [e6f6599f] 20/03 - test(coverage): add unit tests for shared components, image-viewer domain, fileExplorerSt...
+|   [4b2382e8] 20/03 - test: add comprehensive unit tests for MaiStack domain modules
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -333,7 +335,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 340/1000
+|                                   Auto-generated from git log | Lines: 342/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

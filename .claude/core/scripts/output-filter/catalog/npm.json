@@ -21,6 +21,6 @@
     "name": "npm_run",
     "match_command": "^npm\\s+run",
     "strip_ansi": true,
-    "max_lines": 60
+    "max_lines": 90
   }
 ]
