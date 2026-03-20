@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 22:59 UTC                                                                   Total Commits: 726  
+|  Generated: 2026-03-20 23:00 UTC                                                                   Total Commits: 727  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 726 commits | 250 features | 216 fixes | Last: 20 mar 2026
+[R] 727 commits | 250 features | 216 fixes | Last: 20 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   190 commits  (27.1/day)
-|     Last 30d:  679 commits  (22.6/day)
-|     Last 90d:  726 commits  (8.1/day)
+|     Last 7d:   191 commits  (27.3/day)
+|     Last 30d:  680 commits  (22.7/day)
+|     Last 90d:  727 commits  (8.1/day)
 |
 +======================================================================================================================
 
@@ -200,7 +200,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (32)
+|   [~] CHORE (33)
 |   ------------------------------------------------------------------------
 |   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
 |   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
@@ -234,6 +234,7 @@
 |   [befa5cf9] 20/03 - chore(changelog): update CHANGELOG for message queue feature (issue #114)
 |   [b4386317] 20/03 - chore(changelog): update CHANGELOG for quality pipeline fixes (#118 #119 #120)
 |   [f81f2ad7] 20/03 - chore(gitignore): ignore entire .claude/Framework/temp/ directory
+|   [be186c12] 20/03 - chore(registry): register 4 output-filter scripts in script-registry.json
 |
 |   [=] OTHER (5)
 |   ------------------------------------------------------------------------
@@ -337,7 +338,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 344/1000
+|                                   Auto-generated from git log | Lines: 345/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
