@@ -38,6 +38,44 @@ import { createShellStreamHandler } from './capabilities/shell-stream/router';
 import { handleMaisRoot, handleSystemInfo, handleSystemMetrics } from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
 import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
+// C-01: JWT auth middleware — active when JWT_SECRET env var is set.
+// In dev without JWT_SECRET the middleware is not instantiated (fail-open).
+// In production JWT_SECRET MUST be set; absence causes a startup warning.
+import { createJwtAuthMiddleware } from './middleware/jwt-auth';
+
+/**
+ * Routes that do NOT require authentication.
+ * CSRF bootstrap must be public (client needs token before it can authenticate).
+ * Health/metrics must be public for monitoring probes.
+ */
+const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
+  '/api/csrf-token',
+  '/api/system/health',
+  '/api/system/metrics',
+]);
+
+/**
+ * Lazy-initialized JWT auth middleware.
+ * Instantiated only when JWT_SECRET env var is present.
+ * Fail-open in dev; fail-closed in production (JWT_SECRET required).
+ */
+function createOptionalJwtMiddleware() {
+  if (!process.env.JWT_SECRET) {
+    if (process.env.NODE_ENV === 'production') {
+      // Fail fast in production — JWT_SECRET is mandatory
+      throw new Error(
+        'FATAL: JWT_SECRET must be set in production. ' +
+        'All protected API routes will be unauthenticated without it.'
+      );
+    }
+    // Dev mode: skip auth (no JWT_SECRET configured)
+    console.warn('[FS-API] JWT_SECRET not set — API routes running without authentication (dev mode only)');
+    return null;
+  }
+  return createJwtAuthMiddleware();
+}
+
+const jwtMiddleware = createOptionalJwtMiddleware();
 
 function handleAgentEvalSummary(maisRoot: string) {
   return async (ctx: Parameters<RouteHandler>[0]) => {
@@ -233,6 +271,14 @@ export function viteFilesystemPlugin(): Plugin {
         setupCors(ctx);
         if (handleOptions(ctx)) {
           return;
+        }
+
+        // C-01: JWT auth enforcement — active when JWT_SECRET is set; fail-open in dev (no secret).
+        // PUBLIC_ROUTES bypass auth (CSRF bootstrap, health, metrics).
+        if (jwtMiddleware && !PUBLIC_ROUTES.has(url.pathname)) {
+          let authPassed = false;
+          await jwtMiddleware(req, res, () => { authPassed = true; });
+          if (!authPassed) return;
         }
 
         if (url.pathname === '/api/agent-eval/summary' && agentEvalSummaryHandler) {
