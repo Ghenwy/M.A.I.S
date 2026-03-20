@@ -113,9 +113,18 @@ export async function initShell(
   bus.on('os:boot', async () => {
     const MAIS_ROOT = getMaisRoot();
     try {
-      const settingsRes = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/settings.local.json`)}`
-      );
+      const BOOT_FETCH_TIMEOUT = 5000;
+      const settingsCtrl = new AbortController();
+      const settingsTimer = setTimeout(() => settingsCtrl.abort(), BOOT_FETCH_TIMEOUT);
+      let settingsRes: Response;
+      try {
+        settingsRes = await fetch(
+          `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/settings.local.json`)}`,
+          { signal: settingsCtrl.signal }
+        );
+      } finally {
+        clearTimeout(settingsTimer);
+      }
       const settingsJson = await settingsRes.json() as { ok: boolean; data?: string };
       if (!settingsJson.ok || !settingsJson.data) return;
       const settings = JSON.parse(settingsJson.data) as {
@@ -126,7 +135,14 @@ export async function initShell(
 
       // If audit log exists, bot may already be running — skip auto-start
       const auditPath = `${MAIS_ROOT}/.claude/Framework/logs/bot-audit.jsonl`;
-      const existsRes = await fetch(`/api/fs/exists?path=${encodeURIComponent(auditPath)}`);
+      const existsCtrl = new AbortController();
+      const existsTimer = setTimeout(() => existsCtrl.abort(), BOOT_FETCH_TIMEOUT);
+      let existsRes: Response;
+      try {
+        existsRes = await fetch(`/api/fs/exists?path=${encodeURIComponent(auditPath)}`, { signal: existsCtrl.signal });
+      } finally {
+        clearTimeout(existsTimer);
+      }
       const existsJson = await existsRes.json() as { ok: boolean; data?: boolean };
       if (existsJson.data) return;
 
