@@ -227,9 +227,11 @@ node .claude/core/scripts/changelog/install-hook.js
 | SubagentStop | auto-memory-save.js, memory-maintenance-hook.js, notification-hook.js | SI |
 | SessionEnd | notification-hook.js, memory-maintenance-hook.js, incremental-updater.js, tfidf-search.js, scheduled-metrics.js (x2), cascade-cache-cleanup-hook.js | SI |
 
-### Hooks Vacios
+### PreToolUse
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| hook.js | `node .claude/core/scripts/output-filter/hook.js` | Intercepta Bash, reescribe comando a run.js proxy para comprimir output |
 
-- **PreToolUse**: `[]`
 - **PostToolUse**: `[]`
 - **PostToolUseFailure**: `[]`
 - **Stop**: `[]`

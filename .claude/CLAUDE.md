@@ -144,7 +144,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 64 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
+**Runner**: `node .claude/core/test/runner.js` | 72 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
+
+**Output Filter Engine**: PreToolUse hook compresses Bash output before Claude reads it. 7 catalogs (git, npm, gh, grep, ls, node, docker), 31 filters, 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
 
 ---
 

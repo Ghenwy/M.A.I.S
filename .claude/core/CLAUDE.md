@@ -25,6 +25,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- legion/          # sync-legion-agents.js
 |   |-- notifications/   # Telegram notification system (14 modules)
 |   |-- operativa/       # memory-bank-writer.js
+|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (7 JSON)
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
 |   |-- research/        # parallel-aggregator.js
@@ -66,8 +67,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
-| scripts/notifications/notification-hook.js | Telegram notifications (lifecycle hook bridge) |
-| scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
+| scripts/notifications/notification-hook.js | Telegram lifecycle hook bridge (6 events) |
+| scripts/output-filter/hook.js | PreToolUse: intercepts Bash, rewrites to run.js proxy |
+| scripts/output-filter/analytics.js | Token savings stats: gain() reads filter-stats.jsonl |
 
 ---
 

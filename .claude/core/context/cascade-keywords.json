@@ -1,74 +1,270 @@
 {
   "version": "1.1",
-  "last_updated": "2026-03-16T00:00:00.000Z",
+  "last_updated": "2026-03-21",
   "metadata": {
     "description": "Keyword to module boost mapping for Cascade scenario detection",
     "total_keywords": 55,
-    "supported_modules": ["rules", "sot", "agents", "commands", "skills", "memory", "core", "framework", "templates", "maisMemory", "frameworkMemory", "agentMemory", "webosRoot", "webosMaiStack", "webosDashboard"]
+    "supported_modules": [
+      "rules",
+      "sot",
+      "agents",
+      "commands",
+      "skills",
+      "memory",
+      "core",
+      "framework",
+      "templates",
+      "maisMemory",
+      "frameworkMemory",
+      "agentMemory",
+      "webosRoot",
+      "webosMaiStack",
+      "webosDashboard"
+    ]
   },
   "keyword_boosts": {
-    "frontend": { "skills": 10, "agents": 5 },
-    "ui": { "skills": 10, "agents": 5 },
-    "ux": { "skills": 10, "agents": 5 },
-    "backend": { "skills": 10, "agents": 5 },
-    "api": { "skills": 10, "agents": 5 },
-    "test": { "skills": 10, "agents": 10 },
-    "testing": { "skills": 10, "agents": 10 },
-    "quality": { "skills": 10, "agents": 10 },
-    "qa": { "skills": 10, "agents": 10 },
-    "security": { "skills": 10, "agents": 10 },
-    "architecture": { "skills": 5, "agents": 10 },
-    "agent": { "agents": 15, "memory": 5 },
-    "agents": { "agents": 15, "memory": 5 },
-    "command": { "commands": 15, "core": 5 },
-    "commands": { "commands": 15, "core": 5 },
-    "skill": { "skills": 15 },
-    "skills": { "skills": 15 },
-    "memory": { "memory": 15 },
-    "rules": { "rules": 15 },
-    "plan": { "commands": 10, "core": 5 },
-    "prd": { "commands": 10 },
-    "executor": { "commands": 10, "templates": 5 },
-    "mobile": { "skills": 10, "agents": 5 },
-    "react": { "skills": 10, "agents": 3 },
-    "vue": { "skills": 10, "agents": 3 },
-    "typescript": { "skills": 8 },
-    "python": { "skills": 8 },
-    "java": { "skills": 8 },
-    "node": { "skills": 8 },
-    "database": { "skills": 10, "agents": 5 },
-    "deploy": { "core": 10, "skills": 5 },
-    "ci": { "core": 10, "skills": 5 },
-    "cd": { "core": 10, "skills": 5 },
-    "debug": { "core": 10, "framework": 10 },
-    "debugging": { "core": 10, "framework": 10 },
-    "error": { "core": 10, "framework": 10, "templates": 5 },
-    "templates": { "templates": 15 },
-    "template": { "templates": 15 },
-    "prompts": { "templates": 10, "skills": 3 },
-    "prompt": { "templates": 10, "skills": 3 },
-    "schema": { "templates": 8, "core": 3 },
-    "pipeline": { "templates": 8, "commands": 5 },
-    "maismemory": { "maisMemory": 15, "memory": 5 },
-    "mais_memory": { "maisMemory": 12 },
-    "behavioral": { "maisMemory": 10 },
-    "frameworkmemory": { "frameworkMemory": 15 },
-    "framework_memory": { "frameworkMemory": 12 },
-    "agentmemory": { "agentMemory": 15 },
-    "agent_memory": { "agentMemory": 12 },
-    "sot": { "sot": 15 },
-    "source of truth": { "sot": 12 },
-    "knowledge base": { "frameworkMemory": 10 },
-    "webos": { "webosRoot": 15, "webosMaiStack": 5, "webosDashboard": 5 },
-    "svelte": { "webosRoot": 12, "webosMaiStack": 5, "webosDashboard": 5 },
-    "vite": { "webosRoot": 10 },
-    "maistack": { "webosMaiStack": 15, "webosRoot": 5 },
-    "mais-dashboard": { "webosDashboard": 15, "webosRoot": 5 },
-    "dashboard": { "webosDashboard": 8 },
-    "windowmanager": { "webosRoot": 12 },
-    "svelte5": { "webosRoot": 10, "webosMaiStack": 5 },
-    "runes": { "webosRoot": 8 },
-    "eventbus": { "webosRoot": 10 }
+    "frontend": {
+      "skills": 10,
+      "agents": 5
+    },
+    "ui": {
+      "skills": 10,
+      "agents": 5
+    },
+    "ux": {
+      "skills": 10,
+      "agents": 5
+    },
+    "backend": {
+      "skills": 10,
+      "agents": 5
+    },
+    "api": {
+      "skills": 10,
+      "agents": 5
+    },
+    "test": {
+      "skills": 10,
+      "agents": 10
+    },
+    "testing": {
+      "skills": 10,
+      "agents": 10
+    },
+    "quality": {
+      "skills": 10,
+      "agents": 10
+    },
+    "qa": {
+      "skills": 10,
+      "agents": 10
+    },
+    "security": {
+      "skills": 10,
+      "agents": 10
+    },
+    "architecture": {
+      "skills": 5,
+      "agents": 10
+    },
+    "agent": {
+      "agents": 15,
+      "memory": 5
+    },
+    "agents": {
+      "agents": 15,
+      "memory": 5
+    },
+    "command": {
+      "commands": 15,
+      "core": 5
+    },
+    "commands": {
+      "commands": 15,
+      "core": 5
+    },
+    "skill": {
+      "skills": 15
+    },
+    "skills": {
+      "skills": 15
+    },
+    "memory": {
+      "memory": 15
+    },
+    "rules": {
+      "rules": 15
+    },
+    "plan": {
+      "commands": 10,
+      "core": 5
+    },
+    "prd": {
+      "commands": 10
+    },
+    "executor": {
+      "commands": 10,
+      "templates": 5
+    },
+    "mobile": {
+      "skills": 10,
+      "agents": 5
+    },
+    "react": {
+      "skills": 10,
+      "agents": 3
+    },
+    "vue": {
+      "skills": 10,
+      "agents": 3
+    },
+    "typescript": {
+      "skills": 8
+    },
+    "python": {
+      "skills": 8
+    },
+    "java": {
+      "skills": 8
+    },
+    "node": {
+      "skills": 8
+    },
+    "database": {
+      "skills": 10,
+      "agents": 5
+    },
+    "deploy": {
+      "core": 10,
+      "skills": 5
+    },
+    "ci": {
+      "core": 10,
+      "skills": 5
+    },
+    "cd": {
+      "core": 10,
+      "skills": 5
+    },
+    "debug": {
+      "core": 10,
+      "framework": 10
+    },
+    "debugging": {
+      "core": 10,
+      "framework": 10
+    },
+    "error": {
+      "core": 10,
+      "framework": 10,
+      "templates": 5
+    },
+    "templates": {
+      "templates": 15
+    },
+    "template": {
+      "templates": 15
+    },
+    "prompts": {
+      "templates": 10,
+      "skills": 3
+    },
+    "prompt": {
+      "templates": 10,
+      "skills": 3
+    },
+    "schema": {
+      "templates": 8,
+      "core": 3
+    },
+    "pipeline": {
+      "templates": 8,
+      "commands": 5
+    },
+    "maismemory": {
+      "maisMemory": 15,
+      "memory": 5
+    },
+    "mais_memory": {
+      "maisMemory": 12
+    },
+    "behavioral": {
+      "maisMemory": 10
+    },
+    "frameworkmemory": {
+      "frameworkMemory": 15
+    },
+    "framework_memory": {
+      "frameworkMemory": 12
+    },
+    "agentmemory": {
+      "agentMemory": 15
+    },
+    "agent_memory": {
+      "agentMemory": 12
+    },
+    "sot": {
+      "sot": 15
+    },
+    "source of truth": {
+      "sot": 12
+    },
+    "knowledge base": {
+      "frameworkMemory": 10
+    },
+    "webos": {
+      "webosRoot": 15,
+      "webosMaiStack": 5,
+      "webosDashboard": 5
+    },
+    "svelte": {
+      "webosRoot": 12,
+      "webosMaiStack": 5,
+      "webosDashboard": 5
+    },
+    "vite": {
+      "webosRoot": 10
+    },
+    "maistack": {
+      "webosMaiStack": 15,
+      "webosRoot": 5
+    },
+    "mais-dashboard": {
+      "webosDashboard": 15,
+      "webosRoot": 5
+    },
+    "dashboard": {
+      "webosDashboard": 8
+    },
+    "windowmanager": {
+      "webosRoot": 12
+    },
+    "svelte5": {
+      "webosRoot": 10,
+      "webosMaiStack": 5
+    },
+    "runes": {
+      "webosRoot": 8
+    },
+    "eventbus": {
+      "webosRoot": 10
+    },
+    "output-filter": {
+      "core": 15,
+      "scripts": 15
+    },
+    "filter-engine": {
+      "core": 15,
+      "scripts": 15
+    },
+    "token-compression": {
+      "core": 10,
+      "scripts": 10
+    },
+    "pretooluse": {
+      "core": 10,
+      "scripts": 10
+    }
   },
   "memory_config": {
     "recent_entries_limit": 50,
@@ -77,22 +273,73 @@
     "negative_penalty": -3
   },
   "module_patterns": [
-    { "pattern": "agents", "module": "agents" },
-    { "pattern": "commands", "module": "commands" },
-    { "pattern": "skills", "module": "skills" },
-    { "pattern": "memory", "module": "memory" },
-    { "pattern": "core", "module": "core" },
-    { "pattern": "rules", "module": "rules" },
-    { "pattern": "framework", "module": "framework" },
-    { "pattern": "templates", "module": "templates" },
-    { "pattern": "prompts", "module": "templates" },
-    { "pattern": "sot", "module": "sot" },
-    { "pattern": "maismemory", "module": "maisMemory" },
-    { "pattern": "frameworkmemory", "module": "frameworkMemory" },
-    { "pattern": "agentmemory", "module": "agentMemory" },
-    { "pattern": "webos", "module": "webosRoot" },
-    { "pattern": "maistack", "module": "webosMaiStack" },
-    { "pattern": "mais-dashboard", "module": "webosDashboard" },
-    { "pattern": "svelte", "module": "webosRoot" }
+    {
+      "pattern": "agents",
+      "module": "agents"
+    },
+    {
+      "pattern": "commands",
+      "module": "commands"
+    },
+    {
+      "pattern": "skills",
+      "module": "skills"
+    },
+    {
+      "pattern": "memory",
+      "module": "memory"
+    },
+    {
+      "pattern": "core",
+      "module": "core"
+    },
+    {
+      "pattern": "rules",
+      "module": "rules"
+    },
+    {
+      "pattern": "framework",
+      "module": "framework"
+    },
+    {
+      "pattern": "templates",
+      "module": "templates"
+    },
+    {
+      "pattern": "prompts",
+      "module": "templates"
+    },
+    {
+      "pattern": "sot",
+      "module": "sot"
+    },
+    {
+      "pattern": "maismemory",
+      "module": "maisMemory"
+    },
+    {
+      "pattern": "frameworkmemory",
+      "module": "frameworkMemory"
+    },
+    {
+      "pattern": "agentmemory",
+      "module": "agentMemory"
+    },
+    {
+      "pattern": "webos",
+      "module": "webosRoot"
+    },
+    {
+      "pattern": "maistack",
+      "module": "webosMaiStack"
+    },
+    {
+      "pattern": "mais-dashboard",
+      "module": "webosDashboard"
+    },
+    {
+      "pattern": "svelte",
+      "module": "webosRoot"
+    }
   ]
 }
