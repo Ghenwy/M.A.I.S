@@ -41,8 +41,10 @@ describe('C-04 filesystem-delete root-protection', () => {
     const result = await remove('/home');
 
     expect(result.ok).toBe(false);
-    expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
-    expect(result.error.http_status).toBe(403);
+    if (!result.ok) {
+      expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
+      expect(result.error.http_status).toBe(403);
+    }
     // fsp.rm must never be called
     expect(mockFsp.rm).not.toHaveBeenCalled();
   });
@@ -55,8 +57,10 @@ describe('C-04 filesystem-delete root-protection', () => {
     const result = await remove('/tmp');
 
     expect(result.ok).toBe(false);
-    expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
-    expect(result.error.http_status).toBe(403);
+    if (!result.ok) {
+      expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
+      expect(result.error.http_status).toBe(403);
+    }
     expect(mockFsp.rm).not.toHaveBeenCalled();
   });
 
@@ -84,8 +88,10 @@ describe('C-04 filesystem-delete root-protection', () => {
     const result = await remove('/');
 
     expect(result.ok).toBe(false);
-    expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
-    expect(result.error.http_status).toBe(403);
+    if (!result.ok) {
+      expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
+      expect(result.error.http_status).toBe(403);
+    }
     expect(mockFsp.rm).not.toHaveBeenCalled();
   });
 
@@ -106,8 +112,10 @@ describe('C-04 filesystem-delete root-protection', () => {
 
       const result = await remove(p);
       expect(result.ok).toBe(false);
-      expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
-      expect(result.error.http_status).toBe(403);
+      if (!result.ok) {
+        expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
+        expect(result.error.http_status).toBe(403);
+      }
       expect(mockFsp.rm).not.toHaveBeenCalled();
     }
   });
@@ -122,8 +130,10 @@ describe('C-04 filesystem-delete root-protection', () => {
     const result = await remove('/home/user/evil-symlink');
 
     expect(result.ok).toBe(false);
-    expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
-    expect(result.error.http_status).toBe(403);
+    if (!result.ok) {
+      expect(result.error.code).toBe('FS_DELETE_FORBIDDEN');
+      expect(result.error.http_status).toBe(403);
+    }
     expect(mockFsp.rm).not.toHaveBeenCalled();
   });
 });

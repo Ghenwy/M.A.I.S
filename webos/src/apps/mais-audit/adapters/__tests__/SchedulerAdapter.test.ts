@@ -3,7 +3,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { SchedulerAdapter } from '../SchedulerAdapter';
-import type { SchedulerStatusResponse, AuditScope, AuditOptions } from '../../domain/types';
+import type { SchedulerStatusResponse } from '../../domain/types';
 
 // Mock the CsrfService module
 vi.mock('../../../../services/CsrfService', () => ({
@@ -11,9 +11,6 @@ vi.mock('../../../../services/CsrfService', () => ({
 }));
 
 import { fetchWithCsrf } from '../../../../services/CsrfService';
-
-// Type stub for mocking Response objects in tests
-type MockResponse = Partial<Response>;
 
 describe('SchedulerAdapter', () => {
   let adapter: SchedulerAdapter;
@@ -61,7 +58,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: true,
         json: vi.fn().mockResolvedValueOnce({ ok: true, data: mockStatus }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -95,7 +92,7 @@ describe('SchedulerAdapter', () => {
               last_grade: 'B',
             },
           }),
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -130,7 +127,7 @@ describe('SchedulerAdapter', () => {
             ok: false,
             data: null,
           }),
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -147,7 +144,7 @@ describe('SchedulerAdapter', () => {
         .mockResolvedValueOnce({
           ok: false,
           status: 500,
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -174,7 +171,7 @@ describe('SchedulerAdapter', () => {
               last_grade: 'C',
             },
           }),
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -210,7 +207,7 @@ describe('SchedulerAdapter', () => {
               last_grade: null,
             },
           }),
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -236,7 +233,7 @@ describe('SchedulerAdapter', () => {
               last_grade: null,
             },
           }),
-        } as MockResponse);
+        } as unknown as Response);
 
       // Act
       const result = await adapter.getStatus();
@@ -253,7 +250,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: true,
         json: vi.fn().mockResolvedValueOnce({ ok: true }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -284,7 +281,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: false,
         status: 400,
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -325,7 +322,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: true,
         json: vi.fn().mockResolvedValueOnce({ ok: true }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -364,7 +361,7 @@ describe('SchedulerAdapter', () => {
           ok: true,
           runId: 'run-2026-03-20-123456',
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -390,7 +387,7 @@ describe('SchedulerAdapter', () => {
           ok: true,
           data: { runId: 'nested-run-id-789' },
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -417,7 +414,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: false,
         status: 500,
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -433,7 +430,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: true,
         json: vi.fn().mockResolvedValueOnce({}),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -469,7 +466,7 @@ describe('SchedulerAdapter', () => {
           runId: 'top-level-id',
           data: { runId: 'nested-id' },
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -488,7 +485,7 @@ describe('SchedulerAdapter', () => {
           ok: true,
           data: { runId: 'only-nested-id' },
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -508,7 +505,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: false,
         status: 404,
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -528,7 +525,7 @@ describe('SchedulerAdapter', () => {
       const mockResponse = {
         ok: false,
         status: 404,
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf).mockResolvedValueOnce(mockResponse);
 
@@ -609,11 +606,11 @@ describe('SchedulerAdapter', () => {
             last_grade: null,
           },
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       const configResponse = {
         ok: true,
-      } as MockResponse;
+      } as unknown as Response;
 
       const runResponse = {
         ok: true,
@@ -621,7 +618,7 @@ describe('SchedulerAdapter', () => {
           ok: true,
           runId: 'manual-run-2026-03-20',
         }),
-      } as MockResponse;
+      } as unknown as Response;
 
       vi.mocked(fetchWithCsrf)
         .mockRejectedValueOnce(new Error('Dedicated endpoint not found'))

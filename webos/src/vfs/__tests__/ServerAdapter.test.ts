@@ -6,14 +6,14 @@ function mockFetch(response: unknown, ok = true): ReturnType<typeof vi.fn> {
   return vi.fn().mockResolvedValue({
     ok,
     json: vi.fn().mockResolvedValue(response),
-  });
+  }) as unknown as typeof fetch;
 }
 
 function mockFetchWithCsrf(response: unknown, ok = true): ReturnType<typeof vi.fn> {
   return vi.fn().mockResolvedValue({
     ok,
     json: vi.fn().mockResolvedValue(response),
-  });
+  }) as unknown as typeof fetch;
 }
 
 describe('ServerAdapter', () => {

@@ -77,7 +77,7 @@ describe('StorageAdapter', () => {
         ok: true,
         status: 200,
         json: async () => ({ ok: true })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.saveReport(report);
@@ -107,7 +107,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 500
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.saveReport(report);
@@ -150,7 +150,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: true,
         status: 200
-      });
+      } as unknown as Response);
 
       // Act
       await adapter.saveReport(report);
@@ -178,7 +178,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: true,
         status: 200
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter2.saveReport(report);
@@ -208,7 +208,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(report)
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport(runId);
@@ -240,7 +240,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(report)  // data is the string directly
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport(runId);
@@ -254,7 +254,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 404
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport('nonexistent');
@@ -268,7 +268,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 500
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport('run-123');
@@ -297,7 +297,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: {}  // empty object - not a string, returned as-is
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport('run-123');
@@ -316,7 +316,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: null
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport('run-123');
@@ -344,7 +344,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(report)
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadReport(runId);
@@ -370,7 +370,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -395,7 +395,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports(2);
@@ -420,7 +420,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -435,7 +435,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 500
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -469,7 +469,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -493,7 +493,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -516,7 +516,7 @@ describe('StorageAdapter', () => {
             ]
           }
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.listReports();
@@ -538,7 +538,7 @@ describe('StorageAdapter', () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
         ok: true,
         status: 200
-      }));
+      } as unknown as Response));
 
       // Act
       await adapter.saveScheduleConfig(config);
@@ -563,7 +563,7 @@ describe('StorageAdapter', () => {
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
         ok: false,
         status: 500
-      }));
+      } as unknown as Response));
 
       // Act & Assert - should not throw
       await expect(adapter.saveScheduleConfig(config)).resolves.toBeUndefined();
@@ -599,7 +599,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(config)
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
@@ -622,7 +622,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(config)  // data is the string directly
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
@@ -636,7 +636,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 404
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
@@ -650,7 +650,7 @@ describe('StorageAdapter', () => {
       mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 500
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
@@ -679,7 +679,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: undefined
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
@@ -703,7 +703,7 @@ describe('StorageAdapter', () => {
           ok: true,
           data: JSON.stringify(config)
         })
-      });
+      } as unknown as Response);
 
       // Act
       const result = await adapter.loadScheduleConfig();
