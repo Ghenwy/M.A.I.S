@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 00:57 UTC                                                                   Total Commits: 740  
+|  Generated: 2026-03-22 01:05 UTC                                                                   Total Commits: 741  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 740 commits | 252 features | 218 fixes | Last: 22 mar 2026
+[R] 741 commits | 252 features | 218 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   174 commits  (24.9/day)
-|     Last 30d:  693 commits  (23.1/day)
-|     Last 90d:  740 commits  (8.2/day)
+|     Last 7d:   175 commits  (25.0/day)
+|     Last 30d:  694 commits  (23.1/day)
+|     Last 90d:  741 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -152,12 +152,13 @@
 |   [1db70cf0] 17/03 - refactor(webos): stryker config renamed to .cjs for ES modules compatibility
 |   [abf45902] 20/03 - refactor(cleancode): D-01..D-10 component decomposition — all 10 LOC gates pass
 |
-|   [#] DOCS (4)
+|   [#] DOCS (5)
 |   ------------------------------------------------------------------------
 |   [00560952] 16/03 - docs(runbook): add Service X HTTP 500 production incident runbook
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |   [61f4a172] 20/03 - docs(mais-start): close #106 -- portability contract v2 complete
 |   [e1792aec] 21/03 - docs(output-filter): register engine across all cascade docs + context graph
+|   [87b18929] 22/03 - docs(cascade): fix all WARN items — skills count, webos LOC, context tree
 |
 |   [+] TEST (11)
 |   ------------------------------------------------------------------------
@@ -319,7 +320,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 326/1000
+|                                   Auto-generated from git log | Lines: 327/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

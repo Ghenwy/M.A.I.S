@@ -25,7 +25,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- legion/          # sync-legion-agents.js
 |   |-- notifications/   # Telegram notification system (14 modules)
 |   |-- operativa/       # memory-bank-writer.js
-|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (7 JSON)
+|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (9 JSON)
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
 |   |-- research/        # parallel-aggregator.js
