@@ -14,7 +14,6 @@ import {
   fetchAnalytics,
   rerunWorkflow,
   createIssue,
-  type FetchResult,
 } from '../GithubApiService';
 
 // Mock fetchWithCsrf
@@ -555,7 +554,7 @@ describe('GithubApiService', () => {
 
       // Assert
       expect(result.ok).toBe(true);
-      expect(result.data?.id).toBe(2);
+      expect((result.data as any)?.id).toBe(2);
     });
 
     it('should trim whitespace from input fields', async () => {

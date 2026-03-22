@@ -352,13 +352,13 @@ describe('DesktopIconDragController', () => {
       controller.attach(iconEl, 'terminal');
 
       // Act: right-click (button 2)
-      const rightClickEvent = new PointerEvent('pointerdown', {
+      iconEl.dispatchEvent(new PointerEvent('pointerdown', {
         clientX: 140,
         clientY: 140,
         button: 2,
         pointerId: 1,
         bubbles: true,
-      });
+      }));
 
       // Assert: should not initiate drag on right-click
       // (implementation checks button !== 0 and returns early)

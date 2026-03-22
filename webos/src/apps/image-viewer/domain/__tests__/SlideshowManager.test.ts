@@ -9,12 +9,12 @@ import { SlideshowManager } from '../SlideshowManager';
 
 describe('SlideshowManager', () => {
   let slideshowManager: SlideshowManager;
-  let onNextMock: ReturnType<typeof vi.fn>;
+  let onNextMock: () => void;
 
   beforeEach(() => {
     // Arrange
     vi.useFakeTimers();
-    onNextMock = vi.fn();
+    onNextMock = vi.fn() as unknown as () => void;
     slideshowManager = new SlideshowManager(2000); // 2 second interval
   });
 

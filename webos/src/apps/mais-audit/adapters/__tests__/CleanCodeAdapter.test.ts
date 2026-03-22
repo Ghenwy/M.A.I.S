@@ -262,7 +262,7 @@ describe('CleanCodeAdapter', () => {
       });
 
       // Act
-      const result = await adapter.getViolations({ page: 2, pageSize: 10 });
+      await adapter.getViolations({ page: 2, pageSize: 10 });
 
       // Assert
       expect(mockFetch).toHaveBeenCalledWith(
@@ -349,8 +349,8 @@ describe('CleanCodeAdapter', () => {
       const mockResponse: CleanCodeProfilesResponse = {
         ok: true,
         data: [
-          { name: 'typescript', description: 'TypeScript profile' },
-          { name: 'javascript', description: 'JavaScript profile' }
+          { id: 'ts', name: 'typescript', stack: 'typescript' },
+          { id: 'js', name: 'javascript', stack: 'javascript' }
         ]
       };
 
@@ -436,10 +436,9 @@ describe('CleanCodeAdapter', () => {
         ok: true,
         data: {
           available: true,
-          period: '7d',
-          trend: [
-            { date: '2026-03-13', score: 75 },
-            { date: '2026-03-20', score: 82 }
+          points: [
+            { date: '2026-03-13', score: 75, grade: 'C' },
+            { date: '2026-03-20', score: 82, grade: 'B' }
           ]
         }
       };
@@ -455,7 +454,7 @@ describe('CleanCodeAdapter', () => {
 
       // Assert
       expect(result.available).toBe(true);
-      expect(result.trend).toHaveLength(2);
+      expect(result.points).toHaveLength(2);
       expect(mockFetch).toHaveBeenCalledWith(
         expect.stringContaining('period=7d'),
         expect.any(Object)
@@ -468,8 +467,7 @@ describe('CleanCodeAdapter', () => {
         ok: true,
         data: {
           available: true,
-          period: '30d',
-          trend: []
+          points: []
         }
       };
 
@@ -480,7 +478,7 @@ describe('CleanCodeAdapter', () => {
       });
 
       // Act
-      const result = await adapter.getTrend('30d');
+      await adapter.getTrend('30d');
 
       // Assert
       expect(mockFetch).toHaveBeenCalledWith(

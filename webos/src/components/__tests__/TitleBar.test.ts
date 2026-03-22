@@ -258,7 +258,6 @@ describe('TitleBar', () => {
         title: 'Test',
         isDraggable: false,
         showTrafficLights: false,
-        toolbar: () => `<div class="custom-toolbar">Toolbar</div>`,
       };
 
       // Act

@@ -32,21 +32,25 @@ describe('SearchOverlay', () => {
       id: 'terminal',
       name: 'Terminal',
       description: 'Command line interface',
-      category: 'tools',
+      version: '1.0.0',
+      category: 'utility',
       icon: 'icon-terminal',
-      entrypoint: async () => ({}),
+      entrypoint: 'terminal',
       windowDefaults: { width: 800, height: 600 },
       keywords: ['shell', 'bash'],
+      permissions: { vfs: 'read-write' },
     },
     {
       id: 'file-explorer',
       name: 'File Explorer',
       description: 'Browse files',
+      version: '1.0.0',
       category: 'system',
       icon: 'icon-file',
-      entrypoint: async () => ({}),
+      entrypoint: 'file-explorer',
       windowDefaults: { width: 900, height: 700 },
       keywords: ['files', 'directory'],
+      permissions: { vfs: 'read-write' },
     },
   ];
 
@@ -114,7 +118,7 @@ describe('SearchOverlay', () => {
       // Assert
       const categories = target.querySelectorAll('.result-category');
       expect(categories.length).toBeGreaterThanOrEqual(2);
-      expect(categories[0].textContent).toContain('tools');
+      expect(categories[0].textContent).toContain('utility');
       unmount(app);
     });
   });

@@ -134,7 +134,7 @@ describe('mountDock', () => {
 
     // Capture the position change handler
     let positionHandler: ((data: { position: string }) => void) | null = null;
-    (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: (data: { position: string }) => void) => {
+    (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: (data: { position: string }) => void) => {
       if (event === 'dock:position:change') positionHandler = cb;
       return () => {};
     });
@@ -146,7 +146,7 @@ describe('mountDock', () => {
     expect(container?.style.flexDirection).toBe('column');
 
     // Simulate position change to bottom
-    positionHandler?.({ position: 'bottom' });
+    (positionHandler as any)?.({ position: 'bottom' });
     expect(container?.style.flexDirection).toBe('row');
 
     dock.destroy();
@@ -237,7 +237,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
 
       let openHandler: ((data: { appId: string }) => void) | null = null;
       let closeHandler: ((data: { appId: string }) => void) | null = null;
-      (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: any) => {
+      (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: any) => {
         if (event === 'window:open') openHandler = cb;
         if (event === 'window:close') closeHandler = cb;
         return () => {};
@@ -245,13 +245,13 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
 
       // Act
       const dock = mountDock(parent, bus);
-      openHandler?.({ appId: 'terminal' });
+      (openHandler as any)?.({ appId: 'terminal' });
 
       const dots = parent.querySelectorAll('.dock-dot-terminal');
       // Assert: indicator dot exists
       expect(dots.length).toBeGreaterThan(0);
 
-      closeHandler?.({ appId: 'terminal' });
+      (closeHandler as any)?.({ appId: 'terminal' });
 
       dock.destroy();
       document.body.removeChild(parent);
@@ -300,8 +300,6 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const dock = mountDock(parent, bus);
       const container = parent.querySelector<HTMLElement>('#os-dock-container');
 
-      const spy = vi.spyOn(container || {}, 'addEventListener', (key: string) => key === 'keydown');
-
       // Act: dispatch a keydown event
       const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
       container?.dispatchEvent(event);
@@ -321,7 +319,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const bus = makeEventBus();
 
       let openHandler: ((data: { appId: string }) => void) | null = null;
-      (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: (data: { appId: string }) => void) => {
+      (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: (data: { appId: string }) => void) => {
         if (event === 'window:open') openHandler = cb;
         return () => {};
       });
@@ -330,7 +328,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      openHandler?.({ appId: 'terminal' });
+      (openHandler as any)?.({ appId: 'terminal' });
 
       // Assert: dot should be visible (opacity 1)
       expect(terminalDot?.style.opacity).toBe('1');
@@ -347,7 +345,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       let openHandler: ((data: { appId: string }) => void) | null = null;
       let closeHandler: ((data: { appId: string }) => void) | null = null;
 
-      (bus.on as ReturnType<typeof vi.fn>).mockImplementation(
+      (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation(
         (event: string, cb: (data: { appId: string }) => void) => {
           if (event === 'window:open') openHandler = cb;
           if (event === 'window:close') closeHandler = cb;
@@ -359,10 +357,10 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      openHandler?.({ appId: 'terminal' });
+      (openHandler as any)?.({ appId: 'terminal' });
       expect(terminalDot?.style.opacity).toBe('1');
 
-      closeHandler?.({ appId: 'terminal' });
+      (closeHandler as any)?.({ appId: 'terminal' });
 
       // Assert
       expect(terminalDot?.style.opacity).toBe('0');
@@ -488,7 +486,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
   });
 
   describe('Cleanup', () => {
-    it('should clear timeout on destroy', (done) => {
+    it('should clear timeout on destroy', (done: any) => {
       // Arrange
       const parent = document.createElement('div');
       document.body.appendChild(parent);
@@ -501,10 +499,10 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       dock.destroy();
 
       // Assert: timeout should have been cleared before firing
-      setTimeout(() => {
+      (setTimeout as any)(() => {
         expect(parent.querySelector('#os-dock-container')).toBeNull();
         document.body.removeChild(parent);
-        done();
+        (done as any)();
       }, 1100);
     });
 

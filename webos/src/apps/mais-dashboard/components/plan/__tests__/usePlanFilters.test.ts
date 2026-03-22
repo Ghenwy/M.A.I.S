@@ -9,7 +9,6 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import type { UsePlanFiltersReturn, StatusFilter, SortCol } from '../../../domain/plans/index';
 
 describe('usePlanFilters', () => {
   beforeEach(() => {

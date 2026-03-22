@@ -47,7 +47,7 @@ describe('One-shot audio resume listener pattern (BUG-02 contract)', () => {
 
   it('should call resumeOnGesture exactly once when click fires multiple times', () => {
     // Arrange
-    const handler = createOneShotHandler(resumeMock);
+    const handler = createOneShotHandler(resumeMock as unknown as () => void);
     document.addEventListener('click', handler);
     document.addEventListener('keydown', handler);
 
@@ -61,7 +61,7 @@ describe('One-shot audio resume listener pattern (BUG-02 contract)', () => {
 
   it('should not call resumeOnGesture on keydown after click already triggered it', () => {
     // Arrange
-    const handler = createOneShotHandler(resumeMock);
+    const handler = createOneShotHandler(resumeMock as unknown as () => void);
     document.addEventListener('click', handler);
     document.addEventListener('keydown', handler);
 
@@ -75,7 +75,7 @@ describe('One-shot audio resume listener pattern (BUG-02 contract)', () => {
 
   it('should not call resumeOnGesture on click after keydown already triggered it', () => {
     // Arrange
-    const handler = createOneShotHandler(resumeMock);
+    const handler = createOneShotHandler(resumeMock as unknown as () => void);
     document.addEventListener('click', handler);
     document.addEventListener('keydown', handler);
 
@@ -91,7 +91,7 @@ describe('One-shot audio resume listener pattern (BUG-02 contract)', () => {
     // Baseline: verify the pattern fires at all on the first gesture.
     //
     // Arrange
-    const handler = createOneShotHandler(resumeMock);
+    const handler = createOneShotHandler(resumeMock as unknown as () => void);
     document.addEventListener('click', handler);
     document.addEventListener('keydown', handler);
 

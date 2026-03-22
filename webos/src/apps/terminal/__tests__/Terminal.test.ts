@@ -68,7 +68,6 @@ vi.mock('ws', () => ({
 }));
 
 import { SettingsService } from '@services/SettingsService';
-import { Terminal } from '@xterm/xterm';
 
 // Mock reference for tests
 const mockSettingsService = SettingsService;
@@ -140,7 +139,7 @@ describe('Terminal app ATDD tests', () => {
   beforeEach(() => {
     // Reset mocks and restore default return values
     vi.clearAllMocks();
-    SettingsService.getSync.mockReturnValue(14);
+    (SettingsService.getSync as any).mockReturnValue(14);
   });
 
   describe('connect() creates WebSocket with correct protocol detection', () => {
@@ -217,7 +216,7 @@ describe('Terminal app ATDD tests', () => {
 
     it('should not process data if write function is undefined', () => {
       // Arrange
-      const writeMock = undefined;
+      const writeMock = undefined as unknown as ((data: any) => void);
       const testData = 'test';
 
       // Act
@@ -292,7 +291,7 @@ describe('Terminal app ATDD tests', () => {
   describe('xterm initialization uses SettingsService.getSync(\'fontSize\')', () => {
     it('should create terminal options with SettingsService fontSize', () => {
       // Arrange
-      mockSettingsService.getSync.mockReturnValue(16);
+      (mockSettingsService.getSync as any).mockReturnValue(16);
 
       // Act
       const options = createTerminalOptions(mockSettingsService.getSync('fontSize'));
@@ -303,7 +302,7 @@ describe('Terminal app ATDD tests', () => {
 
     it('should create terminal options with default fontSize when SettingsService returns undefined', () => {
       // Arrange
-      mockSettingsService.getSync.mockReturnValue(undefined);
+      (mockSettingsService.getSync as any).mockReturnValue(undefined);
 
       // Act
       const options = createTerminalOptions(mockSettingsService.getSync('fontSize'));
@@ -314,7 +313,7 @@ describe('Terminal app ATDD tests', () => {
 
     it('should create terminal options with custom fontSize from SettingsService', () => {
       // Arrange
-      mockSettingsService.getSync.mockReturnValue(20);
+      (mockSettingsService.getSync as any).mockReturnValue(20);
 
       // Act
       const options = createTerminalOptions(mockSettingsService.getSync('fontSize'));
@@ -356,7 +355,7 @@ describe('Terminal app ATDD tests', () => {
 
     it('should handle SettingsService returning different values', () => {
       // Arrange
-      SettingsService.getSync.mockReturnValue(18);
+      (SettingsService.getSync as any).mockReturnValue(18);
 
       // Act
       const fontSize = SettingsService.getSync('fontSize');

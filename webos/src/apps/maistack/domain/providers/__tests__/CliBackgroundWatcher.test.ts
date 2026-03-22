@@ -2,7 +2,7 @@
 // Unit tests for CliBackgroundWatcher domain service.
 // BDD format: describe + it('should...'). AAA pattern.
 // CliBackgroundWatcher is pure TS — no I/O, no framework deps.
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { CliBackgroundWatcher } from '../CliBackgroundWatcher';
 import type { CliStreamState } from '../CliStreamParser';
 

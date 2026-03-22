@@ -5,8 +5,9 @@ import {
   sortSessions,
   filterAndSort,
   formatSessionDate,
-  type SessionMeta,
 } from '../SessionFilters';
+
+type SessionMeta = any;
 
 describe('SessionFilters', () => {
   let sessions: SessionMeta[];
@@ -254,7 +255,6 @@ describe('SessionFilters', () => {
 
       // Verify sorting: favorites come first
       if (result.length > 1) {
-        const favoriteCount = result.filter((s) => s.favorite).length;
         const lastFavoriteIdx = result.findIndex((s, i) => !s.favorite && result.slice(i + 1).some((n) => n.favorite));
         expect(lastFavoriteIdx).toBe(-1); // no non-favorites before favorites
       }

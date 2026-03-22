@@ -67,10 +67,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-123',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'production',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -98,10 +103,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-456',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'mvp',
+        scope: { type: 'mvp' as any, paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -121,10 +131,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-789',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'poc',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockRejectedValueOnce(new Error('Network error'));
@@ -141,10 +156,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-detail',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'production',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
-        findings: [{ id: 'f1', severity: 'high', message: 'Test finding' }],
-        summary: { total: 1 }
+        findings: [{ id: 'f1', severity: 'high', message: 'Test finding', category: 'quality', type: 'test', source: 'adapter' }],
+        summary: { totalFindings: 1, bySeverity: { high: 1, critical: 0, medium: 0, low: 0 }, byCategory: { quality: 1, token: 0, cleancode: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -159,7 +179,7 @@ describe('StorageAdapter', () => {
       const callArgs = mockFetchWithCsrf.mock.calls[0][1];
       const body = callArgs?.body as string;
       expect(body).toContain('run-detail');
-      expect(body).toContain('production');
+      expect(body).toContain('webos');
     });
 
     it('should use custom reportsPath when provided', async () => {
@@ -169,10 +189,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-custom',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'production',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -195,10 +220,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId,
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'production',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -227,10 +257,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId,
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'mvp',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 100,
         status: 'completed',
         findings: [],
-        summary: { total: 0 }
+        summary: { totalFindings: 0, bySeverity: { critical: 0, high: 0, medium: 0, low: 0 }, byCategory: { token: 0, cleancode: 0, quality: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -331,10 +366,15 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId,
         timestamp: '2026-03-20T10:00:00Z',
-        scope: 'production',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
+        duration: 1000,
+        progress: 50,
         status: 'failed',
-        findings: [{ id: 'f1', severity: 'critical', message: 'Error' }],
-        summary: { total: 1 }
+        findings: [{ id: 'f1', severity: 'critical', message: 'Error', category: 'quality', type: 'error', source: 'adapter' }],
+        summary: { totalFindings: 1, bySeverity: { critical: 1, high: 0, medium: 0, low: 0 }, byCategory: { quality: 1, token: 0, cleancode: 0, security: 0, gap: 0, drift: 0 } },
+        remediation: [],
+        generatedAt: '2026-03-20T10:00:00Z'
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -532,7 +572,9 @@ describe('StorageAdapter', () => {
       const config: ScheduleConfig = {
         enabled: true,
         interval: 'daily',
-        time: '09:00'
+        time: '09:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
@@ -557,7 +599,10 @@ describe('StorageAdapter', () => {
       // Arrange
       const config: ScheduleConfig = {
         enabled: false,
-        interval: 'weekly'
+        interval: 'weekly',
+        time: '10:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
@@ -573,7 +618,10 @@ describe('StorageAdapter', () => {
       // Arrange
       const config: ScheduleConfig = {
         enabled: true,
-        interval: 'daily'
+        interval: 'daily',
+        time: '09:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('Network error')));
@@ -589,7 +637,9 @@ describe('StorageAdapter', () => {
       const config: ScheduleConfig = {
         enabled: true,
         interval: 'daily',
-        time: '09:00'
+        time: '09:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -612,7 +662,10 @@ describe('StorageAdapter', () => {
       // Arrange
       const config: ScheduleConfig = {
         enabled: false,
-        interval: 'weekly'
+        interval: 'weekly',
+        time: '10:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -692,8 +745,10 @@ describe('StorageAdapter', () => {
       // Arrange
       const config: ScheduleConfig = {
         enabled: true,
-        interval: 'hourly',
-        time: '00:00'
+        interval: 'daily',
+        time: '00:00',
+        scope: { type: 'webos', paths: ['webos/src'] },
+        options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
       mockFetchWithCsrf.mockResolvedValueOnce({
@@ -709,7 +764,7 @@ describe('StorageAdapter', () => {
       const result = await adapter.loadScheduleConfig();
 
       // Assert
-      expect(result?.interval).toBe('hourly');
+      expect(result?.interval).toBe('daily');
       expect(result?.enabled).toBe(true);
     });
   });

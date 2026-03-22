@@ -445,7 +445,7 @@ describe('ZoomController', () => {
     it('should return to fit state through reset', () => {
       // Arrange
       zoomController.fitToWindow(2000, 1500, 800, 600);
-      const controlsBeforeFit = zoomController.controls;
+      void zoomController.controls; // capture state before fit for test context
 
       // Act
       zoomController.reset();

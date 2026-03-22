@@ -251,7 +251,6 @@ describe('TrafficLights', () => {
 
       // Assert — buttons should be focusable
       for (const btn of buttons) {
-        const style = window.getComputedStyle(btn);
         // CSS specifies outline on focus-visible
         expect(btn.tagName).toBe('BUTTON');
       }

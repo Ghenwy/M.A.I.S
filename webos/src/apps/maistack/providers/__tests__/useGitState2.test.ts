@@ -21,7 +21,6 @@ vi.mock('../../../../services/CsrfService', () => ({
   fetchWithCsrf: vi.fn(),
 }));
 
-import type { GitStatus, GitCommit, GitBranchInfo } from '../ShellGitAdapter';
 import { ShellGitAdapter } from '../ShellGitAdapter';
 import { fetchWithCsrf } from '../../../../services/CsrfService';
 
@@ -610,7 +609,6 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       });
 
       const adapter1 = new ShellGitAdapter('/path1');
-      const adapter2 = new ShellGitAdapter('/path2');
 
       // Act
       const log1 = await adapter1.log();

@@ -1,19 +1,9 @@
 import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
-import { onMount, onDestroy } from 'svelte';
-import { SettingsService, type OSSettings } from '@services/SettingsService';
+import { SettingsService } from '@services/SettingsService';
 import type { EventBus } from '@ipc/types';
-import PreferenceSection from '../components/PreferenceSection.svelte';
-import ThemeCard from '../components/ThemeCard.svelte';
-import SliderRow from '../components/SliderRow.svelte';
-import InfoList from '../components/InfoList.svelte';
 
 // Mock external dependencies
 vi.mock('@services/SettingsService');
-vi.mock('@ipc/types');
-vi.mock('../components/PreferenceSection.svelte');
-vi.mock('../components/ThemeCard.svelte');
-vi.mock('../components/SliderRow.svelte');
-vi.mock('../components/InfoList.svelte');
 
 // Mock global fetch
 global.fetch = vi.fn();
@@ -21,7 +11,9 @@ global.fetch = vi.fn();
 const mockSettingsService = SettingsService as any;
 const mockBus = {
   emit: vi.fn(),
-} as EventBus;
+  on: vi.fn(),
+  once: vi.fn(),
+} as unknown as EventBus;
 
 // Mock DOM element
 const mockDocumentElement = {
@@ -52,7 +44,7 @@ describe('Preferences.svelte', () => {
     });
     mockSettingsService.set.mockResolvedValue(undefined);
 
-    mockBus.emit.mockReset();
+    (mockBus.emit as any).mockReset();
 
     mockDocumentElement.classList.toggle.mockClear();
     mockDocumentElement.setAttribute.mockClear();

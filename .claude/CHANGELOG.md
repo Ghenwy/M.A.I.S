@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 01:32 UTC                                                                   Total Commits: 743  
+|  Generated: 2026-03-22 02:28 UTC                                                                   Total Commits: 746  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 743 commits | 252 features | 219 fixes | Last: 22 mar 2026
+[R] 746 commits | 252 features | 221 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   177 commits  (25.3/day)
-|     Last 30d:  696 commits  (23.2/day)
-|     Last 90d:  743 commits  (8.3/day)
+|     Last 7d:   180 commits  (25.7/day)
+|     Last 30d:  699 commits  (23.3/day)
+|     Last 90d:  746 commits  (8.3/day)
 |
 +======================================================================================================================
 
@@ -84,7 +84,7 @@
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
 |   [84804766] 22/03 - feat(output-filter): add npx+curl catalogs + fix node passthrough dead code
 |
-|   [!] FIX (59)
+|   [!] FIX (61)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -145,6 +145,8 @@
 |   [93aa573c] 21/03 - fix(security): wire JWT auth middleware to all protected API routes (C-01)
 |   [28330c41] 21/03 - fix(security): lazy-init JWT middleware in configureServer to prevent build failure
 |   [95a6bf16] 22/03 - fix(cleancode): reduce CCN violations in build-tokens.js and tfidf-search.js
+|   [3292196b] 22/03 - fix(webos): resolve TypeScript vi.fn() mock typing errors in maistack tests
+|   [c21387e5] 22/03 - fix(mais-audit): resolve TypeScript Response type errors in test files
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -185,7 +187,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (36)
+|   [~] CHORE (37)
 |   ------------------------------------------------------------------------
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
@@ -223,6 +225,7 @@
 |   [a9d82d8b] 21/03 - chore(changelog): bump root CHANGELOG commit counter to 734
 |   [456ebd16] 21/03 - chore(gitignore): untrack temp/context-tests/test-entry.json (already in .gitignore)
 |   [48b5f937] 22/03 - chore(framework): update checkpoints index + skills index timestamp
+|   [0e11647d] 22/03 - chore(framework): update checkpoints index + skills index
 |
 |   [=] OTHER (3)
 |   ------------------------------------------------------------------------
@@ -322,7 +325,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 329/1000
+|                                   Auto-generated from git log | Lines: 332/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

@@ -482,7 +482,6 @@ describe('InputBar queue logic', () => {
 
     it('should not queue but show queue action when streaming starts mid-message', () => {
       // Arrange
-      const onQueue = vi.fn(() => true);
       const text = 'partially typed';
       const streaming = true;
 

@@ -34,7 +34,7 @@ describe('useGitState', () => {
       createBranch: vi.fn()
     };
 
-    (ShellGitAdapter as any).mockImplementation(() => mockAdapter);
+    (ShellGitAdapter as any).mockImplementation(function() { return mockAdapter; });
   });
 
   afterEach(() => {
@@ -48,7 +48,7 @@ describe('useGitState', () => {
 
       // Assert - verify mock is callable
       expect(typeof ShellGitAdapter).toBe('function');
-      ShellGitAdapter('/test/path');
+      new ShellGitAdapter('/test/path');
       expect(ShellGitAdapter).toHaveBeenCalledWith('/test/path');
     });
   });

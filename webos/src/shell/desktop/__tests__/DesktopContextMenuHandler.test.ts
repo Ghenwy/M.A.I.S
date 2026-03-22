@@ -14,7 +14,7 @@ vi.mock('../DesktopContextMenu', () => ({
     { divider: true },
     { label: 'Display Settings', action: 'display-settings', icon: '2699', shortcut: undefined, disabled: false },
   ]),
-  getIconMenuItems: vi.fn((appId: string) => [
+  getIconMenuItems: vi.fn((_appId: string) => [
     { label: 'Open', action: 'open', icon: '1F4C1', shortcut: undefined, disabled: false },
     { label: 'Copy Path', action: 'copy-path', icon: '1F4CB', shortcut: undefined, disabled: false },
     { divider: true },
@@ -24,12 +24,12 @@ vi.mock('../DesktopContextMenu', () => ({
 
 vi.mock('../DesktopConfigService', () => ({
   desktopConfigService: {
-    getIconPosition: vi.fn((appId: string) => undefined),
+    getIconPosition: vi.fn((_appId: string) => undefined),
   },
 }));
 
 vi.mock('../../utils/contextMenuPosition', () => ({
-  constrainContextMenuPosition: vi.fn((pos, size, viewport) => ({ x: pos.x, y: pos.y })),
+  constrainContextMenuPosition: vi.fn((pos, _size, _viewport) => ({ x: pos.x, y: pos.y })),
 }));
 
 describe('DesktopContextMenuHandler', () => {
@@ -261,7 +261,7 @@ describe('DesktopContextMenuHandler', () => {
       // Arrange
       const module = await vi.importMock('../DesktopContextMenu');
       const configModule = await vi.importMock('../DesktopConfigService');
-      configModule.desktopConfigService.getIconPosition.mockReturnValue({ x: 50, y: 100 });
+      (configModule as any).desktopConfigService.getIconPosition.mockReturnValue({ x: 50, y: 100 });
       document.body.appendChild(parentEl);
 
       // Act
@@ -275,7 +275,7 @@ describe('DesktopContextMenuHandler', () => {
       // Arrange
       const module = await vi.importMock('../DesktopContextMenu');
       const configModule = await vi.importMock('../DesktopConfigService');
-      configModule.desktopConfigService.getIconPosition.mockReturnValue(undefined);
+      (configModule as any).desktopConfigService.getIconPosition.mockReturnValue(undefined);
       document.body.appendChild(parentEl);
 
       // Act

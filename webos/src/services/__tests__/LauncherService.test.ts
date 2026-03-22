@@ -82,17 +82,17 @@ describe('LauncherService', () => {
     });
 
     it('should reflect opened windows', () => {
-      (bus.emit as ReturnType<typeof vi.fn>)('window:open', {
+      (bus.emit as unknown as (event: string, data: unknown) => void)('window:open', {
         appId: 'terminal', windowId: 'w-001', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-001')).toBe(true);
     });
 
     it('should remove app after window:close', () => {
-      (bus.emit as ReturnType<typeof vi.fn>)('window:open', {
+      (bus.emit as any)('window:open', {
         appId: 'terminal', windowId: 'w-002', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
-      (bus.emit as ReturnType<typeof vi.fn>)('window:close', { appId: 'terminal', windowId: 'w-002' });
+      (bus.emit as any)('window:close', { appId: 'terminal', windowId: 'w-002' });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-002')).toBe(false);
     });
   });
@@ -103,7 +103,7 @@ describe('LauncherService', () => {
     });
 
     it('should return true when app is running', () => {
-      (bus.emit as ReturnType<typeof vi.fn>)('window:open', {
+      (bus.emit as any)('window:open', {
         appId: 'terminal', windowId: 'w-003', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
       expect(LauncherService.isRunning('terminal')).toBe(true);
@@ -121,7 +121,7 @@ describe('LauncherService', () => {
     it('should fire listener on window open event', () => {
       const received: unknown[] = [];
       const unsub = LauncherService.subscribe((list) => received.push(list));
-      (bus.emit as ReturnType<typeof vi.fn>)('window:open', {
+      (bus.emit as any)('window:open', {
         appId: 'terminal', windowId: 'w-004', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
       });
       expect(received.length).toBeGreaterThanOrEqual(2);
@@ -132,7 +132,7 @@ describe('LauncherService', () => {
       const received: unknown[] = [];
       const unsub = LauncherService.subscribe((list) => received.push(list));
       unsub();
-      (bus.emit as ReturnType<typeof vi.fn>)('window:open', {
+      (bus.emit as any)('window:open', {
         appId: 'terminal', windowId: 'w-005', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
       });
       expect(received).toHaveLength(1);

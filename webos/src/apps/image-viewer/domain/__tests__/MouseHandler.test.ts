@@ -10,12 +10,12 @@ import { ImageTransform } from '../../ImageTransform';
 
 describe('MouseHandler', () => {
   let mockTransform: ImageTransform;
-  let onUpdateMock: ReturnType<typeof vi.fn>;
+  let onUpdateMock: () => void;
 
   beforeEach(() => {
     // Arrange
     mockTransform = new ImageTransform();
-    onUpdateMock = vi.fn();
+    onUpdateMock = vi.fn() as unknown as () => void;
   });
 
   afterEach(() => {

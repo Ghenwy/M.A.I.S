@@ -64,7 +64,7 @@ describe('Wallpaper', () => {
     document.body.appendChild(parent);
     const bus = makeEventBus();
     const wp = new Wallpaper(parent, bus);
-    (bus.emit as ReturnType<typeof vi.fn>)('theme:change', { mode: 'dark' });
+    (bus.emit as unknown as (event: string, data: unknown) => void)('theme:change', { mode: 'dark' });
     const el = parent.querySelector<HTMLElement>('#os-wallpaper');
     expect(el?.style.backgroundImage).toContain('dark');
     expect(el?.style.opacity).toBe('0.97');

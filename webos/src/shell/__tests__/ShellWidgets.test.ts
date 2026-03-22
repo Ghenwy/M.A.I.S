@@ -27,15 +27,6 @@ describe('ClockWidget', () => {
 
   describe('constructor and initialization', () => {
     it('should create a span element with correct styling', () => {
-      // Arrange
-      const expectedStyles = [
-        'font-weight: var(--os-weight-medium)',
-        'font-size: var(--os-text-sm)',
-        'color: var(--os-text-primary)',
-        'letter-spacing: var(--os-tracking-normal)',
-        'white-space: nowrap',
-      ];
-
       // Act
       clock = new ClockWidget();
       const element = clock.getElement();
@@ -246,7 +237,6 @@ describe('ClockWidget', () => {
   describe('full date formatting', () => {
     it('should include day name in full date', () => {
       // Arrange
-      const dayIndex = 0; // Sunday
       vi.setSystemTime(new Date('2026-03-15T14:35:00')); // This is a Sunday
 
       // Act

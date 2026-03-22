@@ -2,19 +2,13 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ServerAdapter } from '../ServerAdapter';
 import * as CsrfService from '../../services/CsrfService';
 
-function mockFetch(response: unknown, ok = true): ReturnType<typeof vi.fn> {
+function mockFetch(response: unknown, ok = true) {
   return vi.fn().mockResolvedValue({
     ok,
     json: vi.fn().mockResolvedValue(response),
   }) as unknown as typeof fetch;
 }
 
-function mockFetchWithCsrf(response: unknown, ok = true): ReturnType<typeof vi.fn> {
-  return vi.fn().mockResolvedValue({
-    ok,
-    json: vi.fn().mockResolvedValue(response),
-  }) as unknown as typeof fetch;
-}
 
 describe('ServerAdapter', () => {
   let adapter: ServerAdapter;
@@ -73,7 +67,10 @@ describe('ServerAdapter', () => {
   describe('write', () => {
     it('should POST to /api/fs/write with json body', async () => {
       const payload = { ok: true };
-      const fetchWithCsrfMock = mockFetchWithCsrf(payload);
+      const fetchWithCsrfMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(payload),
+      });
       vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const data = new TextEncoder().encode('content');
       const result = await adapter.write('/file.txt', data);
@@ -94,7 +91,10 @@ describe('ServerAdapter', () => {
   describe('delete', () => {
     it('should POST to /api/fs/delete', async () => {
       const payload = { ok: true };
-      const fetchWithCsrfMock = mockFetchWithCsrf(payload);
+      const fetchWithCsrfMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue(payload),
+      });
       vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const result = await adapter.delete('/file.txt');
       expect(result.ok).toBe(true);
@@ -147,7 +147,10 @@ describe('ServerAdapter', () => {
 
   describe('mkdir', () => {
     it('should POST to /api/fs/mkdir', async () => {
-      const fetchWithCsrfMock = mockFetchWithCsrf({ ok: true });
+      const fetchWithCsrfMock = vi.fn().mockResolvedValue({
+        ok: true,
+        json: vi.fn().mockResolvedValue({ ok: true }),
+      });
       vi.spyOn(CsrfService, 'fetchWithCsrf').mockImplementation(fetchWithCsrfMock);
       const result = await adapter.mkdir('/new/dir');
       expect(result.ok).toBe(true);

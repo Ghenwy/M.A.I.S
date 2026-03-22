@@ -105,7 +105,7 @@ describe('file-operations', () => {
         json: async () => {
           throw new Error('Not JSON');
         },
-      } as Response);
+      } as unknown as Response);
 
       // Act
       const result = await createFile('/home', 'test.txt');
@@ -591,8 +591,8 @@ describe('file-operations', () => {
       await createFile('/home/', 'test.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0];
-      const body = JSON.parse(call[1].body as string);
+      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
+      const body = JSON.parse(call[1]!.body as string);
       expect(body.path).toBe('/home/test.txt');
     });
 
@@ -607,8 +607,8 @@ describe('file-operations', () => {
       await createFile('/home', 'test.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0];
-      const body = JSON.parse(call[1].body as string);
+      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
+      const body = JSON.parse(call[1]!.body as string);
       expect(body.path).toBe('/home/test.txt');
     });
 
@@ -623,8 +623,8 @@ describe('file-operations', () => {
       await renameItem('/home/docs/file.txt', 'renamed.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0];
-      const body = JSON.parse(call[1].body as string);
+      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
+      const body = JSON.parse(call[1]!.body as string);
       expect(body.newPath).toBe('/home/docs/renamed.txt');
     });
 
@@ -639,8 +639,8 @@ describe('file-operations', () => {
       await renameItem('/file.txt', 'renamed.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0];
-      const body = JSON.parse(call[1].body as string);
+      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
+      const body = JSON.parse(call[1]!.body as string);
       expect(body.newPath).toBe('/renamed.txt');
     });
   });

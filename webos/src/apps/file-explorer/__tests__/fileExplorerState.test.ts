@@ -114,6 +114,7 @@ describe('FileExplorerState', () => {
   const createMockBus = (): EventBus => ({
     emit: vi.fn(),
     on: vi.fn().mockReturnValue(vi.fn()),
+    once: vi.fn().mockReturnValue(vi.fn()),
   });
 
   beforeEach(() => {
@@ -669,15 +670,15 @@ describe('FileExplorerState', () => {
       // Arrange
       state.currentPath = '/home';
       let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label, defaultValue, cb) => {
+      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
         callback = cb;
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFolder();
-      if (callback) callback('new-folder');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      (callback as any)('new-folder');
+      await new Promise(resolve => (setTimeout as any)(resolve, 10));
 
       // Assert
       expect(mockVfs.mkdir).toHaveBeenCalledWith('/home/new-folder');
@@ -687,15 +688,15 @@ describe('FileExplorerState', () => {
       // Arrange
       (mockVfs.mkdir as any).mockRejectedValueOnce(new Error('Failed'));
       let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label, defaultValue, cb) => {
+      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
         callback = cb;
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFolder();
-      if (callback) callback('new-folder');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      (callback as any)('new-folder');
+      await new Promise(resolve => (setTimeout as any)(resolve, 10));
 
       // Assert
       expect(state.errorMessage).toBe('Failed to create folder');
@@ -716,15 +717,15 @@ describe('FileExplorerState', () => {
       // Arrange
       state.currentPath = '/home';
       let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label, defaultValue, cb) => {
+      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
         callback = cb;
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFile();
-      if (callback) callback('new-file.txt');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      (callback as any)('new-file.txt');
+      await new Promise(resolve => (setTimeout as any)(resolve, 10));
 
       // Assert
       expect(mockVfs.write).toHaveBeenCalledWith('/home/new-file.txt', '');
@@ -734,15 +735,15 @@ describe('FileExplorerState', () => {
       // Arrange
       (mockVfs.write as any).mockRejectedValueOnce(new Error('Failed'));
       let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label, defaultValue, cb) => {
+      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
         callback = cb;
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFile();
-      if (callback) callback('new-file.txt');
-      await new Promise(resolve => setTimeout(resolve, 10));
+      (callback as any)('new-file.txt');
+      await new Promise(resolve => (setTimeout as any)(resolve, 10));
 
       // Assert
       expect(state.errorMessage).toBe('Failed to create file');

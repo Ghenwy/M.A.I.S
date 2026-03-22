@@ -395,14 +395,19 @@ describe('L3 isDisconnected derived', () => {
     expect(!bus1).toBe(false);
 
     // Case 2: No bus -> disconnected
-    expect(!null).toBe(true);
+    const nullBus = null as any;
+    expect(!nullBus).toBe(true);
 
     // Case 3: Bus is undefined -> disconnected
-    expect(!undefined).toBe(true);
+    const undefinedBus = undefined as any;
+    expect(!undefinedBus).toBe(true);
 
     // Case 4: Bus is falsy -> disconnected
-    expect(!false).toBe(true);
-    expect(!0).toBe(true);
-    expect(!'').toBe(true);
+    const falseBus = false as any;
+    expect(!falseBus).toBe(true);
+    const zeroBus = 0 as any;
+    expect(!zeroBus).toBe(true);
+    const emptyBus = '' as any;
+    expect(!emptyBus).toBe(true);
   });
 });

@@ -10,11 +10,10 @@ import {
   DEFAULT_SCOPE,
   DEFAULT_OPTIONS,
   PANEL_LOADERS,
-  AuditRunState,
-  AuditTabId,
   restoreSavedTab,
   saveActiveTab
 } from '../audit-model';
+import type { AuditRunState, AuditTabId } from '../audit-model';
 
 describe('MAIS Audit Domain Model', () => {
   // ============================================================================

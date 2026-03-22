@@ -26,7 +26,7 @@ describe('useFileTreeHandlers', () => {
   let mockBus: Partial<EventBus>;
   let mockToggleExpand: (node: TreeNode) => Promise<void>;
   let mockRefreshNode: (parentPath: string) => Promise<void>;
-  let mockSetInlineEdit: (edit: InlineEditState) => void;
+  let mockSetInlineEdit: (edit: InlineEditState | null) => void;
   let mockSetConfirmDialog: (dlg: { visible: boolean; path: string; name: string }) => void;
   let mockOnOpenFile: (path: string) => void;
 
@@ -39,7 +39,7 @@ describe('useFileTreeHandlers', () => {
 
     mockToggleExpand = vi.fn().mockResolvedValue(undefined) as unknown as (node: TreeNode) => Promise<void>;
     mockRefreshNode = vi.fn().mockResolvedValue(undefined) as unknown as (parentPath: string) => Promise<void>;
-    mockSetInlineEdit = vi.fn() as unknown as (edit: InlineEditState) => void;
+    mockSetInlineEdit = vi.fn() as unknown as (edit: InlineEditState | null) => void;
     mockSetConfirmDialog = vi.fn() as unknown as (dlg: { visible: boolean; path: string; name: string }) => void;
     mockOnOpenFile = vi.fn() as unknown as (path: string) => void;
   });
