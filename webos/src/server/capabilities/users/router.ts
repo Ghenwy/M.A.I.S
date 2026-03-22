@@ -18,6 +18,7 @@ export const handleCreateUser: RouteHandler = async (ctx) => {
   // AbortController timeout for external/async operations
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second hard timeout
+  const parseTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   try {
     const correlationId = ctx.capability.correlation_id;

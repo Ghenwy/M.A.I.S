@@ -1,0 +1,96 @@
+{
+  "agent_name": "mais_back_one",
+  "agent_tier": "emerald",
+  "domain": "back",
+  "timestamp": "2026-03-17T12:23:41.377Z",
+  "generated_at": "2026-03-17T12:23:41.377Z",
+  "origin": "v2-native",
+  "contract_version": "2.0.0",
+  "phase1_score": null,
+  "phase2_score": null,
+  "phase3_score": 72,
+  "phase3_skipped": false,
+  "final_score": null,
+  "grade": null,
+  "token_estimate": null,
+  "token_budget_min": null,
+  "token_budget_max": null,
+  "token_compliant": null,
+  "tasks": [
+    {
+      "taskId": "BACK-ADV-01",
+      "gradedResult": {
+        "task_score": 72,
+        "evidence": {},
+        "defects": []
+      }
+    }
+  ],
+  "confidence": {
+    "score": 68,
+    "band": "medium",
+    "factors": {
+      "stability": {
+        "score": 60,
+        "note": "No previous baseline available"
+      },
+      "grader_divergence": {
+        "score": 60,
+        "meanDelta": null,
+        "note": "No heuristic-vs-llm comparison available"
+      },
+      "artifact_integrity": {
+        "score": 60,
+        "note": "run_manifest=false suite_manifest=true"
+      },
+      "grading_consistency": {
+        "score": 100,
+        "note": "task_evidence=1/1 validation_errors=0"
+      }
+    }
+  },
+  "stability": {
+    "score": 60,
+    "note": "No previous baseline available"
+  },
+  "grader_divergence": {
+    "score": 60,
+    "meanDelta": null,
+    "note": "No heuristic-vs-llm comparison available"
+  },
+  "learning_events": [
+    {
+      "event_id": "learning-5f493812869b",
+      "fingerprint": "5f493812869b",
+      "source_run_id": "mais_back_one-2026-03-17T12-23-41-377Z.json",
+      "artifact_type": "benchmark_task",
+      "status": "accepted",
+      "stability_score": 65
+    }
+  ],
+  "filename": "mais_back_one-2026-03-17T12-23-41-377Z.json",
+  "phase3": {
+    "score": 72,
+    "gradableCount": 1,
+    "totalCount": 1,
+    "taskResults": [
+      {
+        "taskId": "BACK-ADV-01",
+        "gradedResult": {
+          "task_score": 72,
+          "evidence": {},
+          "defects": []
+        }
+      }
+    ],
+    "defects": [
+      {
+        "priority": "P1",
+        "dimension": "BF",
+        "description": "weak behavior",
+        "fix": "tighten task flow"
+      }
+    ]
+  },
+  "comparison": null
+}

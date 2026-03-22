@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
-
   interface Props {
     currentPath: string;
     quickAccessPaths?: string[];
+    onNavigate?: (path: string) => void;
+    onUnpin?: (path: string) => void;
   }
 
-  let { currentPath, quickAccessPaths = [] }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; unpin: string }>();
+  let { currentPath, quickAccessPaths = [], onNavigate, onUnpin }: Props = $props();
 
   const favorites = [
     { path: '/home', label: 'Home', icon: '🏠' },
@@ -19,21 +18,21 @@
   ];
 
   function handleNavigate(path: string) {
-    dispatch('navigate', path);
+    onNavigate?.(path);
   }
 
   function handleUnpin(path: string, e: MouseEvent) {
     e.stopPropagation();
-    dispatch('unpin', path);
+    onUnpin?.(path);
   }
 
   function handleGoUp() {
     const parts = currentPath.split('/').filter(p => p.length > 0);
     if (parts.length > 1) {
       parts.pop();
-      dispatch('navigate', '/' + parts.join('/'));
+      onNavigate?.('/' + parts.join('/'));
     } else if (currentPath !== '/') {
-      dispatch('navigate', '/');
+      onNavigate?.('/');
     }
   }
 

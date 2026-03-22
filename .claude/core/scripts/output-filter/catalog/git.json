@@ -1,0 +1,65 @@
+[
+  {
+    "name": "git_status_clean",
+    "match_command": "^git\\s+status",
+    "strip_ansi": true,
+    "match_output": "nothing to commit",
+    "match_output_response": "nothing to commit, working tree clean",
+    "on_empty": "[MAIS-FILTER: git status clean]"
+  },
+  {
+    "name": "git_status_dirty",
+    "match_command": "^git\\s+status",
+    "strip_ansi": true,
+    "max_lines": 30
+  },
+  {
+    "name": "git_diff",
+    "match_command": "^git\\s+diff",
+    "strip_ansi": true,
+    "strip_lines_matching": ["^index [0-9a-f]+\\.\\.[0-9a-f]+", "^Binary files"],
+    "head_lines": 80,
+    "truncate_lines_at": 120
+  },
+  {
+    "name": "git_log",
+    "match_command": "^git\\s+log",
+    "strip_ansi": true,
+    "replace": [{"pattern": "([0-9a-f]{8})[0-9a-f]{32}", "replacement": "$1"}],
+    "truncate_lines_at": 80,
+    "max_lines": 50
+  },
+  {
+    "name": "git_add",
+    "match_command": "^git\\s+add",
+    "strip_ansi": true,
+    "max_lines": 5,
+    "on_empty": "[MAIS-FILTER: git add complete]"
+  },
+  {
+    "name": "git_commit",
+    "match_command": "^git\\s+commit",
+    "strip_ansi": true,
+    "keep_lines_matching": ["[0-9a-f]{7,}", "master|main|HEAD", "files? changed", "insertion", "deletion", "create mode", "delete mode"],
+    "on_empty": "[MAIS-FILTER: commit complete]"
+  },
+  {
+    "name": "git_push",
+    "match_command": "^git\\s+push",
+    "strip_ansi": true,
+    "keep_lines_matching": ["->", "branch", "remote", "up-to-date", "error", "rejected"],
+    "on_empty": "[MAIS-FILTER: push complete]"
+  },
+  {
+    "name": "git_pull",
+    "match_command": "^git\\s+pull",
+    "strip_ansi": true,
+    "max_lines": 20
+  },
+  {
+    "name": "git_branch",
+    "match_command": "^git\\s+branch",
+    "strip_ansi": true,
+    "max_lines": 20
+  }
+]

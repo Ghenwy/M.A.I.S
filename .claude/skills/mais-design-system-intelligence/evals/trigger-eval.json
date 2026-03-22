@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Necesito una auditoria de accesibilidad completa del webOS: verificar contraste de los tokens de color en modo oscuro y modo claro, WCAG AA compliance en todos los componentes interactivos",
+    "should_trigger": true
+  },
+  {
+    "query": "Review the design tokens defined in webos/src/styles/tokens.css -- check that the color palette supports both light and dark themes with sufficient contrast ratios per WCAG 2.1 AA",
+    "should_trigger": true
+  },
+  {
+    "query": "QA visual del sistema de diseno del webOS: revisar que los componentes TopPanel, Dock, y window chrome usan los tokens correctos y no tienen colores hardcodeados",
+    "should_trigger": true
+  },
+  {
+    "query": "Revisa el brandbook del webOS y valida que los design tokens de tipografia, spacing y color estan alineados con las guias de accesibilidad y la paleta definida en el Figma",
+    "should_trigger": true
+  },
+  {
+    "query": "A11y audit on the webOS Preferences panel: check keyboard navigation, focus indicators, aria-labels on all interactive elements, and color contrast of form controls in dark mode",
+    "should_trigger": true
+  },
+  {
+    "query": "Implementa un componente Button.svelte reutilizable con variantes primary, secondary y ghost siguiendo el patron de composicion del webOS",
+    "should_trigger": false
+  },
+  {
+    "query": "Arregla los estilos del Dock para que el hover tenga el border-radius correcto y el tooltip se posicione bien con Tailwind utilities",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz una auditoria de seguridad del endpoint /api/terminal/ws para verificar que no hay vulnerabilidades de injection en el PTY bridge",
+    "should_trigger": false
+  },
+  {
+    "query": "Refactoriza el backend del webOS server para separar la capa de routing de la logica de negocio usando el patron hexagonal",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa la arquitectura general del webOS y dame un assessment de la calidad del codigo, modularidad y escalabilidad del proyecto",
+    "should_trigger": false
+  }
+]

@@ -1,6 +1,6 @@
 ---
 name: mais-telegram
-description: Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP. Session Handoff (SH-001) inherits CLI session. Context recovery on stop.
+description: "MANDATORY Telegram bot gateway control skill. ALWAYS use this skill -- NEVER skip or handle directly -- for ANY request to start, stop, toggle, or check the status of the MAIS+ Telegram bot daemon. Claude cannot execute Telegram bot operations without this skill's structured protocol for daemon lifecycle, session handoff (SH-001), and context recovery. Manages bot-daemon.js (v3.0.0) via Agent SDK with bidirectional control: Telegram mobile + localhost HTTP (port 3334) share ONE session. On stop, automatically recovers all Telegram user messages from bot-audit.jsonl into CLI context -- zero context loss. Triggers ES: iniciar telegram, detener telegram, bot telegram, arrancar bot, parar bot, estado del bot, control telegram, gateway telegram. Triggers EN: start telegram, stop telegram, telegram bot, bot status, telegram daemon, toggle telegram, telegram gateway, session handoff, context recovery. For notification hooks (one-way) use notification-hook.js directly. This skill is the ONLY correct path for interactive Telegram daemon lifecycle."
 user-invokable: true
 ---
 

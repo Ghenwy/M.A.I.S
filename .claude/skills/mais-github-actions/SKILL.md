@@ -1,12 +1,50 @@
 ---
 name: mais-github-actions
-description: "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. TRIGGER THIS SKILL whenever the user mentions: CI/CD, GitHub workflows, workflow runs, GitHub issues, pull requests, PRs, repo health, branch comparison, issue triage, DORA metrics, GitHub automation, or any GitHub API operation. Even if they don't explicitly say 'GitHub Actions' or 'skill', use this skill for ALL GitHub-related tasks. Uses stored PAT from settings.local.json."
+description: "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring, issue management, PR creation/merge via API, run logs, rerun failed workflows, issue triage, DORA metrics, repo health. Claude cannot execute GitHub API operations without this skill's github-actions.js and stored PAT. NEVER skip. Do NOT trigger for: git commit, git push, or branch sync (use mais-git-sync). This skill is GitHub API ops — not local git commands. Trigger ES: estado del CI, workflows de GitHub, issues de GitHub, crear PR via API, triage de issues, metricas DORA, salud del repo, ver logs de workflow, rerun workflow, comentar issue, cerrar issue. Trigger EN: CI/CD status, GitHub workflows, workflow runs, GitHub issues, create PR via API, issue triage, DORA metrics, repo health, view workflow logs, rerun workflow, cancel workflow, PR status, issue comment."
 ---
 
-# MAIS+ GitHub Actions Helper v2.1
+# MAIS+ GitHub Actions Helper v2.2
 
 > Unified GitHub API interface for workflows, issues, and PRs.
 > **Authentication via `settings.local.json` (gitignored).**
+
+---
+
+## IA-First Contract
+
+**Inputs**:
+
+- `command`: runs | view | logs | rerun | cancel | issues | issue | prs | pr | token
+- `args`: run-id, issue-number, PR-number, title, body, labels, head-branch, base-branch
+- `options`: `--full` (full logs), `--no_issue` (skip issue sync), n (limit results)
+
+**Constraints**:
+
+- Token in `settings.local.json` -> `secrets.github_token.value`
+- NEVER commit `settings.local.json`
+- NEVER expose token in output (SEC-TOKEN-001)
+- Scopes required: `repo` + `workflow`
+
+**Outputs**:
+
+- Formatted table of runs/issues/PRs
+- Run logs (truncated or full with --full)
+- Operation confirmation (commit hash, comment URL)
+
+**Quality Gates**:
+
+- [ ] Token configured in settings.local.json
+- [ ] API response received (not timeout)
+- [ ] Operation completed without errors
+
+**Error Codes**:
+
+| Code | Description | Action |
+|------|-------------|--------|
+| `GH-NO-TOKEN` | No token in settings.local.json | Add token to secrets.github_token.value |
+| `GH-API-ERROR` | 401/403/404 from GitHub | Check token scopes (repo, workflow) |
+| `GH-NETWORK` | Timeout or network error | Retry or check connection |
+| `GH-RATE-LIMIT` | API rate limit exceeded | Wait or use authenticated requests |
 
 ---
 
@@ -153,13 +191,7 @@ node .claude/core/scripts/github/github-actions.js issue close 42
 
 ## Error Handling
 
-| Code | Cause | Fix |
-|------|-------|-----|
-| `GH-NO-TOKEN` | No token in settings.local.json | Add token to secrets.github_token.value |
-| `GH-API-ERROR` | 401/403/404 from GitHub | Check token scopes (repo, workflow) |
-| `GH-NETWORK` | Timeout | Retry or check connection |
-| `GH-RATE-LIMIT` | API limit exceeded | Wait or use authenticated requests |
-
+For token and API errors, refer to the IA-First Contract error codes above.
 **Always check token first** when encountering API errors — 90% of issues are token-related.
 
 ---
@@ -167,6 +199,7 @@ node .claude/core/scripts/github/github-actions.js issue close 42
 ## Quality Gates
 
 Before reporting success, verify:
+
 - [ ] Token configured in settings.local.json
 - [ ] API response received (not timeout)
 - [ ] Operation completed without errors
@@ -210,4 +243,4 @@ The token in `settings.local.json` provides full repository access. This file is
 
 ---
 
-*mais-github-actions v2.1 - MAIS+ Framework*
+*mais-github-actions v2.2 | MAIS+ Framework | GitHub API Helper*

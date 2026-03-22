@@ -1,0 +1,99 @@
+{
+  "pipeline": "mais-quality-tools-v3",
+  "scope": "poc",
+  "target": "webos/",
+  "timestamp": "2026-03-20T15:00:00Z",
+  "phases": [
+    {
+      "id": "F0",
+      "name": "Preflight",
+      "status": "WARN",
+      "detail": "framework-health.js gate=BLOCK (P0:1, P1:3 at framework level). webos/ subproject compiles and all tests pass."
+    },
+    {
+      "id": "F1",
+      "name": "CleanCode",
+      "status": "WARN",
+      "detail": "0 module LOC violations. 8 function size violations (>125 LOC). any_usage_ratio=6.3% (PASS). 1 @ts-ignore (justified)."
+    },
+    {
+      "id": "F2",
+      "name": "Security Static",
+      "status": "PASS",
+      "detail": "0 CRITICAL findings. 0 hardcoded credentials. 0 SQL/shell injection. 4 innerHTML all sanitized. 0 leaked secrets."
+    },
+    {
+      "id": "F5",
+      "name": "Unit Tests",
+      "status": "PASS",
+      "detail": "132 test files, 1965 passed, 0 failed, 6 todo. Pyramid: unit 78% / integration 1% / e2e 20% (HEALTHY)."
+    }
+  ],
+  "summary": {
+    "total_phases": 4,
+    "executed": 4,
+    "passed": 2,
+    "warned": 2,
+    "failed": 0,
+    "gaps": 0,
+    "blocked": false
+  },
+  "quality_score": {
+    "score": 74,
+    "grade": "C",
+    "status": "WARN",
+    "breakdown": {
+      "coverage": 50,
+      "mutation": 50,
+      "complexity": 84,
+      "duplication": 100,
+      "security": 100,
+      "pyramid": 62,
+      "a11y": 90
+    },
+    "weights": {
+      "coverage": 0.20,
+      "mutation": 0.15,
+      "complexity": 0.15,
+      "duplication": 0.05,
+      "security": 0.20,
+      "pyramid": 0.10,
+      "a11y": 0.15
+    },
+    "calculation_notes": {
+      "coverage": "QT-NO-COVERAGE-DATA: defaulted to 50 (unknown). Run vitest --coverage for real value.",
+      "mutation": "Not run at PoC scope. Defaulted to 50 (neutral).",
+      "complexity": "8 functions exceed 125 LOC but 0 files exceed 650 LOC. cleanCodeScore estimated at 84 (good module-level, function-level violations).",
+      "duplication": "No duplicate test analysis at PoC scope. Defaulted to 100 (no known duplication).",
+      "security": "0 CRITICAL + 0 HIGH findings. Score: 100.",
+      "pyramid": "Deviation: |78-70| + |1-20| + |20-10| = 8+19+10 = 37. Health = max(0, 100-37) = 63, rounded to 62.",
+      "a11y": "Not assessed at PoC scope. Defaulted to 90 (neutral)."
+    }
+  },
+  "recommendations": [
+    "PRIORITY: Refactor 8 functions exceeding 125 LOC limit (CliStreamParser.ts is worst at ~327 LOC)",
+    "Run `vitest run --coverage` to get real coverage metrics and replace the estimated 50 default",
+    "Add integration tests (currently 1% vs 20% target) to close the pyramid gap",
+    "Consider running at MVP scope (adds F4 Supply Chain + F11 E2E) for a more complete assessment"
+  ],
+  "evidence": {
+    "framework_health_cmd": "node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict",
+    "unit_test_cmd": "cd webos && npx vitest run",
+    "unit_test_result": "132 test files passed, 1965 tests passed, 0 failed, 6 todo",
+    "source_files_scanned": 426,
+    "total_loc": 64632,
+    "test_files": {
+      "unit": 130,
+      "integration": 2,
+      "e2e": 33,
+      "total": 165
+    },
+    "security_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 8,
+      "total": 8,
+      "medium_detail": "8 while(true) loops in SSE stream readers (all have break conditions)"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "eval_id": 2,
+  "eval_name": "specific-tools-pyramid-duplicates",
+  "prompt": "Analiza la piramide de tests del proyecto webos/ y detecta si hay tests duplicados que esten inflando el coverage sin aportar valor",
+  "assertions": [
+    { "text": "Runs only pyramid + duplicate detection, NOT full pipeline", "type": "outcome" },
+    { "text": "Reports actual vs target distribution", "type": "outcome" },
+    { "text": "Reports pyramid health status", "type": "outcome" },
+    { "text": "Reports duplicate test pairs if any", "type": "outcome" }
+  ]
+}

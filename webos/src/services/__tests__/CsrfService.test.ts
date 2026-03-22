@@ -1,6 +1,10 @@
 /**
  * CsrfService.test.ts
  * Unit tests for CSRF token fetch, caching, dedup, and fetchWithCsrf wrapper.
+ *
+ * H-01/H-02: server delivers the token via Set-Cookie header (double-submit cookie).
+ * The JSON response body only contains { ok: true } — no token field.
+ * Tests stub document.cookie getter to simulate the server-issued csrf_token cookie.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -28,6 +32,11 @@ function makeFetchMock(
   });
 }
 
+/** Stub document.cookie getter to expose a csrf_token cookie with the given value. */
+function stubCsrfCookie(value: string): void {
+  vi.spyOn(document, 'cookie', 'get').mockReturnValue(`csrf_token=${value}`);
+}
+
 // ---------------------------------------------------------------------------
 
 describe('CsrfService', () => {
@@ -47,9 +56,10 @@ describe('CsrfService', () => {
   // -------------------------------------------------------------------------
 
   describe('getCsrfToken()', () => {
-    it('should fetch from /api/csrf-token and return the token', async () => {
-      // Arrange
-      const fetchMock = makeFetchMock([{ json: { ok: true, token: 'abc123' } }]);
+    it('should fetch from /api/csrf-token and return the token from cookie', async () => {
+      // Arrange — cookie holds the token; JSON body only confirms ok=true
+      stubCsrfCookie('abc123');
+      const fetchMock = makeFetchMock([{ json: { ok: true } }]);
       vi.stubGlobal('fetch', fetchMock);
       const { getCsrfToken } = await import('../CsrfService');
 
@@ -63,7 +73,8 @@ describe('CsrfService', () => {
 
     it('should cache the token on second call (no second fetch)', async () => {
       // Arrange
-      const fetchMock = makeFetchMock([{ json: { ok: true, token: 'cached-token' } }]);
+      stubCsrfCookie('cached-token');
+      const fetchMock = makeFetchMock([{ json: { ok: true } }]);
       vi.stubGlobal('fetch', fetchMock);
       const { getCsrfToken } = await import('../CsrfService');
 
@@ -76,7 +87,7 @@ describe('CsrfService', () => {
     });
 
     it('should throw when server returns ok=false', async () => {
-      // Arrange
+      // Arrange — no cookie needed: throws before readCsrfCookie() is reached
       const fetchMock = makeFetchMock([{ json: { ok: false } }]);
       vi.stubGlobal('fetch', fetchMock);
       const { getCsrfToken } = await import('../CsrfService');
@@ -102,6 +113,7 @@ describe('CsrfService', () => {
   describe('getCsrfToken() dedup', () => {
     it('should not issue two fetches for concurrent calls', async () => {
       // Arrange
+      stubCsrfCookie('shared-token');
       let resolveToken!: (value: Response) => void;
       const pendingFetch = new Promise<Response>(resolve => {
         resolveToken = resolve;
@@ -114,14 +126,14 @@ describe('CsrfService', () => {
       const p1 = getCsrfToken();
       const p2 = getCsrfToken();
 
-      // Resolve the pending fetch
+      // Resolve the pending fetch — token comes from cookie, not JSON body
       resolveToken({
-        json: async () => ({ ok: true, token: 'shared-token' }),
+        json: async () => ({ ok: true }),
       } as unknown as Response);
 
       const [r1, r2] = await Promise.all([p1, p2]);
 
-      // Assert — only one fetch was made
+      // Assert — only one fetch was made, both callers get the cookie value
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(r1).toBe('shared-token');
       expect(r2).toBe('shared-token');
@@ -134,10 +146,13 @@ describe('CsrfService', () => {
 
   describe('clearCsrfToken()', () => {
     it('should force a new fetch after cache is cleared', async () => {
-      // Arrange
+      // Arrange — cookie returns different value on each getCsrfToken() invocation
+      vi.spyOn(document, 'cookie', 'get')
+        .mockReturnValueOnce('csrf_token=first-token')
+        .mockReturnValue('csrf_token=second-token');
       const fetchMock = makeFetchMock([
-        { json: { ok: true, token: 'first-token' } },
-        { json: { ok: true, token: 'second-token' } },
+        { json: { ok: true } },
+        { json: { ok: true } },
       ]);
       vi.stubGlobal('fetch', fetchMock);
       const { getCsrfToken, clearCsrfToken } = await import('../CsrfService');
@@ -160,8 +175,9 @@ describe('CsrfService', () => {
   describe('fetchWithCsrf() POST', () => {
     it('should add x-csrf-token header on POST requests', async () => {
       // Arrange
+      stubCsrfCookie('tok');
       const fetchMock = vi.fn().mockResolvedValue({
-        ok: true, status: 200, json: async () => ({ ok: true, token: 'tok' }),
+        ok: true, status: 200, json: async () => ({ ok: true }),
         clone: () => ({ json: async () => ({}) }),
         headers: new Headers(),
       } as unknown as Response);
@@ -171,7 +187,7 @@ describe('CsrfService', () => {
       // Act
       await fetchWithCsrf('/api/data', { method: 'POST', body: '{}' });
 
-      // Assert — second call is the actual request with CSRF header
+      // Assert — the actual request carries the CSRF header
       const calls = fetchMock.mock.calls;
       const postCall = calls.find(c => c[0] === '/api/data');
       expect(postCall).toBeDefined();
@@ -194,7 +210,7 @@ describe('CsrfService', () => {
       // Act
       await fetchWithCsrf('/api/read', { method: 'GET' });
 
-      // Assert — fetch called once, no token fetch was triggered
+      // Assert — fetch called once, no token fetch triggered
       const getCall = fetchMock.mock.calls.find(c => c[0] === '/api/read');
       expect(getCall).toBeDefined();
       const headers = (getCall![1]?.headers ?? {}) as Record<string, string>;
@@ -204,14 +220,16 @@ describe('CsrfService', () => {
 
   describe('fetchWithCsrf() 403 retry', () => {
     it('should refetch token and retry on 403 with CSRF_INVALID error', async () => {
-      // Arrange
+      // Arrange — cookie provides the token for both CSRF endpoint calls
+      stubCsrfCookie('test-token');
       let callCount = 0;
       const fetchMock = vi.fn().mockImplementation(async (url: string) => {
         callCount++;
         if (url === '/api/csrf-token') {
+          // token comes from cookie, body only needs ok:true
           return {
             ok: true,
-            json: async () => ({ ok: true, token: `token-${callCount}` }),
+            json: async () => ({ ok: true }),
           } as unknown as Response;
         }
         // First POST attempt: 403 with CSRF error

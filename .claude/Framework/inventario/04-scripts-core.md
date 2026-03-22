@@ -43,6 +43,11 @@
 |--------|---------|-----------|
 | prompt-enhancer-hook.js | `node .claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js` | Auto-enhance con two-filter intent |
 
+### PreToolUse
+| Script | Comando | Proposito |
+|--------|---------|-----------|
+| **hook.js** | **`node .claude/core/scripts/output-filter/hook.js`** | **Intercepta Bash, reescribe a run.js proxy -- comprime output -55-77% tokens** |
+
 ### PreCompact
 | Script | Comando | Proposito |
 |--------|---------|-----------|

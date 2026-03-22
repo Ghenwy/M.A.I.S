@@ -1,9 +1,9 @@
 ---
 name: mais-ops-reliability
-description: "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction. Use when evaluating SLOs, validating rollback paths, coordinating incidents, or diagnosing recurring run failures. Typical cases: pre-release reliability check, incident triage, SLO definition, observability gaps. Use by invoking skill and selecting operational mode (assess, release, incident, friction). Capabilities include SLO/SLI definition, error budget tracking, rollback validation, incident coordination, and deterministic status decisions."
+description: "MAIS+ Ops Reliability — ALWAYS use for ALL SRE, reliability, incident response, and release safety work. Claude cannot execute SLO/SLI evaluation, error budget tracking, rollback validation, or incident coordination without this skill's deterministic gates and decision engine. NEVER skip and use Glob/Grep/Bash directly. Provides F0-F4 workflows, gate definitions, severity matrices, OK/AT_RISK/CRITICAL decisions with evidence. MUST invoke for: SLO/SLI definition, rollback validation, incident triage, error budget tracking, operational friction detection, pre-release checks, runbook generation, alert fatigue analysis, dependency risk scoring. Modes: assess, release, incident, friction. Trigger ES: fiabilidad, SLO, SLI, presupuesto de errores, rollback, incidente produccion, runbook, observabilidad, check pre-release, respuesta a incidentes. Trigger EN: SRE, reliability, SLO, SLI, error budget, rollback, incident response, release safety, pre-release check, runbook, alert fatigue, dependency risk, operational friction."
 ---
 
-# MAIS+ Ops Reliability v2.1
+# MAIS+ Ops Reliability v2.2
 
 > Reliability-first operations with deterministic gates and MAIS+ quality.
 > **IA-first, evidence-driven, production-ready.**
@@ -562,5 +562,5 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*mais-ops-reliability v2.1 - MAIS+ Framework*
-*Reliability-First Operations with Deterministic Gates*
+*mais-ops-reliability v2.2 | MAIS+ Framework | Reliability-First Operations*
+*SRE, SLO/SLI, Incident Response, Deterministic Gates*

@@ -187,26 +187,26 @@
 
 <div class="calculator" class:shake={shakeAnimation}>
   <div class="calculator-header">
-    <button class="mode-toggle" onclick={() => (isScientific = !isScientific)}>
+    <button class="mode-toggle" onclick={() => (isScientific = !isScientific)} aria-label="Switch to {isScientific ? 'Standard' : 'Scientific'} mode">
       {isScientific ? 'Standard' : 'Scientific'}
     </button>
-    <button class="history-btn" onclick={toggleHistory}>
+    <button class="history-btn" onclick={toggleHistory} aria-label="{showHistory ? 'Hide' : 'Show'} calculation history">
       {showHistory ? 'Hide' : 'History'}
     </button>
   </div>
 
   <div class="display-section">
-    <div class="expression-display">{expression || '0'}</div>
-    <div class="result-display">{display}</div>
+    <div class="expression-display" aria-live="polite">{expression || '0'}</div>
+    <div class="result-display" aria-live="polite" role="status">{display}</div>
   </div>
 
   <div class="buttons-section">
     {#if !isScientific}
       <div class="button-row">
-        <button class="btn-function" onclick={() => handleClear()}>C</button>
-        <button class="btn-function" onclick={() => handleClearEntry()}>CE</button>
-        <button class="btn-function" onclick={() => handleBackspace()}>⌫</button>
-        <button class="btn-function" onclick={() => handleOperator('%')}>%</button>
+        <button class="btn-function" onclick={() => handleClear()} aria-label="Clear all">C</button>
+        <button class="btn-function" onclick={() => handleClearEntry()} aria-label="Clear entry">CE</button>
+        <button class="btn-function" onclick={() => handleBackspace()} aria-label="Backspace">⌫</button>
+        <button class="btn-function" onclick={() => handleOperator('%')} aria-label="Percent">%</button>
       </div>
 
       {#each standardButtons as row}
@@ -216,6 +216,7 @@
               class="btn"
               class:btn-operator={['+', '-', '*', '/', '='].includes(btn)}
               onclick={() => handleButtonClick(btn)}
+              aria-label={btn === '=' ? 'Equals' : btn === '*' ? 'Multiply' : btn === '/' ? 'Divide' : btn === '+' ? 'Plus' : btn === '-' ? 'Minus' : btn}
             >
               {btn}
             </button>
@@ -224,16 +225,16 @@
       {/each}
 
       <div class="button-row">
-        <button class="btn btn-extended" onclick={() => handleToggleSign()}>+/-</button>
+        <button class="btn btn-extended" onclick={() => handleToggleSign()} aria-label="Toggle sign">+/-</button>
         <button class="btn" onclick={() => handleButtonClick('.')}>.</button>
         <button class="btn" onclick={() => handleButtonClick('=')}>=</button>
       </div>
     {:else}
       <div class="button-row">
-        <button class="btn-function" onclick={() => handleClear()}>C</button>
-        <button class="btn-function" onclick={() => handleClearEntry()}>CE</button>
-        <button class="btn-function" onclick={() => handleBackspace()}>⌫</button>
-        <button class="btn-function" onclick={() => handleToggleSign()}>+/-</button>
+        <button class="btn-function" onclick={() => handleClear()} aria-label="Clear all">C</button>
+        <button class="btn-function" onclick={() => handleClearEntry()} aria-label="Clear entry">CE</button>
+        <button class="btn-function" onclick={() => handleBackspace()} aria-label="Backspace">⌫</button>
+        <button class="btn-function" onclick={() => handleToggleSign()} aria-label="Toggle sign">+/-</button>
       </div>
 
       {#each scientificButtons as row}
@@ -244,6 +245,7 @@
               class:btn-operator={['+', '-', '*', '/', '='].includes(btn)}
               class:btn-function={['sin', 'cos', 'tan', 'log', 'ln', 'sqrt', 'pi', 'e'].includes(btn)}
               onclick={() => handleButtonClick(btn)}
+              aria-label={btn === '=' ? 'Equals' : btn === '*' ? 'Multiply' : btn === '/' ? 'Divide' : btn === '+' ? 'Plus' : btn === '-' ? 'Minus' : btn === 'sin' ? 'Sine' : btn === 'cos' ? 'Cosine' : btn === 'tan' ? 'Tangent' : btn === 'log' ? 'Logarithm' : btn === 'ln' ? 'Natural logarithm' : btn === 'sqrt' ? 'Square root' : btn === 'pi' ? 'Pi' : btn === 'e' ? "Euler's number" : btn === '(' ? 'Left parenthesis' : btn === ')' ? 'Right parenthesis' : btn === '^' ? 'Power' : btn}
             >
               {btn}
             </button>
@@ -275,219 +277,5 @@
 </div>
 
 <style>
-  .calculator {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background-color: var(--os-surface-base);
-    color: var(--os-text-primary);
-    padding: var(--os-space-4);
-    gap: var(--os-space-3);
-    font-family: var(--os-font-sans);
-  }
-
-  .calculator.shake {
-    animation: shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  }
-
-  @keyframes shake {
-    10%,
-    90% {
-      transform: translate3d(-2px, 0, 0);
-    }
-    20%,
-    80% {
-      transform: translate3d(4px, 0, 0);
-    }
-    30%,
-    50%,
-    70% {
-      transform: translate3d(-8px, 0, 0);
-    }
-    40%,
-    60% {
-      transform: translate3d(8px, 0, 0);
-    }
-  }
-
-  .calculator-header {
-    display: flex;
-    gap: var(--os-space-2);
-    justify-content: space-between;
-    margin-bottom: var(--os-space-2);
-  }
-
-  .mode-toggle,
-  .history-btn {
-    padding: var(--os-space-2) var(--os-space-3);
-    background-color: var(--os-surface-raised);
-    border: 1px solid var(--os-border-subtle);
-    color: var(--os-text-primary);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    font-weight: var(--os-weight-medium);
-    transition: all 0.2s;
-  }
-
-  .mode-toggle:hover,
-  .history-btn:hover {
-    background-color: var(--os-surface-hover);
-    border-color: var(--os-border-default);
-  }
-
-  .display-section {
-    background-color: var(--os-surface-raised);
-    border: 1px solid var(--os-border-subtle);
-    border-radius: 6px;
-    padding: var(--os-space-3);
-    margin-bottom: var(--os-space-3);
-    text-align: right;
-  }
-
-  .expression-display {
-    font-size: var(--os-text-sm);
-    color: var(--os-text-muted);
-    min-height: 20px;
-    margin-bottom: var(--os-space-1);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .result-display {
-    font-size: 32px;
-    font-weight: var(--os-weight-bold);
-    color: var(--os-text-primary);
-    line-height: 1;
-    word-wrap: break-word;
-    word-break: break-all;
-  }
-
-  .buttons-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--os-space-2);
-  }
-
-  .button-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--os-space-2);
-  }
-
-  .btn,
-  .btn-function {
-    padding: var(--os-space-3);
-    background-color: var(--os-surface-raised);
-    border: 1px solid var(--os-border-subtle);
-    color: var(--os-text-primary);
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    font-weight: var(--os-weight-medium);
-    transition: background-color 0.2s, border-color 0.2s, transform 0.1s ease;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .btn:hover,
-  .btn-function:hover {
-    background-color: var(--os-surface-hover);
-    border-color: var(--os-border-default);
-    transform: translateY(-1px);
-  }
-
-  .btn:active,
-  .btn-function:active {
-    transform: translateY(1px) scale(0.95);
-    background-color: var(--os-surface-pressed);
-  }
-
-  .btn-operator {
-    background-color: var(--os-accent);
-    color: var(--os-surface-base);
-    border-color: var(--os-accent);
-    font-weight: var(--os-weight-bold);
-  }
-
-  .btn-operator:hover {
-    background-color: var(--os-accent-hover);
-    border-color: var(--os-accent-hover);
-  }
-
-  .btn-function {
-    background-color: var(--os-info);
-    color: var(--os-surface-base);
-    border-color: var(--os-info);
-    font-weight: var(--os-weight-medium);
-    font-size: var(--os-text-xs);
-  }
-
-  .btn-function:hover {
-    background-color: var(--os-info-hover);
-    border-color: var(--os-info-hover);
-  }
-
-  .btn-extended {
-    grid-column: span 2;
-  }
-
-  .history-panel {
-    background-color: var(--os-surface-raised);
-    border: 1px solid var(--os-border-subtle);
-    border-radius: 6px;
-    padding: var(--os-space-3);
-    max-height: 30%;
-    overflow-y: auto;
-  }
-
-  .history-panel h3 {
-    margin: 0 0 var(--os-space-2) 0;
-    font-size: var(--os-text-sm);
-    color: var(--os-text-muted);
-    font-weight: var(--os-weight-semibold);
-  }
-
-  .history-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--os-space-1);
-  }
-
-  .history-item {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--os-space-2);
-    padding: var(--os-space-1);
-    border-bottom: 1px solid var(--os-border-subtle);
-    font-size: var(--os-text-xs);
-  }
-
-  .history-item:last-child {
-    border-bottom: none;
-  }
-
-  .history-expr {
-    color: var(--os-text-muted);
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .history-result {
-    color: var(--os-text-primary);
-    font-weight: var(--os-weight-semibold);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .calculator.shake { animation: none; }
-    .btn, .btn-function, .mode-toggle, .history-btn { transition: none; }
-    .btn:hover, .btn-function:hover { transform: none; }
-    .btn:active, .btn-function:active { transform: none; }
-  }
+  @import './calculator.css';
 </style>

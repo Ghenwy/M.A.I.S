@@ -1,25 +1,26 @@
 <script lang="ts">
   import type { FSEntry } from '../../vfs/types';
-  import { createEventDispatcher } from 'svelte';
 
   interface Props {
     entries: FSEntry[];
     selectedEntries: Set<string>;
+    onNavigate?: (path: string) => void;
+    onSelectEntry?: (path: string) => void;
+    onOpenFile?: (entry: FSEntry) => void;
   }
 
-  let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{ navigate: string; selectEntry: string; openFile: FSEntry }>();
+  let { entries, selectedEntries, onNavigate, onSelectEntry, onOpenFile }: Props = $props();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
-      dispatch('navigate', entry.path);
+      onNavigate?.(entry.path);
     } else {
-      dispatch('openFile', entry);
+      onOpenFile?.(entry);
     }
   }
 
   function handleClick(entry: FSEntry) {
-    dispatch('selectEntry', entry.path);
+    onSelectEntry?.(entry.path);
   }
 
   function getFileIcon(entry: FSEntry): string {
@@ -51,20 +52,19 @@
 
 <div class="file-grid">
   {#each entries as entry (entry.path)}
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
+    <button
       class="grid-item {selectedEntries.has(entry.path) ? 'selected' : ''}"
       data-entry-path={entry.path}
       onclick={() => handleClick(entry)}
       ondblclick={() => handleDoubleClick(entry)}
       onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
-      role="gridcell"
-      tabindex="0"
+      aria-label="{entry.name} {entry.type === 'directory' ? 'folder' : 'file'}"
+      aria-selected={selectedEntries.has(entry.path)}
     >
-      <div class="item-icon">{getFileIcon(entry)}</div>
+      <div class="item-icon" aria-hidden="true">{getFileIcon(entry)}</div>
       <div class="item-name">{entry.name}</div>
       <div class="item-size">{entry.type === 'directory' ? '—' : formatSize(entry.size)}</div>
-    </div>
+    </button>
   {/each}
 </div>
 

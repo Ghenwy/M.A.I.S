@@ -21,22 +21,13 @@ const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const TOKENS_PATH  = path.join(PROJECT_ROOT, '.claude/core/brandBook/tokens.json');
 const OUT_DIR      = path.join(PROJECT_ROOT, '.claude/core/brandBook');
 
-// ── CSS Generator ─────────────────────────────────────────────────────────────
+// ── CSS Generator Helpers ────────────────────────────────────────────────────
 
-function generateCSS(tokens) {
-  const ui   = tokens.product_ui;
-  const mkt  = tokens.marketing;
-  const typo = tokens.typography;
-  const ver  = tokens.meta ? tokens.meta.version : '1.0.0';
+function generateProductUIDarkCSS(ui) {
   const lines = [
-    `/* MAIS+ Design Tokens -- Generated from tokens.json v${ver} */`,
-    `/* DO NOT EDIT: regenerate with: node .claude/core/scripts/assets/build-tokens.js */`,
-    '',
+    `/* product_ui dark */`,
+    `.mais-dark, [data-theme="dark"] {`,
   ];
-
-  // product_ui dark
-  lines.push(`/* product_ui dark */`);
-  lines.push(`.mais-dark, [data-theme="dark"] {`);
   for (const [k, v] of Object.entries(ui.colors || {})) {
     lines.push(`  --${k}: ${v};`);
   }
@@ -51,10 +42,14 @@ function generateCSS(tokens) {
     lines.push(`  --${k}: ${v};`);
   }
   lines.push(`}`, '');
+  return lines;
+}
 
-  // product_ui light
-  lines.push(`/* product_ui light */`);
-  lines.push(`.mais-light, [data-theme="light"] {`);
+function generateProductUILightCSS(ui) {
+  const lines = [
+    `/* product_ui light */`,
+    `.mais-light, [data-theme="light"] {`,
+  ];
   for (const [k, v] of Object.entries(ui.colors || {})) {
     lines.push(`  --${k}: ${v};`);
   }
@@ -63,8 +58,11 @@ function generateCSS(tokens) {
     lines.push(`  --${k}: ${v};`);
   }
   lines.push(`}`, '');
+  return lines;
+}
 
-  // marketing modes
+function generateMarketingCSS(mkt) {
+  const lines = [];
   for (const mode of ['light', 'dark']) {
     const mktMode = (mkt.modes || {})[mode];
     if (!mktMode) continue;
@@ -75,10 +73,14 @@ function generateCSS(tokens) {
     }
     lines.push(`}`, '');
   }
+  return lines;
+}
 
-  // Semantic + typography in :root
-  lines.push(`/* Semantic + typography (global) */`);
-  lines.push(`:root {`);
+function generateRootCSS(mkt, typo) {
+  const lines = [
+    `/* Semantic + typography (global) */`,
+    `:root {`,
+  ];
   for (const [k, v] of Object.entries(mkt.semantic || {})) {
     lines.push(`  --${k}: ${v};`);
   }
@@ -86,6 +88,26 @@ function generateCSS(tokens) {
     lines.push(`  --font-${role}: '${family}';`);
   }
   lines.push(`}`, '');
+  return lines;
+}
+
+// ── CSS Generator (Orchestrator) ───────────────────────────────────────────────
+
+function generateCSS(tokens) {
+  const ui   = tokens.product_ui;
+  const mkt  = tokens.marketing;
+  const typo = tokens.typography;
+  const ver  = tokens.meta ? tokens.meta.version : '1.0.0';
+  const lines = [
+    `/* MAIS+ Design Tokens -- Generated from tokens.json v${ver} */`,
+    `/* DO NOT EDIT: regenerate with: node .claude/core/scripts/assets/build-tokens.js */`,
+    '',
+  ];
+
+  lines.push(...generateProductUIDarkCSS(ui));
+  lines.push(...generateProductUILightCSS(ui));
+  lines.push(...generateMarketingCSS(mkt));
+  lines.push(...generateRootCSS(mkt, typo));
 
   return lines.join('\n');
 }

@@ -80,6 +80,7 @@
           <button
             class="toast-action-btn"
             onclick={() => { onaction?.(id, act.action); dismiss(); }}
+            aria-label="{act.label} - {title}"
           >
             {act.label}
           </button>
@@ -156,6 +157,11 @@
     color: var(--os-text-primary);
   }
 
+  .toast-close:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
+  }
+
   .toast-message {
     font-family: var(--os-font-ui);
     font-size: var(--os-text-xs);
@@ -186,6 +192,11 @@
     background: var(--os-accent);
     color: var(--os-accent-on);
     border-color: var(--os-accent);
+  }
+
+  .toast-action-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
 
   @media (prefers-reduced-motion: reduce) {

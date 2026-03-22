@@ -1,34 +1,31 @@
 <script lang="ts">
   import type { FSEntry } from '../../vfs/types';
-  import { createEventDispatcher } from 'svelte';
 
   interface Props {
     entries: FSEntry[];
     selectedEntries: Set<string>;
+    onNavigate?: (path: string) => void;
+    onSelectEntry?: (path: string) => void;
+    onSelectAll?: () => void;
+    onOpenFile?: (entry: FSEntry) => void;
   }
 
-  let { entries, selectedEntries }: Props = $props();
-  const dispatch = createEventDispatcher<{
-    navigate: string;
-    selectEntry: string;
-    selectAll: void;
-    openFile: FSEntry;
-  }>();
+  let { entries, selectedEntries, onNavigate, onSelectEntry, onSelectAll, onOpenFile }: Props = $props();
 
   function handleDoubleClick(entry: FSEntry) {
     if (entry.type === 'directory') {
-      dispatch('navigate', entry.path);
+      onNavigate?.(entry.path);
     } else {
-      dispatch('openFile', entry);
+      onOpenFile?.(entry);
     }
   }
 
   function handleClick(entry: FSEntry) {
-    dispatch('selectEntry', entry.path);
+    onSelectEntry?.(entry.path);
   }
 
   function handleSelectAllClick() {
-    dispatch('selectAll');
+    onSelectAll?.();
   }
 
   function handleKeydown(e: KeyboardEvent, entry: FSEntry) {
@@ -87,7 +84,6 @@
 
   <div class="list-items">
     {#each entries as entry (entry.path)}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
         class="list-item"
         class:selected={selectedEntries.has(entry.path)}
@@ -97,6 +93,8 @@
         onkeydown={(e) => handleKeydown(e, entry)}
         role="row"
         tabindex="0"
+        aria-label="{entry.name} {entry.type === 'directory' ? 'folder' : 'file'}"
+        aria-selected={selectedEntries.has(entry.path)}
       >
         <div class="col-select">
           <input
@@ -206,6 +204,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .file-row { transition: none; }
+    .list-item { transition: none; }
   }
 </style>

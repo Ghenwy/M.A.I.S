@@ -1,0 +1,46 @@
+{
+  "tool": "coverage-reporter",
+  "target": "webos/",
+  "timestamp": "2026-03-20",
+  "provider": "vitest + @vitest/coverage-v8",
+  "overall": { "lines": 61.28, "statements": 60.17, "branches": 51.37, "functions": 57.57 },
+  "totals": {
+    "statements": { "total": 7180, "covered": 4320 },
+    "branches": { "total": 4316, "covered": 2217 },
+    "functions": { "total": 1433, "covered": 825 }
+  },
+  "thresholds": {
+    "lines": { "target": 80, "actual": 61.28, "status": "FAIL", "gap": -18.72 },
+    "statements": { "target": 80, "actual": 60.17, "status": "FAIL", "gap": -19.83 },
+    "branches": { "target": 50, "actual": 51.37, "status": "PASS", "margin": 1.37 },
+    "functions": { "target": 75, "actual": 57.57, "status": "FAIL", "gap": -17.43 }
+  },
+  "zero_coverage_files": [
+    "src/apps/maistack/providers/useGitState.ts",
+    "src/middleware/middleware.example.ts",
+    "src/shell/ClockWidget.ts",
+    "src/shell/MetricsWidget.ts",
+    "src/shell/PanelIcons.ts",
+    "src/shell/desktop/index.ts"
+  ],
+  "critical_low_files": [
+    { "file": "src/apps/maistack/services/file-operations.ts", "lines": 2.56 },
+    { "file": "src/shell/desktop/DesktopContextMenuHandler.ts", "lines": 10.2 },
+    { "file": "src/shell/desktop/DesktopIconDragController.ts", "lines": 16.19 },
+    { "file": "src/shell/AppRegistry.ts", "lines": 32.35 },
+    { "file": "src/middleware/auth-middleware.ts", "lines": 33.33 }
+  ],
+  "high_coverage_domains": [
+    { "domain": "wm", "lines": 91.37 },
+    { "domain": "ipc", "lines": 96.77 },
+    { "domain": "services", "lines": 87.05 },
+    { "domain": "vfs", "lines": 81.79 }
+  ],
+  "low_coverage_domains": [
+    { "domain": "middleware", "lines": 33.33 },
+    { "domain": "shell/desktop", "lines": 38.6 },
+    { "domain": "shell", "lines": 47.13 },
+    { "domain": "apps/maistack/services", "lines": 2.56 }
+  ],
+  "gate": "FAIL"
+}

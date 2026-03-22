@@ -1,17 +1,6 @@
 ---
 name: mais-agent-studio
-description: |
-  MAIS+ Agent Studio for creating, correcting, migrating, and real-benchmarking MAIS+ agents.
-  MUST BE USED automatically when:
-  (1) creating a new MAIS+ agent from scratch — any domain, any tier;
-  (2) correcting, improving, or refactoring existing agent(s) — structural, content, or full rewrite;
-  (3) running real benchmark suites with actual execution evidence (not just static analysis);
-  (4) migrating legacy agents (=== SECTION === format) to the current canonical template format;
-  (5) applying this skill to one or more specific agents to evaluate, adapt, or improve their behavior.
-  Use proactively on: "nuevo agente", "mejora agente", "benchmark agente", "migrar agente",
-  "refactorizar mais_*", "calidad del agente", "crear subagente", "studio", "agent studio",
-  "crea un agente para dominio X", "como esta este agente", "evalua mais_*".
-  Do NOT use for: skill creation (use /skill-creator), general code review, non-agent .md files.
+description: "MAIS+ Agent Studio v1 — the ORIGINAL studio for creating, correcting, migrating, and benchmarking agents. ALWAYS use this v1 for standard agent ops WITHOUT v2 contract kernel, semantic linting, or confidence scoring. For v2 features (hardening, adversarial benchmarks, antifragile loop) use mais-agent-studiov2. Claude cannot create valid MAIS+ agents without this skill's skeleton, decision-matrix, and token budget gates. NEVER skip. MUST invoke for: new agent creation, agent correction/refactor, legacy migration, benchmark with execution evidence, agent evaluation. Trigger ES: nuevo agente, crear agente, mejora agente, migrar agente, benchmark agente, studio v1, studio original, calidad del agente. Trigger EN: new agent, create agent, fix agent, migrate agent, benchmark agent, studio v1, original studio, agent quality. Do NOT trigger for: v2 hardening/antifragile/contract kernel (mais-agent-studiov2), skill creation (/skill-creator), non-agent files."
 ---
 
 # MAIS+ Agent Studio

@@ -1,0 +1,191 @@
+// SessionManager: manages JSONL session files via the WebOS server filesystem API.
+// Each session is a JSONL file in sessions/ dir — append-only message log.
+
+import type { Message } from '../chat/Message';
+import { randomUUID } from '../../utils/uuid';
+
+export interface SessionMeta {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  providerId: string;
+  model?: string;
+  messageCount: number;
+  claudeSessionId?: string;  // Claude CLI session ID for --resume
+  permissionMode?: string;   // Active permission mode for this session (for fork detection)
+  favorite?: boolean;        // true = pinned to top of session list
+}
+
+export interface Session extends SessionMeta {
+  messages: Message[];
+}
+
+import { fetchWithCsrf } from '../../../../services/CsrfService';
+
+// Base API path for filesystem operations — served by the WebOS Express server.
+const FS_API_BASE = '/api/fs';
+
+// Sessions are stored relative to the WebOS server root.
+// The actual path is constructed server-side from the request.
+const SESSIONS_SUBPATH = 'webos/src/apps/maistack/sessions';
+
+export class SessionManager {
+  constructor(private readonly maisRoot: string) {}
+
+  private sessionPath(sessionId: string): string {
+    return `${this.maisRoot}/${SESSIONS_SUBPATH}/${sessionId}.jsonl`;
+  }
+
+  private metaPath(sessionId: string): string {
+    return `${this.maisRoot}/${SESSIONS_SUBPATH}/${sessionId}.meta.json`;
+  }
+
+  async createSession(providerId: string, model?: string, permissionMode?: string): Promise<SessionMeta> {
+    const id = randomUUID();
+    const meta: SessionMeta = {
+      id,
+      title: `Session ${new Date().toLocaleString()}`,
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      providerId,
+      model,
+      messageCount: 0,
+      permissionMode,
+    };
+
+    await this.writeMeta(meta);
+    // Create empty JSONL file
+    await this.writeRaw(this.sessionPath(id), '');
+    return meta;
+  }
+
+  async saveMessage(sessionId: string, message: Message): Promise<void> {
+    const line = JSON.stringify(message) + '\n';
+    await this.appendRaw(this.sessionPath(sessionId), line);
+
+    // Update meta
+    const meta = await this.loadMeta(sessionId);
+    if (meta) {
+      meta.updatedAt = Date.now();
+      meta.messageCount += 1;
+      // Use first user message as title if still generic
+      if (message.role === 'user' && meta.messageCount === 1) {
+        meta.title = message.content.slice(0, 60) + (message.content.length > 60 ? '...' : '');
+      }
+      await this.writeMeta(meta);
+    }
+  }
+
+  async loadSession(sessionId: string): Promise<Session | null> {
+    const meta = await this.loadMeta(sessionId);
+    if (!meta) return null;
+
+    const raw = await this.readRaw(this.sessionPath(sessionId));
+    if (raw === null) return null;
+
+    const messages: Message[] = raw
+      .split('\n')
+      .filter((line) => line.trim().length > 0)
+      .flatMap((line) => {
+        try {
+          return [JSON.parse(line) as Message];
+        } catch {
+          // Skip malformed JSONL lines
+          return [];
+        }
+      });
+
+    return { ...meta, messages };
+  }
+
+  async listSessions(): Promise<SessionMeta[]> {
+    try {
+      const res = await fetch(`${FS_API_BASE}/list?path=${encodeURIComponent(`${this.maisRoot}/${SESSIONS_SUBPATH}`)}`);
+      if (!res.ok) return [];
+      interface FsEntry { name: string; path: string; type: string }
+      const json = await res.json() as { ok: boolean; data?: FsEntry[] };
+      if (!json.ok || !json.data) return [];
+
+      const metaFiles = (json.data ?? []).filter((e) => e.name.endsWith('.meta.json'));
+      const sessions: SessionMeta[] = [];
+
+      for (const entry of metaFiles) {
+        const sessionId = entry.name.replace('.meta.json', '');
+        const meta = await this.loadMeta(sessionId);
+        if (meta) sessions.push(meta);
+      }
+
+      return sessions.sort((a, b) => {
+        const aF = a.favorite ?? false;
+        const bF = b.favorite ?? false;
+        if (aF !== bF) return aF ? -1 : 1;  // favorites first
+        return b.updatedAt - a.updatedAt;
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  async deleteSession(sessionId: string): Promise<void> {
+    await Promise.all([
+      this.deleteRaw(this.sessionPath(sessionId)),
+      this.deleteRaw(this.metaPath(sessionId)),
+    ]);
+  }
+
+  async updateMeta(sessionId: string, patch: Partial<SessionMeta>): Promise<void> {
+    const meta = await this.loadMeta(sessionId);
+    if (!meta) return;
+    await this.writeMeta({ ...meta, ...patch, id: meta.id });
+  }
+
+  private async loadMeta(sessionId: string): Promise<SessionMeta | null> {
+    const raw = await this.readRaw(this.metaPath(sessionId));
+    if (raw === null) return null;
+    try {
+      return JSON.parse(raw) as SessionMeta;
+    } catch {
+      return null;
+    }
+  }
+
+  private async writeMeta(meta: SessionMeta): Promise<void> {
+    await this.writeRaw(this.metaPath(meta.id), JSON.stringify(meta, null, 2));
+  }
+
+  private async readRaw(path: string): Promise<string | null> {
+    try {
+      const res = await fetch(`${FS_API_BASE}/read?path=${encodeURIComponent(path)}`);
+      if (!res.ok) return null;
+      const json = await res.json() as { ok: boolean; data?: string };
+      return json.ok && json.data !== undefined ? json.data : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private async writeRaw(path: string, content: string): Promise<void> {
+    await fetchWithCsrf(`${FS_API_BASE}/write`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, content }),
+    });
+  }
+
+  private async appendRaw(path: string, content: string): Promise<void> {
+    await fetchWithCsrf(`${FS_API_BASE}/append`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path, content }),
+    });
+  }
+
+  private async deleteRaw(path: string): Promise<void> {
+    await fetchWithCsrf(`${FS_API_BASE}/delete`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+    });
+  }
+}

@@ -15,16 +15,26 @@ export class VFS implements VirtualFileSystem {
   private changeListeners: Set<(entry: FSEntry) => void> = new Set();
   private errorListeners: Set<(error: FSError) => void> = new Set();
   private initialized: boolean = false;
+  private initPromise: Promise<void> | null = null;
 
   constructor() {
     this.prober = new VFSProbe();
   }
 
   async ensureInitialized(): Promise<void> {
+    if (this.initPromise) {
+      return this.initPromise;
+    }
+
     if (this.initialized) {
       return;
     }
 
+    this.initPromise = this.doInitialize();
+    return this.initPromise;
+  }
+
+  private async doInitialize(): Promise<void> {
     this.backendLevel = await this.prober.detectBackend();
     this.adapter = this.prober.getAdapter(this.backendLevel);
     this.initialized = true;

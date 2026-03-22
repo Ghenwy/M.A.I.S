@@ -16,8 +16,6 @@ env:
 
 jobs:
   # UNIT TESTS (4 parallel shards)
-  # Integration and E2E jobs are omitted until vitest.int.config.ts,
-  # webos/e2e/ dir, and detect-flaky/coverage scripts are implemented.
   unit-tests:
     name: Unit Tests (Vitest shard ${{ matrix.shard }}/${{ matrix.shard-total }})
     runs-on: ubuntu-latest
@@ -67,10 +65,63 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
+  # E2E TESTS (Playwright)
+  e2e-tests:
+    name: E2E Tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install webos dependencies
+        run: npm ci --prefer-offline --no-audit
+        working-directory: webos
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: webos
+
+      - name: Run E2E tests
+        run: npx playwright test
+        working-directory: webos
+        env:
+          NODE_ENV: test
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: webos/playwright-report/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: webos/test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
   # FINAL GATE
   test-gate:
     name: Test Gate (All Passed)
-    needs: [unit-tests]
+    needs: [unit-tests, e2e-tests]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -80,4 +131,15 @@ jobs:
             echo "Unit tests failed: ${{ needs.unit-tests.result }}"
             exit 1
           fi
-          echo "Test gate PASSED"
+          echo "Unit tests PASSED"
+
+      - name: Check E2E tests passed
+        run: |
+          if [[ "${{ needs.e2e-tests.result }}" != "success" ]]; then
+            echo "E2E tests failed: ${{ needs.e2e-tests.result }}"
+            exit 1
+          fi
+          echo "E2E tests PASSED"
+
+      - name: All tests passed
+        run: echo "Test gate PASSED"

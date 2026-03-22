@@ -1,9 +1,9 @@
 ---
 name: mais-playwright
-description: "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards."
+description: "MANDATORY skill for ALL browser automation, E2E testing, and screenshot capture. Claude cannot execute browser-based testing or evidence capture without this skill -- it provides Playwright with MAIS+ viewport standards (Desktop/Tablet/Mobile), data-testid selector strategy, JSON reporting, and evidence storage in .claude/Framework/evidence/. ALWAYS use this skill instead of ToolSearch, raw Playwright MCP, or manual scripting when the user needs E2E tests, form filling, login flows, link checking, responsive testing, visual regression, or screenshots. NEVER skip this skill for browser automation tasks. Includes dev server detection, /tmp script pattern, Page Object Model, network mocking, and multi-viewport testing. Trigger keywords ES: automatizacion de navegador, pruebas E2E, captura de pantalla, screenshot, flujo de usuario, test de interfaz, automatizacion web, tests end-to-end, navegar pagina, pruebas de regresion visual, probar login, verificar enlaces. Trigger keywords EN: browser automation, E2E test, end-to-end test, screenshot, form filling, link checker, responsive test, visual regression, login flow test, page test, smoke test."
 ---
 
-# MAIS+ Playwright v2.1
+# MAIS+ Playwright v2.2
 
 > Browser automation for testing, evidence, and responsive checks.
 > **IA-first, Claude Code native, minimal friction, MAIS+ quality.**
@@ -395,4 +395,4 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*mais-playwright v2.1 | MAIS+ Framework | Browser Automation*
+*mais-playwright v2.2 | MAIS+ Framework | Browser Automation*

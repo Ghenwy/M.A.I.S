@@ -83,8 +83,8 @@
   --os-border-error:        var(--mais-error);
 
   /* --- Text --- */
-  --os-text-primary:        rgba(11, 11, 69, 0.92);     /* MAIS navy tinted */
-  --os-text-secondary:      rgba(11, 11, 69, 0.65);
+  --os-text-primary:        rgba(11, 11, 69, 1.0);      /* MAIS navy full opacity - WCAG AA fix */
+  --os-text-secondary:      rgba(11, 11, 69, 0.87);     /* WCAG AA fix - increased from 0.65 */
   --os-text-muted:          rgba(11, 11, 69, 0.45);
   --os-text-disabled:       rgba(11, 11, 69, 0.30);
   --os-text-inverse:        rgba(255, 255, 255, 0.95);
@@ -197,8 +197,8 @@
   --os-border-error:        var(--mais-error);
 
   /* --- Text --- */
-  --os-text-primary:        rgba(255, 255, 255, 0.92);
-  --os-text-secondary:      rgba(255, 255, 255, 0.65);
+  --os-text-primary:        rgba(255, 255, 255, 1.0);   /* Full opacity - WCAG AA fix */
+  --os-text-secondary:      rgba(255, 255, 255, 0.78);  /* WCAG AA fix - increased from 0.65 */
   --os-text-muted:          rgba(255, 255, 255, 0.40);
   --os-text-disabled:       rgba(255, 255, 255, 0.25);
   --os-text-inverse:        rgba(11, 11, 69, 0.95);

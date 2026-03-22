@@ -228,6 +228,12 @@ class WindowManagerImpl implements WindowManagerInterface {
     StateStore.setWindow({ ...record, zIndex, focusedAt: Date.now() });
     StateStore.setFocused(id);
 
+    // DOM focus for keyboard navigation and screen readers (WCAG 2.4.3)
+    const windowEl = record.element;
+    if (windowEl && typeof windowEl.focus === 'function') {
+      (windowEl as HTMLElement).focus();
+    }
+
     this.bus?.emit('window:focus', { windowId: id, previousWindowId: previousId, title: record.title });
   }
 
@@ -262,10 +268,10 @@ class WindowManagerImpl implements WindowManagerInterface {
     const containerH = this.root.offsetHeight || window.innerHeight;
 
     const panelH = 30;  // --os-height-top-panel
-    const dockH  = 80;  // --os-height-dock-total
+    // Dock is autohide (z-index: 5000), maximized windows use full height and dock appears on top when needed
 
     const prevBounds = { ...record.bounds };
-    const maxBounds: WindowBounds = { x: 0, y: panelH, width: containerW, height: containerH - panelH - dockH };
+    const maxBounds: WindowBounds = { x: 0, y: panelH, width: containerW, height: containerH - panelH };
 
     const el = record.element;
     el.style.transform = `translate3d(0px, ${panelH}px, 0)`;

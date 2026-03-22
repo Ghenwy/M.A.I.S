@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Crea una nueva skill llamada mais-api-monitor que monitorice endpoints REST y genere alertas cuando el response time supere un threshold configurable",
+    "should_trigger": true
+  },
+  {
+    "query": "The trigger description of mais-playwright is too narrow -- optimize it so it also catches queries about visual regression testing and responsive viewport checks",
+    "should_trigger": true
+  },
+  {
+    "query": "Audita la calidad de todas las skills del framework -- quiero saber cuales tienen descripciones vagas, triggers insuficientes, o frontmatter incompleto",
+    "should_trigger": true
+  },
+  {
+    "query": "Rewrite the mais-deepresearch skill from scratch -- it's bloated at 400+ lines and the tool definitions are redundant. Scaffold a cleaner version",
+    "should_trigger": true
+  },
+  {
+    "query": "Improve the mais-backend-mastery skill: add missing trigger keywords for gRPC and message queues, and tighten the false-positive boundary with mais-ops-reliability",
+    "should_trigger": true
+  },
+  {
+    "query": "Crea un nuevo agente mais_infra_worker_1 de tier emerald para el dominio de infraestructura con las herramientas de desktopCommander",
+    "should_trigger": false
+  },
+  {
+    "query": "Analiza el codigo fuente de webos/src/shell/Dock.ts buscando funciones duplicadas y exports no utilizados",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera la documentacion tecnica completa del modulo de servicios en webos/src/services/ con diagramas de dependencias y contratos de API",
+    "should_trigger": false
+  },
+  {
+    "query": "Implementa un sistema de cache LRU en TypeScript para el servicio de settings con TTL configurable y invalidacion por patron",
+    "should_trigger": false
+  },
+  {
+    "query": "Benchmarkea el agente mais_front_one ejecutando 5 tareas reales y midiendo calidad de output, adherencia a reglas, y token efficiency",
+    "should_trigger": false
+  }
+]

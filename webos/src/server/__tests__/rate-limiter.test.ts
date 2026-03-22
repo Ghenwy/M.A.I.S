@@ -10,13 +10,16 @@
  *
  * In-memory implementation with no external dependencies.
  *
- * @version 2.0.0
+ * @version 3.0.0
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { IncomingMessage, ServerResponse } from 'http';
 import { Socket } from 'net';
-import { rateLimitMiddleware, store, RateLimitStore } from '../middleware/rate-limiter';
+import { rateLimitMiddleware, resetStore } from '../middleware/rate-limiter';
+
+// Force in-memory mode for all tests (no Redis dependency)
+process.env.USE_REDIS_RATE_LIMIT = 'false';
 
 /**
  * Helper to create mock IncomingMessage request.
@@ -82,11 +85,11 @@ function createMockResponse(): ServerResponse {
  */
 describe('Rate Limiter Middleware', () => {
   beforeEach(() => {
-    store.clear();
+    resetStore();
   });
 
   afterEach(() => {
-    store.clear();
+    resetStore();
   });
 
   describe('Happy Path: Requests Within Limit', () => {
@@ -315,32 +318,8 @@ describe('Rate Limiter Middleware', () => {
   });
 
   describe('Sliding Window Algorithm', () => {
-    it('should track requests in sliding window', () => {
-      const middleware = rateLimitMiddleware({
-        maxRequests: 3,
-        windowMs: 60000
-      });
-
-      const ip = '192.168.1.300';
-
-      // Send 3 requests
-      for (let i = 0; i < 3; i++) {
-        const req = createMockRequest(ip);
-        const res = createMockResponse();
-        const next = vi.fn();
-
-        middleware(req, res, next);
-        expect(next).toHaveBeenCalled();
-      }
-
-      // Verify counter is at 3
-      const counter = store.getCount(`rate-limit:${ip}`);
-      expect(counter).toBe(3);
-    });
-
     it('should expire old requests from window', () => {
-      // Arrange: use fake timers so window expiry is deterministic regardless
-      // of CI CPU load (replaces real setTimeout(fn, 150ms) — AP-QA-005).
+      // Arrange: use fake timers so window expiry is deterministic
       vi.useFakeTimers();
 
       const windowMs = 60000; // 1 minute window
@@ -374,7 +353,7 @@ describe('Rate Limiter Middleware', () => {
       const next3 = vi.fn();
       middleware(req3, res3, next3);
 
-      // Assert: expired window entries are pruned by recordRequest; new request passes
+      // Assert: expired window entries are pruned; new request passes
       expect(next3).toHaveBeenCalled();
       expect(res3.statusCode).not.toBe(429);
 
@@ -421,9 +400,6 @@ describe('Rate Limiter Middleware', () => {
         middleware(req, res, next);
         expect(next).toHaveBeenCalled();
       }
-
-      const counter = store.getCount(`rate-limit:${ip}`);
-      expect(counter).toBe(500);
     });
   });
 
@@ -458,22 +434,23 @@ describe('Rate Limiter Middleware', () => {
 
       expect(consoleErrorSpy).toHaveBeenCalled();
 
-      // Verify structured logging
+      // Verify structured logging — args are JSON strings since fix 5.5
       const calls = consoleErrorSpy.mock.calls;
       const errorLog = calls.find(call => {
         const arg = call[0];
-        return (
-          typeof arg === 'object' &&
-          arg.timestamp_utc &&
-          arg.correlation_id &&
-          arg.level &&
-          arg.message
-        );
+        if (typeof arg !== 'string') return false;
+        try {
+          const parsed = JSON.parse(arg);
+          return parsed.timestamp_utc && parsed.correlation_id && parsed.level && parsed.message;
+        } catch {
+          return false;
+        }
       });
 
       expect(errorLog).toBeDefined();
-      expect((errorLog as any)?.[0]?.level).toBe('warn');
-      expect((errorLog as any)?.[0]?.correlation_id).toBe(correlationId);
+      const parsed = JSON.parse((errorLog as any)?.[0]);
+      expect(parsed?.level).toBe('warn');
+      expect(parsed?.correlation_id).toBe(correlationId);
 
       consoleErrorSpy.mockRestore();
     });
@@ -530,8 +507,7 @@ describe('Rate Limiter Middleware', () => {
     });
 
     it('should initialize with default 15-minute window', () => {
-      // Arrange: snapshot time BEFORE middleware call so the window calculation
-      // is anchored on the same clock tick. Avoids AP-QA-005 race on loaded CI.
+      // Arrange: snapshot time BEFORE middleware call
       const beforeMs = Date.now();
       const middleware = rateLimitMiddleware({
         maxRequests: 100
@@ -548,9 +524,9 @@ describe('Rate Limiter Middleware', () => {
       // Assert: reset time is within the [before + window, after + window] range
       const resetTime = parseInt(res.getHeader('x-ratelimit-reset') as string, 10);
       const expectedWindow = 15 * 60 * 1000;
-      // Lower bound: recorded before the call, so resetTime must be >= beforeMs + window
+      // Lower bound: recorded before the call
       expect(resetTime).toBeGreaterThanOrEqual(beforeMs + expectedWindow);
-      // Upper bound: recorded after the call, so resetTime must be <= afterMs + window
+      // Upper bound: recorded after the call
       expect(resetTime).toBeLessThanOrEqual(afterMs + expectedWindow);
     });
 
@@ -600,6 +576,50 @@ describe('Rate Limiter Middleware', () => {
 
       middleware(req, res, next);
 
+      expect(next).not.toHaveBeenCalled();
+      expect(res.statusCode).toBe(429);
+    });
+  });
+
+  describe('Per-Endpoint Limits', () => {
+    it('should support per-endpoint configuration', () => {
+      const apiMiddleware = rateLimitMiddleware({
+        maxRequests: 10,
+        windowMs: 60000,
+        endpoint: 'api'
+      });
+
+      const uploadMiddleware = rateLimitMiddleware({
+        maxRequests: 2,
+        windowMs: 60000,
+        endpoint: 'upload'
+      });
+
+      const ip = '192.168.1.700';
+
+      // Use API limit
+      for (let i = 0; i < 10; i++) {
+        const req = createMockRequest(ip);
+        const res = createMockResponse();
+        const next = vi.fn();
+        apiMiddleware(req, res, next);
+        expect(next).toHaveBeenCalled();
+      }
+
+      // Upload endpoint should still work (separate counter)
+      for (let i = 0; i < 2; i++) {
+        const req = createMockRequest(ip);
+        const res = createMockResponse();
+        const next = vi.fn();
+        uploadMiddleware(req, res, next);
+        expect(next).toHaveBeenCalled();
+      }
+
+      // Third upload should fail
+      const req = createMockRequest(ip);
+      const res = createMockResponse();
+      const next = vi.fn();
+      uploadMiddleware(req, res, next);
       expect(next).not.toHaveBeenCalled();
       expect(res.statusCode).toBe(429);
     });

@@ -1,0 +1,29 @@
+{
+  "tool": "quality-score",
+  "target": "webos/",
+  "timestamp": "2026-03-20",
+  "score": 74,
+  "grade": "C",
+  "status": "WARN",
+  "breakdown": {
+    "coverage": { "score": 61, "weight": 0.25, "weighted": 15.25 },
+    "mutation": { "score": 50, "weight": 0.20, "weighted": 10.00, "note": "DEFAULT — Stryker not executed" },
+    "complexity": { "score": 90, "weight": 0.15, "weighted": 13.50, "note": "DEFAULT — CCN not measured" },
+    "duplication": { "score": 100, "weight": 0.10, "weighted": 10.00, "note": "DEFAULT — not scanned" },
+    "security": { "score": 100, "weight": 0.15, "weighted": 15.00, "note": "0 CRITICAL patterns" },
+    "pyramid": { "score": 66, "weight": 0.15, "weighted": 9.90, "note": "ICE_CREAM" }
+  },
+  "total_weighted": 73.65,
+  "data_completeness": {
+    "measured": ["coverage", "security", "pyramid"],
+    "defaulted": ["mutation", "complexity", "duplication"]
+  },
+  "recommendations": [
+    "P1: Coverage — 6 files at 0%, 5 files under 20%. Eliminate zero-coverage source files",
+    "P1: Integration tests — 5 of 162 (3%). Add API boundary + VFS adapter + EventBus integration tests",
+    "P2: Run Stryker mutation (npm run test:mutation) to validate test quality",
+    "P2: shell/desktop at 38.6% — DesktopContextMenuHandler + DesktopIconDragController need tests",
+    "P3: CCN analysis on maistack domain (largest, most complex)"
+  ],
+  "gate": "WARN"
+}

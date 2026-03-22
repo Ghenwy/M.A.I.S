@@ -16,7 +16,7 @@
 
   let { bus, windowId }: Props = $props();
 
-  let containerEl: HTMLDivElement;
+  let containerEl = $state<HTMLDivElement | undefined>(undefined);
   let terminal: Terminal | null = null;
   let fitAddon: FitAddon | null = null;
   let ws: WebSocket | null = null;
@@ -111,6 +111,7 @@
     fitAddon = new FitAddon();
     terminal.loadAddon(fitAddon);
 
+    if (!containerEl) return;
     terminal.open(containerEl);
     fitAddon.fit();
 
@@ -145,7 +146,7 @@
         fitAddon?.fit();
       });
     });
-    resizeObserver.observe(containerEl);
+    resizeObserver.observe(containerEl as HTMLDivElement);
 
     // Focus management via EventBus
     if (windowId) {

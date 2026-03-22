@@ -1,101 +1,20 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-03-09T15:03:30.954Z",
+  "timestamp": "2026-03-22T01:05:33.480Z",
   "framework_version": "10.3.2",
   "project_root": "/home/eco-user/projects/M.A.I.S",
   "summary": {
     "total_cascade_files": 8,
-    "total_lines": 680,
+    "total_lines": 709,
     "generation_method": "context-tree-generator.js"
-  },
-  "root": {
-    "node_id": "SOT",
-    "title": "MAIS+ Framework v10.3.2 - Source Of Truth",
-    "file": ".claude/CLAUDE.md",
-    "start_line": 1,
-    "end_line": 176,
-    "summary": "Primary entry point. Framework overview, MCP, agents, commands, skills, memory, test framework, shared utilities. Navigate here first for any MAIS+ question.",
-    "children": [
-      {
-        "node_id": "RULES", "title": "Base Rules", "file": ".claude/rules/rules.md",
-        "start_line": 1, "end_line": 143,
-        "summary": "Non-negotiable constraints: No Simulation, Contract Integrity, Root Garbage Prevention, ASCII 7-bit, MCP rules. Extended rules in github-rules.md and slash-rules.md.",
-        "children": [
-          { "node_id": "RULES-GITHUB", "file": ".claude/rules/github-rules.md", "end_line": null, "summary": "Mandatory /mais-git-sync usage, issue sync protocol, playbook reference.", "children": [] },
-          { "node_id": "RULES-SLASH",  "file": ".claude/rules/slash-rules.md",  "end_line": null, "summary": "HR-001 recognition priority, HR-002 skill invocation mandate, HR-003 no simulation.", "children": [] }
-        ]
-      },
-      {
-        "node_id": "AGENTS", "title": "Agents (34)", "file": ".claude/agents/CLAUDE.md",
-        "start_line": 1, "end_line": 82,
-        "summary": "34 specialist agents: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds. F0-F8 protocol phases.",
-        "children": [
-          { "node_id": "AGENTS-INDEX", "file": ".claude/core/index/agents.json", "end_line": null, "summary": "JSON index with 34 agents: scope scores, domain keywords, invocation patterns.", "children": [] }
-        ]
-      },
-      {
-        "node_id": "COMMANDS", "title": "Commands (14)", "file": ".claude/commands/CLAUDE.md",
-        "start_line": 1, "end_line": 87,
-        "summary": "14 workflow commands: mais_start through /tui. Navigate here for /mais_* command details.",
-        "children": []
-      },
-      {
-        "node_id": "CORE", "title": "Core Infrastructure", "file": ".claude/core/CLAUDE.md",
-        "start_line": 1, "end_line": 88,
-        "summary": "CleanCode rules (26 profiles, 15 CCN, 125 LOC), scripts directory, scope matrix, test framework (38 suites), playbooks.",
-        "children": [
-          { "node_id": "CORE-PLAYBOOK-GH",  "file": ".claude/core/playBooks/github.md", "end_line": null, "summary": "Complete GitHub API operations guide (15 sections). Verified 2026-03-06.", "children": [] },
-          { "node_id": "CORE-PLAYBOOK-CTX", "file": ".claude/core/playBooks/framework-context-sync.md", "end_line": 594, "summary": "Atomic sync procedure for full context system: CLAUDE.md Network + Cascade v2.1 + TreeRAG + Indexes + Inventory. 16 steps.", "children": [] }
-        ]
-      },
-      {
-        "node_id": "FRAMEWORK", "title": "Framework Runtime", "file": ".claude/Framework/CLAUDE.md",
-        "start_line": 1, "end_line": 89,
-        "summary": "Runtime outputs: agent reports, research reports, inventario (416 files, 33K lines), temp directory.",
-        "children": []
-      },
-      {
-        "node_id": "MEMORY", "title": "Memory (3-Tier)", "file": ".claude/Memory/CLAUDE.md",
-        "start_line": 1, "end_line": 55,
-        "summary": "Three-tier memory: agentMemory (MB-XXXXXX logs), frameworkMemory (K-XXXXXX knowledge), maisMemory (P/N-XXXXXX behavioral).",
-        "children": [
-          { "node_id": "MEMORY-MAIS",      "file": ".claude/Memory/maisMemory.json",     "end_line": null, "summary": "P/N-XXXXXX behavioral patterns. Positive/Negative entries for learning-based context adjustment.", "children": [] },
-          { "node_id": "MEMORY-FRAMEWORK", "file": ".claude/Memory/frameworkMemory.json", "end_line": null, "summary": "K-XXXXXX knowledge entries. Architectural decisions, solutions, patterns discovered across sessions.", "children": [] },
-          { "node_id": "MEMORY-AGENT",     "file": ".claude/Memory/agentMemory.json",     "end_line": null, "summary": "MB-XXXXXX agent execution logs. Task results, metrics, scope outcomes.", "children": [] }
-        ]
-      },
-      {
-        "node_id": "SKILLS", "title": "Skills (37)", "file": ".claude/skills/CLAUDE.md",
-        "start_line": 1, "end_line": 46,
-        "summary": "37 domain skills. Navigate here for /skill-name invocation.",
-        "children": [
-          { "node_id": "SKILLS-INDEX", "file": ".claude/core/index/skills.json", "end_line": null, "summary": "JSON index with 37 skills: categories, keywords, capabilities, invocation patterns.", "children": [] }
-        ]
-      },
-      {
-        "node_id": "TEMPLATES", "title": "Templates & Prompts", "file": ".claude/templates/CLAUDE.md",
-        "start_line": 1, "end_line": 82,
-        "summary": "Centralized templates: schemas, executor (E10-E14), pipeline, errors, prompts (187: 147 generation + 40 operational).",
-        "children": []
-      }
-    ]
-  },
-  "auxiliary": {
-    "node_id": "AUX-ROOT",
-    "title": "Root Reference",
-    "file": "CLAUDE.md",
-    "start_line": 1,
-    "end_line": 81,
-    "summary": "Project-level guidance (auto-read by Claude Code). CleanCode metrics, BrandBook reference, Common Commands, File Locations, DevFamily trio, Output Style.",
-    "children": []
   },
   "cascade": {
     "agents": {
       "path": ".claude/agents/CLAUDE.md",
       "description": "AGENTS - MAIS+ Framework v10.3.2",
       "lines": 83,
-      "last_modified": "2026-03-06T00:30:40.603Z",
-      "count": 34,
+      "last_modified": "2026-03-16T03:52:40.562Z",
+      "count": 35,
       "hierarchy": "| Tier | Count | Model | Agents |\n|------|-------|-------|--------|\n| Challenger | 1 | opus | mais_cto (Vicente) |\n| Master | 7 | opus | mais_front_master / mais_back_master / mais_qa_master / mais_security_master / mais_ops_docs_master / mais_styles_master / mais_tech_excell |\n| Diamond | 12 | sonnet | mais_front_one/two / mais_back_one/two / mais_qa_one/two / mais_sec_one/two / mais_ops_docs_one / mais_styles_one / mais_tech_one / mais_researcher |\n| Emerald | 14 | haiku | mais_front_worker_one/two/three / mais_back_worker_one/two/three / mais_qa_worker_one/two/three / mais_sec_worker_one/two / mais_ops_docs_worker_one / mais_styles_worker_one / mais_tech_worker_one |",
       "breakdown": "1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds"
     },
@@ -103,68 +22,61 @@
       "path": ".claude/commands/CLAUDE.md",
       "description": "COMMANDS - MAIS+ Framework v10.3.2",
       "lines": 90,
-      "last_modified": "2026-03-09T00:45:16.609Z",
+      "last_modified": "2026-03-11T12:10:12.054Z",
       "count": 14,
       "table": "| Command | Purpose | When |\n|---------|---------|------|\n| /mais_start | **Init framework** | After clone |\n| /mais_prd_gen | PRD/Specs | From requirements |\n| /mais_plan_creator | Plan | From PRD |\n| /mais_plan_creator_atdd | ATDD plan | Tests first |\n| /mais_plan_mode | **Interactive plan mode** | Plan + survey |\n| /mais_executor | Execute | Implementation |\n| /mais_analyst_debug | Analysis | Bugs, smells |\n| /mais_fixer | Fixes | From findings |\n| /mais_dev_team | **Full pipeline** | End-to-end dev |\n| /mais_council | **Multi-agent council** | Debate + consensus |\n| /mais_change | **Switch AI provider** | Claude/GLM |\n| /mais_webOS | **Launch WebOS** | Dev environment |\n| /mais_token_audit | **Token hygiene audit** | Interactive + survey |\n| /tui | Dashboard | Monitor |"
     },
     "skills": {
       "path": ".claude/skills/CLAUDE.md",
       "description": "SKILLS - MAIS+ Framework v10.3.2",
-      "lines": 47,
-      "last_modified": "2026-03-09T02:11:54.567Z",
-      "count": 37,
-      "categories": "### Categories\n- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns\n- Backend (2): API, database, security, microservices, architecture\n- Languages (4): TypeScript, Python, Java, JavaScript\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (5): Deep research, quick facts, ideation, planning\n- Automation (15): Git, testing, quality, security, context, dashboard, telegram\n- Other (2): Astro framework, frontend review"
+      "lines": 46,
+      "last_modified": "2026-03-22T00:56:50.988Z",
+      "count": 32,
+      "categories": "### Categories\n- Frontend (2): React/Next.js patterns, CSS/Tailwind\n- Backend (1): API, database, microservices, architecture\n- Languages (3): TypeScript, Node.js, and 1 additional\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (3): Deep research, quick facts, ideation\n- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement"
     },
     "core": {
       "path": ".claude/core/CLAUDE.md",
       "description": "CORE - MAIS+ Framework v10.3.2",
-      "lines": 98,
-      "last_modified": "2026-03-06T12:32:56.984Z",
-      "shared_utilities": 35,
-      "structure": "## Directory Structure\n\n```\n.claude/core/\n|-- brandBook/           # MAIS+ design tokens\n|-- cleanCode/           # 26 language profiles (YAML)\n|-- context/             # Cascade v2.0 context system\n|-- index/               # Machine-readable indexes (agents.json)\n|-- playBooks/           # Operational guides (VERIFIED)\n|   `-- github.md        # GitHub API operations\n|-- scopeMatrix/         # Project scope definitions\n|-- scripts/\n|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below\n|   |-- build/           # agent-indexer.js\n|   |-- changelog/       # generate.js, install-hook.js\n|   |-- github/          # github-actions.js (CLI helper)\n|   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js\n|   |-- executor/        # tui-dashboard.js\n|   |-- legion/          # sync-legion-agents.js\n|   |-- notifications/   # Telegram notification system (14 modules)\n|   |-- operativa/       # memory-bank-writer.js\n|   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js\n|   |-- preflight/       # ucp.js, mws.js\n|   |-- research/        # parallel-aggregator.js\n|   |-- script_*/        # Command-specific scripts\n|   |-- setup/           # mcp-setup.js, mais-start.js\n|   `-- toon/            # toon-manager.js\n`-- test/                # Test framework (38 suites)\n    |-- runner.js        # Master test runner\n    |-- integration/     # Integration tests (v10.3.2+)\n    |   |-- test-full-pipeline.js\n    |   |-- test-prd-to-plan.js\n    |   `-- test-plan-to-executor.js\n    |-- cascade/         # Cascade v2.0 tests\n    |-- agents/          # Agent structure tests\n    |-- skills/          # Skill structure tests\n    |-- commands/        # Command structure tests\n    `-- ...              # More suites\n```"
+      "lines": 101,
+      "last_modified": "2026-03-22T01:05:27.722Z",
+      "shared_utilities": 18,
+      "structure": "## Directory Structure\n\n```\n.claude/core/\n|-- brandBook/           # MAIS+ design tokens\n|-- cleanCode/           # 26 language profiles (YAML)\n|-- context/             # Cascade v2.0 context system\n|-- index/               # Machine-readable indexes (agents.json)\n|-- playBooks/           # Operational guides (VERIFIED)\n|   `-- github.md        # GitHub API operations\n|-- scopeMatrix/         # Project scope definitions\n|-- scripts/\n|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below\n|   |-- build/           # agent-indexer.js\n|   |-- changelog/       # generate.js, install-hook.js\n|   |-- github/          # github-actions.js (CLI helper)\n|   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js\n|   |-- executor/        # tui-dashboard.js\n|   |-- legion/          # sync-legion-agents.js\n|   |-- notifications/   # Telegram notification system (14 modules)\n|   |-- operativa/       # memory-bank-writer.js\n|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (9 JSON)\n|   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js\n|   |-- preflight/       # ucp.js, mws.js\n|   |-- research/        # parallel-aggregator.js\n|   |-- script_*/        # Command-specific scripts\n|   |-- setup/           # mcp-setup.js, mais-start.js\n|   `-- toon/            # toon-manager.js\n`-- test/                # Test framework (38 suites)\n    |-- runner.js        # Master test runner\n    |-- integration/     # Integration tests (v10.3.2+)\n    |   |-- test-full-pipeline.js\n    |   |-- test-prd-to-plan.js\n    |   `-- test-plan-to-executor.js\n    |-- cascade/         # Cascade v2.0 tests\n    |-- agents/          # Agent structure tests\n    |-- skills/          # Skill structure tests\n    |-- commands/        # Command structure tests\n    `-- ...              # More suites\n```"
     },
     "templates": {
       "path": ".claude/templates/CLAUDE.md",
       "description": "TEMPLATES - MAIS+ Framework v10.3.2",
       "lines": 83,
-      "last_modified": "2026-03-09T01:02:20.882Z",
-      "total_prompts": 187,
-      "domains": "Generation (147) | Operational (40)",
+      "last_modified": "2026-03-11T12:10:12.155Z",
+      "total_prompts": 184,
+      "domains": "Generation (147) | Operational (37)",
       "structure": "## Directory Structure\n\n```\n.claude/templates/\n|-- schemas/        # JSON schemas (specs/, plans/, progress/)\n|-- executor/       # Executor templates E10-E14\n|-- pipeline/       # Pipeline state + dev_team reference\n|-- commands/       # Per-command templates (analyst/, fixer/)\n|-- memory/         # Memory system templates (agent/, framework/, mais/)\n|-- shared/         # TOON patterns, DoD, contracts, schemas\n|-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)\n|-- prompts/        # Generation + Operational prompts (2 domains, 187 prompts)\n|-- hardening/      # Framework health schemas\n|-- html/           # Analysis tools, usable snippets\n|-- scope/          # PoC through Enterprise criteria\n`-- plan-mode/      # Phase guards, prompt injection\n```"
     },
     "framework": {
       "path": ".claude/Framework/CLAUDE.md",
       "description": "FRAMEWORK - MAIS+ Framework v10.3.2",
-      "lines": 87,
-      "last_modified": "2026-03-06T00:33:13.663Z",
+      "lines": 99,
+      "last_modified": "2026-03-16T03:56:42.215Z",
       "temp_path": ".claude/Framework/temp/",
-      "inventario": "### Inventario (Framework Inventory)\n| File | Content |\n|------|---------|\n| `inventario/00-resumen-ejecutivo.md` | Executive summary (416 files, 33K lines MD) |\n| `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |\n| `inventario/09-metrics-total.md` | Complete metrics |",
-      "structure": "## Directory Structure\n\n```\n.claude/Framework/\n|-- agents/              # Agent execution outputs (mais_cto/reports/)\n|-- cache/               # Cascade cache, versioning\n|-- commands/            # Command artifacts (executor logs, PRDs, plans)\n|-- docs/\n|   |-- AUDIT-REPORT*.md # Audit reports\n|   |-- BACKLOG-RESEARCH.md\n|   `-- MCP-SETUP.md     # MCP configuration guide\n|-- inventario/          # Framework inventory (00-99 series)\n|-- preflight/           # Certificates, escalations\n|-- projects/            # Project tracking\n|-- research/            # Research artifacts\n|-- temp/                # Temporary files (CANONICAL)\n`-- README.md\n```"
+      "inventario": "### Inventario (Framework Inventory)\n| File | Content |\n|------|---------|\n| `inventario/00-resumen-ejecutivo.md` | Executive summary (1,443 files, 66K+ lines) |\n| `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |\n| `inventario/09-metrics-total.md` | Complete metrics |",
+      "structure": "## Directory Structure\n\n```\n.claude/Framework/\n|-- agents/              # Agent execution outputs (mais_cto/reports/)\n|-- cache/               # Cascade cache, versioning\n|-- certifications/      # Completion certificates (CERT-*.json)\n|-- checkpoints/         # Execution state checkpoints\n|-- commands/            # Command artifacts (executor logs, PRDs, plans)\n|-- config/              # Framework configuration artifacts\n|-- data/                # Data artifacts (analysis, exports)\n|-- docs/\n|   |-- AUDIT-REPORT*.md # Audit reports\n|   |-- BACKLOG-RESEARCH.md\n|   `-- MCP-SETUP.md     # MCP configuration guide\n|-- DocContratos/        # Contract documentation\n|-- Documentacion/       # Technical documentation artifacts\n|-- evidence/            # Audit and verification evidence\n|-- inventario/          # Framework inventory (00-99 series)\n|-- logs/                # Execution logs\n|-- metrics/             # Performance and quality metrics\n|-- monitoring/          # Monitoring data and dashboards\n|-- preflight/           # Certificates, escalations\n|-- projects/            # Project tracking\n|-- reports/             # Generated reports\n|-- research/            # Research artifacts\n|-- temp/                # Temporary files (CANONICAL)\n`-- README.md\n```"
     },
     "memory": {
       "path": ".claude/Memory/CLAUDE.md",
       "description": "MEMORY - MAIS+ Framework v10.3.2",
-      "lines": 70,
-      "last_modified": "2026-03-05T08:01:48.258Z",
+      "lines": 71,
+      "last_modified": "2026-03-11T12:10:12.044Z",
       "files": [
-        "agentMemory.json",
-        "agentMemoryLD.json",
         "frameworkMemory.json",
-        "frameworkMemoryLD.json",
         "maisMemory.json",
-        "auto-learn-events.json",
-        "executor_memory.json",
-        "metrics.json",
-        "researchGraph.json",
-        "researchGraphLD.json"
+        "agentMemory.json"
       ],
-      "structure": "## Memory Files\n\n| File | Purpose | Structure |\n|------|---------|-----------|\n| frameworkMemory.json | Knowledge | `knowledge_base.entries[]` |\n| maisMemory.json | Behaviors | `behaviors.positive/negative[]` |\n| agentMemory.json | Logs | `memory_bank.entries[]` |"
+      "structure": "## Memory Files (10)\n\n| File | Purpose |\n|------|---------|\n| agentMemory.json | Agent logs (MB-XXXXXX entries) |\n| agentMemoryLD.json | Agent memory long-duration archive |\n| frameworkMemory.json | Knowledge base (K-XXXXXX entries) |\n| frameworkMemoryLD.json | Framework memory long-duration archive |\n| maisMemory.json | Behavioral patterns (P/N-XXXXXX entries) |\n| auto-learn-events.json | Auto-learning event records (triggered/written/path) |\n| executor_memory.json | Pipeline patterns + graph optimization |\n| metrics.json | Session extraction metrics (acceptance rates, patterns) |\n| researchGraph.json | Knowledge graph for deep research (nodes/topics/sources) |\n| researchGraphLD.json | Research graph long-duration archive |"
     },
     "rules": {
       "path": ".claude/rules/rules.md",
       "description": "MAIS+ Framework - Base Rules (AI-first)",
       "lines": 136,
-      "last_modified": "2026-03-09T03:19:36.511Z",
+      "last_modified": "2026-03-20T13:50:05.180Z",
       "total_modules": 16,
       "base_file": "rules.md",
       "structure": "See rules/README.md"

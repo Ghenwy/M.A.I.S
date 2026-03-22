@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-shadcn-compact, mais-frontend-design-patterns, mais-playwright, mais-github-actions]
+skills: [mais-dispatching-parallel-agents, mais-frontend-design-patterns, mais-typescript, mais-playwright, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Frontend Implementation Diamond

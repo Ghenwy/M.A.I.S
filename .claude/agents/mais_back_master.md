@@ -6,7 +6,7 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-java, senior-backend, mais-backend-mastery, mais-github-actions]
+skills: [mais-dispatching-parallel-agents, mais-backend-mastery, senior-architect, mais-ops-reliability, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Backend Domain Master

@@ -139,17 +139,6 @@ Each skill defines:
 
 ---
 
-### mais-planning-tools v1.0
-
-**5 Tools**:
-1. **Plan-Actual Tracker (GC1)**: Compare planned vs actual time
-2. **Complexity Trend Analyzer (MR2)**: Detect scope creep
-3. **Complexity-to-Scope Mapper (MR5)**: Map score to scope
-4. **Complexity Score Caching (Gem 1)**: Cache for efficiency
-5. **Spec Schema Validator (Gem 9)**: Validate spec structure
-
----
-
 ## MAIS+ Brandbook Integration
 
 Skills that produce UI output follow MAIS+ design tokens:

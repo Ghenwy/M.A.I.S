@@ -119,6 +119,41 @@ function calculateTFIDF(tf, idf) {
 
 /**
  * @owner mais_tech_excell
+ * Extract agent-specific searchable fields
+ */
+function extractAgentFields(entry) {
+  const fields = [];
+  if (entry.metrics?.status) fields.push(entry.metrics.status);
+  if (entry.refs) fields.push(entry.refs);
+  return fields;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Extract framework-specific searchable fields
+ */
+function extractFrameworkFields(entry) {
+  const fields = [];
+  if (entry.details) fields.push(entry.details);
+  if (entry.trigger) fields.push(entry.trigger);
+  if (entry.decision_rule) fields.push(entry.decision_rule);
+  return fields;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Extract mais-specific searchable fields
+ */
+function extractMaisFields(entry) {
+  const fields = [];
+  if (entry.pattern) fields.push(entry.pattern);
+  if (entry.result) fields.push(entry.result);
+  if (entry.category) fields.push(entry.category);
+  return fields;
+}
+
+/**
+ * @owner mais_tech_excell
  * Extract searchable text from memory entry
  */
 function extractSearchableText(entry, type) {
@@ -130,18 +165,16 @@ function extractSearchableText(entry, type) {
   if (entry.agent) parts.push(entry.agent);
   if (entry.notes) parts.push(entry.notes);
 
-  // Type-specific fields
-  if (type === 'agent') {
-    if (entry.metrics?.status) parts.push(entry.metrics.status);
-    if (entry.refs) parts.push(entry.refs);
-  } else if (type === 'framework') {
-    if (entry.details) parts.push(entry.details);
-    if (entry.trigger) parts.push(entry.trigger);
-    if (entry.decision_rule) parts.push(entry.decision_rule);
-  } else if (type === 'mais') {
-    if (entry.pattern) parts.push(entry.pattern);
-    if (entry.result) parts.push(entry.result);
-    if (entry.category) parts.push(entry.category);
+  // Type-specific fields via dispatch map
+  const typeExtractors = {
+    agent: extractAgentFields,
+    framework: extractFrameworkFields,
+    mais: extractMaisFields
+  };
+
+  const extractor = typeExtractors[type];
+  if (extractor) {
+    parts.push(...extractor(entry).filter(Boolean));
   }
 
   return parts.join(' ');
@@ -279,6 +312,40 @@ function loadIndex() {
 
 /**
  * @owner mais_tech_excell
+ * Score exact term matches
+ */
+function scoreExactMatches(queryTerms, invertedIndex, typeFilter, scores) {
+  for (const term of queryTerms) {
+    const matchingDocs = invertedIndex[term] || [];
+    for (const doc of matchingDocs) {
+      if (typeFilter && doc.type !== typeFilter) continue;
+      const key = `${doc.type}:${doc.id}`;
+      scores[key] = (scores[key] || 0) + doc.score;
+    }
+  }
+}
+
+/**
+ * @owner mais_tech_excell
+ * Score partial term matches
+ */
+function scorePartialMatches(queryTerms, index, typeFilter, scores) {
+  for (const term of queryTerms) {
+    for (const indexTerm in index.idf) {
+      if (indexTerm.includes(term) && indexTerm !== term) {
+        const matchingDocs = index.invertedIndex[indexTerm] || [];
+        for (const doc of matchingDocs) {
+          if (typeFilter && doc.type !== typeFilter) continue;
+          const key = `${doc.type}:${doc.id}`;
+          scores[key] = (scores[key] || 0) + (doc.score * 0.5);
+        }
+      }
+    }
+  }
+}
+
+/**
+ * @owner mais_tech_excell
  * Search using TF-IDF
  */
 function search(query, index, options = {}) {
@@ -295,33 +362,11 @@ function search(query, index, options = {}) {
   // Score documents
   const scores = {};
 
-  for (const term of queryTerms) {
-    // Find matching documents using inverted index
-    const matchingDocs = index.invertedIndex[term] || [];
+  // Score exact matches
+  scoreExactMatches(queryTerms, index.invertedIndex, typeFilter, scores);
 
-    for (const doc of matchingDocs) {
-      // Apply type filter
-      if (typeFilter && doc.type !== typeFilter) continue;
-
-      const key = `${doc.type}:${doc.id}`;
-      scores[key] = (scores[key] || 0) + doc.score;
-    }
-  }
-
-  // Also check for exact term matches in IDF (partial matches)
-  for (const term of queryTerms) {
-    for (const indexTerm in index.idf) {
-      if (indexTerm.includes(term) && indexTerm !== term) {
-        const matchingDocs = index.invertedIndex[indexTerm] || [];
-        for (const doc of matchingDocs) {
-          if (typeFilter && doc.type !== typeFilter) continue;
-          const key = `${doc.type}:${doc.id}`;
-          // Lower weight for partial matches
-          scores[key] = (scores[key] || 0) + (doc.score * 0.5);
-        }
-      }
-    }
-  }
+  // Score partial matches (lower weight)
+  scorePartialMatches(queryTerms, index, typeFilter, scores);
 
   // Convert to array and sort
   const results = Object.entries(scores)

@@ -1,9 +1,9 @@
 ---
 name: mais-learn
-description: "Extract learnings from current session and write to MAIS+ memory system. Analyzes session JSONL with heuristics engine (ES/EN patterns), categorizes findings (knowledge/positive/negative), and writes to frameworkMemory (K-XXXXXX) and maisMemory (P/N-XXXXXX). Use when: session ending with significant work done, user asks to 'save to memory', after fixing bugs, after successful implementations, or when user says 'remember this'. Auto-detects current session file or accepts path."
+description: "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory. Claude cannot execute session learning extraction without this skill -- it provides the heuristics engine (50+ ES/EN patterns per category) that analyzes session JSONL, scores findings by confidence (>=0.7 threshold), and writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge) and maisMemory.json (P/N-XXXXXX for behavioral patterns). ALWAYS use this skill instead of Bash, Read, or manual JSON editing when saving session learnings. NEVER skip this skill when the session is ending with significant work, after bug fixes, after successful implementations, or when the user requests memory persistence. Trigger keywords ES: aprende de la sesion, guarda lo aprendido, memoriza esto, extrae aprendizajes, guardar patrones, persistir conocimiento, registro de errores, que aprendimos hoy, guarda lo que aprendiste, finalizar sesion con aprendizajes, graba a fuego, no olvides. Trigger keywords EN: save to memory, remember this, extract learnings, persist session, session learning, save what you learned, end session with learnings, write to memory."
 ---
 
-# mais-learn - Session Learning Extractor
+# mais-learn v1.1 - Session Learning Extractor
 
 Extracts learnings from Claude Code sessions and writes them to the MAIS+ three-tier memory system for continuous self-improvement.
 
@@ -185,4 +185,4 @@ Session learning complete. 6 entries written.
 
 ---
 
-*mais-learn v1.0 | MAIS+ Framework v10.3.2 | Self-improvement through session analysis*
+*mais-learn v1.1 | MAIS+ Framework v10.3.2 | Self-improvement through session analysis*

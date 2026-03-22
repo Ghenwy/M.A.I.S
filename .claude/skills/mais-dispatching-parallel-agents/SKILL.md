@@ -1,8 +1,9 @@
 ---
 name: mais-dispatching-parallel-agents
-description: "Parallel agent dispatch for MAIS+. Use when: 3+ independent tasks, parallel execution needed, multi-domain work. Features: load balancing, retry, result synthesis, metrics, conflict detection."
+description: "MANDATORY parallel agent orchestration that Claude cannot execute without this skill — provides confidence scoring, conflict detection, smart load balancing, retry with backoff, and result consolidation for 3-7 concurrent agents. ALWAYS use — NEVER skip — for ANY request involving 3+ independent tasks, multi-domain parallel work, or speed-up via agent concurrency. Trigger ES: despachar agentes, ejecutar en paralelo, agentes en paralelo, paralelizar, multiples agentes, distribuir trabajo, lanzar agentes, dispatch paralelo, legion de agentes, dividir trabajo, agentes simultaneos, workers en paralelo, ejecucion concurrente. EN: parallel agents, run in parallel, dispatch agents, concurrent tasks, parallel execution, distribute work, multi-agent, parallelize, split into agents, agent swarm, legion dispatch, run simultaneously, parallel workers. Do NOT trigger for: single-agent tasks, sequential workflows with hard dependencies, tasks sharing the same files, simple 1-2 step operations."
 ---
-# Parallel Dispatch v3.0 - MAIS+ Edition
+
+# Parallel Dispatch v3.1 - MAIS+ Edition
 
 Orquestacion paralela de agentes con smart load balancing, retry automatico, sintesis de resultados y metricas.
 
@@ -14,25 +15,44 @@ Orquestacion paralela de agentes con smart load balancing, retry automatico, sin
 |--------|-------|
 | **Inputs** | tasks[], scope, constraints, priority(P0-P3) |
 | **Outputs** | dispatch-plan.json, consolidation-report.md, metrics.json |
-| **Triggers** | parallel, dispatch, simultaneo, 3+ agentes |
-| **Constraints** | MIN 3, MAX 7 agents; no file overlap; no shared state |
+| **Quality Gates** | confidence >= 0.7, 0 unresolved conflicts, 100% task coverage |
+| **Error Codes** | DISPATCH-CONFLICT, DISPATCH-LOW-CONFIDENCE, DISPATCH-QUEUE-FULL, DISPATCH-NO-TASKS, DISPATCH-TIMEOUT, DISPATCH-PARTIAL-FAIL, DISPATCH-VALIDATION-FAIL |
 
-**Quality Gates**: confidence >= 0.7 | 0 unresolved conflicts | 100% task coverage
-
-**Error Codes**:
-- `DISPATCH-CONFLICT`: Scope overlap detected
-- `DISPATCH-LOW-CONFIDENCE`: Score < 70, use sequential
-- `DISPATCH-QUEUE-FULL`: Backpressure active, wait
+**Constraints**: MIN 3 agents | MAX 7 simultaneous | no file overlap | no shared state
 
 ---
 
-## QUICK START
+## WORKFLOW
 
-```bash
-/mais-dispatching-parallel-agents --pattern=testByFile --scope="src/"
-/mais-dispatching-parallel-agents --tasks="auth,payment,ui" --mode=parallel
-/mais-dispatching-parallel-agents --auto --confident-only
-```
+When this skill is invoked, execute these 8 steps:
+
+**Step 1 — Parse tasks**
+Identify the task list from context or user input. If tasks are implicit (e.g., "fix all 5 modules"), enumerate them explicitly before proceeding.
+
+**Step 2 — Score confidence**
+Run `calcConfidence()` and determine execution tier:
+- score >= 85 → auto-dispatch without confirmation
+- score 70-84 → present strategy to user, confirm before dispatching
+- score 50-69 → warn user, recommend sequential, let user decide
+- score < 50 → decline parallel, recommend sequential, explain why
+
+**Step 3 — Detect conflicts**
+Run `detectConflicts()`. If file overlaps exist: STOP, report `DISPATCH-CONFLICT`, do not dispatch until scopes are separated.
+
+**Step 4 — Select agents**
+Map each task to the appropriate agent from the MAIS+ Agent Mapping table. Apply load balancing when multiple candidates qualify.
+
+**Step 5 — Dispatch via Agent tool**
+Launch all agents in a single `Agent` tool message. Max 7 per round; agents 8+ launch sequentially with 15s offset between each. Include scope, task description, and output path per agent.
+
+**Step 6 — Collect results + retry**
+Await all agent completions. On failure: retry up to 3x with exponential backoff. After 3 failures: mark task as `PARTIAL`, continue with remaining agents (do not block delivery).
+
+**Step 7 — Consolidate**
+Run `consolidate()`. Auto-merge non-conflicting results. Flag manual-review items. Generate consolidation-report.md with speedup stats.
+
+**Step 8 — Log and deliver**
+Write metrics.json. Present CONSOLIDATION REPORT to user.
 
 ---
 
@@ -41,69 +61,70 @@ Orquestacion paralela de agentes con smart load balancing, retry automatico, sin
 ### Confidence Scoring
 
 ```javascript
+// Illustrative pseudo-code
 function calcConfidence(tasks) {
   let score = 50;
-  if (tasks.length >= 3) score += 15;
-  if (uniqueFiles(tasks).length >= tasks.length) score += 20;
-  if (noSharedState(tasks)) score += 15;
-  if (uniqueModules(tasks).length >= 2) score += 15;
-  if (diffStackTraces(tasks)) score += 10;
-  if (hasSharedDeps(tasks)) score -= 20;
-  if (hasGlobalState(tasks)) score -= 25;
+  if (tasks.length >= 3)                          score += 15;
+  if (uniqueFiles(tasks).length >= tasks.length)  score += 20;
+  if (noSharedState(tasks))                       score += 15;
+  if (uniqueModules(tasks).length >= 2)           score += 15;
+  if (diffStackTraces(tasks))                     score += 10;
+  if (hasSharedDeps(tasks))                       score -= 20;
+  if (hasGlobalState(tasks))                      score -= 25;
   return clamp(score, 0, 100);
 }
 
 const TIERS = {
-  'auto': { min: 85, action: 'auto-dispatch' },
-  'suggest': { min: 70, action: 'confirm-then-dispatch' },
-  'ask': { min: 50, action: 'user-decides' },
-  'sequential': { min: 0, action: 'no-parallel' }
+  'auto':       { min: 85, action: 'auto-dispatch' },
+  'suggest':    { min: 70, action: 'confirm-then-dispatch' },
+  'ask':        { min: 50, action: 'user-decides' },
+  'sequential': { min: 0,  action: 'no-parallel' }
 };
 ```
 
-### Execution Strategy Recommender (NEW)
+### Strategy Recommender
 
 ```javascript
+// Illustrative — apply this logic to explain the recommended strategy
 function explainStrategy(tasks) {
-  const score = calcConfidence(tasks);
+  const score     = calcConfidence(tasks);
   const conflicts = detectConflicts(tasks.map(t => ({ agent: t.agent, files: t.files || [] })));
-  const tier = Object.entries(TIERS).find(([_, v]) => score >= v.min)?.[0] || 'sequential';
+  const tier      = Object.entries(TIERS).find(([_, v]) => score >= v.min)?.[0] || 'sequential';
 
   const reasons = [];
-  if (conflicts.length > 0) reasons.push(`${conflicts.length} file overlap(s) detected`);
-  if (hasSharedDeps(tasks)) reasons.push('shared dependencies found');
+  if (conflicts.length > 0)  reasons.push(`${conflicts.length} file overlap(s) detected`);
+  if (hasSharedDeps(tasks))  reasons.push('shared dependencies found');
   if (hasGlobalState(tasks)) reasons.push('global state mutation risk');
-  if (tasks.length < 3) reasons.push('only ${tasks.length} tasks (min 3 for parallel)');
+  if (tasks.length < 3)      reasons.push(`only ${tasks.length} tasks (min 3 for parallel)`);
 
-  const parallelTime = Math.ceil(tasks.reduce((s, t) => s + (t.estimatedTime || 5), 0) / Math.min(tasks.length, 7));
+  const parallelTime   = Math.ceil(tasks.reduce((s, t) => s + (t.estimatedTime || 5), 0) / Math.min(tasks.length, 7));
   const sequentialTime = tasks.reduce((s, t) => s + (t.estimatedTime || 5), 0);
 
   return {
-    strategy: tier === 'sequential' ? 'sequential' : 'parallel',
-    tier,
-    confidence: score,
+    tier, confidence: score,
     reason: reasons.length ? reasons.join('; ') : 'no conflicts, independent tasks',
-    timeEstimate: { parallel: `${parallelTime}min`, sequential: `${sequentialTime}min`, speedup: `${(sequentialTime / parallelTime).toFixed(1)}x` },
-    recommendation: tier === 'auto' ? 'proceed with parallel dispatch' : tier === 'suggest' ? 'confirm then dispatch' : 'use sequential execution'
+    timeEstimate: {
+      parallel:   `${parallelTime}min`,
+      sequential: `${sequentialTime}min`,
+      speedup:    `${(sequentialTime / parallelTime).toFixed(1)}x`
+    }
   };
 }
 ```
 
-**Output Example**:
+**Output example**:
 ```json
 {
-  "strategy": "parallel",
-  "tier": "suggest",
-  "confidence": 75,
+  "tier": "suggest", "confidence": 75,
   "reason": "no conflicts, independent tasks",
-  "timeEstimate": { "parallel": "4min", "sequential": "12min", "speedup": "3.0x" },
-  "recommendation": "confirm then dispatch"
+  "timeEstimate": { "parallel": "4min", "sequential": "12min", "speedup": "3.0x" }
 }
 ```
 
 ### Conflict Detection
 
 ```javascript
+// Illustrative
 function detectConflicts(dispatches) {
   const conflicts = [], fileMap = new Map();
   dispatches.forEach(d => d.files?.forEach(f => {
@@ -112,27 +133,6 @@ function detectConflicts(dispatches) {
   }));
   return conflicts;
 }
-```
-
-### Smart Load Balancer (NEW)
-
-```javascript
-function selectAgent(tasks, agentPool = EMERALD_POOL) {
-  const loads = getAgentLoads(); // From metrics
-  const scores = agentPool.map(a => ({
-    agent: a,
-    score: (1 - loads[a] / 100) * 0.4 + skillMatch(tasks, a) * 0.4 + historySuccess(a) * 0.2
-  }));
-  return scores.sort((a, b) => b.score - a.score)[0].agent;
-}
-
-const EMERALD_POOL = [
-  'mais_front_worker_one', 'mais_front_worker_two', 'mais_front_worker_three',
-  'mais_back_worker_one', 'mais_back_worker_two', 'mais_back_worker_three',
-  'mais_qa_worker_one', 'mais_qa_worker_two', 'mais_qa_worker_three',
-  'mais_sec_worker_one', 'mais_sec_worker_two',
-  'mais_tech_worker_one'
-];
 ```
 
 ---
@@ -149,30 +149,22 @@ const EMERALD_POOL = [
 | frontendRoutes | MED | route | UI errors by page |
 | backendLayers | MED | layer | Controller/service/repo |
 | dataByTable | HIGH | table | DB errors by table |
-| legion | V-HIGH | arbitrary | Generic parallel |
-
-```javascript
-const PATTERNS = {
-  testByFile: { split: t => groupBy(t, 'file'), agent: f => `Fix ${f}` },
-  testByDomain: { split: t => groupBy(t, 'domain'), agent: d => `Fix ${d}` },
-  microservices: { split: t => groupBy(t, 'service'), agent: s => `Fix ${s}` },
-  legion: { split: t => chunk(t, Math.ceil(t.length / 5)), agent: c => `Legion batch ${c}` }
-};
-```
+| legion | V-HIGH | arbitrary | Generic parallel batch |
 
 ---
 
-## ORCHESTRATION SUITE
+## ORCHESTRATION
 
-### Task Queue Manager (NEW)
+### Queue (priority-ordered)
 
 ```javascript
-const QUEUE = { P0: [], P1: [], P2: [], P3: [] };
+// Illustrative
+const QUEUE  = { P0: [], P1: [], P2: [], P3: [] };
 const LIMITS = { maxConcurrent: 7, backpressureThreshold: 20 };
 
 function enqueue(task) {
+  if (queueLength() > LIMITS.backpressureThreshold) throw new Error('DISPATCH-QUEUE-FULL');
   QUEUE[task.priority].push({ ...task, ts: Date.now(), status: 'pending' });
-  if (queueLength() > LIMITS.backpressureThreshold) applyBackpressure();
 }
 
 function dequeue() {
@@ -181,14 +173,13 @@ function dequeue() {
   }
   return null;
 }
-
-function queueLength() { return Object.values(QUEUE).flat().length; }
 ```
 
-### Retry Manager (NEW)
+### Retry (exponential backoff)
 
 ```javascript
-const RETRY_CONFIG = { maxRetries: 3, baseDelay: 1000, maxDelay: 10000, backoff: 'exponential' };
+// Illustrative
+const RETRY_CONFIG = { maxRetries: 3, baseDelay: 1000, maxDelay: 10000 };
 
 async function withRetry(fn, task) {
   for (let attempt = 1; attempt <= RETRY_CONFIG.maxRetries; attempt++) {
@@ -197,157 +188,59 @@ async function withRetry(fn, task) {
       if (attempt === RETRY_CONFIG.maxRetries) throw e;
       const delay = Math.min(RETRY_CONFIG.baseDelay * Math.pow(2, attempt - 1), RETRY_CONFIG.maxDelay);
       await sleep(delay);
-      recordRetry(task, attempt);
     }
   }
 }
 ```
 
-### Evidence Validator (NEW)
+### Partial Failure Handling
 
-```javascript
-const EVIDENCE_SCHEMA = {
-  required: ['legion-report.yaml', 'evidence.json'],
-  fields: { status: /^(ok|warn|fail)$/, files: Array, commands: Array, duration: Number }
-};
-
-function validateEvidence(report) {
-  const missing = EVIDENCE_SCHEMA.required.filter(f => !report[f]);
-  const invalid = Object.entries(EVIDENCE_SCHEMA.fields)
-    .filter(([k, v]) => report[k] && !v.test?.(report[k]) && !(v === Array && Array.isArray(report[k])));
-  return { valid: !missing.length && !invalid.length, missing, invalid };
-}
-```
+When one or more agents fail after max retries:
+1. Mark failed tasks as `PARTIAL` in the consolidation report
+2. Continue consolidation with all successful results
+3. Present user with: which tasks succeeded, which failed, and retry options
+4. Never block delivery of successful results waiting for failed ones
 
 ---
 
 ## RESULT SYNTHESIS
 
-### Consolidation Engine
-
-```javascript
-async function consolidate(results) {
-  const summaries = results.map(r => parseSummary(r.output));
-  const conflicts = detectMergeConflicts(summaries);
-  if (!conflicts.length) return autoMerge(summaries);
-
-  const categorized = conflicts.map(c => ({
-    ...c,
-    complexity: categorizeConflict(c),
-    autoResolvable: canAutoResolve(c)
-  }));
-
-  return {
-    autoMerged: categorized.filter(c => c.autoResolvable).length,
-    manualNeeded: categorized.filter(c => !c.autoResolvable).length,
-    plan: generateMergePlan(summaries, categorized),
-    eta: calculateMergeTime(categorized)
-  };
-}
-
-const MERGE_STRATEGY = {
-  none: 'direct', simple: 'adjacent', medium: 'git-merge', complex: 'human'
-};
-```
-
-### Output Format
-
 ```
 === CONSOLIDATION REPORT ===
 Tasks: 5 | Parallel: 3.2x speedup | Time: 4:12 vs 13:30
-Auto-merged: 4 | Manual: 1
+Auto-merged: 4 | Manual: 1 | Partial failures: 0
 Conflicts: 1 (src/utils.ts:42-52)
 Recommendation: Review conflict, then commit
-Evidence: .claude/parallel/evidence-2026-02-16.json
+Evidence: .claude/Framework/dispatches/<slug>/evidence.json
 ```
 
 ---
 
-## METRICS SUITE
+## OUTPUT LOCATIONS
 
-### Task Counter
-
-```javascript
-const METRICS = { dispatched: 0, completed: 0, failed: 0, retried: 0 };
-
-function recordMetric(type) { METRICS[type]++; persistMetrics(); }
-function getSuccessRate() { return METRICS.completed / (METRICS.dispatched || 1); }
+```
+.claude/Framework/dispatches/<slug>/
++-- dispatch-plan.json         # Agent assignments + scopes
++-- consolidation-report.md    # Merged results + speedup stats
++-- metrics.json               # Parallelism efficiency + success rates
++-- evidence/                  # Per-agent evidence files
 ```
 
-### Skill Usage Tracker
-
-```javascript
-const SKILL_USAGE = {};
-
-function recordSkillUse(skill, agent, success) {
-  const key = `${skill}:${agent}`;
-  SKILL_USAGE[key] = (SKILL_USAGE[key] || { uses: 0, success: 0 });
-  SKILL_USAGE[key].uses++;
-  if (success) SKILL_USAGE[key].success++;
-}
-
-function getTopSkills(n = 5) {
-  return Object.entries(SKILL_USAGE).sort((a, b) => b[1].uses - a[1].uses).slice(0, n);
-}
-```
-
-### Parallelism Calculator
-
-```javascript
-function calcParallelism(dispatch) {
-  const theoretical = dispatch.agents.length;
-  const actual = dispatch.agents.filter(a => a.overlapMs < 100).length;
-  const efficiency = actual / theoretical;
-  return { theoretical, actual, efficiency, wastedSlots: theoretical - actual };
-}
-```
-
-### Success Rate Calculator
-
-```javascript
-function calcSuccessRate(agent, range = '7d') {
-  const history = getHistory(agent, range);
-  return {
-    total: history.length,
-    success: history.filter(h => h.result === 'success').length,
-    rate: history.filter(h => h.result === 'success').length / history.length,
-    avgDuration: avg(history.map(h => h.duration))
-  };
-}
-```
+`<slug>` = kebab-case task name + date, e.g., `fix-auth-modules-20260316`.
 
 ---
 
-## DSL (YAML)
+## ERROR CODES
 
-```yaml
-name: Parallel workflow
-pattern: testByFile
-dispatches:
-  - agent: mais_front_worker_one
-    scope: src/auth/**/*.test.ts
-  - agent: mais_back_worker_one
-    scope: src/payment/**/*.test.ts
-queue: { maxConcurrent: 5, backpressure: 20 }
-retry: { maxRetries: 3, backoff: exponential }
-consolidation: { strategy: auto-merge, onConflict: human-review }
-metrics: { enabled: true, historyDays: 30 }
-```
-
----
-
-## DASHBOARD STATE
-
-```javascript
-const DASHBOARD = {
-  agents: [{ id: 1, name: 'legion1', progress: 70, status: 'running', eta: '45s' }],
-  queue: { pending: 3, active: 5, completed: 12 },
-  metrics: { successRate: 0.92, avgParallelism: 4.2, totalTokens: 45000 },
-  overall: { progress: 63, elapsed: '2:34', eta: '1:15' }
-};
-```
-
-Commands: `--dashboard` | `--history` | `--metrics` | `--status`
+| Code | Cause | Action |
+|------|-------|--------|
+| `DISPATCH-CONFLICT` | File overlap between agents | Separate scopes, re-partition tasks |
+| `DISPATCH-LOW-CONFIDENCE` | Score < 70 | Use sequential; explain risk to user |
+| `DISPATCH-QUEUE-FULL` | Queue > 20 tasks | Wait for active agents to complete |
+| `DISPATCH-NO-TASKS` | Empty or undefined task list | Ask user to enumerate tasks explicitly |
+| `DISPATCH-TIMEOUT` | Agent exceeded expected time | Retry once; if fail, mark PARTIAL |
+| `DISPATCH-PARTIAL-FAIL` | 1+ agents failed after retries | Deliver successful results, report failures |
+| `DISPATCH-VALIDATION-FAIL` | Evidence missing required fields | Re-request evidence from failed agent |
 
 ---
 
@@ -365,23 +258,18 @@ Commands: `--dashboard` | `--history` | `--metrics` | `--status`
 
 ## QUICK REFERENCE
 
-| Feature | Command | Status |
-|---------|---------|--------|
-| Pattern dispatch | `--pattern=<name>` | READY |
-| Strategy recommender | `--explain` | READY |
-| Load balancing | auto | READY |
-| Retry | auto (3x) | READY |
-| Evidence validation | auto | READY |
-| Metrics | `--metrics` | READY |
-| History | `--history` | READY |
-| Queue | auto | READY |
+| Condition | Action |
+|-----------|--------|
+| confidence >= 85 | Auto-dispatch, no confirmation |
+| confidence 70-84 | Present strategy, confirm, dispatch |
+| confidence < 70 | Recommend sequential, explain why |
+| file overlap detected | DISPATCH-CONFLICT, stop |
+| queue >= 20 | DISPATCH-QUEUE-FULL, wait |
+| agent fails after 3x | PARTIAL, continue with rest |
 
-**Pre-Dispatch**: confidence >= 70 | no conflicts | queue < 20
-
-**Post-Dispatch**: all evidence valid | 0 unresolved | metrics logged
+**Pre-Dispatch gate**: confidence >= 70 | 0 file conflicts | queue < 20
+**Post-Dispatch gate**: all evidence valid | 0 unresolved conflicts | metrics logged
 
 ---
 
 *Parallel Dispatch v3.1 - MAIS+ Edition*
-
-**Version**: 3.1 | **Status**: Production | **Updated**: 2026-02-16

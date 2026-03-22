@@ -17,7 +17,7 @@ export interface OSSettings {
 
 const DEFAULT_SETTINGS: OSSettings = {
   theme: 'light',
-  dockPosition: 'bottom',
+  dockPosition: 'right',
   fontSize: 13,
   wallpaper: '',
   soundEnabled: true,
@@ -38,16 +38,22 @@ class SettingsServiceImpl {
   private settings: OSSettings = { ...DEFAULT_SETTINGS };
   private vfs: VirtualFileSystem | null = null;
   private listeners: Set<SettingsListener> = new Set();
-  private loaded = false;
+  private initPromise: Promise<void> | null = null;
 
   async init(vfs: VirtualFileSystem): Promise<void> {
-    this.vfs = vfs;
-    resolvedUserDataDir = await this.resolveUserDataDir();
-    await this.load();
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = (async () => {
+      this.vfs = vfs;
+      resolvedUserDataDir = await this.resolveUserDataDir();
+      await this.load();
+    })();
+
+    return this.initPromise;
   }
 
   async get<K extends keyof OSSettings>(key: K): Promise<OSSettings[K]> {
-    if (!this.loaded) await this.load();
+    if (this.initPromise) await this.initPromise;
     return this.settings[key];
   }
 
@@ -62,7 +68,7 @@ class SettingsServiceImpl {
   }
 
   async getAll(): Promise<OSSettings> {
-    if (!this.loaded) await this.load();
+    if (this.initPromise) await this.initPromise;
     return { ...this.settings };
   }
 
@@ -78,15 +84,16 @@ class SettingsServiceImpl {
 
   private async resolveUserDataDir(): Promise<string> {
     try {
-      const res = await fetch('/api/system/info');
+      // M-06 fix: add 5s timeout to prevent indefinite hang.
+      const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         const json = await res.json() as { ok: boolean; data?: { userDataDir?: string } };
         if (json.ok && json.data?.userDataDir) {
           return json.data.userDataDir;
         }
       }
-    } catch {
-      // backend unavailable — use fallback
+    } catch (err) {
+      console.warn('[SettingsService] resolveUserDataDir failed:', err instanceof Error ? err.message : String(err));
     }
     return FALLBACK_USER_DATA_DIR;
   }
@@ -97,7 +104,6 @@ class SettingsServiceImpl {
 
   private async load(): Promise<void> {
     if (!this.vfs) {
-      this.loaded = true;
       return;
     }
     const result = await this.vfs.readText(this.settingsPath);
@@ -105,14 +111,14 @@ class SettingsServiceImpl {
       try {
         const parsed = JSON.parse(result.data) as Partial<OSSettings>;
         this.settings = { ...DEFAULT_SETTINGS, ...parsed };
-      } catch {
+      } catch (err) {
+        console.warn('[SettingsService] JSON parse failed, using defaults:', err instanceof Error ? err.message : String(err));
         this.settings = { ...DEFAULT_SETTINGS };
       }
     } else {
       this.settings = { ...DEFAULT_SETTINGS };
       await this.persist();
     }
-    this.loaded = true;
   }
 
   private async persist(): Promise<void> {

@@ -1,17 +1,16 @@
 {
-  "generated": "2026-03-13T12:37:03.194Z",
+  "generated": "2026-03-22T01:25:22.085Z",
   "version": "1.0.0",
-  "totalSkills": 40,
+  "totalSkills": 32,
   "summary": {
     "byCategory": {
-      "frontend": 4,
-      "backend": 2,
-      "languages": 5,
+      "frontend": 2,
+      "backend": 1,
+      "languages": 3,
       "architecture": 3,
       "ops": 2,
-      "research": 5,
-      "automation": 17,
-      "other": 2
+      "research": 3,
+      "automation": 18
     }
   },
   "categories": [
@@ -37,7 +36,7 @@
         "accessibility"
       ],
       "weight": 1,
-      "count": 4
+      "count": 2
     },
     {
       "id": "backend",
@@ -57,7 +56,7 @@
         "service layer"
       ],
       "weight": 1,
-      "count": 2
+      "count": 1
     },
     {
       "id": "languages",
@@ -76,7 +75,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 5
+      "count": 3
     },
     {
       "id": "architecture",
@@ -130,7 +129,7 @@
         "synthesize"
       ],
       "weight": 1,
-      "count": 5
+      "count": 3
     },
     {
       "id": "automation",
@@ -152,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 17
+      "count": 18
     },
     {
       "id": "other",
@@ -166,7 +165,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 2
+      "count": 0
     }
   ],
   "skills": [
@@ -174,22 +173,16 @@
       "name": "mais-frontend-design-patterns",
       "category": "frontend",
       "secondaryCategory": null,
-      "description": "Frontend implementation skill for React/Next.js under MAIS+ identity. Use when building or refactoring components, custom hooks, state management, and performance-sensitive interfaces. Typical cases: build a reusable card and tabs system, refactor dashboard state with context + reducer. Use by invoking the skill and applying sections for design tokens, component patterns, hooks, state, performance...",
-      "purpose": "Frontend implementation skill for React/Next",
-      "useCases": [
-        "building or refactoring components",
+      "description": "MANDATORY frontend implementation skill for React, Next.js App Router, and Svelte 5 under MAIS+ identity. Provides production-ready component patterns, custom hooks, state management, performance optimization, and a11y recipes that Claude cannot execute without this skill's structured protocol. ALWAYS use -- NEVER skip -- for ANY query about UI components, hooks, Context/Reducer state, render opti...",
+      "purpose": "MANDATORY frontend implementation skill for React, Next",
+      "useCases": [],
+      "capabilities": [
+        "production-ready component patterns",
         "custom hooks",
         "state management",
-        "performance-sensitive interfaces",
-        "build a reusable card",
-        "tabs system",
-        "refactor dashboard state with context + reducer"
-      ],
-      "capabilities": [
-        "composition/compound patterns",
-        "memoization guidance",
-        "keyboard/focus behavior",
-        "token-based styling."
+        "performance optimization",
+        "hooks",
+        "Context/Reducer state"
       ],
       "invocation": {
         "cli": "/mais-frontend-design-patterns",
@@ -198,79 +191,13 @@
       }
     },
     {
-      "name": "mais-frontend-slides",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding. Use when creating new slide decks, converting PPTX, or enhancing existing presentations without external dependencies. Typical cases: create a 10-slide product pitch, convert this PowerPoint into responsive HTML. Use by invoking the skill, selecting mode (new, conversion, enhancement), then applying preset and ...",
-      "purpose": "HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding",
-      "useCases": [
-        "creating new slide decks",
-        "converting PPTX",
-        "or enhancing existing presentations without external dependencies",
-        "create a 10-slide product pitch",
-        "convert this PowerPoint into responsive HTML"
-      ],
-      "capabilities": [
-        "domain-aware token usage (product_ui/marketing)",
-        "keyboard-touch navigation",
-        "motion timing guidance",
-        "overflow-safe slide splitting."
-      ],
-      "invocation": {
-        "cli": "/mais-frontend-slides",
-        "tool": "Skill",
-        "args": "skill: \"mais-frontend-slides\""
-      }
-    },
-    {
-      "name": "mais-shadcn-compact",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement. Use when initializing shadcn, adding components, or implementing accessible forms, dialogs, tables, and navigation patterns. Typical cases: install dialog + form with zod validation, theme shadcn components with MAIS+ tokens. Use by invoking the skill, running the listed CLI commands, and applying refer...",
-      "purpose": "shadcn/ui integration skill for React, Next",
-      "useCases": [
-        "initializing shadcn",
-        "adding components",
-        "or implementing accessible forms",
-        "dialogs",
-        "tables",
-        "navigation patterns",
-        "install dialog + form with zod validation",
-        "theme shadcn components with MAIS+ tokens"
-      ],
-      "capabilities": [
-        "setup automation",
-        "component recipes",
-        "Tailwind customization",
-        "Brandbook-aligned theming."
-      ],
-      "invocation": {
-        "cli": "/mais-shadcn-compact",
-        "tool": "Skill",
-        "args": "skill: \"mais-shadcn-compact\""
-      }
-    },
-    {
       "name": "mais-tailwind-complete",
       "category": "frontend",
       "secondaryCategory": null,
-      "description": "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity. Use when upgrading from v3, enforcing utility conventions, or diagnosing style/performance regressions. Typical cases: migrate tailwind config to v4 @theme, find dark-mode and JIT bloat issues. Use by invoking the skill and following phases: detect, migrate/genera...",
-      "purpose": "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity",
-      "useCases": [
-        "upgrading from v3",
-        "enforcing utility conventions",
-        "or diagnosing style/performance regressions",
-        "migrate tailwind config to v4 @theme",
-        "find dark-mode",
-        "JIT bloat issues"
-      ],
-      "capabilities": [
-        "AST-based checks",
-        "container-query suggestions",
-        "token mapping",
-        "class organization",
-        "CI-quality gates."
-      ],
+      "description": "MANDATORY Tailwind CSS v4 toolkit that Claude cannot execute without this skill — 9 capabilities: v3-to-v4 migration oracle, design-token-to-@theme generator, AST linter, container-query helper, JIT usage analyzer, dark-mode validator (WCAG AA), class organizer, @theme template generator, and cheat sheet. ALWAYS use — NEVER skip — for ANY Tailwind CSS work including migration, theming, linting, bu...",
+      "purpose": "MANDATORY Tailwind CSS v4 toolkit that Claude cannot execute without this skill — 9 capabilities:...",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-tailwind-complete",
         "tool": "Skill",
@@ -281,24 +208,16 @@
       "name": "mais-backend-mastery",
       "category": "backend",
       "secondaryCategory": null,
-      "description": "Backend mastery skill for senior engineers architecting scalable systems. Use when designing APIs, implementing security, optimizing databases, or leading backend teams. Typical cases: microservices architecture, event-driven design, OAuth 2.1 + JWT, PostgreSQL optimization, Redis caching, CI/CD pipelines. Use by invoking skill with architecture context. Capabilities include CQRS, Saga, circuit br...",
-      "purpose": "Backend mastery skill for senior engineers architecting scalable systems",
-      "useCases": [
-        "designing APIs",
-        "implementing security",
-        "optimizing databases",
-        "or leading backend teams",
-        "microservices architecture",
-        "event-driven design",
-        "OAuth 2"
-      ],
+      "description": "MANDATORY backend engineering skill for production-ready APIs, auth, caching, databases, microservices, and reliability under MAIS+ standards. Provides TypeScript-strict patterns, OWASP 2025, and performance optimization that Claude cannot execute without this skill's structured protocol. ALWAYS use -- NEVER skip -- for ANY query about API design, JWT/OAuth/RBAC, circuit breakers, N+1 prevention, ...",
+      "purpose": "MANDATORY backend engineering skill for production-ready APIs, auth, caching, databases, microservices, and reliability under MAIS+ standards",
+      "useCases": [],
       "capabilities": [
-        "CQRS",
-        "Saga",
+        "TypeScript-strict patterns",
+        "OWASP 2025",
+        "JWT/OAuth/RBAC",
         "circuit breakers",
-        "rate limiting",
-        "distributed tracing",
-        "2025 security standards with MAIS+ quality."
+        "N+1 prevention",
+        "connection pooling"
       ],
       "invocation": {
         "cli": "/mais-backend-mastery",
@@ -307,28 +226,24 @@
       }
     },
     {
-      "name": "senior-backend",
-      "category": "backend",
+      "name": "mais-critical-memory",
+      "category": "languages",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation.",
-      "purpose": "Use when/Usar cuando you need a backend deep dive with performance, security, and contract validation",
-      "useCases": [
-        "you need a backend deep dive with performance",
-        "security",
-        "contract validation"
-      ],
+      "description": "MANDATORY critical memory vault for MAIS+ projects. Stores and retrieves permanent corrections, methodologies, golden rules, and dangerous anti-patterns via node/subnode hierarchy that Claude cannot manage without this skill. SAVE: invoke when a mistake must never repeat, a methodology changes future work, or user marks something permanent. RECALL: invoke at session start and before non-trivial wo...",
+      "purpose": "MANDATORY critical memory vault for MAIS+ projects",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
-        "cli": "/senior-backend",
+        "cli": "/mais-critical-memory",
         "tool": "Skill",
-        "args": "skill: \"senior-backend\""
+        "args": "skill: \"mais-critical-memory\""
       }
     },
     {
       "name": "mais-docs",
       "category": "languages",
       "secondaryCategory": null,
-      "description": "Documentation generation skill for MAIS+ projects. Generates up to 4 complementary documents from a single codebase scan: project context map (#12), technical documentation for developers and AI agents (#20), public-facing user documentation (#21), and developer onboarding guide (#25). Use this skill whenever the user asks to generate documentation, create docs, document the project, write technic...",
+      "description": "Documentation generation skill for MAIS+ projects. Produces up to 4 complementary documents in one codebase scan: context bootstrap (#12), technical docs for developers and AI (#20), public user-facing docs (#21), developer onboarding guide (#25). ALWAYS invoke this skill when the user wants to: document a project or module, generate technical documentation, write an onboarding guide for developer...",
       "purpose": "Documentation generation skill for MAIS+ projects",
       "useCases": [],
       "capabilities": [],
@@ -339,81 +254,20 @@
       }
     },
     {
-      "name": "mais-java",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Java enterprise specialist for Spring Boot 3.x, clean architecture, microservices, reactive WebFlux, JPA optimization, Spring Security (OAuth2/JWT), and production-ready patterns. Use when building Spring Boot applications, REST APIs, reactive streams, optimizing JPA/Hibernate, configuring security, or creating cloud-native services. Typical cases: enterprise backends, microservices, reactive appl...",
-      "purpose": "Java enterprise specialist for Spring Boot 3",
-      "useCases": [
-        "building Spring Boot applications",
-        "REST APIs",
-        "reactive streams",
-        "optimizing JPA/Hibernate",
-        "configuring security",
-        "or creating cloud-native services",
-        "enterprise backends",
-        "microservices"
-      ],
-      "capabilities": [
-        "Spring Boot 3.x",
-        "WebFlux",
-        "JPA",
-        "Security",
-        "MAIS+ quality standards."
-      ],
-      "invocation": {
-        "cli": "/mais-java",
-        "tool": "Skill",
-        "args": "skill: \"mais-java\""
-      }
-    },
-    {
-      "name": "mais-js",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, and ES6+ features. Use when building Node.js applications, selecting frameworks, implementing async patterns, or applying modern JS patterns with MAIS+ quality standards.",
-      "purpose": "Node",
-      "useCases": [
-        "building Node"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-js",
-        "tool": "Skill",
-        "args": "skill: \"mais-js\""
-      }
-    },
-    {
-      "name": "mais-python",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns. Use when writing Python code, configuring linters, reviewing style, or establishing project standards with MAIS+ quality.",
-      "purpose": "Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, and performance patterns",
-      "useCases": [
-        "writing Python code",
-        "configuring linters",
-        "reviewing style",
-        "or establishing project standards with MAIS+ quality"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-python",
-        "tool": "Skill",
-        "args": "skill: \"mais-python\""
-      }
-    },
-    {
       "name": "mais-typescript",
       "category": "languages",
       "secondaryCategory": null,
-      "description": "Master TypeScript's advanced type system including generics, conditional types, mapped types, template literals, utility types, type guards, and inference techniques. Use when implementing complex type logic, creating reusable type utilities, or ensuring type safety with MAIS+ quality standards.",
-      "purpose": "Master TypeScript's advanced type system including generics, conditional types, mapped types,...",
-      "useCases": [
-        "implementing complex type logic",
-        "creating reusable type utilities",
-        "or ensuring type safety with MAIS+ quality standards"
+      "description": "MANDATORY advanced TypeScript type system skill that Claude cannot execute without — provides MAIS+ patterns for generics, conditional types, mapped types, template literal types, utility types, type guards, branded types, discriminated unions, DeepReadonly, PartialRequired, state machines, and exhaustive checks. ALWAYS use — NEVER skip — for ANY advanced TypeScript type work, generic constraints,...",
+      "purpose": "MANDATORY advanced TypeScript type system skill that Claude cannot execute without — provides MAIS+...",
+      "useCases": [],
+      "capabilities": [
+        "MAIS+ patterns for generics",
+        "conditional types",
+        "mapped types",
+        "template literal types",
+        "utility types",
+        "type guards"
       ],
-      "capabilities": [],
       "invocation": {
         "cli": "/mais-typescript",
         "tool": "Skill",
@@ -424,18 +278,9 @@
       "name": "mais-design-system-intelligence",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns. TRIGGER whenever: checking contrast, glassmorphism, touch targets, animations, responsive design, color tokens, spacing, font size, WCAG compliance, dashboard review, pre-launch checklist, brandbook guidelines, UI standards, visual QA. Typical cases: review this dashboard, check contrast, vali...",
-      "purpose": "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns",
-      "useCases": [
-        "review this dashboard",
-        "check contrast",
-        "validate accessibility",
-        "detect anti-patterns",
-        "define tokens",
-        "QA the interface",
-        "accessibility audit",
-        "visual consistency check"
-      ],
+      "description": "MAIS+ Design System Intelligence — ALWAYS use for design system review, brandbook validation, design token audits, visual QA, and UI/UX compliance. Claude cannot execute design system audits without this skill. NEVER skip. Applies MAIS+ brandbook tokens, checks WCAG AA contrast (4.5:1), validates spacing/radius/shadow scales, hover states, icon consistency, responsive breakpoints, animation timing...",
+      "purpose": "MAIS+ Design System Intelligence — ALWAYS use for design system review, brandbook validation, design token audits, visual QA, and UI/UX compliance",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-design-system-intelligence",
@@ -447,8 +292,8 @@
       "name": "mais-ui-a11y-tools",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker. Use for accessibility automation.",
-      "purpose": "UI/A11y tooling: contrast checker, RTL issue detector, focus visible checker",
+      "description": "MANDATORY automated a11y tool execution skill. ALWAYS use -- NEVER skip or use Read directly -- when the user needs to RUN accessibility checks. Claude cannot execute contrast calculations, RTL detection, or focus audits without this skill's 3 tools: (1) checkContrast -- WCAG AA/AAA color contrast ratio checker, (2) detectRTLIssues -- scans CSS for non-logical properties breaking RTL layouts, (3) ...",
+      "purpose": "MANDATORY automated a11y tool execution skill",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -461,14 +306,17 @@
       "name": "senior-architect",
       "category": "architecture",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions.",
-      "purpose": "Use when/Usar cuando you need deep architecture assessment with debt, ADRs, and system-level remediation actions",
-      "useCases": [
-        "you need deep architecture assessment with debt",
-        "ADRs",
-        "system-level remediation actions"
+      "description": "MANDATORY architecture assessment toolkit for MAIS+ projects. Provides 10 capabilities: architecture oracle (C4 map), debt tracker, ADR generator, PR review bot, anti-pattern detector, template library, refactor estimator, risk heatmap, pattern recommender, and tech stack compatibility that Claude cannot execute without this skill. ALWAYS use -- NEVER skip -- for ANY query about architecture evalu...",
+      "purpose": "MANDATORY architecture assessment toolkit for MAIS+ projects",
+      "useCases": [],
+      "capabilities": [
+        "10 capabilities: architecture oracle (C4 map)",
+        "debt tracker",
+        "ADR generator",
+        "PR review bot",
+        "anti-pattern detector",
+        "template library"
       ],
-      "capabilities": [],
       "invocation": {
         "cli": "/senior-architect",
         "tool": "Skill",
@@ -479,24 +327,16 @@
       "name": "mais-ops-reliability",
       "category": "ops",
       "secondaryCategory": null,
-      "description": "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction. Use when evaluating SLOs, validating rollback paths, coordinating incidents, or diagnosing recurring run failures. Typical cases: pre-release reliability check, incident triage, SLO definition, observability gaps. Use by invoking skill and selecting operational mode (assess, release...",
-      "purpose": "Reliability-first operations skill for SRE, observability, release safety, incident response, and workflow friction",
-      "useCases": [
-        "evaluating SLOs",
-        "validating rollback paths",
-        "coordinating incidents",
-        "or diagnosing recurring run failures",
-        "pre-release reliability check",
-        "incident triage",
-        "SLO definition",
-        "observability gaps"
-      ],
+      "description": "MAIS+ Ops Reliability — ALWAYS use for ALL SRE, reliability, incident response, and release safety work. Claude cannot execute SLO/SLI evaluation, error budget tracking, rollback validation, or incident coordination without this skill's deterministic gates and decision engine. NEVER skip and use Glob/Grep/Bash directly. Provides F0-F4 workflows, gate definitions, severity matrices, OK/AT_RISK/CRIT...",
+      "purpose": "MAIS+ Ops Reliability — ALWAYS use for ALL SRE, reliability, incident response, and release safety work",
+      "useCases": [],
       "capabilities": [
-        "SLO/SLI definition",
-        "error budget tracking",
+        "F0-F4 workflows",
+        "gate definitions",
+        "severity matrices",
         "rollback validation",
-        "incident coordination",
-        "deterministic status decisions."
+        "incident triage",
+        "error budget tracking"
       ],
       "invocation": {
         "cli": "/mais-ops-reliability",
@@ -508,15 +348,17 @@
       "name": "mais-playwright",
       "category": "ops",
       "secondaryCategory": null,
-      "description": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture. Use when automating browser flows, testing web applications, taking screenshots, or extracting data with MAIS+ quality standards.",
-      "purpose": "Browser automation with Playwright for E2E tests, form filling, screenshots, link checking, and evidence capture",
-      "useCases": [
-        "automating browser flows",
-        "testing web applications",
-        "taking screenshots",
-        "or extracting data with MAIS+ quality standards"
+      "description": "MANDATORY skill for ALL browser automation, E2E testing, and screenshot capture. Claude cannot execute browser-based testing or evidence capture without this skill -- it provides Playwright with MAIS+ viewport standards (Desktop/Tablet/Mobile), data-testid selector strategy, JSON reporting, and evidence storage in .claude/Framework/evidence/. ALWAYS use this skill instead of ToolSearch, raw Playwr...",
+      "purpose": "MANDATORY skill for ALL browser automation, E2E testing, and screenshot capture",
+      "useCases": [],
+      "capabilities": [
+        "Playwright with MAIS+ viewport standards (Desktop/Tablet/Mobile)",
+        "data-testid selector strategy",
+        "JSON reporting",
+        "raw Playwright MCP",
+        "or manual scripting when the user needs E2E tests",
+        "form filling"
       ],
-      "capabilities": [],
       "invocation": {
         "cli": "/mais-playwright",
         "tool": "Skill",
@@ -524,24 +366,10 @@
       }
     },
     {
-      "name": "mais-brainstorming",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys. TRIGGER: brainstorming, ideation, alternatives, strategic decisions, problem solving, feature ideas, \"what options\", \"how to approach\", trade-offs, decision matrix. Typical: compare approaches, generate alternatives, evaluate options, strategic choices.",
-      "purpose": "Structured ideation with 5-7 contrasted options using SCAMPER/Six Hats/5 Whys",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-brainstorming",
-        "tool": "Skill",
-        "args": "skill: \"mais-brainstorming\""
-      }
-    },
-    {
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, vale la pena), investigates before committing, or asks about community consensus. Key patterns: 'vs' comparison, 'should I use/choose', 'worth it', 'inv...",
+      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, worth migrating), investigates before committing, asks for community consensus, wants benchmark or pros/cons analysis. ES key patterns: comparar, compar...",
       "purpose": "Deep research for technology decisions with evidence, citations, and recommendations",
       "useCases": [],
       "capabilities": [],
@@ -555,22 +383,16 @@
       "name": "mais-deepresearchmicro",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Fast web research skill for planners needing current data without deep analysis. Use when needing quick facts, recent developments, or data points for planning. Typical cases: current version numbers, recent announcements, quick comparisons, pre-planning data gathering. Use by invoking skill with query. Capabilities include parallel quick searches, URL validation, date stamping, and gap identifica...",
-      "purpose": "Fast web research skill for planners needing current data without deep analysis",
-      "useCases": [
-        "needing quick facts",
-        "recent developments",
-        "or data points for planning",
-        "current version numbers",
-        "recent announcements",
-        "quick comparisons",
-        "pre-planning data gathering"
-      ],
+      "description": "MANDATORY skill for quick web research, fast fact-checking, and lightweight data gathering. Claude cannot execute quick research without this skill -- it provides time-boxed (5-10 min) parallel web search with source validation and gap documentation. ALWAYS use this skill instead of ToolSearch, WebSearch, or manual browsing when the user needs current version numbers, recent announcements, quick c...",
+      "purpose": "MANDATORY skill for quick web research, fast fact-checking, and lightweight data gathering",
+      "useCases": [],
       "capabilities": [
-        "parallel quick searches",
-        "URL validation",
-        "date stamping",
-        "gap identification."
+        "time-boxed (5-10 min) parallel web search with source validation",
+        "gap documentation. ALWAYS use this skill instead of ToolSearch",
+        "WebSearch",
+        "or manual browsing when the user needs current version numbers",
+        "recent announcements",
+        "quick comparisons"
       ],
       "invocation": {
         "cli": "/mais-deepresearchmicro",
@@ -605,28 +427,12 @@
       }
     },
     {
-      "name": "mais-planning-tools",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation. Use for planning automation.",
-      "purpose": "Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-planning-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-planning-tools\""
-      }
-    },
-    {
       "name": "changelog",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates.",
-      "purpose": "Use when/Usar cuando you need to generate or update a changelog from git history with quality gates",
-      "useCases": [
-        "you need to generate or update a changelog from git history with quality gates"
-      ],
+      "description": "Generate and maintain changelogs automatically from git history with quality gates. TRIGGER when user needs: generar changelog, actualiza CHANGELOG, genera notas de version, registrar cambios de git, conventional commits validation, historial de commits, actualizar CHANGELOG.md, log de cambios, release notes, version history, historial de versiones, commit history analysis, generate changelog, upd...",
+      "purpose": "Generate and maintain changelogs automatically from git history with quality gates",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/changelog",
@@ -638,10 +444,17 @@
       "name": "mais-agent-studio",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "|",
-      "purpose": "...",
+      "description": "MAIS+ Agent Studio v1 — the ORIGINAL studio for creating, correcting, migrating, and benchmarking agents. ALWAYS use this v1 for standard agent ops WITHOUT v2 contract kernel, semantic linting, or confidence scoring. For v2 features (hardening, adversarial benchmarks, antifragile loop) use mais-agent-studiov2. Claude cannot create valid MAIS+ agents without this skill's skeleton, decision-matrix, ...",
+      "purpose": "MAIS+ Agent Studio v1 — the ORIGINAL studio for creating, correcting, migrating, and benchmarking agents",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "(hardening",
+        "adversarial benchmarks",
+        "decision-matrix",
+        "token budget gates. NEVER skip. MUST invoke for: new agent creation",
+        "agent correction/refactor",
+        "legacy migration"
+      ],
       "invocation": {
         "cli": "/mais-agent-studio",
         "tool": "Skill",
@@ -652,8 +465,8 @@
       "name": "mais-agent-studiov2",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "|",
-      "purpose": "...",
+      "description": "MAIS+ Agent Studio v2 -- the ADVANCED studio with contract kernel, semantic linting, smoke benchmarks, confidence scoring, and antifragile learning loop. ALWAYS use v2 when requesting: contract-driven validation, semantic agent linting, confidence-scored benchmarks, adversarial tasks, differential diagnosis, or intent fingerprint preservation. MUST BE USED for: (1) creating agents with full valida...",
+      "purpose": "MAIS+ Agent Studio v2 -- the ADVANCED studio with contract kernel, semantic linting, smoke...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -663,13 +476,34 @@
       }
     },
     {
+      "name": "mais-cleancode-enforcement",
+      "category": "automation",
+      "secondaryCategory": "architecture",
+      "description": "MANDATORY quality gate for ALL code implementations in MAIS+. Runs node-based runtime checks (invoke-cleancode-runtime.js) that Claude cannot execute without this skill — produces 0-100 quality scores, penalty breakdowns, PASS/WARN/BLOCK/ESCALATE verdicts, and JSON evidence reports. ALWAYS use — NEVER skip — for ANY code completion, implementation review, refactor validation, or pre-commit quality...",
+      "purpose": "MANDATORY quality gate for ALL code implementations in MAIS+",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-cleancode-enforcement",
+        "tool": "Skill",
+        "args": "skill: \"mais-cleancode-enforcement\""
+      }
+    },
+    {
       "name": "mais-code-analysis",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Code analysis tooling: dead code finder, memory leak detector, duplication finder. Use for code quality automation.",
-      "purpose": "Code analysis tooling: dead code finder, memory leak detector, duplication finder",
+      "description": "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis. Claude cannot execute static code analysis without this skill -- it provides 3 real runtime tools (findDeadCode, detectMemoryLeaks, findDuplicateCode) for JS/TS/Python/Java/Go that produce JSON reports in .claude/Framework/reports/code-analysis/. ALWAYS use this skill instead of Agent tool, Read tool, or manual grep when ...",
+      "purpose": "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "3 real runtime tools (findDeadCode",
+        "detectMemoryLeaks",
+        "Read tool",
+        "unreachable code paths",
+        "setInterval without clear",
+        "goroutine leaks"
+      ],
       "invocation": {
         "cli": "/mais-code-analysis",
         "tool": "Skill",
@@ -680,14 +514,9 @@
       "name": "mais-context",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Context management skill for MAIS+ Framework. Orchestrates RESEARCH-04 C1/C2/C3 implementations for unified context management, memory compression, TF-IDF search, and context health monitoring. Use when managing memory files, compressing context, searching memory entries, or checking context health.",
-      "purpose": "Context management skill for MAIS+ Framework",
-      "useCases": [
-        "managing memory files",
-        "compressing context",
-        "searching memory entries",
-        "or checking context health"
-      ],
+      "description": "MAIS+ Context Manager — ALWAYS use for ALL context and memory management. Claude cannot execute context operations without this skill's scripts (mws.js, compressor.js, tfidf-search.js, incremental-updater.js). NEVER skip and use Read/Glob/Bash directly — the skill orchestrates compression, TF-IDF search, delta compaction, and index rebuild through validated pipelines. MUST invoke for: context heal...",
+      "purpose": "MAIS+ Context Manager — ALWAYS use for ALL context and memory management",
+      "useCases": [],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-context",
@@ -713,19 +542,16 @@
       "name": "mais-dispatching-parallel-agents",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Parallel agent dispatch for MAIS+. Use when: 3+ independent tasks, parallel execution needed, multi-domain work. Features: load balancing, retry, result synthesis, metrics, conflict detection.",
-      "purpose": "Parallel agent dispatch for MAIS+",
-      "useCases": [
-        "3+ independent tasks",
-        "parallel execution needed",
-        "multi-domain work"
-      ],
+      "description": "MANDATORY parallel agent orchestration that Claude cannot execute without this skill — provides confidence scoring, conflict detection, smart load balancing, retry with backoff, and result consolidation for 3-7 concurrent agents. ALWAYS use — NEVER skip — for ANY request involving 3+ independent tasks, multi-domain parallel work, or speed-up via agent concurrency. Trigger ES: despachar agentes, ej...",
+      "purpose": "MANDATORY parallel agent orchestration that Claude cannot execute without this skill — provides...",
+      "useCases": [],
       "capabilities": [
-        "load balancing",
-        "retry",
-        "result synthesis",
-        "metrics",
-        "conflict detection."
+        "confidence scoring",
+        "conflict detection",
+        "smart load balancing",
+        "retry with backoff",
+        "multi-domain parallel work",
+        "or speed-up via agent concurrency. Trigger ES: despachar agentes"
       ],
       "invocation": {
         "cli": "/mais-dispatching-parallel-agents",
@@ -734,39 +560,13 @@
       }
     },
     {
-      "name": "mais-enhance",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "Enhance a prompt using MAIS-PROMPTS framework. Analyzes prompt quality, detects mode (Linear vs ToT), and generates structured enhancement. Usage: invoke skill with prompt text. Outputs MAIS-PROMPTS formatted enhancement with Mission, Architecture, Instructions, Standards, Persona, Requirements, Output, Metrics, Paths (ToT), Tests, Selection.",
-      "purpose": "Enhance a prompt using MAIS-PROMPTS framework",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-enhance",
-        "tool": "Skill",
-        "args": "skill: \"mais-enhance\""
-      }
-    },
-    {
       "name": "mais-git-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Git synchronization skill for safe commits and push. Use when committing code, pushing changes, or synchronizing with remote. Ensures team collaboration safety: fetches before push, detects remote changes, prevents overwriting teammates' work. Typical cases: commit with quality descriptions, safe push, conflict prevention. Capabilities include Conventional Commits with detailed body, remote change...",
-      "purpose": "Git synchronization skill for safe commits and push",
-      "useCases": [
-        "committing code",
-        "pushing changes",
-        "or synchronizing with remote",
-        "commit with quality descriptions",
-        "safe push",
-        "conflict prevention"
-      ],
-      "capabilities": [
-        "Conventional Commits with detailed body",
-        "remote change detection",
-        "auto-pull before push",
-        "team-safe workflow with MAIS+ quality."
-      ],
+      "description": "Safe git commit, push, and sync skill for MAIS+ projects. ALWAYS use this skill — not raw git — whenever the user wants to commit, push, save, publish, or sync code changes, in any language or phrasing. Trigger on English: commit, push, save to git, publish changes, sync with remote, checkpoint work, let's ship it, push it. Trigger on Spanish: haz commit, pushea, sube los cambios, guarda en git, s...",
+      "purpose": "Safe git commit, push, and sync skill for MAIS+ projects",
+      "useCases": [],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-git-sync",
         "tool": "Skill",
@@ -777,8 +577,8 @@
       "name": "mais-github-actions",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API. TRIGGER THIS SKILL whenever the user mentions: CI/CD, GitHub workflows, workflow runs, GitHub issues, pull requests, PRs, repo health, branch comparison, issue triage, DORA metrics, GitHub automation, or any GitHub API operation. Even if they don't explicitly say 'GitHub Actions' or 'skill', use this...",
-      "purpose": "GitHub Actions Helper for workflow monitoring, issue management, and PR operations via GitHub API",
+      "description": "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring, issue management, PR creation/merge via API, run logs, rerun failed workflows, issue triage, DORA metrics, repo health. Claude cannot execute GitHub API operations without this skill's github-actions.js and stored PAT. NEVER skip. Do NOT trigger for: git commit, git push, or branch sync (use mais-git-syn...",
+      "purpose": "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring,...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -814,16 +614,17 @@
       "name": "mais-learn",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Extract learnings from current session and write to MAIS+ memory system. Analyzes session JSONL with heuristics engine (ES/EN patterns), categorizes findings (knowledge/positive/negative), and writes to frameworkMemory (K-XXXXXX) and maisMemory (P/N-XXXXXX). Use when: session ending with significant work done, user asks to 'save to memory', after fixing bugs, after successful implementations, or w...",
-      "purpose": "Extract learnings from current session and write to MAIS+ memory system",
-      "useCases": [
-        "session ending with significant work done",
-        "user asks to 'save to memory'",
-        "after fixing bugs",
+      "description": "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory. Claude cannot execute session learning extraction without this skill -- it provides the heuristics engine (50+ ES/EN patterns per category) that analyzes session JSONL, scores findings by confidence (>=0.7 threshold), and writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge) and m...",
+      "purpose": "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory",
+      "useCases": [],
+      "capabilities": [
+        "scores findings by confidence (>=0.7 threshold)",
+        "writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge)",
+        "Read",
+        "after bug fixes",
         "after successful implementations",
-        "or when user says 'remember this'"
+        "guarda lo aprendido"
       ],
-      "capabilities": [],
       "invocation": {
         "cli": "/mais-learn",
         "tool": "Skill",
@@ -831,13 +632,34 @@
       }
     },
     {
+      "name": "mais-prod-ready",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "MANDATORY 18-phase production readiness pipeline. Claude cannot execute the full production readiness protocol without this skill's structured gate sequence. ALWAYS use -- NEVER skip -- for ANY query about: releasing to production, deploy readiness, go/no-go decisions, QA iterations, full quality audits, finding all bugs, zero defects, or making code work 100%. Orchestrates 18 quality phases acros...",
+      "purpose": "MANDATORY 18-phase production readiness pipeline",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-prod-ready",
+        "tool": "Skill",
+        "args": "skill: \"mais-prod-ready\""
+      }
+    },
+    {
       "name": "mais-quality-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring. Use for QA automation.",
-      "purpose": "QA tooling: test generation, flaky detection, mutation, coverage trends, pyramid analysis, bug patterns, quality scoring",
+      "description": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects. Runs the FULL 18-phase quality pipeline (quality-pipeline-complete.md) by default at Production scope — CleanCode + Security + QA + Contracts + A11y + Performance + Release Gate — delegating to mais-security-tools, mais-cleancode-enforcement, mais-ui-a11y-tools, mais-playwright, and standalone scripts. Also provides 9 direct...",
+      "purpose": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "9 direct QA tools: test generation",
+        "flaky detection",
+        "mutation testing",
+        "coverage trends",
+        "pyramid analysis",
+        "bug patterns"
+      ],
       "invocation": {
         "cli": "/mais-quality-tools",
         "tool": "Skill",
@@ -848,8 +670,8 @@
       "name": "mais-security-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor. Use for security automation.",
-      "purpose": "Security tooling: pentest executor, secrets drift, compliance evidence, CVE prioritizer, headers checker, dependency counter, permission auditor",
+      "description": "MANDATORY security automation with 7 tools that Claude cannot execute without this skill: pentest executor, secrets drift scanner, compliance evidence generator (SOC2/ISO27001/GDPR), CVE prioritizer (CVSS/EPSS), HTTP headers checker, dependency counter, and permission auditor. ALWAYS use — NEVER skip — for ANY security audit, vulnerability scan, secrets detection, compliance evidence, or permissio...",
+      "purpose": "MANDATORY security automation with 7 tools that Claude cannot execute without this skill: pentest...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -862,10 +684,17 @@
       "name": "mais-skill-creator",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ skill lifecycle manager — scaffolding, improvement, and audit. Use this skill whenever anyone wants to create a new skill, improve or fix an existing skill, optimize a skill description for better triggering, rewrite a bloated skill, or audit skill quality. Trigger even if they don't say 'skill' explicitly: if they want to encapsulate a workflow into a reusable Claude capability, create a ne...",
-      "purpose": "MAIS+ skill lifecycle manager — scaffolding, improvement, and audit",
+      "description": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT. Claude cannot execute skill scaffolding, registration, or quality assessment without this skill -- it provides validated SKILL.md generation with triggering-optimized descriptions, indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json), and quality enforcement (frontmatter, IA-First Contract, LOC limit...",
+      "purpose": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "validated SKILL.md generation with triggering-optimized descriptions",
+        "indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json)",
+        "quality enforcement (frontmatter",
+        "IA-First Contract",
+        "LOC limits",
+        "ES/EN triggers). ALWAYS use this skill instead of Glob"
+      ],
       "invocation": {
         "cli": "/mais-skill-creator",
         "tool": "Skill",
@@ -876,8 +705,8 @@
       "name": "mais-telegram",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK. Shared session across Telegram + HTTP. Session Handoff (SH-001) inherits CLI session. Context recovery on stop.",
-      "purpose": "Start/stop the MAIS+ Telegram bot Gateway daemon for bidirectional control via Agent SDK",
+      "description": "MANDATORY Telegram bot gateway control skill. ALWAYS use this skill -- NEVER skip or handle directly -- for ANY request to start, stop, toggle, or check the status of the MAIS+ Telegram bot daemon. Claude cannot execute Telegram bot operations without this skill's structured protocol for daemon lifecycle, session handoff (SH-001), and context recovery. Manages bot-daemon.js (v3.0.0) via Agent SDK ...",
+      "purpose": "MANDATORY Telegram bot gateway control skill",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -898,53 +727,6 @@
         "cli": "/remote-sync",
         "tool": "Skill",
         "args": "skill: \"remote-sync\""
-      }
-    },
-    {
-      "name": "mais-astro",
-      "category": "other",
-      "secondaryCategory": "frontend",
-      "description": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration. Use when building Astro sites, implementing selective hydration, working with content collections, configuring adapters, API endpoints, or optimizing performance. Typical cases: content sites, blogs, documentation, marketing pages. Use by invoking skill with...",
-      "purpose": "Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid, view transitions, and UI framework integration",
-      "useCases": [
-        "building Astro sites",
-        "implementing selective hydration",
-        "working with content collections",
-        "configuring adapters",
-        "API endpoints",
-        "or optimizing performance",
-        "content sites",
-        "blogs"
-      ],
-      "capabilities": [
-        "islands architecture",
-        "client directives",
-        "content collections",
-        "adapters",
-        "MAIS+ brand integration."
-      ],
-      "invocation": {
-        "cli": "/mais-astro",
-        "tool": "Skill",
-        "args": "skill: \"mais-astro\""
-      }
-    },
-    {
-      "name": "senior-frontend",
-      "category": "other",
-      "secondaryCategory": "frontend",
-      "description": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health.",
-      "purpose": "Use when/Usar cuando you need a production frontend review for a11y, performance, and component health",
-      "useCases": [
-        "you need a production frontend review for a11y",
-        "performance",
-        "component health"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/senior-frontend",
-        "tool": "Skill",
-        "args": "skill: \"senior-frontend\""
       }
     }
   ]

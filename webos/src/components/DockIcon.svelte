@@ -1,28 +1,25 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
   import type { AppManifest } from '../apps/types';
 
   interface Props {
     manifest: AppManifest;
     isActive?: boolean;
     isRunning?: boolean;
+    onLaunch?: (payload: { appId: string }) => void;
   }
 
   let {
     manifest,
     isActive = false,
     isRunning = false,
+    onLaunch,
   }: Props = $props();
-
-  const dispatch = createEventDispatcher<{
-    launch: { appId: string };
-  }>();
 
   let bouncing = $state(false);
 
   function handleClick() {
     bouncing = true;
-    dispatch('launch', { appId: manifest.id });
+    onLaunch?.({ appId: manifest.id });
   }
 
   function handleAnimationEnd() {
@@ -37,11 +34,8 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div
+<button
   class="dock-icon-wrapper"
-  role="button"
-  tabindex="0"
   aria-label="Launch {manifest.name}"
   aria-pressed={isActive}
   onclick={handleClick}
@@ -61,7 +55,7 @@
   {#if isRunning}
     <div class="running-dot" aria-hidden="true"></div>
   {/if}
-</div>
+</button>
 
 <style>
   .dock-icon-wrapper {

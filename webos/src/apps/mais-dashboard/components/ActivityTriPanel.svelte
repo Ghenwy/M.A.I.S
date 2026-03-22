@@ -70,14 +70,20 @@
       const r = await fetch('/api/plan/list');
       const j = await r.json() as { ok: boolean; data?: PlanSummary[] };
       if (j.ok && Array.isArray(j.data)) { plans = j.data; plansError = false; } else { plansError = true; }
-    } catch { plansError = true; } finally { plansLoading = false; }
+    } catch (err) {
+      console.warn('[ActivityTriPanel] fetchPlans failed:', err instanceof Error ? err.message : String(err));
+      plansError = true;
+    } finally { plansLoading = false; }
   }
 
   async function fetchExec(): Promise<void> {
     try {
       const r = await fetch('/api/plan/executor-status');
       execStatus = await r.json() as ExecStatusResp;
-    } catch { execStatus = { ok: false, active: false }; } finally { execLoading = false; }
+    } catch (err) {
+      console.warn('[ActivityTriPanel] fetchExec failed:', err instanceof Error ? err.message : String(err));
+      execStatus = { ok: false, active: false };
+    } finally { execLoading = false; }
   }
 
   $effect(() => {

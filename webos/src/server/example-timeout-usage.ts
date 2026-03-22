@@ -18,6 +18,8 @@ app.use(timeoutMiddleware);
 
 // Example route with slow operation
 app.get('/api', async (req: Request, res: Response) => {
+  let operationTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
   try {
     // Simulate slow operation
     const delay = req.query.delay ? parseInt(req.query.delay as string) : 5000;
@@ -27,15 +29,24 @@ app.get('/api', async (req: Request, res: Response) => {
 
     // Example: fetch with timeout support
     await new Promise((resolve, reject) => {
-      const timeout = setTimeout(resolve, delay);
+      operationTimeoutId = setTimeout(resolve, delay);
       signal?.addEventListener('abort', () => {
-        clearTimeout(timeout);
+        if (operationTimeoutId) {
+          clearTimeout(operationTimeoutId);
+          operationTimeoutId = null;
+        }
         reject(new Error('Request aborted'));
       });
     });
 
     res.json({ message: 'Operation completed', delay });
   } catch (error) {
+    // Cleanup timeout on error
+    if (operationTimeoutId) {
+      clearTimeout(operationTimeoutId);
+      operationTimeoutId = null;
+    }
+
     // Propagate errors to error handler middleware
     res.status(503).json({
       error: {
@@ -44,6 +55,12 @@ app.get('/api', async (req: Request, res: Response) => {
         timestamp: new Date().toISOString()
       }
     });
+  } finally {
+    // Ensure timeout is cleaned up
+    if (operationTimeoutId) {
+      clearTimeout(operationTimeoutId);
+      operationTimeoutId = null;
+    }
   }
 });
 

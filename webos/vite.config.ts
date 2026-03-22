@@ -7,6 +7,7 @@ import { viteGithubPlugin } from './src/server/vite-github-plugin';
 import { viteCleanCodePlugin } from './src/server/vite-cleancode-plugin';
 import { viteHealthPlugin } from './src/server/vite-health-plugin';
 import { viteTokenRoutesPlugin } from './src/api/token-routes';
+import { viteAuditPlugin } from './src/server/vite-audit-plugin';
 
 export default defineConfig({
   plugins: [
@@ -16,7 +17,8 @@ export default defineConfig({
     vitePtyPlugin(),
     viteGithubPlugin(),
     viteCleanCodePlugin(),
-    viteTokenRoutesPlugin()
+    viteTokenRoutesPlugin(),
+    viteAuditPlugin()
   ],
   optimizeDeps: {
     exclude: ['node-pty'],

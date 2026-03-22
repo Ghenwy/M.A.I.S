@@ -1,10 +1,5 @@
 ---
 description: Development basics for CleanCode gates (CCN <=15, function <=125 LOC, module <=650 LOC, nesting <=5), deterministic architecture/method selection (Spec-Driven, TDD, ATDD, Hexagonal, Clean), error handling, and file/path rules
-id: RULE-TECH-001
-domain: tech
-tier: all
-enforcement: automated
-last_verified: "2026-03-13"
 ---
 # Develop Basics Rules -- MAIS+ v10.3.2
 

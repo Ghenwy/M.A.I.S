@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Evalua la arquitectura actual del modulo webos/src/services/ y dame un assessment de la deuda tecnica acumulada, especialmente en el acoplamiento entre SettingsService y los componentes del shell",
+    "should_trigger": true
+  },
+  {
+    "query": "I need an ADR for the decision to use vanilla TS classes instead of Svelte components for the shell layer (TopPanel, Dock, Boot), document the tradeoffs and alternatives considered",
+    "should_trigger": true
+  },
+  {
+    "query": "Revisa la arquitectura del PR #142 que introduce el nuevo sistema de plugins para webos, necesito saber si el patron elegido escala correctamente con 20+ plugins",
+    "should_trigger": true
+  },
+  {
+    "query": "Quantify the technical debt in the webos codebase: identify coupling hotspots, missing abstractions, violated boundaries, and recommend a prioritized remediation plan",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito recomendaciones de patrones arquitectonicos para el sistema de IPC entre las apps de webos y el shell, actualmente todo pasa por EventBus pero no escala",
+    "should_trigger": true
+  },
+  {
+    "query": "Implementa el endpoint POST /api/plugins/register en Express con validacion zod, middleware de auth, y persistencia en SQLite con connection pooling",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa el codigo del Boot.ts y aplica las metricas de cleancode: CCN por funcion menor a 15, funciones menores a 125 LOC, nesting menor a 5 niveles",
+    "should_trigger": false
+  },
+  {
+    "query": "Ejecuta un escaneo de seguridad en el proyecto para detectar secrets hardcodeados, dependencias con CVEs criticos y headers HTTP inseguros",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera tests unitarios para el WindowManager.ts cubriendo los casos de abrir, cerrar, minimizar y maximizar ventanas con mocks del DOM",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera la documentacion tecnica completa del proyecto webos incluyendo bootstrap context, developer guide y API reference para los endpoints del servidor",
+    "should_trigger": false
+  }
+]

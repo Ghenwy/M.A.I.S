@@ -1,0 +1,62 @@
+{
+  "agent_name": "mais_styles_one",
+  "agent_tier": "diamond",
+  "domain": "styles",
+  "timestamp": "2026-03-16T07:56:45.251Z",
+  "generated_at": "2026-03-16T07:56:45.251Z",
+  "origin": "v2-native",
+  "contract_version": "2.0.0",
+  "phase1_score": null,
+  "phase2_score": null,
+  "phase3_score": null,
+  "phase3_skipped": true,
+  "final_score": null,
+  "grade": null,
+  "token_estimate": null,
+  "token_budget_min": null,
+  "token_budget_max": null,
+  "token_compliant": null,
+  "tasks": [],
+  "confidence": {
+    "score": 43,
+    "band": "low",
+    "factors": {
+      "stability": {
+        "score": 20,
+        "note": "No phase3 score available"
+      },
+      "grader_divergence": {
+        "score": 60,
+        "meanDelta": null,
+        "note": "No heuristic-vs-llm comparison available"
+      },
+      "artifact_integrity": {
+        "score": 60,
+        "note": "run_manifest=false suite_manifest=true"
+      },
+      "grading_consistency": {
+        "score": 45,
+        "note": "No task gradings available"
+      }
+    }
+  },
+  "stability": {
+    "score": 20,
+    "note": "No phase3 score available"
+  },
+  "grader_divergence": {
+    "score": 60,
+    "meanDelta": null,
+    "note": "No heuristic-vs-llm comparison available"
+  },
+  "learning_events": [],
+  "filename": "mais_styles_one-2026-03-16T07-56-45-251Z.json",
+  "phase3": {
+    "score": null,
+    "gradableCount": 0,
+    "totalCount": 7,
+    "taskResults": [],
+    "defects": []
+  },
+  "comparison": null
+}

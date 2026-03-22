@@ -1,6 +1,5 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { createEventDispatcher } from 'svelte';
   import type { WindowBounds, WindowState } from '../wm/types';
   import TitleBar from './TitleBar.svelte';
 
@@ -13,6 +12,12 @@
     isDraggable?: boolean;
     zIndex?: number;
     children?: Snippet;
+    onClose?: (payload: { windowId: string }) => void;
+    onMinimize?: (payload: { windowId: string }) => void;
+    onMaximize?: (payload: { windowId: string }) => void;
+    onFocus?: (payload: { windowId: string }) => void;
+    onDragstart?: (payload: { windowId: string; event: MouseEvent }) => void;
+    onResizestart?: (payload: { windowId: string; handle: string; event: MouseEvent }) => void;
   }
 
   let {
@@ -24,16 +29,13 @@
     isDraggable = true,
     zIndex,
     children,
+    onClose,
+    onMinimize,
+    onMaximize,
+    onFocus,
+    onDragstart,
+    onResizestart,
   }: Props = $props();
-
-  const dispatch = createEventDispatcher<{
-    close: { windowId: string };
-    minimize: { windowId: string };
-    maximize: { windowId: string };
-    focus: { windowId: string };
-    dragstart: { windowId: string; event: MouseEvent };
-    resizestart: { windowId: string; handle: string; event: MouseEvent };
-  }>();
 
   const RESIZE_HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
 
@@ -57,27 +59,27 @@
   ].join(';'));
 
   function onWindowMouseDown(_e: MouseEvent) {
-    dispatch('focus', { windowId });
+    onFocus?.({ windowId });
   }
 
-  function onDragStart(e: MouseEvent) {
+  function handleDragStart(e: MouseEvent) {
     if (isMaximized) return;
-    dispatch('dragstart', { windowId, event: e });
+    onDragstart?.({ windowId, event: e });
   }
 
-  function onResizeStart(handle: string, e: MouseEvent) {
+  function handleResizeStart(handle: string, e: MouseEvent) {
     e.stopPropagation();
-    dispatch('resizestart', { windowId, handle, event: e });
+    onResizestart?.({ windowId, handle, event: e });
   }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   id="window-{windowId}"
   class="os-window os-glass-shadow-window"
   class:state-closing={state === 'closing'}
   style={windowStyle}
   onmousedown={onWindowMouseDown}
+  onkeydown={(e) => { if (e.key === 'Escape') onClose?.({ windowId }); }}
   role="dialog"
   aria-label={title}
   tabindex="-1"
@@ -85,10 +87,10 @@
   <TitleBar
     {title}
     {isDraggable}
-    on:close={() => dispatch('close', { windowId })}
-    on:minimize={() => dispatch('minimize', { windowId })}
-    on:maximize={() => dispatch('maximize', { windowId })}
-    on:dragstart={(e) => onDragStart(e.detail)}
+    onClose={() => onClose?.({ windowId })}
+    onMinimize={() => onMinimize?.({ windowId })}
+    onMaximize={() => onMaximize?.({ windowId })}
+    onDragstart={(e) => handleDragStart(e)}
   />
 
   <div class="window-content">
@@ -97,12 +99,15 @@
 
   {#if isResizable && !isMaximized}
     {#each RESIZE_HANDLES as handle}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <!-- Resize handles are interactive elements but implemented as div for positioning -->
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <div
         class="resize-handle resize-{handle}"
         style="cursor: {HANDLE_CURSOR[handle]}"
-        onmousedown={(e) => onResizeStart(handle, e)}
-        role="presentation"
+        onmousedown={(e) => handleResizeStart(handle, e)}
+        role="region"
+        aria-label="Resize window from {handle} edge"
+        aria-roledescription="resize handle"
       ></div>
     {/each}
   {/if}

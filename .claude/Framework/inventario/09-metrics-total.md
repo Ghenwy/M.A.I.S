@@ -28,7 +28,7 @@
 |------------|---------------|-------|
 | .claude/agents/ | 37 | 34 agents + CLAUDE.md + README + escalation-matrix + index |
 | .claude/commands/ | 14 | 12 commands + CLAUDE.md + README |
-| .claude/skills/ | 120+ | 37 skills + subdirs con refs |
+| .claude/skills/ | 90+ | 30 skills + subdirs con refs |
 | .claude/core/scripts/ | 138 | 34 categorias + 1 root |
 | .claude/core/context/ | 14 | cascade system v2 |
 | .claude/core/cleanCode/ | 26 | 26 perfiles lenguaje |
@@ -68,15 +68,14 @@
 
 | Categoria | Cantidad |
 |-----------|----------|
-| Frontend | 4 |
-| Backend | 2 |
-| Languages | 5 |
+| Frontend | 2 |
+| Backend | 1 |
+| Languages | 3 |
 | Architecture | 3 |
-| Ops | 3 |
-| Research/Planning | 5 |
-| Automation/Tooling | 12 |
-| Other | 3 |
-| **Total** | **37** |
+| Ops | 2 |
+| Research/Planning | 3 |
+| Automation/Tooling | 16 |
+| **Total** | **30** |
 
 ### Commands
 
@@ -262,7 +261,7 @@
 | **Scripts core/** | 243 | OPTIMO |
 | **Dependencias** | 7 | MINIMO (5 para Telegram) |
 | **Agents** | 34 | COMPLETO |
-| **Skills** | 37 | COMPLETO |
+| **Skills** | 30 | COMPLETO |
 | **Commands** | 14 | COMPLETO |
 | **CleanCode profiles** | 26 | COMPLETO |
 | **Memory entries** | 42 | OPERATIVO |
@@ -291,7 +290,7 @@
 
 | Aspecto | v10.0.0 | v10.3.2 (actual) | Proyeccion v11 |
 |---------|---------|-------------------|----------------|
-| Skills | 32 | 37 | 40+ |
+| Skills | 32 | 30 | 35+ |
 | Commands | 8 | 14 | 15+ |
 | Scripts | 72 | 243 | 250+ |
 | Research completados | 4/9 | 5/9 | 7/9 |

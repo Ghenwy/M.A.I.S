@@ -17,6 +17,7 @@ import type { Plugin } from 'vite';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
+import { registerWsServer } from './server-registry';
 
 // AP-SEC-010: Zod validation schemas for WebSocket messages
 const inputMessageSchema = z.object({
@@ -37,6 +38,9 @@ export function vitePtyPlugin(): Plugin {
     name: 'mais-webos-pty',
     configureServer(server) {
       const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+
+      // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)
+      registerWsServer(wss);
 
       server.httpServer?.on('upgrade', (req, socket, head) => {
         const url = new URL(req.url || '/', `http://${req.headers.host}`);
@@ -113,8 +117,8 @@ export function vitePtyPlugin(): Plugin {
                 ws.send(`\r\n[PTY] Invalid message format: ${validated.error.issues.map((e: { message: string }) => e.message).join(', ')}\r\n`);
               }
             } catch {
-              // Non-JSON: legacy support - treat as raw input (backward compatibility)
-              pty.write(rawStr);
+              // C-07 fix: Non-JSON messages are silently ignored.
+              // Legacy raw-string protocol removed — writing unvalidated input to PTY is a security bypass.
             }
           });
 

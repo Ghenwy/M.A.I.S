@@ -1,9 +1,14 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { SyntaxHighlighter } from './SyntaxHighlighter';
   import { BracketMatcher, type BracketMatch } from './BracketMatcher';
   import { type Tab, detectLanguage, createTab, getIndentation } from './TabManager';
   import FindReplace from './FindReplace.svelte';
+  import TabBar from './components/TabBar.svelte';
+  import StatusBar from './components/StatusBar.svelte';
+  import Toolbar from './components/Toolbar.svelte';
+  import GoToLineBar from './components/GoToLineBar.svelte';
+  import ConfirmCloseDialog from './components/ConfirmCloseDialog.svelte';
   import type { VirtualFileSystem } from '../../vfs/types';
 
   interface Props {
@@ -38,6 +43,14 @@
       openFile(filePath);
     } else {
       createNewTab();
+    }
+  });
+
+  // M-15 fix: clear debounce timer on unmount to prevent memory leak.
+  onDestroy(() => {
+    if (undoDebounceTimer) {
+      clearTimeout(undoDebounceTimer);
+      undoDebounceTimer = null;
     }
   });
 
@@ -316,74 +329,22 @@
 </script>
 
 <div class="text-editor">
-  <div class="toolbar">
-    <button
-      onclick={createNewTab}
-      title="New tab (Ctrl+N)"
-      class="toolbar-btn"
-    >
-      + New
-    </button>
-    <button
-      onclick={handleUndo}
-      disabled={!canUndo()}
-      title="Undo (Ctrl+Z)"
-      class="toolbar-btn"
-    >
-      Undo
-    </button>
-    <button
-      onclick={handleRedo}
-      disabled={!canRedo()}
-      title="Redo (Ctrl+Y)"
-      class="toolbar-btn"
-    >
-      Redo
-    </button>
-    <button
-      onclick={() => (showFindReplace = !showFindReplace)}
-      title="Find/Replace (Ctrl+F)"
-      class="toolbar-btn"
-    >
-      Find
-    </button>
-    <button
-      onclick={handleSave}
-      title="Save (Ctrl+S)"
-      class="toolbar-btn"
-    >
-      Save
-    </button>
-  </div>
+  <Toolbar
+    onNewTab={createNewTab}
+    onUndo={handleUndo}
+    onRedo={handleRedo}
+    onFind={() => (showFindReplace = !showFindReplace)}
+    onSave={handleSave}
+    canUndo={canUndo()}
+    canRedo={canRedo()}
+  />
 
-  <div class="tabs">
-    {#each tabs as tab (tab.id)}
-      <div
-        class="tab"
-        class:active={activeTabId === tab.id}
-        onclick={() => switchTab(tab.id)}
-        onkeydown={(e) => e.key === 'Enter' && switchTab(tab.id)}
-        role="tab"
-        aria-selected={activeTabId === tab.id}
-        tabindex={activeTabId === tab.id ? 0 : -1}
-      >
-        <span class="tab-name">
-          {tab.name}
-          {#if tab.isDirty}<span class="dirty">*</span>{/if}
-        </span>
-        <button
-          class="tab-close"
-          onclick={(e) => {
-            e.stopPropagation();
-            requestCloseTab(tab.id);
-          }}
-          title="Close tab"
-        >
-          x
-        </button>
-      </div>
-    {/each}
-  </div>
+  <TabBar
+    tabs={tabs}
+    {activeTabId}
+    onSwitchTab={switchTab}
+    onCloseTab={requestCloseTab}
+  />
 
   {#if showFindReplace}
     <FindReplace
@@ -394,32 +355,19 @@
   {/if}
 
   {#if showGoToLine}
-    <div class="goto-bar">
-      <label class="goto-label" for="goto-input">Go to Line:</label>
-      <input
-        id="goto-input"
-        type="number"
-        min="1"
-        bind:value={goToLineValue}
-        onkeydown={(e) => { if (e.key === 'Enter') handleGoToLineSubmit(); if (e.key === 'Escape') { showGoToLine = false; } }}
-        class="goto-input"
-        placeholder="Line number"
-      />
-      <button class="toolbar-btn" onclick={handleGoToLineSubmit}>Go</button>
-      <button class="toolbar-btn" onclick={() => { showGoToLine = false; }}>Cancel</button>
-    </div>
+    <GoToLineBar
+      value={goToLineValue}
+      onValueChange={(v) => { goToLineValue = v; }}
+      onSubmit={handleGoToLineSubmit}
+      onClose={() => { showGoToLine = false; }}
+    />
   {/if}
 
   {#if confirmCloseTabId}
-    <div class="confirm-overlay">
-      <div class="confirm-dialog">
-        <p class="confirm-msg">Unsaved changes will be lost. Close tab?</p>
-        <div class="confirm-actions">
-          <button class="toolbar-btn confirm-btn--danger" onclick={() => doCloseTab(confirmCloseTabId!)}>Discard & Close</button>
-          <button class="toolbar-btn" onclick={cancelCloseTab}>Cancel</button>
-        </div>
-      </div>
-    </div>
+    <ConfirmCloseDialog
+      onConfirm={() => doCloseTab(confirmCloseTabId!)}
+      onCancel={cancelCloseTab}
+    />
   {/if}
 
   <div class="editor-container">
@@ -441,11 +389,11 @@
           <!-- Code area: overlay + textarea stacked -->
           <div class="code-area">
             <!-- Syntax highlight overlay (pointer-events: none, sits on top) -->
-            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
             <pre
               class="syntax-overlay"
               bind:this={syntaxOverlayElement}
               aria-hidden="true"
+              role="presentation"
             >{@html getHighlightedHtml(activeTab.content)}</pre>
 
             <!-- Transparent textarea for input -->
@@ -468,24 +416,16 @@
   </div>
 
   <!-- Status bar -->
-  <div class="editor-status-bar">
-    <span class="status-cursor">Ln {cursorLine}, Col {cursorCol}</span>
-    <span class="status-sep">|</span>
-    {#if activeTabId}
-      {@const activeTab = tabs.find((t) => t.id === activeTabId)}
-      {#if activeTab}
-        <span class="status-lines">{getTotalLines(activeTab.content)} lines</span>
-        <span class="status-sep">|</span>
-        <span class="status-lang">{activeTab.language}</span>
-        <span class="status-sep">|</span>
-      {/if}
-    {/if}
-    <span class="status-encoding">UTF-8</span>
-    {#if bracketMatch}
-      <span class="status-sep">|</span>
-      <span class="status-bracket">Bracket: {bracketMatch.open}:{bracketMatch.close}</span>
-    {/if}
-  </div>
+  {#if activeTabId}
+    {@const activeTab = tabs.find((t) => t.id === activeTabId)}
+    <StatusBar
+      {cursorLine}
+      {cursorCol}
+      totalLines={activeTab ? getTotalLines(activeTab.content) : 0}
+      language={activeTab?.language ?? 'text'}
+      bracketMatch={bracketMatch ?? null}
+    />
+  {/if}
 </div>
 
 <style>
@@ -497,100 +437,6 @@
     background: var(--os-surface-base);
     font-family: var(--os-font-ui);
     color: var(--os-text-primary);
-  }
-
-  .toolbar {
-    display: flex;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2);
-    background: var(--os-surface-soft);
-    border-bottom: 1px solid var(--os-border-default);
-    flex-shrink: 0;
-  }
-
-  .toolbar-btn {
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-accent);
-    color: var(--os-accent-on);
-    border: none;
-    border-radius: var(--os-radius-sm);
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    font-weight: var(--os-weight-medium);
-    transition:
-      background-color var(--os-dur-fast) var(--os-ease-default),
-      opacity var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .toolbar-btn:hover:not(:disabled) {
-    background: var(--os-accent-hover);
-  }
-
-  .toolbar-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-
-  .tabs {
-    display: flex;
-    gap: var(--os-space-1);
-    padding: var(--os-space-2);
-    background: var(--os-surface-soft);
-    border-bottom: 1px solid var(--os-border-default);
-    overflow-x: auto;
-    flex-shrink: 0;
-  }
-
-  .tab {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-surface-sunken);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    cursor: pointer;
-    transition:
-      background-color var(--os-dur-fast) var(--os-ease-default),
-      border-color var(--os-dur-fast) var(--os-ease-default);
-    user-select: none;
-  }
-
-  .tab:hover {
-    background: var(--os-surface-raised);
-  }
-
-  .tab.active {
-    background: var(--os-accent);
-    color: var(--os-accent-on);
-    border-color: var(--os-accent);
-  }
-
-  .tab-name {
-    font-size: var(--os-text-sm);
-    white-space: nowrap;
-  }
-
-  .dirty {
-    color: var(--os-warning);
-    font-size: var(--os-text-xs);
-    margin-left: 2px;
-  }
-
-  .tab-close {
-    padding: 0;
-    width: 20px;
-    height: 20px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-size: var(--os-text-sm);
-    color: inherit;
-    transition: opacity var(--os-dur-fast) var(--os-ease-default);
-  }
-
-  .tab-close:hover {
-    opacity: 0.7;
   }
 
   .editor-container {
@@ -700,116 +546,4 @@
     box-shadow: inset 0 0 0 2px var(--os-border-focus);
   }
 
-  /* Status bar */
-  .editor-status-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: 2px var(--os-space-3);
-    background: var(--os-surface-soft);
-    border-top: 1px solid var(--os-border-default);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-xs);
-    color: var(--os-text-secondary);
-    flex-shrink: 0;
-    user-select: none;
-  }
-
-  .status-sep {
-    opacity: 0.4;
-  }
-
-  .status-lang {
-    font-weight: var(--os-weight-medium);
-    color: var(--os-accent);
-  }
-
-  /* ── Go-to-line bar ── */
-  .goto-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3);
-    background: var(--os-surface-raised);
-    border-bottom: 1px solid var(--os-border-default);
-    flex-shrink: 0;
-  }
-
-  .goto-label {
-    font-size: var(--os-text-sm);
-    color: var(--os-text-secondary);
-    white-space: nowrap;
-  }
-
-  .goto-input {
-    width: 80px;
-    padding: var(--os-space-1) var(--os-space-2);
-    background: var(--os-surface-base);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-sm);
-    color: var(--os-text-primary);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-sm);
-    /* outline suppressed: :focus-visible provides box-shadow ring below (WCAG 2.4.7) */
-    outline: none;
-  }
-
-  .goto-input:focus {
-    border-color: var(--os-accent);
-  }
-
-  .goto-input:focus-visible {
-    /* WCAG 2.4.7: visible focus indicator for keyboard users */
-    border-color: var(--os-accent);
-    box-shadow: var(--os-shadow-focus);
-  }
-
-  /* ── Close confirmation overlay ── */
-  .confirm-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: var(--z-modal-backdrop);
-  }
-
-  .confirm-dialog {
-    background: var(--os-surface-raised);
-    border: 1px solid var(--os-border-default);
-    border-radius: var(--os-radius-md);
-    padding: var(--os-space-4);
-    min-width: 260px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--os-space-3);
-  }
-
-  .confirm-msg {
-    margin: 0;
-    font-size: var(--os-text-sm);
-    color: var(--os-text-primary);
-  }
-
-  .confirm-actions {
-    display: flex;
-    gap: var(--os-space-2);
-    justify-content: flex-end;
-  }
-
-  .confirm-btn--danger {
-    /* AP-STY-003 exception: !important required to override .confirm-btn background
-     * set by the shared confirm dialog pattern. Specificity increase not viable
-     * without HTML restructure. Justified 2026-03-12. */
-    background: var(--os-error, #e53e3e) !important;
-  }
-
-  .confirm-btn--danger:hover {
-    opacity: 0.85;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tab, .toolbar-btn, .confirm-btn { transition: none; }
-  }
 </style>

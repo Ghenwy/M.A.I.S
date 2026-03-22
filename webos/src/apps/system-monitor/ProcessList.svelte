@@ -71,7 +71,7 @@
   </div>
 
   <div class="table-wrapper">
-    <table class="process-table">
+    <table class="process-table" aria-label="Process list">
       <thead>
         <tr>
           <th class="col-pid">PID</th>
@@ -100,7 +100,7 @@
             </td>
             <td class="col-action">
               {#if process.pid !== '1' && process.pid !== '2'}
-                <button class="kill-btn" onclick={() => onKillProcess?.(process.pid)} title="Kill process">
+                <button class="kill-btn" onclick={() => onKillProcess?.(process.pid)} title="Kill process" aria-label="Kill process {process.name}">
                   ✕
                 </button>
               {:else}

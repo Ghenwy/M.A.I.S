@@ -1,0 +1,54 @@
+{
+  "runId": "audit-2026-03-17T13-05-13-118i7b",
+  "timestamp": "2026-03-17T13:05:13.579Z",
+  "scope": {
+    "type": "webos",
+    "paths": [
+      "webos/src"
+    ],
+    "excludePatterns": [
+      "node_modules",
+      "__tests__",
+      "*.test.ts"
+    ]
+  },
+  "options": {
+    "deepAnalysis": false,
+    "llmAnalysis": false,
+    "generateReport": true,
+    "format": "json"
+  },
+  "duration": 1,
+  "status": "completed",
+  "progress": 100,
+  "healthScore": {
+    "overall": 76,
+    "grade": "C",
+    "dimensions": {
+      "tokens": 50,
+      "cleanCode": 93,
+      "quality": 22,
+      "security": 100
+    }
+  },
+  "findings": [],
+  "summary": {
+    "totalFindings": 0,
+    "bySeverity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0
+    },
+    "byCategory": {
+      "token": 0,
+      "cleancode": 0,
+      "quality": 0,
+      "security": 0,
+      "gap": 0,
+      "drift": 0
+    }
+  },
+  "remediation": [],
+  "generatedAt": "2026-03-17T13:05:13.579Z"
+}

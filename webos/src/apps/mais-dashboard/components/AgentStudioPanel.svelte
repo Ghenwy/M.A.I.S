@@ -3,6 +3,8 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { buildStudioPanelModel, type AgentStudioSummaryPayload } from '../studio-panel-model';
+  import IterationsTab from './IterationsTab.svelte';
+  import SignalsTab from './SignalsTab.svelte';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -181,85 +183,9 @@
             {/each}
           </div>
         {:else if activeSubTab === 'iterations'}
-          <div class="iteration-grid">
-            {#each model.iterationPanels as panel}
-              <article class="iteration-panel">
-                <div class="section-header">
-                  <div>
-                    <h4>{panel.label}</h4>
-                    <p class="status-text">{panel.statusLabel}</p>
-                  </div>
-                </div>
-
-                {#if panel.rows.length > 0}
-                  <div class="table-wrap">
-                    <table class="iteration-table">
-                      <thead>
-                        <tr>
-                          <th>Iter</th>
-                          <th>Version</th>
-                          <th>Pass</th>
-                          <th>Timestamp</th>
-                          <th>Origin</th>
-                          <th>Conf</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {#each panel.rows as row}
-                          <tr>
-                            <td>{row.iteration}</td>
-                            <td>{row.version}</td>
-                            <td>{row.passRate}</td>
-                            <td>{row.timestamp}</td>
-                            <td>{row.origin}</td>
-                            <td>{row.confidence}</td>
-                          </tr>
-                        {/each}
-                      </tbody>
-                    </table>
-                  </div>
-                {:else}
-                  <p class="empty-copy">No iteration data available.</p>
-                {/if}
-
-                {#if panel.warnings.length > 0}
-                  <ul class="warning-list">
-                    {#each panel.warnings as warning}
-                      <li>{warning}</li>
-                    {/each}
-                  </ul>
-                {/if}
-              </article>
-            {/each}
-          </div>
+          <IterationsTab panels={model.iterationPanels} />
         {:else if activeSubTab === 'signals'}
-          <div class="signal-grid">
-            {#each model.signalPanels as panel}
-              <article class="signal-card">
-                <div class="section-header">
-                  <div>
-                    <h4>{panel.label}</h4>
-                    <p class="status-text">{panel.statusLabel}</p>
-                  </div>
-                </div>
-                <div class="signal-list">
-                  {#each panel.items as item}
-                    <div class="signal-row">
-                      <span class="metric-label">{item.label}</span>
-                      <span class="metric-value">{item.value}</span>
-                    </div>
-                  {/each}
-                </div>
-                {#if panel.warnings.length > 0}
-                  <ul class="warning-list">
-                    {#each panel.warnings as warning}
-                      <li>{warning}</li>
-                    {/each}
-                  </ul>
-                {/if}
-              </article>
-            {/each}
-          </div>
+          <SignalsTab panels={model.signalPanels} />
         {/if}
       </div>
     {/if}
@@ -347,8 +273,8 @@
 
   .sub-tab.active {
     color: var(--mais-green);
-    border-color: rgba(34, 197, 94, 0.35);
-    background: rgba(34, 197, 94, 0.10);
+    border-color: var(--os-halo-success);
+    background: var(--os-success-subtle);
   }
 
   .card-body {
@@ -367,24 +293,20 @@
 
   .warning-chip {
     font-size: 0.75rem;
-    color: #fbbf24;
-    background: rgba(251, 191, 36, 0.12);
-    border: 1px solid rgba(251, 191, 36, 0.25);
+    color: var(--os-warning-text);
+    background: var(--os-warning-subtle);
+    border: 1px solid var(--os-wash-warning);
     border-radius: 999px;
     padding: 0.25rem 0.6rem;
   }
 
-  .studio-overview-grid,
-  .iteration-grid,
-  .signal-grid {
+  .studio-overview-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--mais-space-4);
   }
 
   .workspace-card,
-  .iteration-panel,
-  .signal-card,
   .sk-card {
     background: var(--mais-bg-elevated);
     border: 1px solid var(--db-border);
@@ -392,8 +314,7 @@
     padding: var(--mais-space-4);
   }
 
-  .workspace-card-header,
-  .section-header {
+  .workspace-card-header {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -401,9 +322,7 @@
     margin-bottom: var(--mais-space-3);
   }
 
-  .workspace-card h4,
-  .iteration-panel h4,
-  .signal-card h4 {
+  .workspace-card h4 {
     margin: 0;
     font-size: var(--mais-text-base);
     color: var(--db-text);
@@ -421,19 +340,17 @@
     padding: 0.2rem 0.6rem;
     border-radius: 999px;
     color: var(--mais-green);
-    background: rgba(34, 197, 94, 0.10);
-    border: 1px solid rgba(34, 197, 94, 0.2);
+    background: var(--os-success-subtle);
+    border: 1px solid var(--os-wash-success);
     white-space: nowrap;
   }
 
-  .metric-grid,
-  .signal-list {
+  .metric-grid {
     display: grid;
     gap: 0.65rem;
   }
 
-  .metric-row,
-  .signal-row {
+  .metric-row {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -483,36 +400,10 @@
     color: var(--db-text);
   }
 
-  .table-wrap {
-    overflow-x: auto;
-  }
-
-  .iteration-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.78rem;
-  }
-
-  .iteration-table th,
-  .iteration-table td {
-    text-align: left;
-    padding: 0.55rem 0.45rem;
-    border-bottom: 1px solid var(--db-border-sub);
-    color: var(--db-text);
-    white-space: nowrap;
-  }
-
-  .iteration-table th {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--db-text-mute);
-  }
-
-  .warning-list {
+.warning-list {
     margin: var(--mais-space-3) 0 0;
     padding-left: 1rem;
-    color: #fbbf24;
+    color: var(--os-warning-text);
     font-size: 0.75rem;
   }
 
@@ -532,13 +423,7 @@
   }
 
   .state-error {
-    color: #fca5a5;
-  }
-
-  .empty-copy {
-    margin: 0;
-    color: var(--db-text-mute);
-    font-size: 0.8rem;
+    color: var(--os-error);
   }
 
   .sk-wrap {
@@ -567,8 +452,6 @@
 
   @media (max-width: 920px) {
     .studio-overview-grid,
-    .iteration-grid,
-    .signal-grid,
     .studio-delta-strip {
       grid-template-columns: 1fr;
     }

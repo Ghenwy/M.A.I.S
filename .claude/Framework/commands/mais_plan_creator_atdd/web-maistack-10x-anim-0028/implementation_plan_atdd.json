@@ -1,0 +1,522 @@
+{
+  "metadata": {
+    "project_id": "web-maistack-10x-anim-0028",
+    "parent_prd": "web-maistack-10x-0028",
+    "source_doc": ".claude/Framework/docs/ai/maistack/10x/session-02.md",
+    "title": "MaiStack Animation & Motion Layer - 10 Features ATDD Plan",
+    "version": "1.0.0",
+    "methodology": "ATDD",
+    "scope": "MVP+",
+    "scope_factor": "alto",
+    "architecture": "hexagonal (established)",
+    "stack": ["Svelte 5 (runes)", "TypeScript 5.6 (strict)", "CSS Custom Properties", "svelte/motion (spring)", "svelte/transition (fly, slide)"],
+    "generated_by": "mais_tech_excell",
+    "generated_at": "2026-03-18T00:00:00Z",
+    "branch": "feature/MaiStack",
+    "target_branch": "master"
+  },
+  "complexity_assessment": {
+    "score": 62,
+    "level": "high",
+    "breakdown": {
+      "use_case": 10,
+      "architecture": 5,
+      "stack": 8,
+      "integration": 15,
+      "data": 4,
+      "cross_file_deps": 20
+    },
+    "justification": "10 features across 14 source files. 4 ordering dependencies (Gem-11 before Gem-13/Gem-15, GC-3 before MR-5). spring() is new to codebase. IntersectionObserver coexistence requires care. Mostly CSS/Svelte transition work with low architectural risk but high coordination risk."
+  },
+  "dependency_graph": {
+    "ordering_constraints": [
+      {
+        "id": "DEP-01",
+        "before": "Gem-11",
+        "after": ["Gem-13", "Gem-15"],
+        "reason": "Gem-11 migrates --os-* tokens in ToolTrace.svelte and session-browser.css. Gem-13 modifies ToolTrace chevron. Gem-15 wires ToolTrace into MessageBubble. Token migration must land first to avoid merge conflicts."
+      },
+      {
+        "id": "DEP-02",
+        "before": "GC-3",
+        "after": ["MR-5"],
+        "reason": "GC-3 replaces transition:slide container in AgentDispatch.svelte with spring(). MR-5 adds transition:fly to children inside that same container. Container change must be stable before child transitions."
+      },
+      {
+        "id": "DEP-03",
+        "before": "Gem-12",
+        "after": [],
+        "reason": "Gem-12 is pure hygiene (keyframe dedup). No downstream deps but should go early to avoid editing files with stale keyframe refs."
+      },
+      {
+        "id": "DEP-04",
+        "before": "Gem-11",
+        "after": ["Gem-18"],
+        "reason": "Gem-18 replaces CSS ms-bounce in ThinkingIndicator with spring(). Gem-11 migrates hardcoded timing tokens in the same file. Token migration first."
+      }
+    ],
+    "independent_clusters": [
+      {
+        "cluster": "A",
+        "features": ["Gem-19", "Gem-20"],
+        "file": "ChatPanel.svelte",
+        "note": "Both modify ChatPanel but at different line ranges (L211-219 vs L162-186). Can be done in sequence within same subphase."
+      },
+      {
+        "cluster": "B",
+        "features": ["MR-7"],
+        "file": "MessageBubble.svelte",
+        "note": "Independent of all other features. Only touches MessageBubble + CSS."
+      }
+    ]
+  },
+  "known_risks": [
+    {
+      "id": "RISK-01",
+      "description": "spring() from svelte/motion has never been used in MaiStack. GC-3 and Gem-18 introduce the pattern for the first time.",
+      "severity": "MEDIUM",
+      "mitigation": "Create a minimal spring() smoke test before full integration. Verify svelte/motion is tree-shakeable and does not inflate bundle."
+    },
+    {
+      "id": "RISK-02",
+      "description": "Gem-17 (PRM Gap Fix for Svelte JS transitions) was DROPPED. New Svelte JS transitions (GC-3 spring, MR-5 fly, Gem-19 fly) will NOT respect prefers-reduced-motion.",
+      "severity": "LOW",
+      "mitigation": "Documented a11y debt. Can be addressed in a follow-up session with a Svelte action that reads PRM media query and sets spring stiffness=1/damping=1 (instant)."
+    },
+    {
+      "id": "RISK-03",
+      "description": "ChatPanel has ResizeObserver (L115-123) calling scrollToBottom. MR-7 adds IntersectionObserver per-message. Must not interfere with existing scroll mechanics.",
+      "severity": "MEDIUM",
+      "mitigation": "MR-7 uses fire-once observers that disconnect after triggering. No overlap with ResizeObserver. Test scrollToBottom still works after MR-7."
+    },
+    {
+      "id": "RISK-04",
+      "description": "MR-10 (Tool Chip Expand) was DROPPED. Gem-15 wires ToolTrace in MessageBubble instead of AgentDispatch.",
+      "severity": "LOW",
+      "mitigation": "Integration point changed from AgentDispatch to MessageBubble. ToolTrace accepts same ToolUse prop regardless of parent."
+    },
+    {
+      "id": "RISK-05",
+      "description": "EditDiffGroup.svelte has dead CSS rotation code at L224/L227-229. Gem-13 must clean this up, not leave orphan rules.",
+      "severity": "LOW",
+      "mitigation": "Gem-13 acceptance test explicitly checks dead CSS is removed."
+    }
+  ],
+  "dropped_features": [
+    {
+      "id": "Gem-17",
+      "title": "PRM Gap Fix for Svelte Transitions",
+      "reason": "New Svelte JS transitions (spring, fly) bypass the CSS prefers-reduced-motion blanket in maistack.css L285-294. Fixing requires a Svelte action wrapper pattern. Deferred as conscious a11y debt.",
+      "a11y_debt": true
+    },
+    {
+      "id": "MR-10",
+      "title": "Tool Chip Expand/Collapse in AgentDispatch",
+      "reason": "Gem-15 wires ToolTrace.svelte in MessageBubble instead. The tool call inspection is still delivered, just in a different integration point."
+    },
+    {
+      "id": "Gem-16",
+      "title": "SessionBrowser Modal Entrance",
+      "reason": "Not in the 10-feature scope for this plan. Can be added as a follow-up."
+    },
+    {
+      "id": "GC-4",
+      "title": "Conversation Scroll Choreography",
+      "reason": "Not in the 10-feature scope for this plan. Partially covered by MR-7 (scroll-driven reveal)."
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-CORE-001",
+      "feature": "Gem-11",
+      "title": "Token Consolidation",
+      "priority": "P0",
+      "given": "ToolTrace.svelte has 12+ --os-* token refs in its style block (L85-177), session-browser.css has 30+ --os-* refs, ThinkingIndicator.svelte has hardcoded 0.24s transitions (L105)",
+      "when": "Developer runs Gem-11 migration",
+      "then": [
+        "Zero --os-* token references remain in ToolTrace.svelte style block",
+        "Zero --os-* token references remain in session-browser.css",
+        "All --os-* tokens replaced with equivalent --ms-* tokens per mapping: --os-surface -> --ms-surface-1, --os-border -> --ms-border-soft, --os-bg -> --ms-surface-0, --os-text-secondary -> --ms-text-label, --os-text -> --ms-text-body, --os-accent -> --ms-accent-warm, --os-warning -> --ms-warning, --os-error -> --ms-error, --os-info -> --ms-info, --os-shadow-base -> --ms-shadow-base",
+        "Zero hardcoded timing values (0.1s, 0.15s, 0.24s) remain in migrated files",
+        "ThinkingIndicator.svelte L105 uses var(--ms-dur-base) var(--ms-ease-standard) instead of 0.24s ease",
+        "Visual appearance unchanged (tokens map to same computed values)",
+        "npm run build passes with zero errors",
+        "npm run check passes with zero type errors"
+      ]
+    },
+    {
+      "id": "AC-CORE-002",
+      "feature": "Gem-12",
+      "title": "Keyframe Deduplication",
+      "priority": "P0",
+      "given": "4 duplicate @keyframes exist: spin (PipelinePanel L306), smc-spin (sidebar.css L506), pulse (RunPanel L257), pulse (ProjectHealthPanel L164)",
+      "when": "Developer runs Gem-12 deduplication",
+      "then": [
+        "Zero @keyframes spin blocks in PipelinePanel.svelte",
+        "Zero @keyframes smc-spin blocks in sidebar.css",
+        "Zero @keyframes pulse blocks in RunPanel.svelte",
+        "Zero @keyframes pulse blocks in ProjectHealthPanel.svelte",
+        "PipelinePanel animation property references ms-rotate instead of spin",
+        "sidebar.css animation property references ms-rotate instead of smc-spin",
+        "RunPanel animation property references ms-pulse instead of pulse",
+        "ProjectHealthPanel animation property references ms-pulse instead of pulse",
+        "ms-bounce (ThinkingIndicator), ms-tick-pop (agent-dispatch.css), ps-slide-in (ProviderSettings) are NOT touched",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-003",
+      "feature": "Gem-13",
+      "title": "Chevron Rotation Fix",
+      "priority": "P1",
+      "given": "ToolTrace.svelte L55 swaps Unicode chars for chevron, EditDiffGroup.svelte L89-91 swaps Unicode chars with dead CSS rotation at L224/L227-229",
+      "when": "Developer replaces Unicode swap with CSS transform:rotate(180deg)",
+      "then": [
+        "ToolTrace.svelte uses a single fixed Unicode character instead of ternary swap",
+        "ToolTrace.svelte chevron has CSS transition: transform var(--ms-dur-fast) var(--ms-ease-standard)",
+        "ToolTrace.svelte chevron rotates 180deg when expanded via class toggle",
+        "EditDiffGroup.svelte uses a single fixed Unicode character instead of ternary swap",
+        "EditDiffGroup.svelte dead CSS rotation at L224/L227-229 is replaced with working rotate(180deg)",
+        "Chevron element has display:inline-block (required for transform)",
+        "Both chevrons are aria-hidden='true'",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-004",
+      "feature": "Gem-19",
+      "title": "Scroll-to-Bottom Button Fly",
+      "priority": "P1",
+      "given": "ChatPanel.svelte L211-219 has a Latest scroll-to-bottom button inside an {#if} block with no transition",
+      "when": "Developer adds transition:fly to the button",
+      "then": [
+        "Scroll-to-bottom button uses transition:fly={{y:16, duration:240}} from svelte/transition",
+        "Button flies in from below (y:16) when appearing",
+        "Button flies out downward when disappearing",
+        "Duration is 240ms (matches --ms-dur-base)",
+        "Button functionality unchanged",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-005",
+      "feature": "Gem-20",
+      "title": "Empty State Entrance Animation",
+      "priority": "P1",
+      "given": "ChatPanel.svelte L162-186 has 4 empty state elements that mount instantly with no animation",
+      "when": "Developer adds staggered entrance animation",
+      "then": [
+        "Empty state uses CSS animation: ms-enter-soft from maistack.css",
+        "4 elements have stagger delays: 0ms, 80ms, 160ms, 240ms",
+        "Each element fades in and rises per ms-enter-soft keyframe",
+        "Animation uses var(--ms-dur-base) and var(--ms-ease-emphasized) tokens",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-006",
+      "feature": "Gem-15",
+      "title": "Wire ToolTrace.svelte in MessageBubble",
+      "priority": "P0",
+      "given": "ToolTrace.svelte (179 LOC) has zero imports. MessageBubble.svelte renders tool calls without detail view.",
+      "when": "Developer imports and renders ToolTrace in MessageBubble for assistant messages with tool_use",
+      "then": [
+        "ToolTrace is imported in MessageBubble.svelte",
+        "For assistant messages containing tool_use entries, ToolTrace renders below message content",
+        "ToolTrace receives each ToolUse object as its tool prop",
+        "ToolTrace collapsible toggle works",
+        "ToolTrace --os-* tokens have been migrated to --ms-* (by Gem-11)",
+        "MessageBubble LOC remains under 650",
+        "npm run build passes",
+        "npm run check passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-007",
+      "feature": "GC-3",
+      "title": "Spring-Physics Collapsibles",
+      "priority": "P0",
+      "given": "AgentDispatch.svelte L128 uses transition:slide. EditDiffGroup.svelte L97 uses transition:slide. Zero spring() usage in MaiStack.",
+      "when": "Developer replaces transition:slide with spring() from svelte/motion",
+      "then": [
+        "AgentDispatch.svelte imports spring from svelte/motion",
+        "AgentDispatch.svelte measures scrollHeight and animates via spring store (stiffness:0.15, damping:0.7)",
+        "EditDiffGroup.svelte imports spring and animates via spring store (same params)",
+        "Both remove transition:slide and cubicOut imports if unused",
+        "Spring animation overshoots slightly on open and settles naturally",
+        "Content overflow:hidden during animation",
+        "npm run build passes",
+        "npm run check passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-008",
+      "feature": "Gem-18",
+      "title": "Thinking Dots Spring",
+      "priority": "P1",
+      "given": "ThinkingIndicator.svelte L80-97 uses CSS @keyframes ms-bounce for 3 dots",
+      "when": "Developer replaces CSS bounce with 3 spring() stores",
+      "then": [
+        "ThinkingIndicator.svelte imports spring from svelte/motion",
+        "3 spring stores created with stagger 0/180/360ms",
+        "CSS @keyframes ms-bounce removed",
+        "Color shift preserved via CSS transition",
+        "Animation stops cleanly on unmount",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-009",
+      "feature": "MR-5",
+      "title": "Stagger Entrance for Lists",
+      "priority": "P1",
+      "given": "AgentDispatch {#each agents} L131 and EditDiffGroup {#each diffs} render all items simultaneously",
+      "when": "Developer adds transition:fly with staggered delays per item index",
+      "then": [
+        "AgentDispatch {#each} has idx, transition:fly with delay:Math.min(idx*60,360)",
+        "EditDiffGroup {#each} similarly adds stagger fly",
+        "fly imported from svelte/transition",
+        "Cards slide up from y:12 with 240ms duration",
+        "npm run build passes"
+      ]
+    },
+    {
+      "id": "AC-CORE-010",
+      "feature": "MR-7",
+      "title": "Scroll-Driven Reveal",
+      "priority": "P2",
+      "given": "MessageBubble renders with no entrance animation. ChatPanel has existing IntersectionObserver and ResizeObserver.",
+      "when": "Developer adds per-message IntersectionObserver fire-once reveal",
+      "then": [
+        "Each MessageBubble has IntersectionObserver (fire-once, disconnect after trigger)",
+        "rootMargin -40px triggers early",
+        "ms-enter-soft CSS class applied on intersection",
+        "Messages already in viewport get visible=true immediately",
+        "Existing ChatPanel observers NOT affected",
+        "npm run build passes"
+      ]
+    }
+  ],
+  "test_inventory": [
+    {"id": "AT-UNIT-001", "acceptance_criterion": "AC-CORE-001", "feature": "Gem-11", "title": "Zero --os-* tokens in ToolTrace.svelte", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-11-token-consolidation.test.ts"},
+    {"id": "AT-UNIT-002", "acceptance_criterion": "AC-CORE-001", "feature": "Gem-11", "title": "Zero --os-* tokens in session-browser.css", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-11-token-consolidation.test.ts"},
+    {"id": "AT-UNIT-003", "acceptance_criterion": "AC-CORE-001", "feature": "Gem-11", "title": "Zero hardcoded timing values in migrated files", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-11-token-consolidation.test.ts"},
+    {"id": "AT-UNIT-004", "acceptance_criterion": "AC-CORE-002", "feature": "Gem-12", "title": "Zero duplicate @keyframes in component files", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-12-keyframe-dedup.test.ts"},
+    {"id": "AT-UNIT-005", "acceptance_criterion": "AC-CORE-002", "feature": "Gem-12", "title": "Animation properties reference canonical names", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-12-keyframe-dedup.test.ts"},
+    {"id": "AT-UNIT-006", "acceptance_criterion": "AC-CORE-002", "feature": "Gem-12", "title": "Unique keyframes NOT touched", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-12-keyframe-dedup.test.ts"},
+    {"id": "AT-UNIT-007", "acceptance_criterion": "AC-CORE-003", "feature": "Gem-13", "title": "ToolTrace chevron uses CSS rotation not Unicode swap", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-13-chevron-rotation.test.ts"},
+    {"id": "AT-UNIT-008", "acceptance_criterion": "AC-CORE-003", "feature": "Gem-13", "title": "EditDiffGroup chevron uses CSS rotation, dead CSS removed", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-13-chevron-rotation.test.ts"},
+    {"id": "AT-UNIT-009", "acceptance_criterion": "AC-CORE-004", "feature": "Gem-19", "title": "Scroll button has transition:fly", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-19-scroll-fly.test.ts"},
+    {"id": "AT-UNIT-010", "acceptance_criterion": "AC-CORE-005", "feature": "Gem-20", "title": "Empty state has stagger animation delays", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-20-empty-entrance.test.ts"},
+    {"id": "AT-UNIT-011", "acceptance_criterion": "AC-CORE-005", "feature": "Gem-20", "title": "Empty state uses ms-enter-soft keyframe", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-20-empty-entrance.test.ts"},
+    {"id": "AT-UNIT-012", "acceptance_criterion": "AC-CORE-006", "feature": "Gem-15", "title": "ToolTrace imported in MessageBubble", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-15-wire-tooltrace.test.ts"},
+    {"id": "AT-UNIT-013", "acceptance_criterion": "AC-CORE-006", "feature": "Gem-15", "title": "ToolTrace rendered for tool_use messages", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-15-wire-tooltrace.test.ts"},
+    {"id": "AT-UNIT-014", "acceptance_criterion": "AC-CORE-007", "feature": "GC-3", "title": "AgentDispatch uses spring() not transition:slide", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gc-3-spring-collapsibles.test.ts"},
+    {"id": "AT-UNIT-015", "acceptance_criterion": "AC-CORE-007", "feature": "GC-3", "title": "EditDiffGroup uses spring() not transition:slide", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gc-3-spring-collapsibles.test.ts"},
+    {"id": "AT-UNIT-016", "acceptance_criterion": "AC-CORE-007", "feature": "GC-3", "title": "Spring parameters stiffness:0.15 damping:0.7", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gc-3-spring-collapsibles.test.ts"},
+    {"id": "AT-UNIT-017", "acceptance_criterion": "AC-CORE-008", "feature": "Gem-18", "title": "ThinkingIndicator uses spring() not CSS bounce", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-18-thinking-spring.test.ts"},
+    {"id": "AT-UNIT-018", "acceptance_criterion": "AC-CORE-008", "feature": "Gem-18", "title": "ThinkingIndicator has 3 spring stores with stagger", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/gem-18-thinking-spring.test.ts"},
+    {"id": "AT-UNIT-019", "acceptance_criterion": "AC-CORE-009", "feature": "MR-5", "title": "AgentDispatch {#each} has index and fly with delay", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-5-stagger-entrance.test.ts"},
+    {"id": "AT-UNIT-020", "acceptance_criterion": "AC-CORE-009", "feature": "MR-5", "title": "EditDiffGroup {#each} has index and fly with delay", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-5-stagger-entrance.test.ts"},
+    {"id": "AT-UNIT-021", "acceptance_criterion": "AC-CORE-009", "feature": "MR-5", "title": "Max stagger delay capped at 360ms", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-5-stagger-entrance.test.ts"},
+    {"id": "AT-UNIT-022", "acceptance_criterion": "AC-CORE-010", "feature": "MR-7", "title": "MessageBubble has IntersectionObserver fire-once", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-7-scroll-reveal.test.ts"},
+    {"id": "AT-UNIT-023", "acceptance_criterion": "AC-CORE-010", "feature": "MR-7", "title": "Reveal uses ms-enter-soft CSS animation", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-7-scroll-reveal.test.ts"},
+    {"id": "AT-UNIT-024", "acceptance_criterion": "AC-CORE-010", "feature": "MR-7", "title": "rootMargin includes -40px", "type": "UNIT", "initial_state": "RED", "file": "tests/unit/mr-7-scroll-reveal.test.ts"},
+    {"id": "AT-INTEGRATION-001", "acceptance_criterion": "AC-CORE-001", "feature": "Gem-11", "title": "Build succeeds after token migration", "type": "INTEGRATION", "initial_state": "RED", "file": "tests/integration/phase-1-hygiene.test.ts"},
+    {"id": "AT-INTEGRATION-002", "acceptance_criterion": "AC-CORE-007", "feature": "GC-3", "title": "Build succeeds after spring replacement", "type": "INTEGRATION", "initial_state": "RED", "file": "tests/integration/phase-4-springs.test.ts"},
+    {"id": "AT-INTEGRATION-003", "acceptance_criterion": "AC-CORE-006", "feature": "Gem-15", "title": "TypeScript check passes with ToolTrace wiring", "type": "INTEGRATION", "initial_state": "RED", "file": "tests/integration/phase-3-wiring.test.ts"},
+    {"id": "AT-INTEGRATION-004", "acceptance_criterion": "AC-CORE-009", "feature": "MR-5", "title": "Build succeeds with fly + spring coexistence", "type": "INTEGRATION", "initial_state": "RED", "file": "tests/integration/phase-5-stagger.test.ts"},
+    {"id": "AT-E2E-001", "acceptance_criterion": "AC-CORE-007", "feature": "GC-3", "title": "AgentDispatch spring animation renders", "type": "E2E", "initial_state": "RED", "file": "tests/e2e/spring-collapsibles.spec.ts"},
+    {"id": "AT-E2E-002", "acceptance_criterion": "AC-CORE-010", "feature": "MR-7", "title": "Messages reveal on scroll", "type": "E2E", "initial_state": "RED", "file": "tests/e2e/scroll-reveal.spec.ts"}
+  ],
+  "phases": [
+    {
+      "id": "PHASE-1",
+      "name": "ACCEPTANCE DEFINITION",
+      "weight": 15,
+      "subphases": [
+        {"id": "SP-1.1", "title": "Extract acceptance criteria from 10 features", "story_points": 3, "assigned_agent": "mais_tech_one", "secondary_agent": "mais_qa_one", "agent": "mais_tech_one"},
+        {"id": "SP-1.2", "title": "Map acceptance criteria to test types and files", "story_points": 2, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_tech_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-2",
+      "name": "TEST SCAFFOLDING (RED)",
+      "weight": 15,
+      "subphases": [
+        {"id": "SP-2.1", "title": "Scaffold unit tests for Hygiene (Gem-11, Gem-12)", "story_points": 3, "assigned_agent": "mais_front_one", "secondary_agent": "mais_qa_one", "agent": "mais_front_one"},
+        {"id": "SP-2.2", "title": "Scaffold unit tests for Quick Wins (Gem-13, Gem-19, Gem-20)", "story_points": 2, "assigned_agent": "mais_front_one", "secondary_agent": "mais_qa_one", "agent": "mais_front_one"},
+        {"id": "SP-2.3", "title": "Scaffold unit tests for Wiring (Gem-15)", "story_points": 2, "assigned_agent": "mais_front_one", "secondary_agent": "mais_qa_one", "agent": "mais_front_one"},
+        {"id": "SP-2.4", "title": "Scaffold unit tests for Springs (GC-3, Gem-18)", "story_points": 3, "assigned_agent": "mais_front_one", "secondary_agent": "mais_qa_one", "agent": "mais_front_one"},
+        {"id": "SP-2.5", "title": "Scaffold unit tests for Stagger+Reveal (MR-5, MR-7)", "story_points": 3, "assigned_agent": "mais_front_one", "secondary_agent": "mais_qa_one", "agent": "mais_front_one"},
+        {"id": "SP-2.6", "title": "Scaffold integration and E2E test stubs", "story_points": 2, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-3",
+      "name": "CORE IMPLEMENTATION (GREEN) - Hygiene",
+      "weight": 10,
+      "subphases": [
+        {"id": "SP-3.1", "title": "Gem-11: Migrate --os-* to --ms-* in ToolTrace.svelte", "story_points": 3, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/ToolTrace.svelte"]},
+        {"id": "SP-3.2", "title": "Gem-11: Migrate --os-* and hardcoded timings in session-browser.css", "story_points": 3, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/session-browser.css"]},
+        {"id": "SP-3.3", "title": "Gem-11: Migrate hardcoded timings in ThinkingIndicator.svelte", "story_points": 1, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/ThinkingIndicator.svelte"]},
+        {"id": "SP-3.4", "title": "Gem-12: Delete 4 duplicate @keyframes, update animation refs", "story_points": 2, "assigned_agent": "mais_front_worker_two", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_two", "files_modified": ["webos/src/apps/maistack/components/PipelinePanel.svelte", "webos/src/apps/maistack/components/sidebar.css", "webos/src/apps/maistack/components/RunPanel.svelte", "webos/src/apps/maistack/components/ProjectHealthPanel.svelte"]},
+        {"id": "SP-3.5", "title": "Integration: Build verification for Hygiene", "story_points": 1, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-4",
+      "name": "CORE IMPLEMENTATION (GREEN) - Quick Wins",
+      "weight": 8,
+      "subphases": [
+        {"id": "SP-4.1", "title": "Gem-13: CSS rotation in ToolTrace chevron", "story_points": 2, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/ToolTrace.svelte"]},
+        {"id": "SP-4.2", "title": "Gem-13: CSS rotation in EditDiffGroup + clean dead CSS", "story_points": 2, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/EditDiffGroup.svelte"]},
+        {"id": "SP-4.3", "title": "Gem-19: transition:fly on scroll-to-bottom button", "story_points": 1, "assigned_agent": "mais_front_worker_two", "secondary_agent": "mais_front_one", "agent": "mais_front_worker_two", "files_modified": ["webos/src/apps/maistack/components/ChatPanel.svelte"]},
+        {"id": "SP-4.4", "title": "Gem-20: Stagger animation on empty state elements", "story_points": 2, "assigned_agent": "mais_front_worker_two", "secondary_agent": "mais_styles_one", "agent": "mais_front_worker_two", "files_modified": ["webos/src/apps/maistack/components/ChatPanel.svelte"]}
+      ]
+    },
+    {
+      "id": "PHASE-5",
+      "name": "CORE IMPLEMENTATION (GREEN) - Wiring",
+      "weight": 8,
+      "subphases": [
+        {"id": "SP-5.1", "title": "Gem-15: Import ToolTrace in MessageBubble for tool_use", "story_points": 3, "assigned_agent": "mais_front_one", "secondary_agent": "mais_front_worker_one", "agent": "mais_front_one", "files_modified": ["webos/src/apps/maistack/components/MessageBubble.svelte"]},
+        {"id": "SP-5.2", "title": "Integration: TypeScript check for ToolTrace wiring", "story_points": 1, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-6",
+      "name": "CORE IMPLEMENTATION (GREEN) - Springs",
+      "weight": 12,
+      "subphases": [
+        {"id": "SP-6.1", "title": "GC-3: spring() in AgentDispatch (replace transition:slide)", "story_points": 5, "assigned_agent": "mais_front_one", "secondary_agent": "mais_front_worker_one", "agent": "mais_front_one", "files_modified": ["webos/src/apps/maistack/components/AgentDispatch.svelte"]},
+        {"id": "SP-6.2", "title": "GC-3: spring() in EditDiffGroup (replace transition:slide)", "story_points": 4, "assigned_agent": "mais_front_one", "secondary_agent": "mais_front_worker_one", "agent": "mais_front_one", "files_modified": ["webos/src/apps/maistack/components/EditDiffGroup.svelte"]},
+        {"id": "SP-6.3", "title": "Gem-18: 3 spring stores in ThinkingIndicator (replace ms-bounce)", "story_points": 4, "assigned_agent": "mais_front_one", "secondary_agent": "mais_front_worker_one", "agent": "mais_front_one", "files_modified": ["webos/src/apps/maistack/components/ThinkingIndicator.svelte"]},
+        {"id": "SP-6.4", "title": "Integration: Build verification for spring changes", "story_points": 1, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-7",
+      "name": "CORE IMPLEMENTATION (GREEN) - Stagger + Reveal",
+      "weight": 10,
+      "subphases": [
+        {"id": "SP-7.1", "title": "MR-5: Stagger fly in AgentDispatch {#each}", "story_points": 3, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_front_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/AgentDispatch.svelte"]},
+        {"id": "SP-7.2", "title": "MR-5: Stagger fly in EditDiffGroup {#each}", "story_points": 2, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_front_one", "agent": "mais_front_worker_one", "files_modified": ["webos/src/apps/maistack/components/EditDiffGroup.svelte"]},
+        {"id": "SP-7.3", "title": "MR-7: IntersectionObserver fire-once reveal in MessageBubble", "story_points": 4, "assigned_agent": "mais_front_one", "secondary_agent": "mais_front_worker_two", "agent": "mais_front_one", "files_modified": ["webos/src/apps/maistack/components/MessageBubble.svelte"]},
+        {"id": "SP-7.4", "title": "Integration: Build + stagger + spring coexistence", "story_points": 1, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"}
+      ]
+    },
+    {
+      "id": "PHASE-8",
+      "name": "REFACTORING",
+      "weight": 5,
+      "subphases": [
+        {"id": "SP-8.1", "title": "CleanCode audit: CCN, LOC, nesting on all modified files", "story_points": 2, "assigned_agent": "mais_tech_one", "secondary_agent": "mais_qa_one", "agent": "mais_tech_one"},
+        {"id": "SP-8.2", "title": "Remove unused imports (slide, cubicOut)", "story_points": 1, "assigned_agent": "mais_front_worker_one", "secondary_agent": "mais_front_one", "agent": "mais_front_worker_one"}
+      ]
+    },
+    {
+      "id": "PHASE-9",
+      "name": "ENHANCEMENT (NICE)",
+      "weight": 0,
+      "subphases": []
+    },
+    {
+      "id": "PHASE-10",
+      "name": "ACCEPTANCE VALIDATION",
+      "weight": 17,
+      "subphases": [
+        {"id": "SP-10.1", "title": "Run all 24 unit tests - verify 100% GREEN", "story_points": 2, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_tech_one", "agent": "mais_qa_one"},
+        {"id": "SP-10.2", "title": "Run 4 integration tests - BUILD+CHECK pass", "story_points": 2, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"},
+        {"id": "SP-10.3", "title": "Run E2E spring animation and scroll reveal tests", "story_points": 3, "assigned_agent": "mais_qa_one", "secondary_agent": "mais_front_one", "agent": "mais_qa_one"},
+        {"id": "SP-10.4", "title": "CleanCode final audit on all modified files", "story_points": 2, "assigned_agent": "mais_tech_one", "secondary_agent": "mais_qa_one", "agent": "mais_tech_one"},
+        {"id": "SP-10.5", "title": "Acceptance matrix sign-off", "story_points": 1, "assigned_agent": "mais_tech_one", "secondary_agent": "mais_qa_one", "agent": "mais_tech_one"}
+      ]
+    }
+  ],
+  "acceptance_matrix": {
+    "AC-CORE-001": ["AT-UNIT-001", "AT-UNIT-002", "AT-UNIT-003", "AT-INTEGRATION-001"],
+    "AC-CORE-002": ["AT-UNIT-004", "AT-UNIT-005", "AT-UNIT-006"],
+    "AC-CORE-003": ["AT-UNIT-007", "AT-UNIT-008"],
+    "AC-CORE-004": ["AT-UNIT-009"],
+    "AC-CORE-005": ["AT-UNIT-010", "AT-UNIT-011"],
+    "AC-CORE-006": ["AT-UNIT-012", "AT-UNIT-013", "AT-INTEGRATION-003"],
+    "AC-CORE-007": ["AT-UNIT-014", "AT-UNIT-015", "AT-UNIT-016", "AT-INTEGRATION-002", "AT-E2E-001"],
+    "AC-CORE-008": ["AT-UNIT-017", "AT-UNIT-018"],
+    "AC-CORE-009": ["AT-UNIT-019", "AT-UNIT-020", "AT-UNIT-021", "AT-INTEGRATION-004"],
+    "AC-CORE-010": ["AT-UNIT-022", "AT-UNIT-023", "AT-UNIT-024", "AT-E2E-002"]
+  },
+  "files_inventory": {
+    "modified": [
+      {"file": "webos/src/apps/maistack/components/ToolTrace.svelte", "current_loc": 178, "features": ["Gem-11", "Gem-13"], "phases": ["3", "4"]},
+      {"file": "webos/src/apps/maistack/components/session-browser.css", "current_loc": 292, "features": ["Gem-11"], "phases": ["3"]},
+      {"file": "webos/src/apps/maistack/components/ThinkingIndicator.svelte", "current_loc": 114, "features": ["Gem-11", "Gem-18"], "phases": ["3", "6"]},
+      {"file": "webos/src/apps/maistack/components/PipelinePanel.svelte", "current_loc": 394, "features": ["Gem-12"], "phases": ["3"]},
+      {"file": "webos/src/apps/maistack/components/sidebar.css", "current_loc": 530, "features": ["Gem-12"], "phases": ["3"]},
+      {"file": "webos/src/apps/maistack/components/RunPanel.svelte", "current_loc": 341, "features": ["Gem-12"], "phases": ["3"]},
+      {"file": "webos/src/apps/maistack/components/ProjectHealthPanel.svelte", "current_loc": 207, "features": ["Gem-12"], "phases": ["3"]},
+      {"file": "webos/src/apps/maistack/components/EditDiffGroup.svelte", "current_loc": 243, "features": ["Gem-13", "GC-3", "MR-5"], "phases": ["4", "6", "7"]},
+      {"file": "webos/src/apps/maistack/components/ChatPanel.svelte", "current_loc": 387, "features": ["Gem-19", "Gem-20"], "phases": ["4"]},
+      {"file": "webos/src/apps/maistack/components/MessageBubble.svelte", "current_loc": 353, "features": ["Gem-15", "MR-7"], "phases": ["5", "7"]},
+      {"file": "webos/src/apps/maistack/components/AgentDispatch.svelte", "current_loc": 177, "features": ["GC-3", "MR-5"], "phases": ["6", "7"]}
+    ],
+    "not_modified": [
+      {"file": "webos/src/apps/maistack/maistack.css", "current_loc": 481, "reason": "Global keyframes already defined. No changes needed."},
+      {"file": "webos/src/apps/maistack/components/agent-dispatch.css", "current_loc": 461, "reason": "ms-tick-pop is unique. Preserved."}
+    ],
+    "test_files_created": [
+      "tests/unit/gem-11-token-consolidation.test.ts",
+      "tests/unit/gem-12-keyframe-dedup.test.ts",
+      "tests/unit/gem-13-chevron-rotation.test.ts",
+      "tests/unit/gem-19-scroll-fly.test.ts",
+      "tests/unit/gem-20-empty-entrance.test.ts",
+      "tests/unit/gem-15-wire-tooltrace.test.ts",
+      "tests/unit/gc-3-spring-collapsibles.test.ts",
+      "tests/unit/gem-18-thinking-spring.test.ts",
+      "tests/unit/mr-5-stagger-entrance.test.ts",
+      "tests/unit/mr-7-scroll-reveal.test.ts",
+      "tests/integration/phase-1-hygiene.test.ts",
+      "tests/integration/phase-3-wiring.test.ts",
+      "tests/integration/phase-4-springs.test.ts",
+      "tests/integration/phase-5-stagger.test.ts",
+      "tests/e2e/spring-collapsibles.spec.ts",
+      "tests/e2e/scroll-reveal.spec.ts"
+    ]
+  },
+  "story_points_summary": {
+    "total": 75,
+    "by_phase": {
+      "PHASE-1_ACCEPTANCE": 5,
+      "PHASE-2_RED": 15,
+      "PHASE-3_GREEN_Hygiene": 10,
+      "PHASE-4_GREEN_QuickWins": 7,
+      "PHASE-5_GREEN_Wiring": 4,
+      "PHASE-6_GREEN_Springs": 14,
+      "PHASE-7_GREEN_Stagger": 10,
+      "PHASE-8_REFACTOR": 3,
+      "PHASE-9_NICE": 0,
+      "PHASE-10_VALIDATION": 10
+    },
+    "time_estimate": {
+      "ia_hours": 8,
+      "sessions": "2-3 (Phase 3-4 in session 1, Phase 5-7 in session 2, Phase 8-10 in session 3)"
+    }
+  },
+  "cleanCode_gates": {
+    "ccn_max": 15,
+    "function_loc_max": 125,
+    "module_loc_max": 650,
+    "nesting_max": 5,
+    "profiles": ["typescript", "general"],
+    "framework_profiles": ["svelte"],
+    "budget_check": {
+      "highest_risk_files": [
+        {"file": "sidebar.css", "current_loc": 530, "after": 525, "status": "WITHIN GATE"},
+        {"file": "maistack.css", "current_loc": 481, "after": 481, "status": "WITHIN GATE (unchanged)"},
+        {"file": "PipelinePanel.svelte", "current_loc": 394, "after": 389, "status": "WITHIN GATE"},
+        {"file": "ChatPanel.svelte", "current_loc": 387, "after": 395, "status": "WITHIN GATE"},
+        {"file": "MessageBubble.svelte", "current_loc": 353, "after": 380, "status": "WITHIN GATE"}
+      ]
+    }
+  }
+}

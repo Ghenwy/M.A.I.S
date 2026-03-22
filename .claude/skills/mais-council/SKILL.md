@@ -1,6 +1,6 @@
 ---
 name: mais-council
-description: "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesitamos consenso técnico, que los agentes opinen."
+description: "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesitamos consenso tecnico, que los agentes opinen, debate entre agentes, consenso de agentes, consejo de expertos, debate tecnico, decision por consenso, perspectivas multiples, evaluacion colectiva."
 ---
 
 # mais-council
@@ -133,6 +133,7 @@ Gate: `MCA-PLAN-INVALID` if any section missing or DoD absent per agent task.
 ## Phase 3 — Implementation Loop
 
 Read `{council_id}/plan.md` agent assignments. For domain→agent mapping, read `references/agents.md`.
+<!-- DEPENDENCY: references/agents.md -- domain-to-agent mapping table, required for dispatch. Path: .claude/skills/mais-council/references/agents.md -->
 
 Dispatch assigned agents in parallel:
 
@@ -199,5 +200,5 @@ summary.md     → Status: DONE · 31 tests passing · 0 open blockers
 
 ---
 
-*mais-council v2.1 - MAIS+ Framework*
+*mais-council v2.2 - MAIS+ Framework*
 *v2.1 changes: Pre-Flight dir creation is now MANDATORY with explicit bash command + gate. Masters receive codebase_snapshot from orchestrator and scan additional files before reasoning. Fixes council_id dir assertion failure (eval-1 iteration-1).*

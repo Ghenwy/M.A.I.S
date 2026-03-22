@@ -25,6 +25,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |   |-- legion/          # sync-legion-agents.js
 |   |-- notifications/   # Telegram notification system (14 modules)
 |   |-- operativa/       # memory-bank-writer.js
+|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (9 JSON)
 |   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js
 |   |-- preflight/       # ucp.js, mws.js
 |   |-- research/        # parallel-aggregator.js
@@ -66,8 +67,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/ucp.js | Context provider |
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
-| scripts/notifications/notification-hook.js | Telegram notifications (lifecycle hook bridge) |
-| scripts/notifications/notification-hook.js | Lifecycle hook bridge (6 events) |
+| scripts/notifications/notification-hook.js | Telegram lifecycle hook bridge (6 events) |
+| scripts/output-filter/hook.js | PreToolUse: intercepts Bash, rewrites to run.js proxy |
+| scripts/output-filter/analytics.js | Token savings stats: gain() reads filter-stats.jsonl |
 
 ---
 
@@ -81,6 +83,10 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
 | gitlab.md | GitLab API v4 operations (pipelines, issues, MRs, registry) | 2026-02-27 |
 | remote-workspace-setup.md | Remote workspace config for headless Ubuntu servers | DRAFT |
+| agent-eval.md | Agent evaluation protocol and scoring criteria | DRAFT |
+| flaky-test-remediation.md | Flaky test detection and root cause remediation | DRAFT |
+| rsi-loop.md | RSI loop execution and monitoring protocol | DRAFT |
+| quality-pipeline-complete.md | Complete quality pipeline: 13 phases, CleanCode+Sec+QA+Perf+Release | 2026-03-20 |
 
 **GitHub PlayBook** includes: Workflows, Issues, PRs, Branches, Releases, Webhooks, Contributors, Languages, API reference, and verified CLI commands.
 

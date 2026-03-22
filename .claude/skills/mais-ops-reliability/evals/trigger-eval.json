@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Necesito evaluar los SLOs del servicio de autenticacion antes del release v2.3 -- verificar que el error budget no esta agotado y que el p99 de latencia cumple el target de 200ms",
+    "should_trigger": true
+  },
+  {
+    "query": "We had a production incident last night on the payment gateway. I need an incident triage: timeline reconstruction, blast radius, and root cause candidates",
+    "should_trigger": true
+  },
+  {
+    "query": "Haz un pre-release reliability check del microservicio de notificaciones: rollback path, canary config, health endpoints, y circuit breakers",
+    "should_trigger": true
+  },
+  {
+    "query": "El presupuesto de errores del API gateway se agoto en 3 dias. Analiza los SLIs de disponibilidad y latencia para determinar si necesitamos congelar deploys",
+    "should_trigger": true
+  },
+  {
+    "query": "Set up observability for the new order-processing service: define SLIs for throughput and error rate, propose SLO targets, and design the alerting thresholds",
+    "should_trigger": true
+  },
+  {
+    "query": "Ejecuta el pipeline completo de production readiness para webos/ -- las 18 fases de seguridad, testing, cleancode, a11y y performance",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz un audit de seguridad del endpoint POST /api/settings -- revisa headers HTTP, CORS, y posibles inyecciones SQL",
+    "should_trigger": false
+  },
+  {
+    "query": "Disenar la API REST del servicio de inventario con endpoints CRUD, autenticacion JWT, y rate limiting siguiendo hexagonal architecture",
+    "should_trigger": false
+  },
+  {
+    "query": "Escribe el script de deployment para el servicio de usuarios en Docker con health checks y graceful shutdown",
+    "should_trigger": false
+  },
+  {
+    "query": "Implementa el modulo de metricas de CPU en webos/src/apps/system-monitor/ con polling cada 3 segundos y graficas en tiempo real",
+    "should_trigger": false
+  }
+]

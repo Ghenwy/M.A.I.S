@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import type { AppManifest } from '../apps/types';
   import { ICON_SVG } from '../shell/Dock';
+  import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
+  import { sanitizeSvg } from '../services/SanitizerService';
 
   interface Props {
     apps: AppManifest[];
@@ -14,6 +16,7 @@
   let query = $state('');
   let selectedIndex = $state(0);
   let inputEl = $state<HTMLInputElement | null>(null);
+  let cleanupFocusTrap: (() => void) | null = null;
 
   const filtered = $derived(() => {
     const q = query.trim().toLowerCase();
@@ -40,10 +43,6 @@
 
   function handleKeydown(e: KeyboardEvent) {
     const results = filtered();
-    if (e.key === 'Escape') {
-      onclose?.();
-      return;
-    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       selectedIndex = (selectedIndex + 1) % Math.max(1, results.length);
@@ -64,12 +63,36 @@
 
   onMount(() => {
     inputEl?.focus();
+    // Set up focus trap with keyboard shortcuts
+    const panelEl = document.querySelector('.search-panel') as HTMLElement;
+    if (panelEl) {
+      cleanupFocusTrap = KeyboardNavigationService.setFocusTrap(panelEl, {
+        escape: () => onclose?.(),
+      });
+    }
+  });
+
+  // Cleanup focus trap on destroy
+  $effect(() => {
+    return () => {
+      cleanupFocusTrap?.();
+    };
   });
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="search-backdrop" onclick={handleBackdropClick} onkeydown={handleKeydown} role="presentation">
-  <div class="search-panel os-glass-overlay" role="dialog" aria-label="App launcher">
+<div
+  class="search-backdrop"
+  onclick={handleBackdropClick}
+  onkeydown={handleKeydown}
+  role="presentation"
+  aria-hidden="true"
+>
+  <div
+    class="search-panel os-glass-overlay"
+    role="dialog"
+    aria-label="App launcher"
+    onkeydown={handleKeydown}
+  >
     <div class="search-input-row">
       <span class="search-icon" aria-hidden="true">&#x1F50D;</span>
       <input
@@ -99,9 +122,10 @@
           aria-selected={i === selectedIndex}
           onclick={() => launch(app.id)}
           onmouseenter={() => { selectedIndex = i; }}
+          aria-label="Launch {app.name}"
         >
           {#if ICON_SVG[app.icon]}
-            <span class="result-icon" aria-hidden="true">{@html ICON_SVG[app.icon]}</span>
+            <span class="result-icon" aria-hidden="true">{@html sanitizeSvg(ICON_SVG[app.icon])}</span>
           {:else}
             <span class="result-icon" aria-hidden="true">{app.icon}</span>
           {/if}

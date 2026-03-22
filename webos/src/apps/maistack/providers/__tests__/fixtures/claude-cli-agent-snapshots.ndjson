@@ -1,0 +1,5 @@
+{"type":"assistant","session_id":"sess-agent-001","message":{"content":[{"type":"text","text":"Despacho tres Emeralds"},{"type":"tool_use","id":"toolu_agent_1","name":"TaskCreate","input":{"subagent_type":"mais_tech_worker_one","description":"Tech health: lint, dead code, LOC"}}]}}
+{"type":"assistant","session_id":"sess-agent-001","message":{"content":[{"type":"text","text":"Despacho tres Emeralds en paralelo."},{"type":"tool_use","id":"toolu_agent_1","name":"TaskCreate","input":{"subagent_type":"mais_tech_worker_one","description":"Tech health: lint, dead code, LOC"}},{"type":"tool_use","id":"toolu_tool_1","name":"Read","input":{"file_path":"src/main.ts"}}]}}
+{"type":"user","session_id":"sess-agent-001","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_tool_1","content":"read complete"}]}}
+{"type":"user","session_id":"sess-agent-001","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_agent_1","content":"agent complete"}]}}
+{"type":"result","session_id":"sess-agent-001"}

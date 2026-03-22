@@ -21,7 +21,7 @@ export function createShellExecHandler(validateCsrf: (req: Parameters<RouteHandl
       return sendCapabilityError(ctx.res, result.error);
     }
 
-    sendJSON(ctx.res, { ok: true, stdout: result.value.stdout, stderr: result.value.stderr });
+    sendJSON(ctx.res, { ok: true, stdout: result.value.stdout, stderr: result.value.stderr, exitCode: result.value.exitCode });
   };
 
   return { handleShellExec };

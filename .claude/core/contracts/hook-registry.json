@@ -67,6 +67,7 @@
     "node .claude/core/scripts/notifications/notification-hook.js task-completed",
     "node .claude/core/scripts/notifications/notification-hook.js subagent-stop",
     "node .claude/core/scripts/notifications/notification-hook.js session-end",
-    "node .claude/core/scripts/notifications/bot-bridge-hook.js"
+    "node .claude/core/scripts/notifications/bot-bridge-hook.js",
+    "node .claude/core/scripts/output-filter/hook.js"
   ]
 }

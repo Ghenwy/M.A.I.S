@@ -1,0 +1,52 @@
+.finding-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  padding: 0.5rem;
+  background: var(--db-sunken, rgba(0, 0, 0, 0.18));
+  border-radius: 4px;
+}
+
+.rule-id {
+  flex: 1;
+  font-family: monospace;
+  font-size: 0.6875rem;
+}
+
+.rule-count {
+  font-weight: 600;
+  color: var(--mais-cyan, #00bfff);
+}
+
+.severity-badge {
+  font-size: 0.625rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.severity-critical {
+  background: var(--os-error-subtle);
+  color: var(--os-error);
+}
+
+.severity-high {
+  background: var(--os-warning-subtle);
+  color: var(--os-warning);
+}
+
+.severity-medium {
+  background: var(--os-warning-subtle);
+  color: var(--os-warning-text);
+}
+
+.severity-low {
+  background: var(--os-success-subtle);
+  color: var(--os-success);
+}
+
+.severity-info {
+  background: var(--os-info-subtle);
+  color: var(--os-info);
+}

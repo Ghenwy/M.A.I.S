@@ -212,12 +212,21 @@ describe('SnapZoneManager', () => {
       const origCreateElement = document.createElement.bind(document);
       vi.spyOn(document, 'createElement').mockImplementationOnce((tag: string) => {
         const el = origCreateElement(tag);
-        const descriptor = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el.style), 'cssText')!;
+        // Walk the prototype chain to find where cssText is actually defined.
+        // jsdom places it as an own property on the CSSStyleDeclaration instance,
+        // not on Object.getPrototypeOf(el.style), so we search up the chain.
+        let proto: object | null = el.style;
+        let descriptor: PropertyDescriptor | undefined;
+        while (proto !== null) {
+          descriptor = Object.getOwnPropertyDescriptor(proto, 'cssText');
+          if (descriptor) break;
+          proto = Object.getPrototypeOf(proto) as object | null;
+        }
         Object.defineProperty(el.style, 'cssText', {
-          get: descriptor.get,
+          get: descriptor?.get ?? (() => capturedCssText),
           set(value: string) {
             capturedCssText = value;
-            descriptor.set?.call(this, value);
+            descriptor?.set?.call(this, value);
           },
           configurable: true,
         });

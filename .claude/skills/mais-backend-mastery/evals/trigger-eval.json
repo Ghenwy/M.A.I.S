@@ -1,0 +1,42 @@
+[
+  {
+    "query": "disenar una API REST para el modulo de facturacion con endpoints CRUD, paginacion, filtros por fecha y autenticacion JWT con refresh tokens",
+    "should_trigger": true
+  },
+  {
+    "query": "The /api/system/metrics endpoint is returning 500ms response times under load. I need to implement Redis caching with a 30s TTL and circuit breaker for the downstream CPU metrics service",
+    "should_trigger": true
+  },
+  {
+    "query": "implementa rate limiting en el servidor express de webos para proteger los endpoints publicos, usa sliding window con Redis y configura 100 req/min por IP",
+    "should_trigger": true
+  },
+  {
+    "query": "tengo una consulta lenta en PostgreSQL que hace JOIN de 4 tablas con 2M+ filas, necesito optimizar el query plan y considerar si conviene agregar indices parciales o materializar una vista",
+    "should_trigger": true
+  },
+  {
+    "query": "build a new microservice for notification delivery with message queue (RabbitMQ), retry with exponential backoff, dead letter queue, and health check endpoint",
+    "should_trigger": true
+  },
+  {
+    "query": "implementa un componente Svelte para mostrar una tabla de datos con sorting, filtros y paginacion client-side usando runes de Svelte 5",
+    "should_trigger": false
+  },
+  {
+    "query": "need to fix the Tailwind CSS dark mode classes in TopPanel.ts, the theme toggle is not applying the correct color variables",
+    "should_trigger": false
+  },
+  {
+    "query": "escribe un ADR para la decision de migrar de monolito a microservicios, documenta contexto, alternativas y consecuencias en .claude/Framework/docs/",
+    "should_trigger": false
+  },
+  {
+    "query": "run mais-security-tools to scan the webos server code for vulnerabilities, check for SQL injection, XSS, and dependency CVEs",
+    "should_trigger": false
+  },
+  {
+    "query": "usa /mais-git-sync para crear un PR del branch feature/MaiStack hacia master con los cambios del backend de webos",
+    "should_trigger": false
+  }
+]

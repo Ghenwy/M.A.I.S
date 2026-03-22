@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Aprende de esta sesion, hemos resuelto 3 bugs criticos en el modulo de autenticacion y quiero que quede registrado para futuras sesiones",
+    "should_trigger": true
+  },
+  {
+    "query": "Save to memory everything we discovered about the Svelte 5 runes migration -- the gotchas with $effect cleanup and the reactive store pattern that worked",
+    "should_trigger": true
+  },
+  {
+    "query": "Que aprendimos hoy? Guarda los patrones que funcionaron en el refactor de webos/src/shell/Boot.ts y los que no",
+    "should_trigger": true
+  },
+  {
+    "query": "Memoriza esto: cuando el PTY bridge pierde conexion, el reconnect debe esperar 2s con backoff exponencial. Persistir este conocimiento en frameworkMemory",
+    "should_trigger": true
+  },
+  {
+    "query": "Extract learnings from this session and write them to the memory system -- especially the error patterns we found in the EventBus subscription lifecycle",
+    "should_trigger": true
+  },
+  {
+    "query": "Guarda en memoria critica permanente que NUNCA debemos usar innerHTML en TopPanel.ts -- esto es una correccion critica que no puede perderse",
+    "should_trigger": false
+  },
+  {
+    "query": "El contexto esta muy lleno, necesito comprimir la memoria para liberar tokens y poder seguir trabajando",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera la documentacion tecnica del modulo webos/src/services/SettingsService.ts con JSDoc completo y ejemplos de uso",
+    "should_trigger": false
+  },
+  {
+    "query": "Actualiza el CHANGELOG con los cambios de esta sesion -- los 3 fixes del backend y el nuevo endpoint /api/health",
+    "should_trigger": false
+  },
+  {
+    "query": "Necesito que recuerdes permanentemente esta correccion metodologica: los agents emerald NO deben tener el campo 'escalation' en su frontmatter",
+    "should_trigger": false
+  }
+]

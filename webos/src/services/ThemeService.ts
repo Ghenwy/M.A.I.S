@@ -2,9 +2,8 @@ import { bus } from '../ipc/EventBus';
 import { SettingsService } from './SettingsService';
 
 export function applyGlobalTheme(mode: 'light' | 'dark'): void {
-  // Step 1: DOM
-  document.documentElement.classList.remove('theme-light', 'theme-dark');
-  document.documentElement.classList.add(`theme-${mode}`);
+  // Step 1: DOM — 'dark' is the canonical class used in tokens.css selectors.
+  document.documentElement.classList.toggle('dark', mode === 'dark');
   document.documentElement.setAttribute('data-theme', mode);
   // Step 2: Bus
   bus.emit('theme:change', { mode });

@@ -1,16 +1,16 @@
 ---
 name: changelog
-description: Use when/Usar cuando you need to generate or update a changelog from git history with quality gates.
+description: "Generate and maintain changelogs automatically from git history with quality gates. TRIGGER when user needs: generar changelog, actualiza CHANGELOG, genera notas de version, registrar cambios de git, conventional commits validation, historial de commits, actualizar CHANGELOG.md, log de cambios, release notes, version history, historial de versiones, commit history analysis, generate changelog, update changelog, release management, notas de release, validate commit messages, calidad de commits, git log analysis. Uses node scripts with zero dependencies."
 ---
-# Changelog Generator v3.0 - MAIS+ Framework
+# Changelog Generator v3.1 - MAIS+ Framework
 
 Skill que genera y mantiene el changelog del framework automaticamente desde git log con capacidades avanzadas.
 
 ## Triggers
-- generar changelog
-- actualizar changelog
-- release notes
-- validar commits
+
+Spanish: generar changelog, actualizar changelog, release notes, validar commits, registrar cambios, historial de versiones, notas de version, log de cambios
+
+English: generate changelog, update changelog, release notes, validate commits, commit history, version history, changelog update, git log report
 
 ## IA-First Contract
 Inputs
@@ -177,4 +177,4 @@ El quality gate valida:
 5. Validate line limits and quality gates.
 
 ---
-*Changelog Skill v3.0 | JavaScript | Zero Dependencies | Windows Compatible*
+*changelog v3.1 | MAIS+ Framework | JavaScript | Zero Dependencies | Windows Compatible*

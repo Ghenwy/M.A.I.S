@@ -1,0 +1,44 @@
+{
+  "skill_name": "mais-quality-tools",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Hazme una auditoria de calidad completa del proyecto webos/. Quiero saber como estamos en todos los frentes: codigo, seguridad, tests, accesibilidad, todo.",
+      "expected_output": "Should trigger full comprehensive pipeline at Production scope. Must execute F0 (Preflight), F1 (CleanCode), F2 (Security Static), F3 (Secret History), F4 (Supply Chain), F5 (Unit Tests), F6 (Integration), F11 (E2E), F13 (A11y), F15 (Release Gate). Must delegate to mais-security-tools and mais-cleancode-enforcement. Must declare RUNNABILITY_GAP for F7-F10, F12, F14, F16-F17. Must produce pipeline-report.json and quality-score.json.",
+      "files": [],
+      "assertions": [
+        { "text": "Invokes mais-security-tools (secrets, CVE, dependencies) for F2/F3/F4", "type": "qualitative" },
+        { "text": "Invokes mais-cleancode-enforcement for F1", "type": "qualitative" },
+        { "text": "Runs coverage analysis (Tool 7) and pyramid analysis (Tool 5) for F5", "type": "qualitative" },
+        { "text": "Declares RUNNABILITY_GAP for phases without tools (F7, F8, F9, F10, F12, F14)", "type": "qualitative" },
+        { "text": "Produces unified pipeline summary with phase-by-phase status table", "type": "qualitative" },
+        { "text": "Produces aggregated quality score incorporating security + cleancode + QA", "type": "qualitative" },
+        { "text": "Writes results to .claude/Framework/DocContratos/QA/", "type": "qualitative" }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Analiza la piramide de tests del proyecto webos/ y detecta si hay tests duplicados que esten inflando el coverage sin aportar valor",
+      "expected_output": "Should run ONLY Tool 5 (Pyramid Analyzer) and Tool 8 (Duplicate Test Finder) — NOT the full pipeline. Should report test distribution (unit/integration/e2e percentages), pyramid health score, and any duplicate test pairs found.",
+      "files": [],
+      "assertions": [
+        { "text": "Runs only pyramid analysis and duplicate detection — does NOT trigger full pipeline", "type": "qualitative" },
+        { "text": "Reports actual vs target distribution percentages", "type": "qualitative" },
+        { "text": "Reports pyramid health status (HEALTHY/ICE_CREAM/INVERTED)", "type": "qualitative" },
+        { "text": "Reports duplicate test pairs if any, with similarity scores", "type": "qualitative" }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Run quality tools on webos/ but only at PoC scope -- I just need the basics: preflight, cleancode, security static scan, and unit test coverage",
+      "expected_output": "Should run pipeline at PoC scope (F0, F1, F2, F5 only). Must NOT run F3-F4, F6-F17. Should be significantly faster and produce fewer reports than full Production scope.",
+      "files": [],
+      "assertions": [
+        { "text": "Respects --scope=poc by running only F0, F1, F2, F5", "type": "qualitative" },
+        { "text": "Does NOT run supply chain (F4), integration (F6), E2E (F11), or release gate (F15)", "type": "qualitative" },
+        { "text": "Still produces quality score from available data", "type": "qualitative" },
+        { "text": "Pipeline summary shows only 4 phases executed", "type": "qualitative" }
+      ]
+    }
+  ]
+}
