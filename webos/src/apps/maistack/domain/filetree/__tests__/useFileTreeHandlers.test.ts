@@ -24,11 +24,11 @@ import * as actions from '../../../components/FileTreeActions';
 
 describe('useFileTreeHandlers', () => {
   let mockBus: Partial<EventBus>;
-  let mockToggleExpand: ReturnType<typeof vi.fn>;
-  let mockRefreshNode: ReturnType<typeof vi.fn>;
-  let mockSetInlineEdit: ReturnType<typeof vi.fn>;
-  let mockSetConfirmDialog: ReturnType<typeof vi.fn>;
-  let mockOnOpenFile: ReturnType<typeof vi.fn>;
+  let mockToggleExpand: (node: TreeNode) => Promise<void>;
+  let mockRefreshNode: (parentPath: string) => Promise<void>;
+  let mockSetInlineEdit: (edit: InlineEditState) => void;
+  let mockSetConfirmDialog: (dlg: { visible: boolean; path: string; name: string }) => void;
+  let mockOnOpenFile: (path: string) => void;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -37,11 +37,11 @@ describe('useFileTreeHandlers', () => {
       emit: vi.fn(),
     };
 
-    mockToggleExpand = vi.fn().mockResolvedValue(undefined);
-    mockRefreshNode = vi.fn().mockResolvedValue(undefined);
-    mockSetInlineEdit = vi.fn();
-    mockSetConfirmDialog = vi.fn();
-    mockOnOpenFile = vi.fn();
+    mockToggleExpand = vi.fn().mockResolvedValue(undefined) as unknown as (node: TreeNode) => Promise<void>;
+    mockRefreshNode = vi.fn().mockResolvedValue(undefined) as unknown as (parentPath: string) => Promise<void>;
+    mockSetInlineEdit = vi.fn() as unknown as (edit: InlineEditState) => void;
+    mockSetConfirmDialog = vi.fn() as unknown as (dlg: { visible: boolean; path: string; name: string }) => void;
+    mockOnOpenFile = vi.fn() as unknown as (path: string) => void;
   });
 
   afterEach(() => {

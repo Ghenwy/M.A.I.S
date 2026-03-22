@@ -33,7 +33,7 @@ import * as fileOps from '../../services/file-operations';
 
 describe('FileTreeActions', () => {
   let mockBus: Partial<EventBus>;
-  let mockRefresh: ReturnType<typeof vi.fn>;
+  let mockRefresh: () => void;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -42,7 +42,7 @@ describe('FileTreeActions', () => {
       emit: vi.fn(),
     };
 
-    mockRefresh = vi.fn();
+    mockRefresh = vi.fn() as unknown as () => void;
   });
 
   afterEach(() => {
