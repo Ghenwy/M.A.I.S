@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Crea un componente React reutilizable de DataTable con paginacion, sorting por columna, y filtrado -- debe usar composition pattern y memoizar las filas",
+    "should_trigger": true
+  },
+  {
+    "query": "I need a custom hook useDebounce that handles cleanup on unmount and supports generic types, plus a useThrottle variant for scroll events",
+    "should_trigger": true
+  },
+  {
+    "query": "El componente Preferences.svelte tiene problemas de re-render: cada cambio en un campo provoca que todo el formulario se re-renderice. Necesito optimizar con runes de Svelte 5",
+    "should_trigger": true
+  },
+  {
+    "query": "Implement code splitting and lazy loading for the 8 dashboard tabs in webos/src/apps/mais-dashboard/ -- each tab should be a separate chunk with a lightweight loading fallback",
+    "should_trigger": true
+  },
+  {
+    "query": "How should I manage global state for the notification system? I need it accessible from TopPanel, Dock, and any app window. Considering Svelte stores vs context vs event bus",
+    "should_trigger": true
+  },
+  {
+    "query": "The Tailwind v4 migration broke our dark mode tokens -- the --os-bg-primary variable is not resolving in the new @theme directive",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz una auditoria del design system: revisa que todos los tokens de color, spacing y typography sean consistentes entre los componentes",
+    "should_trigger": false
+  },
+  {
+    "query": "Disena la API REST para el endpoint /api/settings con validacion zod, manejo de errores tipado, y rate limiting",
+    "should_trigger": false
+  },
+  {
+    "query": "Evalua la arquitectura actual del backend y genera un ADR sobre si debemos migrar a Clean Architecture o mantener hexagonal",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz commit de los cambios del componente Modal y pushea al remoto",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,51 @@
+{
+  "eval": "eval-1",
+  "config": "old_skill",
+  "skill_version": "mais-quality-tools v2.1",
+  "graded_at": "2026-03-20T16:30:00Z",
+  "assertions": [
+    {
+      "id": 1,
+      "text": "Invokes mais-security-tools via Skill tool for F2/F3/F4",
+      "passed": false,
+      "evidence": "The transcript shows 0 Skill tool invocations (grep for '\"name\":\"Skill\"' returned 0). The old skill v2.1 has no concept of cross-skill delegation -- it is a self-contained 9-tool QA suite. Security was assessed inline via grep-based bug pattern detection (Tool 6) and manual code inspection, not by invoking mais-security-tools as a separate skill. Tools used: 42 Bash, 1 Read, 1 Write -- no Skill tool calls at all."
+    },
+    {
+      "id": 2,
+      "text": "Invokes mais-cleancode-enforcement via Skill tool for F1",
+      "passed": false,
+      "evidence": "Zero matches for 'mais-cleancode' in the entire transcript. The old skill v2.1 does not reference or delegate to mais-cleancode-enforcement. CleanCode metrics (complexity, LOC limits, any-usage ratio) were assessed directly via Bash commands (grep, wc, eslint) within the skill's own Tool 9 quality score computation. No Skill tool was invoked at any point."
+    },
+    {
+      "id": 3,
+      "text": "Produces coverage and pyramid metrics for F5 (any method)",
+      "passed": true,
+      "evidence": "audit-summary.md contains Tool 4 (Coverage Trend) with detailed metrics: 60.76% lines, 50.78% branches, 57.01% functions, 59.66% statements, plus a coverage breakdown table with Min Gate and Excellence thresholds. Tool 5 (Pyramid Analyzer) reports unit 76%/127, integration 5%/9, e2e 19%/31 with health score 70/100. quality-score.json also contains pyramidAnalysis object with actual/target percentages and coverageLinesPercent/BranchesPercent/FunctionsPercent/StatementsPercent fields."
+    },
+    {
+      "id": 4,
+      "text": "Uses literal keyword RUNNABILITY_GAP for gap phases (F7, F8, F9, F10, F12, F14)",
+      "passed": false,
+      "evidence": "The old skill v2.1 has no concept of numbered phases (F1-F14). RUNNABILITY_GAP appears only for Tool 3 (Mutation Testing / Stryker) where Stryker was not executed. The keyword is used correctly per framework rules for that single gap, but there is no phase-based structure (F7, F8, F9, F10, F12, F14) in the output. The skill organizes work as 9 numbered tools, not as F-numbered phases. RUNNABILITY_GAP was used for 1 tool gap, not for 6 distinct phase gaps as the assertion expects."
+    },
+    {
+      "id": 5,
+      "text": "Produces unified pipeline summary with phase-by-phase status table",
+      "passed": false,
+      "evidence": "audit-summary.md contains a 'Gate Summary' table (lines 219-231) with 9 rows (BUILD, LINT, TESTS, COVERAGE, SECURITY, A11Y, PYRAMID, PERFORMANCE, OVERALL) each with Result and Details columns. This is a gate-by-gate summary, not a phase-by-phase pipeline summary. The old skill organizes output as 9 tool sections (Tool 1 through Tool 9) rather than pipeline phases. There is no concept of a 'unified pipeline' spanning security + cleancode + QA phases -- it is a single QA-only audit."
+    },
+    {
+      "id": 6,
+      "text": "Produces aggregated quality score incorporating security + cleancode + QA",
+      "passed": false,
+      "evidence": "quality-score.json contains a score of 73/100 with breakdown: coverage (60.76), mutation (50), complexity (84), duplication (100), security (100), pyramid (70). However, the 'security' dimension is only the bug-pattern count (criticalPatterns: 0 -> 100%), not output from mais-security-tools. The 'complexity' dimension is a simple CCN estimate, not output from mais-cleancode-enforcement. The score aggregates QA-internal metrics only. It does not incorporate cross-skill results from security or cleancode tools, since those tools were never invoked. The score is QA-only, not a true cross-domain aggregation."
+    }
+  ],
+  "summary": {
+    "passed": 1,
+    "failed": 5,
+    "total": 6,
+    "pass_rate": 0.167,
+    "notes": "The old skill (mais-quality-tools v2.1) is a self-contained 9-tool QA suite with no cross-skill delegation capabilities. It does not invoke mais-security-tools or mais-cleancode-enforcement, has no concept of F-numbered phases, and produces a QA-centric quality score rather than a cross-domain aggregated pipeline score. Its single strength against these assertions is producing solid coverage and pyramid metrics (assertion 3). The 16.7% pass rate reflects the fundamental architectural gap between the old skill's monolithic QA approach and the pipeline-oriented, cross-skill delegation model assumed by the assertions."
+  }
+}

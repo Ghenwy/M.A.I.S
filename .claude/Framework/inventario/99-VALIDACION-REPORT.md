@@ -20,7 +20,7 @@
 **Cambios aplicados (2026-03-04 — auditoria post-refactor)**:
 - Agents: 20 (old taxonomy) -> 34 (jerarquia v2.1.1: 1 Challenger, 7 Masters, 12 Diamonds, 14 Emeralds)
 - Commands: 11 -> 12 (+1: /mais_webOS) -> 14 (+mais_token_audit, +mais_change)
-- Skills: 37 real en disco (mais-ops-tools, mais-dashboard, remote-monitor son phantoms; mais-council, mais-skill-creator agregados)
+- Skills: 30 real en disco (mais-ops-tools, mais-dashboard, remote-monitor son phantoms; mais-council, mais-skill-creator agregados; 11 eliminados en audit: mais-astro, mais-java, mais-js, mais-python, mais-shadcn-compact, mais-frontend-slides, mais-brainstorming, senior-frontend, senior-backend, mais-enhance, mais-planning-tools)
 - Scripts: 138 -> 243 (nuevos scripts dev_team, analyst, plan_creator_atdd, shared expandido a 35)
 - Shared: 17 -> 35 utilities
 - Memory: agentMemory 36->43, frameworkMemory 4->43 (crecimiento organico post-sessions)
@@ -79,10 +79,11 @@
 
 | Item | Inventario v10.0.0 | Inventario v10.3.2 | Real | Estado |
 |------|-------------------|-------------------|------|--------|
-| Total skills | 32 | **37** | 37 | **ACTUALIZADO** |
+| Total skills | 32 | **30** | 30 | **ACTUALIZADO** |
 
-**Nuevas (respecto v10.0.0)**: mais-telegram, mais-github-actions, mais-gitlab-actions, remote-sync, mais-council, mais-skill-creator, senior-frontend
+**Nuevas (respecto v10.0.0)**: mais-telegram, mais-github-actions, mais-gitlab-actions, remote-sync, mais-council, mais-skill-creator
 **Phantoms removidos**: mais-ops-tools, mais-dashboard, remote-monitor (no existen en disco)
+**Eliminados en audit**: mais-astro, mais-java, mais-js, mais-python, mais-shadcn-compact, mais-frontend-slides, mais-brainstorming, senior-frontend, senior-backend, mais-enhance, mais-planning-tools
 
 ### CleanCode Profiles
 
@@ -162,7 +163,7 @@
 
 | Discrepancia | Antes | Ahora | Estado |
 |--------------|-------|-------|--------|
-| Skills count | 32 | 37 | CORREGIDO |
+| Skills count | 32 | 30 | CORREGIDO |
 | Commands count | 8 | 11 | CORREGIDO |
 | Scripts count | 72 | 138 | CORREGIDO |
 | Dependencies | 2 | 7 | CORREGIDO |
@@ -205,4 +206,4 @@ El inventario esta completamente regenerado y refleja con precision el estado ac
 *Validacion completada: 2026-03-04*
 *Metodo: Verificacion directa con filesystem commands + memory reads*
 *Estado: APROBADO - INVENTARIO ACTUALIZADO v10.3.2 post agents-refactor*
-*Cambios: +14 agents (20->34), +1 command (mais_webOS), +1 skill (gitlab-actions), memory counts actualizados, GAPs 1-5 cerrados*
+*Cambios: +14 agents (20->34), +1 command (mais_webOS), +1 skill (gitlab-actions), memory counts actualizados, GAPs 1-5 cerrados, -11 skills (audit cleanup)*

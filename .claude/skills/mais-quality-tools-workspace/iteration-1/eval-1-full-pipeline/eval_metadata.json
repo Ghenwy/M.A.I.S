@@ -1,0 +1,14 @@
+{
+  "eval_id": 1,
+  "eval_name": "full-pipeline-production-scope",
+  "prompt": "Hazme una auditoria de calidad completa del proyecto webos/. Quiero saber como estamos en todos los frentes: codigo, seguridad, tests, accesibilidad, todo.",
+  "assertions": [
+    { "text": "Invokes mais-security-tools for F2/F3/F4", "type": "qualitative" },
+    { "text": "Invokes mais-cleancode-enforcement for F1", "type": "qualitative" },
+    { "text": "Runs coverage and pyramid analysis for F5", "type": "qualitative" },
+    { "text": "Declares RUNNABILITY_GAP for GAP phases", "type": "qualitative" },
+    { "text": "Produces unified pipeline summary table", "type": "qualitative" },
+    { "text": "Aggregated quality score with security + cleancode + QA", "type": "qualitative" },
+    { "text": "Writes results to DocContratos/QA/", "type": "qualitative" }
+  ]
+}

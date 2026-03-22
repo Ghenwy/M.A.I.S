@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Necesito crear un tipo generico condicional que extraiga las keys de un objeto cuyo valor sea de tipo Function, algo como ExtractMethods<T> usando mapped types y conditional inference",
+    "should_trigger": true
+  },
+  {
+    "query": "How do I build a template literal type in TypeScript that validates route patterns like /api/:resource/:id and infers the param names as a union type?",
+    "should_trigger": true
+  },
+  {
+    "query": "Implementa un type guard personalizado para discriminar entre los tipos WindowState y AppState en webos/src/services/, quiero narrowing correcto en los switch cases",
+    "should_trigger": true
+  },
+  {
+    "query": "Quiero entender como funciona infer en conditional types para crear un utility type DeepReadonly<T> que haga recursivo Readonly en objetos anidados y arrays",
+    "should_trigger": true
+  },
+  {
+    "query": "Create a mapped type that transforms all optional properties of an interface to required, but only for properties whose type extends string | number, leaving the rest unchanged",
+    "should_trigger": true
+  },
+  {
+    "query": "Implementa el endpoint POST /api/settings en el servidor Express de webos con validacion zod del body y persistencia en user-data/settings.json",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea un componente Svelte 5 con runes para el panel de preferencias, necesito $state para el theme y $derived para el label del boton toggle",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa el codigo del modulo Boot.ts y aplica las reglas de cleancode: verifica CCN por funcion, tamano de modulo y niveles de anidamiento segun general.yaml",
+    "should_trigger": false
+  },
+  {
+    "query": "Write a TypeScript function that fetches system metrics from /api/system/metrics and returns the parsed JSON with proper error handling and timeout",
+    "should_trigger": false
+  },
+  {
+    "query": "Necesito escribir tests unitarios para el SettingsService.ts, mockear el fetch y verificar que getSync y subscribe funcionan correctamente con Vitest",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,60 @@
+{
+  "dispatch_id": "sprint1-maistack-extraction",
+  "timestamp": "2026-03-16T21:32:57.057Z",
+  "strategy": "parallel",
+  "agents": [
+    {
+      "id": "agent-1",
+      "subagent_type": "mais_front_one",
+      "task": "GithubPanel extraction",
+      "file": "webos/src/apps/mais-dashboard/components/GithubPanel.svelte",
+      "target_loc": 240,
+      "extract_to": [
+        "domain/github/types.ts",
+        "domain/github/GithubApiService.ts",
+        "components/Github*Tab.svelte"
+      ],
+      "status": "dispatched"
+    },
+    {
+      "id": "agent-2",
+      "subagent_type": "mais_front_one",
+      "task": "PlanList extraction",
+      "file": "webos/src/apps/mais-dashboard/components/PlanList.svelte",
+      "target_loc": 230,
+      "extract_to": [
+        "domain/plans/types.ts",
+        "domain/plans/PlanFilters.ts",
+        "domain/plans/PlanApiService.ts",
+        "components/Plan*.svelte"
+      ],
+      "status": "dispatched"
+    },
+    {
+      "id": "agent-3",
+      "subagent_type": "mais_front_one",
+      "task": "MaiStackGit extraction",
+      "file": "webos/src/apps/maistack/MaiStackGit.svelte",
+      "target_loc": 220,
+      "extract_to": [
+        "domain/git/types.ts",
+        "components/Git*Tab.svelte"
+      ],
+      "status": "dispatched"
+    },
+    {
+      "id": "agent-4",
+      "subagent_type": "mais_front_one",
+      "task": "ProviderSettings extraction",
+      "file": "webos/src/apps/maistack/components/ProviderSettings.svelte",
+      "target_loc": 200,
+      "extract_to": [
+        "components/ProviderSelector.svelte",
+        "components/ApiKeyField.svelte",
+        "components/BaseUrlField.svelte",
+        "components/ModelSelectField.svelte"
+      ],
+      "status": "dispatched"
+    }
+  ]
+}

@@ -1,0 +1,745 @@
+{
+  "metadata": {
+    "project_id": "web-maistack-10x-0028",
+    "prefix": "web",
+    "subprefix": "maistack-10x",
+    "sequence": "0028",
+    "title": "MaiStack 10x Feature Batch - UX Enhancements, Workflows, and Project Intelligence",
+    "version": "1.0.0",
+    "scope": "MVP+",
+    "confidence_score": 0.94,
+    "quality_score": 92,
+    "generated_by": "mais_tech_excell",
+    "generated_at": "2026-03-17T00:00:00Z",
+    "parent_prd": "web-maistack-ide-0027",
+    "issue_ref": "https://github.com/Ghenwy/M.A.I.S/issues/4",
+    "summary_card": "8-feature enhancement batch for MaiStack AI IDE: code copy in markdown renders (G-1), edit sent messages with conversation forking (G-3), syntax highlighting theme selector (G-9), permission mode selector mirroring Claude CLI (MR-1), context window visualizer with reactive git status (MR-3), session export to Markdown/JSON (MR-5), visual workflow pipeline builder with template-based execution (GC-3), and context-aware project health panel (GC-4). All features are self-contained Svelte 5 runes components, use existing backend endpoints, and add ~17 KB gzipped to the bundle. A mandatory MaiStack.svelte extraction to useMaiStackState.ts is required before Phase 2 to respect the 650 LOC CleanCode gate.",
+    "tech_badge": [
+      "Svelte 5",
+      "TypeScript 5.6",
+      "Vite 6",
+      "CSS Custom Properties",
+      "SSE",
+      "JSONL"
+    ],
+    "assumptions": [
+      {
+        "id": "A-001",
+        "description": "All existing backend endpoints (/api/cleancode/health, /api/shell/stream, /api/fs/*, etc.) are stable and available. No new server-side routes needed.",
+        "confidence": 0.97
+      },
+      {
+        "id": "A-002",
+        "description": "MaiStack.svelte is currently at ~577 LOC. Phase 2 features will push it past 650 LOC, requiring extraction of state into useMaiStackState.ts before Phase 2 begins.",
+        "confidence": 0.95
+      },
+      {
+        "id": "A-003",
+        "description": "InputBar.svelte has an unresolved git merge conflict between simple and enhanced status line variants. MR-3 implementation must resolve this conflict first.",
+        "confidence": 0.90
+      },
+      {
+        "id": "A-004",
+        "description": "ChatEngine.replaceHistory() method already exists and is functional for G-3 conversation forking.",
+        "confidence": 0.92
+      },
+      {
+        "id": "A-005",
+        "description": "Claude CLI --allowedTools flag syntax for MR-1 permission modes needs verification against claude --help output at implementation time.",
+        "confidence": 0.80
+      },
+      {
+        "id": "A-006",
+        "description": "SettingsService supports arbitrary key-value pairs for new settings (maistack.syntaxTheme, maistack.permissionMode).",
+        "confidence": 0.98
+      }
+    ],
+    "learned_from": [
+      {
+        "source": "web-maistack-ide-0027",
+        "insight": "Hexagonal architecture with ProviderAdapter port is proven. New features must respect this boundary -- UI changes do not require server changes when existing endpoints suffice."
+      },
+      {
+        "source": "implementation-research-01.md",
+        "insight": "Codebase scan verified all 8 features are implementable with current infrastructure. No phantom dependencies or missing endpoints."
+      }
+    ]
+  },
+  "objective": {
+    "what": "Implement 8 UX and productivity features for MaiStack AI IDE across 3 phased deliveries, evolving it from a functional chat IDE to a polished, workflow-capable development environment.",
+    "why": "Current MaiStack has functional core (chat, sessions, providers, file tree, git, run panel) but lacks polish features that differentiate competitive AI IDEs: code copy in assistant messages, message editing, syntax theming, permission control, context awareness, session export, workflow automation, and project health visibility. These features collectively elevate MaiStack from 'works' to '10x productive'.",
+    "scope": "MVP+",
+    "deliverables": [
+      "G-1: Copy button injection in MarkdownBody rendered code blocks",
+      "G-3: Edit sent messages with conversation forking (UI truncation + re-send)",
+      "G-9: Syntax highlighting theme selector (5 themes, persisted via SettingsService)",
+      "MR-1: Permission mode selector (Plan/Ask/AutoEdit/YOLO) with CLI flag injection",
+      "MR-3: Context window visualizer with reactive git status polling (15s) and token estimation",
+      "MR-5: Session export to Markdown and JSON with browser download",
+      "GC-3: Visual workflow pipeline builder with 3 templates and SSE-based step execution",
+      "GC-4: Context-aware project health panel showing CleanCode score and dimensions",
+      "PREREQUISITE: MaiStack.svelte state extraction to useMaiStackState.ts (CleanCode gate compliance)"
+    ]
+  },
+  "constraints": {
+    "time": {
+      "ia_hours_max": 16.6,
+      "human_hours_max": 168,
+      "scope_factor": "alto",
+      "timeline_estimation": "3 phases over 3-5 sessions. Phase 1 (~3h): self-contained features. Phase 2 (~6h): InputBar/MaiStack state features + extraction. Phase 3 (~7h): new sidebar tabs with lazy loading."
+    },
+    "technical": [
+      "Svelte 5 runes only ($state, $derived, $effect, $props). No Svelte 4 patterns.",
+      "All mutating API calls use fetchWithCsrf() from CsrfService.",
+      "No innerHTML= direct. Use SanitizerService or textContent. DOM injection via DOM API is acceptable (G-1).",
+      "Bundle per route <= 700 KB JS. Lazy-load GC-3 PipelinePanel and GC-4 ProjectHealthPanel.",
+      "Components receive bus: EventBus as prop. Services are module singletons.",
+      "Theme change must follow 3-step chain: DOM classList + bus.emit + SettingsService.set.",
+      "All new domain files in webos/src/apps/maistack/domain/<feature>/ subdirectories.",
+      "TypeScript strict mode. No any without documented justification."
+    ],
+    "cleanCode": {
+      "ccn_max": 15,
+      "function_loc_max": 125,
+      "module_loc_max": 650,
+      "nesting_max": 5,
+      "budget_check": {
+        "MaiStack.svelte": {
+          "current": 577,
+          "after_all_features": 677,
+          "status": "EXCEEDS 650 LOC GATE",
+          "remediation": "Extract state management to useMaiStackState.ts composable BEFORE Phase 2"
+        },
+        "InputBar.svelte": {
+          "current": 435,
+          "after_all_features": 520,
+          "status": "WITHIN GATE"
+        },
+        "new_files_total": {
+          "count": 7,
+          "combined_loc": 550,
+          "all_under_125_per_function": true
+        }
+      }
+    },
+    "qa_min": [
+      "LINT",
+      "BUILD",
+      "SMOKE",
+      "UNIT",
+      "FUNC",
+      "E2E",
+      "VISUAL"
+    ]
+  },
+  "cleanCode": {
+    "profiles": ["typescript", "general"],
+    "framework_profiles": ["svelte"],
+    "gates": {
+      "max_params_per_fn": 5,
+      "max_statements_per_fn": 50,
+      "max_exports_per_module": 15,
+      "any_usage_ratio_max": 0.15,
+      "ts_ignore_count_max": 12
+    },
+    "mandatory_patterns": [
+      "Discriminated unions for state types (PipelineStatus, PermissionModeId)",
+      "Interface-first for all new domain types (SyntaxTheme, PipelineStep, ExportOptions, etc.)",
+      "Pure functions for data transformation (exportToMarkdown, exportToJson, getThemeById)",
+      "Event emitter pattern for PipelineRunner (matches ChatEngine pattern)",
+      "AbortController for cancellable async operations (PipelineRunner.cancel())"
+    ],
+    "forbidden_patterns": [
+      "innerHTML= direct assignment",
+      "Svelte 4 reactive declarations ($:)",
+      "Global mutable state",
+      "any without justification comment",
+      "Floating promises in event handlers"
+    ]
+  },
+  "useCases": {
+    "CORE": [
+      {
+        "id": "UC-G1",
+        "title": "Copy code from assistant messages",
+        "description": "User hovers over a code block in an assistant message rendered by MarkdownBody. A 'Copy' button appears. Clicking copies the code text to clipboard. Button shows 'Copied!' for 2s, then reverts.",
+        "actors": ["developer"],
+        "preconditions": ["Assistant message with code block rendered via MarkdownBody"],
+        "flow": [
+          "User hovers over <pre> element in assistant message",
+          "Copy button fades in (opacity transition)",
+          "User clicks Copy button",
+          "navigator.clipboard.writeText copies code.textContent",
+          "Button text changes to 'Copied!' for 2000ms",
+          "Button reverts to 'Copy'"
+        ],
+        "postconditions": ["Code text is in system clipboard"],
+        "acceptance_criteria": [
+          "Copy button appears on hover for ALL <pre> elements in MarkdownBody output",
+          "Copy button does not appear on user message code blocks (CodeBlock already has one)",
+          "Button is keyboard-accessible (focus-visible outline)",
+          "Works in both light and dark mode themes",
+          "No duplicate buttons on re-render (guard: .md-copy-btn check)"
+        ]
+      },
+      {
+        "id": "UC-G3",
+        "title": "Edit a previously sent message",
+        "description": "User clicks the edit icon on a sent user message. The InputBar is pre-filled with the original text. On send, messages after the edit point are removed from UI, and the edited text is sent as a new message (conversation fork). JSONL append-only integrity is preserved.",
+        "actors": ["developer"],
+        "preconditions": ["At least one user message exists in the conversation", "No active streaming"],
+        "flow": [
+          "User hovers over their sent message, edit icon appears",
+          "User clicks edit icon",
+          "InputBar textarea is pre-filled with original message content",
+          "User modifies text and presses Enter/Send",
+          "Messages after edit point are removed from UI state",
+          "ChatEngine.replaceHistory() updates in-memory history",
+          "New message is sent via normal handleSend flow",
+          "Assistant responds to the edited context"
+        ],
+        "postconditions": ["Conversation UI shows messages up to fork point + new exchange", "JSONL file retains all original messages (append-only)"],
+        "acceptance_criteria": [
+          "Edit icon only visible on user messages, never assistant messages",
+          "Edit icon hidden during active streaming",
+          "InputBar receives focus and pre-fills with exact original text",
+          "Messages after edit point removed from UI immediately on send",
+          "Session JSONL integrity maintained (append-only, no deletions)",
+          "Edit state clears after send or on Escape key"
+        ]
+      },
+      {
+        "id": "UC-G9",
+        "title": "Select syntax highlighting theme",
+        "description": "User selects a syntax highlighting theme from a dropdown in MaiStackHeader. The selected theme applies CSS custom properties to all code blocks immediately. Selection persists across sessions.",
+        "actors": ["developer"],
+        "preconditions": ["MaiStack app is open"],
+        "flow": [
+          "User clicks syntax theme dropdown in MaiStackHeader",
+          "5 themes displayed: MAIS Warm, GitHub Light, GitHub Dark, Monokai, Dracula",
+          "User selects a theme",
+          "CSS custom properties (--ms-tok-*) update on .maistack-app element",
+          "All CodeBlock and MarkdownBody code blocks immediately reflect new colors",
+          "SettingsService persists selection as maistack.syntaxTheme"
+        ],
+        "postconditions": ["Theme applied globally within MaiStack", "Selection persists on reload"],
+        "acceptance_criteria": [
+          "5 themes available with distinct color schemes",
+          "Theme change is instant (no page reload)",
+          "Theme applies to both CodeBlock (user messages) and MarkdownBody pre elements (assistant messages)",
+          "Default theme is 'mais-warm'",
+          "Persisted via SettingsService and restored on next session",
+          "Each theme tested in both light and dark OS mode"
+        ]
+      },
+      {
+        "id": "UC-MR1",
+        "title": "Select Claude CLI permission mode",
+        "description": "User clicks the permission mode badge in InputBar footer to cycle through Plan/Ask/AutoEdit/YOLO modes. Selected mode injects corresponding CLI flags into ClaudeCLIAdapter. Mode persists across sessions. Non-CLI providers show dimmed/N/A badge.",
+        "actors": ["developer"],
+        "preconditions": ["MaiStack app is open"],
+        "flow": [
+          "User sees current mode badge in InputBar footer (e.g., 'YOLO' in red)",
+          "User clicks badge to cycle to next mode OR uses Shift+Tab keyboard shortcut",
+          "Badge updates with new mode label, icon, and color",
+          "SettingsService persists selection",
+          "On next message send, ClaudeCLIAdapter injects correct CLI flags",
+          "If non-CLI provider active, badge shows dimmed state"
+        ],
+        "postconditions": ["Permission mode applied to subsequent Claude CLI calls", "Badge reflects active mode"],
+        "acceptance_criteria": [
+          "4 modes: Plan, Ask, Auto-Edit, Bypass (YOLO)",
+          "Click cycles through modes in order",
+          "Shift+Tab keyboard shortcut works within MaiStack",
+          "Mode badge shows color-coded icon + short label",
+          "ClaudeCLIAdapter removes hardcoded --dangerously-skip-permissions",
+          "ClaudeCLIAdapter dynamically injects flags based on active mode",
+          "Badge dims/shows N/A for non-CLI providers (Anthropic, OpenAI, GLM, OpenRouter)",
+          "Default mode: 'bypass' (backwards-compatible with current behavior)",
+          "Persisted via SettingsService"
+        ]
+      },
+      {
+        "id": "UC-MR3",
+        "title": "View context window usage and git status",
+        "description": "InputBar footer shows reactive git branch/status (polled every 15s) and estimated context window consumption as a progress badge with percentage.",
+        "actors": ["developer"],
+        "preconditions": ["MaiStack app is open", "Git repository detected"],
+        "flow": [
+          "On mount, ShellGitAdapter.status() is called immediately",
+          "Git status badge shows branch name, clean/dirty indicator, ahead/behind counts",
+          "Context badge shows estimated token usage as percentage of provider's context limit",
+          "Git status polls every 15s (pauses when window not focused)",
+          "Context percentage updates as messages accumulate",
+          "Badge turns yellow at >70%, red at >90% context usage"
+        ],
+        "postconditions": ["Developer has real-time awareness of git state and context budget"],
+        "acceptance_criteria": [
+          "Git status resolves InputBar merge conflict cleanly",
+          "Branch name, clean/dirty, ahead/behind displayed",
+          "Git poll interval: 15s (not 3s -- heavier operation than metrics)",
+          "Git poll pauses when window loses focus",
+          "Context estimation: Math.ceil(content.length / 4) per message",
+          "Context limits per provider: claude-cli 200K, anthropic 200K, openai-compat 128K, glm 128K, openrouter 200K",
+          "Color thresholds: >70% yellow (warning), >90% red (danger)",
+          "Label as 'estimated' in tooltip to manage expectations"
+        ]
+      },
+      {
+        "id": "UC-MR5",
+        "title": "Export session as Markdown",
+        "description": "User clicks export button in SessionBrowser. The active session is converted to a formatted Markdown document and downloaded via the browser.",
+        "actors": ["developer"],
+        "preconditions": ["At least one session exists", "SessionBrowser is open"],
+        "flow": [
+          "User opens SessionBrowser modal",
+          "Each session row shows an export icon button",
+          "User clicks export on a session",
+          "SessionManager.loadSession() fetches full session data",
+          "exportToMarkdown() generates formatted Markdown with metadata header, messages, and optional tool uses",
+          "downloadAsFile() creates a Blob, generates URL, triggers download",
+          "File saved as <session-title>.md"
+        ],
+        "postconditions": ["Markdown file downloaded to user's default download directory"],
+        "acceptance_criteria": [
+          "Export button per session row in SessionBrowser",
+          "Markdown includes: title, session ID, provider, date, message count header",
+          "Each message formatted as ### User or ### Assistant with content",
+          "Tool uses included in <details> block when includeToolUses is true",
+          "Timestamps included when includeTimestamps is true",
+          "Filename sanitized (non-alphanumeric chars removed, max 50 chars)",
+          "JSON export also available (exportToJson)",
+          "Browser-native download (Blob + URL.createObjectURL), no server round-trip"
+        ]
+      }
+    ],
+    "NICE": [
+      {
+        "id": "UC-GC4",
+        "title": "View project health metrics in sidebar",
+        "description": "A new 'Health' sidebar tab displays the CleanCode health score, grade, dimension breakdowns, and violation/profile counts fetched from /api/cleancode/health. Data is cached for 60s.",
+        "actors": ["developer"],
+        "preconditions": ["MaiStack app is open", "/api/cleancode/health endpoint available"],
+        "flow": [
+          "User clicks 'Health' tab in Sidebar",
+          "ProjectHealthPanel lazy-loads",
+          "Loading indicator shown while fetching /api/cleancode/health",
+          "Health grade (A-F) and score (0-100) displayed as hero metric",
+          "4 dimension bars shown: profileCoverage, enrichmentLevel, violationRate, agentCompliance",
+          "Profile count and violation count shown as summary stats"
+        ],
+        "postconditions": ["Developer has visibility into project code quality without leaving MaiStack"],
+        "acceptance_criteria": [
+          "Lazy-loaded sidebar tab (no bundle impact when not used)",
+          "Loading state while fetching data",
+          "Error state when endpoint unavailable",
+          "Grade color-coded (green A/B, yellow C, red D/F)",
+          "Dimension bars with percentage fill",
+          "Data cached 60s to avoid excessive API calls",
+          "~100 LOC component, within CleanCode gates"
+        ]
+      },
+      {
+        "id": "UC-GC3",
+        "title": "Run workflow pipelines from templates",
+        "description": "A new 'Pipelines' sidebar tab offers pre-built workflow templates (Full Dev, QA Sweep, Security Audit). User selects a template and runs it. Steps execute sequentially via claude CLI over SSE. Each step shows progress indicators.",
+        "actors": ["developer"],
+        "preconditions": ["MaiStack app is open", "Claude CLI available"],
+        "flow": [
+          "User clicks 'Pipelines' tab in Sidebar",
+          "PipelinePanel lazy-loads",
+          "User selects a pipeline template from dropdown",
+          "Step list displayed with status indicators (idle circles)",
+          "User clicks 'Run Pipeline'",
+          "PipelineRunner executes steps sequentially via /api/shell/stream",
+          "Active step shows spinner, completed steps show checkmark",
+          "Failed steps show X; pipeline stops if onFailure='stop'",
+          "Final state: pipeline:done event, all indicators settled"
+        ],
+        "postconditions": ["Pipeline execution completed or failed with clear status per step"],
+        "acceptance_criteria": [
+          "3 templates: Full Development Pipeline, QA Sweep, Security Audit",
+          "Each step maps to a MAIS+ skill/command name",
+          "Steps execute sequentially (not parallel) for Phase 1",
+          "Visual status per step: idle, running (spinner), done (checkmark), error (X)",
+          "Cancel button aborts in-progress step via AbortController",
+          "onFailure: 'stop' halts pipeline, 'skip' continues to next step",
+          "Lazy-loaded tab (~8 KB gzipped)",
+          "Uses CsrfService for /api/shell/stream calls"
+        ]
+      }
+    ],
+    "STRETCH": [
+      {
+        "id": "UC-GC4-P2",
+        "title": "File tree enrichment with violation markers",
+        "description": "Cross-reference /api/cleancode/violations with file tree nodes to show inline violation markers. Future phase after Phase 1 health panel.",
+        "actors": ["developer"],
+        "preconditions": ["ProjectHealthPanel implemented", "/api/cleancode/violations endpoint available"],
+        "flow": [
+          "Violations fetched and mapped to file paths",
+          "File tree nodes show colored dots for files with violations",
+          "Tooltip shows violation count and top severity"
+        ],
+        "postconditions": ["Developer sees code quality issues in file navigation context"],
+        "acceptance_criteria": [
+          "Violations mapped by file path",
+          "Non-blocking (file tree loads first, markers appear after)",
+          "Color coding: red (critical), orange (high), yellow (medium)"
+        ]
+      },
+      {
+        "id": "UC-GC3-P2",
+        "title": "Custom pipeline editor",
+        "description": "Allow users to create custom pipelines by adding/removing/reordering steps from the skill catalog. Saved as user-defined templates.",
+        "actors": ["developer"],
+        "preconditions": ["PipelinePanel Phase 1 implemented"],
+        "flow": [
+          "User clicks 'New Pipeline'",
+          "Skill picker shows available skills from slashCatalog",
+          "User adds steps, sets onFailure behavior per step",
+          "Pipeline saved to SettingsService"
+        ],
+        "postconditions": ["Custom pipeline template available for reuse"],
+        "acceptance_criteria": [
+          "Skill picker auto-complete from slashCatalog.ts",
+          "Drag-to-reorder steps",
+          "Per-step onFailure config",
+          "Saved to SettingsService, survives reload"
+        ]
+      }
+    ]
+  },
+  "architecture": {
+    "pattern": "Hexagonal (ports + adapters), established by parent PRD web-maistack-ide-0027",
+    "key_decision": "All 8 features operate within the existing hexagonal architecture. No new ports or adapters required. New domain logic lives in dedicated subdirectories under domain/. UI components are pure presentation. State management extracted to composable when MaiStack.svelte exceeds 650 LOC.",
+    "modules": [
+      {
+        "name": "domain/themes/syntaxThemes.ts",
+        "responsibility": "Syntax theme definitions and lookup",
+        "loc_estimate": 50,
+        "feature": "G-9"
+      },
+      {
+        "name": "domain/permissions/PermissionMode.ts",
+        "responsibility": "Permission mode definitions, CLI flag mapping",
+        "loc_estimate": 45,
+        "feature": "MR-1"
+      },
+      {
+        "name": "domain/export/SessionExporter.ts",
+        "responsibility": "Session to Markdown/JSON conversion, browser download trigger",
+        "loc_estimate": 60,
+        "feature": "MR-5"
+      },
+      {
+        "name": "domain/pipeline/types.ts",
+        "responsibility": "Pipeline, PipelineStep, PipelineStatus types and template definitions",
+        "loc_estimate": 75,
+        "feature": "GC-3"
+      },
+      {
+        "name": "domain/pipeline/PipelineRunner.ts",
+        "responsibility": "Sequential pipeline execution via SSE, event emitter, cancel support",
+        "loc_estimate": 100,
+        "feature": "GC-3"
+      },
+      {
+        "name": "components/PipelinePanel.svelte",
+        "responsibility": "Pipeline template selector, step list, run/cancel UI",
+        "loc_estimate": 120,
+        "feature": "GC-3"
+      },
+      {
+        "name": "components/ProjectHealthPanel.svelte",
+        "responsibility": "CleanCode health score display, dimension bars",
+        "loc_estimate": 100,
+        "feature": "GC-4"
+      }
+    ],
+    "modified_files": [
+      {
+        "file": "components/MarkdownBody.svelte",
+        "change": "+30 LOC script (injectCopyButtons), +25 LOC CSS",
+        "feature": "G-1"
+      },
+      {
+        "file": "components/MessageBubble.svelte",
+        "change": "+15 LOC (onEdit prop, edit button SVG, CSS)",
+        "feature": "G-3"
+      },
+      {
+        "file": "components/ChatPanel.svelte",
+        "change": "+5 LOC (onEdit prop pass-through)",
+        "feature": "G-3"
+      },
+      {
+        "file": "components/InputBar.svelte",
+        "change": "+10 LOC editValue (G-3), +40 LOC mode badge (MR-1), ~40 LOC merge conflict resolve + context badge (MR-3)",
+        "features": ["G-3", "MR-1", "MR-3"]
+      },
+      {
+        "file": "components/CodeBlock.svelte",
+        "change": "~8 LOC CSS var swap from --os-* to --ms-tok-* with fallback",
+        "feature": "G-9"
+      },
+      {
+        "file": "components/MaiStackHeader.svelte",
+        "change": "+12 LOC syntax theme dropdown",
+        "feature": "G-9"
+      },
+      {
+        "file": "components/SessionBrowser.svelte",
+        "change": "+10 LOC export button per session row",
+        "feature": "MR-5"
+      },
+      {
+        "file": "components/Sidebar.svelte",
+        "change": "+15 LOC (2 new tab entries: pipelines, health, lazy imports)",
+        "features": ["GC-3", "GC-4"]
+      },
+      {
+        "file": "MaiStack.svelte",
+        "change": "~100 LOC total across features (state, handlers, keybinds). REQUIRES extraction to useMaiStackState.ts before Phase 2.",
+        "features": ["G-3", "G-9", "MR-1", "MR-3", "MR-5", "GC-3"]
+      },
+      {
+        "file": "providers/ClaudeCLIAdapter.ts",
+        "change": "~10 LOC (remove hardcoded --dangerously-skip-permissions, dynamic flag injection from permission mode)",
+        "feature": "MR-1"
+      },
+      {
+        "file": "domain/providers/ProviderAdapter.ts",
+        "change": "+1 LOC (permissionMode in SendOptions interface)",
+        "feature": "MR-1"
+      }
+    ],
+    "diagrams": {
+      "component_dependency": "graph TD\n  G1[G-1 Copy Button] --> MarkdownBody\n  G3[G-3 Edit Message] --> MessageBubble\n  G3 --> ChatPanel\n  G3 --> InputBar\n  G3 --> MaiStack\n  G3 --> ChatEngine\n  G9[G-9 Syntax Theme] --> syntaxThemes.ts\n  G9 --> CodeBlock\n  G9 --> MaiStackHeader\n  G9 --> MaiStack\n  MR1[MR-1 Permission Mode] --> PermissionMode.ts\n  MR1 --> ClaudeCLIAdapter\n  MR1 --> InputBar\n  MR1 --> MaiStack\n  MR3[MR-3 Context Viz] --> InputBar\n  MR3 --> MaiStack\n  MR3 --> ShellGitAdapter\n  MR5[MR-5 Export] --> SessionExporter.ts\n  MR5 --> SessionBrowser\n  MR5 --> MaiStack\n  GC3[GC-3 Pipelines] --> PipelineRunner.ts\n  GC3 --> PipelinePanel\n  GC3 --> Sidebar\n  GC4[GC-4 Health] --> ProjectHealthPanel\n  GC4 --> Sidebar",
+      "implementation_phases": "graph LR\n  P1[Phase 1: G-1, G-9, MR-5] --> Extract[MaiStack State Extraction]\n  Extract --> P2[Phase 2: G-3, MR-3, MR-1]\n  P2 --> P3[Phase 3: GC-4, GC-3]"
+    }
+  },
+  "contracts": {
+    "api": {
+      "existing_endpoints_used": [
+        "GET /api/cleancode/health",
+        "GET /api/cleancode/violations",
+        "POST /api/shell/stream (SSE)",
+        "GET /api/fs/read",
+        "GET /api/fs/list"
+      ],
+      "new_endpoints": "NONE - all features use existing backend infrastructure"
+    },
+    "data": {
+      "new_settings_keys": [
+        {
+          "key": "maistack.syntaxTheme",
+          "type": "string",
+          "default": "mais-warm",
+          "feature": "G-9"
+        },
+        {
+          "key": "maistack.permissionMode",
+          "type": "string",
+          "default": "bypass",
+          "feature": "MR-1"
+        }
+      ],
+      "new_types": [
+        "SyntaxTheme (id, label, tokens{keyword,string,number,comment,bg,text,lineNumber})",
+        "PermissionModeId ('plan' | 'ask' | 'auto-edit' | 'bypass')",
+        "PermissionMode (id, label, shortLabel, description, cliFlags[], color, icon)",
+        "ExportOptions (format, includeToolUses?, includeTimestamps?)",
+        "PipelineStep (id, skillName, label, args?, onFailure, condition?)",
+        "Pipeline (id, name, description, steps[], status, currentStepIndex, createdAt)",
+        "PipelineStatus ('idle' | 'running' | 'completed' | 'failed' | 'cancelled')",
+        "PipelineEvent (type, stepIndex, step, output?, error?, exitCode?)",
+        "GitStatusLight (branch, isClean, ahead, behind)"
+      ]
+    },
+    "state": {
+      "new_state_in_maistack": [
+        "editingMessage: { id: string; content: string } | null",
+        "syntaxThemeId: string",
+        "permissionMode: PermissionModeId",
+        "gitStatus: GitStatusLight | null",
+        "estimatedTokens: number (derived)",
+        "contextPercent: number (derived)"
+      ],
+      "extraction_target": "useMaiStackState.ts composable (before Phase 2)"
+    }
+  },
+  "qa": {
+    "gates": [
+      {
+        "gate": "LINT",
+        "required": true,
+        "command": "cd webos && npx eslint src/apps/maistack/ --ext .ts,.svelte",
+        "expected": "exit_code=0, 0 errors",
+        "timeout_sec": 60
+      },
+      {
+        "gate": "BUILD",
+        "required": true,
+        "command": "cd webos && npm run build",
+        "expected": "exit_code=0, no TypeScript errors",
+        "timeout_sec": 120
+      },
+      {
+        "gate": "SMOKE",
+        "required": true,
+        "command": "cd webos && npm run check",
+        "expected": "exit_code=0, svelte-check passes",
+        "timeout_sec": 90
+      },
+      {
+        "gate": "UNIT",
+        "required": true,
+        "command": "cd webos && npx vitest run src/apps/maistack/",
+        "expected": "exit_code=0, all tests pass",
+        "timeout_sec": 120
+      },
+      {
+        "gate": "UNIT_NEW",
+        "required": true,
+        "command": "cd webos && npx vitest run src/apps/maistack/domain/",
+        "expected": "Tests for syntaxThemes, PermissionMode, SessionExporter, PipelineRunner, pipeline types",
+        "timeout_sec": 60
+      },
+      {
+        "gate": "E2E",
+        "required": true,
+        "command": "cd webos && npx playwright test --grep maistack",
+        "expected": "exit_code=0 for critical paths",
+        "timeout_sec": 180
+      },
+      {
+        "gate": "VISUAL",
+        "required": true,
+        "command": "Manual verification: each feature in light and dark mode",
+        "expected": "No layout breaks, correct colors, responsive, accessible",
+        "timeout_sec": 300
+      },
+      {
+        "gate": "CLEANCODE",
+        "required": true,
+        "command": "node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target webos/src/apps/maistack/ --agent mais_tech_excell",
+        "expected": "Score >= 85 [A or B], no critical/high violations, all files under 650 LOC",
+        "timeout_sec": 120
+      }
+    ],
+    "success_criteria": [
+      "All 8 features functional and visually verified",
+      "No new TypeScript any types introduced",
+      "MaiStack.svelte <= 650 LOC after extraction",
+      "Bundle size increase <= 20 KB gzipped",
+      "All new domain files have unit tests",
+      "Keyboard accessibility: G-1 copy (focus-visible), MR-1 Shift+Tab shortcut, G-3 Escape cancels edit",
+      "Both light and dark mode tested for all visual changes"
+    ],
+    "coverage": {
+      "min_lines": 40,
+      "focus": "New domain files: syntaxThemes.ts, PermissionMode.ts, SessionExporter.ts, PipelineRunner.ts, pipeline types.ts",
+      "target_lines": 70,
+      "target_branches": 50
+    }
+  },
+  "risks": [
+    {
+      "id": "R-001",
+      "title": "MaiStack.svelte exceeds 650 LOC CleanCode gate",
+      "severity": "HIGH",
+      "probability": "CERTAIN (577 + ~100 = 677 LOC)",
+      "impact": "CleanCode audit failure, merge blocked",
+      "mitigation": "Mandatory state extraction to useMaiStackState.ts BEFORE Phase 2. Phase 1 features add ~45 LOC (within gate). Extraction scheduled as prerequisite between Phase 1 and Phase 2.",
+      "owner": "implementation team"
+    },
+    {
+      "id": "R-002",
+      "title": "InputBar merge conflict complicates MR-3 implementation",
+      "severity": "MEDIUM",
+      "probability": "HIGH (conflict confirmed in research)",
+      "impact": "Delayed MR-3 delivery, potential regression in existing InputBar functionality",
+      "mitigation": "MR-3 scheduled first in Phase 2 to resolve the merge conflict before G-3 and MR-1 add more code to InputBar. Clean state required before subsequent features.",
+      "owner": "implementation team"
+    },
+    {
+      "id": "R-003",
+      "title": "Permission mode CLI flags may not match current Claude CLI version",
+      "severity": "MEDIUM",
+      "probability": "MEDIUM (A-005 confidence: 0.80)",
+      "impact": "MR-1 sends incorrect flags, Claude CLI errors or ignores mode selection",
+      "mitigation": "Verify exact flag syntax against claude --help before implementation. Use defensive coding: if flags fail, fall back to default (bypass) and show user notification.",
+      "owner": "implementation team"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "CP-01",
+      "name": "Phase 1 Complete",
+      "description": "G-1 (copy button), G-9 (syntax themes), MR-5 (export) implemented and tested",
+      "gates": ["LINT", "BUILD", "SMOKE", "UNIT"],
+      "estimated_hours_ia": 3
+    },
+    {
+      "id": "CP-02",
+      "name": "MaiStack State Extraction",
+      "description": "MaiStack.svelte state extracted to useMaiStackState.ts. MaiStack.svelte <= 500 LOC. All existing tests pass.",
+      "gates": ["LINT", "BUILD", "SMOKE", "UNIT", "CLEANCODE"],
+      "estimated_hours_ia": 2
+    },
+    {
+      "id": "CP-03",
+      "name": "Phase 2 Complete",
+      "description": "MR-3 (context viz), G-3 (edit messages), MR-1 (permission mode) implemented. InputBar merge conflict resolved.",
+      "gates": ["LINT", "BUILD", "SMOKE", "UNIT", "FUNC"],
+      "estimated_hours_ia": 6
+    },
+    {
+      "id": "CP-04",
+      "name": "Phase 3 Complete - Full Delivery",
+      "description": "GC-4 (health panel), GC-3 (pipeline builder) implemented with lazy loading. All 8 features verified.",
+      "gates": ["LINT", "BUILD", "SMOKE", "UNIT", "FUNC", "E2E", "VISUAL", "CLEANCODE"],
+      "estimated_hours_ia": 5.6
+    }
+  ],
+  "implementation_order": {
+    "phase_1": {
+      "name": "Self-contained features (no shared touchpoint conflicts)",
+      "features": ["G-1", "G-9", "MR-5"],
+      "rationale": "These features modify different files with zero overlap. Can be implemented in any order or in parallel.",
+      "estimated_hours_ia": 3
+    },
+    "prerequisite": {
+      "name": "MaiStack state extraction",
+      "task": "Extract editingMessage, syntaxThemeId, permissionMode, gitStatus, and related handlers from MaiStack.svelte into webos/src/apps/maistack/domain/state/useMaiStackState.ts",
+      "rationale": "MaiStack.svelte at 577 LOC + 100 LOC from Phase 2/3 = 677 LOC. Exceeds 650 LOC gate. Extraction MUST happen before Phase 2.",
+      "estimated_hours_ia": 2
+    },
+    "phase_2": {
+      "name": "InputBar/MaiStack features (shared touchpoints)",
+      "features": ["MR-3", "G-3", "MR-1"],
+      "order_rationale": "MR-3 first to resolve InputBar merge conflict. Then G-3 (editValue prop). Then MR-1 (mode badge). Each builds on clean state from previous.",
+      "estimated_hours_ia": 6
+    },
+    "phase_3": {
+      "name": "New sidebar tabs (lazy-loaded)",
+      "features": ["GC-4", "GC-3"],
+      "rationale": "Larger features with new components and sidebar integration. GC-4 simpler (~100 LOC), do first. GC-3 larger (~295 LOC across 3 files), do second.",
+      "estimated_hours_ia": 5.6
+    }
+  },
+  "bundle_impact": {
+    "G-1": "~0 KB (CSS + 30 lines JS in existing file)",
+    "G-3": "~0.5 KB (small additions to existing files)",
+    "G-9": "~1 KB (new syntaxThemes.ts, tree-shakeable)",
+    "MR-1": "~1 KB (new PermissionMode.ts + InputBar additions)",
+    "MR-3": "~0.5 KB (additions to existing files)",
+    "MR-5": "~2 KB (new SessionExporter.ts, tree-shakeable, lazy)",
+    "GC-3": "~8 KB (lazy-loaded pipeline tab)",
+    "GC-4": "~4 KB (lazy-loaded health tab)",
+    "total_gzipped_kb": 17,
+    "budget_remaining_kb": 683,
+    "status": "WITHIN 700 KB BUDGET"
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "query": "What game-changing features could make MAIS+ 10x better than competing AI development frameworks like Cursor, Windsurf, or Aider?",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito ideas de caracteristicas diferenciadoras para el WebOS -- algo que ningun otro proyecto de browser-based OS tenga y que nos posicione como referencia en el mercado",
+    "should_trigger": true
+  },
+  {
+    "query": "Define the strategic roadmap for Q3-Q4: what opportunities should we pursue to achieve competitive advantage in the AI-assisted development space?",
+    "should_trigger": true
+  },
+  {
+    "query": "Quiero identificar oportunidades 10x para el agent-lab: features que transformen la experiencia de crear, evaluar y desplegar agentes de IA",
+    "should_trigger": true
+  },
+  {
+    "query": "What should we build next? I want to brainstorm high-impact product opportunities that could differentiate us -- think big, think strategy, think moats",
+    "should_trigger": true
+  },
+  {
+    "query": "Implementa el componente de chat con streaming para la app MaiStack usando el patron de SessionManager que ya tenemos definido",
+    "should_trigger": false
+  },
+  {
+    "query": "Investiga a fondo si vale la pena migrar de Vite 6 a Turbopack -- quiero evidencia, benchmarks y recomendacion con citas",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa la arquitectura del modulo de autenticacion OAuth y genera un ADR con las alternativas evaluadas",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera la documentacion tecnica del proyecto para que nuevos desarrolladores puedan hacer onboarding rapido",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea el PRD para el sistema de notificaciones push del WebOS con specs detalladas de UI y API",
+    "should_trigger": false
+  }
+]

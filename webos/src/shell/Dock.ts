@@ -96,6 +96,42 @@ export const BUILT_IN_APPS: AppManifest[] = [
     permissions: { vfs: 'read', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
     keywords: ['dashboard', 'monitoring', 'agents', 'memory', 'mais', 'executor'],
   },
+  {
+    id: 'maistack',
+    name: 'MaiStack',
+    version: '1.0.0',
+    description: 'AI-first IDE chat app -- chat with Claude, manage sessions, browse project files',
+    icon: 'maistack',
+    category: 'productivity',
+    entrypoint: 'apps/maistack/index',
+    windowDefaults: { width: 1100, height: 750, minWidth: 700, minHeight: 500, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
+    keywords: ['ai', 'chat', 'ide', 'claude', 'maistack', 'assistant'],
+  },
+  {
+    id: 'maistack-git',
+    name: 'MaiStack Git',
+    version: '1.0.0',
+    description: 'Git operations window -- status, diff, log, branches, commit, push, pull',
+    icon: 'maistack-git',
+    category: 'productivity',
+    entrypoint: 'apps/maistack/git-index',
+    windowDefaults: { width: 680, height: 600, minWidth: 480, minHeight: 400, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', ipc: ['theme:change', 'window:focus'] },
+    keywords: ['git', 'version-control', 'maistack', 'diff', 'commit'],
+  },
+  {
+    id: 'mais-audit',
+    name: 'MAIS Audit',
+    version: '1.0.0',
+    description: 'Autonomous LLM-driven audit system -- tokens, CleanCode, quality, gaps, scheduled audits',
+    icon: 'mais-audit',
+    category: 'system',
+    entrypoint: 'apps/mais-audit/index',
+    windowDefaults: { width: 1100, height: 750, minWidth: 700, minHeight: 500, resizable: true, centered: true },
+    permissions: { vfs: 'read-write', notifications: true, ipc: ['theme:change', 'window:focus', 'app:launch'] },
+    keywords: ['audit', 'tokens', 'cleancode', 'quality', 'llm', 'analysis'],
+  },
 ];
 
 export const ICON_SVG: Record<string, string> = {
@@ -107,6 +143,9 @@ export const ICON_SVG: Record<string, string> = {
   monitor: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   'mais-dashboard': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  'maistack': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="14" x2="13" y2="14"/></svg>`,
+  'maistack-git': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>`,
+  'mais-audit': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
 };
 
 export class ShellDock {
@@ -116,28 +155,19 @@ export class ShellDock {
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private currentFocusIndex: number = 0;
   private hoverZone: HTMLElement | null = null;
+  private currentPosition: 'bottom' | 'left' | 'right' = 'right';
   private unsubOpen: (() => void) | null = null;
   private unsubClose: (() => void) | null = null;
   private unsubPosition: (() => void) | null = null;
 
-  constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[]) {
+  constructor(parent: HTMLElement, private bus: EventBus, apps?: AppManifest[], initialPosition: 'bottom' | 'left' | 'right' = 'right') {
     this.apps = apps ?? BUILT_IN_APPS;
+    this.currentPosition = initialPosition;
     this.el = document.createElement('div');
     this.el.id = 'os-dock-container';
     this.el.setAttribute('role', 'toolbar');
     this.el.setAttribute('aria-label', 'Application dock');
-    this.el.style.cssText = [
-      'position: fixed',
-      'bottom: var(--os-space-3)',
-      'left: 50%',
-      'transform: translateX(-50%)',
-      'z-index: 5000',
-      'display: flex',
-      'align-items: flex-end',
-      'padding: var(--os-space-2)',
-      'gap: var(--os-space-2)',
-      'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
-    ].join(';');
+    this.el.style.cssText = this.buildInitialCss(initialPosition);
     this.el.className = 'os-glass-dock';
 
     this.apps.forEach((app) => this.renderIcon(app));
@@ -158,7 +188,45 @@ export class ShellDock {
     });
   }
 
+  private buildInitialCss(pos: 'bottom' | 'left' | 'right'): string {
+    const shared = [
+      'position: fixed',
+      'z-index: 5000',
+      'display: flex',
+      'padding: var(--os-space-2) var(--os-space-4)',
+      'gap: var(--os-space-2)',
+      'transition: transform var(--os-dur-slow) var(--os-ease-spring)',
+    ];
+    switch (pos) {
+      case 'bottom':
+        return [...shared,
+          'bottom: var(--os-space-3)',
+          'left: 50%',
+          'transform: translateX(-50%)',
+          'align-items: flex-end',
+          'flex-direction: row',
+        ].join(';');
+      case 'left':
+        return [...shared,
+          'left: var(--os-space-3)',
+          'top: 50%',
+          'transform: translateY(-50%)',
+          'align-items: center',
+          'flex-direction: column',
+        ].join(';');
+      case 'right':
+        return [...shared,
+          'right: var(--os-space-3)',
+          'top: 50%',
+          'transform: translateY(-50%)',
+          'align-items: center',
+          'flex-direction: column',
+        ].join(';');
+    }
+  }
+
   private applyPosition(pos: 'bottom' | 'left' | 'right'): void {
+    this.currentPosition = pos;
     switch (pos) {
       case 'bottom':
         this.el.style.bottom = 'var(--os-space-3)';
@@ -178,32 +246,32 @@ export class ShellDock {
         break;
       case 'left':
         this.el.style.left = 'var(--os-space-3)';
-        this.el.style.bottom = '50%';
+        this.el.style.top = '50%';
         this.el.style.right = 'auto';
-        this.el.style.top = 'auto';
-        this.el.style.transform = 'translateY(50%)';
+        this.el.style.bottom = 'auto';
+        this.el.style.transform = 'translateY(-50%)';
         this.el.style.flexDirection = 'column';
         if (this.hoverZone) {
           this.hoverZone.style.left = '0';
+          this.hoverZone.style.top = '0';
           this.hoverZone.style.bottom = '0';
           this.hoverZone.style.right = 'auto';
-          this.hoverZone.style.top = '0';
           this.hoverZone.style.width = '8px';
           this.hoverZone.style.height = 'auto';
         }
         break;
       case 'right':
         this.el.style.right = 'var(--os-space-3)';
-        this.el.style.bottom = '50%';
+        this.el.style.top = '50%';
         this.el.style.left = 'auto';
-        this.el.style.top = 'auto';
-        this.el.style.transform = 'translateY(50%)';
+        this.el.style.bottom = 'auto';
+        this.el.style.transform = 'translateY(-50%)';
         this.el.style.flexDirection = 'column';
         if (this.hoverZone) {
           this.hoverZone.style.right = '0';
+          this.hoverZone.style.top = '0';
           this.hoverZone.style.bottom = '0';
           this.hoverZone.style.left = 'auto';
-          this.hoverZone.style.top = '0';
           this.hoverZone.style.width = '8px';
           this.hoverZone.style.height = 'auto';
         }
@@ -213,17 +281,21 @@ export class ShellDock {
     this.hideDock();
   }
 
+  private buildHoverZoneCss(pos: 'bottom' | 'left' | 'right'): string {
+    const shared = ['position: fixed', 'z-index: 4999', 'cursor: default'];
+    switch (pos) {
+      case 'bottom':
+        return [...shared, 'bottom: 0', 'left: 0', 'right: 0', 'height: 8px', 'width: auto', 'top: auto'].join(';');
+      case 'right':
+        return [...shared, 'right: 0', 'top: 0', 'bottom: 0', 'width: 8px', 'height: auto', 'left: auto'].join(';');
+      case 'left':
+        return [...shared, 'left: 0', 'top: 0', 'bottom: 0', 'width: 8px', 'height: auto', 'right: auto'].join(';');
+    }
+  }
+
   private setupAutohide(parent: HTMLElement): void {
     const hoverZone = document.createElement('div');
-    hoverZone.style.cssText = [
-      'position: fixed',
-      'bottom: 0',
-      'left: 0',
-      'right: 0',
-      'height: 8px',
-      'z-index: 4999',
-      'cursor: default',
-    ].join(';');
+    hoverZone.style.cssText = this.buildHoverZoneCss(this.currentPosition);
 
     hoverZone.addEventListener('mouseenter', () => this.showDock());
 
@@ -280,16 +352,36 @@ export class ShellDock {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
     }
-    this.el.style.transform = 'translateX(-50%) translateY(0)';
+    switch (this.currentPosition) {
+      case 'bottom':
+        this.el.style.transform = 'translateX(-50%) translateY(0)';
+        break;
+      case 'right':
+        this.el.style.transform = 'translateX(0) translateY(-50%)';
+        break;
+      case 'left':
+        this.el.style.transform = 'translateX(0) translateY(-50%)';
+        break;
+    }
   }
 
   private scheduleHide(): void {
     if (this.hideTimer !== null) clearTimeout(this.hideTimer);
-    this.hideTimer = setTimeout(() => this.hideDock(), 2000);
+    this.hideTimer = setTimeout(() => this.hideDock(), 1000);
   }
 
   private hideDock(): void {
-    this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
+    switch (this.currentPosition) {
+      case 'bottom':
+        this.el.style.transform = 'translateX(-50%) translateY(calc(100% + 12px))';
+        break;
+      case 'right':
+        this.el.style.transform = 'translateX(calc(100% + 12px)) translateY(-50%)';
+        break;
+      case 'left':
+        this.el.style.transform = 'translateX(calc(-100% - 12px)) translateY(-50%)';
+        break;
+    }
   }
 
   private renderIcon(app: AppManifest): void {
@@ -410,6 +502,6 @@ export class ShellDock {
   }
 }
 
-export function mountDock(parent: HTMLElement, bus: EventBus, apps?: AppManifest[]): ShellDock {
-  return new ShellDock(parent, bus, apps);
+export function mountDock(parent: HTMLElement, bus: EventBus, apps?: AppManifest[], initialPosition?: 'bottom' | 'left' | 'right'): ShellDock {
+  return new ShellDock(parent, bus, apps, initialPosition);
 }

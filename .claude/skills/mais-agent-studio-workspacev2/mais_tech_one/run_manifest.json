@@ -1,0 +1,22 @@
+{
+  "run_id": "run-mais_tech_one-20260316-001",
+  "iteration": 1,
+  "origin": "v2-native",
+  "mode": "BENCHMARK+CORRECT_C",
+  "eval_id": "eval-tech-one-20260316",
+  "eval_name": "ciclo_completo_benchmark_correct_c",
+  "agent_name": "mais_tech_one",
+  "configurations": {
+    "tier": "diamond",
+    "domain": "tech_excell",
+    "tasks_used": ["TECH-D01", "TECH-D02", "TECH-ADV-01"],
+    "phases_run": ["P1_static", "P2_content", "P3_execution"],
+    "correct_mode": "C"
+  },
+  "workspace_version": "v2.0.0",
+  "grade": "A",
+  "final_score": 81.8,
+  "confidence": "medium",
+  "rewrite_applied": true,
+  "post_rewrite_token": 1202
+}

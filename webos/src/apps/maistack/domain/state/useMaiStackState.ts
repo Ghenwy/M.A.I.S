@@ -1,0 +1,106 @@
+// useMaiStackState.ts - Extracted state management logic from MaiStack.svelte
+// Pure TypeScript - no Svelte imports (hexagonal architecture)
+// Provides constants, pure derivations, and async handler logic.
+
+import type { Message } from '../chat/Message';
+import type { SessionMeta } from '../sessions/SessionManager';
+import type { SendOptions } from '../providers/ProviderAdapter';
+import type { ProviderConfig } from '../../providers/ProviderFactory';
+import { defaultProviderConfig } from '../../providers/ProviderFactory';
+import { SettingsService } from '../../../../services/SettingsService';
+import { randomUUID } from '../../utils/uuid';
+
+// ── Types ────────────────────────────────────────────────────────────────────
+
+export type ThemeMode = 'light' | 'dark';
+export type CheckStatus = 'idle' | 'checking' | 'ok' | 'error';
+
+// ── Constants ────────────────────────────────────────────────────────────────
+
+export const PROVIDER_MODEL_LABELS: Record<string, string> = {
+  'claude-cli': 'Claude CLI',
+  anthropic: 'Anthropic',
+  'openai-compat': 'OpenAI Compat',
+  glm: 'Z.AI Direct',
+  openrouter: 'OpenRouter',
+  'zai-claude-cli': 'Z.AI GLM',
+};
+
+// ── Provider config ──────────────────────────────────────────────────────────
+
+export function loadProviderConfig(): ProviderConfig {
+  const stored = SettingsService.getSync('maistack.providerConfig') as ProviderConfig | null;
+  const defaults = defaultProviderConfig();
+  if (!stored) return defaults;
+  return { ...defaults, ...stored, providers: { ...defaults.providers, ...stored.providers } };
+}
+
+export function deriveActiveModelLabel(config: ProviderConfig): string {
+  const pid = config.activeProvider;
+  const p = config.providers[pid];
+  const base = PROVIDER_MODEL_LABELS[pid] ?? pid;
+  const model = ('model' in p && p.model) ? String(p.model) : '';
+  return model || base;
+}
+
+// ── Send helpers ─────────────────────────────────────────────────────────────
+
+export function buildSendOptions(
+  sessions: readonly SessionMeta[],
+  conversationId: string,
+  currentPermissionMode: string,
+): SendOptions | undefined {
+  const activeMeta = sessions.find((s) => s.id === conversationId);
+  if (!activeMeta) return undefined;
+
+  const opts: SendOptions = { permissionMode: currentPermissionMode };
+
+  if (activeMeta.claudeSessionId) {
+    opts.resumeId = activeMeta.claudeSessionId;
+    // Mode changed since session was created/last forked -> fork to apply new mode
+    if (activeMeta.permissionMode && activeMeta.permissionMode !== currentPermissionMode) {
+      opts.forkSession = true;
+    }
+  }
+
+  return opts;
+}
+
+export function createUserMessage(text: string, conversationId: string): Message {
+  return {
+    id: randomUUID(),
+    role: 'user',
+    content: text,
+    timestamp: Date.now(),
+    conversationId,
+  };
+}
+
+// ── Z.AI CLI settings patch ──────────────────────────────────────────────────
+
+export async function patchZaiCliSettings(
+  prev: string,
+  next: string,
+  newConfig: ProviderConfig,
+): Promise<void> {
+  if (next === 'zai-claude-cli' && prev !== 'zai-claude-cli') {
+    await fetch('/api/zai/patch-cli-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'glm',
+        apiKey: newConfig.providers['zai-claude-cli'].apiKey,
+      }),
+    }).catch((e: unknown) => {
+      console.warn('[ZaiCLI] patch failed:', e);
+    });
+  } else if (prev === 'zai-claude-cli' && next !== 'zai-claude-cli') {
+    await fetch('/api/zai/patch-cli-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: 'restore' }),
+    }).catch((e: unknown) => {
+      console.warn('[ZaiCLI] restore failed:', e);
+    });
+  }
+}

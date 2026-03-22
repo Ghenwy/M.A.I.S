@@ -2,10 +2,15 @@ import type { RouteHandler } from '../_shared/context';
 import { sendCapabilityError, sendJSON } from '../_shared/http';
 import { exists, listDirectory, readRawFile, readTextFile, statFile } from './service';
 import { ensurePathAllowed } from './policy';
-import { getPathFromUrl } from './schema';
+import { validateFsReadInput } from './schema';
 
 export const handleFsList: RouteHandler = async (ctx) => {
-  const dirPath = getPathFromUrl(ctx) || '/';
+  // C-05 fix: validate input before any filesystem operation
+  const validated = validateFsReadInput(ctx);
+  if ('error' in validated) {
+    return sendCapabilityError(ctx.res, validated.error);
+  }
+  const dirPath = validated.path || '/';
   const denied = ensurePathAllowed(dirPath);
   if (denied) {
     return sendCapabilityError(ctx.res, denied);
@@ -18,7 +23,11 @@ export const handleFsList: RouteHandler = async (ctx) => {
 };
 
 export const handleFsRead: RouteHandler = async (ctx) => {
-  const filePath = getPathFromUrl(ctx);
+  const validated = validateFsReadInput(ctx);
+  if ('error' in validated) {
+    return sendCapabilityError(ctx.res, validated.error);
+  }
+  const filePath = validated.path;
   const denied = ensurePathAllowed(filePath);
   if (denied) {
     return sendCapabilityError(ctx.res, denied);
@@ -31,7 +40,11 @@ export const handleFsRead: RouteHandler = async (ctx) => {
 };
 
 export const handleFsRaw: RouteHandler = async (ctx) => {
-  const filePath = getPathFromUrl(ctx);
+  const validated = validateFsReadInput(ctx);
+  if ('error' in validated) {
+    return sendCapabilityError(ctx.res, validated.error);
+  }
+  const filePath = validated.path;
   const denied = ensurePathAllowed(filePath);
   if (denied) {
     return sendCapabilityError(ctx.res, denied);
@@ -50,7 +63,11 @@ export const handleFsRaw: RouteHandler = async (ctx) => {
 };
 
 export const handleFsStat: RouteHandler = async (ctx) => {
-  const filePath = getPathFromUrl(ctx);
+  const validated = validateFsReadInput(ctx);
+  if ('error' in validated) {
+    return sendCapabilityError(ctx.res, validated.error);
+  }
+  const filePath = validated.path;
   const denied = ensurePathAllowed(filePath);
   if (denied) {
     return sendCapabilityError(ctx.res, denied);
@@ -63,7 +80,11 @@ export const handleFsStat: RouteHandler = async (ctx) => {
 };
 
 export const handleFsExists: RouteHandler = async (ctx) => {
-  const filePath = getPathFromUrl(ctx);
+  const validated = validateFsReadInput(ctx);
+  if ('error' in validated) {
+    return sendJSON(ctx.res, { ok: false, data: false }, 400);
+  }
+  const filePath = validated.path;
   const denied = ensurePathAllowed(filePath);
   if (denied) {
     return sendJSON(ctx.res, { ok: false, data: false }, 403);

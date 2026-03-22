@@ -33,7 +33,7 @@ Total: 14 Comandos | 34 Agentes
 **Agentes**:
   - mais_ops_docs_one (agente asignado)
   - mais_researcher (learning engine)
-**Skills invocadas**: mais-brainstorming
+**Skills invocadas**: mais-game-changing-features
 **Uso**:
 ```
 /mais_prd_gen "Build a REST API for task management with JWT auth"
@@ -563,29 +563,43 @@ DEBATE MULTI-AGENTE:
 
 =====================================================================
 
-| Tier | Agente | Skills Destacadas |
-|------|--------|-------------------|
-| Challenger | mais_cto | Todas las skills del framework |
-| Master | mais_front_master | mais-frontend-design-patterns, mais-tailwind-complete, mais-ui-a11y-tools |
-| Master | mais_back_master | mais-backend-mastery, senior-backend, mais-security-tools |
-| Master | mais_qa_master | mais-quality-tools, mais-playwright, mais-security-tools |
-| Master | mais_security_master | mais-security-tools, senior-backend, senior-architect |
-| Master | mais_ops_docs_master | mais-ops-reliability, changelog |
-| Master | mais_styles_master | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
-| Master | mais_tech_excell | mais-code-analysis, mais-quality-tools, senior-architect |
-| Diamond | mais_front_one | mais-frontend-design-patterns, mais-ui-a11y-tools, mais-tailwind-complete |
-| Diamond | mais_front_two | mais-ui-a11y-tools, mais-playwright, mais-design-system-intelligence |
-| Diamond | mais_back_one | mais-backend-mastery, senior-backend, mais-typescript |
-| Diamond | mais_back_two | mais-backend-mastery, mais-ops-reliability, mais-quality-tools |
-| Diamond | mais_qa_one | mais-quality-tools, mais-playwright, mais-code-analysis |
-| Diamond | mais_qa_two | mais-quality-tools, mais-security-tools, mais-planning-tools |
-| Diamond | mais_sec_one | mais-security-tools, senior-backend, senior-architect |
-| Diamond | mais_sec_two | mais-security-tools, mais-code-analysis |
-| Diamond | mais_ops_docs_one | mais-ops-reliability, changelog |
-| Diamond | mais_styles_one | mais-tailwind-complete, mais-design-system-intelligence, mais-ui-a11y-tools |
-| Diamond | mais_tech_one | mais-code-analysis, mais-quality-tools, senior-architect |
-| Diamond | mais_researcher | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features |
-| Emeralds | tous | Skills especificas segun especializacion (haiku) |
+| Tier | Agente | Skills (todas) |
+|------|--------|----------------|
+| Challenger | mais_cto | mais-dispatching-parallel-agents, senior-architect, mais-deepresearch, mais-ops-reliability, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_front_master | mais-dispatching-parallel-agents, mais-typescript, mais-frontend-design-patterns, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_back_master | mais-dispatching-parallel-agents, mais-backend-mastery, senior-architect, mais-ops-reliability, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_qa_master | mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_security_master | mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_ops_docs_master | mais-dispatching-parallel-agents, mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-cleancode-enforcement |
+| Master | mais_styles_master | mais-dispatching-parallel-agents, mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-github-actions, mais-cleancode-enforcement |
+| Master | mais_tech_excell | mais-dispatching-parallel-agents, mais-quality-tools, senior-architect, mais-code-analysis, mais-typescript, mais-cleancode-enforcement |
+| Diamond | mais_front_one | mais-dispatching-parallel-agents, mais-frontend-design-patterns, mais-typescript, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_front_two | mais-typescript, mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_back_one | mais-dispatching-parallel-agents, mais-backend-mastery, mais-typescript, mais-code-analysis, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_back_two | mais-ops-reliability, mais-backend-mastery, mais-security-tools, mais-code-analysis, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_qa_one | mais-dispatching-parallel-agents, mais-code-analysis, mais-quality-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_qa_two | mais-security-tools, mais-quality-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_sec_one | mais-dispatching-parallel-agents, mais-code-analysis, mais-security-tools, mais-deepresearch, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_sec_two | mais-code-analysis, mais-security-tools, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_ops_docs_one | mais-gitlab-actions, mais-ops-reliability, mais-github-actions, changelog, mais-git-sync, mais-cleancode-enforcement |
+| Diamond | mais_styles_one | mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_tech_one | mais-code-analysis, mais-typescript, senior-architect, mais-docs, mais-github-actions, mais-cleancode-enforcement |
+| Diamond | mais_researcher | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features, mais-cleancode-enforcement |
+| Emerald | mais_front_worker_one | mais-frontend-design-patterns, mais-typescript, mais-cleancode-enforcement |
+| Emerald | mais_front_worker_two | mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-cleancode-enforcement |
+| Emerald | mais_front_worker_three | mais-frontend-design-patterns, mais-typescript, mais-cleancode-enforcement |
+| Emerald | mais_back_worker_one | mais-backend-mastery, mais-typescript, mais-cleancode-enforcement |
+| Emerald | mais_back_worker_two | mais-backend-mastery, mais-security-tools, mais-code-analysis, mais-cleancode-enforcement |
+| Emerald | mais_back_worker_three | mais-backend-mastery, mais-code-analysis, mais-cleancode-enforcement |
+| Emerald | mais_qa_worker_one | mais-quality-tools, mais-playwright, mais-code-analysis, mais-cleancode-enforcement |
+| Emerald | mais_qa_worker_two | mais-quality-tools, mais-security-tools, mais-playwright, mais-cleancode-enforcement |
+| Emerald | mais_qa_worker_three | mais-quality-tools, mais-playwright, mais-backend-mastery, mais-cleancode-enforcement |
+| Emerald | mais_sec_worker_one | mais-security-tools, mais-code-analysis, mais-cleancode-enforcement |
+| Emerald | mais_sec_worker_two | mais-security-tools, mais-code-analysis, mais-quality-tools, mais-cleancode-enforcement |
+| Emerald | mais_ops_docs_worker_one | changelog, mais-ops-reliability, mais-docs, mais-cleancode-enforcement |
+| Emerald | mais_styles_worker_one | mais-tailwind-complete, mais-ui-a11y-tools, mais-design-system-intelligence, mais-cleancode-enforcement |
+| Emerald | mais_tech_worker_one | mais-code-analysis, mais-typescript, mais-quality-tools, mais-cleancode-enforcement |
+| Cross-domain | mais_qa_back_reviewer | mais-code-analysis, mais-quality-tools, mais-cleancode-enforcement |
 
 =====================================================================
 
@@ -630,4 +644,4 @@ DEBATE MULTI-AGENTE:
 
 *MAIS+ Framework v10.3.2 | Inventario Completo*
 *Actualizado: 2026-03-04*
-*Refleja jerarquia v2.1.1 — 34 agentes / 14 comandos / 37 skills*
+*Refleja jerarquia v2.1.1 — 34 agentes / 14 comandos / 30 skills*

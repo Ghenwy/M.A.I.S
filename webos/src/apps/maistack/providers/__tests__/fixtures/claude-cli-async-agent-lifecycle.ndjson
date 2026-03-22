@@ -1,0 +1,7 @@
+{"type":"assistant","session_id":"sess-agent-async-001","message":{"content":[{"type":"text","text":"Despacho un agente."},{"type":"tool_use","id":"toolu_agent_async_1","name":"Agent","input":{"subagent_type":"mais_tech_worker_one","description":"Code health quick scan"}}]}}
+{"type":"system","subtype":"task_started","task_id":"task_async_1","tool_use_id":"toolu_agent_async_1","description":"Code health quick scan","task_type":"local_agent","session_id":"sess-agent-async-001"}
+{"type":"user","session_id":"sess-agent-async-001","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_agent_async_1","content":[{"type":"text","text":"Async agent launched successfully."}]}]},"tool_use_result":{"status":"async_launched","agentId":"task_async_1","outputFile":"/tmp/task_async_1.output"}}
+{"type":"system","subtype":"task_progress","task_id":"task_async_1","tool_use_id":"toolu_agent_async_1","last_tool_name":"Bash","description":"Running git status","session_id":"sess-agent-async-001"}
+{"type":"system","subtype":"task_progress","task_id":"task_async_1","tool_use_id":"toolu_agent_async_1","last_tool_name":"Read","description":"Reading report","session_id":"sess-agent-async-001"}
+{"type":"system","subtype":"task_notification","task_id":"task_async_1","tool_use_id":"toolu_agent_async_1","status":"completed","summary":"Agent completed","output_file":"/tmp/task_async_1.output","session_id":"sess-agent-async-001"}
+{"type":"result","session_id":"sess-agent-async-001"}

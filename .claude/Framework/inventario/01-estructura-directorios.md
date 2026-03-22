@@ -187,12 +187,10 @@
 |   |-- auto-commit-rules.md             # Reglas auto-commit
 |   +-- README.md
 |
-|-- skills/                              # 37 skills
+|-- skills/                              # 30 skills
 |   |-- CLAUDE.md                        # Indice skills
 |   |-- changelog/
-|   |-- mais-astro/
 |   |-- mais-backend-mastery/
-|   |-- mais-brainstorming/
 |   |-- mais-code-analysis/
 |   |-- mais-context/
 |   |-- mais-council/
@@ -200,32 +198,23 @@
 |   |-- mais-deepresearchmicro/
 |   |-- mais-design-system-intelligence/
 |   |-- mais-dispatching-parallel-agents/
-|   |-- mais-enhance/
 |   |-- mais-frontend-design-patterns/
-|   |-- mais-frontend-slides/
 |   |-- mais-game-changing-features/
 |   |-- mais-git-sync/
 |   |-- mais-github-actions/
 |   |-- mais-gitlab-actions/             # NUEVO
-|   |-- mais-java/
-|   |-- mais-js/
 |   |-- mais-learn/
 |   |-- mais-ops-reliability/
-|   |-- mais-planning-tools/
 |   |-- mais-playwright/
-|   |-- mais-python/
 |   |-- mais-quality-tools/
 |   |-- mais-security-tools/
-|   |-- mais-shadcn-compact/
 |   |-- mais-tailwind-complete/
 |   |-- mais-telegram/                   # NUEVO - Telegram bot daemon management
 |   |-- mais-typescript/
 |   |-- mais-ui-a11y-tools/
 |   |-- mais-skill-creator/
 |   |-- remote-sync/
-|   |-- senior-architect/
-|   |-- senior-backend/
-|   +-- senior-frontend/
+|   +-- senior-architect/
 |
 |-- templates/                           # Templates y prompts
 |   |-- CLAUDE.md
@@ -250,7 +239,7 @@
 |------------|-------------|-------------|---------------|---------------|
 | .claude/agents/ | 37 | 0 | 0 | 0 |
 | .claude/commands/ | 14 | 0 | 0 | 0 |
-| .claude/skills/ | 41+ | 0 | 0 | 0 |
+| .claude/skills/ | 30+ | 0 | 0 | 0 |
 | .claude/core/scripts/ | 0 | 138 | 0 | 0 |
 | .claude/core/context/ | 0 | 14 | 0 | 0 |
 | .claude/core/cleanCode/ | 0 | 0 | 26 | 0 |

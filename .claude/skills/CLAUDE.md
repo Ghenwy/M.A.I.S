@@ -24,17 +24,16 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 **Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
 
-Total skills: 37 (see JSON index for full details by category)
+Total skills: 32 (see JSON index for full details by category)
 
 ### Categories
-- Frontend (4): React, Vue, Angular, CSS, Tailwind, component patterns
-- Backend (2): API, database, security, microservices, architecture
-- Languages (4): TypeScript, Python, Java, JavaScript
+- Frontend (2): React/Next.js patterns, CSS/Tailwind
+- Backend (1): API, database, microservices, architecture
+- Languages (3): TypeScript, Node.js, and 1 additional
 - Architecture (3): Design system, architecture assessment, a11y
 - Ops (2): SRE, observability
-- Research (5): Deep research, quick facts, ideation, planning
-- Automation (15): Git, testing, quality, security, context, dashboard, telegram
-- Other (2): Astro framework, frontend review
+- Research (3): Deep research, quick facts, ideation
+- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement
 
 ### Quick Reference
 For detailed skill information, consult the JSON index at:

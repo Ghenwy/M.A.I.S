@@ -1,19 +1,11 @@
 ---
 name: mais-deepresearch
-description: "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, vale la pena), investigates before committing, or asks about community consensus. Key patterns: 'vs' comparison, 'should I use/choose', 'worth it', 'investigate/research', 'tradeoffs', 'que opina la comunidad', 'cual es mejor', 'merece la pena', 'investiga'. Examples: 'bun vs node', 'tailwind v4 vs v3', 'should I use next.js app router', 'is prisma production-ready', 'que opina la comunidad sobre tRPC', 'investigar redis vs upstash'. Do NOT trigger for: definitions ('que es X'), tutorials, debugging, git commands, installations."
+description: "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, worth migrating), investigates before committing, asks for community consensus, wants benchmark or pros/cons analysis. ES key patterns: comparar, comparativa, comparame, pros y contras, ventajas y desventajas, analisis de, analisis tecnico, evaluar, que tecnologia usar, que framework usar, que stack usar, cual adoptar, deberia migrar a, deberia cambiar a, estudio tecnico sobre, que opinas sobre, investiga, investigame, vale la pena, merece la pena, cual es mejor, que opina la comunidad, comparame tecnologias. EN key patterns: compare, comparison, benchmark, pros and cons, state of X, community opinion on, worth migrating, worth switching, evaluate, assess, tradeoffs, vs, should I use, should I choose, worth it, investigate, research, which is better, what does the community think, should I adopt, dig into. Examples: 'bun vs node', 'comparame tailwind vs css modules', 'merece la pena migrar a bun', 'analisis tecnico de drizzle vs prisma', 'que opina la comunidad sobre tRPC', 'is next.js app router production-ready', 'benchmark react vs svelte', 'pros and cons of turborepo', 'investigar redis vs upstash', 'deberia cambiar a pnpm'. Do NOT trigger for: definitions ('que es X', 'what is X'), tutorials, how-to guides, debugging, git commands, installations, code generation."
 ---
 
-# MAIS+ Deep Research v3.2
+# MAIS+ Deep Research v3.3
 
 > Research that drives decisions. Evidence-first, citations-required, gaps-explicit.
-
-## New in v3.2 (GEM-6 + GC1 + GC3)
-
-| Feature | Benefit |
-|---------|---------|
-| **Related Topics** (GEM-6) | +20% completeness - suggests related research areas |
-| **Knowledge Graph** (GC1) | 75% time reduction - reuses prior research |
-| **Parallel Swarm** (GC3) | 67% time reduction - 4 workers in parallel |
 
 ## Quick Start
 
@@ -22,11 +14,22 @@ Input: topic + (optional) seed_urls + depth[quick|standard|deep]
 Output: research-bible.md with actionable recommendations
 ```
 
-## The 4-Phase Workflow (v3.2+)
+## IA-First Contract
 
-### Phase 0: PRIOR CHECK (GC1 - Knowledge Graph)
+| Aspect | Value |
+|--------|-------|
+| **Inputs** | Topic/query + optional seed_urls + depth (quick/standard/deep) |
+| **Outputs** | `research-bible.md` — decision-ready report with TL;DR, findings, matrix, gaps, recommendations |
+| **Quality Gates** | >= 5 sources, >= 1 Tier A/B, all claims cited, gaps documented, >= 1 P0 recommendation |
+| **Error Codes** | DR-001 (vague topic), DR-002 (no sources), DR-003 (contradiction), DR-004 (outdated), DR-005 (API fail) |
 
-**Objective**: Reuse prior research to save 75% time on related topics.
+---
+
+## The 4-Phase Workflow
+
+### Phase 0: PRIOR CHECK (Knowledge Graph)
+
+**Objective**: Reuse prior research to avoid redundant work.
 
 **Actions**:
 1. Compute semantic hash of input topic via `semantic-hasher.js`
@@ -40,8 +43,6 @@ Output: research-bible.md with actionable recommendations
 **Output**: `prior_check.json` (hit/miss + similarity score)
 
 ---
-
-## The 3-Phase Workflow
 
 ### Phase 1: GATHER (Parallel)
 
@@ -137,7 +138,6 @@ Output: research-bible.md with actionable recommendations
 |--------|------|-----------|
 
 ## Related Topics to Consider
-> Auto-generated from topic-index.json (GEM-6)
 
 | Topic | Similarity | Why Relevant |
 |-------|------------|--------------|
@@ -192,9 +192,15 @@ Output: research-bible.md with actionable recommendations
 
 ```
 .claude/Framework/DocContratos/DeepResearch/<slug>/
-├── research-bible.md    # Main deliverable
-├── sources.json         # Raw source data
-└── analysis.json        # Consensus/contradictions/gaps
+├── research-bible.md        # Main deliverable
+├── research-bible.html      # HTML render (optional)
+├── sources.json             # Raw source data
+├── analysis.json            # Consensus/contradictions/gaps
+├── prior_check.json         # Phase 0 knowledge graph result
+run-artifacts/
+├── deepresearch-<slug>.json # Full run artifact
+run-meta/
+└── deepresearch-<slug>.json # Metadata + timings
 ```
 
 ---
@@ -217,8 +223,9 @@ Output: research-bible.md with actionable recommendations
 - **MCP**: Uses WebSearch, WebFetch
 - **MAIS+ Agents**: Dispatch via Agent tool for parallel gathering
 - **Memory**: Save findings to frameworkMemory.json
+- **Playbook**: See `PLAYBOOK.md` for extended command protocol
 
-### v3.2 Modules
+### Modules
 
 | Module | Path | Purpose |
 |--------|------|---------|
@@ -240,4 +247,4 @@ Output: research-bible.md with actionable recommendations
 
 ---
 
-*mais-deepresearch v3.2 - Evidence-first research for decisions*
+*mais-deepresearch v3.3 - Evidence-first research for decisions*

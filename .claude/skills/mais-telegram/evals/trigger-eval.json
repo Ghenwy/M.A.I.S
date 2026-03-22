@@ -1,0 +1,42 @@
+[
+  {
+    "query": "/mais-telegram",
+    "should_trigger": true
+  },
+  {
+    "query": "Arranca el bot de Telegram para poder controlar la sesion desde el movil mientras estoy fuera del escritorio",
+    "should_trigger": true
+  },
+  {
+    "query": "Stop the Telegram daemon, I need to free up the port and the session handoff is no longer needed",
+    "should_trigger": true
+  },
+  {
+    "query": "Quiero iniciar el telegram gateway para tener control bidireccional de Claude desde Telegram, usa el bot-daemon.js con session handoff SH-001",
+    "should_trigger": true
+  },
+  {
+    "query": "Is the Telegram bot running? I want to check its status and restart it if the daemon crashed",
+    "should_trigger": true
+  },
+  {
+    "query": "Configura las notificaciones del framework para que me lleguen alertas cuando un subagente termine su tarea, usa el sistema de hooks de notifications/",
+    "should_trigger": false
+  },
+  {
+    "query": "Necesito integrar un webhook de Slack para recibir mensajes del CI cuando falle un pipeline en GitHub Actions",
+    "should_trigger": false
+  },
+  {
+    "query": "Implementa un sistema de mensajeria con RabbitMQ para la cola de tareas del backend, con retry y dead letter queue",
+    "should_trigger": false
+  },
+  {
+    "query": "Build a chat UI component in Svelte for the MaiStack app that renders message bubbles with markdown support and typing indicators",
+    "should_trigger": false
+  },
+  {
+    "query": "Configura un webhook endpoint en Express que reciba eventos POST de terceros y los procese en background con bull queue",
+    "should_trigger": false
+  }
+]

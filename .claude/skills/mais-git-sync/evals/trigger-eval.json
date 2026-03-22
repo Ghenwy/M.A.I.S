@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Haz commit de todos los cambios en webos/src/shell/ y webos/src/services/ con mensaje descriptivo siguiendo conventional commits",
+    "should_trigger": true
+  },
+  {
+    "query": "Push the current branch to origin and make sure the remote is in sync with our local changes",
+    "should_trigger": true
+  },
+  {
+    "query": "Guarda en git todo lo que llevamos hecho -- los 4 archivos modificados del refactor del SettingsService. No pushees todavia",
+    "should_trigger": true
+  },
+  {
+    "query": "Let's ship it -- commit the eval files we just created and publish the changes to the remote so the team can review",
+    "should_trigger": true
+  },
+  {
+    "query": "Sincroniza con el remoto: quiero que el branch feature/MaiStack este al dia tanto local como en origin, resolviendo conflictos si los hay",
+    "should_trigger": true
+  },
+  {
+    "query": "Muestrame el git log de los ultimos 10 commits con formato oneline para ver que se ha mergeado esta semana",
+    "should_trigger": false
+  },
+  {
+    "query": "Show me the diff between feature/MaiStack and master to review what will be included in the PR",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea una nueva rama feature/notification-system desde master para empezar el desarrollo del sistema de notificaciones",
+    "should_trigger": false
+  },
+  {
+    "query": "Create a pull request on GitHub from feature/MaiStack to master with a summary of all the WebOS changes",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera el changelog con los commits desde el ultimo tag de release siguiendo conventional commits",
+    "should_trigger": false
+  }
+]

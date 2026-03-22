@@ -1,0 +1,162 @@
+{
+  "pipeline": "mais-quality-tools-v3.1",
+  "scope": "poc",
+  "target": "webos/",
+  "timestamp": "2026-03-20T15:26:00.000Z",
+  "phases_applicable": 4,
+  "phases_total": 18,
+  "quality_score": {
+    "score": 63,
+    "grade": "D",
+    "status": "WARN",
+    "methodology": "Tool 9 weighted average. coverage 20%, mutation 15%, complexity 15%, duplication 5%, security 20%, pyramid 10%, a11y 15%. PoC scope: mutation/duplication/a11y use defaults (not executed)."
+  },
+  "phase_scores": {
+    "F0_preflight": {
+      "status": "WARN",
+      "score": 50,
+      "detail": "framework-health.js: gate BLOCK (1 P1, 150 P2, 225 P3 findings). Hooks PASS (100% integrity). Scripts: 84 orphans / 272 total. Drift: FAIL. Note: P1 is framework-wide, not webos-specific.",
+      "findings": {
+        "total": 376,
+        "by_priority": { "P0": 0, "P1": 1, "P2": 150, "P3": 225 },
+        "by_severity": { "CRITICAL": 0, "HIGH": 1, "MEDIUM": 150, "LOW": 225 }
+      },
+      "evidence": "node .claude/core/scripts/hardening/framework-health.js --check hooks,scripts,drift --output json"
+    },
+    "F1_cleancode": {
+      "status": "FAIL",
+      "score": 0,
+      "detail": "Score 0/100 [D] BLOCK. 609 findings: 14 critical, 493 high, 102 medium. Top rules: CCE-UNSUPPORTED-FAMILY(187), GEN-NESTING-001(115), GEN-STATEMENTS-001(95), TS-UNSAFE-001(72), GEN-FUNC-SIZE-001(68), GEN-CCN-001(26), TS-ANY-001(25), TS-DOMXSS-001(14).",
+      "cleancode_score": 0,
+      "cleancode_grade": "D",
+      "files_scanned": 561,
+      "findings": {
+        "total": 609,
+        "critical": 14,
+        "high": 493,
+        "medium": 102,
+        "low": 0
+      },
+      "top_rules": {
+        "CCE-UNSUPPORTED-FAMILY": 187,
+        "GEN-NESTING-001": 115,
+        "GEN-STATEMENTS-001": 95,
+        "TS-UNSAFE-001": 72,
+        "GEN-FUNC-SIZE-001": 68,
+        "GEN-CCN-001": 26,
+        "TS-ANY-001": 25,
+        "TS-DOMXSS-001": 14,
+        "GEN-EXPORTS-001": 3,
+        "GEN-ERRORS-001": 2,
+        "GEN-SIZE-001": 2
+      },
+      "profiles": {
+        "primary": "typescript",
+        "context": ["nodejs", "express", "svelte"]
+      },
+      "evidence": "Skill: mais-cleancode-enforcement --mode full --target webos/src --agent mais_quality_tools",
+      "report_path": ".claude/Framework/reports/cleancode/2026-03-20T15-26-55-856Z__mais_quality_tools__full.json"
+    },
+    "F2_security_static": {
+      "status": "WARN",
+      "score": 90,
+      "detail": "scanSecretsDrift: 2 findings (test-only). auditPermissions: CLEAN. Bug patterns: 0 real CRITICAL, 5 MEDIUM hardcoded test creds, 8 MEDIUM while(true) in stream parsers.",
+      "secrets_drift": {
+        "recommendation": "WARN",
+        "real_secrets_in_source": 0,
+        "findings": [
+          { "file": "src/apps/maistack/sessions/dd12cf40-*.jsonl", "pattern": "GITHUB_TOKEN (ghp_)", "severity": "HIGH", "note": "Session log artifact, not source code" },
+          { "file": "src/__tests__/e2e/example-dashboard-workflow.test.ts", "pattern": "DB_PASSWORD", "severity": "MEDIUM", "note": "Test fixture constant" }
+        ]
+      },
+      "permissions_audit": {
+        "recommendation": "PASS",
+        "world_writable": 0,
+        "sensitive_env_files": 0,
+        "unexpected_executables": 0
+      },
+      "bug_patterns": {
+        "total": 18,
+        "critical": 0,
+        "high": 5,
+        "medium": 13,
+        "patterns": {
+          "EMPTY_CATCH": 0,
+          "HARDCODED_CRED": 5,
+          "SQL_INJECTION": 0,
+          "SHELL_INJECTION": 0,
+          "UNBOUND_LOOP": 8,
+          "CONSOLE_SECRET": 0
+        },
+        "note": "HARDCODED_CRED findings are all in test files. UNBOUND_LOOP findings are SSE/streaming patterns (acceptable)."
+      },
+      "evidence": "Skill: mais-security-tools --tool=scanSecretsDrift + --tool=auditPermissions + Tool 6 Bug Pattern Detector"
+    },
+    "F5_unit_tests": {
+      "status": "PASS",
+      "score": 72,
+      "detail": "132 test files passed. 1965 tests passed, 0 failures, 6 todo. Coverage: lines 70.75%, branches 51.37% (both pass PoC gates). Pyramid: ICE_CREAM (95% unit, 4% integration, 1% e2e).",
+      "test_results": {
+        "files_total": 132,
+        "files_passed": 132,
+        "files_failed": 0,
+        "tests_total": 1971,
+        "tests_passed": 1965,
+        "tests_failed": 0,
+        "tests_todo": 6,
+        "duration_seconds": 124.5
+      },
+      "coverage": {
+        "files_measured": 153,
+        "lines": 70.75,
+        "statements": 60.17,
+        "branches": 51.37,
+        "functions": 57.57,
+        "poc_gate_lines": "PASS (70.75% >= 40%)",
+        "poc_gate_branches": "PASS (51.37% >= 25%)",
+        "production_gate_lines": "FAIL (70.75% < 80%)"
+      },
+      "pyramid": {
+        "unit": { "count": 157, "pct": 95 },
+        "integration": { "count": 6, "pct": 4 },
+        "e2e": { "count": 2, "pct": 1 },
+        "total": 165,
+        "health": 50,
+        "status": "ICE_CREAM"
+      },
+      "low_coverage_files": [
+        "src/apps/image-viewer/domain/*.ts (0%)",
+        "src/apps/mais-audit/adapters/*.ts (0%)",
+        "src/apps/mais-dashboard/api/githubApi.ts (0%)"
+      ],
+      "evidence": "cd webos && npx vitest run (132 passed, 124.5s) + coverage-final.json (153 files)"
+    }
+  },
+  "phases_not_executed": [
+    { "id": "F-1", "name": "Shift-Left", "reason": "Not in PoC scope" },
+    { "id": "F3", "name": "Secret History", "reason": "Not in PoC scope" },
+    { "id": "F4", "name": "Supply Chain", "reason": "Not in PoC scope" },
+    { "id": "F6", "name": "Integration Tests", "reason": "Not in PoC scope" },
+    { "id": "F7", "name": "Contract Testing", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-H)" },
+    { "id": "F8", "name": "Auth Matrix", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-I)" },
+    { "id": "F9", "name": "DAST", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-C)" },
+    { "id": "F10", "name": "Business Logic Sec", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-D)" },
+    { "id": "F11", "name": "E2E", "reason": "Not in PoC scope" },
+    { "id": "F12", "name": "Performance", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-A)" },
+    { "id": "F13", "name": "A11y", "reason": "Not in PoC scope" },
+    { "id": "F14", "name": "Env Parity", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-J)" },
+    { "id": "F15", "name": "Release Gate", "reason": "Not in PoC scope" },
+    { "id": "F16", "name": "Post-Deploy", "reason": "Not in PoC scope" },
+    { "id": "F17", "name": "Observability", "reason": "Not in PoC scope (also RUNNABILITY_GAP GAP-L/M/N)" }
+  ],
+  "recommendations": [
+    "P0: Address 14 TS-DOMXSS-001 innerHTML findings -- use textContent or SanitizerService",
+    "P1: Reduce function nesting depth (115 GEN-NESTING-001 violations exceeding 5 levels)",
+    "P1: Reduce oversized functions (68 GEN-FUNC-SIZE-001 violations exceeding 125 LOC)",
+    "P1: Reduce TS unsafe casts (72 TS-UNSAFE-001 findings)",
+    "P1: Clean up session JSONL file containing ghp_ token pattern",
+    "P2: Increase integration test coverage (currently 4% vs 20% target)",
+    "P2: Add tests for 0-coverage modules (image-viewer domain, mais-audit adapters)",
+    "P3: Address 84 orphan scripts detected by framework health"
+  ]
+}

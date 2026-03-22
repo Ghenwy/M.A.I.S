@@ -86,19 +86,23 @@ describe('isPathAllowed', () => {
 // ─── Plugin export ────────────────────────────────────────────────────────────
 
 describe('Filesystem plugin', () => {
-  it('should export viteFilesystemPlugin function', async () => {
+  let viteFilesystemPlugin: typeof import('../vite-fs-plugin')['viteFilesystemPlugin'];
+
+  beforeAll(async () => {
     const mod = await import('../vite-fs-plugin');
-    expect(typeof mod.viteFilesystemPlugin).toBe('function');
+    viteFilesystemPlugin = mod.viteFilesystemPlugin;
   });
 
-  it('should return plugin with correct name', async () => {
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+  it('should export viteFilesystemPlugin function', () => {
+    expect(typeof viteFilesystemPlugin).toBe('function');
+  });
+
+  it('should return plugin with correct name', () => {
     const plugin = viteFilesystemPlugin();
     expect(plugin.name).toBe('mais-webos-fs-api');
   });
 
-  it('should have configureServer hook', async () => {
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+  it('should have configureServer hook', () => {
     const plugin = viteFilesystemPlugin();
     expect(typeof plugin.configureServer).toBe('function');
   });

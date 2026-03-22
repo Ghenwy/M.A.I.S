@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Comparar Svelte 5 vs SolidJS vs Preact para el rendering engine del webOS: necesito pros y contras, bundle size, performance benchmarks y recomendacion fundamentada con evidencia",
+    "should_trigger": true
+  },
+  {
+    "query": "Should we migrate from node-pty to xterm-addon-webgl for the terminal emulation in webOS? I need a full study with benchmarks, community support, maintenance status, and migration effort estimate",
+    "should_trigger": true
+  },
+  {
+    "query": "Que tecnologia usar para el sistema de plugins del webOS server: dynamic imports vs web workers vs iframes? Necesito comparativa detallada con trade-offs de seguridad, rendimiento y DX",
+    "should_trigger": true
+  },
+  {
+    "query": "Evaluate whether it's worth migrating our test runner from vitest to bun:test -- I need state of both tools in 2026, feature comparison, ecosystem compatibility, and a recommendation",
+    "should_trigger": true
+  },
+  {
+    "query": "Estudio tecnico: comparar las opciones de autenticacion OAuth para integrar Claude API en el maistack app -- PKCE flow vs BFF pattern vs token relay. Pros, contras, seguridad, complejidad",
+    "should_trigger": true
+  },
+  {
+    "query": "Que version actual tiene Svelte? Solo necesito el numero de version y la fecha de release",
+    "should_trigger": false
+  },
+  {
+    "query": "El endpoint POST /api/settings esta devolviendo 500 cuando el body tiene campos undefined, necesito debuggear el handler en webos/server/routes/settings.ts",
+    "should_trigger": false
+  },
+  {
+    "query": "Genera un componente Svelte para mostrar un grafico de uso de CPU en tiempo real usando la API de metrics del webOS server",
+    "should_trigger": false
+  },
+  {
+    "query": "Que es WCAG 2.1? Dame una definicion rapida para entender los requisitos de accesibilidad del webOS",
+    "should_trigger": false
+  },
+  {
+    "query": "Dame los ultimos anuncios de Vite 6 y si hay breaking changes que nos afecten en el webOS build pipeline",
+    "should_trigger": false
+  }
+]

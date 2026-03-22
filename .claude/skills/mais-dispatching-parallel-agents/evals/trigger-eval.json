@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Necesito despachar 5 agentes en paralelo para refactorizar los modulos de auth, payments, notifications, logging y metrics simultaneamente",
+    "should_trigger": true
+  },
+  {
+    "query": "Run 4 agents in parallel: one for frontend lint fixes in webos/src/shell/, one for backend API tests in server/, one for docs updates, and one for security scanning",
+    "should_trigger": true
+  },
+  {
+    "query": "Paraleliza la ejecucion: quiero que mais_front_worker_1 haga el componente Button, mais_front_worker_2 el Modal y mais_back_worker_1 el endpoint /api/users, todo al mismo tiempo",
+    "should_trigger": true
+  },
+  {
+    "query": "Can you dispatch a swarm of agents to handle these 6 independent file migrations? Each one is a separate module with no shared dependencies",
+    "should_trigger": true
+  },
+  {
+    "query": "Tengo 8 tareas independientes que se pueden ejecutar concurrentemente -- linting, unit tests, e2e tests, build check, type check, security scan, dead code analysis y bundle size. Lanza agentes en paralelo para cada una",
+    "should_trigger": true
+  },
+  {
+    "query": "Quiero que el concilio debata si debemos usar Redux o Zustand para el estado global antes de implementar nada",
+    "should_trigger": false
+  },
+  {
+    "query": "Run the unit test suite for webos/src/services/ and show me the results",
+    "should_trigger": false
+  },
+  {
+    "query": "Fix the broken import in webos/src/shell/Dock.ts -- it references a file that was renamed last commit",
+    "should_trigger": false
+  },
+  {
+    "query": "Ejecuta el plan de la fase 3 paso a paso, verificando cada checkpoint antes de avanzar al siguiente",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea un nuevo agente mais_infra_worker_1 con tier emerald para operaciones de infraestructura",
+    "should_trigger": false
+  }
+]

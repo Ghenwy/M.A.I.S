@@ -1,0 +1,3 @@
+{"type":"user","session_id":"sess-agent-002","message":{"content":[{"type":"tool_result","tool_use_id":"toolu_result_first","content":"done-first"}]}}
+{"type":"assistant","session_id":"sess-agent-002","message":{"content":[{"type":"tool_use","id":"toolu_result_first","name":"Task","input":{"subagent_type":"mais_sec_worker_one","description":"Security scan"}}]}}
+{"type":"result","session_id":"sess-agent-002"}

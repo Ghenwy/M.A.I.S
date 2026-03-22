@@ -230,7 +230,7 @@ TEMPLATE FORMAT (curated_templates):
 
 ### F4: Brainstorming Enhancement
 ```
-INVOKE: Skill tool with skill="mais-brainstorming"
+INVOKE: Skill tool with skill="mais-game-changing-features"
 PARAMS: base_idea, scope, stack, constraints, learned_insights
 CONSTRAINTS: NEVER override user requirements, ONLY enhance HOW not WHAT
 INTEGRATE results into spec

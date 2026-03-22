@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ls_la",
+    "match_command": "^ls\\s",
+    "strip_ansi": true,
+    "max_lines": 50
+  },
+  {
+    "name": "tree",
+    "match_command": "^tree",
+    "strip_ansi": true,
+    "max_lines": 80
+  }
+]

@@ -7,8 +7,13 @@
  * - delegates to capability routers
  */
 import type { Plugin } from 'vite';
+import type { IncomingMessage } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import helmet from 'helmet';
+import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown';
+import { closeRedisClient } from './redis-client';
+import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
 import {
   createCsrfProtection,
@@ -29,8 +34,51 @@ import { handleAgentStudioSummary } from './capabilities/agent-studio/router';
 import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router';
 import { handleSessionIntelligence } from './capabilities/sessions/router';
 import { createShellExecHandler } from './capabilities/shell-exec/router';
+import { createShellStreamHandler } from './capabilities/shell-stream/router';
 import { handleMaisRoot, handleSystemInfo, handleSystemMetrics } from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
+import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
+// C-01: JWT auth middleware — active when JWT_SECRET env var is set.
+// In dev without JWT_SECRET the middleware is not instantiated (fail-open).
+// In production JWT_SECRET MUST be set; absence causes a startup warning.
+import { createJwtAuthMiddleware } from './middleware/jwt-auth';
+
+/**
+ * Routes that do NOT require authentication.
+ * CSRF bootstrap must be public (client needs token before it can authenticate).
+ * Health/metrics must be public for monitoring probes.
+ */
+const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
+  '/api/csrf-token',
+  '/api/system/health',
+  '/api/system/metrics',
+]);
+
+/**
+ * Lazy-initialized JWT auth middleware.
+ * Instantiated only when JWT_SECRET env var is present.
+ * Fail-open in dev; fail-closed in production (JWT_SECRET required).
+ */
+function createOptionalJwtMiddleware() {
+  if (!process.env.JWT_SECRET) {
+    if (process.env.NODE_ENV === 'production') {
+      // Fail fast in production — JWT_SECRET is mandatory
+      throw new Error(
+        'FATAL: JWT_SECRET must be set in production. ' +
+        'All protected API routes will be unauthenticated without it.'
+      );
+    }
+    // Dev mode: skip auth (no JWT_SECRET configured)
+    console.warn('[FS-API] JWT_SECRET not set — API routes running without authentication (dev mode only)');
+    return null;
+  }
+  return createJwtAuthMiddleware();
+}
+
+// C-01: Declared at module scope but initialized lazily inside configureServer.
+// Module-level evaluation would throw during `npm run build` (NODE_ENV=production,
+// no JWT_SECRET) because the build process imports this module without starting a server.
+let jwtMiddleware: ReturnType<typeof createOptionalJwtMiddleware> = null;
 
 function handleAgentEvalSummary(maisRoot: string) {
   return async (ctx: Parameters<RouteHandler>[0]) => {
@@ -71,12 +119,69 @@ function handleAgentEvalSummary(maisRoot: string) {
   };
 }
 
-const csrfProtection = createCsrfProtection();
+/**
+ * Security headers middleware (WEBOS-FIND-003).
+ * CSP strict-dynamic allows script hashes + nonces; CSP-compliant browsers ignore fallback.
+ * HSTS enabled only in production (not localhost/127.0.0.1).
+ * Permissions-Policy restricts sensitive device access (helmet 8.x lacks this, added manually).
+ * X-Frame-Options: DENY prevents clickjacking; Referrer-Policy limits leakage.
+ */
+function createSecurityMiddleware() {
+  const isProduction = process.env.NODE_ENV === 'production';
+  const isDev = !isProduction;
+
+  // Development-first CSP: allow Vite HMR and external fonts
+  // Production should tighten these; see vite.config.ts for overrides
+  const helmetMiddleware = helmet({
+    contentSecurityPolicy: isDev ? false : { // Disable CSP in dev for Vite HMR
+      directives: {
+        'default-src': ["'self'"],
+        'script-src': ["'self'", "'unsafe-inline'", "'strict-dynamic'"],
+        'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        'img-src': ["'self'", 'data:', 'https:', 'http:'],
+        'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://r2cdn.perplexity.ai'],
+        'connect-src': ["'self'", 'ws:', 'wss:', 'https:', 'http:'],
+        'object-src': ["'none'"],
+        'base-uri': ["'self'"],
+        'form-action': ["'self'"],
+        'frame-ancestors': ["'none'"],
+        'upgrade-insecure-requests': [],
+      },
+    },
+    hsts: isProduction
+      ? {
+          maxAge: 31536000,
+          includeSubDomains: true,
+          preload: true,
+        }
+      : false,
+    // Override helmet defaults: DENY for clickjacking protection, strict referrer policy
+    frameguard: { action: 'deny' },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+  });
+
+  // Helmet 8.x doesn't include Permissions-Policy middleware; add manually
+  return (req: any, res: any, next: any) => {
+    helmetMiddleware(req, res, () => {
+      // Permissions-Policy: geolocation=(), camera=(), microphone=()
+      res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+      next();
+    });
+  };
+}
+
+// H-01 fix: replace static-token legacy protection with rotating per-session tokens.
+// Synthetic userId 'webos-local' is used for the unauthenticated local dev context.
+const csrf = createCsrfProtection();
+const csrfValidate = (req: IncomingMessage): boolean =>
+  csrf.validate(req, 'webos-local').valid;
 const rateLimiter = createRateLimiter(500, 60_000);
-const { handleFsWrite, handleFsMkdir, handleFsDelete } = createFilesystemWriteHandlers(
-  csrfProtection.validate
+const securityMiddleware = createSecurityMiddleware();
+const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRename, handleFsCopy } = createFilesystemWriteHandlers(
+  csrfValidate
 );
-const { handleShellExec } = createShellExecHandler(csrfProtection.validate);
+const { handleShellExec } = createShellExecHandler(csrfValidate);
+const { handleShellStream } = createShellStreamHandler(csrfValidate);
 
 const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/list', handleFsList],
@@ -84,11 +189,26 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/raw', handleFsRaw],
   ['/api/fs/stat', handleFsStat],
   ['/api/fs/exists', handleFsExists],
-  ['/api/csrf-token', async (ctx) => sendJSON(ctx.res, { ok: true, token: csrfProtection.token })],
+  ['/api/csrf-token', async (ctx) => {
+    // H-01: generate rotating token bound to 'webos-local' synthetic session.
+    // H-02: do NOT expose token in JSON body.
+    //       Use double-submit cookie: non-HttpOnly so browser JS can read
+    //       document.cookie and echo the value in the x-csrf-token header.
+    const tokenData = csrf.generateToken('webos-local');
+    // Override the HttpOnly flag from generateToken — required for double-submit:
+    // JS must be able to read the cookie to copy it into the request header.
+    const cookie = `csrf_token=${tokenData.token}; SameSite=Strict; Path=/; Max-Age=${Math.floor(20 * 60)}`;
+    ctx.res.setHeader('Set-Cookie', cookie);
+    sendJSON(ctx.res, { ok: true });
+  }],
   ['/api/fs/write', handleFsWrite],
+  ['/api/fs/append', handleFsAppend],
   ['/api/fs/mkdir', handleFsMkdir],
   ['/api/fs/delete', handleFsDelete],
+  ['/api/fs/rename', handleFsRename],
+  ['/api/fs/copy', handleFsCopy],
   ['/api/shell/exec', handleShellExec],
+  ['/api/shell/stream', handleShellStream],
   ['/api/system/metrics', handleSystemMetrics],
   ['/api/system/info', handleSystemInfo],
   ['/api/system/mais-root', handleMaisRoot],
@@ -102,6 +222,9 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/executor-status', handleExecutorStatus],
   ['/api/agent-studio/summary', handleAgentStudioSummary],
   ['/api/users', handleCreateUser],
+  ['/api/zai/messages', handleZaiMessages],
+  ['/api/zai/health', handleZaiHealth],
+  ['/api/zai/patch-cli-settings', handleZaiPatchCliSettings],
 ]);
 
 let agentEvalSummaryHandler: ReturnType<typeof handleAgentEvalSummary> | null = null;
@@ -118,7 +241,27 @@ export function viteFilesystemPlugin(): Plugin {
       );
     },
     configureServer(server) {
+      // C-01: Initialize JWT middleware here (server context only, not during build).
+      jwtMiddleware = createOptionalJwtMiddleware();
       agentEvalSummaryHandler = handleAgentEvalSummary(maisRoot);
+
+      // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown
+      registerHttpServer(server.httpServer);
+
+      // Setup graceful shutdown handlers (SIGTERM/SIGINT)
+      // Delay to allow WebSocket plugin to register its server
+      setTimeout(() => {
+        const wsRefs = getServerRefs();
+        setupGracefulShutdown({
+          httpServer: server.httpServer,
+          wsServer: wsRefs.wsServer,
+          cleanupCallbacks: [closeRedisClient],
+          timeout: 10000,
+        });
+      }, 100);
+
+      // Security headers must be applied before rate limiting (WEBOS-FIND-003)
+      server.middlewares.use(securityMiddleware);
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url || '/', `http://${req.headers.host}`);
         if (!url.pathname.startsWith('/api/')) {
@@ -133,6 +276,14 @@ export function viteFilesystemPlugin(): Plugin {
         setupCors(ctx);
         if (handleOptions(ctx)) {
           return;
+        }
+
+        // C-01: JWT auth enforcement — active when JWT_SECRET is set; fail-open in dev (no secret).
+        // PUBLIC_ROUTES bypass auth (CSRF bootstrap, health, metrics).
+        if (jwtMiddleware && !PUBLIC_ROUTES.has(url.pathname)) {
+          let authPassed = false;
+          await jwtMiddleware(req, res, () => { authPassed = true; });
+          if (!authPassed) return;
         }
 
         if (url.pathname === '/api/agent-eval/summary' && agentEvalSummaryHandler) {

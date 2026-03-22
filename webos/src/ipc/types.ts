@@ -66,6 +66,12 @@ export interface OSEvents {
   'os:shutdown': { reason: string };
   'search:open': void;
   'search:close': void;
+  'desktop:organize': {};
+  'desktop:refresh': {};
+  'desktop:reset-position': { appId: string };
+  'desktop:rename': { appId: string };
+  'desktop:remove-icon': { appId: string };
+  'desktop:select': { appId: string; cell: HTMLElement };
 }
 
 export interface EventBus {

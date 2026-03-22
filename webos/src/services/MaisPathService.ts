@@ -14,8 +14,8 @@
 /** Get MAIS project root path (portable) */
 export function getMaisRoot(): string {
   // Priority: environment variable > relative detection
-  if (typeof window !== 'undefined' && (window as any).WEBOS_ROOT) {
-    return (window as any).WEBOS_ROOT;
+  if (typeof window !== 'undefined' && window.WEBOS_ROOT) {
+    return window.WEBOS_ROOT;
   }
   // Server-side: use process.env if available
   if (typeof process !== 'undefined' && process.env?.WEBOS_ROOT) {

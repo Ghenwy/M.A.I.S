@@ -29,7 +29,7 @@ const colors = {
 };
 
 function log(msg, color = 'reset') {
-
+  console.log(`${colors[color] || colors.reset}${msg}${colors.reset}`);
 }
 
 function detectPlatform() {

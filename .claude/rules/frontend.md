@@ -1,10 +1,5 @@
 ---
 description: Frontend rules for DOM security, small view/component boundaries, local state, async UI, accessibility, and framework-agnostic performance constraints
-id: RULE-FRONT-001
-domain: frontend
-tier: all
-enforcement: behavioral
-last_verified: "2026-03-13"
 ---
 # Frontend Rules -- MAIS+ v10.3.2
 

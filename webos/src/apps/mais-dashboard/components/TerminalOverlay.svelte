@@ -13,7 +13,7 @@
   let outputLines = $state<string[]>([]);
   let inputVal = $state('');
   let ws: WebSocket | null = null;
-  let outputEl: HTMLElement | null = null;
+  let outputEl = $state<HTMLElement | null>(null);
 
   const MAX_LINES = 500;
   const COLS = 80;

@@ -1,0 +1,256 @@
+.cleancode-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loading-state, .error-state {
+  padding: 32px;
+  text-align: center;
+  color: var(--mais-text-dim);
+}
+
+.error-state {
+  color: var(--mais-error);
+}
+
+.section {
+  background: var(--mais-bg-elevated);
+  border: 1px solid var(--mais-border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.section h3 {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mais-text-dim);
+  margin: 0 0 12px 0;
+}
+
+.score-section {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.score-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.score-grade {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--grade-color);
+}
+
+.score-number {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.score-label {
+  font-size: 0.75rem;
+  color: var(--mais-text-dim);
+  text-transform: uppercase;
+}
+
+.score-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--mais-text-dim);
+  text-transform: uppercase;
+}
+
+.dimensions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dimension {
+  display: grid;
+  grid-template-columns: 140px 1fr 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.dim-label {
+  font-size: 0.875rem;
+}
+
+.dim-bar {
+  height: 8px;
+  background: var(--mais-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.dim-fill {
+  height: 100%;
+  background: var(--mais-accent);
+  border-radius: 4px;
+}
+
+.dim-fill.warning {
+  background: var(--mais-warning);
+}
+
+.dim-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.profile-card {
+  padding: 12px;
+  background: var(--mais-bg);
+  border-radius: 6px;
+  border: 1px solid var(--mais-border);
+}
+
+.profile-id {
+  display: block;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.profile-stack {
+  font-size: 0.75rem;
+  color: var(--mais-text-dim);
+}
+
+.completeness {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.comp-bar {
+  flex: 1;
+  height: 4px;
+  background: var(--mais-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.comp-fill {
+  height: 100%;
+  background: var(--mais-success);
+}
+
+.violations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.violations-header h3 {
+  margin: 0;
+}
+
+.filter-select {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--mais-border);
+  background: var(--mais-bg);
+  color: var(--mais-text);
+  font-size: 0.875rem;
+}
+
+.violations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.violation-row {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--mais-bg);
+  border-radius: 6px;
+  border-left: 3px solid var(--mais-border);
+}
+
+.violation-row.critical {
+  border-left-color: var(--mais-error);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.violation-row.high {
+  border-left-color: var(--mais-warning);
+}
+
+.v-severity {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--mais-border);
+  color: var(--mais-text-dim);
+  white-space: nowrap;
+}
+
+.v-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v-message {
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v-location {
+  font-size: 0.75rem;
+  color: var(--mais-text-mute);
+}
+
+.v-category {
+  font-size: 0.75rem;
+  color: var(--mais-text-dim);
+  white-space: nowrap;
+}
+
+.empty-hint {
+  color: var(--mais-text-mute);
+  font-size: 0.875rem;
+  text-align: center;
+  padding: 16px;
+}

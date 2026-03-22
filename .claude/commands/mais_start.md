@@ -8,6 +8,17 @@ agent: general-purpose
 
 Zero-friction framework initialization. Run after cloning or updating MAIS+ Framework.
 
+## Portability Contract
+
+MAIS+ Framework is portable: copy `.claude/` + `webos/` (no node_modules, no root package.json)
+and run `/mais_start` to get a 100% operational framework. Requirements:
+
+- `.claude/core/package.json` MUST be present (committed source of truth for all framework deps).
+- If `webos/` is absent, WebOS component scores 100% (N/A) -- not penalized.
+- `node_modules/` directories are NOT required in the copy -- `/mais_start` installs them.
+
+Error `START-NPM-003` fires if `package.json` is missing (incomplete copy scenario).
+
 ## Prerequisites (auto-checked at startup)
 
 | Requirement | Minimum | Check | Auto-install? |
@@ -55,8 +66,9 @@ See `.claude/templates/errors/errors.md` section `START-*`:
 |------|----------|---------|
 | START-PERM-001 | CRITICAL | Filesystem permission denied |
 | START-DISK-001 | CRITICAL | Disk space exhausted |
-| START-NPM-001 | HIGH | Missing package.json in deps dir |
+| START-NPM-001 | HIGH | Missing package.json in deps dir (legacy) |
 | START-NPM-002 | HIGH | npm dependency resolution failure |
+| START-NPM-003 | HIGH | package.json absent = incomplete copy (portability) |
 | START-JSON-001 | HIGH | Corrupt JSON in .claude/ |
 | START-NET-001 | MEDIUM | Network connectivity (npm registry) |
 | START-MOD-001 | MEDIUM | Missing Node.js module |
@@ -65,7 +77,8 @@ See `.claude/templates/errors/errors.md` section `START-*`:
 
 ### PASO 0: npm Dependencies
 
-Installs `@toon-format/toon` and `glob` in `.claude/core/` (NOT project root).
+Installs `@toon-format/toon`, `glob`, and `js-yaml` (core) plus optional deps in `.claude/core/`.
+Uses committed `package.json` as source -- runs `npm install --no-audit --no-fund` (not per-package).
 Progress spinner shown during install. GH-020 safe: never touches host package-lock.json.
 
 ### PASO 0b: WebOS Dependencies (conditional)
@@ -75,21 +88,25 @@ Runs only if `webos/` directory exists:
 - `build-essential` check on Linux (make/gcc/g++ for node-pty)
 - Installs `webos/node_modules` via `npm install` if missing
 
-### PASO 1: Directory Structure (11 directories)
+### PASO 1: Directory Structure (15 directories)
 
-| # | Directory |
-|---|-----------|
-| 1 | `.claude/Memory/` |
-| 2 | `.claude/Framework/temp/agents/` |
-| 3 | `.claude/Framework/temp/scripts/` |
-| 4 | `.claude/Framework/temp/logs/` |
-| 5 | `.claude/Framework/temp/cache/` |
-| 6 | `.claude/Framework/preflight/certificates/` |
-| 7 | `.claude/Framework/preflight/escalations/` |
-| 8 | `.claude/Framework/agents/` |
-| 9 | `.claude/Framework/commands/` |
-| 10 | `.claude/Framework/docs/` |
-| 11 | `.claude/Framework/research/` |
+| # | Directory | Note |
+|---|-----------|------|
+| 1 | `.claude/Memory/` | |
+| 2 | `.claude/Framework/temp/agents/` | |
+| 3 | `.claude/Framework/temp/scripts/` | |
+| 4 | `.claude/Framework/temp/logs/` | |
+| 5 | `.claude/Framework/temp/cache/` | |
+| 6 | `.claude/Framework/preflight/certificates/` | |
+| 7 | `.claude/Framework/preflight/escalations/` | |
+| 8 | `.claude/Framework/agents/` | |
+| 9 | `.claude/Framework/commands/` | |
+| 10 | `.claude/Framework/docs/` | |
+| 11 | `.claude/Framework/research/` | |
+| 12 | `webos/user-data/` | gitignored -- portability |
+| 13 | `.claude/agent-memory/` | gitignored -- portability |
+| 14 | `.claude/Framework/cache/` | gitignored -- portability |
+| 15 | `.claude/Framework/plans/` | gitignored -- portability |
 
 ### PASO 2: Memory Files
 
@@ -135,16 +152,18 @@ Generates audit trail certificate via `preflight-cert.js`.
 
 ## Health Score (0-100)
 
-Weighted formula across 6 components:
+Weighted formula across 8 components:
 
 | Component | Weight | 100% Condition |
 |-----------|--------|----------------|
-| NPM Deps | 15% | `.claude/core/node_modules` exists |
-| Directories | 15% | All 11 dirs exist |
-| Memory | 25% | 3 files exist + valid JSON |
-| Settings | 20% | `settings.local.json` exists + has secrets key |
+| Framework (NPM) | 15% | `.claude/core/node_modules` exists |
+| Directories | 10% | All 13 dirs exist |
+| Memory | 20% | 3 files exist + valid JSON |
+| Settings | 15% | `settings.local.json` exists + has secrets key |
 | Preflight | 15% | 0 errors (70 if warnings only) |
-| WebOS | 10% | `webos/node_modules` exists |
+| WebOS | 10% | `webos/node_modules` exists OR `webos/` absent (100% if N/A) |
+| Claude CLI | 5% | `claude --version` succeeds |
+| MCP Servers | 10% | Both `desktopCommander` + `playwright` in `~/.claude.json` (auto-installed if missing) |
 
 ### Exit Codes
 
@@ -229,6 +248,15 @@ Wizard auto-creates it. Or: `node mais-start.js --repair settings`
 ### WebOS deps timeout
 ```bash
 node mais-start.js --repair webos
+```
+
+### START-NPM-003: package.json missing (incomplete copy)
+```bash
+# Ensure .claude/core/package.json is included in copy
+# It is a committed file -- not gitignored
+ls .claude/core/package.json
+# If truly missing, restore from git:
+git checkout HEAD -- .claude/core/package.json
 ```
 
 ## Quality Gates

@@ -1,10 +1,5 @@
 ---
 description: Rules module index and structural guide listing all 16 rule files with their categories, rule-to-agent matrix, and key concepts (RUNNABILITY_GAP, ASCII 7-bit, canonical paths, evidence required, DevFamily trio)
-id: RULE-ALL-008
-domain: all
-tier: all
-enforcement: manual
-last_verified: "2026-03-13"
 ---
 # RULES - MAIS+ Framework v10.3.2
 
@@ -50,7 +45,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | Integrity | ASCII 7-bit encoding, Portable paths, Operational output format | Security |
 | Operation | AI-first work mode, Evidence required, Canonical locations, No duplicates, Directory verification | Quality |
 | Spec | Contextual language, DevFamily trio (P0-P3/CRITICAL-LOW/NOW-LATER) | Consistency |
-| MCP | desktopCommander + playwright required, availability check protocol | Infrastructure |
+| MCP | playwright required, availability check protocol | Infrastructure |
 | GitHub | Mandatory `/mais-git-sync` usage, issue sync protocol | Operations |
 | Slash | HR-001 recognition, HR-002 invocation, HR-003 no simulation | Command handling |
 | Auto-Commit | Commit after verified changes, pre-commit evidence gate, no push by default | Workflow |

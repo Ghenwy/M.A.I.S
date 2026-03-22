@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { CONTRACT, WORKSPACE_DIR } = require('./studio-contract');
+const { CONTRACT, WORKSPACE_DIR, PROJECT_ROOT } = require('./studio-contract');
 
 function ensureDir(dirPath) {
   fs.mkdirSync(dirPath, { recursive: true });
@@ -71,6 +71,31 @@ function deriveMetrics(report) {
     timeSeconds: Math.round((totalDurationMs / 1000) * 10) / 10,
     tokens: typeof report.token_estimate === 'number' ? report.token_estimate : 0
   };
+}
+
+function canonicalReportFilename(agentName, timestamp) {
+  const ts = (typeof timestamp === 'string' ? timestamp : new Date().toISOString())
+    .replace(/:/g, '-')
+    .replace(/\.\d+Z$/, '')
+    .replace(/Z$/, '');
+  return `${agentName}-${ts}.json`;
+}
+
+function writeCanonicalAgentEvalReport(report) {
+  const agentName = report.agent_name
+    || (report.metadata && report.metadata.agent_name)
+    || null;
+  if (!agentName || typeof report.final_score !== 'number') return;
+  const timestamp = report.generated_at || report.timestamp || new Date().toISOString();
+  const dir = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval');
+  ensureDir(dir);
+  const canonical = Object.assign({}, report, {
+    agent_name: agentName,
+    agent_tier: report.agent_tier || (report.metadata && report.metadata.tier) || 'unknown',
+    domain: report.domain || (report.metadata && report.metadata.domain) || 'unknown',
+    generated_at: timestamp,
+  });
+  writeJson(path.join(dir, canonicalReportFilename(agentName, timestamp)), canonical);
 }
 
 function recordWorkspaceBenchmark({ report, workspaceDir = WORKSPACE_DIR, mode = 'benchmark', evalName = 'native benchmark' }) {
@@ -144,6 +169,7 @@ function recordWorkspaceBenchmark({ report, workspaceDir = WORKSPACE_DIR, mode =
   writeJson(path.join(iterationDir, 'benchmark.json'), benchmark);
   writeJson(path.join(testDir, 'run_manifest.json'), runManifest);
   writeJson(path.join(outputsDir, 'benchmark-report.json'), report);
+  writeCanonicalAgentEvalReport(report);
 
   return {
     iteration,

@@ -3,33 +3,24 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // Use a fresh module per test by importing directly from source
 // SettingsService is a singleton so we test via its public API only.
 import { SettingsService } from '../SettingsService';
-import type { VirtualFileSystem } from '../../vfs/types';
-
-function makeMockVFS(
-  overrides: Partial<VirtualFileSystem> = {},
-): VirtualFileSystem {
-  return {
-    list: vi.fn().mockResolvedValue({ ok: false }),
-    read: vi.fn().mockResolvedValue({ ok: false }),
-    readText: vi.fn().mockResolvedValue({ ok: false }),
-    stat: vi.fn().mockResolvedValue({ ok: false }),
-    exists: vi.fn().mockResolvedValue(false),
-    write: vi.fn().mockResolvedValue({ ok: true }),
-    mkdir: vi.fn().mockResolvedValue({ ok: true }),
-    delete: vi.fn().mockResolvedValue({ ok: true }),
-    move: vi.fn().mockResolvedValue({ ok: true }),
-    copy: vi.fn().mockResolvedValue({ ok: true }),
-    rename: vi.fn().mockResolvedValue({ ok: true }),
-    on: vi.fn().mockReturnValue(() => {}),
-    probe: vi.fn().mockResolvedValue(true),
-    getBackendLevel: vi.fn().mockReturnValue(2),
-    ...overrides,
-  } as unknown as VirtualFileSystem;
-}
+import { makeMockVFS } from '../../__tests__/utils/testHelpers';
 
 describe('SettingsService', () => {
   beforeEach(() => {
-    // Reset internal state between tests via re-init with no VFS
+    // Reset singleton internal state between tests so each test gets a clean slate.
+    // SettingsService.init() guards with initPromise — must clear it before re-init.
+    const svc = SettingsService as any;
+    svc.initPromise = null;
+    svc.settings = {
+      theme: 'light',
+      dockPosition: 'right',
+      fontSize: 13,
+      wallpaper: '',
+      soundEnabled: true,
+      soundVolume: 50,
+    };
+    svc.vfs = null;
+    svc.listeners = new Set();
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no server')));
   });
 

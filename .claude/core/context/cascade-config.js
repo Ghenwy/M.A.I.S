@@ -1,15 +1,16 @@
 /**
- * Cascade v2.0 Configuration
+ * Cascade v2.1 Configuration
  * Single Source of Truth para contexto de Claude
  *
  * @created 2026-02-16
+ * @updated 2026-03-16
  * @author Montse MAIS+ Agent
- * @version 2.0
+ * @version 2.1.0
  */
 
 const CASCADE_CONFIG = {
   // Version info
-  version: '2.0.0',
+  version: '2.1.0',
 
   // Module definitions - what can be read
   modules: {
@@ -31,7 +32,7 @@ const CASCADE_CONFIG = {
       node_id: 'AGENTS',
       path: '.claude/agents/CLAUDE.md',
       priority: 'HIGH',
-      description: '20 agents with F0-F8 protocol',
+      description: '35 agents with F0-F8 protocol',
       hint: 'Read when launching or dispatching agents',
       read_when: ['agent_execution', 'orchestration']
     },
@@ -39,7 +40,7 @@ const CASCADE_CONFIG = {
       node_id: 'COMMANDS',
       path: '.claude/commands/CLAUDE.md',
       priority: 'HIGH',
-      description: '11 workflow commands',
+      description: '14 workflow commands',
       hint: 'Read when executing workflow commands',
       read_when: ['command_execution', 'workflow']
     },
@@ -47,7 +48,7 @@ const CASCADE_CONFIG = {
       node_id: 'SKILLS',
       path: '.claude/skills/CLAUDE.md',
       priority: 'MEDIUM',
-      description: '36 domain-specific skills',
+      description: '41 domain-specific skills',
       hint: 'Read when invoking specific skills',
       read_when: ['skill_invocation']
     },
@@ -122,6 +123,30 @@ const CASCADE_CONFIG = {
       description: 'Dynamic rule profiles by agent domain (CORE/FRONTEND/BACKEND/QA/OPS/SECURITY/MASTER_PLUS)',
       hint: 'Read to determine which rules apply to current agent domain and tier',
       read_when: ['agent_execution', 'orchestration']
+    },
+    webosRoot: {
+      node_id: 'WEBOS-ROOT',
+      path: 'webos/CLAUDE.md',
+      priority: 'MEDIUM',
+      description: 'WebOS root: boot sequence, services, backend Vite plugins, Svelte 5 rules',
+      hint: 'Read when working on WebOS shell, services, backend, or app registration',
+      read_when: ['webos']
+    },
+    webosMaiStack: {
+      node_id: 'WEBOS-MAISTACK',
+      path: 'webos/src/apps/maistack/CLAUDE.md',
+      priority: 'LOW',
+      description: 'MaiStack AI IDE: providers, SessionManager, ChatEngine, CSRF, IPC',
+      hint: 'Read when working on MaiStack chat IDE or provider adapters',
+      read_when: ['webos']
+    },
+    webosDashboard: {
+      node_id: 'WEBOS-DASHBOARD',
+      path: 'webos/src/apps/mais-dashboard/CLAUDE.md',
+      priority: 'LOW',
+      description: '8-tab MAIS dashboard: lazy loading, design tokens, MetricsService, test strategy',
+      hint: 'Read when working on MAIS dashboard panels or tokens',
+      read_when: ['webos']
     }
   },
 
@@ -162,6 +187,12 @@ const CASCADE_CONFIG = {
       description: 'Testing mode',
       read: ['skills', 'core'],
       hint: 'Testing mode. Read QA-related skills and Scope Matrix for gates.'
+    },
+    webos: {
+      trigger: ['webos', 'svelte', 'vite', 'maistack', 'mais-dashboard', 'webos-app'],
+      description: 'WebOS subproject context',
+      read: ['webosRoot', 'webosMaiStack', 'webosDashboard'],
+      hint: 'Working on WebOS subproject. Load webos root + relevant app CLAUDE.md files.'
     }
   },
 

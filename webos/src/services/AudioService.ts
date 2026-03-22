@@ -68,7 +68,8 @@ class AudioServiceImpl {
       this.masterGain.gain.value = this.volume / 100;
       this.masterGain.connect(this.ctx.destination);
       return true;
-    } catch {
+    } catch (err) {
+      console.debug('[AudioService] ensureContext failed:', err instanceof Error ? err.message : String(err));
       return false;
     }
   }
@@ -147,7 +148,9 @@ class AudioServiceImpl {
    */
   resumeOnGesture(): void {
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
+      this.ctx.resume().catch((err) => {
+        console.debug('[AudioService] resumeOnGesture failed:', err instanceof Error ? err.message : String(err));
+      });
     }
   }
 

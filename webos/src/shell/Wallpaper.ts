@@ -6,6 +6,11 @@ const WALLPAPERS: Record<string, string> = {
   dark: '/wallpapers/dark-abstract.jpg',
 };
 
+const WALLPAPER_OPACITY = {
+  light: '0.7',
+  dark: '0.97',
+} as const;
+
 export class Wallpaper {
   private el: HTMLElement;
 
@@ -27,7 +32,7 @@ export class Wallpaper {
       'background-position: center bottom',
       'background-size: cover',
       `background-image: url(${WALLPAPERS[initial] || WALLPAPERS.light})`,
-      `opacity: ${initial === 'dark' ? '0.9' : '0.7'}`,
+      `opacity: ${initial === 'dark' ? WALLPAPER_OPACITY.dark : WALLPAPER_OPACITY.light}`,
       'pointer-events: none',
       'transition: background-image 0.6s ease, opacity 0.6s ease',
     ].join(';');
@@ -36,7 +41,7 @@ export class Wallpaper {
     if (bus) {
       bus.on('theme:change', ({ mode }) => {
         const wp = WALLPAPERS[mode] || WALLPAPERS.light;
-        this.el.style.opacity = mode === 'dark' ? '0.9' : '0.7';
+        this.el.style.opacity = mode === 'dark' ? WALLPAPER_OPACITY.dark : WALLPAPER_OPACITY.light;
         this.setImage(wp);
       });
     }

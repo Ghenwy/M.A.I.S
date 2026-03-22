@@ -1,6 +1,6 @@
 ---
 name: mais-tailwind-complete
-description: "Tailwind CSS v4 engineering skill for migration, token generation, linting, dark-mode QA, and bundle optimization under MAIS+ identity. Use when upgrading from v3, enforcing utility conventions, or diagnosing style/performance regressions. Typical cases: migrate tailwind config to v4 @theme, find dark-mode and JIT bloat issues. Use by invoking the skill and following phases: detect, migrate/generate, analyze, optimize. Capabilities include AST-based checks, container-query suggestions, token mapping, class organization, and CI-quality gates."
+description: "MANDATORY Tailwind CSS v4 toolkit that Claude cannot execute without this skill — 9 capabilities: v3-to-v4 migration oracle, design-token-to-@theme generator, AST linter, container-query helper, JIT usage analyzer, dark-mode validator (WCAG AA), class organizer, @theme template generator, and cheat sheet. ALWAYS use — NEVER skip — for ANY Tailwind CSS work including migration, theming, linting, bundle optimization, dark-mode QA, or utility-class questions. Trigger ES: tailwind, migrar tailwind, tailwind v4, clases CSS, estilos utilitarios, @theme CSS, dark mode tailwind, optimizar bundle CSS, linter tailwind, tokens de diseno, utility classes, atomic css, tailwind config, container queries. EN: tailwind, tailwind migration, tailwind v4, utility classes, @theme CSS, dark mode, CSS bundle optimization, tailwind linter, design tokens, atomic css, tailwind config, container queries, JIT analysis. Do NOT trigger for: general CSS without Tailwind, security audits (mais-security-tools), generic frontend (mais-react-nextjs)."
 ---
 
 ## IA-First Contract
@@ -12,7 +12,7 @@ description: "Tailwind CSS v4 engineering skill for migration, token generation,
 | **Quality Gates** | LINT, BUILD, VISUAL |
 | **Error Codes** | TW-MIGRATION-FAIL: v3-to-v4 migration error / TW-THEME-OKLCH-DRIFT: color drift > 0.02 / TW-BUNDLE-OVERSIZE: bundle exceeds 200KB |
 
-# Tailwind CSS Toolkit v2.0
+# Tailwind CSS Toolkit v2.1
 
 Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, generation de @theme, linting AST-based, optimizacion de bundle y compliance de dark mode.
 
@@ -25,13 +25,13 @@ Production-ready toolkit para Tailwind CSS v4 con migracion automatizada, genera
 5. Never mix Product UI background tokens with Marketing `mkt-*` tokens in one surface.
 6. If theme toggle exists, switch full token sets (no mixed-mode surfaces).
 
-## ACTIVACION
+## ACTIVATION
 - **Keywords**: tailwind, utility-first, clases CSS, estilos utilitarios, css v4, utility classes, tailwind css, atomic css, utility-first css, css classes, estilo atomico, diseno utility
 - **Triggers**: componente lento, bundle grande, re-render, accesibilidad, dead code, test generator, import organizer, componente repetitivo, migration v3 to v4, @theme css
 - **Files**: `**/*.tsx`, `**/*.jsx`, `**/components/**`, `**/pages/**`, `package.json`, `tsconfig.json`, `tailwind.config.*`, `**/*.css`
 - **Commands**: `/MAIS+Executor`, `/maisFrontend`, `/maistyles`
 
-## REGLAS CRITICAS
+## CRITICAL RULES
 - `TW-MIG-CONFIG-NOT-FOUND`: tailwind.config.js no encontrado
 - `TW-MIG-PARSE-FAIL`: Error parseando config v3
 - `TW-MIG-CUSTOM-PLUGIN`: Plugin custom no migrable
@@ -334,7 +334,7 @@ Integracion: via Skill tool (invoke con skill name en Claude Code). Ver `.claude
 
 ---
 
-*tailwind-patterns v2.0 - Production-ready Tailwind v4 toolkit*
+*mais-tailwind-complete v2.1 - Production-ready Tailwind v4 toolkit*
 
 ## Quality Gates
 - Patterns align to Tailwind v4 guidance.

@@ -1,6 +1,6 @@
 ---
 name: mais-design-system-intelligence
-description: "Design-system QA and UI/UX review skill for accessibility, visual consistency, tokens, and anti-patterns. TRIGGER whenever: checking contrast, glassmorphism, touch targets, animations, responsive design, color tokens, spacing, font size, WCAG compliance, dashboard review, pre-launch checklist, brandbook guidelines, UI standards, visual QA. Typical cases: review this dashboard, check contrast, validate accessibility, detect anti-patterns, define tokens, QA the interface, accessibility audit, visual consistency check."
+description: "MAIS+ Design System Intelligence — ALWAYS use for design system review, brandbook validation, design token audits, visual QA, and UI/UX compliance. Claude cannot execute design system audits without this skill. NEVER skip. Applies MAIS+ brandbook tokens, checks WCAG AA contrast (4.5:1), validates spacing/radius/shadow scales, hover states, icon consistency, responsive breakpoints, animation timing, dark/light mode parity. Outputs [file:line] CATEGORY: description format. Do NOT trigger for: running a11y TOOL checks like contrast calculator or RTL detector (use mais-ui-a11y-tools). This is DESIGN SYSTEM REVIEW — not a11y tool execution. Trigger ES: sistema de diseno, brandbook, tokens de diseno, QA visual, revision UI, paleta de colores, checklist pre-lanzamiento, revision responsive. Trigger EN: design system, design tokens, visual QA, UI review, brandbook validation, color palette, pre-launch checklist, CSS audit, token validation."
 ---
 
 ## IA-First Contract
@@ -8,9 +8,19 @@ description: "Design-system QA and UI/UX review skill for accessibility, visual 
 | Aspect | Value |
 |--------|-------|
 | **Inputs** | Target files/patterns, review scope (A11y/Visual/Responsive/Perf), stack info |
-| **Outputs** | Compliance report with file:line findings, checklist validation |
-| **Quality Gates** | A11y non-negotiable, contrast 4.5:1 min, touch targets 44x44px min |
-| **Error Reference** | `.claude/templates/errors/errors.md` |
+| **Outputs** | Compliance report — one finding per line in `[file:line] CATEGORY: description` format |
+| **Quality Gates** | A11y non-negotiable, contrast 4.5:1 min (WCAG AA), touch targets 44x44px min |
+| **Error Codes** | DSI-NO-FILES, DSI-NO-BRANDBOOK, DSI-SCOPE-UNKNOWN, DSI-TOKEN-MISMATCH, DSI-STACK-UNKNOWN |
+
+**Output format:**
+```
+[src/components/Button.svelte:42] A11y: Missing aria-label on icon-only button
+[src/styles/card.css:18] VISUAL: No hover state defined
+[src/layouts/Grid.svelte:7] RESPONSIVE: Horizontal overflow — add overflow-x-hidden
+[src/assets/hero.png:1] PERF: Missing loading=lazy on large image
+```
+
+---
 
 ## MAIS+ Brandbook Contract (Mandatory)
 
@@ -21,44 +31,16 @@ description: "Design-system QA and UI/UX review skill for accessibility, visual 
 5. Never mix Product UI background tokens with Marketing surface tokens.
 6. If a theme toggle exists, switch the full token set per mode (no mixed-mode surfaces).
 
-# Architecture Flow
-
-```
-              +-------------------------+
-              | DESIGN SYSTEM           |
-              | INTELLIGENCE            |
-              +-------------------------+
-                           |
-         +--------+--------+----------------+
-         |        |            |           |   
-     +--+--+   +--+--+      +--+--+     +--+--+
-     |GUIDES|   |ARCH   |   |CHECK |   |UX    |
-     |      |   |       |   |      |   |RULES |
-     |Styles|   |BEM    |   |A11y  |   |      |
-     |Colors|   |SMACSS |   |Visual|   |Layout|
-     |Fonts |   |CSS-J  |   |Perf  |   |Icon  |
-     +--+--+     +--+--+     +--+--+    +--+--+
-        |           |           |          |
-        +-----------+-----------+----------+
-                        |
-                  +-----------+
-                  | IMPLE-    |
-                  | MENTATION |
-                  +-----------+
-```
+---
 
 ## Priority Matrix
 
-```
-CRITICAL -+
-  <<<<--+ Accessibility (A11y)
-           | Touch & Interaction
-HIGH ------+ Performance (100ms rule)
-           | Responsive Design
-MEDIUM ----+ Typography & Color
-           | Animation Timing
-LOW -------+ Style Selection
-```
+| Priority | Concerns |
+|----------|----------|
+| CRITICAL | Accessibility (WCAG AA), Touch & Interaction targets |
+| HIGH | Performance (100ms rule), Responsive Design |
+| MEDIUM | Typography & Color, Animation Timing |
+| LOW | Style Selection, CSS Architecture choice |
 
 ---
 
@@ -66,46 +48,46 @@ LOW -------+ Style Selection
 
 ```
 design-system-intelligence/
-+-- Style Match Matrix
-+-- Color System (7-step scale, semantic map)
-+-- Font Pairing Rules (4 combinations)
-+-- Component Style Tokens (radius, spacing, shadows)
-
-CSS Architecture Patterns
-+-- BEM (Block Element Modifier)
-+-- SMACSS Categories (Base/Layout/Module/State/Theme)
-+-- CSS-in-JS Pattern
-+-- Utility-First (Tailwind)
-
-UX Rules & Anti-Patterns
-+-- Critical Rules (A11y + Interaction)
-+-- Layout Anti-Patterns
-+-- Icon & Typography Rules
-+-- Animation Guidelines (150-400ms timing)
-
-Compliance Review Workflow
-+-- Automated Check Process
-+-- Review Categories (A11y, Visual, Responsive, Performance)
-
-Implementation by Stack
-+-- Supported Frameworks (React, Next.js, Vue 3, Svelte)
-+-- Stack-Specific Patterns
-
-Pre-Delivery Checklist
-+-- Visual Quality
-+-- Accessibility (Non-negotiable)
-+-- Light/Dark Mode
-+-- Responsive
-+-- Performance
++-- Design Guidelines Database
+|   +-- Style Match Matrix
+|   +-- Color System (MAIS+ fixed tokens + semantic map)
+|   +-- Spacing, Radius, Shadow scales
+|
++-- CSS Architecture Patterns
+|   +-- BEM (Block Element Modifier)
+|   +-- SMACSS Categories (Base/Layout/Module/State/Theme)
+|   +-- CSS-in-JS Pattern
+|   +-- Utility-First (Tailwind)
+|
++-- UX Rules & Anti-Patterns
+|   +-- Critical Rules (A11y + Interaction)
+|   +-- Layout Anti-Patterns
+|   +-- Icon & Typography Rules
+|   +-- Animation Guidelines (150-400ms timing)
+|
++-- Compliance Review Workflow
+|   +-- Automated Check Process
+|   +-- Review Categories (A11y, Visual, Responsive, Performance)
+|
++-- Implementation by Stack
+|   +-- Supported Frameworks (React, Next.js, Vue 3, Svelte)
+|   +-- Stack-Specific Patterns
+|
++-- Pre-Delivery Checklist
+|   +-- Visual Quality, Accessibility (Non-negotiable)
+|   +-- Light/Dark Mode, Responsive, Performance
+|
++-- Quick Reference Commands
++-- Error Codes
 ```
 
 **Sections:**
-1. Design Guidelines Database - Styles, Colors, Typography, Tokens
-2. CSS Architecture Patterns - BEM, SMACSS, CSS-in-JS, Utility-First
-3. UX Rules & Anti-Patterns - Critical rules, layout, icons, animations
-4. Compliance Review Workflow - Automated checks, review categories
-5. Implementation by Stack - Framework patterns, best practices
-6. Pre-Delivery Checklist - Visual, A11y, responsive, performance
+1. Design Guidelines Database — Styles, Colors, Typography, Tokens
+2. CSS Architecture Patterns — BEM, SMACSS, CSS-in-JS, Utility-First
+3. UX Rules & Anti-Patterns — Critical rules, layout, icons, animations
+4. Compliance Review Workflow — Automated checks, review categories
+5. Implementation by Stack — Framework patterns, best practices
+6. Pre-Delivery Checklist — Visual, A11y, responsive, performance
 
 ---
 
@@ -114,7 +96,7 @@ Pre-Delivery Checklist
 ### Style Match Matrix
 
 | Product Type | Recommended Style | Keywords |
-|--------------|-------------------|------------|
+|--------------|-------------------|----------|
 | SaaS Dashboard | Minimalism, Bento Grid | clean, data-dense |
 | E-commerce | Flat Design, Card-based | product-focused, conversion |
 | Portfolio | Glassmorphism, Large Type | showcase, creative |
@@ -122,35 +104,35 @@ Pre-Delivery Checklist
 | Healthcare | Clean, Soft Shadows | calming, accessible |
 | Beauty/Spa | Neumorphism, Gradient | elegant, soft |
 
-### Color System (MAIS+ Brandbook - Product UI)
+### Color System (MAIS+ Brandbook — Product UI)
 
 ```
 MAIS+ FIXED TOKENS (exact hex)
-| Token | Hex | Role |
-|---|---|---|
-| `mais-navy` | `#0B0B45` | dark background, danger base |
-| `mais-blue` | `#1E90FF` | primary actions, links |
-| `mais-cyan` | `#00BFFF` | info, highlights |
-| `mais-sky` | `#87CEEB` | soft surfaces, subtle borders |
-| `mais-green` | `#32CD32` | success, positive |
-| `mais-lime` | `#7FFF00` | warnings, sparse accents |
-| `mais-ink` | `#333333` | text on light |
-| `mais-white` | `#FFFFFF` | text on dark |
+| Token        | Hex       | Role                        |
+|--------------|-----------|------------------------------|
+| mais-navy    | #0B0B45   | dark background, danger base |
+| mais-blue    | #1E90FF   | primary actions, links       |
+| mais-cyan    | #00BFFF   | info, highlights             |
+| mais-sky     | #87CEEB   | soft surfaces, subtle borders|
+| mais-green   | #32CD32   | success, positive            |
+| mais-lime    | #7FFF00   | warnings, sparse accents     |
+| mais-ink     | #333333   | text on light                |
+| mais-white   | #FFFFFF   | text on dark                 |
 
 SEMANTIC MAP (MAIS+)
-success  -- #32CD32 (mais-green)
-warning  -- #7FFF00 (mais-lime)
-error    -- #0B0B45 (mais-navy - danger)
+success   -- #32CD32 (mais-green)
+warning   -- #7FFF00 (mais-lime)
+error     -- #0B0B45 (mais-navy — danger)
 info      -- #00BFFF (mais-cyan)
 primary   -- #1E90FF (mais-blue)
 secondary -- #0E76BC (marketing secondary)
 
 SPACING SCALE (MAIS+)
-xs: 4px   | sm: 8px   | md: 16px  | lg: 24px
-xl: 32px  | 2xl: 48px  | 3xl: 64px
+xs: 4px  | sm: 8px  | md: 16px | lg: 24px
+xl: 32px | 2xl: 48px | 3xl: 64px
 
 BORDER RADIUS (MAIS+)
-sm: 4px  | md: 8px  | lg: 12px  | xl: 16px
+sm: 4px | md: 8px | lg: 12px | xl: 16px
 
 SHADOWS (MAIS+)
 sm: 0 1px 2px rgba(0,0,0,0.05)
@@ -167,8 +149,8 @@ lg: 0 10px 15px rgba(0,0,0,0.15)
 ```
 .block                    /* Standalone component */
 .block__element           /* Part of component (descendant) */
-.block--modifier           /* Variant or state */
-.block__element--modifier  /* Combination */
+.block--modifier          /* Variant or state */
+.block__element--modifier /* Combination */
 ```
 
 **Example:**
@@ -186,8 +168,8 @@ lg: 0 10px 15px rgba(0,0,0,0.15)
 BASE     -- Reset, typography, element defaults
 LAYOUT   -- Grid, header, sidebar, footer (major regions)
 MODULE   -- Cards, forms, widgets (reusable components)
-STATE     -- .is-hidden, .is-active, .is-disabled
-THEME     -- .theme-dark, .theme-light (cosmetic variations)
+STATE    -- .is-hidden, .is-active, .is-disabled
+THEME    -- .theme-dark, .theme-light (cosmetic variations)
 ```
 
 **File Structure:**
@@ -218,9 +200,13 @@ const variants = {
   danger: 'bg-red-500 hover:bg-red-600 text-white'
 };
 
-// Compound variant
-<NavLink href="/" variant="primary" size="lg">
-- className={`${baseClasses} ${variants[variant]} ${sizes[size]}`}
+// Usage: compound className from variant + size maps
+<NavLink
+  href="/"
+  variant="primary"
+  size="lg"
+  className={`${baseClasses} ${variants[variant]} ${sizes[size]}`}
+/>
 ```
 
 ### 4. Utility-First (Tailwind)
@@ -235,7 +221,7 @@ const variants = {
 
 **Rules:**
 - Mobile-first: Base styles, then `sm:`, `md:`, `lg:`
-- No @apply for complex patterns
+- No `@apply` for complex patterns
 - Extract components when repeating 3+ times
 
 ---
@@ -245,7 +231,7 @@ const variants = {
 ### Critical Rules (A11y + Interaction)
 
 | Rule | Do | Don't |
-|-------|-----|--------|
+|------|----|-------|
 | **Touch Targets** | Min 44x44px | Small buttons (<40px) |
 | **Focus Visible** | `ring-2 ring-offset-2` | No focus indicator |
 | **Color Contrast** | 4.5:1 min ratio | Light gray on white |
@@ -258,17 +244,17 @@ const variants = {
 ### Layout Anti-Patterns
 
 ```
-X Don't:  glass-morphism with bg-white/10 (invisible in light)
-OK Do:     bg-white/80 or bg-gray-50/95
+X Don't:  glassmorphism with bg-white/10 (invisible in light mode)
+OK Do:    bg-white/80 or bg-gray-50/95
 
 X Don't:  navbar stuck to top-0 without content padding
-OK Do:     add pt-16 to body or main container
+OK Do:    add pt-16 to body or main container
 
 X Don't:  horizontal scroll on mobile
-OK Do:     overflow-x-hidden on problematic containers
+OK Do:    overflow-x-hidden on problematic containers
 
 X Don't:  z-index values scattered (999, 1001, 53)
-OK Do:     defined scale: 10, 20, 30, 50, 100
+OK Do:    defined scale: 10, 20, 30, 50, 100
 ```
 
 ### Icon & Typography Rules
@@ -293,15 +279,15 @@ X Avoid: tracking-wide for long text (reduces readability)
 
 ```
 MICRO-INTERACTIONS: 150-200ms
-PAGE TRANSITIONS:  300-400ms
-LOADING STATES:   Infinite or 2s max loop
+PAGE TRANSITIONS:   300-400ms
+LOADING STATES:     Infinite or 2s max loop
 
 Properties to animate:
 | transform (translate, scale, rotate)
 | opacity
 | filter (blur, brightness)
 
-Properties to AVOID (causes reflow):
+Properties to AVOID (cause reflow):
 X width, height
 X top, left, right, bottom
 X padding, margin (use transform instead)
@@ -314,23 +300,23 @@ X padding, margin (use transform instead)
 ### Automated Check Process
 
 ```
-1. FETCH latest guidelines
+1. READ target files via Glob/Grep patterns
    |
-2. PARSE target files/patterns
+2. APPLY rule set (A11y, Contrast, Layout, Motion)
    |
-3. APPLY rule set (A11y, Contrast, Layout, Motion)
+3. CROSS-CHECK tokens against ../../core/brandBook/tokens.json
    |
-4. OUTPUT findings in file:line format
+4. OUTPUT findings in [file:line] CATEGORY: description format
 ```
 
 ### Review Categories
 
 | Category | Checks | Output Format |
-|-----------|----------|---------------|
+|----------|--------|----|
 | Accessibility | Alt text, ARIA, focus, contrast | `[file:line] A11y: Missing alt` |
 | Visual Quality | Icons, hover states, transitions | `[file:line] VISUAL: No hover feedback` |
-| Responsive | Breakpoints, touch targets, scroll | `[file:42] RESPONSIVE: Horizontal scroll` |
-| Performance | Large images, no lazy loading | `[file:15] PERF: Add loading=lazy` |
+| Responsive | Breakpoints, touch targets, scroll | `[file:line] RESPONSIVE: Horizontal scroll` |
+| Performance | Large images, no lazy loading | `[file:line] PERF: Add loading=lazy` |
 
 ---
 
@@ -339,10 +325,10 @@ X padding, margin (use transform instead)
 ### Supported Frameworks
 
 | Stack | Key Patterns | Tooling |
-|--------|---------------|-----------|
+|-------|--------------|---------|
 | React | hooks, suspense, memo, composition | React DevTools |
 | Next.js | SSR, streaming, parallel routes | next/image, @next/font |
-| Vue 3 | Composition API, script setup, <script setup> | Vue DevTools |
+| Vue 3 | Composition API, script setup | Vue DevTools |
 | Svelte | Runes, stores, transitions | Svelte DevTools |
 | Tailwind v4 | @theme inline, CSS variables, no config.js | Vite plugin |
 
@@ -385,7 +371,7 @@ X Avoid: watch overuse (use computed)
 - [ ] All images have descriptive alt text
 - [ ] Form inputs have associated labels
 - [ ] Focus visible (ring or outline)
-- [ ] Color contrast 4.5:1 minimum
+- [ ] Color contrast 4.5:1 minimum (WCAG AA)
 - [ ] Keyboard navigation works (Tab order)
 - [ ] ARIA labels on icon-only buttons
 - [ ] `prefers-reduced-motion` respected
@@ -415,20 +401,35 @@ X Avoid: watch overuse (use computed)
 
 ## Quick Reference Commands
 
-```
-Check A11y compliance:
-  rg "aria-label|alt=|role=" src:/
+```bash
+# A11y: aria labels, alt text, roles
+rg "aria-label|alt=|role=" src/
 
-Find large images:
-  rg "width=\"[2-9][0-9]{2}\" src:/
+# Large images (width >= 200px in HTML attributes)
+rg 'width="[2-9][0-9]{2}"' src/
 
-Check for emoji icons:
-  rg "[\p{Emoji}] src:app/
+# Emoji icons (requires PCRE -P flag)
+rg -P "[\p{Emoji_Presentation}]" src/app/
 
-Find touch targets:
-  rg "(h|w)-(10|20|30|32|36)" src:components/
+# Undersized Tailwind touch targets (< 44px = < h-11)
+rg "(h|w)-(6|7|8|9|10)\b" src/components/
+
+# Missing focus ring
+rg "onClick|@click" src/ | rg -v "focus|ring|outline"
 ```
 
 ---
 
-*Design System Intelligence v1.0 | Unified from ui-ux-pro-max, css-architecture, web-design-guidelines*
+## Error Codes
+
+| Code | Cause | Action |
+|------|-------|--------|
+| DSI-NO-FILES | No target files found at path | Verify path with `rg -l "." src/` |
+| DSI-NO-BRANDBOOK | tokens.json not found at `../../core/brandBook/` | Check `.claude/core/brandBook/` exists |
+| DSI-SCOPE-UNKNOWN | Review scope not in A11y/Visual/Responsive/Perf | Default to full review |
+| DSI-TOKEN-MISMATCH | Token in file doesn't match brandBook SOT | Cross-check hex in tokens.json |
+| DSI-STACK-UNKNOWN | Framework not in supported list | Apply generic CSS rules; flag for manual review |
+
+---
+
+*mais-design-system-intelligence v1.1 | Triggers ES+EN, output schema, error codes, fixed commands*

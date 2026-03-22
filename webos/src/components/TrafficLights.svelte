@@ -1,27 +1,24 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte';
+  interface Props {
+    onClose?: () => void;
+    onMinimize?: () => void;
+    onMaximize?: () => void;
+  }
 
-  const dispatch = createEventDispatcher<{
-    close: void;
-    minimize: void;
-    maximize: void;
-  }>();
+  const { onClose, onMinimize, onMaximize }: Props = $props();
 
   let hovered = $state(false);
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="traffic-lights"
   role="group"
   aria-label="Window controls"
-  onmouseenter={() => (hovered = true)}
-  onmouseleave={() => (hovered = false)}
 >
   <button
     class="tl-btn tl-close"
     aria-label="Close"
-    onclick={() => dispatch('close')}
+    onclick={() => onClose?.()}
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
@@ -33,7 +30,7 @@
   <button
     class="tl-btn tl-minimize"
     aria-label="Minimize"
-    onclick={() => dispatch('minimize')}
+    onclick={() => onMinimize?.()}
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">
@@ -45,7 +42,7 @@
   <button
     class="tl-btn tl-maximize"
     aria-label="Maximize"
-    onclick={() => dispatch('maximize')}
+    onclick={() => onMaximize?.()}
   >
     {#if hovered}
       <svg width="6" height="6" viewBox="0 0 6 6" aria-hidden="true">

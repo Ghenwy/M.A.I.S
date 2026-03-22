@@ -47,12 +47,27 @@ const DEFAULT_CONFIG: RedisClientConfig = {
 };
 
 /**
+ * Minimal interface for the dynamically-imported redis package client.
+ * H-08 fix: replaces `any` with a typed contract for methods actually used.
+ */
+interface RawRedisClient {
+  on(event: string, listener: (arg?: unknown) => void): this;
+  connect(): Promise<void>;
+  quit(): Promise<void>;
+  eval(script: string, opts: { keys: string[] }): Promise<unknown>;
+  setEx(key: string, seconds: number, value: string): Promise<void>;
+  get(key: string): Promise<string | null>;
+  del(key: string): Promise<number>;
+  ping(): Promise<string>;
+}
+
+/**
  * Production Redis client wrapper.
  * Uses redis package (must be installed: npm install redis)
  * Implements atomic counter increment with Lua scripting.
  */
 export class RedisClientImpl implements RedisClient {
-  private client: any;
+  private client: RawRedisClient | null = null;
   private config: RedisClientConfig;
   private connected: boolean = false;
 
@@ -71,7 +86,7 @@ export class RedisClientImpl implements RedisClient {
       // Install with: npm install redis @types/redis (optional for production use)
       const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => Record<string, unknown> };
 
-      const options: any = {
+      const options: Record<string, unknown> = {
         host: this.config.host,
         port: this.config.port,
         db: this.config.db,
@@ -88,7 +103,7 @@ export class RedisClientImpl implements RedisClient {
         options.password = this.config.password;
       }
 
-      this.client = redis.createClient(options);
+      this.client = redis.createClient(options) as RawRedisClient;
 
       // Handle connection events
       this.client.on('error', (err: Error) => {
@@ -147,7 +162,7 @@ export class RedisClientImpl implements RedisClient {
       `;
 
       const result = await Promise.race([
-        this.client.eval(script, { keys: [key] }),
+        this.client!.eval(script, { keys: [key] }),
         new Promise<number[]>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -178,7 +193,7 @@ export class RedisClientImpl implements RedisClient {
 
     try {
       await Promise.race([
-        this.client.setEx(key, seconds, value),
+        this.client!.setEx(key, seconds, value),
         new Promise<void>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -199,7 +214,7 @@ export class RedisClientImpl implements RedisClient {
 
     try {
       return await Promise.race([
-        this.client.get(key),
+        this.client!.get(key),
         new Promise<string | null>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -220,7 +235,7 @@ export class RedisClientImpl implements RedisClient {
 
     try {
       return await Promise.race([
-        this.client.del(key),
+        this.client!.del(key),
         new Promise<number>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -241,7 +256,7 @@ export class RedisClientImpl implements RedisClient {
 
     try {
       const result = await Promise.race([
-        this.client.ping(),
+        this.client!.ping(),
         new Promise<string>((_, reject) =>
           setTimeout(() => reject(new Error('Redis ping timeout')), this.config.commandTimeout)
         )

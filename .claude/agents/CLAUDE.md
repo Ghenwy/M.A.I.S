@@ -20,9 +20,9 @@ Specialist agents with F0-F8 protocol: Precondition | Discovery | Domain | Decis
 
 ---
 
-## Agents (34) -- v2.1.1 Hierarchy
+## Agents (35) -- v2.1.1 Hierarchy
 
-**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds
+**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds + 1 Cross-Domain (mais_qa_back_reviewer)
 
 **Index**: `.claude/core/index/agents.json` -- Machine-readable, tier-aware, v3.0.0
 

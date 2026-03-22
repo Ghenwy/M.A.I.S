@@ -6926,6 +6926,92 @@
         "direct_references": [],
         "imported_by": [],
         "age_days": 3
+      },
+      {
+        "path": ".claude/core/scripts/output-filter/filter-engine.js",
+        "owner": "mais_tech_excell",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "internal",
+        "public_contract": false,
+        "consumers": [
+          "hook.js",
+          "run.js"
+        ],
+        "tests": [],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/core/scripts/output-filter/run.js"
+        ],
+        "imported_by": [],
+        "age_days": 0
+      },
+      {
+        "path": ".claude/core/scripts/output-filter/hook.js",
+        "owner": "mais_tech_excell",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "operational",
+        "public_contract": true,
+        "consumers": [
+          "settings.local.json",
+          "settings.template.json"
+        ],
+        "tests": [],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/settings.local.json"
+        ],
+        "imported_by": [],
+        "age_days": 0
+      },
+      {
+        "path": ".claude/core/scripts/output-filter/run.js",
+        "owner": "mais_tech_excell",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "internal",
+        "public_contract": false,
+        "consumers": [
+          "hook.js"
+        ],
+        "tests": [],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 0
+      },
+      {
+        "path": ".claude/core/scripts/output-filter/analytics.js",
+        "owner": "mais_tech_excell",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "internal",
+        "public_contract": false,
+        "consumers": [
+          "run.js"
+        ],
+        "tests": [],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 0
       }
     ]
   }

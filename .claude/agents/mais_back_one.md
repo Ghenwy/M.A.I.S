@@ -6,7 +6,7 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-python, mais-backend-mastery, mais-js, mais-github-actions]
+skills: [mais-dispatching-parallel-agents, mais-backend-mastery, mais-typescript, mais-code-analysis, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Backend Implementation Diamond

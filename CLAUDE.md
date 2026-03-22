@@ -54,6 +54,9 @@ node .claude/core/scripts/hardening/release-gate.js --profile production --outpu
 # Changelog (generate before commit)
 node .claude/core/scripts/changelog/generate.js
 
+# Output Filter: gain() stats
+node .claude/core/scripts/output-filter/analytics.js
+
 # Dashboard
 .claude/core/scripts/executor/launch-tui.sh
 MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
@@ -93,7 +96,5 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 ## Subproject: webos/
 
 Vite + TypeScript + Svelte desktop-in-browser app. Dev server: `/mais_webOS` (port 5173). Issue tracker: GitHub #16. Branch: `feature/webOS`. All PRs target `master`.
-
----
 
 *MAIS+ Framework v10.3.2*

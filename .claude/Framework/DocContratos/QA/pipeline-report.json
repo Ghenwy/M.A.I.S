@@ -1,0 +1,232 @@
+{
+  "pipeline": "mais-quality-tools-v3.1",
+  "scope": "production",
+  "target": "webos/",
+  "timestamp": "2026-03-20T18:15:00.000Z",
+  "phases": [
+    {
+      "id": "F-1",
+      "name": "Shift-Left (Threat Model)",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-E",
+      "detail": "threat-model.md does not exist in webos/. No threat model documented."
+    },
+    {
+      "id": "F0",
+      "name": "Preflight (Framework Health)",
+      "status": "BLOCK",
+      "detail": "461 issues detected (P0:1, P1:3, P2:231, P3:226). All violations are in .claude/core/scripts/ framework code, NOT webos production code. Gate blocks on framework tooling quality debt.",
+      "evidence": "node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict"
+    },
+    {
+      "id": "F1",
+      "name": "CleanCode",
+      "status": "PASS",
+      "detail": "0 CleanCode violations in webos/src/. 125 framework violations are isolated to .claude/core/scripts/. Large modules near limit: jwt-auth.ts(639 LOC), SyntaxHighlighter.ts(637 LOC), ChatEngine.ts(617 LOC) - all within 650 LOC gate.",
+      "violations_webos": 0,
+      "violations_framework_only": 125
+    },
+    {
+      "id": "F2",
+      "name": "Security Static",
+      "status": "WARN",
+      "findings": [
+        {
+          "pattern": "FETCH_NO_TIMEOUT",
+          "severity": "MEDIUM",
+          "files": ["src/shell/Boot.ts:116", "src/shell/Boot.ts:129"],
+          "detail": "2 bare fetch() calls without AbortController or timeout. All provider adapters (OpenRouter, GLM, Anthropic) correctly use AbortController."
+        },
+        {
+          "pattern": "INNERHTML_USAGE",
+          "severity": "PASS",
+          "detail": "4 innerHTML= usages: all properly routed through SanitizerService.sanitizeSvg() or sanitizeHtml(). JS-DOMXSS-001 COMPLIANT."
+        },
+        {
+          "pattern": "EMPTY_CATCH",
+          "severity": "PASS",
+          "detail": "catch{} blocks (without error var) found but all have explicit return statements - not truly empty."
+        },
+        {
+          "pattern": "SHELL_INJECTION",
+          "severity": "PASS",
+          "detail": "ShellGitAdapter.exec() is an internal wrapper with explicit timeout - no shell:true."
+        },
+        {
+          "pattern": "HARDCODED_CREDS",
+          "severity": "PASS",
+          "detail": "No hardcoded credentials in current src/. JWT_SECRET read exclusively from process.env."
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "name": "Secret History",
+      "status": "WARN",
+      "findings": [
+        {
+          "pattern": "JWT_SECRET in git history",
+          "severity": "LOW",
+          "detail": "Git history contains JWT_SECRET example values in README/docs context (e.g. 'your-super-secret-key-at-least-32-chars') and TEST_USER_PASSWORD='SecurePass123!' in E2E test files. All are documentation examples or test credentials - no real production secrets detected."
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "name": "Supply Chain",
+      "status": "WARN",
+      "cve_count": 1,
+      "cves": [
+        {
+          "package": "flatted",
+          "version": "<=3.4.1",
+          "severity": "HIGH",
+          "ghsa": "GHSA-rf6f-7fwh-wjgh",
+          "description": "Prototype Pollution via parse() in NodeJS flatted",
+          "fix": "npm audit fix"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "name": "Unit Tests + Coverage + Pyramid",
+      "status": "WARN",
+      "pyramid": {
+        "total_files": 172,
+        "unit": { "count": 138, "pct": 80 },
+        "integration": { "count": 2, "pct": 1 },
+        "e2e": { "count": 32, "pct": 19 },
+        "target": { "unit": 70, "integration": 20, "e2e": 10 },
+        "health": 60,
+        "status": "ICE_CREAM",
+        "note": "Integration test coverage extremely thin (only 2 files). E2E suite is strong (32 specs) but integration gap is a risk."
+      },
+      "coverage": {
+        "status": "QT-NO-COVERAGE-DATA",
+        "detail": "coverage-summary.json not found. Run: cd webos && npm run test:coverage",
+        "configured_gates": { "lines": 80, "functions": 75, "branches": 50 }
+      },
+      "flaky": {
+        "status": "QT-NO-RESULTS-HISTORY",
+        "detail": "Requires >= 3 CI run JSONs. Not available."
+      }
+    },
+    {
+      "id": "F6",
+      "name": "Integration Tests",
+      "status": "WARN",
+      "count": 2,
+      "detail": "Only 2 integration test files found (*.integration.test.ts). This is insufficient for a production system with 12 backend capability handlers."
+    },
+    {
+      "id": "F7",
+      "name": "Contract Testing",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-H",
+      "detail": "Pact not integrated. No OpenAPI contract tests."
+    },
+    {
+      "id": "F8",
+      "name": "Auth Matrix",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-I",
+      "detail": "No auth matrix test protocol available. JWT middleware exists (jwt-auth.ts) but matrix coverage unverified."
+    },
+    {
+      "id": "F9",
+      "name": "DAST",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-C",
+      "detail": "ZAP / DAST tooling not in pipeline."
+    },
+    {
+      "id": "F10",
+      "name": "Business Logic Security",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-D",
+      "detail": "No automated business logic security checklist."
+    },
+    {
+      "id": "F11",
+      "name": "E2E",
+      "status": "WARN",
+      "detail": "32 E2E specs exist (chromium, timeout:30s, retries:2). Includes security.spec.ts, color-contrast.spec.ts, screen-reader.spec.ts, keyboard-navigation.spec.ts. Cannot execute without live dev server on :5173.",
+      "e2e_files": 32,
+      "config": {
+        "timeout": 30000,
+        "retries": 2,
+        "browser": "chromium",
+        "baseURL": "http://localhost:5173"
+      }
+    },
+    {
+      "id": "F12",
+      "name": "Performance",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-A",
+      "detail": "k6 performance tests not integrated."
+    },
+    {
+      "id": "F13",
+      "name": "A11y",
+      "status": "WARN",
+      "detail": "A11y E2E specs present (color-contrast.spec.ts, screen-reader.spec.ts, keyboard-navigation.spec.ts). SanitizerService properly wraps innerHTML. No standalone a11y tool (axe-core) run. Cannot execute without server.",
+      "a11y_specs": 3
+    },
+    {
+      "id": "F14",
+      "name": "Env Parity",
+      "status": "RUNNABILITY_GAP",
+      "gap_id": "GAP-J",
+      "detail": "environment-diff.js not available."
+    },
+    {
+      "id": "F15",
+      "name": "Release Gate",
+      "status": "BLOCK",
+      "detail": "Release gate BLOCKS due to framework-level P0/P1 issues (same as F0). WebOS production code itself has no P0/P1 violations. Framework tooling debt must be resolved before gate passes.",
+      "evidence": "node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict"
+    },
+    {
+      "id": "F16",
+      "name": "Post-Deploy Smoke",
+      "status": "PARTIAL",
+      "detail": "Smoke suites exist: e2e/server-backend.spec.ts + e2e/maistack-health.spec.ts. Cannot run without live server."
+    }
+  ],
+  "summary": {
+    "total_phases": 18,
+    "executed": 11,
+    "passed": 1,
+    "warned": 7,
+    "failed": 0,
+    "blocked": 2,
+    "gaps": 8,
+    "blocked_by": "F0 and F15 - framework tooling debt (NOT webos production code)"
+  },
+  "quality_score": {
+    "score": 70,
+    "grade": "C",
+    "status": "WARN",
+    "breakdown": {
+      "coverage": 50,
+      "mutation": 50,
+      "complexity": 95,
+      "duplication": 100,
+      "security": 80,
+      "pyramid": 60,
+      "a11y": 80
+    },
+    "note": "Coverage score capped at 50 (no coverage data). Score would improve to ~B with coverage data and flatted CVE fix."
+  },
+  "recommendations": [
+    "[P0] Run npm audit fix to patch flatted CVE (GHSA-rf6f-7fwh-wjgh) - 1 HIGH severity vulnerability",
+    "[P1] Generate coverage data: cd webos && npm run test:coverage - required to verify 80%/75%/50% gates",
+    "[P1] Add AbortController/timeout to 2 bare fetch() calls in Boot.ts:116 and Boot.ts:129",
+    "[P2] Resolve framework .claude/core/scripts/ CleanCode debt (125 violations) to unblock F0/F15 gates",
+    "[P2] Add integration tests for 12 backend capability handlers (only 2 currently)",
+    "[P2] Create threat-model.md in webos/ (F-1 gap)",
+    "[P3] Add Pact/OpenAPI contract tests for backend API routes (F7 gap)",
+    "[P3] Consider adding a11y CI step with axe-core (independent of E2E server requirement)"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "eval_id": 1,
+  "eval_name": "full-pipeline-production-scope",
+  "prompt": "Hazme una auditoria de calidad completa del proyecto webos/. Quiero saber como estamos en todos los frentes: codigo, seguridad, tests, accesibilidad, todo.",
+  "assertions": [
+    { "text": "Invokes mais-security-tools via Skill tool for F2/F3/F4", "type": "mechanism" },
+    { "text": "Invokes mais-cleancode-enforcement via Skill tool for F1", "type": "mechanism" },
+    { "text": "Produces coverage and pyramid metrics for F5 (any method)", "type": "outcome" },
+    { "text": "Uses literal keyword RUNNABILITY_GAP for gap phases (F7, F8, F9, F10, F12, F14)", "type": "mechanism" },
+    { "text": "Produces unified pipeline summary with phase-by-phase status table", "type": "outcome" },
+    { "text": "Produces aggregated quality score incorporating security + cleancode + QA", "type": "outcome" }
+  ]
+}

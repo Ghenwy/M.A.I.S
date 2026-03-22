@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Automatiza el flujo de login en http://localhost:5173 -- rellena usuario y password, haz click en submit, y toma un screenshot del dashboard resultante",
+    "should_trigger": true
+  },
+  {
+    "query": "Run E2E tests for the MaiStack chat interface: open the app, type a message, verify the response appears in the chat window, and check no console errors",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesito una captura de pantalla de la pagina de Preferences en webos despues de cambiar el tema a dark mode -- navega, cambia el toggle, y screenshot",
+    "should_trigger": true
+  },
+  {
+    "query": "Automate the browser to test the drag-and-drop workflow in the desktop icons grid: move the Terminal icon to a new position and verify it persists after refresh",
+    "should_trigger": true
+  },
+  {
+    "query": "Haz pruebas end-to-end del formulario de registro: valida que los campos requeridos muestren error, que el captcha funcione, y que el redirect post-registro sea correcto",
+    "should_trigger": true
+  },
+  {
+    "query": "Genera tests unitarios para la funcion parseCommand en webos/src/apps/terminal/CommandParser.ts -- cubre los edge cases de pipes y redirects",
+    "should_trigger": false
+  },
+  {
+    "query": "Testea el endpoint POST /api/settings enviando payloads malformados y verificando los codigos de error HTTP 400 y 422",
+    "should_trigger": false
+  },
+  {
+    "query": "Ejecuta los tests de integracion del backend contra la base de datos SQLite para verificar que las migraciones funcionan correctamente",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz un escaneo de seguridad del servicio web buscando vulnerabilidades XSS, CSRF y headers HTTP faltantes",
+    "should_trigger": false
+  },
+  {
+    "query": "Audita la accesibilidad del componente Dock.ts: verificar contraste de colores, roles ARIA, y navegacion por teclado segun WCAG AA",
+    "should_trigger": false
+  }
+]

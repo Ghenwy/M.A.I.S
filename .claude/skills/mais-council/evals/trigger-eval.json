@@ -1,0 +1,42 @@
+[
+  {
+    "query": "Invoca el concilio para debatir si deberiamos migrar el state management del webOS de EventBus a Svelte stores nativos, necesito perspectivas de front, back y QA",
+    "should_trigger": true
+  },
+  {
+    "query": "We need a multi-agent debate before implementing the new authentication flow -- there are trade-offs between OAuth proxy vs direct Claude API and I want consensus from security, backend, and frontend leads",
+    "should_trigger": true
+  },
+  {
+    "query": "Necesitamos consenso tecnico sobre si usar WebSockets o Server-Sent Events para el sistema de notificaciones en tiempo real del dashboard MAIS+",
+    "should_trigger": true
+  },
+  {
+    "query": "Council de agentes: quiero perspectivas multiples sobre la estrategia de testing para el modulo de file-system virtual en webos/src/services/FileSystemService.ts antes de escribir una sola linea",
+    "should_trigger": true
+  },
+  {
+    "query": "Before we implement the plugin architecture for webOS apps, I want the council to debate the extension points -- should we use dynamic imports, web workers, or iframes for isolation?",
+    "should_trigger": true
+  },
+  {
+    "query": "Despacha 5 agentes en paralelo para implementar los endpoints REST del modulo de usuarios: mais_back_worker_1 para CRUD, mais_back_worker_2 para auth, etc.",
+    "should_trigger": false
+  },
+  {
+    "query": "Revisa el codigo del componente TopPanel.ts y dame feedback sobre la calidad, naming conventions y posibles mejoras",
+    "should_trigger": false
+  },
+  {
+    "query": "Haz un assessment arquitectonico del backend del webOS server, especificamente la capa de plugins y el middleware de autenticacion",
+    "should_trigger": false
+  },
+  {
+    "query": "Implementa el endpoint POST /api/files/upload en el servidor webOS siguiendo el patron hexagonal con ports y adapters",
+    "should_trigger": false
+  },
+  {
+    "query": "Crea un plan de implementacion para el sistema de drag-and-drop en el escritorio del webOS con las dependencias y orden de tareas",
+    "should_trigger": false
+  }
+]

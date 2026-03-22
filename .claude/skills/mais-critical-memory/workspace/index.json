@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "updated": "2026-03-17",
+  "nodes": [
+    {
+      "id": "N001",
+      "title": "VPS Reinicio Programado",
+      "domain": "ops",
+      "priority": "P1",
+      "keywords": ["reinicio", "VPS", "cron", "L-V", "07:00", "maistack", "shutdown", "Europe/Madrid"],
+      "subnodes": ["Archivo de Configuracion", "Horario y Comportamiento", "Desactivacion", "Reactivacion"],
+      "file": "nodes/N001-vps-reinicio-programado.md",
+      "updated": "2026-03-17"
+    }
+  ]
+}

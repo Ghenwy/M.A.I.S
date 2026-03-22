@@ -64,11 +64,27 @@ describe('Wallpaper', () => {
     document.body.appendChild(parent);
     const bus = makeEventBus();
     const wp = new Wallpaper(parent, bus);
-    (bus.emit as ReturnType<typeof vi.fn>)('theme:change', { mode: 'dark' });
+    (bus.emit as unknown as (event: string, data: unknown) => void)('theme:change', { mode: 'dark' });
     const el = parent.querySelector<HTMLElement>('#os-wallpaper');
     expect(el?.style.backgroundImage).toContain('dark');
+    expect(el?.style.opacity).toBe('0.97');
     wp.destroy();
     document.body.removeChild(parent);
+  });
+
+  it('should start with a darker wallpaper opacity in dark mode', () => {
+    const parent = document.createElement('div');
+    document.body.appendChild(parent);
+    document.documentElement.setAttribute('data-theme', 'dark');
+
+    const wp = new Wallpaper(parent);
+    const el = parent.querySelector<HTMLElement>('#os-wallpaper');
+
+    expect(el?.style.opacity).toBe('0.97');
+
+    wp.destroy();
+    document.body.removeChild(parent);
+    document.documentElement.removeAttribute('data-theme');
   });
 });
 

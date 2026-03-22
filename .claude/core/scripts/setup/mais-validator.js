@@ -70,6 +70,65 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
         this.results.checks.passed.push(`Preflight: ${script}`);
       else this.warnings.push(`Preflight missing: ${script}`);
     }
+
+    this.checkClaudeCli();
+    this.checkMcpServers();
+  };
+
+  instance.checkClaudeCli = function checkClaudeCli() {
+    try {
+      const result = execSync('claude --version', {
+        encoding: 'utf8', stdio: 'pipe', timeout: 10000
+      });
+      this.results.checks.passed.push(`Claude CLI: ${result.trim()}`);
+    } catch {
+      this.warnings.push(
+        'Claude CLI not found. Install: npm i -g @anthropic-ai/claude-code'
+      );
+    }
+  };
+
+  instance.checkMcpServers = function checkMcpServers() {
+    const os = require('os');
+    const mcpSetupPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'setup', 'mcp-setup.js');
+
+    const getMissing = () => {
+      const cfgPath = path.join(os.homedir(), '.claude.json');
+      if (!fs.existsSync(cfgPath)) return ['desktopCommander', 'playwright'];
+      try {
+        const servers = (JSON.parse(fs.readFileSync(cfgPath, 'utf8'))).mcpServers || {};
+        return ['desktopCommander', 'playwright'].filter(s => !servers[s]);
+      } catch { return ['desktopCommander', 'playwright']; }
+    };
+
+    let missing = getMissing();
+    if (missing.length === 0) {
+      this.results.checks.passed.push('MCP servers: desktopCommander + playwright OK');
+      return;
+    }
+
+    // Auto-install missing MCPs (idempotent, safe to run multiple times)
+    this.log('warn', `MCP servers missing: ${missing.join(', ')} -- auto-installing...`);
+    if (fs.existsSync(mcpSetupPath)) {
+      const timer = this.showProgress('Installing MCP servers');
+      try {
+        execSync(`node "${mcpSetupPath}" --install`, {
+          encoding: 'utf8', stdio: 'pipe', timeout: 60000
+        });
+        this.clearProgress(timer);
+        missing = getMissing();
+        if (missing.length === 0) {
+          this.log('ok', 'MCP servers installed: desktopCommander + playwright');
+          this.results.checks.passed.push('MCP servers: desktopCommander + playwright (auto-installed)');
+          return;
+        }
+      } catch { this.clearProgress(timer); }
+    }
+
+    // Still missing after install attempt -- warn only, never error
+    this.warnings.push(
+      `MCP servers missing: ${missing.join(', ')}. Run: node .claude/core/scripts/setup/mcp-setup.js --install`
+    );
   };
 
   instance.runValidationTests = function runValidationTests() {
@@ -109,14 +168,19 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
   };
 
   instance.calculateHealthScore = function calculateHealthScore() {
-    const weights = { npm: 15, dirs: 15, memory: 25, settings: 20, preflight: 15, webos: 10 };
+    const weights = { npm: 15, dirs: 10, memory: 20, settings: 15, preflight: 15, webos: 10, claudeCli: 5, mcp: 10 };
     const scores = {};
+    const os = require('os');
 
-    scores.npm = fs.existsSync(path.join(FRAMEWORK_DEPS_DIR, 'node_modules')) ? 100 : 0;
+    // npm: core packages present in .claude/core/node_modules
+    const nmPath = path.join(FRAMEWORK_DEPS_DIR, 'node_modules');
+    scores.npm = fs.existsSync(nmPath) ? 100 : 0;
 
+    // dirs: fraction of required dirs that exist
     const existing = REQUIRED_DIRS.filter(d => fs.existsSync(path.join(PROJECT_ROOT, d)));
     scores.dirs = Math.round((existing.length / REQUIRED_DIRS.length) * 100);
 
+    // memory: 3 JSON files exist + valid
     let memScore = 0;
     for (const f of ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json']) {
       const fp = path.join(CLAUDE_DIR, 'Memory', f);
@@ -127,6 +191,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
     }
     scores.memory = Math.min(100, Math.round(memScore));
 
+    // settings: exists + has secrets key
     const sp = path.join(CLAUDE_DIR, 'settings.local.json');
     if (fs.existsSync(sp)) {
       try {
@@ -135,9 +200,32 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       } catch { scores.settings = 20; }
     } else { scores.settings = 0; }
 
+    // preflight: errors vs warnings
     scores.preflight = this.errors.length === 0
       ? (this.warnings.length === 0 ? 100 : 70) : 30;
-    scores.webos = fs.existsSync(path.join(PROJECT_ROOT, 'webos', 'node_modules')) ? 100 : 0;
+
+    // webos: if webos/ absent -> 100% (N/A). If present, check node_modules.
+    const webosDir = path.join(PROJECT_ROOT, 'webos');
+    if (!fs.existsSync(webosDir)) {
+      scores.webos = 100;
+    } else {
+      scores.webos = fs.existsSync(path.join(webosDir, 'node_modules')) ? 100 : 0;
+    }
+
+    // claudeCli: claude --version succeeds
+    try {
+      execSync('claude --version', { ...EXEC_STDIO_PIPE, timeout: 10000 });
+      scores.claudeCli = 100;
+    } catch { scores.claudeCli = 0; }
+
+    // mcp: both MCPs configured in ~/.claude.json
+    try {
+      const cfgPath = path.join(os.homedir(), '.claude.json');
+      const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
+      const servers = cfg.mcpServers || {};
+      const present = ['desktopCommander', 'playwright'].filter(s => servers[s]).length;
+      scores.mcp = Math.round((present / 2) * 100);
+    } catch { scores.mcp = 0; }
 
     let total = 0;
     for (const [k, w] of Object.entries(weights)) total += (scores[k] / 100) * w;

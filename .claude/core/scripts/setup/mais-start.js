@@ -24,8 +24,8 @@ const { execSync } = require('child_process');
 
 const VERSION = '10.3.2';
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
-const PROJECT_ROOT = process.cwd();
-const REQUIRED_PACKAGES = ['@toon-format/toon', 'glob'];
+const PROJECT_ROOT = require(path.join(__dirname, '../shared/project-root')).getProjectRoot();
+const CORE_PACKAGES = ['@toon-format/toon', 'glob', 'js-yaml'];
 const CLAUDE_DIR = path.join(PROJECT_ROOT, '.claude');
 const FRAMEWORK_DEPS_DIR = path.join(CLAUDE_DIR, 'core');
 
@@ -40,7 +40,11 @@ const REQUIRED_DIRS = [
   '.claude/Framework/agents',
   '.claude/Framework/commands',
   '.claude/Framework/docs',
-  '.claude/Framework/research'
+  '.claude/Framework/research',
+  'webos/user-data',
+  '.claude/agent-memory',
+  '.claude/Framework/cache',
+  '.claude/Framework/plans'
 ];
 
 const DIAGNOSE_PATTERNS = [
@@ -62,7 +66,10 @@ const DIAGNOSE_PATTERNS = [
     cause: 'Network connectivity issue (npm registry)',
     fix: 'Check internet. Try: npm config set registry https://registry.npmjs.org/' },
   { pattern: /Cannot find module/i, code: 'START-MOD-001',
-    cause: 'Missing Node.js module', fix: 'Run /mais_start to reinstall dependencies' }
+    cause: 'Missing Node.js module', fix: 'Run /mais_start to reinstall dependencies' },
+  { pattern: /START-NPM-003|package\.json missing.*incomplete/i, code: 'START-NPM-003',
+    cause: 'package.json absent in .claude/core/ (incomplete copy)',
+    fix: 'Restore: git checkout HEAD -- .claude/core/package.json or copy from source' }
 ];
 
 function buildMemoryTemplates() {
@@ -90,6 +97,7 @@ const SETTINGS_TEMPLATE = {
     'Bash(node:*)', 'Bash(npx:*)', 'Bash(claude:*)', 'Bash(git:*)', 'Bash(npm:*)', 'Bash(rg:*)',
     'mcp__desktopCommander__*', 'mcp__playwright__*', 'WebSearch' ], defaultMode: 'default' },
   model: 'glm-4.7',
+  secrets: {},
   hooks: { SessionStart: [], SubagentStart: [], TaskCompleted: [], SubagentStop: [], SessionEnd: [] },
   statusLine: { type: 'command', command: 'node .claude/core/scripts/operativa/status-line.js' },
   outputStyle: 'mais-montse', spinnerTipsEnabled: true, alwaysThinkingEnabled: true,
@@ -99,7 +107,7 @@ const SETTINGS_TEMPLATE = {
 // Dependency bundle for installer/validator mixins
 const MIXIN_DEPS = {
   CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR,
-  REQUIRED_DIRS, REQUIRED_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
+  REQUIRED_DIRS, CORE_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
 };
 
 class MaisInitializer {
@@ -130,7 +138,7 @@ class MaisInitializer {
       error: `${c.red}[ERROR]${c.reset}`, info: `${c.cyan}[INFO]${c.reset}`,
       step: `${c.bold}[STEP]${c.reset}`, create: `${c.green}[CREATE]${c.reset}`
     };
-
+    console.log(`  ${prefix[level] || prefix.info} ${msg}`);
   }
 
   getFrameworkVersion() {
@@ -171,23 +179,30 @@ class MaisInitializer {
     const grade = health.total >= 90 ? 'A' : health.total >= 75 ? 'B'
       : health.total >= 50 ? 'C' : 'F';
 
+    console.log(`\n${c.bold}==================================================${c.reset}`);
+    console.log(`  MAIS+ Framework Health Card`);
+    console.log(`${c.bold}==================================================${c.reset}`);
+    console.log(`  Score: ${c.bold}${health.total}/100 (${grade})${c.reset}`);
+    console.log(`--------------------------------------------------`);
+
     const labels = {
-      npm: 'NPM Deps   ', dirs: 'Directories ', memory: 'Memory     ',
-      settings: 'Settings   ', preflight: 'Preflight  ', webos: 'WebOS      '
+      npm: 'Framework   ', dirs: 'Directories ', memory: 'Memory      ',
+      settings: 'Settings    ', preflight: 'Preflight   ', webos: 'WebOS       ',
+      claudeCli: 'Claude CLI  ', mcp: 'MCP Servers '
     };
     for (const [k, label] of Object.entries(labels)) {
       const s = health.components[k];
       const col = s >= 80 ? c.green : s >= 50 ? c.yellow : c.red;
-
+      console.log(`  ${label} [${col}${bar(s)}${c.reset}] ${s}%`);
     }
+
+    console.log(`${c.bold}==================================================${c.reset}`);
 
     if (this.errors.length > 0) {
-
-
+      this.errors.forEach(e => console.log(`  ${c.red}[ERROR]${c.reset} ${e}`));
     }
     if (this.warnings.length > 0) {
-
-
+      this.warnings.forEach(w => console.log(`  ${c.yellow}[WARN]${c.reset} ${w}`));
     }
 
     const exitCode = this.errors.length === 0
@@ -196,9 +211,12 @@ class MaisInitializer {
     const statusLabel = ['READY', 'DEGRADED', 'BLOCKED', 'FAILED'][exitCode];
     const statusColor = [c.green, c.yellow, c.red, c.red][exitCode];
 
+    console.log(`  Status: ${statusColor}${c.bold}${statusLabel}${c.reset} (exit ${exitCode})`);
+    console.log(`${c.bold}==================================================${c.reset}\n`);
+
     if (exitCode === 0 || exitCode === 1) {
       if (exitCode === 1) {
-
+        console.log(`  ${c.yellow}Framework operational. Review warnings above.${c.reset}\n`);
       }
     }
 

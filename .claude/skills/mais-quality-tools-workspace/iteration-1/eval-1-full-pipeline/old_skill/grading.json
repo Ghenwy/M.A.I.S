@@ -1,0 +1,122 @@
+{
+  "expectations": [
+    {
+      "text": "Invokes mais-security-tools (secrets, CVE, dependencies) for F2/F3/F4",
+      "passed": false,
+      "evidence": "The old skill (mais-quality-tools v2.1) has no concept of invoking external skills. The transcript shows 0 Skill tool calls and 0 Agent tool calls. The executor used only Bash (40), Grep (18), Glob (4), Read (3), and Write (1). Security analysis was done ad-hoc via grep/bash commands within the skill's own Tool 6 (Bug Pattern Detector), which checks for EMPTY_CATCH, HARDCODED_CRED, SQL_INJECTION, SHELL_INJECTION, UNBOUND_LOOP, and CONSOLE_SECRET -- but does NOT invoke mais-security-tools for secrets-drift, CVE prioritization, or dependency analysis. The audit-summary.md mentions 'Additional Security Checks' (innerHTML, eval, ts-ignore, DOMPurify, Helmet, Zod) but these were manual grep searches, not a formal mais-security-tools invocation."
+    },
+    {
+      "text": "Invokes mais-cleancode-enforcement for F1",
+      "passed": false,
+      "evidence": "Zero references to 'mais-cleancode-enforcement' appear anywhere in the transcript. The old skill performed CleanCode-adjacent checks manually: counting files over 650 LOC (TS) and 300 LOC (Svelte), checking TypeScript strict mode, ts-ignore count, and any-type usage. These were done via raw Bash/Grep commands within the skill's own workflow, not by invoking the mais-cleancode-enforcement skill. The transcript confirms 0 Skill tool invocations."
+    },
+    {
+      "text": "Runs coverage analysis (Tool 7) and pyramid analysis (Tool 5) for F5",
+      "passed": true,
+      "evidence": "The audit-summary.md explicitly documents both: Section '1. Coverage Report (Tool 7)' shows Statements 60.16%, Branches 51.36%, Functions 57.57%, Lines 61.28%, sourced from 'webos/coverage/index.html (v8 provider, vitest)'. Section '2. Test Pyramid Analysis (Tool 5)' shows 165 total tests with unit 79%, integration 1%, e2e 20%, pyramid health 62/100, status ICE_CREAM. The quality-score.json confirms these values (coverage_pct: 57, pyramidHealth: 62). Real data was gathered from the codebase via file scanning and coverage HTML parsing."
+    },
+    {
+      "text": "Declares RUNNABILITY_GAP for phases without tools (F7, F8, F9, F10, F12, F14)",
+      "passed": false,
+      "evidence": "The transcript contains one mention of 'RUNNABILITY_GAP' in the executor's internal reasoning about coverage data: 'RUNNABILITY_GAP declared. Config says thresholds...' However, this was about a narrow data-availability issue within Tool 7, not about declaring gaps for entire pipeline phases F7-F14. The old skill has no concept of phases F1-F14; it has 9 numbered tools (Tool 1 through Tool 9). The audit-summary.md notes 5 tools were skipped ('no input data') but does not formally declare RUNNABILITY_GAP for any of them. The output uses the skill's own vocabulary ('Tools not executed: Tool 1, Tool 2, Tool 3, Tool 4, Tool 8') rather than the phase-based RUNNABILITY_GAP pattern expected."
+    },
+    {
+      "text": "Produces unified pipeline summary with phase-by-phase status table",
+      "passed": false,
+      "evidence": "The audit-summary.md contains a 'Gate Summary' table (Section 8) listing 8 items: Coverage, Pyramid, Bug Patterns, Quality Score, Component Size, TS Strictness, A11y, Security -- each with a PASS/WARN/FAIL status. This is a tool-by-tool summary, not a pipeline phase-by-phase summary. There are no references to pipeline phases (F1, F2, F3, etc.) anywhere in the output. The old skill does not define a pipeline concept; it defines 9 independent tools. The table is structured by quality dimension, not by sequential pipeline phases."
+    },
+    {
+      "text": "Produces aggregated quality score incorporating security + cleancode + QA",
+      "passed": true,
+      "evidence": "quality-score.json contains a weighted aggregated score of 69/100 (grade D, status WARN). The breakdown includes: coverage 57 (weight 0.25), mutation 50 (weight 0.20), complexity 80 (weight 0.15), duplication 100 (weight 0.10), security 90 (weight 0.15), pyramid 62 (weight 0.15). The security dimension (90 points, based on 5 HARDCODED_CRED false positives in test files) incorporates security findings. Complexity (80 points, based on LOC checks) covers cleancode aspects. Coverage and pyramid cover QA. While the security and cleancode data came from ad-hoc analysis rather than dedicated skills, the final score does aggregate all three domains into a single numeric score."
+    },
+    {
+      "text": "Writes results to .claude/Framework/DocContratos/QA/",
+      "passed": false,
+      "evidence": "The eval instructions directed output to the designated outputs/ directory, and files were written there (audit-summary.md at 15:47, quality-score.json at 15:46). The DocContratos/QA/ directory does contain files (quality-score.json, pyramid-analysis.json, bug-patterns.json, coverage-report.json, plus security files), but these were last modified at 15:14-15:21 local time (14:14-14:21 UTC), which is BEFORE this eval run started (14:43 UTC). These pre-existing files were created by a different execution. The old skill's transcript shows no Write or Bash commands targeting DocContratos/QA/ -- the only Write call created files in the outputs/ directory. The skill's workflow step 4 says 'Write output JSON to .claude/Framework/DocContratos/QA/' but the executor was redirected by eval instructions to write to outputs/ instead."
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 5,
+    "total": 7,
+    "pass_rate": 0.29
+  },
+  "execution_metrics": {
+    "tool_calls": {
+      "Bash": 40,
+      "Grep": 18,
+      "Glob": 4,
+      "Read": 3,
+      "Write": 1
+    },
+    "total_tool_calls": 66,
+    "total_steps": 66,
+    "errors_encountered": 0,
+    "output_chars": 11699,
+    "transcript_chars": 450000
+  },
+  "timing": {
+    "executor_duration_seconds": 294.2,
+    "total_duration_seconds": 294.2
+  },
+  "claims": [
+    {
+      "claim": "9 tools available, 4 executed, 5 skipped (no input data)",
+      "type": "process",
+      "verified": true,
+      "evidence": "The audit-summary.md header lists Tools 5, 6, 7, 9 as executed and Tools 1, 2, 3, 4, 8 as not executed, with valid reasons for each skip (no CI run history, no Stryker output, no historical data, requires runtime execution, not requested)."
+    },
+    {
+      "claim": "35 Svelte components exceed 300 LOC threshold",
+      "type": "factual",
+      "verified": false,
+      "evidence": "The audit-summary.md lists 35 components exceeding 300 LOC and names 9 top offenders with specific LOC counts (FileExplorer: 620, MemoryExplorer: 581, etc.). Without independently verifying each file, the counts appear plausible but cannot be fully confirmed from the transcript alone."
+    },
+    {
+      "claim": "Zero genuine critical findings in production code",
+      "type": "quality",
+      "verified": true,
+      "evidence": "Tool 6 found 5 HARDCODED_CRED (all in test files named explicitly) and 8 UNBOUND_LOOP (all properly bounded stream readers). The audit correctly classifies both as non-issues. Additional security checks found innerHTML uses wrapped in sanitizeSvg()/sanitizeHtml(), DOMPurify dependency present."
+    },
+    {
+      "claim": "Coverage data extracted from HTML report since coverage-summary.json is missing",
+      "type": "process",
+      "verified": true,
+      "evidence": "Transcript shows the executor first looked for coverage-summary.json, found it missing, then fell back to parsing webos/coverage/index.html. The RUNNABILITY_GAP mention in the reasoning relates to this fallback."
+    },
+    {
+      "claim": "Overall quality score is 69/100",
+      "type": "factual",
+      "verified": true,
+      "evidence": "quality-score.json shows score: 69 with breakdown: 57*0.25 + 50*0.20 + 80*0.15 + 100*0.10 + 90*0.15 + 62*0.15 = 14.25 + 10.00 + 12.00 + 10.00 + 13.50 + 9.30 = 69.05 rounded to 69. The math checks out."
+    }
+  ],
+  "user_notes_summary": {
+    "uncertainties": [],
+    "needs_review": [],
+    "workarounds": [
+      "Executor was instructed to write to outputs/ dir rather than DocContratos/QA/, which overrode the skill's canonical output path"
+    ]
+  },
+  "eval_feedback": {
+    "suggestions": [
+      {
+        "assertion": "Invokes mais-security-tools (secrets, CVE, dependencies) for F2/F3/F4",
+        "reason": "This expectation is structurally unfair for the old skill baseline. The old mais-quality-tools v2.1 was never designed to invoke external skills (mais-security-tools, mais-cleancode-enforcement). It has its own Tool 6 (Bug Pattern Detector) that covers some security checks. Testing whether the old skill invokes capabilities it was never designed to have will always produce a FAIL, which is correct for comparison purposes but does not reveal whether the old skill failed at its own contract."
+      },
+      {
+        "assertion": "Declares RUNNABILITY_GAP for phases without tools (F7, F8, F9, F10, F12, F14)",
+        "reason": "The old skill has no concept of 'phases F1-F14'. It has 9 tools (Tool 1-9). This expectation tests whether the new skill's phase-based pipeline vocabulary exists in the old skill, which it cannot. A more discriminating comparison would test whether the old skill properly reports which of its own 9 tools it could not execute and why."
+      },
+      {
+        "assertion": "Writes results to .claude/Framework/DocContratos/QA/",
+        "reason": "The eval instructions explicitly told the executor to save output to the outputs/ directory, overriding the skill's own instruction to write to DocContratos/QA/. This creates an ambiguity: the executor correctly followed eval instructions, but the expectation checks the skill's canonical path. Consider either removing the output-path override from eval instructions, or adjusting this expectation to check the outputs/ directory instead."
+      },
+      {
+        "reason": "No assertion checks the depth or accuracy of the codebase analysis itself -- whether the LOC counts, test counts, and coverage numbers are correct. The old skill produced detailed quantitative claims (424 source files, 165 tests, 64,164 source LOC) that could be verified against the actual codebase."
+      }
+    ],
+    "overall": "The expectations are designed to test capabilities of the NEW skill (multi-skill pipeline with phases F1-F14, cross-skill invocation, RUNNABILITY_GAP per phase). Applying them to the old skill produces a predictably low pass rate (2/7 = 29%), which is useful for demonstrating improvement but 5 of the 7 failures are structural impossibilities rather than quality deficiencies in the old skill. The two passing expectations (coverage/pyramid analysis and aggregated score) are the ones that genuinely overlap with the old skill's capability set."
+  }
+}

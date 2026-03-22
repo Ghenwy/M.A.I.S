@@ -2,12 +2,12 @@
 
 **Generado**: 2026-02-27
 **Version Framework**: v10.3.2
-**Total Skills**: 37
-**Nota**: mais-ops-tools, mais-dashboard, remote-monitor no existen en disco — removidos del inventario.
+**Total Skills**: 30
+**Nota**: mais-ops-tools, mais-dashboard, remote-monitor no existen en disco — removidos del inventario. 11 skills eliminados en audit: mais-astro, mais-java, mais-js, mais-python, mais-shadcn-compact, mais-frontend-slides, mais-brainstorming, senior-frontend, senior-backend, mais-enhance, mais-planning-tools.
 
 ---
 
-## Frontend Skills (4)
+## Frontend Skills (2)
 
 ### mais-frontend-design-patterns
 **Tipo**: Frontend
@@ -21,17 +21,6 @@
 - Keyboard/focus behavior
 **Output**: Type-safe React components, hooks, patterns
 
-### mais-shadcn-compact
-**Tipo**: Frontend
-**Invocacion**: /mais-shadcn-compact
-**Proposito**: shadcn/ui integration skill for React, Next.js, and Vite projects with MAIS+ brand enforcement.
-**Archivos**: SKILL.md, references/quick-reference.md, references/components.md, references/patterns.md
-**Casos de uso**:
-- Install dialog + form with zod validation
-- Theme shadcn components with MAIS+ tokens
-- Setup automation, component recipes
-**Output**: Configured shadcn/ui components with MAIS+ theming
-
 ### mais-tailwind-complete
 **Tipo**: Frontend
 **Invocacion**: /mais-tailwind-complete
@@ -43,20 +32,9 @@
 - AST-based linting, container-query suggestions
 **Output**: migration-report.json, theme-output.css, lint-findings.json, dark-mode-report.json
 
-### mais-frontend-slides
-**Tipo**: Frontend
-**Invocacion**: /mais-frontend-slides
-**Proposito**: HTML presentation skill for viewport-perfect, animation-rich decks with MAIS+ branding.
-**Archivos**: SKILL.md, REFERENCES.md, presets.json
-**Casos de uso**:
-- Create 10-slide product pitch
-- Convert PowerPoint to responsive HTML
-- Domain-aware token usage (product_ui/marketing)
-**Output**: HTML presentation files with MAIS+ styling
-
 ---
 
-## Backend Skills (2)
+## Backend Skills (1)
 
 ### mais-backend-mastery
 **Tipo**: Backend
@@ -70,21 +48,9 @@
 - CI/CD pipelines
 **Output**: ADR, API design spec, security implementation guide, deployment strategy
 
-### senior-backend
-**Tipo**: Backend
-**Invocacion**: /senior-backend
-**Proposito**: Production-ready backend toolkit with living architecture analysis, performance profiling, security scanning, contract validation.
-**Archivos**: SKILL.md, references/api_design_patterns.md, references/backend_security_practices.md, references/database_optimization_guide.md
-**Casos de uso**:
-- Deep backend performance analysis
-- N+1 query detection
-- Security vulnerability scanning
-- API contract testing
-**Output**: living-oracle.json, performance-report.json, security-findings.json, contract-validation.json
-
 ---
 
-## Language Skills (5)
+## Language Skills (1)
 
 ### mais-typescript
 **Tipo**: Language
@@ -96,38 +62,6 @@
 - Create reusable type utilities
 - Branded types for IDs
 **Output**: Type-safe code, reusable type utilities
-
-### mais-python
-**Tipo**: Language
-**Invocacion**: /mais-python
-**Proposito**: Python code style, type hints, formatting with ruff/mypy, naming conventions, documentation standards, performance patterns.
-**Archivos**: SKILL.md, REFERENCES.md
-**Casos de uso**:
-- Configure linters (ruff, mypy)
-- Async patterns, context managers
-**Output**: Type-annotated code, configured linting/formatting
-
-### mais-java
-**Tipo**: Language
-**Invocacion**: /mais-java
-**Proposito**: Java enterprise specialist for Spring Boot 3.x, clean architecture, microservices, reactive WebFlux, JPA optimization, Spring Security.
-**Archivos**: SKILL.md, references/spring-boot-setup.md, references/spring-security.md, references/jpa-optimization.md, references/testing-patterns.md, references/reactive-webflux.md
-**Casos de uso**:
-- Enterprise backends, microservices
-- Reactive applications with WebFlux
-- JPA/Hibernate optimization
-**Output**: Spring Boot application structure, REST controllers, service layer
-
-### mais-js
-**Tipo**: Language
-**Invocacion**: /mais-js
-**Proposito**: Node.js + modern JavaScript patterns with decision-making principles, framework selection, async patterns, security, ES6+.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Building Node.js applications
-- Selecting frameworks (Hono, Fastify, NestJS, Express)
-- Applying modern JS patterns
-**Output**: Decision rationale, implementation pattern, production-ready code
 
 ### mais-telegram (NUEVO v10.3.2)
 **Tipo**: Language/Ops
@@ -205,7 +139,7 @@
 
 ---
 
-## Research & Planning Skills (5)
+## Research & Planning Skills (3)
 
 ### mais-deepresearch
 **Tipo**: Research
@@ -237,29 +171,9 @@
 - Feature brainstorming, competitive differentiation
 **Output**: Structured feature list with strategic analysis
 
-### mais-brainstorming
-**Tipo**: Planning
-**Invocacion**: /mais-brainstorming
-**Proposito**: Structured ideation with SCAMPER, Six Hats, 5 Whys. 5-7 ideas minimum per session.
-**Archivos**: SKILL.md, README.md
-**Casos de uso**:
-- Feature ideation, problem solving
-- Creative exploration
-**Output**: Structured ideas with rationale, actionables
-
-### mais-planning-tools
-**Tipo**: Planning
-**Invocacion**: /mais-planning-tools
-**Proposito**: Planning tooling: plan-actual tracker, complexity trends, scope mapper, caching, schema validation.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Plan vs actual tracking
-- Complexity analysis, scope mapping
-**Output**: JSON reports with metrics and trends
-
 ---
 
-## Automation & Tooling Skills (12)
+## Automation & Tooling Skills (17)
 
 ### mais-dispatching-parallel-agents
 **Tipo**: Automation
@@ -302,16 +216,6 @@
 - Generate changelog, validate commits
 - Release notes generation
 **Output**: .claude/CHANGELOG.md, release-notes.md
-
-### mais-enhance
-**Tipo**: Automation
-**Invocacion**: /mais-enhance
-**Proposito**: Enhance prompts using MAIS-PROMPTS framework. Linear or ToT mode.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Prompt quality analysis
-- Structured enhancement
-**Output**: MAIS-PROMPTS formatted enhancement
 
 ### mais-learn
 **Tipo**: Automation
@@ -395,45 +299,14 @@
 
 ---
 
-## Other Skills (3)
-
-### mais-astro
-**Tipo**: Other
-**Invocacion**: /mais-astro
-**Proposito**: Astro framework specialist for content-driven websites, islands architecture, SSR/SSG hybrid.
-**Archivos**: SKILL.md, references/components.md, references/client-directives.md, references/content-collections.md, references/routing.md, references/ssr-adapters.md
-**Casos de uso**:
-- Content sites, blogs, documentation
-- Marketing pages, zero-JS-by-default
-**Output**: Configured Astro project with content collections
-
-### senior-frontend
-**Tipo**: Other
-**Invocacion**: /senior-frontend
-**Proposito**: Production frontend review for a11y, performance, and component health.
-**Archivos**: SKILL.md
-**Casos de uso**:
-- Frontend production review
-- Performance optimization
-- A11y compliance
-**Output**: Review reports, optimization recommendations
-
----
-
 ## Skills Summary Table
 
 | Skill | Tipo | Invocacion | Output Principal |
 |-------|------|------------|------------------|
 | mais-frontend-design-patterns | Frontend | /mais-frontend-design-patterns | React components, hooks |
-| mais-shadcn-compact | Frontend | /mais-shadcn-compact | Configured UI components |
 | mais-tailwind-complete | Frontend | /mais-tailwind-complete | migration-report.json |
-| mais-frontend-slides | Frontend | /mais-frontend-slides | HTML presentations |
 | mais-backend-mastery | Backend | /mais-backend-mastery | API specs, security guide |
-| senior-backend | Backend | /senior-backend | living-oracle.json |
 | mais-typescript | Language | /mais-typescript | Type-safe code |
-| mais-python | Language | /mais-python | Type-hinted code |
-| mais-java | Language | /mais-java | Spring Boot app |
-| mais-js | Language | /mais-js | Node.js patterns |
 | **mais-telegram** | **Language/Ops** | **/mais-telegram** | **Bot status, sessions** |
 | senior-architect | Architecture | /senior-architect | debt-tracker.json, ADRs |
 | mais-design-system-intelligence | Architecture | /mais-design-system-intelligence | Design guidelines |
@@ -443,13 +316,10 @@
 | mais-deepresearch | Research | /mais-deepresearch | research-bible.md |
 | mais-deepresearchmicro | Research | /mais-deepresearchmicro | research-micro.json |
 | mais-game-changing-features | Planning | /mais-game-changing-features | 4+6+10 features |
-| mais-brainstorming | Planning | /mais-brainstorming | Structured ideas |
-| mais-planning-tools | Planning | /mais-planning-tools | Plan metrics |
 | mais-dispatching-parallel-agents | Automation | /mais-dispatching-parallel-agents | Agent synthesis |
 | mais-git-sync | Automation | /mais-git-sync | Commit, push status |
 | **mais-github-actions** | **Automation** | **/mais-github-actions** | **Workflow status** |
 | changelog | Automation | /changelog | CHANGELOG.md |
-| mais-enhance | Automation | /mais-enhance | Enhanced prompts |
 | mais-learn | Automation | /mais-learn | Memory entries |
 | mais-context | Automation | /mais-context | Context status |
 | mais-code-analysis | Tooling | /mais-code-analysis | Code analysis |
@@ -458,8 +328,7 @@
 | **remote-sync** | **Automation** | **/remote-sync** | **Sync reports** |
 | **mais-council** | **Automation** | **/mais-council** | **Consensus report** |
 | **mais-skill-creator** | **Automation** | **/mais-skill-creator** | **Skill spec** |
-| mais-astro | Other | /mais-astro | Astro project |
-| **senior-frontend** | **Other** | **/senior-frontend** | **Review reports** |
+| **mais-gitlab-actions** | **Automation** | **/mais-gitlab-actions** | **GitLab operations** |
 
 ---
 
@@ -467,15 +336,14 @@
 
 | Categoria | Skills | Cantidad |
 |-----------|--------|----------|
-| Frontend | mais-frontend-design-patterns, mais-shadcn-compact, mais-tailwind-complete, mais-frontend-slides | 4 |
-| Backend | mais-backend-mastery, senior-backend | 2 |
-| Languages | mais-typescript, mais-python, mais-java, mais-js, mais-telegram | 5 |
+| Frontend | mais-frontend-design-patterns, mais-tailwind-complete | 2 |
+| Backend | mais-backend-mastery | 1 |
+| Languages | mais-typescript, mais-docs, mais-telegram | 3 |
 | Architecture | senior-architect, mais-design-system-intelligence, mais-ui-a11y-tools | 3 |
 | Ops/SRE | mais-ops-reliability, mais-playwright | 2 |
-| Research/Planning | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features, mais-brainstorming, mais-planning-tools | 5 |
-| Automation/Tooling | mais-dispatching-parallel-agents, mais-git-sync, mais-github-actions, changelog, mais-enhance, mais-learn, mais-context, mais-code-analysis, mais-quality-tools, mais-security-tools, remote-sync, mais-council, mais-skill-creator | 13 |
-| Other | mais-astro, senior-frontend | 2 |
-| **Total** | | **37** |
+| Research/Planning | mais-deepresearch, mais-deepresearchmicro, mais-game-changing-features | 3 |
+| Automation/Tooling | mais-dispatching-parallel-agents, mais-git-sync, mais-github-actions, mais-gitlab-actions, changelog, mais-learn, mais-context, mais-code-analysis, mais-quality-tools, mais-security-tools, remote-sync, mais-council, mais-skill-creator, mais-agent-studio, mais-agent-studiov2, mais-cleancode-enforcement | 16 |
+| **Total** | | **30** |
 
 ---
 
@@ -483,13 +351,14 @@
 
 | Metrica | Valor |
 |---------|-------|
-| Total skills | 37 |
-| Con SKILL.md | 35 |
-| Con description | 37 |
-| Con IA-First Contract | 33 |
-| Con Quality Gates | 33 |
-| Con Error Codes | 33 |
+| Total skills | 30 |
+| Con SKILL.md | 28 |
+| Con description | 30 |
+| Con IA-First Contract | 26 |
+| Con Quality Gates | 26 |
+| Con Error Codes | 26 |
 | Nuevos en v10.3.2 | 5 (mais-telegram, mais-github-actions, remote-sync, mais-council, mais-skill-creator) |
+| Eliminados en audit | 11 (mais-astro, mais-java, mais-js, mais-python, mais-shadcn-compact, mais-frontend-slides, mais-brainstorming, senior-frontend, senior-backend, mais-enhance, mais-planning-tools) |
 
 ---
 
