@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 01:30 UTC                                                                   Total Commits: 742  
+|  Generated: 2026-03-22 01:32 UTC                                                                   Total Commits: 743  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 742 commits | 252 features | 218 fixes | Last: 22 mar 2026
+[R] 743 commits | 252 features | 219 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   176 commits  (25.1/day)
-|     Last 30d:  695 commits  (23.2/day)
-|     Last 90d:  742 commits  (8.2/day)
+|     Last 7d:   177 commits  (25.3/day)
+|     Last 30d:  696 commits  (23.2/day)
+|     Last 90d:  743 commits  (8.3/day)
 |
 +======================================================================================================================
 
@@ -84,7 +84,7 @@
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
 |   [84804766] 22/03 - feat(output-filter): add npx+curl catalogs + fix node passthrough dead code
 |
-|   [!] FIX (58)
+|   [!] FIX (59)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -144,6 +144,7 @@
 |   [fbe2769f] 20/03 - fix(output-filter): bump npm_run max_lines 60 -> 90
 |   [93aa573c] 21/03 - fix(security): wire JWT auth middleware to all protected API routes (C-01)
 |   [28330c41] 21/03 - fix(security): lazy-init JWT middleware in configureServer to prevent build failure
+|   [95a6bf16] 22/03 - fix(cleancode): reduce CCN violations in build-tokens.js and tfidf-search.js
 |
 |   [?] REFACTOR (4)
 |   ------------------------------------------------------------------------
@@ -321,7 +322,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 328/1000
+|                                   Auto-generated from git log | Lines: 329/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
