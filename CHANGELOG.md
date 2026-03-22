@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 00:38 UTC                                                                   Total Commits: 738  
+|  Generated: 2026-03-22 00:57 UTC                                                                   Total Commits: 740  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 738 commits | 251 features | 218 fixes | Last: 21 mar 2026
+[R] 740 commits | 252 features | 218 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   172 commits  (24.6/day)
-|     Last 30d:  691 commits  (23.0/day)
-|     Last 90d:  738 commits  (8.2/day)
+|     Last 7d:   174 commits  (24.9/day)
+|     Last 30d:  693 commits  (23.1/day)
+|     Last 90d:  740 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (54)
+|   [*] NEW (55)
 |   ------------------------------------------------------------------------
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
@@ -82,6 +82,7 @@
 |   [1eabbd3a] 20/03 - feat(output-filter): implement MAIS Output Filter Engine v1.0
 |   [142233c9] 20/03 - feat(output-filter): independent head+tail windows + fix ENOENT bug in run.js
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
+|   [84804766] 22/03 - feat(output-filter): add npx+curl catalogs + fix node passthrough dead code
 |
 |   [!] FIX (58)
 |   ------------------------------------------------------------------------
@@ -181,7 +182,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (35)
+|   [~] CHORE (36)
 |   ------------------------------------------------------------------------
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
@@ -218,6 +219,7 @@
 |   [fc5d59d1] 21/03 - chore(framework): update checkpoints + skills index post prod-ready pipeline
 |   [a9d82d8b] 21/03 - chore(changelog): bump root CHANGELOG commit counter to 734
 |   [456ebd16] 21/03 - chore(gitignore): untrack temp/context-tests/test-entry.json (already in .gitignore)
+|   [48b5f937] 22/03 - chore(framework): update checkpoints index + skills index timestamp
 |
 |   [=] OTHER (3)
 |   ------------------------------------------------------------------------
@@ -317,7 +319,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 324/1000
+|                                   Auto-generated from git log | Lines: 326/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

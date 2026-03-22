@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 00:49 UTC                                                                   Total Commits: 739  
+|  Generated: 2026-03-22 00:57 UTC                                                                   Total Commits: 740  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 739 commits | 252 features | 218 fixes | Last: 22 mar 2026
+[R] 740 commits | 252 features | 218 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   173 commits  (24.7/day)
-|     Last 30d:  692 commits  (23.1/day)
-|     Last 90d:  739 commits  (8.2/day)
+|     Last 7d:   174 commits  (24.9/day)
+|     Last 30d:  693 commits  (23.1/day)
+|     Last 90d:  740 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -182,7 +182,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (35)
+|   [~] CHORE (36)
 |   ------------------------------------------------------------------------
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
@@ -219,6 +219,7 @@
 |   [fc5d59d1] 21/03 - chore(framework): update checkpoints + skills index post prod-ready pipeline
 |   [a9d82d8b] 21/03 - chore(changelog): bump root CHANGELOG commit counter to 734
 |   [456ebd16] 21/03 - chore(gitignore): untrack temp/context-tests/test-entry.json (already in .gitignore)
+|   [48b5f937] 22/03 - chore(framework): update checkpoints index + skills index timestamp
 |
 |   [=] OTHER (3)
 |   ------------------------------------------------------------------------
@@ -318,7 +319,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 325/1000
+|                                   Auto-generated from git log | Lines: 326/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

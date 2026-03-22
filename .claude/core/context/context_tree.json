@@ -1,11 +1,11 @@
 {
   "version": "2.0.0",
-  "timestamp": "2026-03-16T03:54:17.439Z",
+  "timestamp": "2026-03-22T00:57:25.967Z",
   "framework_version": "10.3.2",
   "project_root": "/home/eco-user/projects/M.A.I.S",
   "summary": {
     "total_cascade_files": 8,
-    "total_lines": 723,
+    "total_lines": 709,
     "generation_method": "context-tree-generator.js"
   },
   "cascade": {
@@ -29,18 +29,18 @@
     "skills": {
       "path": ".claude/skills/CLAUDE.md",
       "description": "SKILLS - MAIS+ Framework v10.3.2",
-      "lines": 47,
-      "last_modified": "2026-03-16T03:52:19.136Z",
-      "count": 30,
-      "categories": "### Categories\n- Frontend (2): React, CSS, Tailwind, component patterns\n- Backend (1): API, database, security, microservices, architecture\n- Languages (1): TypeScript\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (2): Deep research, quick facts, game-changing features\n- Automation (19): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement"
+      "lines": 46,
+      "last_modified": "2026-03-22T00:56:50.988Z",
+      "count": 32,
+      "categories": "### Categories\n- Frontend (2): React/Next.js patterns, CSS/Tailwind\n- Backend (1): API, database, microservices, architecture\n- Languages (3): TypeScript, Node.js, and 1 additional\n- Architecture (3): Design system, architecture assessment, a11y\n- Ops (2): SRE, observability\n- Research (3): Deep research, quick facts, ideation\n- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement"
     },
     "core": {
       "path": ".claude/core/CLAUDE.md",
       "description": "CORE - MAIS+ Framework v10.3.2",
-      "lines": 98,
-      "last_modified": "2026-03-16T03:52:59.846Z",
+      "lines": 101,
+      "last_modified": "2026-03-21T01:07:00.817Z",
       "shared_utilities": 18,
-      "structure": "## Directory Structure\n\n```\n.claude/core/\n|-- brandBook/           # MAIS+ design tokens\n|-- cleanCode/           # 26 language profiles (YAML)\n|-- context/             # Cascade v2.0 context system\n|-- index/               # Machine-readable indexes (agents.json)\n|-- playBooks/           # Operational guides (VERIFIED)\n|   `-- github.md        # GitHub API operations\n|-- scopeMatrix/         # Project scope definitions\n|-- scripts/\n|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below\n|   |-- build/           # agent-indexer.js\n|   |-- changelog/       # generate.js, install-hook.js\n|   |-- github/          # github-actions.js (CLI helper)\n|   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js\n|   |-- executor/        # tui-dashboard.js\n|   |-- legion/          # sync-legion-agents.js\n|   |-- notifications/   # Telegram notification system (14 modules)\n|   |-- operativa/       # memory-bank-writer.js\n|   |-- output-filter/   # PreToolUse token compression (hook.js, run.js, filter-engine.js, analytics.js, catalog/)\n|   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js\n|   |-- preflight/       # ucp.js, mws.js\n|   |-- research/        # parallel-aggregator.js\n|   |-- script_*/        # Command-specific scripts\n|   |-- setup/           # mcp-setup.js, mais-start.js\n|   `-- toon/            # toon-manager.js\n`-- test/                # Test framework (38 suites)\n    |-- runner.js        # Master test runner\n    |-- integration/     # Integration tests (v10.3.2+)\n    |   |-- test-full-pipeline.js\n    |   |-- test-prd-to-plan.js\n    |   `-- test-plan-to-executor.js\n    |-- cascade/         # Cascade v2.0 tests\n    |-- agents/          # Agent structure tests\n    |-- skills/          # Skill structure tests\n    |-- commands/        # Command structure tests\n    `-- ...              # More suites\n```"
+      "structure": "## Directory Structure\n\n```\n.claude/core/\n|-- brandBook/           # MAIS+ design tokens\n|-- cleanCode/           # 26 language profiles (YAML)\n|-- context/             # Cascade v2.0 context system\n|-- index/               # Machine-readable indexes (agents.json)\n|-- playBooks/           # Operational guides (VERIFIED)\n|   `-- github.md        # GitHub API operations\n|-- scopeMatrix/         # Project scope definitions\n|-- scripts/\n|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 35 utils, see below\n|   |-- build/           # agent-indexer.js\n|   |-- changelog/       # generate.js, install-hook.js\n|   |-- github/          # github-actions.js (CLI helper)\n|   |-- hardening/       # framework-health.js, release-gate.js, drift-detector.js\n|   |-- executor/        # tui-dashboard.js\n|   |-- legion/          # sync-legion-agents.js\n|   |-- notifications/   # Telegram notification system (14 modules)\n|   |-- operativa/       # memory-bank-writer.js\n|   |-- output-filter/   # PreToolUse token compression: hook.js + run.js + filter-engine.js + analytics.js + catalog/ (7 JSON)\n|   |-- planning/        # complexity-analyzer.js, learning-prd-engine.js\n|   |-- preflight/       # ucp.js, mws.js\n|   |-- research/        # parallel-aggregator.js\n|   |-- script_*/        # Command-specific scripts\n|   |-- setup/           # mcp-setup.js, mais-start.js\n|   `-- toon/            # toon-manager.js\n`-- test/                # Test framework (38 suites)\n    |-- runner.js        # Master test runner\n    |-- integration/     # Integration tests (v10.3.2+)\n    |   |-- test-full-pipeline.js\n    |   |-- test-prd-to-plan.js\n    |   `-- test-plan-to-executor.js\n    |-- cascade/         # Cascade v2.0 tests\n    |-- agents/          # Agent structure tests\n    |-- skills/          # Skill structure tests\n    |-- commands/        # Command structure tests\n    `-- ...              # More suites\n```"
     },
     "templates": {
       "path": ".claude/templates/CLAUDE.md",
@@ -54,8 +54,8 @@
     "framework": {
       "path": ".claude/Framework/CLAUDE.md",
       "description": "FRAMEWORK - MAIS+ Framework v10.3.2",
-      "lines": 108,
-      "last_modified": "2026-03-16T03:53:04.433Z",
+      "lines": 99,
+      "last_modified": "2026-03-16T03:56:42.215Z",
       "temp_path": ".claude/Framework/temp/",
       "inventario": "### Inventario (Framework Inventory)\n| File | Content |\n|------|---------|\n| `inventario/00-resumen-ejecutivo.md` | Executive summary (1,443 files, 66K+ lines) |\n| `inventario/02-agentes-comandos.md` | Agents/Commands breakdown |\n| `inventario/09-metrics-total.md` | Complete metrics |",
       "structure": "## Directory Structure\n\n```\n.claude/Framework/\n|-- agents/              # Agent execution outputs (mais_cto/reports/)\n|-- cache/               # Cascade cache, versioning\n|-- certifications/      # Completion certificates (CERT-*.json)\n|-- checkpoints/         # Execution state checkpoints\n|-- commands/            # Command artifacts (executor logs, PRDs, plans)\n|-- config/              # Framework configuration artifacts\n|-- data/                # Data artifacts (analysis, exports)\n|-- docs/\n|   |-- AUDIT-REPORT*.md # Audit reports\n|   |-- BACKLOG-RESEARCH.md\n|   `-- MCP-SETUP.md     # MCP configuration guide\n|-- DocContratos/        # Contract documentation\n|-- Documentacion/       # Technical documentation artifacts\n|-- evidence/            # Audit and verification evidence\n|-- inventario/          # Framework inventory (00-99 series)\n|-- logs/                # Execution logs\n|-- metrics/             # Performance and quality metrics\n|-- monitoring/          # Monitoring data and dashboards\n|-- preflight/           # Certificates, escalations\n|-- projects/            # Project tracking\n|-- reports/             # Generated reports\n|-- research/            # Research artifacts\n|-- temp/                # Temporary files (CANONICAL)\n`-- README.md\n```"
@@ -75,8 +75,8 @@
     "rules": {
       "path": ".claude/rules/rules.md",
       "description": "MAIS+ Framework - Base Rules (AI-first)",
-      "lines": 143,
-      "last_modified": "2026-03-13T14:39:49.010Z",
+      "lines": 136,
+      "last_modified": "2026-03-20T13:50:05.180Z",
       "total_modules": 16,
       "base_file": "rules.md",
       "structure": "See rules/README.md"
