@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-20 23:53 UTC                                                                   Total Commits: 734  
+|  Generated: 2026-03-22 00:38 UTC                                                                   Total Commits: 738  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 734 commits | 251 features | 218 fixes | Last: 21 mar 2026
+[R] 738 commits | 251 features | 218 fixes | Last: 21 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   198 commits  (28.3/day)
-|     Last 30d:  687 commits  (22.9/day)
-|     Last 90d:  734 commits  (8.2/day)
+|     Last 7d:   172 commits  (24.6/day)
+|     Last 30d:  691 commits  (23.0/day)
+|     Last 90d:  738 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -26,20 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (66)
+|   [*] NEW (54)
 |   ------------------------------------------------------------------------
-|   [ae1c4a55] 13/03 - feat(agents): migrate 12 Diamond agents to skeleton format + benchmark to S-grade
-|   [5a95d188] 13/03 - feat: framework hardening, webOS WCAG fixes, agent migration (Masters+Emeralds+CTO)
-|   [21b17732] 13/03 - feat(webos): Agent Studio panel + BenchmarkScoreboard pagination + vite-fs fixes
-|   [b9454ec8] 13/03 - feat(skills): mais-agent-studiov2 v2.0.0 -- contract kernel + semantic linting + learning...
-|   [4b0ee76e] 13/03 - feat(docs): add mais-docs skill + enhance prompt #12
-|   [14cdd166] 13/03 - feat(skills): optimize mais-docs trigger description + add eval workspace
-|   [a1ec99f5] 13/03 - feat(skills): optimize mais-git-sync trigger + brandbook AI mode hint
-|   [76fa6872] 13/03 - feat(maistack): implement MaiStack IDE - AI-first chat app for WebOS
-|   [a3ec46e9] 13/03 - feat(maistack): redesign UI with MAIS brandbook premium theme
-|   [0415cca9] 13/03 - feat(maistack): add glassmorphism + neumorphism depth + fix Boot.ts 404
-|   [a45126e4] 13/03 - feat(maistack): apply MAIS brandbook premium theme to MaiStackGit
-|   [71bcbb92] 13/03 - feat(maistack): implement SSE streaming pipeline + fix RC-1 to RC-5
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
 |   [f6c90c5e] 16/03 - feat(maistack): add ThinkingIndicator with rotating MAIS phrases
@@ -95,21 +83,8 @@
 |   [142233c9] 20/03 - feat(output-filter): independent head+tail windows + fix ENOENT bug in run.js
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
 |
-|   [!] FIX (71)
+|   [!] FIX (58)
 |   ------------------------------------------------------------------------
-|   [75a28148] 13/03 - fix(ci): repair GitHub Actions workflows — remove non-existent script refs
-|   [c52e7fec] 13/03 - fix(ci): resolve all 4 test suite failures blocking GitHub Actions
-|   [d60e8bae] 13/03 - fix(ci): resolve P0/P1 workflow issues + add dependency-review
-|   [c4fea5eb] 13/03 - fix(ci): resolve 4 failing checks blocking PR merge
-|   [8f063a9b] 13/03 - fix(ci): strip age_days from portfolio sync comparison
-|   [c4b159c0] 13/03 - fix(ci): regenerate script-registry without settings.local.json references
-|   [e448e7ad] 13/03 - fix(ci): resolve policy-portfolio-sync in_sync:false on CI
-|   [366446e7] 13/03 - fix(skills): replace node -e with heredoc in mais-git-sync JSON validator
-|   [c95a4d53] 13/03 - fix(rules,plan-creator): add frontmatter to rules files + fix prd-detector silent failure
-|   [4edb2967] 13/03 - fix(maistack): resolve 3 runtime bugs blocking both apps
-|   [f85f1bc0] 13/03 - fix(maistack): resolve 400 Bad Request on /api/shell/exec
-|   [bc80fed4] 13/03 - fix(maistack): resolve 4 runtime errors blocking chat send
-|   [bcf9d1b8] 13/03 - fix(maistack): resolve chat 403 + add --dangerously-skip-permissions + session resume
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
 |   [477e76e9] 16/03 - fix(maistack): parse assistant+result NDJSON events from claude CLI
@@ -176,11 +151,12 @@
 |   [1db70cf0] 17/03 - refactor(webos): stryker config renamed to .cjs for ES modules compatibility
 |   [abf45902] 20/03 - refactor(cleancode): D-01..D-10 component decomposition — all 10 LOC gates pass
 |
-|   [#] DOCS (3)
+|   [#] DOCS (4)
 |   ------------------------------------------------------------------------
 |   [00560952] 16/03 - docs(runbook): add Service X HTTP 500 production incident runbook
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
 |   [61f4a172] 20/03 - docs(mais-start): close #106 -- portability contract v2 complete
+|   [e1792aec] 21/03 - docs(output-filter): register engine across all cascade docs + context graph
 |
 |   [+] TEST (11)
 |   ------------------------------------------------------------------------
@@ -207,9 +183,6 @@
 |
 |   [~] CHORE (35)
 |   ------------------------------------------------------------------------
-|   [7e08c812] 13/03 - chore: stage remaining files, benchmark artifacts, and agent-studio v2 skill
-|   [3c73d0b3] 13/03 - chore(framework): update rules, CLAUDE.md, drift detector + changelog
-|   [96bc1bc3] 13/03 - chore(ci): remove dependency-review workflow
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
 |   [4bc923a6] 16/03 - chore(framework): sync agents, checkpoints, and workspace v2 artifacts
@@ -242,11 +215,12 @@
 |   [be186c12] 20/03 - chore(registry): register 4 output-filter scripts in script-registry.json
 |   [8a134eb9] 21/03 - chore(registry): add output-filter hook.js to hook-registry allowed_commands
 |   [3f3839f0] 21/03 - chore(pipeline): generate CHANGELOG + update skills index for prod-ready pipeline run
+|   [fc5d59d1] 21/03 - chore(framework): update checkpoints + skills index post prod-ready pipeline
+|   [a9d82d8b] 21/03 - chore(changelog): bump root CHANGELOG commit counter to 734
+|   [456ebd16] 21/03 - chore(gitignore): untrack temp/context-tests/test-entry.json (already in .gitignore)
 |
-|   [=] OTHER (5)
+|   [=] OTHER (3)
 |   ------------------------------------------------------------------------
-|   [2a9ffddb] 13/03 - Merge pull request #81 from Ghenwy/feature/bugcorrections
-|   [20e31915] 13/03 - Merge pull request #96 from Ghenwy/fix/quality-pipeline-plan-creator-rules
 |   [297cdeb4] 16/03 - index on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
 |   [467b129d] 16/03 - WIP on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
 |   [e832929d] 18/03 - Refactor code structure for improved readability and maintainability
@@ -255,6 +229,12 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Fri, Mar 13 - 30 commit(s)
+|       [*] NEW: 12
+|       [~] CHORE: 3
+|       [!] FIX: 13
+|       [=] OTHER: 2
+|
 |   [CAL] Thu, Mar 12 - 21 commit(s)
 |       [*] NEW: 15
 |       [!] FIX: 5
@@ -322,14 +302,6 @@
 |       [?] REFACTOR: 4
 |       [#] DOCS: 1
 |
-|   [CAL] Mon, Mar 2 - 57 commit(s)
-|       [+] TEST: 6
-|       [~] CHORE: 6
-|       [=] OTHER: 4
-|       [*] NEW: 20
-|       [!] FIX: 18
-|       [#] DOCS: 3
-|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -345,7 +317,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 352/1000
+|                                   Auto-generated from git log | Lines: 324/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

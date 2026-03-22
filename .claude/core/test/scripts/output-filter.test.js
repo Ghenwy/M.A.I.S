@@ -227,8 +227,10 @@ runTest('backtick → passthrough', function () {
   assert(isPassthrough('echo `date`') === true);
 });
 
-runTest('node .claude/ MAIS script → passthrough', function () {
-  assert(isPassthrough('node .claude/core/scripts/foo.js') === true);
+runTest('node .claude/ MAIS script → filtered (node_mais_script catalog)', function () {
+  // Guard removed: node .claude/ scripts are now filtered by node_mais_script catalog.
+  // Only the output-filter engine itself is guarded (recursion guard, line below).
+  assert(isPassthrough('node .claude/core/scripts/foo.js') === false);
 });
 
 runTest('output-filter recursion guard → passthrough', function () {
