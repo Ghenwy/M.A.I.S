@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-22 00:38 UTC                                                                   Total Commits: 738  
+|  Generated: 2026-03-22 00:49 UTC                                                                   Total Commits: 739  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 738 commits | 251 features | 218 fixes | Last: 21 mar 2026
+[R] 739 commits | 252 features | 218 fixes | Last: 22 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:   172 commits  (24.6/day)
-|     Last 30d:  691 commits  (23.0/day)
-|     Last 90d:  738 commits  (8.2/day)
+|     Last 7d:   173 commits  (24.7/day)
+|     Last 30d:  692 commits  (23.1/day)
+|     Last 90d:  739 commits  (8.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (54)
+|   [*] NEW (55)
 |   ------------------------------------------------------------------------
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
@@ -82,6 +82,7 @@
 |   [1eabbd3a] 20/03 - feat(output-filter): implement MAIS Output Filter Engine v1.0
 |   [142233c9] 20/03 - feat(output-filter): independent head+tail windows + fix ENOENT bug in run.js
 |   [069a2435] 21/03 - feat(output-filter): add gh CLI catalog (11 filters) + --json passthrough guard
+|   [84804766] 22/03 - feat(output-filter): add npx+curl catalogs + fix node passthrough dead code
 |
 |   [!] FIX (58)
 |   ------------------------------------------------------------------------
@@ -317,7 +318,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 324/1000
+|                                   Auto-generated from git log | Lines: 325/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
