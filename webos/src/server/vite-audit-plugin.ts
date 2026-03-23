@@ -6,7 +6,8 @@
  *   GET  /api/audit/run/:runId       -> Get audit status/progress
  *   GET  /api/audit/report/:runId    -> Get full report
  *   WS   /api/audit/progress         -> Real-time progress updates
- *   GET  /api/audit/scheduler/status -> Real scheduler status
+ *   GET  /api/audit/scheduler/status  -> Real scheduler status
+ *   POST /api/audit/scheduler/run-now -> Trigger immediate audit run
  *   PATCH /api/audit/scheduler/config -> Configure scheduler
  *
  * @version 1.0.0
@@ -427,6 +428,51 @@ export function viteAuditPlugin(): Plugin {
             interval: schedulerConfig.interval ?? 'daily',
             scope: { type: 'mais', paths: ['.claude/'] }
           }
+        }));
+      });
+
+      // POST /api/audit/scheduler/run-now - Trigger immediate audit run
+      server.middlewares.use('/api/audit/scheduler/run-now', async (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed', correlation_id: getCorrelationId(req) }));
+          return;
+        }
+
+        // Prevent concurrent runs: check if any run is currently active
+        for (const [, run] of activeRuns) {
+          if (run.status === 'running' || run.status === 'initiated') {
+            res.statusCode = 429;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({
+              ok: false,
+              error: 'An audit run is already active',
+              activeRunId: run.runId,
+              correlation_id: getCorrelationId(req)
+            }));
+            return;
+          }
+        }
+
+        pruneActiveRuns();
+
+        const runId = generateRunId();
+        const startedAt = new Date().toISOString();
+
+        activeRuns.set(runId, {
+          runId,
+          status: 'running',
+          progress: 0,
+          startedAt,
+        });
+
+        logger.info({ message: 'Audit run-now triggered', runId });
+
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({
+          ok: true,
+          data: { success: true, runId, status: 'running', startedAt }
         }));
       });
 

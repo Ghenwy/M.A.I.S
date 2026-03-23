@@ -10,6 +10,8 @@
 
 **Developments & Implementations**: ALL code implementations MUST follow `.claude/rules/develop_basics.md` (CleanCode gates, architecture patterns, error handling, encoding).
 
+**One Action Per Line (Vertical Code)**: NEVER pack multiple logical steps or nested executions into a single line. Always assign outputs to explicitly named intermediate variables. This guarantees precise stack traces and high maintainability.
+
 ## Claude Cascade - Priority order for reference:
 1. `.claude/CLAUDE.md` (Primary SOT)
 
@@ -76,6 +78,8 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 **Inventario** (`Framework/inventario/`): snapshot at v10.3.2, NOT live. Never trust counts — always verify with `grep`/`ls`.
 
 **Backup drift** (`.claude/Memory/*.backup.*`): never read by any script. Delete on sight.
+
+**Logging pollution** (`console.log` / `console.error` en `core/scripts`): NO usar para trazas de diagnóstico, rompe los contratos JSON de inter-comunicación CLI. Usar `.claude/core/utils/logger.js` (Pino) que rutea a `.claude/logs/mais-execution.log`. Reservar consolas estándar **exclusivamente** para entregar payloads JSON.
 
 ---
 

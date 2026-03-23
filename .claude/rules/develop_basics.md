@@ -15,6 +15,7 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Composition over inheritance. Interfaces small. Delegation explicit.
 - Immutability by default: new instances, readonly/final, no shared mutable state.
 - Single responsibility: 1 function = 1 responsibility.
+- One Action Per Line (Vertical Code): NEVER pack multiple logical steps, chained method calls, or nested executions into a single line. Assign outputs to explicitly named intermediate variables before passing them to the next function.
 
 ## Architecture and Method
 - Ports and adapters: domain logic isolated from infrastructure.
@@ -36,6 +37,10 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Use typed/custom error classes per domain.
 - No silent catch: catch(e){} or except: pass are FORBIDDEN (GEN-ERRORS-001).
 - Log structured (correlation-id + cause) before re-raise or mapping.
+
+## Observability & Logging
+- Console Pollution: `console.log` and `console.error` MUST ONLY be used to output functional JSON payloads for inter-process communication.
+- Diagnostic Tracing: For human-readable logs (`[INFO]`, `[OK]`, `[ERROR]`), you MUST import and use `const logger = require('path/to/utils/logger')` so traces are routed to `.claude/logs/mais-execution.log` in NDJSON format. Never pollute `stdout` with plain text.
 
 ## File and Path Rules
 - Search before create: verify no existing file satisfies the need.

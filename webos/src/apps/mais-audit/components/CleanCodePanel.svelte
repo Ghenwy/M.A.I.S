@@ -10,6 +10,7 @@
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
   import { onMount } from 'svelte';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
   import ScoreCard from './cleancode/ScoreCard.svelte';
   import DimensionsGrid from './cleancode/DimensionsGrid.svelte';
   import ProfilesGrid from './cleancode/ProfilesGrid.svelte';
@@ -58,9 +59,9 @@
 
     try {
       const [healthRes, violationsRes, profilesRes] = await Promise.all([
-        fetch('/api/cleancode/health'),
-        fetch('/api/cleancode/violations'),
-        fetch('/api/cleancode/profiles')
+        fetchWithCsrf('/api/cleancode/health'),
+        fetchWithCsrf('/api/cleancode/violations'),
+        fetchWithCsrf('/api/cleancode/profiles')
       ]);
 
       if (healthRes.ok) {

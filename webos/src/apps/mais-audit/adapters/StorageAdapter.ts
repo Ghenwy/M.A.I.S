@@ -152,7 +152,7 @@ export class StorageAdapter implements StoragePort {
     const path = '.claude/Framework/config/mais-audit-schedule.json';
 
     try {
-      const response = await fetch(`${this.baseUrl}/api/fs/write`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/fs/write`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

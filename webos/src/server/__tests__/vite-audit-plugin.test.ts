@@ -407,6 +407,179 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
   });
 });
 
+describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('should return 200 with { success: true, runId: string }', async () => {
+    const handlers = await getPluginHandlers();
+    const handler = handlers.get('/api/audit/scheduler/run-now')!;
+    expect(handler).toBeDefined();
+
+    const req = makeReq('POST', '/api/audit/scheduler/run-now');
+    const { res, chunks, getStatusCode } = captureRes();
+
+    await handler(req, res, vi.fn());
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect(getStatusCode()).toBe(200);
+    const body = JSON.parse(chunks.join(''));
+    expect(body.ok).toBe(true);
+    expect(body.data.success).toBe(true);
+    expect(typeof body.data.runId).toBe('string');
+    expect(body.data.runId.length).toBeGreaterThan(0);
+  });
+
+  it('should create an entry in activeRuns retrievable via GET /api/audit/run/:runId', async () => {
+    vi.resetModules();
+
+    vi.doMock('../middleware/correlation', () => ({
+      correlationMiddleware: vi.fn((_req: unknown, _res: unknown, next: () => void) => next()),
+      getCorrelationId: vi.fn(() => 'test-correlation-id'),
+    }));
+    vi.doMock('../middleware/logging', () => ({
+      loggingMiddleware: vi.fn((_req: unknown, _res: unknown, next: () => void) => next()),
+    }));
+    vi.doMock('../capabilities/_shared/logger', () => ({
+      createLogger: vi.fn(() => ({
+        info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(),
+      })),
+    }));
+    vi.doMock('ws', () => {
+      const EventEmitter = require('node:events');
+      class MockWSS extends EventEmitter { handleUpgrade = vi.fn(); }
+      return { WebSocketServer: MockWSS, WebSocket: vi.fn() };
+    });
+    vi.doMock('node:fs', async () => {
+      const actual = await vi.importActual<typeof import('node:fs')>('node:fs');
+      return {
+        ...actual,
+        readFileSync: vi.fn((filePath: string, encoding?: BufferEncoding) => {
+          if (typeof filePath === 'string' && filePath.includes('mais-audit')) {
+            const err = new Error('ENOENT') as NodeJS.ErrnoException;
+            err.code = 'ENOENT';
+            throw err;
+          }
+          return actual.readFileSync(filePath, encoding);
+        }),
+        mkdirSync: vi.fn(),
+        writeFileSync: vi.fn(),
+      };
+    });
+
+    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const plugin = viteAuditPlugin();
+
+    const handlers = new Map<string, MiddlewareHandler>();
+    const fakeServer = {
+      middlewares: {
+        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+          if (typeof pathOrFn === 'string' && fn) {
+            handlers.set(pathOrFn, fn);
+          }
+        }),
+      },
+      httpServer: null,
+    };
+    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+
+    // Step 1: POST run-now to create a run
+    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const postReq = makeReq('POST', '/api/audit/scheduler/run-now');
+    const postCapture = captureRes();
+    await runNowHandler(postReq, postCapture.res, vi.fn());
+    await new Promise((r) => setTimeout(r, 50));
+
+    const postBody = JSON.parse(postCapture.chunks.join(''));
+    expect(postBody.ok).toBe(true);
+    const runId = postBody.data.runId;
+
+    // Step 2: GET the run status -- should find it in activeRuns
+    const getHandler = handlers.get('/api/audit/run/')!;
+    const getReq = makeReq('GET', `/${runId}`);
+    const getCapture = captureRes();
+    await getHandler(getReq, getCapture.res, vi.fn());
+    await new Promise((r) => setTimeout(r, 50));
+
+    const getBody = JSON.parse(getCapture.chunks.join(''));
+    expect(getBody.ok).toBe(true);
+    expect(getBody.data.runId).toBe(runId);
+    expect(getBody.data.status).toBe('running');
+  });
+
+  it('should return 429 if a run is already active (prevent double-run)', async () => {
+    vi.resetModules();
+
+    vi.doMock('../middleware/correlation', () => ({
+      correlationMiddleware: vi.fn((_req: unknown, _res: unknown, next: () => void) => next()),
+      getCorrelationId: vi.fn(() => 'test-correlation-id'),
+    }));
+    vi.doMock('../middleware/logging', () => ({
+      loggingMiddleware: vi.fn((_req: unknown, _res: unknown, next: () => void) => next()),
+    }));
+    vi.doMock('../capabilities/_shared/logger', () => ({
+      createLogger: vi.fn(() => ({
+        info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn(),
+      })),
+    }));
+    vi.doMock('ws', () => {
+      const EventEmitter = require('node:events');
+      class MockWSS extends EventEmitter { handleUpgrade = vi.fn(); }
+      return { WebSocketServer: MockWSS, WebSocket: vi.fn() };
+    });
+
+    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const plugin = viteAuditPlugin();
+
+    const handlers = new Map<string, MiddlewareHandler>();
+    const fakeServer = {
+      middlewares: {
+        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+          if (typeof pathOrFn === 'string' && fn) {
+            handlers.set(pathOrFn, fn);
+          }
+        }),
+      },
+      httpServer: null,
+    };
+    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+
+    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+
+    // First call -- should succeed
+    const req1 = makeReq('POST', '/api/audit/scheduler/run-now');
+    const cap1 = captureRes();
+    await runNowHandler(req1, cap1.res, vi.fn());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(JSON.parse(cap1.chunks.join('')).ok).toBe(true);
+
+    // Second call -- should return 429
+    const req2 = makeReq('POST', '/api/audit/scheduler/run-now');
+    const cap2 = captureRes();
+    await runNowHandler(req2, cap2.res, vi.fn());
+    await new Promise((r) => setTimeout(r, 50));
+
+    expect(cap2.getStatusCode()).toBe(429);
+    const body = JSON.parse(cap2.chunks.join(''));
+    expect(body.ok).toBe(false);
+    expect(body.error).toBeDefined();
+  });
+
+  it('should return 405 for non-POST method', async () => {
+    const handlers = await getPluginHandlers();
+    const handler = handlers.get('/api/audit/scheduler/run-now')!;
+    expect(handler).toBeDefined();
+
+    const req = makeReq('GET', '/api/audit/scheduler/run-now');
+    const { res, chunks, getStatusCode } = captureRes();
+
+    await handler(req, res, vi.fn());
+
+    expect(getStatusCode()).toBe(405);
+    const body = JSON.parse(chunks.join(''));
+    expect(body.ok).toBe(false);
+  });
+});
+
 describe('POST /api/audit/run validation', () => {
   afterEach(() => vi.restoreAllMocks());
 

@@ -123,9 +123,10 @@ class MaisInitializer {
       files: { created: [], existing: [], failed: [] },
       checks: { passed: [], warnings: [], errors: [] }
     };
-    // Mix in installer and validator methods
+    // Mix in installer, validator, and cascade checker methods
     require('./mais-installer').applyTo(this, MIXIN_DEPS);
     require('./mais-validator').applyTo(this, MIXIN_DEPS);
+    require('./mais-cascade-checker').applyTo(this, MIXIN_DEPS);
   }
 
   get errors() { return this.results.checks.errors; }
@@ -225,7 +226,7 @@ class MaisInitializer {
 
   async repair(component) {
     this.log('step', `Repairing component: ${component}`);
-    const valid = ['npm', 'dirs', 'memory', 'settings', 'webos', 'all'];
+    const valid = ['npm', 'dirs', 'memory', 'settings', 'webos', 'cascade', 'hooks', 'all'];
     if (!valid.includes(component)) {
       this.log('error', `Unknown component: ${component}. Valid: ${valid.join(', ')}`);
       return 2;
@@ -235,6 +236,15 @@ class MaisInitializer {
     if (component === 'all' || component === 'settings') this.ensureSettingsFile();
     if (component === 'all' || component === 'npm') this.ensureNpmDependencies();
     if (component === 'all' || component === 'webos') this.ensureWebOSDependencies();
+    if (component === 'all' || component === 'cascade') {
+      this.checkCascadeCLAUDEFiles();
+      this.checkCascadeIntegrity();
+      this.regenerateCascadeArtifacts();
+    }
+    if (component === 'all' || component === 'hooks') {
+      this.checkSettingsHooksDrift();
+      this.reconcileHooks();
+    }
 
     const healed = this.healIssues();
     healed.forEach(h => this.log('ok', h));
@@ -307,6 +317,14 @@ class MaisInitializer {
     this.ensureDirectories();
     this.ensureMemoryFiles();
     this.ensureSettingsFile();
+    this.checkCascadeCLAUDEFiles();
+    this.checkCascadeIntegrity();
+    this.checkSettingsHooksDrift();
+    this.checkSubprojectCLAUDEFiles();
+    if (mode === 'full' || mode === 'fix') {
+      this.reconcileHooks();
+      this.regenerateCascadeArtifacts();
+    }
     this.runPreflightChecks();
 
     if (mode === 'full' || mode === 'fix') {
