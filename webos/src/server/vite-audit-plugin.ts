@@ -134,6 +134,32 @@ function pruneActiveRuns(): void {
   }
 }
 
+/**
+ * In-memory scheduler state for tracking run timestamps.
+ * lastRunTimestamp: updated when a run-now is triggered.
+ * schedulerInterval: in-memory copy of the interval setting, kept in sync with PATCH config.
+ */
+let lastRunTimestamp: string | null = null;
+let schedulerInterval: 'hourly' | 'daily' | 'weekly' = 'daily';
+
+/** Interval durations in milliseconds. */
+const INTERVAL_MS: Record<string, number> = {
+  hourly: 60 * 60 * 1000,
+  daily: 24 * 60 * 60 * 1000,
+  weekly: 7 * 24 * 60 * 60 * 1000,
+};
+
+/** Calculate nextRun from lastRun + interval. Returns null if no lastRun. */
+function calculateNextRun(lastRun: string | null, interval: string): string | null {
+  if (lastRun === null) {
+    return null;
+  }
+  const lastRunMs = new Date(lastRun).getTime();
+  const intervalMs = INTERVAL_MS[interval] ?? INTERVAL_MS['daily'];
+  const nextRunMs = lastRunMs + intervalMs;
+  return new Date(nextRunMs).toISOString();
+}
+
 // WebSocket clients subscribed to runs
 const wsClients = new Map<string, Set<WebSocket>>();
 
@@ -379,8 +405,8 @@ export function viteAuditPlugin(): Plugin {
           return;
         }
 
-        // Extract runId from URL
-        const match = req.url?.match(/^\/api\/audit\/report\/([a-zA-Z0-9-]+)$/);
+        // Extract runId from URL (path is already stripped by middleware mount to /:runId).
+        const match = req.url?.match(/\/([a-zA-Z0-9-]+)$/);
         if (!match) {
           res.statusCode = 400;
           res.setHeader('Content-Type', 'application/json');
@@ -399,7 +425,23 @@ export function viteAuditPlugin(): Plugin {
           res.end(JSON.stringify({ ok: true, data: reportData }));
           return;
         } catch {
-          // Report not on disk — audit may still be running or runId is unknown
+          // Report not on disk -- check activeRuns for in-progress run data.
+        }
+
+        // P2-7: Fallback to activeRuns for in-progress runs not yet persisted to disk.
+        const activeRun = activeRuns.get(runId);
+        if (activeRun) {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({
+            ok: true,
+            data: {
+              runId: activeRun.runId,
+              status: activeRun.status,
+              progress: activeRun.progress,
+              startedAt: activeRun.startedAt,
+            }
+          }));
+          return;
         }
 
         res.statusCode = 404;
@@ -417,15 +459,17 @@ export function viteAuditPlugin(): Plugin {
         }
 
         const schedulerConfig = readSchedulerConfig();
+        const effectiveInterval = schedulerInterval;
+        const nextRun = calculateNextRun(lastRunTimestamp, effectiveInterval);
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
           data: {
             enabled: schedulerConfig.enabled,
             mode: schedulerConfig.enabled ? 'active' : 'disabled',
-            nextRun: null,
-            lastRun: null,
-            interval: schedulerConfig.interval ?? 'daily',
+            nextRun,
+            lastRun: lastRunTimestamp,
+            interval: effectiveInterval,
             scope: { type: 'mais', paths: ['.claude/'] }
           }
         }));
@@ -466,6 +510,9 @@ export function viteAuditPlugin(): Plugin {
           progress: 0,
           startedAt,
         });
+
+        // P2-1: Record last run timestamp for scheduler status tracking.
+        lastRunTimestamp = startedAt;
 
         logger.info({ message: 'Audit run-now triggered', runId });
 
@@ -516,6 +563,12 @@ export function viteAuditPlugin(): Plugin {
         }
 
         writeSchedulerConfig(validated.data);
+
+        // P2-1: Sync in-memory scheduler state with persisted config.
+        if (validated.data.interval) {
+          schedulerInterval = validated.data.interval;
+        }
+
         logger.info({ message: 'Scheduler config persisted' });
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({ ok: true, data: validated.data }));
