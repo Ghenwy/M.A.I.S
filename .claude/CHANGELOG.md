@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 15:47 UTC                                                                   Total Commits: 642  
+|  Generated: 2026-03-23 17:10 UTC                                                                   Total Commits: 643  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 642 commits | 221 features | 187 fixes | Last: 23 mar 2026
+[R] 643 commits | 221 features | 187 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    76 commits  (10.9/day)
-|     Last 30d:  595 commits  (19.8/day)
-|     Last 90d:  642 commits  (7.1/day)
+|     Last 7d:    77 commits  (11.0/day)
+|     Last 30d:  596 commits  (19.9/day)
+|     Last 90d:  643 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -102,7 +102,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (16)
+|   [~] CHORE (17)
 |   ------------------------------------------------------------------------
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
@@ -120,6 +120,7 @@
 |   [35f15762] 16/03 - chore(agents): rebalance skill assignments — 3-6 range enforced
 |   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
 |   [7eb767de] 16/03 - chore: add council analysis outputs and test results
+|   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -218,7 +219,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 225/1000
+|                                   Auto-generated from git log | Lines: 226/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

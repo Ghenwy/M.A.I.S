@@ -240,19 +240,25 @@ export class SessionManager {
   }
 
   private async writeRaw(path: string, content: string): Promise<void> {
-    await fetchWithCsrf(`${FS_API_BASE}/write`, {
+    const res = await fetchWithCsrf(`${FS_API_BASE}/write`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path, content }),
     });
+    if (!res.ok) {
+      throw new Error(`[SessionManager] writeRaw failed: HTTP ${res.status} for ${path}`);
+    }
   }
 
   private async appendRaw(path: string, content: string): Promise<void> {
-    await fetchWithCsrf(`${FS_API_BASE}/append`, {
+    const res = await fetchWithCsrf(`${FS_API_BASE}/append`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path, content }),
     });
+    if (!res.ok) {
+      throw new Error(`[SessionManager] appendRaw failed: HTTP ${res.status} for ${path}`);
+    }
   }
 
   private async deleteRaw(path: string): Promise<void> {
