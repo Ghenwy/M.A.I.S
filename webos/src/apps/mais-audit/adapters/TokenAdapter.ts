@@ -11,6 +11,14 @@
 import type { TokenPort } from '../domain/ports';
 import type { TokenHealthCalculated } from '../domain/types';
 
+/**
+ * Safe division: returns fallback when denominator is zero.
+ * Prevents NaN from propagating through score calculations.
+ */
+function safeDivide(numerator: number, denominator: number, fallback: number = 0): number {
+  return denominator > 0 ? numerator / denominator : fallback;
+}
+
 interface FileAgeCategory {
   count: number;
   risk: 'low' | 'medium' | 'high' | 'critical';
@@ -230,17 +238,16 @@ export class TokenAdapter implements TokenPort {
     if (!fileAges) return 50;
     const recent = fileAges['recent']?.count ?? 0;
     const total = this.sumFileCounts(fileAges);
-    if (total === 0) return 50;
-    return Math.round((recent / total) * 100);
+    return Math.round(safeDivide(recent, total, 0.5) * 100);
   }
 
   private calculateMemoryScore(fileAges: Record<string, FileAgeCategory> | null): number {
     if (!fileAges) return 50;
     const total = this.sumFileCounts(fileAges);
-    if (total === 0) return 50;
     // Penalize for old files; recent count is not directly used in this formula
     const ancient = fileAges['ancient']?.count ?? 0;
-    return Math.max(0, 100 - (ancient / total) * 100);
+    const ancientRatio = safeDivide(ancient, total, 0.5);
+    return Math.max(0, 100 - ancientRatio * 100);
   }
 
   private calculateSessionScore(fileAges: Record<string, FileAgeCategory> | null): number {

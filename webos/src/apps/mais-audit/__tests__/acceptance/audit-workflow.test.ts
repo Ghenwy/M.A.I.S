@@ -147,7 +147,8 @@ const createMockQualityPort = (): QualityPort => ({
       message: 'Branch coverage below 80% threshold',
       source: 'quality-adapter'
     }
-  ])
+  ]),
+  runQualityTool: vi.fn().mockResolvedValue({ ok: true, output: 'mock tool output' })
 });
 
 const createMockSecurityPort = (): SecurityPort => ({

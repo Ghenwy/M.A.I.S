@@ -7,14 +7,13 @@
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
-  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
     bus: EventBus;
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator }: Props = $props();
 
   // Quality metrics from real port data — $derived so they update reactively
   const coverage = $derived(
@@ -34,14 +33,21 @@
 
   const hasData = $derived(runState.qualityData !== null);
 
+  /**
+   * Invoke a quality tool through the orchestrator (hexagonal compliance).
+   * Routes through QualityPort.runQualityTool() with real commands.
+   */
   async function invokeQualityTool(tool: string) {
+    if (!orchestrator) {
+      console.warn('[QualityPanel] Orchestrator not available');
+      return;
+    }
+
     try {
-      await fetchWithCsrf('/api/shell/exec', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cmd: 'echo', args: [tool], cwd: '.' })
-      });
-      if (import.meta.env.DEV) console.log('[QualityPanel] Invoked quality tool:', tool);
+      const result = await orchestrator.runQualityTool(tool);
+      if (import.meta.env.DEV) {
+        console.log('[QualityPanel] Quality tool result:', tool, result.ok);
+      }
     } catch (err) {
       console.error('[QualityPanel] Tool invocation failed:', err);
     }

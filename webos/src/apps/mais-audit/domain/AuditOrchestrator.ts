@@ -525,4 +525,15 @@ export class AuditOrchestrator {
     const result = await this.schedulerPort.runNow();
     return result.runId;
   }
+
+  /**
+   * Run a named quality tool via QualityPort.
+   * Returns structured result with ok/output.
+   */
+  async runQualityTool(tool: string): Promise<{ ok: boolean; output: string }> {
+    if (!this.qualityPort || !('runQualityTool' in this.qualityPort)) {
+      return { ok: false, output: 'QualityPort not available or missing runQualityTool' };
+    }
+    return this.qualityPort.runQualityTool(tool);
+  }
 }
