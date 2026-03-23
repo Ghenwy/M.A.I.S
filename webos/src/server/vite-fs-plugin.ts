@@ -15,6 +15,7 @@ import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown'
 import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
+import { isTrustedLocalRequest } from './capabilities/_shared/trust';
 import {
   createCsrfProtection,
   createRateLimiter,
@@ -37,12 +38,17 @@ import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, hand
 import { handleSessionIntelligence } from './capabilities/sessions/router';
 import { createShellExecHandler } from './capabilities/shell-exec/router';
 import { createShellStreamHandler } from './capabilities/shell-stream/router';
-import { handleMaisRoot, handleSystemInfo, handleSystemMetrics } from './capabilities/system-info/router';
+import {
+  createTelegramDaemonStartHandler,
+  handleMaisRoot,
+  handleSystemInfo,
+  handleSystemMetrics,
+} from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
 import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
 // C-01: JWT auth middleware — active when JWT_SECRET env var is set.
-// In dev without JWT_SECRET the middleware is not instantiated (fail-open).
-// In production JWT_SECRET MUST be set; absence causes a startup warning.
+// In dev without JWT_SECRET, privileged routes fall back to trusted-local enforcement.
+// In production JWT_SECRET MUST be set; absence is fatal.
 import { createJwtAuthMiddleware } from './middleware/jwt-auth';
 
 /**
@@ -59,7 +65,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
 /**
  * Lazy-initialized JWT auth middleware.
  * Instantiated only when JWT_SECRET env var is present.
- * Fail-open in dev; fail-closed in production (JWT_SECRET required).
+ * Without JWT in dev, privileged routes require a trusted local request.
  */
 function createOptionalJwtMiddleware() {
   if (!process.env.JWT_SECRET) {
@@ -70,8 +76,7 @@ function createOptionalJwtMiddleware() {
         'All protected API routes will be unauthenticated without it.'
       );
     }
-    // Dev mode: skip auth (no JWT_SECRET configured)
-    console.warn('[FS-API] JWT_SECRET not set — API routes running without authentication (dev mode only)');
+    console.warn('[FS-API] JWT_SECRET not set — privileged routes limited to trusted local requests');
     return null;
   }
   return createJwtAuthMiddleware();
@@ -184,6 +189,7 @@ const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRe
 );
 const { handleShellExec } = createShellExecHandler(csrfValidate);
 const { handleShellStream } = createShellStreamHandler(csrfValidate);
+const { handleTelegramDaemonStart } = createTelegramDaemonStartHandler(csrfValidate);
 
 const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/list', handleFsList],
@@ -216,6 +222,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/system/metrics', handleSystemMetrics],
   ['/api/system/info', handleSystemInfo],
   ['/api/system/mais-root', handleMaisRoot],
+  ['/api/system/telegram-daemon/start', handleTelegramDaemonStart],
   ['/api/session/intelligence', handleSessionIntelligence],
   ['/api/plan/list', handlePlanList],
   ['/api/plan/analytics', handlePlanAnalytics],
@@ -282,12 +289,21 @@ export function viteFilesystemPlugin(): Plugin {
           return;
         }
 
-        // C-01: JWT auth enforcement — active when JWT_SECRET is set; fail-open in dev (no secret).
-        // PUBLIC_ROUTES bypass auth (CSRF bootstrap, health, metrics).
-        if (jwtMiddleware && !PUBLIC_ROUTES.has(url.pathname)) {
-          let authPassed = false;
-          await jwtMiddleware(req, res, () => { authPassed = true; });
-          if (!authPassed) return;
+        if (!PUBLIC_ROUTES.has(url.pathname)) {
+          if (jwtMiddleware) {
+            let authPassed = false;
+            await jwtMiddleware(req, res, () => { authPassed = true; });
+            if (!authPassed) return;
+          } else if (!isTrustedLocalRequest(req)) {
+            sendJSON(res, {
+              ok: false,
+              error: {
+                code: 'AUTH_REQUIRED',
+                message: 'Privileged WebOS routes require JWT auth or a trusted local request',
+              },
+            }, 401);
+            return;
+          }
         }
 
         if (url.pathname === '/api/agent-eval/summary' && agentEvalSummaryHandler) {

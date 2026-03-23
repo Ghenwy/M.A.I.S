@@ -6,7 +6,7 @@ test.describe('05 - Agent selection', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should show the empty state before any agent is selected', async ({ page }) => {

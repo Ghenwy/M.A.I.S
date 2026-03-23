@@ -17,7 +17,9 @@
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report e2e-report",
-    "check": "tsc --noEmit"
+    "check": "npm run check:types && npm run check:svelte",
+    "check:types": "tsc --noEmit",
+    "check:svelte": "svelte-check --tsconfig ./tsconfig.json"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.2",

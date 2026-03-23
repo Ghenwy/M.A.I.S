@@ -16,7 +16,7 @@ export function createShellExecHandler(validateCsrf: (req: Parameters<RouteHandl
       return sendCapabilityError(ctx.res, validated.error!);
     }
 
-    const result = await executeShell(validated.data.cmd, validated.data.rawArgs, validated.data.cwd);
+    const result = await executeShell(validated.data.cmd, validated.data.args, validated.data.cwd);
     if (!result.ok) {
       return sendCapabilityError(ctx.res, result.error);
     }

@@ -68,6 +68,21 @@ describe('TypeScript Interfaces', () => {
     expect(event.type).toBe('progress');
   });
 
+  it('SseEvent accepts pipeline and iter event variants', () => {
+    const pipelineEvent: SseEvent = {
+      type: 'pipeline:step',
+      data: { step: 1, name: 'ANALYZE', loop: 1 },
+      timestamp: '2026-03-10',
+    };
+    const iterEvent: SseEvent = {
+      type: 'iter:done',
+      data: { iteration: 2, status: 'done' },
+      timestamp: '2026-03-10',
+    };
+    expect(pipelineEvent.type).toBe('pipeline:step');
+    expect(iterEvent.type).toBe('iter:done');
+  });
+
   it('EvalBenchmarkResult structure', () => {
     const benchmark: EvalBenchmarkResult = {
       generated: '2026-03-10', iteration: 4, agents: [],

@@ -12,7 +12,7 @@ test.describe('07 - RegressionAlert', () => {
     // Arrange: mockAllApis uses benchmark-34-agents.json which has no regressions
     // Act: navigate and wait for data load
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: the element is fully absent from the DOM (not just hidden)
     // RegressionAlert uses {#if regressions.length > 0} — no DOM node when false
@@ -25,7 +25,7 @@ test.describe('07 - RegressionAlert', () => {
 
     // Act: navigate and wait for data to render
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: regression-alert is attached and visible
     await expect(page.locator(SEL.regressionAlert)).toBeVisible();
@@ -37,7 +37,7 @@ test.describe('07 - RegressionAlert', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: the numeric delta "-12" is rendered inside the alert
     const alert = page.locator(SEL.regressionAlert);
@@ -52,7 +52,7 @@ test.describe('07 - RegressionAlert', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: "back_one" is displayed (prefix stripped), not the full agent name
     const alert = page.locator(SEL.regressionAlert);

@@ -8,10 +8,13 @@
  */
 
 import type { Server } from 'node:http';
+import type { HttpServer as ViteHttpServer } from 'vite';
 import type { WebSocketServer } from 'ws';
 
+export type ManagedHttpServer = Server | Exclude<ViteHttpServer, null>;
+
 interface ServerRefs {
-  httpServer: Server | null;
+  httpServer: ManagedHttpServer | null;
   wsServer: WebSocketServer | null;
 }
 
@@ -23,7 +26,8 @@ const refs: ServerRefs = {
 /**
  * Register HTTP server reference.
  */
-export function registerHttpServer(server: Server): void {
+export function registerHttpServer(server: ManagedHttpServer | null): void {
+  if (!server) return;
   refs.httpServer = server;
 }
 

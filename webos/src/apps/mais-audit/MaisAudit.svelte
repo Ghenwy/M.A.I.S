@@ -59,7 +59,7 @@
   });
 
   // Orchestrator (initialized on mount)
-  let orchestrator: AuditOrchestrator | null = null;
+  let orchestrator = $state<AuditOrchestrator | null>(null);
 
   // Panel cache for lazy loading — { default: any } matches Svelte's dynamic component shape
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -81,12 +81,14 @@
   const panelPromise = $derived(loadPanel(activeTab));
 
   // Subscribe to theme changes
-  const unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
-    theme = ev.mode;
-  });
+  let unsubTheme = () => {};
 
   // Initialize orchestrator
   onMount(async () => {
+    unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
+      theme = ev.mode;
+    });
+
     // Create adapters
     const tokenAdapter = new TokenAdapter();
     const cleanCodeAdapter = new CleanCodeAdapter();
@@ -235,12 +237,12 @@
   {/if}
 
   <!-- Tab navigation -->
-  <nav class="audit-tabs" role="tablist" aria-label="Audit sections">
+  <div class="audit-tabs" role="tablist" aria-label="Audit sections">
     {#each AUDIT_TABS as tab}
       <button
         role="tab"
         aria-selected={activeTab === tab.id}
-        aria-controls="panel-{tab.id}"
+        aria-controls={`panel-${tab.id}`}
         class="tab-btn"
         class:active={activeTab === tab.id}
         onclick={() => { activeTab = tab.id; }}
@@ -248,10 +250,11 @@
         {tab.label}
       </button>
     {/each}
-  </nav>
+  </div>
 
   <!-- Main content -->
-  <main id="audit-main" class="audit-content" role="tabpanel" aria-live="polite">
+  <main id="audit-main" class="audit-content" aria-live="polite">
+    <section id={`panel-${activeTab}`}>
     {#await panelPromise}
       <div class="skeleton">
         <div class="skeleton-line"></div>
@@ -259,12 +262,8 @@
       </div>
     {:then mod}
       {#if mod.default}
-        <svelte:component
-          this={mod.default}
-          {bus}
-          {runState}
-          {orchestrator}
-        />
+        {@const PanelComponent = mod.default}
+        <PanelComponent {bus} {runState} {orchestrator} />
       {:else}
         <div class="empty-state">
           Panel not found
@@ -275,6 +274,7 @@
         Failed to load panel: {err.message}
       </div>
     {/await}
+    </section>
   </main>
 </div>
 

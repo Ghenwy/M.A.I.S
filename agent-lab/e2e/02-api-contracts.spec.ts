@@ -9,7 +9,7 @@ test.describe('02 - API contracts', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should render exactly 34 agent rows after benchmark data loads', async ({ page }) => {
@@ -90,13 +90,13 @@ test.describe('02 - API contracts', () => {
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     // Act: navigate so trends are fetched
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     // Assert: no error was logged while processing the trends response
     expect(errors).toHaveLength(0);
   });
 
-  test('should handle a 404 on /api/eval/baseline without crashing the app', async ({ page }) => {
-    // Arrange: mockAllApis already mocks /api/eval/baseline to return 404
+  test('should handle a 404 on /api/v2/eval/baseline without crashing the app', async ({ page }) => {
+    // Arrange: mockAllApis already mocks /api/v2/eval/baseline to return 404
     // Act: the score matrix should still be visible (app degrades gracefully)
     const matrix = page.locator(SEL.scoreMatrix);
     // Assert: the app did not crash; the matrix is rendered

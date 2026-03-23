@@ -15,7 +15,7 @@
     loading = true;
     error = '';
     try {
-      const res = await fetch('/api/rsi/diagnosis');
+      const res = await fetch('/api/v2/rsi/diagnosis');
       if (!res.ok) {
         error = `Fetch failed: ${res.status}`;
         return;

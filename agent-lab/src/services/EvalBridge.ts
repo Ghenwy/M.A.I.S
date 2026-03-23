@@ -1,6 +1,6 @@
 import type { EvalBenchmarkResult, SseEvent } from '../types/eval';
 
-const BASE_URL = '/api';
+const BASE_URL = '/api/v2';
 
 export async function fetchBenchmark(): Promise<EvalBenchmarkResult | null> {
   try {

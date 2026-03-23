@@ -146,15 +146,9 @@ export async function initShell(
       const existsJson = await existsRes.json() as { ok: boolean; data?: boolean };
       if (existsJson.data) return;
 
-      // Launch daemon
-      await fetchWithCsrf('/api/shell/exec', {
+      // Launch daemon through dedicated capability to keep shell-exec narrow.
+      await fetchWithCsrf('/api/system/telegram-daemon/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cmd: 'bash',
-          args: ['-c', `CLAUDECODE= nohup node ${MAIS_ROOT}/.claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &`].join('\x00'),
-          cwd: MAIS_ROOT,
-        }),
       });
     } catch (err) {
       console.warn('[Boot] Telegram auto-start failed:', err instanceof Error ? err.message : String(err));
