@@ -275,6 +275,94 @@ if (source.includes('READY') && source.includes('DEGRADED') &&
 }
 
 // -------------------------------------------------------
+// TEST 19: mais-cascade-checker.js mixin file exists
+// -------------------------------------------------------
+const CHECKER_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-cascade-checker.js');
+if (fs.existsSync(CHECKER_PATH)) {
+  pass('mais-cascade-checker.js mixin exists');
+} else {
+  fail(`mais-cascade-checker.js not found at ${CHECKER_PATH}`);
+}
+
+// -------------------------------------------------------
+// TEST 20: mais-cascade-checker.js exports applyTo
+// -------------------------------------------------------
+if (fs.existsSync(CHECKER_PATH)) {
+  const checkerSrc = fs.readFileSync(CHECKER_PATH, 'utf8');
+  if (checkerSrc.includes('module.exports') && checkerSrc.includes('applyTo')) {
+    pass('mais-cascade-checker.js exports applyTo');
+  } else {
+    fail('mais-cascade-checker.js missing module.exports or applyTo');
+  }
+}
+
+// -------------------------------------------------------
+// TEST 21: mais-start.js wires cascade checker + new methods
+// -------------------------------------------------------
+if (source.includes('mais-cascade-checker') &&
+    source.includes('checkCascadeCLAUDEFiles') &&
+    source.includes('checkSettingsHooksDrift')) {
+  pass('mais-start.js wires mais-cascade-checker and calls new methods');
+} else {
+  fail('mais-start.js missing mais-cascade-checker wiring or method calls');
+}
+
+// -------------------------------------------------------
+// TEST 22: mais-validator.js health score has >= 11 components
+// -------------------------------------------------------
+const VALIDATOR_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-validator.js');
+if (fs.existsSync(VALIDATOR_PATH)) {
+  const validatorSrc = fs.readFileSync(VALIDATOR_PATH, 'utf8');
+  const weightsMatch = validatorSrc.match(/const weights\s*=\s*\{([^}]+)\}/);
+  if (weightsMatch) {
+    const componentCount = (weightsMatch[1].match(/\w+:/g) || []).length;
+    if (componentCount >= 11) {
+      pass(`mais-validator.js health score has ${componentCount} components (>= 11)`);
+    } else {
+      fail(`mais-validator.js has only ${componentCount} components (expected >= 11)`);
+    }
+  } else {
+    fail('Could not parse weights object in mais-validator.js');
+  }
+} else {
+  fail('mais-validator.js not found');
+}
+
+// -------------------------------------------------------
+// TEST 23: mais-project-analyzer.js exists with correct exports
+// -------------------------------------------------------
+const ANALYZER_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-project-analyzer.js');
+if (fs.existsSync(ANALYZER_PATH)) {
+  const analyzerSrc = fs.readFileSync(ANALYZER_PATH, 'utf8');
+  const hasAllExports = analyzerSrc.includes('analyzeProjectStructure') &&
+                        analyzerSrc.includes('suggestCLAUDEPlacements') &&
+                        analyzerSrc.includes('scaffoldCLAUDEFile') &&
+                        analyzerSrc.includes('module.exports');
+  if (hasAllExports) {
+    pass('mais-project-analyzer.js has all 3 exports');
+  } else {
+    fail('mais-project-analyzer.js missing one or more required exports');
+  }
+} else {
+  fail(`mais-project-analyzer.js not found at ${ANALYZER_PATH}`);
+}
+
+// -------------------------------------------------------
+// TEST 24: repair() valid components include cascade + hooks
+// -------------------------------------------------------
+const repairValidMatch = source.match(/valid\s*=\s*\[([^\]]+)\]/);
+if (repairValidMatch) {
+  const validArray = repairValidMatch[1];
+  if (validArray.includes("'cascade'") && validArray.includes("'hooks'")) {
+    pass("repair() valid components include 'cascade' and 'hooks'");
+  } else {
+    fail(`repair() valid array missing cascade or hooks: ${validArray}`);
+  }
+} else {
+  fail('Could not parse repair() valid components array');
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 

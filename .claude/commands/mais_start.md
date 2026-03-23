@@ -47,7 +47,7 @@ a human-friendly error with download link and exits. All other dependencies
 | (none) | - | full | Full initialization with self-healing |
 | `--check` | flag | - | Status check only (no changes) |
 | `--fix` | flag | - | Fix missing items + validation tests |
-| `--repair <component>` | flag+arg | all | Repair: npm / dirs / memory / settings / webos / all |
+| `--repair <component>` | flag+arg | all | Repair: npm / dirs / memory / settings / webos / cascade / hooks / all |
 | `--wizard` | flag | - | Interactive first-run wizard |
 
 ### Outputs
@@ -72,6 +72,9 @@ See `.claude/templates/errors/errors.md` section `START-*`:
 | START-JSON-001 | HIGH | Corrupt JSON in .claude/ |
 | START-NET-001 | MEDIUM | Network connectivity (npm registry) |
 | START-MOD-001 | MEDIUM | Missing Node.js module |
+| START-CASCADE-001 | HIGH | One or more Cascade CLAUDE.md files missing |
+| START-HOOKS-001 | MEDIUM | Hook commands in local settings missing vs template |
+| START-CLAUDE-001 | MEDIUM | CLAUDE.md file exceeds LOC limit |
 
 ## Steps
 
@@ -122,6 +125,27 @@ Initializes if missing (backs up corrupt files before recreating):
 - Warns if API credentials are still placeholders
 - Guards `.gitignore` to include `settings.local.json`
 
+### PASO 3.5: Cascade CLAUDE.md Verification (NEW)
+
+Checks all 8 sub-CLAUDE.md files in the Claude Cascade:
+- SOT (`.claude/CLAUDE.md`, limit 200 LOC) + agents/commands/core/Framework/Memory/skills/templates (150 LOC each)
+- Root `CLAUDE.md` and `webos/CLAUDE.md` if applicable
+- Missing file = error (START-CASCADE-001). Exceeds LOC = warning (START-CLAUDE-001).
+- Also scans `webos/src/apps/` for dirs with >5 source files but no CLAUDE.md (informational).
+
+### PASO 3.6: Cascade Integrity Validation (NEW)
+
+- Validates `CASCADE_CONFIG` via `cascade-validate.js` `validateConfig()` -- returns errors/warnings.
+- Verifies `context_tree.json` exists and is valid JSON.
+- Validate errors propagate to `this.errors`; config warnings to `this.warnings`.
+
+### PASO 3.7: Settings Hooks Drift Detection (NEW)
+
+- Loads `settings.template.json` and `settings.local.json`; compares hook event types and individual commands.
+- Missing event type in local = warning (START-HOOKS-001). Hook script not found on disk = error.
+- In `full`/`fix` mode: auto-reconciles missing hooks from template (atomic write with backup).
+- In `full`/`fix` mode: regenerates `context_tree.json` and invalidates `cascade-cache.json`.
+
 ### PASO 4: Preflight Checks
 
 - Memory health check (via `memory-check.js`)
@@ -152,18 +176,21 @@ Generates audit trail certificate via `preflight-cert.js`.
 
 ## Health Score (0-100)
 
-Weighted formula across 8 components:
+Weighted formula across 11 components:
 
 | Component | Weight | 100% Condition |
 |-----------|--------|----------------|
-| Framework (NPM) | 15% | `.claude/core/node_modules` exists |
-| Directories | 10% | All 13 dirs exist |
-| Memory | 20% | 3 files exist + valid JSON |
-| Settings | 15% | `settings.local.json` exists + has secrets key |
-| Preflight | 15% | 0 errors (70 if warnings only) |
-| WebOS | 10% | `webos/node_modules` exists OR `webos/` absent (100% if N/A) |
+| Framework (NPM) | 12% | `.claude/core/node_modules` exists |
+| Directories | 8% | All 13 dirs exist |
+| Memory | 15% | 3 files exist + valid JSON |
+| Settings | 10% | `settings.local.json` exists + has secrets key |
+| Preflight | 10% | 0 errors (70 if warnings only) |
+| WebOS | 8% | `webos/node_modules` exists OR `webos/` absent (100% if N/A) |
 | Claude CLI | 5% | `claude --version` succeeds |
-| MCP Servers | 10% | Both `desktopCommander` + `playwright` in `~/.claude.json` (auto-installed if missing) |
+| MCP Servers | 7% | Both `desktopCommander` + `playwright` in `~/.claude.json` (auto-installed if missing) |
+| Cascade Integrity | 10% | `validateConfig()` 0 errors/warnings + `context_tree.json` valid |
+| CLAUDE.md Files | 8% | All Cascade CLAUDE.md files exist + within LOC limits |
+| Hooks | 7% | All template hook event types present in `settings.local.json` |
 
 ### Exit Codes
 

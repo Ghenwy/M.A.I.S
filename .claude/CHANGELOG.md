@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 17:44 UTC                                                                   Total Commits: 645  
+|  Generated: 2026-03-23 18:10 UTC                                                                   Total Commits: 651  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 645 commits | 221 features | 189 fixes | Last: 23 mar 2026
+[R] 651 commits | 222 features | 193 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    79 commits  (11.3/day)
-|     Last 30d:  598 commits  (19.9/day)
-|     Last 90d:  645 commits  (7.2/day)
+|     Last 7d:    85 commits  (12.1/day)
+|     Last 30d:  604 commits  (20.1/day)
+|     Last 90d:  651 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (24)
+|   [*] NEW (25)
 |   ------------------------------------------------------------------------
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
@@ -52,8 +52,9 @@
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
 |   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
+|   [b6350044] 23/03 - feat(logging): introduce centralized logger utility using Pino for structured logging
 |
-|   [!] FIX (29)
+|   [!] FIX (33)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -84,6 +85,10 @@
 |   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
 |   [661e3b54] 23/03 - fix(webos/maistack): resolve health panel display and silent persistence failures
 |   [77f9c626] 23/03 - fix(plan-mode): forbid ExitPlanMode in simulated plan mode
+|   [fea7bf3e] 23/03 - fix(webos-audit): declare activeRuns Map in vite-audit-plugin (P0-2)
+|   [8e59bbe0] 23/03 - fix(webos-audit): P0-1 browser-safe path + P0-3 RemediationPanel handlers
+|   [b26f1aa8] 23/03 - fix(webos-audit): scope CSRF compliance test to P1 targets and remove unused function
+|   [4007cb5d] 23/03 - fix(webos-audit): P1-6 Quality Tools + P1-7 div-by-zero + P1-8 Zod strict
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
@@ -124,10 +129,11 @@
 |   [7eb767de] 16/03 - chore: add council analysis outputs and test results
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |
-|   [=] OTHER (2)
+|   [=] OTHER (3)
 |   ------------------------------------------------------------------------
 |   [297cdeb4] 16/03 - index on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
 |   [467b129d] 16/03 - WIP on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
+|   [251d36e8] 23/03 - fix
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -221,7 +227,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 228/1000
+|                                   Auto-generated from git log | Lines: 234/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

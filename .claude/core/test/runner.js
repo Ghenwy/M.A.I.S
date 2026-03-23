@@ -29,6 +29,7 @@
  * v2.28: Added gate contracts suite -- fail-closed hardening coverage (70 suites)
  * v2.29: Added agentStudioDashboard suite + mais-agent-studio GROUP_PRESET (71 suites)
  * v2.30: Added outputFilter suite -- 54 tests: unit, smoke, integration, functional, E2E (72 suites)
+ * v2.31: Added maisCascadeChecker suite -- cascade CLAUDE.md + hooks drift + health score 11 components (73 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -306,6 +307,11 @@ const TEST_SUITES = {
   maisStart: {
     name: 'MAIS Start (GH-020)',
     path: 'setup/mais-start.test.js',
+    critical: true
+  },
+  maisCascadeChecker: {
+    name: 'MAIS Cascade Checker',
+    path: 'setup/mais-cascade-checker.test.js',
     critical: true
   },
   githubIntelligence: {
