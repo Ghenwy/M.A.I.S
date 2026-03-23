@@ -106,6 +106,33 @@ interface AuditRunRequest {
   };
 }
 
+/** State of an in-progress or recently completed audit run (in-memory). */
+interface AuditRunState {
+  runId: string;
+  status: 'initiated' | 'running' | 'completed' | 'failed';
+  progress: number;
+  startedAt: string;
+  error?: string;
+}
+
+/**
+ * In-memory registry of active audit runs.
+ * Populated by POST /api/audit/run; read by WS subscribe handler and GET /api/audit/run/:runId.
+ * Entries are cleaned up after TTL_MS to prevent memory leaks in long-running servers.
+ */
+const TTL_MS = 30 * 60 * 1000; // 30 minutes
+const activeRuns = new Map<string, AuditRunState>();
+
+/** Remove stale entries older than TTL_MS. Called on each new run to keep the Map bounded. */
+function pruneActiveRuns(): void {
+  const now = Date.now();
+  for (const [id, run] of activeRuns) {
+    if (now - new Date(run.startedAt).getTime() > TTL_MS) {
+      activeRuns.delete(id);
+    }
+  }
+}
+
 // WebSocket clients subscribed to runs
 const wsClients = new Map<string, Set<WebSocket>>();
 
@@ -267,6 +294,11 @@ export function viteAuditPlugin(): Plugin {
 
         const runId = generateRunId();
         const startedAt = new Date().toISOString();
+
+        // Populate activeRuns for WS progress tracking and in-memory status queries.
+        pruneActiveRuns();
+        activeRuns.set(runId, { runId, status: 'initiated', progress: 0, startedAt });
+
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
@@ -296,6 +328,21 @@ export function viteAuditPlugin(): Plugin {
 
         const runId = match[1];
 
+        // Check in-memory activeRuns first (in-progress runs not yet persisted to disk).
+        const activeRun = activeRuns.get(runId);
+        if (activeRun) {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({
+            ok: true,
+            data: {
+              runId: activeRun.runId,
+              status: activeRun.status,
+              progress: activeRun.progress
+            }
+          }));
+          return;
+        }
+
         // Try to read persisted report from VFS (written by StorageAdapter.saveReport)
         const reportFile = path.join(REPORTS_DIR, `audit-${runId}.json`);
         try {
@@ -311,7 +358,7 @@ export function viteAuditPlugin(): Plugin {
             }
           }));
         } catch {
-          // Report not on disk — audit may still be running client-side
+          // Report not on disk and not in activeRuns — unknown run
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({
