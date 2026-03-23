@@ -73,11 +73,11 @@
     drift: '🔄'
   };
 
-  // Effort colors
+  // Effort colors (design token references)
   const effortColors: Record<string, string> = {
-    low: '#22c55e',
-    medium: '#f59e0b',
-    high: '#ef4444'
+    low: 'var(--os-success)',
+    medium: 'var(--os-warning)',
+    high: 'var(--os-error)'
   };
 
   // Stats
@@ -102,8 +102,8 @@
     </div>
   {:else}
     <!-- Stats Overview -->
-    <section class="section stats-section">
-      <div class="stat-cards">
+    <section class="section stats-section" aria-label="Remediation statistics">
+      <div class="stat-cards" aria-live="polite">
         <div class="stat-card total">
           <span class="stat-count">{stats.total}</span>
           <span class="stat-label">Total Recommendations</span>
@@ -133,8 +133,8 @@
     <section class="section filters">
       <div class="filter-row">
         <div class="filter-group">
-          <label>Effort:</label>
-          <select bind:value={filterEffort} class="filter-select">
+          <label for="filter-effort">Effort:</label>
+          <select id="filter-effort" bind:value={filterEffort} class="filter-select">
             <option value="all">All</option>
             <option value="low">Quick Wins</option>
             <option value="medium">Medium</option>
@@ -142,8 +142,8 @@
           </select>
         </div>
         <div class="filter-group">
-          <label>Category:</label>
-          <select bind:value={selectedCategory} class="filter-select">
+          <label for="filter-category">Category:</label>
+          <select id="filter-category" bind:value={selectedCategory} class="filter-select">
             <option value="all">All Categories</option>
             <option value="cleancode">CleanCode</option>
             <option value="quality">Quality</option>
@@ -172,10 +172,18 @@
               <p class="rec-impact">Impact: {rec.impact}</p>
             {/if}
             <div class="rec-actions">
-              <button class="action-btn apply" onclick={() => handleApplyFix(rec)}>
+              <button
+                class="action-btn apply"
+                onclick={() => handleApplyFix(rec)}
+                aria-label="Apply fix for recommendation #{rec.priority}"
+              >
                 Apply Fix
               </button>
-              <button class="action-btn defer" onclick={() => handleDefer(rec)}>
+              <button
+                class="action-btn defer"
+                onclick={() => handleDefer(rec)}
+                aria-label="Defer recommendation #{rec.priority}"
+              >
                 Defer
               </button>
             </div>
@@ -265,8 +273,8 @@
   }
 
   .stats-section {
-    background: linear-gradient(135deg, #1E3A5F 0%, #1E90FF 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--mais-navy) 0%, var(--mais-blue) 100%);
+    color: var(--mais-white);
   }
 
   .stat-cards {
@@ -286,9 +294,9 @@
     font-weight: 700;
   }
 
-  .stat-card.low .stat-count { color: #86efac; }
-  .stat-card.medium .stat-count { color: #fcd34d; }
-  .stat-card.high .stat-count { color: #fca5a5; }
+  .stat-card.low .stat-count { color: var(--os-success); }
+  .stat-card.medium .stat-count { color: var(--os-warning); }
+  .stat-card.high .stat-count { color: var(--os-error); }
 
   .stat-label {
     font-size: 0.75rem;

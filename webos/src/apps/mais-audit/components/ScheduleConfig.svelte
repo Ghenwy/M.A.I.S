@@ -35,6 +35,7 @@
   let loading = $state(true);
   let saving = $state(false);
   let saved = $state(false);
+  let panelError = $state<string | null>(null);
   let savedTimerId: ReturnType<typeof setTimeout> | null = null;
 
   // Load config on mount
@@ -52,6 +53,7 @@
 
   async function loadConfig() {
     loading = true;
+    panelError = null;
     try {
       const res = await fetchWithCsrf('/api/audit/scheduler/status');
       if (res.ok) {
@@ -65,7 +67,9 @@
         }
       }
     } catch (err) {
-      console.error('Failed to load scheduler config:', err);
+      panelError = err instanceof Error
+        ? err.message
+        : 'Failed to load scheduler configuration';
     } finally {
       loading = false;
     }
@@ -73,8 +77,8 @@
 
   async function saveConfig() {
     saving = true;
+    panelError = null;
     try {
-      // Save via scheduler config endpoint
       const res = await fetchWithCsrf('/api/audit/scheduler/config', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -90,9 +94,13 @@
           saved = false;
           savedTimerId = null;
         }, 2000);
+      } else {
+        panelError = `Failed to save configuration (HTTP ${res.status})`;
       }
     } catch (err) {
-      console.error('Failed to save config:', err);
+      panelError = err instanceof Error
+        ? err.message
+        : 'Failed to save configuration';
     } finally {
       saving = false;
     }
@@ -100,10 +108,13 @@
 
   async function triggerRunNow() {
     if (!orchestrator) return;
+    panelError = null;
     try {
       await orchestrator.runNow();
     } catch (err) {
-      console.error('Failed to trigger run:', err);
+      panelError = err instanceof Error
+        ? err.message
+        : 'Failed to trigger audit run';
     }
   }
 
@@ -120,6 +131,11 @@
 <div class="schedule-config">
   {#if loading}
     <div class="loading-state">Loading configuration...</div>
+  {:else if panelError && !config.enabled && !saved}
+    <div class="error-state" role="alert">
+      <p>{panelError}</p>
+      <button onclick={loadConfig}>Retry</button>
+    </div>
   {:else}
     <!-- Enable/Disable -->
     <section class="section">
@@ -134,6 +150,12 @@
         </label>
       </div>
     </section>
+
+    {#if panelError}
+      <div class="inline-error" role="alert">
+        {panelError}
+      </div>
+    {/if}
 
     <!-- Interval -->
     <section class="section">
@@ -249,6 +271,31 @@
     padding: 32px;
     text-align: center;
     color: var(--mais-text-dim);
+  }
+
+  .error-state {
+    padding: 32px;
+    text-align: center;
+    color: var(--mais-error);
+  }
+
+  .error-state button {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--mais-border);
+    background: var(--mais-bg-elevated);
+    color: var(--mais-text);
+    cursor: pointer;
+  }
+
+  .inline-error {
+    padding: 12px 16px;
+    background: var(--os-wash-error);
+    border: 1px solid var(--os-error);
+    border-radius: 8px;
+    color: var(--mais-error);
+    font-size: 0.875rem;
   }
 
   .section {
