@@ -11,6 +11,15 @@ import { z } from 'zod';
 // ZOD SCHEMAS (for LLM response validation)
 // ============================================================================
 
+/**
+ * GapAnalysisSchema
+ *
+ * Required fields: gaps, recommendations, summary.
+ * Optional: drifts (many LLM responses omit drift analysis).
+ *
+ * An empty LLM response {} will be rejected, forcing explicit
+ * fallback handling in LLMAdapter.parseGapAnalysis().
+ */
 export const GapAnalysisSchema = z.object({
   gaps: z.array(z.object({
     id: z.string(),
@@ -20,7 +29,7 @@ export const GapAnalysisSchema = z.object({
     location: z.string().optional(),
     impact: z.string().optional().default(''),
     suggestedFix: z.string().optional()
-  })).default([]),
+  })),
   drifts: z.array(z.object({
     id: z.string(),
     type: z.string(),
@@ -35,8 +44,8 @@ export const GapAnalysisSchema = z.object({
     impact: z.string().optional().default(''),
     effort: z.enum(['low', 'medium', 'high']).optional().default('medium'),
     category: z.string().optional().default('quality')
-  })).default([]),
-  summary: z.string().default('')
+  })),
+  summary: z.string().min(1)
 });
 
 export const RecommendationSchema = z.object({

@@ -245,6 +245,12 @@ export interface QualityPort {
    * Derive quality findings from coverage data
    */
   getFindings(): Promise<Finding[]>;
+
+  /**
+   * Run a quality tool by name (e.g. flaky-detection, mutation-testing)
+   * Routes to real shell commands via /api/shell/exec
+   */
+  runQualityTool(tool: string): Promise<{ ok: boolean; output: string }>;
 }
 
 // ============================================================================

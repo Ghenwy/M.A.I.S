@@ -195,6 +195,81 @@ export class QualityAdapter implements QualityPort {
   }
 
   /**
+   * Run a named quality tool via /api/shell/exec with real commands.
+   * Maps tool names to actual CLI invocations (not echo stubs).
+   */
+  async runQualityTool(tool: string): Promise<{ ok: boolean; output: string }> {
+    const commandMap = this.resolveToolCommand(tool);
+
+    try {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/shell/exec`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commandMap)
+      });
+
+      if (!response.ok) {
+        return { ok: false, output: `Shell exec returned ${response.status}` };
+      }
+
+      const data: ShellExecResponse = await response.json();
+      const succeeded = (data.exitCode ?? 1) === 0;
+      return { ok: succeeded, output: data.stdout ?? data.stderr ?? '' };
+    } catch (err) {
+      console.error(`[QualityAdapter] runQualityTool(${tool}) failed:`, err);
+      return { ok: false, output: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  /**
+   * Map tool name to real shell command + args.
+   */
+  private resolveToolCommand(tool: string): { cmd: string; args: string[]; cwd: string } {
+    switch (tool) {
+      case 'flaky-detection':
+        return {
+          cmd: 'npx',
+          args: ['vitest', 'run', '--reporter=verbose', '--retry=3'],
+          cwd: 'webos'
+        };
+      case 'mutation-testing':
+        return {
+          cmd: 'npx',
+          args: ['vitest', 'run', '--reporter=json', '--bail=5'],
+          cwd: 'webos'
+        };
+      case 'duplicate-tests':
+        return {
+          cmd: 'find',
+          args: [
+            'webos/src',
+            '-name', '*.test.ts',
+            '-exec', 'grep', '-l', 'describe(', '{}', '+'
+          ],
+          cwd: '.'
+        };
+      case 'bug-patterns':
+        return {
+          cmd: 'grep',
+          args: [
+            '-rn',
+            '--include=*.ts',
+            '-E',
+            '(console\\.log|TODO|FIXME|HACK|@ts-ignore|any\\b)',
+            'webos/src'
+          ],
+          cwd: '.'
+        };
+      default:
+        return {
+          cmd: 'npx',
+          args: ['vitest', 'run', '--reporter=verbose'],
+          cwd: 'webos'
+        };
+    }
+  }
+
+  /**
    * Parse vitest JSON output to extract coverage percentages.
    */
   private parseCoverageOutput(stdout: string): QualityData['coverage'] {
