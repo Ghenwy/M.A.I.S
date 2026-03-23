@@ -104,6 +104,37 @@ export class SessionManager {
     return { ...meta, messages };
   }
 
+  /**
+   * Load the last `limit` messages of a session (P2-4: lazy tail-load).
+   * Returns null if session not found. Returns isTruncated=true if the file has more lines.
+   */
+  async loadSessionTail(
+    sessionId: string,
+    limit = 100
+  ): Promise<(Session & { isTruncated: boolean }) | null> {
+    const meta = await this.loadMeta(sessionId);
+    if (!meta) return null;
+
+    // Use read-tail for efficiency on large sessions
+    const tailRes = await fetch(
+      `${FS_API_BASE}/read-tail?path=${encodeURIComponent(this.sessionPath(sessionId))}&lines=${limit}`
+    );
+    if (!tailRes.ok) return null;
+    const tailJson = await tailRes.json() as { ok: boolean; data?: string[] };
+    if (!tailJson.ok || !tailJson.data) return null;
+
+    const messages: Message[] = tailJson.data.flatMap((line) => {
+      try {
+        return [JSON.parse(line) as Message];
+      } catch {
+        return [];
+      }
+    });
+
+    const isTruncated = meta.messageCount > limit;
+    return { ...meta, messages, isTruncated };
+  }
+
   async listSessions(): Promise<SessionMeta[]> {
     try {
       // Request 1: list directory to find meta files

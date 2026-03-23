@@ -190,7 +190,7 @@ describe('MarkdownBody copy button injection', () => {
       );
     });
 
-    (navigator.clipboard.writeText as any).mockClear();
+    vi.mocked(navigator.clipboard.writeText).mockClear();
 
     button2.click();
 

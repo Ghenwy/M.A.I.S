@@ -133,6 +133,9 @@
   let lastSentText = $state<string | null>(null);
   const isConnectionLostError = $derived(chatError?.startsWith('CONNECTION_LOST:') ?? false);
 
+  // P2-4: lazy tail-load truncation flag
+  let sessionTruncated = $state(false);
+
   // Run panel + Session browser
   let runPanelVisible = $state(false);
   let runProcesses = $state<RunProcess[]>([]);
@@ -372,9 +375,12 @@
           rootTab.claudeSessionId = loadedMeta?.claudeSessionId ?? null;
         }
         realTokenCount = null;
-        const session = await sessionMgr.loadSession(sessionId);
+        const session = await sessionMgr.loadSessionTail(sessionId, 100);
         if (session) {
           messages = [...session.messages];
+          sessionTruncated = session.isTruncated;
+        } else {
+          sessionTruncated = false;
         }
         // P2-3: restore persisted queue for this session
         messageQueue = loadQueue(sessionId);
@@ -386,6 +392,14 @@
     } finally {
       loadingSession = false;
     }
+  }
+
+  async function loadFullSession(): Promise<void> {
+    if (!activeSessionId) return;
+    const session = await sessionMgr.loadSession(activeSessionId);
+    if (!session) return;
+    messages = session.messages;
+    sessionTruncated = false;
   }
 
   // ── Session rename + favorite ─────────────────────────────────────────────────
@@ -762,6 +776,12 @@
           <button onclick={() => (chatError = null)} aria-label="Dismiss">✕</button>
         </div>
       {/if}
+      {#if sessionTruncated}
+        <div class="truncation-banner">
+          Mostrando los ultimos 100 mensajes.
+          <button onclick={loadFullSession}>Cargar todo</button>
+        </div>
+      {/if}
       {#key activeTabId}
         <ChatPanel
           {messages}
@@ -823,4 +843,23 @@
 
 <style>
   @import './maistack-layout.css';
+
+  .truncation-banner {
+    padding: 6px 12px;
+    background: var(--os-surface-alt, #f5f5f5);
+    border-bottom: 1px solid var(--os-border, #e0e0e0);
+    font-size: 0.8rem;
+    color: var(--os-text-secondary, #666);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .truncation-banner button {
+    font-size: 0.8rem;
+    color: var(--os-accent, #2563eb);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-decoration: underline;
+  }
 </style>
