@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import type { EventBus } from '../../ipc/types';
   import { SettingsService } from '../../services/SettingsService';
-  import { createGitState, type ThemeMode } from './providers/useGitState';
+  import { createGitState, type ThemeMode } from './providers/useGitState.svelte';
   import GitToolbar from './components/GitToolbar.svelte';
   import GitTabs from './components/GitTabs.svelte';
   import GitStatusPanel from './components/GitStatusPanel.svelte';

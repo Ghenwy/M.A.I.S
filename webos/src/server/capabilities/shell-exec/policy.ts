@@ -7,6 +7,7 @@ import { shellExecSchema } from './schema';
 
 export const ALLOWED_SHELL_COMMANDS = [
   'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude',
+  'bash', // required for daemon launch (Boot.ts bot-daemon nohup &); localhost-only, CLAUDECODE stripped by service
 ];
 
 export async function validateShellRequest(ctx: RequestContext) {
