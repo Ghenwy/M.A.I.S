@@ -33,15 +33,19 @@ export interface SessionLogRecord {
 export class CliBackgroundWatcher {
   private readonly state: CliStreamState;
   private readonly watchStartedAt: number;
+  private readonly postCompletionTimeoutMs: number;
   private allTasksCompletedAt: number | undefined;
   private receivedBackgroundAssistantText = false;
+  private timedOut = false;
 
   constructor(
     state: CliStreamState,
     watchStartedAt: number,
+    opts?: { postCompletionTimeoutMs?: number },
   ) {
     this.state = state;
     this.watchStartedAt = watchStartedAt;
+    this.postCompletionTimeoutMs = opts?.postCompletionTimeoutMs ?? 120_000;
   }
 
   shouldContinue(): boolean {
@@ -52,10 +56,20 @@ export class CliBackgroundWatcher {
         return false;
       }
       this.allTasksCompletedAt ??= Date.now();
-      return Date.now() - this.allTasksCompletedAt < 60_000;
+      const elapsed = Date.now() - this.allTasksCompletedAt;
+      if (elapsed >= this.postCompletionTimeoutMs) {
+        console.debug('[CliBackgroundWatcher] post-completion timeout after', elapsed, 'ms — stopping poll');
+        this.timedOut = true;
+        return false;
+      }
+      return true;
     }
     this.allTasksCompletedAt = undefined;
     return true;
+  }
+
+  didTimeout(): boolean {
+    return this.timedOut;
   }
 
   parseSessionLogRecords(records: SessionLogRecord[]): StreamChunk[] {
