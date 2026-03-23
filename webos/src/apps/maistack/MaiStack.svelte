@@ -127,6 +127,9 @@
   let chatError = $state<string | null>(null);
   let persistenceWarning = $state<string | null>(null);
   let loadingSession = $state(false);
+  // P1-1: last successfully-staged message text, used by retryLastMessage() after connection loss.
+  let lastSentText = $state<string | null>(null);
+  const isConnectionLostError = $derived(chatError?.startsWith('CONNECTION_LOST:') ?? false);
 
   // Run panel + Session browser
   let runPanelVisible = $state(false);
@@ -473,6 +476,7 @@
   // ── Send message ──────────────────────────────────────────────────────────────
   async function handleSend(text: string) {
     if (isStreaming) return;
+    lastSentText = text; // P1-1: capture for connection-lost retry
     chatError = eventProcessor.clearError({ messages, streamingMessageId, chatError }).chatError;
 
     let convId: string;
@@ -516,6 +520,13 @@
       console.debug('[MaiStack] sendMessage threw unexpectedly:', e);
       compactPending = false;
     }
+  }
+
+  // P1-1: Retry last message after connection-lost error (clears error then re-sends).
+  function retryLastMessage(): void {
+    if (!lastSentText || isStreaming) return;
+    chatError = null;
+    void handleSend(lastSentText);
   }
 
   // ── Provider settings ─────────────────────────────────────────────────────────
@@ -709,6 +720,13 @@
         <div class="persistence-warning" role="alert">
           <span>{persistenceWarning}</span>
           <button onclick={() => (persistenceWarning = null)} aria-label="Dismiss warning">✕</button>
+        </div>
+      {/if}
+      {#if isConnectionLostError && lastSentText && !isStreaming}
+        <div class="persistence-warning" role="alert">
+          <span>Connection lost — last message may not have been received by the server.</span>
+          <button onclick={retryLastMessage}>Retry</button>
+          <button onclick={() => (chatError = null)} aria-label="Dismiss">✕</button>
         </div>
       {/if}
       {#key activeTabId}

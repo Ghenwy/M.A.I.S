@@ -26,6 +26,11 @@ const CONNECT_TIMEOUT_MS = 5_000;
 // Safety abort for long-running agent orchestrations.
 const MAX_SESSION_MS = 1_200_000;
 const BACKGROUND_POLL_MS = 1_500;
+// Client-side stall detector: yield connection-lost error if no SSE data for this duration.
+// Server sends heartbeats every 15s so 45s = 3 missed heartbeats before declaring loss.
+const SSE_STALL_TIMEOUT_MS = 45_000;
+// Prefix that lets MaiStack.svelte distinguish connection-loss errors from CLI errors.
+const CONNECTION_LOST_PREFIX = 'CONNECTION_LOST:';
 
 export class ClaudeCLIAdapter implements ProviderAdapter {
   readonly id = 'claude-cli';
@@ -182,10 +187,52 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const reader = body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
+    let stallTimerId: ReturnType<typeof setTimeout> | null = null;
 
-    streamLoop: while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
+    // Wraps reader.read() in a stall timeout. Rejects with 'SSE_STALL_TIMEOUT' if
+    // no data arrives within SSE_STALL_TIMEOUT_MS (3 missed server heartbeats).
+    const readWithTimeout = (): Promise<ReadableStreamReadResult<Uint8Array>> =>
+      new Promise((resolve, reject) => {
+        stallTimerId = setTimeout(() => {
+          stallTimerId = null;
+          reject(new Error('SSE_STALL_TIMEOUT'));
+        }, SSE_STALL_TIMEOUT_MS);
+        reader.read().then(
+          (result) => {
+            if (stallTimerId !== null) { clearTimeout(stallTimerId); stallTimerId = null; }
+            resolve(result);
+          },
+          (err: unknown) => {
+            if (stallTimerId !== null) { clearTimeout(stallTimerId); stallTimerId = null; }
+            reject(err);
+          },
+        );
+      });
+
+    try {
+      streamLoop: while (true) {
+        let done: boolean;
+        let value: Uint8Array | undefined;
+        try {
+          const result = await readWithTimeout();
+          done = result.done;
+          value = result.value;
+        } catch (readErr: unknown) {
+          const msg = readErr instanceof Error ? readErr.message : String(readErr);
+          if (msg === 'SSE_STALL_TIMEOUT') {
+            yield { type: 'error', error: `${CONNECTION_LOST_PREFIX} No data received for ${SSE_STALL_TIMEOUT_MS / 1000} s \u2014 server may be unreachable.` };
+            yield { type: 'done' };
+            return;
+          }
+          // Non-abort network error: surface as connection-lost so UI shows Retry button.
+          if ((readErr as { name?: string }).name !== 'AbortError') {
+            yield { type: 'error', error: `${CONNECTION_LOST_PREFIX} Network error during streaming.` };
+            yield { type: 'done' };
+            return;
+          }
+          throw readErr;
+        }
+        if (done) break;
 
       buffer += decoder.decode(value, { stream: true });
       const events = buffer.split('\n\n');
@@ -266,6 +313,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         if (chunk.type === 'done') continue;
         yield chunk;
       }
+    }
+    } finally {
+      // Always clear stall timer — prevents timer firing after stream ends normally.
+      if (stallTimerId !== null) { clearTimeout(stallTimerId); stallTimerId = null; }
     }
   }
 

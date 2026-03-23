@@ -72,9 +72,15 @@ function streamWithPty(
 
     let alive = true;
 
+    // Heartbeat: keeps connection open and lets client detect silent network drops.
+    const heartbeatId = setInterval(() => {
+      if (alive) safeWrite(JSON.stringify({ type: 'heartbeat' }));
+    }, 15_000);
+
     const kill = (): void => {
       if (alive) {
         alive = false;
+        clearInterval(heartbeatId);
         ptyProcess.kill();
       }
     };
@@ -91,6 +97,7 @@ function streamWithPty(
 
     ptyProcess.onExit(({ exitCode }) => {
       alive = false;
+      clearInterval(heartbeatId);
       req.removeListener('close', kill);
       try {
         safeWrite(JSON.stringify({ type: 'exit', code: exitCode ?? 0 }));
@@ -126,7 +133,17 @@ function streamWithSpawn(
     child.stdout.setEncoding('utf8');
     child.stderr.setEncoding('utf8');
 
+    // Heartbeat: keeps connection open and lets client detect silent network drops.
+    let heartbeatId: ReturnType<typeof setInterval> | null = setInterval(() => {
+      if (!child.killed) safeWrite(JSON.stringify({ type: 'heartbeat' }));
+    }, 15_000);
+
+    const clearHeartbeat = (): void => {
+      if (heartbeatId !== null) { clearInterval(heartbeatId); heartbeatId = null; }
+    };
+
     const cleanup = (): void => {
+      clearHeartbeat();
       if (!child.killed) child.kill('SIGTERM');
     };
 
@@ -141,6 +158,7 @@ function streamWithSpawn(
     });
 
     child.on('close', (code: number | null) => {
+      clearHeartbeat();
       req.removeListener('close', cleanup);
       try {
         safeWrite(JSON.stringify({ type: 'exit', code: code ?? 0 }));
@@ -151,6 +169,7 @@ function streamWithSpawn(
     });
 
     child.on('error', (err: Error) => {
+      clearHeartbeat();
       req.removeListener('close', cleanup);
       safeWrite(JSON.stringify({ type: 'error', error: err.message }));
       try { res.end(); } catch { /* already closed */ }
