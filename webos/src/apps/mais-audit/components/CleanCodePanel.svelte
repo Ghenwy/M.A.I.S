@@ -6,6 +6,9 @@
    * - GET /api/cleancode/health
    * - GET /api/cleancode/violations
    * - GET /api/cleancode/profiles
+   *
+   * TODO(P3): Refactor to use CleanCodeAdapter instead of direct endpoint calls.
+   * This component bypasses the hexagonal adapter layer (AP-FRONT-HEX-001).
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';

@@ -8,7 +8,7 @@
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
   import type { ScheduleConfig as ScheduleConfigType } from '../domain/types';
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
@@ -35,10 +35,19 @@
   let loading = $state(true);
   let saving = $state(false);
   let saved = $state(false);
+  let savedTimerId: ReturnType<typeof setTimeout> | null = null;
 
   // Load config on mount
   onMount(async () => {
     await loadConfig();
+  });
+
+  // Cleanup pending timers on destroy
+  onDestroy(() => {
+    if (savedTimerId !== null) {
+      clearTimeout(savedTimerId);
+      savedTimerId = null;
+    }
   });
 
   async function loadConfig() {
@@ -74,7 +83,13 @@
 
       if (res.ok) {
         saved = true;
-        setTimeout(() => { saved = false; }, 2000);
+        if (savedTimerId !== null) {
+          clearTimeout(savedTimerId);
+        }
+        savedTimerId = setTimeout(() => {
+          saved = false;
+          savedTimerId = null;
+        }, 2000);
       }
     } catch (err) {
       console.error('Failed to save config:', err);

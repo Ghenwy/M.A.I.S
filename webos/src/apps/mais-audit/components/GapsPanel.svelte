@@ -18,6 +18,13 @@
   // LLM analysis data
   const llmAnalysis = $derived(runState.llmAnalysis);
 
+  // LLM error detection
+  const llmError = $derived(
+    runState.error && runState.error.startsWith('LLM analysis failed:')
+      ? runState.error
+      : null
+  );
+
   // Filter state
   let filterType = $state<string>('all');
 
@@ -54,8 +61,13 @@
           <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
-      <p>No LLM analysis data</p>
-      <p class="hint">Run "Deep Analysis" to detect gaps and drifts</p>
+      {#if llmError}
+        <p class="error-message">{llmError}</p>
+        <p class="hint">Check LLM connectivity and try "Deep Analysis" again</p>
+      {:else}
+        <p>No LLM analysis data</p>
+        <p class="hint">Run "Deep Analysis" to detect gaps and drifts</p>
+      {/if}
     </div>
   {:else}
     <!-- Summary -->
@@ -179,6 +191,12 @@
     font-size: 0.875rem;
     color: var(--mais-text-mute);
     margin-top: 8px;
+  }
+
+  .error-message {
+    color: var(--mais-error, #ef4444);
+    font-weight: 500;
+    margin: 0 0 4px 0;
   }
 
   .section {

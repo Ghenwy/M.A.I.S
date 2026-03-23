@@ -8,7 +8,6 @@
 import type {
   AuditScope,
   AuditOptions,
-  AuditProgress,
   AuditReport,
   ScheduleConfig,
   Finding,
@@ -20,7 +19,6 @@ import type {
   CleanCodeProfilesResponse,
   CleanCodeTrendResponse,
   SchedulerStatusResponse,
-  WSMessage,
   QualityData,
   SecurityScanResult
 } from './types';
@@ -179,49 +177,6 @@ export interface StoragePort {
    * Load schedule config
    */
   loadScheduleConfig(): Promise<ScheduleConfig | null>;
-}
-
-// ============================================================================
-// WEBSOCKET PORT (real-time updates)
-// ============================================================================
-
-export interface WebSocketPort {
-  /**
-   * Connect to audit WebSocket
-   */
-  connect(): Promise<void>;
-
-  /**
-   * Disconnect from WebSocket
-   */
-  disconnect(): void;
-
-  /**
-   * Subscribe to audit progress
-   */
-  subscribe(runId: string, callback: (progress: AuditProgress) => void): () => void;
-
-  /**
-   * Send message to WebSocket
-   */
-  send(message: WSMessage): void;
-
-  /**
-   * Check connection status
-   */
-  isConnected(): boolean;
-}
-
-// ============================================================================
-// SKILL PORT (invoke MAIS+ skills)
-// ============================================================================
-
-export interface SkillPort {
-  /**
-   * Invoke a skill tool
-   * Skills: mais-quality-tools, mais-code-analysis, mais-cleancode-enforcement
-   */
-  invoke(skill: string, tool: string, params: Record<string, unknown>): Promise<unknown>;
 }
 
 // ============================================================================
