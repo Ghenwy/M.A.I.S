@@ -45,6 +45,7 @@ export async function validateShellRequest(ctx: RequestContext) {
       cmd: parsed.data.cmd,
       rawArgs: parsed.data.args || '',
       cwd,
+      sessionId: parsed.data.sessionId,
     },
   };
 }

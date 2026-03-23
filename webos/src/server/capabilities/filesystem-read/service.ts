@@ -62,6 +62,27 @@ export function exists(filePath: string): Result<boolean> {
   return ok(fs.existsSync(filePath));
 }
 
+export interface BatchReadEntry {
+  path: string;
+  content: string | null;
+  error?: string;
+}
+
+/**
+ * Read multiple text files in parallel. Never rejects — per-file errors are
+ * captured in the entry's `error` field and `content` is set to null.
+ * Used by the batch-read endpoint (P2-5: N+1 → 2 requests for session listing).
+ */
+export async function batchReadTextFiles(paths: string[]): Promise<BatchReadEntry[]> {
+  return Promise.all(
+    paths.map(async (filePath): Promise<BatchReadEntry> => {
+      const result = await readTextFile(filePath);
+      if (result.ok) return { path: filePath, content: result.value };
+      return { path: filePath, content: null, error: result.error.message };
+    })
+  );
+}
+
 export async function readRawFile(filePath: string): Promise<
   Result<{ stat: fs.Stats; contentType: string; stream: fs.ReadStream }>
 > {

@@ -23,6 +23,7 @@ import {
   setupCors,
 } from './capabilities/_shared/http';
 import {
+  handleFsBatchRead,
   handleFsExists,
   handleFsList,
   handleFsRaw,
@@ -189,6 +190,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/raw', handleFsRaw],
   ['/api/fs/stat', handleFsStat],
   ['/api/fs/exists', handleFsExists],
+  ['/api/fs/batch-read', handleFsBatchRead],
   ['/api/csrf-token', async (ctx) => {
     // H-01: generate rotating token bound to 'webos-local' synthetic session.
     // H-02: do NOT expose token in JSON body.
