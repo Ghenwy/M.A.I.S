@@ -12,7 +12,7 @@
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
+  const { bus, runState, orchestrator: _orchestrator }: Props = $props();
 
   // Recommendations from LLM analysis
   const recommendations = $derived(runState.llmAnalysis?.recommendations ?? []);
@@ -37,9 +37,12 @@
   let filterEffort = $state<string>('all');
   let selectedCategory = $state<string>('all');
 
-  // Filtered recommendations
+  // Deferred recommendations tracked by priority (used as unique key)
+  let deferredPriorities = $state<Set<number>>(new Set());
+
+  // Filtered recommendations (excludes deferred)
   const filteredRecommendations = $derived(() => {
-    let result = sortedRecommendations;
+    let result = sortedRecommendations.filter(r => !deferredPriorities.has(r.priority));
     if (filterEffort !== 'all') {
       result = result.filter(r => r.effort === filterEffort);
     }
@@ -48,6 +51,17 @@
     }
     return result;
   });
+
+  // Handler: Apply Fix - emit event via bus with recommendation data
+  function handleApplyFix(rec: typeof recommendations[number]): void {
+    bus.emit('audit:apply-fix', rec);
+  }
+
+  // Handler: Defer - add to deferred set and emit event
+  function handleDefer(rec: typeof recommendations[number]): void {
+    deferredPriorities = new Set([...deferredPriorities, rec.priority]);
+    bus.emit('audit:defer', rec);
+  }
 
   // Category icons
   const categoryIcons: Record<string, string> = {
@@ -109,6 +123,12 @@
       </div>
     </section>
 
+    {#if deferredPriorities.size > 0}
+      <div class="deferred-notice">
+        <span>{deferredPriorities.size} deferred</span>
+      </div>
+    {/if}
+
     <!-- Filters -->
     <section class="section filters">
       <div class="filter-row">
@@ -152,10 +172,10 @@
               <p class="rec-impact">Impact: {rec.impact}</p>
             {/if}
             <div class="rec-actions">
-              <button class="action-btn apply">
+              <button class="action-btn apply" onclick={() => handleApplyFix(rec)}>
                 Apply Fix
               </button>
-              <button class="action-btn defer">
+              <button class="action-btn defer" onclick={() => handleDefer(rec)}>
                 Defer
               </button>
             </div>
@@ -483,5 +503,17 @@
     font-size: 0.875rem;
     text-align: center;
     padding: 16px;
+  }
+
+  .deferred-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--mais-bg-elevated);
+    border: 1px solid var(--mais-border);
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    color: var(--mais-text-dim);
   }
 </style>

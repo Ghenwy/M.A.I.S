@@ -22,6 +22,7 @@ import type {
   SecurityScanResult
 } from './types';
 import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort, QualityPort, SecurityPort } from './ports';
+import { resolveProjectRoot } from './resolveProjectRoot';
 
 export type ProgressCallback = (progress: AuditProgress) => void;
 
@@ -253,7 +254,7 @@ export class AuditOrchestrator {
           llmAnalysis = await this.llmPort.analyzeGaps({
             scope,
             findings,
-            projectRoot: scope.paths[0] || process.cwd()
+            projectRoot: resolveProjectRoot(scope)
           });
 
           this.emitProgress({
