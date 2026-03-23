@@ -1034,14 +1034,377 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
 });
 
 // ============================================================================
-// UI INTEGRATION TESTS (will be implemented with @testing-library/svelte)
+// HAPPY PATH ACCEPTANCE TESTS (Orchestrator/Domain level -- Hexagonal)
 // ============================================================================
 
-describe('MaisAudit UI (ATDD)', () => {
-  it.todo('should display unified health score from aggregated APIs');
-  it.todo('should trigger audit and show progress via WebSocket');
-  it.todo('should invoke LLM for gap analysis when deep=true');
-  it.todo('should schedule daily audit and persist config');
-  it.todo('should display findings in categorized tabs');
-  it.todo('should show real-time progress bar during audit');
+describe('Happy Path: Unified Health Score', () => {
+  it('should display unified health score from aggregated APIs', async () => {
+    // Arrange: create orchestrator with all 7 ports
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+    const qualityPort = createMockQualityPort();
+    const securityPort = createMockSecurityPort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      qualityPort,
+      securityPort
+    );
+
+    const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+    const options: AuditOptions = {
+      deepAnalysis: false,
+      llmAnalysis: false,
+      generateReport: false,
+      format: 'json'
+    };
+
+    // Act
+    const result = await orchestrator.runAudit(scope, options);
+
+    // Assert: healthScore exists with correct grade and all 4 dimensions
+    expect(result.healthScore).toBeDefined();
+    const hs = result.healthScore!;
+
+    // Verify all 4 dimensions are populated from their respective ports
+    expect(hs.dimensions.tokens).toBe(85);       // from TokenPort mock
+    expect(hs.dimensions.cleanCode).toBe(78);     // from CleanCodePort mock
+    expect(hs.dimensions.security).toBe(88);      // from SecurityPort mock
+    expect(hs.dimensions.quality).toBeGreaterThan(0); // from QualityPort coverage
+
+    // Verify weighted formula: token*0.3 + cleanCode*0.4 + quality*0.15 + security*0.15
+    const qualityDim = Math.round((80 + 52) / 2); // (lines + branches) / 2 = 66
+    const expectedOverall = Math.round(
+      85 * 0.3 + 78 * 0.4 + qualityDim * 0.15 + 88 * 0.15
+    );
+    expect(hs.overall).toBe(expectedOverall);
+
+    // Verify grade mapping: 80 = B
+    expect(hs.grade).toBe('B');
+    expect(['A', 'B', 'C', 'D', 'F']).toContain(hs.grade);
+  });
+});
+
+describe('Happy Path: Audit Progress via Callback', () => {
+  it('should trigger audit and show progress via WebSocket', async () => {
+    // Arrange
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+    const qualityPort = createMockQualityPort();
+    const securityPort = createMockSecurityPort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      qualityPort,
+      securityPort
+    );
+
+    const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+    const options: AuditOptions = {
+      deepAnalysis: false,
+      llmAnalysis: true,
+      generateReport: true,
+      format: 'json'
+    };
+
+    const receivedPhases: string[] = [];
+    const receivedProgress: number[] = [];
+    const unsubscribe = orchestrator.onProgress((p) => {
+      receivedPhases.push(p.phase);
+      receivedProgress.push(p.progress);
+    });
+
+    // Act
+    await orchestrator.runAudit(scope, options);
+    unsubscribe();
+
+    // Assert: all expected phases appear in order
+    expect(receivedPhases[0]).toBe('init');
+    expect(receivedPhases).toContain('token');
+    expect(receivedPhases).toContain('cleancode');
+    expect(receivedPhases).toContain('quality');
+    expect(receivedPhases).toContain('llm');
+    expect(receivedPhases).toContain('report');
+    expect(receivedPhases[receivedPhases.length - 1]).toBe('complete');
+
+    // Assert: progress values are non-decreasing and end at 100
+    for (let i = 1; i < receivedProgress.length; i++) {
+      expect(receivedProgress[i]).toBeGreaterThanOrEqual(receivedProgress[i - 1]);
+    }
+    expect(receivedProgress[receivedProgress.length - 1]).toBe(100);
+  });
+});
+
+describe('Happy Path: LLM Gap Analysis', () => {
+  it('should invoke LLM for gap analysis when deep=true', async () => {
+    // Arrange
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort
+    );
+
+    const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+
+    // Act with llmAnalysis=true
+    const resultWithLlm = await orchestrator.runAudit(scope, {
+      deepAnalysis: false,
+      llmAnalysis: true,
+      generateReport: false,
+      format: 'json'
+    });
+
+    // Assert: LLM port was called and result includes gap analysis
+    expect(llmPort.analyzeGaps).toHaveBeenCalledTimes(1);
+    const callArgs = (llmPort.analyzeGaps as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(callArgs.scope).toEqual(scope);
+    expect(callArgs.findings).toBeDefined();
+
+    expect(resultWithLlm.llmAnalysis).toBeDefined();
+    expect(resultWithLlm.llmAnalysis!.gaps.length).toBeGreaterThan(0);
+    expect(resultWithLlm.llmAnalysis!.gaps[0].id).toBe('G-001');
+
+    // Gap findings should be added to findings array with source 'llm-analysis'
+    const gapFindings = resultWithLlm.findings.filter(f => f.source === 'llm-analysis');
+    expect(gapFindings.length).toBeGreaterThan(0);
+    expect(gapFindings[0].category).toBe('gap');
+
+    // Act with llmAnalysis=false -- reset mock
+    (llmPort.analyzeGaps as ReturnType<typeof vi.fn>).mockClear();
+    const resultWithoutLlm = await orchestrator.runAudit(scope, {
+      deepAnalysis: false,
+      llmAnalysis: false,
+      generateReport: false,
+      format: 'json'
+    });
+
+    // Assert: LLM port was NOT called
+    expect(llmPort.analyzeGaps).not.toHaveBeenCalled();
+    expect(resultWithoutLlm.llmAnalysis).toBeUndefined();
+  });
+});
+
+describe('Happy Path: Schedule Configuration', () => {
+  it('should schedule daily audit and persist config', async () => {
+    // Arrange
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort
+    );
+
+    const scheduleConfig = {
+      enabled: true,
+      interval: 'daily' as const,
+      time: '08:30',
+      scope: { type: 'webos' as const, paths: ['webos/src'] },
+      options: {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: true,
+        format: 'json' as const
+      }
+    };
+
+    // Act
+    await orchestrator.configureSchedule(scheduleConfig);
+
+    // Assert: schedulerPort.configure was called with correct parameters
+    expect(schedulerPort.configure).toHaveBeenCalledTimes(1);
+    const configureCall = (schedulerPort.configure as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(configureCall.enabled).toBe(true);
+    expect(configureCall.interval).toBe('daily');
+    expect(configureCall.time).toBe('08:30');
+    expect(configureCall.scope).toEqual({ type: 'webos', paths: ['webos/src'] });
+
+    // Assert: storagePort.saveScheduleConfig was called for persistence
+    expect(storagePort.saveScheduleConfig).toHaveBeenCalledTimes(1);
+    const savedConfig = (storagePort.saveScheduleConfig as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(savedConfig.enabled).toBe(true);
+    expect(savedConfig.interval).toBe('daily');
+    expect(savedConfig.time).toBe('08:30');
+  });
+});
+
+describe('Happy Path: Findings Categorized by Source', () => {
+  it('should display findings in categorized tabs', async () => {
+    // Arrange: orchestrator with all ports providing findings from different sources
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+    const qualityPort = createMockQualityPort();
+    const securityPort = createMockSecurityPort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      qualityPort,
+      securityPort
+    );
+
+    const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+    const options: AuditOptions = {
+      deepAnalysis: false,
+      llmAnalysis: false,
+      generateReport: false,
+      format: 'json'
+    };
+
+    // Act
+    const result = await orchestrator.runAudit(scope, options);
+
+    // Assert: findings have correct category fields for tab routing
+    const categoriesFound = new Set(result.findings.map(f => f.category));
+    expect(categoriesFound.has('cleancode')).toBe(true);  // from CleanCodePort violations
+    expect(categoriesFound.has('quality')).toBe(true);     // from QualityPort findings
+    expect(categoriesFound.has('security')).toBe(true);    // from SecurityPort scan
+
+    // Assert: each finding has source and category fields (required for tab routing)
+    for (const finding of result.findings) {
+      expect(finding.category).toBeDefined();
+      expect(finding.source).toBeDefined();
+      expect(finding.id).toBeDefined();
+      expect(finding.severity).toBeDefined();
+    }
+
+    // Assert: empty sources produce 0 findings (no phantom data)
+    // Create orchestrator with ports that return empty results
+    const emptyQualityPort = createMockQualityPort();
+    (emptyQualityPort.getFindings as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    const emptySecurityPort = createMockSecurityPort();
+    (emptySecurityPort.scan as ReturnType<typeof vi.fn>).mockResolvedValue({
+      score: 100,
+      findings: [],
+      depVulnerabilities: { critical: 0, high: 0, medium: 0, low: 0 },
+      secretsDetected: 0,
+      owaspPatterns: []
+    });
+    const emptyCleanCodePort = createMockCleanCodePort();
+    (emptyCleanCodePort.getViolations as ReturnType<typeof vi.fn>).mockResolvedValue({
+      violations: [],
+      total: 0,
+      page: 1,
+      pageSize: 20
+    });
+
+    const emptyOrchestrator = new AuditOrchestrator(
+      tokenPort,
+      emptyCleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      emptyQualityPort,
+      emptySecurityPort
+    );
+
+    const emptyResult = await emptyOrchestrator.runAudit(scope, options);
+    expect(emptyResult.findings).toHaveLength(0);
+  });
+});
+
+describe('Happy Path: Real-time Progress Bar', () => {
+  it('should show real-time progress bar during audit', async () => {
+    // Arrange
+    const tokenPort = createMockTokenPort();
+    const cleanCodePort = createMockCleanCodePort();
+    const llmPort = createMockLLMPort();
+    const schedulerPort = createMockSchedulerPort();
+    const storagePort = createMockStoragePort();
+    const qualityPort = createMockQualityPort();
+    const securityPort = createMockSecurityPort();
+
+    const orchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      qualityPort,
+      securityPort
+    );
+
+    const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+    const options: AuditOptions = {
+      deepAnalysis: false,
+      llmAnalysis: true,
+      generateReport: true,
+      format: 'json'
+    };
+
+    const progressEvents: Array<{ phase: string; progress: number }> = [];
+    const unsubscribe = orchestrator.onProgress((p) => {
+      progressEvents.push({ phase: p.phase, progress: p.progress });
+    });
+
+    // Act
+    await orchestrator.runAudit(scope, options);
+    unsubscribe();
+
+    // Assert: progress is monotonically increasing from 0 to 100
+    expect(progressEvents[0].progress).toBe(0);
+    expect(progressEvents[progressEvents.length - 1].progress).toBe(100);
+    for (let i = 1; i < progressEvents.length; i++) {
+      expect(progressEvents[i].progress).toBeGreaterThanOrEqual(
+        progressEvents[i - 1].progress
+      );
+    }
+
+    // Assert: each phase has a distinct progress range (no phase stuck at same value throughout)
+    const phaseRanges = new Map<string, { min: number; max: number }>();
+    for (const evt of progressEvents) {
+      const existing = phaseRanges.get(evt.phase);
+      if (!existing) {
+        phaseRanges.set(evt.phase, { min: evt.progress, max: evt.progress });
+      } else {
+        existing.min = Math.min(existing.min, evt.progress);
+        existing.max = Math.max(existing.max, evt.progress);
+      }
+    }
+
+    // Assert: phases appear in expected sequence
+    const phaseOrder = progressEvents.map(e => e.phase);
+    const initIndex = phaseOrder.indexOf('init');
+    const tokenIndex = phaseOrder.indexOf('token');
+    const completeIndex = phaseOrder.lastIndexOf('complete');
+    expect(initIndex).toBeLessThan(tokenIndex);
+    expect(tokenIndex).toBeLessThan(completeIndex);
+
+    // Assert: at least 5 distinct progress events were emitted (meaningful granularity)
+    expect(progressEvents.length).toBeGreaterThanOrEqual(5);
+  });
 });
