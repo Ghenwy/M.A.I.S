@@ -287,9 +287,12 @@ describe('SessionManager', () => {
         { name: 'abc.jsonl', path: `${SESSIONS_PATH}/abc.jsonl`, type: 'file' },
       ];
       const meta = makeMeta('abc');
+      // Call order: (1) list, (2) batch-read POST (P2-5 N+1 → 2 requests)
       fetchSpy
-        .mockResolvedValueOnce(okJson({ ok: true, data: entries }))     // list
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) })); // loadMeta
+        .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: `${SESSIONS_PATH}/abc.meta.json`, content: JSON.stringify(meta) },
+        ]}));
 
       const mgr = makeManager();
       const sessions = await mgr.listSessions();
@@ -307,7 +310,9 @@ describe('SessionManager', () => {
       const meta = makeMeta(id);
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: `${SESSIONS_PATH}/${id}.meta.json`, content: JSON.stringify(meta) },
+        ]}));
 
       const mgr = makeManager();
       const sessions = await mgr.listSessions();
@@ -323,7 +328,9 @@ describe('SessionManager', () => {
       const meta = makeMeta('a');
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: `${SESSIONS_PATH}/a.meta.json`, content: JSON.stringify(meta) },
+        ]}));
 
       const mgr = makeManager();
       const sessions = await mgr.listSessions();
@@ -332,18 +339,20 @@ describe('SessionManager', () => {
 
     it('sorts favorites first, then by updatedAt descending', async () => {
       const entries = [
-        { name: 'old.meta.json', path: '', type: 'file' },
-        { name: 'new.meta.json', path: '', type: 'file' },
-        { name: 'fav.meta.json', path: '', type: 'file' },
+        { name: 'old.meta.json', path: `${SESSIONS_PATH}/old.meta.json`, type: 'file' },
+        { name: 'new.meta.json', path: `${SESSIONS_PATH}/new.meta.json`, type: 'file' },
+        { name: 'fav.meta.json', path: `${SESSIONS_PATH}/fav.meta.json`, type: 'file' },
       ];
       const oldMeta = makeMeta('old', { updatedAt: 1000 });
       const newMeta = makeMeta('new', { updatedAt: 9000 });
       const favMeta = makeMeta('fav', { updatedAt: 500, favorite: true });
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(oldMeta) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(newMeta) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(favMeta) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: `${SESSIONS_PATH}/old.meta.json`, content: JSON.stringify(oldMeta) },
+          { path: `${SESSIONS_PATH}/new.meta.json`, content: JSON.stringify(newMeta) },
+          { path: `${SESSIONS_PATH}/fav.meta.json`, content: JSON.stringify(favMeta) },
+        ]}));
 
       const mgr = makeManager();
       const sessions = await mgr.listSessions();

@@ -58,7 +58,9 @@
   } from './domain/useMaiStackEffects';
   import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
   import { enqueue, dequeue, canEnqueue } from './domain/queue/MessageQueue';
+  import { persistQueue, loadQueue, clearPersistedQueue } from './domain/queue/QueuePersistence';
   import { recoverSessionId } from './domain/sessions/SessionIdRecovery';
+  import { collectGarbage, DEFAULT_GC_POLICY } from './domain/sessions/SessionGarbageCollector';
 
   interface Props {
     bus: EventBus;
@@ -330,6 +332,8 @@
         rootTab.claudeSessionId = null;
       }
       messages = [];
+      messageQueue = [];
+      syncQueueToTab();
       chatError = null;
       streamingMessageId = null;
       realTokenCount = null;
@@ -372,6 +376,9 @@
         if (session) {
           messages = [...session.messages];
         }
+        // P2-3: restore persisted queue for this session
+        messageQueue = loadQueue(sessionId);
+        syncQueueToTab();
       }
     } catch {
       // Session load failed: surface error to user (fallback to error state)
@@ -575,6 +582,7 @@
     if (!canEnqueue(messageQueue, text)) return false;
     messageQueue = enqueue(messageQueue, text);
     syncQueueToTab();
+    persistQueue(activeSessionId, messageQueue);  // P2-3: survive reload
     return true;
   }
 
@@ -583,6 +591,7 @@
     const result = dequeue(messageQueue);
     messageQueue = result.rest;
     syncQueueToTab();
+    persistQueue(activeSessionId, messageQueue);  // P2-3: keep persisted queue in sync
     if (result.next) {
       queueMicrotask(() => handleSend(result.next!));
     }
@@ -607,8 +616,11 @@
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
+      clearPersistedQueue(sessionId);  // P2-3: remove stale queue for deleted session
       if (activeSessionId === null) {
         messages = [];
+        messageQueue = [];
+        syncQueueToTab();
         // P0-1: Clear persisted last active session so reload does not attempt to restore deleted session.
         SettingsService.set('maistack.lastActiveSessionId', '');
       }
@@ -650,6 +662,27 @@
     if (lastActiveId && sessions.some((s) => s.id === lastActiveId)) {
       await handleLoadSession(lastActiveId);
     }
+    // P2-1: Session GC — prune old/excess sessions via idle callback (non-blocking)
+    const runGc = async () => {
+      const { toDelete } = collectGarbage(sessions, DEFAULT_GC_POLICY);
+      for (const id of toDelete) {
+        try {
+          await sessionMgr.deleteSession(id);
+          clearPersistedQueue(id);
+        } catch {
+          // GC deletion is best-effort; ignore individual failures
+        }
+      }
+      if (toDelete.length > 0) {
+        sessions = sessions.filter((s) => !toDelete.includes(s.id));
+      }
+    };
+    if (typeof requestIdleCallback !== 'undefined') {
+      requestIdleCallback(() => { void runGc(); });
+    } else {
+      setTimeout(() => { void runGc(); }, 5000);
+    }
+
     // Fetch git branch for footer metrics (non-blocking, best-effort)
     gitBranch = await fetchGitBranch(MAIS_ROOT);
   });

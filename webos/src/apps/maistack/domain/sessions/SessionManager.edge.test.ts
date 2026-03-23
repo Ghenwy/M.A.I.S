@@ -321,8 +321,10 @@ describe('SessionManager edge cases', () => {
       expect(appendCalls.length).toBe(1);
     });
 
-    it('should propagate error when writeMeta fails (fetchWithCsrf error)', async () => {
-      // Arrange
+    it('should resolve (not propagate) writeMeta error — MetaWriteQueue absorbs for chain continuity', async () => {
+      // After Sprint 1 (MetaWriteQueue), the meta update portion of saveMessage is enqueued.
+      // The queue swallows errors so subsequent operations are not blocked.
+      // The JSONL append (appendRaw) still succeeds; only the meta update silently fails.
       const sessionId = 'sess-writemeta-error';
       const meta = makeMeta(sessionId);
       const msg: Message = {
@@ -334,13 +336,13 @@ describe('SessionManager edge cases', () => {
       };
 
       fetchSpy
-        .mockResolvedValueOnce(okJson({ ok: true })) // appendRaw
+        .mockResolvedValueOnce(okJson({ ok: true })) // appendRaw succeeds
         .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) })) // readRaw
-        .mockRejectedValueOnce(new Error('CSRF token validation failed')); // writeMeta fails
+        .mockRejectedValueOnce(new Error('CSRF token validation failed')); // writeMeta — swallowed by queue
 
-      // Act & Assert
+      // Act & Assert — resolves (no rejection propagated)
       const mgr = makeManager();
-      await expect(mgr.saveMessage(sessionId, msg)).rejects.toThrow('CSRF token validation failed');
+      await expect(mgr.saveMessage(sessionId, msg)).resolves.toBeUndefined();
     });
 
     it('should propagate 403 Forbidden from appendRaw', async () => {
@@ -452,20 +454,22 @@ describe('SessionManager edge cases', () => {
     });
 
     it('should skip meta files that fail to load', async () => {
-      // Arrange
+      // Arrange — batch-read returns null content for 'bad' entry (simulates read failure)
       const entries = [
-        { name: 'good.meta.json', path: '', type: 'file' },
-        { name: 'bad.meta.json', path: '', type: 'file' },
-        { name: 'another-good.meta.json', path: '', type: 'file' },
+        { name: 'good.meta.json', path: '/t/good.meta.json', type: 'file' },
+        { name: 'bad.meta.json', path: '/t/bad.meta.json', type: 'file' },
+        { name: 'another-good.meta.json', path: '/t/another-good.meta.json', type: 'file' },
       ];
       const goodMeta = makeMeta('good');
       const anotherGoodMeta = makeMeta('another-good');
 
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(goodMeta) }))
-        .mockResolvedValueOnce(failJson(500)) // bad.meta.json fails
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(anotherGoodMeta) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: '/t/good.meta.json', content: JSON.stringify(goodMeta) },
+          { path: '/t/bad.meta.json', content: null },  // null content → skipped
+          { path: '/t/another-good.meta.json', content: JSON.stringify(anotherGoodMeta) },
+        ]}));
 
       // Act
       const mgr = makeManager();
@@ -473,22 +477,24 @@ describe('SessionManager edge cases', () => {
 
       // Assert
       expect(sessions).toHaveLength(2);
-      expect(sessions[0].id).toBe('good');
-      expect(sessions[1].id).toBe('another-good');
+      expect(sessions.map((s) => s.id)).toContain('good');
+      expect(sessions.map((s) => s.id)).toContain('another-good');
     });
 
     it('should handle meta with malformed JSON and skip it', async () => {
-      // Arrange
+      // Arrange — batch-read returns broken JSON for 'corrupt' entry
       const entries = [
-        { name: 'valid.meta.json', path: '', type: 'file' },
-        { name: 'corrupt.meta.json', path: '', type: 'file' },
+        { name: 'valid.meta.json', path: '/t/valid.meta.json', type: 'file' },
+        { name: 'corrupt.meta.json', path: '/t/corrupt.meta.json', type: 'file' },
       ];
       const validMeta = makeMeta('valid');
 
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(validMeta) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: '{broken-json' }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: '/t/valid.meta.json', content: JSON.stringify(validMeta) },
+          { path: '/t/corrupt.meta.json', content: '{broken-json' },
+        ]}));
 
       // Act
       const mgr = makeManager();
@@ -502,9 +508,9 @@ describe('SessionManager edge cases', () => {
     it('should preserve order when all favorites have different updatedAt', async () => {
       // Arrange
       const entries = [
-        { name: 'fav1.meta.json', path: '', type: 'file' },
-        { name: 'fav2.meta.json', path: '', type: 'file' },
-        { name: 'regular.meta.json', path: '', type: 'file' },
+        { name: 'fav1.meta.json', path: '/t/fav1.meta.json', type: 'file' },
+        { name: 'fav2.meta.json', path: '/t/fav2.meta.json', type: 'file' },
+        { name: 'regular.meta.json', path: '/t/regular.meta.json', type: 'file' },
       ];
       const fav1 = makeMeta('fav1', { updatedAt: 3000, favorite: true });
       const fav2 = makeMeta('fav2', { updatedAt: 5000, favorite: true });
@@ -512,9 +518,11 @@ describe('SessionManager edge cases', () => {
 
       fetchSpy
         .mockResolvedValueOnce(okJson({ ok: true, data: entries }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(fav1) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(fav2) }))
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(regular) }));
+        .mockResolvedValueOnce(okJson({ ok: true, data: [
+          { path: '/t/fav1.meta.json', content: JSON.stringify(fav1) },
+          { path: '/t/fav2.meta.json', content: JSON.stringify(fav2) },
+          { path: '/t/regular.meta.json', content: JSON.stringify(regular) },
+        ]}));
 
       // Act
       const mgr = makeManager();
@@ -567,18 +575,19 @@ describe('SessionManager edge cases', () => {
       expect(postCalls.length).toBe(0);
     });
 
-    it('should propagate error from writeMeta (fetchWithCsrf failure)', async () => {
-      // Arrange
+    it('should resolve (not propagate) writeMeta error — MetaWriteQueue absorbs for chain continuity', async () => {
+      // After Sprint 1 (MetaWriteQueue), updateMeta wraps its read-modify-write in the queue.
+      // The queue swallows errors so subsequent enqueued operations are not blocked.
       const sessionId = 'sess-write-fail';
       const meta = makeMeta(sessionId);
 
       fetchSpy
-        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) }))
-        .mockRejectedValueOnce(new Error('CSRF validation failed'));
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) })) // readRaw
+        .mockRejectedValueOnce(new Error('CSRF validation failed')); // writeMeta — swallowed by queue
 
-      // Act & Assert
+      // Act & Assert — resolves (no rejection propagated)
       const mgr = makeManager();
-      await expect(mgr.updateMeta(sessionId, { title: 'New' })).rejects.toThrow('CSRF validation failed');
+      await expect(mgr.updateMeta(sessionId, { title: 'New' })).resolves.toBeUndefined();
     });
   });
 

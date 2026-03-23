@@ -106,19 +106,54 @@ export class SessionManager {
 
   async listSessions(): Promise<SessionMeta[]> {
     try {
-      const res = await fetch(`${FS_API_BASE}/list?path=${encodeURIComponent(`${this.maisRoot}/${SESSIONS_SUBPATH}`)}`);
-      if (!res.ok) return [];
+      // Request 1: list directory to find meta files
+      const listRes = await fetch(`${FS_API_BASE}/list?path=${encodeURIComponent(`${this.maisRoot}/${SESSIONS_SUBPATH}`)}`);
+      if (!listRes.ok) return [];
       interface FsEntry { name: string; path: string; type: string }
-      const json = await res.json() as { ok: boolean; data?: FsEntry[] };
-      if (!json.ok || !json.data) return [];
+      const listJson = await listRes.json() as { ok: boolean; data?: FsEntry[] };
+      if (!listJson.ok || !listJson.data) return [];
 
-      const metaFiles = (json.data ?? []).filter((e) => e.name.endsWith('.meta.json'));
+      const metaFiles = (listJson.data ?? []).filter((e) => e.name.endsWith('.meta.json'));
+      if (metaFiles.length === 0) return [];
+
+      // Request 2: batch-read all meta files in one shot (P2-5: collapses N+1 → 2 requests)
+      const metaPaths = metaFiles.map((e) => e.path);
+      let batchData: Array<{ path: string; content: string | null }> = [];
+      try {
+        const batchRes = await fetch(`${FS_API_BASE}/batch-read`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paths: metaPaths }),
+        });
+        if (batchRes.ok) {
+          const batchJson = await batchRes.json() as { ok: boolean; data?: Array<{ path: string; content: string | null }> };
+          if (batchJson.ok && batchJson.data) {
+            batchData = batchJson.data;
+          }
+        }
+      } catch {
+        // Batch endpoint unavailable — fall back to sequential reads
+      }
+
+      // Fallback: sequential reads when batch endpoint failed or returned nothing
+      if (batchData.length === 0 && metaFiles.length > 0) {
+        batchData = await Promise.all(
+          metaFiles.map(async (entry) => {
+            const id = entry.name.replace('.meta.json', '');
+            const content = await this.readRaw(this.metaPath(id));
+            return { path: entry.path, content };
+          })
+        );
+      }
+
       const sessions: SessionMeta[] = [];
-
-      for (const entry of metaFiles) {
-        const sessionId = entry.name.replace('.meta.json', '');
-        const meta = await this.loadMeta(sessionId);
-        if (meta) sessions.push(meta);
+      for (const entry of batchData) {
+        if (!entry.content) continue;
+        try {
+          sessions.push(JSON.parse(entry.content) as SessionMeta);
+        } catch {
+          // Skip malformed meta files
+        }
       }
 
       return sessions.sort((a, b) => {

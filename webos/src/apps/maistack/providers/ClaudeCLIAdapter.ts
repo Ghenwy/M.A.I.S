@@ -75,7 +75,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
         const res = await fetchWithCsrf(SHELL_STREAM_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ cmd: 'claude', args: args.join('\x00'), cwd: this.cwd }),
+          body: JSON.stringify({ cmd: 'claude', args: args.join('\x00'), cwd: this.cwd, sessionId: conversationId }),
           signal: abortController.signal,
         });
 

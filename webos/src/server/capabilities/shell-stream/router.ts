@@ -3,6 +3,7 @@ import { capabilityError } from '../_shared/errors';
 import { sendCapabilityError } from '../_shared/http';
 import { validateShellRequest } from '../shell-exec/policy';
 import { streamShell } from './service';
+import { acquire, release } from './concurrency-limiter';
 
 export function createShellStreamHandler(
   validateCsrf: (req: Parameters<RouteHandler>[0]['req']) => boolean
@@ -17,13 +18,27 @@ export function createShellStreamHandler(
       return sendCapabilityError(ctx.res, validated.error!);
     }
 
-    await streamShell(
-      validated.data.cmd,
-      validated.data.rawArgs,
-      validated.data.cwd,
-      ctx.res,
-      ctx.req
-    );
+    const ip = ctx.req.socket.remoteAddress || 'unknown';
+    const sessionId = validated.data.sessionId;
+    const slot = acquire(sessionId, ip);
+    if (!slot.allowed) {
+      return sendCapabilityError(
+        ctx.res,
+        capabilityError('SHELL_RATE_LIMITED', 429, slot.reason ?? 'Too many concurrent streams')
+      );
+    }
+
+    try {
+      await streamShell(
+        validated.data.cmd,
+        validated.data.rawArgs,
+        validated.data.cwd,
+        ctx.res,
+        ctx.req
+      );
+    } finally {
+      release(sessionId, ip);
+    }
   };
 
   return { handleShellStream };
