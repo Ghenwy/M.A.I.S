@@ -163,6 +163,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 9. **Decision Process** - Complex tasks (+4 steps, architectural) MUST use structured reasoning before acting; publish concise decision notes, not raw internal reasoning
 10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
+12. **Vertical Code (One Action Per Line)** - NEVER pack multiple logical steps or nested executions into a single line. Assign outputs to explicitly named intermediate variables.
 
 ---
 

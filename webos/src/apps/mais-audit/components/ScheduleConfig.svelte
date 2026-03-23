@@ -9,6 +9,7 @@
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
   import type { ScheduleConfig as ScheduleConfigType } from '../domain/types';
   import { onMount } from 'svelte';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
     bus: EventBus;
@@ -43,7 +44,7 @@
   async function loadConfig() {
     loading = true;
     try {
-      const res = await fetch('/api/audit/scheduler/status');
+      const res = await fetchWithCsrf('/api/audit/scheduler/status');
       if (res.ok) {
         const data = await res.json();
         if (data.data) {
@@ -65,7 +66,7 @@
     saving = true;
     try {
       // Save via scheduler config endpoint
-      const res = await fetch('/api/audit/scheduler/config', {
+      const res = await fetchWithCsrf('/api/audit/scheduler/config', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(config)
