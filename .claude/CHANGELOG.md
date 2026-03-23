@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 17:10 UTC                                                                   Total Commits: 643  
+|  Generated: 2026-03-23 17:30 UTC                                                                   Total Commits: 644  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 643 commits | 221 features | 187 fixes | Last: 23 mar 2026
+[R] 644 commits | 221 features | 188 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    77 commits  (11.0/day)
-|     Last 30d:  596 commits  (19.9/day)
-|     Last 90d:  643 commits  (7.1/day)
+|     Last 7d:    78 commits  (11.1/day)
+|     Last 30d:  597 commits  (19.9/day)
+|     Last 90d:  644 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -53,7 +53,7 @@
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
 |   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
 |
-|   [!] FIX (27)
+|   [!] FIX (28)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -82,6 +82,7 @@
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
 |   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
+|   [661e3b54] 23/03 - fix(webos/maistack): resolve health panel display and silent persistence failures
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
@@ -219,7 +220,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 226/1000
+|                                   Auto-generated from git log | Lines: 227/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
