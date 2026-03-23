@@ -11,11 +11,11 @@
 
   const gradeColor = $derived(() => {
     const g = grade;
-    if (g === 'A') return '#22c55e';
-    if (g === 'B') return '#84cc16';
-    if (g === 'C') return '#eab308';
-    if (g === 'D') return '#f97316';
-    return '#ef4444';
+    if (g === 'A') return 'var(--os-success)';
+    if (g === 'B') return 'var(--mais-lime)';
+    if (g === 'C') return 'var(--os-warning)';
+    if (g === 'D') return 'var(--mais-orange)';
+    return 'var(--os-error)';
   });
 </script>
 

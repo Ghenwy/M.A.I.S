@@ -239,7 +239,7 @@ describe('AuditOrchestrator (ATDD)', () => {
       expect(cleanCodePort.getHealth).toHaveBeenCalled();
     });
 
-    it('should collect findings from violations', async () => {
+    it('should collect findings from violations with correct structure', async () => {
       const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
       const options: AuditOptions = {
         deepAnalysis: false,
@@ -251,8 +251,14 @@ describe('AuditOrchestrator (ATDD)', () => {
       const result = await orchestrator.runAudit(scope, options);
 
       expect(result.findings.length).toBeGreaterThan(0);
-      expect(result.findings[0].category).toBeDefined();
-      expect(result.findings[0].severity).toBeDefined();
+      // Verify the violation was correctly mapped to a Finding
+      const ccFinding = result.findings.find(f => f.id === 'V-001');
+      expect(ccFinding).toBeDefined();
+      expect(ccFinding!.category).toBe('cleancode');
+      expect(ccFinding!.severity).toBe('high');
+      expect(ccFinding!.type).toBe('complexity');
+      expect(ccFinding!.message).toBe('CCN exceeds threshold');
+      expect(ccFinding!.source).toBe('cleancode-gate');
     });
   });
 
@@ -308,7 +314,7 @@ describe('AuditOrchestrator (ATDD)', () => {
       expect(result.reportPath).toBeDefined();
     });
 
-    it('should calculate summary statistics', async () => {
+    it('should pass structured report to storagePort.saveReport with summary statistics', async () => {
       const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
       const options: AuditOptions = {
         deepAnalysis: false,
@@ -317,10 +323,17 @@ describe('AuditOrchestrator (ATDD)', () => {
         format: 'json'
       };
 
-      const result = await orchestrator.runAudit(scope, options);
+      await orchestrator.runAudit(scope, options);
 
-      // The result should have summary data
-      expect(result.findings).toBeDefined();
+      // Verify the report was saved with correct structure
+      expect(storagePort.saveReport).toHaveBeenCalledTimes(1);
+      const savedReport = (storagePort.saveReport as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      expect(savedReport.summary).toBeDefined();
+      expect(savedReport.summary.totalFindings).toBeGreaterThan(0);
+      expect(savedReport.summary.bySeverity).toHaveProperty('high');
+      expect(savedReport.summary.byCategory).toHaveProperty('cleancode');
+      expect(savedReport.status).toBe('completed');
+      expect(savedReport.healthScore.overall).toBeGreaterThan(0);
     });
   });
 
@@ -608,6 +621,414 @@ describe('AuditOrchestrator (ATDD)', () => {
       expect(categories.has('cleancode')).toBe(true);
       expect(categories.has('quality')).toBe(true);
       expect(categories.has('security')).toBe(true);
+    });
+  });
+});
+
+// ============================================================================
+// COMPREHENSIVE FULL WORKFLOW (P3-1)
+// ============================================================================
+
+describe('Full audit workflow with all 7 ports (P3-1)', () => {
+  let tokenPort: TokenPort;
+  let cleanCodePort: CleanCodePort;
+  let llmPort: LLMPort;
+  let schedulerPort: SchedulerPort;
+  let storagePort: StoragePort;
+  let qualityPort: QualityPort;
+  let securityPort: SecurityPort;
+  let fullOrchestrator: AuditOrchestrator;
+
+  const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
+  const fullOptions: AuditOptions = {
+    deepAnalysis: false,
+    llmAnalysis: true,
+    generateReport: true,
+    format: 'json'
+  };
+
+  beforeEach(() => {
+    tokenPort = createMockTokenPort();
+    cleanCodePort = createMockCleanCodePort();
+    llmPort = createMockLLMPort();
+    schedulerPort = createMockSchedulerPort();
+    storagePort = createMockStoragePort();
+    qualityPort = createMockQualityPort();
+    securityPort = createMockSecurityPort();
+    fullOrchestrator = new AuditOrchestrator(
+      tokenPort,
+      cleanCodePort,
+      llmPort,
+      schedulerPort,
+      storagePort,
+      qualityPort,
+      securityPort
+    );
+  });
+
+  describe('Complete happy path (all phases)', () => {
+    it('should execute all phases and produce a complete audit result', async () => {
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      // Status and metadata
+      expect(result.status).toBe('completed');
+      expect(result.runId).toMatch(/^audit-/);
+      expect(result.duration).toBeGreaterThanOrEqual(0);
+      expect(result.progress).toBe(100);
+      expect(result.timestamp).toBeTruthy();
+
+      // Health score with all 4 dimensions
+      expect(result.healthScore).toBeDefined();
+      expect(result.healthScore!.overall).toBeGreaterThan(0);
+      expect(result.healthScore!.overall).toBeLessThanOrEqual(100);
+      expect(result.healthScore!.grade).toMatch(/^[A-F]$/);
+      expect(result.healthScore!.dimensions.tokens).toBe(85);
+      expect(result.healthScore!.dimensions.cleanCode).toBe(78);
+      expect(result.healthScore!.dimensions.security).toBe(88);
+      expect(result.healthScore!.dimensions.quality).toBeGreaterThan(0);
+
+      // Findings from all sources
+      expect(result.findings.length).toBeGreaterThanOrEqual(3); // cleancode + quality + security + gaps
+      const categories = new Set(result.findings.map(f => f.category));
+      expect(categories.has('cleancode')).toBe(true);
+      expect(categories.has('quality')).toBe(true);
+      expect(categories.has('security')).toBe(true);
+      expect(categories.has('gap')).toBe(true);
+
+      // LLM analysis present
+      expect(result.llmAnalysis).toBeDefined();
+      expect(result.llmAnalysis!.gaps).toHaveLength(1);
+      expect(result.llmAnalysis!.gaps[0].id).toBe('G-001');
+      expect(result.llmAnalysis!.recommendations.length).toBeGreaterThan(0);
+
+      // Quality data
+      expect(result.qualityData).toBeDefined();
+      expect(result.qualityData!.coverage.lines).toBe(80);
+      expect(result.qualityData!.pyramid.unit).toBe(45);
+      expect(result.qualityData!.testCount).toBe(55);
+
+      // Report was saved
+      expect(result.reportPath).toBe('/reports/audit-001.json');
+    });
+
+    it('should verify health score calculation is weighted correctly', async () => {
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      // Token=85*0.3 + CleanCode=78*0.4 + Quality=(80+52)/2=66*0.15 + Security=88*0.15
+      // = 25.5 + 31.2 + 9.9 + 13.2 = 79.8 -> 80
+      const expected = Math.round(85 * 0.3 + 78 * 0.4 + 66 * 0.15 + 88 * 0.15);
+      expect(result.healthScore!.overall).toBe(expected);
+    });
+
+    it('should invoke all 7 ports during a full audit', async () => {
+      await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(tokenPort.getHealth).toHaveBeenCalledTimes(1);
+      expect(cleanCodePort.getHealth).toHaveBeenCalledTimes(1);
+      expect(cleanCodePort.getViolations).toHaveBeenCalledTimes(1);
+      expect(qualityPort.getCoverage).toHaveBeenCalledTimes(1);
+      expect(qualityPort.getTestPyramid).toHaveBeenCalledTimes(1);
+      expect(qualityPort.getFindings).toHaveBeenCalledTimes(1);
+      expect(securityPort.scan).toHaveBeenCalledWith(scope);
+      expect(llmPort.analyzeGaps).toHaveBeenCalledTimes(1);
+      expect(llmPort.generateRemediation).toHaveBeenCalledTimes(1);
+      expect(storagePort.saveReport).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit progress events covering all phases in order', async () => {
+      const phases: string[] = [];
+      const unsubscribe = fullOrchestrator.onProgress((p) => {
+        phases.push(p.phase);
+      });
+
+      await fullOrchestrator.runAudit(scope, fullOptions);
+      unsubscribe();
+
+      // Verify expected phase sequence
+      expect(phases[0]).toBe('init');
+      expect(phases).toContain('token');
+      expect(phases).toContain('cleancode');
+      expect(phases).toContain('quality');
+      expect(phases).toContain('llm');
+      expect(phases).toContain('report');
+      expect(phases[phases.length - 1]).toBe('complete');
+    });
+
+    it('should set and clear currentRunId during audit execution', async () => {
+      let runIdDuringExecution: string | null = null;
+      fullOrchestrator.onProgress((p) => {
+        if (p.phase === 'token') {
+          runIdDuringExecution = fullOrchestrator.getCurrentRunId();
+        }
+      });
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      // During execution, runId should have been set
+      expect(runIdDuringExecution).toBe(result.runId);
+      // After completion, runId should be cleared
+      expect(fullOrchestrator.getCurrentRunId()).toBeNull();
+    });
+  });
+
+  describe('Error handling: individual port failures', () => {
+    it('should complete audit when TokenPort.getHealth fails', async () => {
+      (tokenPort.getHealth as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Token service unavailable')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      // Token dimension falls back to 0
+      expect(result.healthScore!.dimensions.tokens).toBe(0);
+      // Other dimensions still populated
+      expect(result.healthScore!.dimensions.cleanCode).toBe(78);
+      expect(result.healthScore!.dimensions.security).toBe(88);
+    });
+
+    it('should complete audit when CleanCodePort.getHealth fails', async () => {
+      (cleanCodePort.getHealth as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('CleanCode service down')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      // CleanCode falls back to 1 (the default in calculateHealthScore)
+      expect(result.healthScore!.dimensions.cleanCode).toBeLessThanOrEqual(1);
+    });
+
+    it('should complete audit when SecurityPort.scan throws', async () => {
+      (securityPort.scan as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Security scanner crashed')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      // Security falls back to default 50
+      expect(result.healthScore!.dimensions.security).toBe(50);
+      // No security findings should be present
+      const secFindings = result.findings.filter(f => f.category === 'security');
+      expect(secFindings).toHaveLength(0);
+    });
+
+    it('should complete audit when QualityPort.getCoverage fails', async () => {
+      (qualityPort.getCoverage as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Vitest not found')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      // qualityData may be null if coverage failed
+      // Quality dimension falls back to enrichmentLevel from CleanCode
+    });
+
+    it('should complete audit when LLM analyzeGaps fails', async () => {
+      (llmPort.analyzeGaps as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Claude API unavailable')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      expect(result.llmAnalysis).toBeUndefined();
+      // Error should be surfaced in result
+      expect(result.error).toContain('LLM analysis failed');
+    });
+
+    it('should complete audit when LLM generateRemediation fails', async () => {
+      (llmPort.generateRemediation as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Remediation generation timeout')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      expect(result.status).toBe('completed');
+      // LLM analysis gaps should still be present
+      expect(result.llmAnalysis).toBeDefined();
+      expect(result.llmAnalysis!.gaps).toHaveLength(1);
+    });
+
+    it('should complete audit when StoragePort.saveReport fails', async () => {
+      (storagePort.saveReport as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Disk full')
+      );
+
+      const result = await fullOrchestrator.runAudit(scope, fullOptions);
+
+      // saveReport failure should cause the outer try-catch to handle it
+      // The status depends on whether the error propagates or is caught
+      expect(result.status).toBe('failed');
+      expect(result.error).toContain('Disk full');
+    });
+
+    it('should complete with partial data when all data-fetching ports fail', async () => {
+      (tokenPort.getHealth as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Token down')
+      );
+      (cleanCodePort.getHealth as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('CleanCode down')
+      );
+      (cleanCodePort.getViolations as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Violations down')
+      );
+      (qualityPort.getCoverage as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Quality down')
+      );
+      (qualityPort.getTestPyramid as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Pyramid down')
+      );
+      (qualityPort.getFindings as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Findings down')
+      );
+      (securityPort.scan as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Security down')
+      );
+      (llmPort.analyzeGaps as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('LLM down')
+      );
+
+      const noReportOptions: AuditOptions = {
+        ...fullOptions,
+        generateReport: false // Avoid saveReport interaction
+      };
+
+      const result = await fullOrchestrator.runAudit(scope, noReportOptions);
+
+      // Should still complete with degraded data
+      expect(result.status).toBe('completed');
+      expect(result.healthScore).toBeDefined();
+      // All dimensions should be at their fallback values
+      expect(result.healthScore!.dimensions.tokens).toBe(0);
+      expect(result.findings).toHaveLength(0); // No sources returned data
+    });
+  });
+
+  describe('loadLastReport', () => {
+    it('should return null when no reports exist', async () => {
+      const result = await fullOrchestrator.loadLastReport();
+
+      expect(result).toBeNull();
+      expect(storagePort.listReports).toHaveBeenCalledWith(1);
+    });
+
+    it('should load the most recent report when reports exist', async () => {
+      const mockReport = {
+        runId: 'audit-2026-03-23-abc',
+        timestamp: '2026-03-23T10:00:00Z',
+        status: 'completed',
+        findings: [],
+        healthScore: { overall: 85, grade: 'B', dimensions: { tokens: 80, cleanCode: 90, quality: 85, security: 85 } }
+      };
+      (storagePort.listReports as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
+        { runId: 'audit-2026-03-23-abc', timestamp: '2026-03-23T10:00:00Z', scope: 'webos' }
+      ]);
+      (storagePort.loadReport as ReturnType<typeof vi.fn>).mockResolvedValueOnce(mockReport);
+
+      const result = await fullOrchestrator.loadLastReport();
+
+      expect(result).toBeDefined();
+      expect(result!.runId).toBe('audit-2026-03-23-abc');
+      expect(storagePort.loadReport).toHaveBeenCalledWith('audit-2026-03-23-abc');
+    });
+
+    it('should return null when listReports throws', async () => {
+      (storagePort.listReports as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
+        new Error('Storage unavailable')
+      );
+
+      const result = await fullOrchestrator.loadLastReport();
+
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('runQualityTool delegation', () => {
+    it('should delegate to qualityPort.runQualityTool when port is available', async () => {
+      const result = await fullOrchestrator.runQualityTool('flaky-detection');
+
+      expect(qualityPort.runQualityTool).toHaveBeenCalledWith('flaky-detection');
+      expect(result.ok).toBe(true);
+      expect(result.output).toBe('mock tool output');
+    });
+
+    it('should return error when qualityPort is not available', async () => {
+      const noQualityOrchestrator = new AuditOrchestrator(
+        tokenPort,
+        cleanCodePort,
+        llmPort,
+        schedulerPort,
+        storagePort
+      );
+
+      const result = await noQualityOrchestrator.runQualityTool('flaky-detection');
+
+      expect(result.ok).toBe(false);
+      expect(result.output).toContain('not available');
+    });
+  });
+
+  describe('Progress callback lifecycle', () => {
+    it('should support multiple progress subscribers simultaneously', async () => {
+      const events1: string[] = [];
+      const events2: string[] = [];
+
+      const unsub1 = fullOrchestrator.onProgress(p => events1.push(p.phase));
+      const unsub2 = fullOrchestrator.onProgress(p => events2.push(p.phase));
+
+      const noLlmOptions: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+      await fullOrchestrator.runAudit(scope, noLlmOptions);
+      unsub1();
+      unsub2();
+
+      expect(events1.length).toBeGreaterThan(0);
+      expect(events1).toEqual(events2);
+    });
+
+    it('should stop delivering events after unsubscribe', async () => {
+      const events: string[] = [];
+      const unsub = fullOrchestrator.onProgress(p => {
+        events.push(p.phase);
+        if (p.phase === 'token') unsub(); // Unsubscribe mid-audit
+      });
+
+      const noLlmOptions: AuditOptions = {
+        deepAnalysis: false,
+        llmAnalysis: false,
+        generateReport: false,
+        format: 'json'
+      };
+      await fullOrchestrator.runAudit(scope, noLlmOptions);
+
+      // Should have init + token, then no more
+      expect(events).toContain('init');
+      expect(events).toContain('token');
+      expect(events).not.toContain('complete');
+    });
+
+    it('should include progress percentage increasing over time', async () => {
+      const progressValues: number[] = [];
+      const unsub = fullOrchestrator.onProgress(p => progressValues.push(p.progress));
+
+      await fullOrchestrator.runAudit(scope, fullOptions);
+      unsub();
+
+      // First event starts at 0, last at 100
+      expect(progressValues[0]).toBe(0);
+      expect(progressValues[progressValues.length - 1]).toBe(100);
+
+      // Progress should generally be non-decreasing
+      for (let i = 1; i < progressValues.length; i++) {
+        expect(progressValues[i]).toBeGreaterThanOrEqual(progressValues[i - 1]);
+      }
     });
   });
 });

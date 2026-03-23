@@ -119,11 +119,23 @@ export class TokenAdapter implements TokenPort {
           filesCount: this.sumFileCounts(fileAgesData)
         },
         memory: {
-          totalSize: 0, // Not available from current API
+          /**
+           * Intentionally zero. The /api/token/* endpoints do not expose
+           * memory file sizes. To populate this field, the backend would
+           * need a new endpoint (e.g. GET /api/token/memory-stats) that
+           * reads .claude/Memory/*.json and sums byte sizes.
+           */
+          totalSize: 0,
           totalTokens: usageData?.summary?.avg_tokens ?? 0
         },
         sessions: {
-          totalCount: 0, // Not available from current API
+          /**
+           * Intentionally zero. The current token API does not track
+           * individual session counts. To populate, the backend would
+           * need to expose a session-count metric from agentMemory.json
+           * or the audit scheduler's run history.
+           */
+          totalCount: 0,
           byAge: this.categorizeByAge(fileAgesData)
         }
       };
