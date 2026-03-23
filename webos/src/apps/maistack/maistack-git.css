@@ -55,13 +55,13 @@
 
   .git-badge--ahead {
     background: var(--os-success-subtle);
-    color: #166534; /* TODO: token needed — dark green on light success bg, no token exists */
+    color: var(--mais-studio-emerald-700);
     border: 1px solid var(--os-halo-success);
   }
 
   .git-badge--behind {
     background: var(--os-warning-subtle);
-    color: #92400e; /* TODO: token needed — dark amber on light warning bg, no token exists */
+    color: var(--os-warning-text-light);
     border: 1px solid var(--os-wash-warning);
   }
 
@@ -279,19 +279,19 @@
 
   .diff-add {
     background: var(--os-wash-success);
-    color: #166534; /* TODO: token needed — dark green text on success wash, no token */
+    color: var(--mais-studio-emerald-700);
     border-left: 2px solid var(--os-success);
   }
 
   .diff-del {
     background: var(--os-wash-error);
-    color: #991b1b; /* TODO: token needed — dark red text on error wash, no token */
+    color: var(--brand-error-text);
     border-left: 2px solid var(--os-error);
   }
 
   .diff-hunk {
-    background: rgba(99, 102, 241, 0.08); /* TODO: token needed — indigo wash, no --os-indigo-subtle token */
-    color: #4338ca; /* TODO: token needed — dark indigo text, no token */
+    background: var(--mais-studio-indigo-50);
+    color: var(--mais-studio-indigo-700);
     border-left: 2px solid var(--mais-indigo);
   }
 

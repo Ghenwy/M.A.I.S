@@ -25,11 +25,11 @@ import { ShellGitAdapter } from '../ShellGitAdapter';
 import { fetchWithCsrf } from '../../../../services/CsrfService';
 
 describe('ShellGitAdapter (used by useGitState)', () => {
-  let mockFetch: any;
+  let mockFetch: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
-    mockFetch = fetchWithCsrf as any;
+    mockFetch = vi.mocked(fetchWithCsrf);
   });
 
   afterEach(() => {

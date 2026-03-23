@@ -73,19 +73,19 @@
 
   .diff-add {
     background: var(--os-wash-success);
-    color: #166534; /* TODO: token needed — dark green text on success wash */
+    color: var(--mais-studio-emerald-700);
     border-left: 2px solid var(--os-success);
   }
 
   .diff-del {
     background: var(--os-wash-error);
-    color: #991b1b; /* TODO: token needed — dark red text on error wash */
+    color: var(--brand-error-text);
     border-left: 2px solid var(--os-error);
   }
 
   .diff-hunk {
-    background: rgba(99, 102, 241, 0.08); /* TODO: token needed — indigo wash */
-    color: #4338ca; /* TODO: token needed — dark indigo text */
+    background: var(--mais-studio-indigo-50);
+    color: var(--mais-studio-indigo-700);
     border-left: 2px solid var(--mais-indigo);
   }
 

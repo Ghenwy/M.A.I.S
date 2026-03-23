@@ -59,7 +59,7 @@ describe('SessionOrchestrator', () => {
         providerId: 'openai',
         messageCount: 0,
       };
-      (mockSessionManager.createSession as any).mockResolvedValue(newMeta);
+      vi.mocked(mockSessionManager.createSession!).mockResolvedValue(newMeta);
 
       // Act
       const result = await orchestrator.handleNewChat(currentState, 'openai', 'conv-123', undefined);
@@ -83,7 +83,7 @@ describe('SessionOrchestrator', () => {
         providerId: 'openai',
         messageCount: 0,
       };
-      (mockSessionManager.createSession as any).mockResolvedValue(newMeta);
+      vi.mocked(mockSessionManager.createSession!).mockResolvedValue(newMeta);
 
       // Act
       await orchestrator.handleNewChat(currentState, 'openai', null, undefined);
@@ -103,7 +103,7 @@ describe('SessionOrchestrator', () => {
         messageCount: 0,
         permissionMode: 'fork',
       };
-      (mockSessionManager.createSession as any).mockResolvedValue(newMeta);
+      vi.mocked(mockSessionManager.createSession!).mockResolvedValue(newMeta);
 
       // Act
       await orchestrator.handleNewChat(currentState, 'claude', null, 'fork');
@@ -115,7 +115,7 @@ describe('SessionOrchestrator', () => {
     it('should prepend new session to list (most recent first)', async () => {
       // Arrange
       const newMeta: SessionMeta = { id: 's4', title: 'New', createdAt: 6000, updatedAt: 6000, providerId: 'claude', messageCount: 0 };
-      (mockSessionManager.createSession as any).mockResolvedValue(newMeta);
+      vi.mocked(mockSessionManager.createSession!).mockResolvedValue(newMeta);
 
       // Act
       const result = await orchestrator.handleNewChat(currentState, 'claude', null, undefined);
@@ -138,7 +138,7 @@ describe('SessionOrchestrator', () => {
         title: 'Session 2',
         messages: [{ role: 'user', content: 'Hello' }],
       };
-      (mockSessionManager.loadSession as any).mockResolvedValue(sessionToLoad);
+      vi.mocked(mockSessionManager.loadSession!).mockResolvedValue(sessionToLoad);
 
       // Act
       const result = await orchestrator.handleLoadSession(currentState, 's2', 'conv-456');
@@ -152,7 +152,7 @@ describe('SessionOrchestrator', () => {
 
     it('should return null if loading non-existent session', async () => {
       // Arrange
-      (mockSessionManager.loadSession as any).mockResolvedValue(null);
+      vi.mocked(mockSessionManager.loadSession!).mockResolvedValue(null);
 
       // Act
       const result = await orchestrator.handleLoadSession(currentState, 'nonexistent', null);
@@ -176,7 +176,7 @@ describe('SessionOrchestrator', () => {
     it('should not cancel message if conversationId is null', async () => {
       // Arrange
       const sessionToLoad: any = { id: 's2', title: 'Session 2', messages: [] };
-      (mockSessionManager.loadSession as any).mockResolvedValue(sessionToLoad);
+      vi.mocked(mockSessionManager.loadSession!).mockResolvedValue(sessionToLoad);
 
       // Act
       await orchestrator.handleLoadSession(currentState, 's2', null);
@@ -188,7 +188,7 @@ describe('SessionOrchestrator', () => {
     it('should preserve other sessions in state when loading', async () => {
       // Arrange
       const sessionToLoad: any = { id: 's2', title: 'Session 2', messages: [] };
-      (mockSessionManager.loadSession as any).mockResolvedValue(sessionToLoad);
+      vi.mocked(mockSessionManager.loadSession!).mockResolvedValue(sessionToLoad);
 
       // Act
       const result = await orchestrator.handleLoadSession(currentState, 's2', null);
@@ -252,7 +252,7 @@ describe('SessionOrchestrator', () => {
 
     it('should not throw if updateMeta fails (async fire-and-forget)', async () => {
       // Arrange
-      (mockSessionManager.updateMeta as any).mockRejectedValue(new Error('Save failed'));
+      vi.mocked(mockSessionManager.updateMeta!).mockRejectedValue(new Error('Save failed'));
 
       // Act & Assert
       expect(async () => {
@@ -341,7 +341,7 @@ describe('SessionOrchestrator', () => {
   describe('handleDeleteSession', () => {
     it('should delete session and return updated state', async () => {
       // Arrange
-      (mockSessionManager.deleteSession as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.deleteSession!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.handleDeleteSession(currentState, 's2');
@@ -355,7 +355,7 @@ describe('SessionOrchestrator', () => {
     it('should clear engine history if deleting active session', async () => {
       // Arrange
       currentState.activeSessionId = 's1';
-      (mockSessionManager.deleteSession as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.deleteSession!).mockResolvedValue(undefined);
 
       // Act
       await orchestrator.handleDeleteSession(currentState, 's1');
@@ -367,7 +367,7 @@ describe('SessionOrchestrator', () => {
     it('should set activeSessionId to null if deleting active session', async () => {
       // Arrange
       currentState.activeSessionId = 's1';
-      (mockSessionManager.deleteSession as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.deleteSession!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.handleDeleteSession(currentState, 's1');
@@ -379,7 +379,7 @@ describe('SessionOrchestrator', () => {
     it('should preserve activeSessionId if deleting non-active session', async () => {
       // Arrange
       currentState.activeSessionId = 's1';
-      (mockSessionManager.deleteSession as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.deleteSession!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.handleDeleteSession(currentState, 's2');
@@ -391,7 +391,7 @@ describe('SessionOrchestrator', () => {
     it('should not clear engine history if deleting non-active session', async () => {
       // Arrange
       currentState.activeSessionId = 's1';
-      (mockSessionManager.deleteSession as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.deleteSession!).mockResolvedValue(undefined);
 
       // Act
       await orchestrator.handleDeleteSession(currentState, 's2');
@@ -408,7 +408,7 @@ describe('SessionOrchestrator', () => {
       // Arrange
       currentState.sessions[0].messageCount = 0;
       const firstMessage = 'This is my first message to the AI assistant';
-      (mockSessionManager.updateMeta as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.updateMeta!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.updateSessionTitleFromFirstMessage(currentState, 's1', firstMessage);
@@ -423,7 +423,7 @@ describe('SessionOrchestrator', () => {
       // Arrange
       currentState.sessions[0].messageCount = 0;
       const longMessage = 'A'.repeat(65);
-      (mockSessionManager.updateMeta as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.updateMeta!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.updateSessionTitleFromFirstMessage(currentState, 's1', longMessage);
@@ -437,7 +437,7 @@ describe('SessionOrchestrator', () => {
       // Arrange
       currentState.sessions[0].messageCount = 0;
       const message = 'A'.repeat(60);
-      (mockSessionManager.updateMeta as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.updateMeta!).mockResolvedValue(undefined);
 
       // Act
       const result = await orchestrator.updateSessionTitleFromFirstMessage(currentState, 's1', message);
@@ -472,7 +472,7 @@ describe('SessionOrchestrator', () => {
     it('should persist title update async (fire-and-forget)', async () => {
       // Arrange
       currentState.sessions[0].messageCount = 0;
-      (mockSessionManager.updateMeta as any).mockResolvedValue(undefined);
+      vi.mocked(mockSessionManager.updateMeta!).mockResolvedValue(undefined);
 
       // Act
       await orchestrator.updateSessionTitleFromFirstMessage(currentState, 's1', 'First message');
@@ -489,7 +489,7 @@ describe('SessionOrchestrator', () => {
       // Arrange
       const emptyState: SessionState = { sessions: [], activeSessionId: null };
       const newMeta: SessionMeta = { id: 's1', title: 'New', createdAt: 1000, updatedAt: 1000, providerId: 'claude', messageCount: 0 };
-      (mockSessionManager.createSession as any).mockResolvedValue(newMeta);
+      vi.mocked(mockSessionManager.createSession!).mockResolvedValue(newMeta);
 
       // Act
       const result = await orchestrator.handleNewChat(emptyState, 'claude', null, undefined);

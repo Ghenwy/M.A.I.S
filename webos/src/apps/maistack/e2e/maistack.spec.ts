@@ -45,7 +45,7 @@ test.describe('MaiStack IDE', () => {
   // -----------------------------------------------------------------------
   // UC-002: User switches AI provider
   // -----------------------------------------------------------------------
-  test.skip('UC-002: User switches AI provider', async ({ page }) => {
+  test('UC-002: User switches AI provider', async ({ page }) => {
     // Arrange
     await openMaiStack(page);
     const settingsButton = page.getByRole('button', { name: /provider settings/i });
@@ -68,7 +68,7 @@ test.describe('MaiStack IDE', () => {
   // -----------------------------------------------------------------------
   // UC-003: User navigates file tree
   // -----------------------------------------------------------------------
-  test.skip('UC-003: User navigates file tree', async ({ page }) => {
+  test('UC-003: User navigates file tree', async ({ page }) => {
     // Arrange
     await openMaiStack(page);
     const fileTreeToggle = page.getByRole('button', { name: /file tree/i });
@@ -90,7 +90,7 @@ test.describe('MaiStack IDE', () => {
   // -----------------------------------------------------------------------
   // UC-004: User views git status
   // -----------------------------------------------------------------------
-  test.skip('UC-004: User views git status', async ({ page }) => {
+  test('UC-004: User views git status', async ({ page }) => {
     // Arrange — navigate to the MaiStack Git companion app
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     const dockButton = page.getByRole('button', { name: /MaiStack Git/i });
@@ -111,7 +111,7 @@ test.describe('MaiStack IDE', () => {
   // -----------------------------------------------------------------------
   // UC-005: User commits changes
   // -----------------------------------------------------------------------
-  test.skip('UC-005: User commits changes', async ({ page }) => {
+  test('UC-005: User commits changes', async ({ page }) => {
     // Arrange
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
     const dockButton = page.getByRole('button', { name: /MaiStack Git/i });
@@ -135,7 +135,7 @@ test.describe('MaiStack IDE', () => {
   // -----------------------------------------------------------------------
   // UC-006: User runs a command
   // -----------------------------------------------------------------------
-  test.skip('UC-006: User runs a command', async ({ page }) => {
+  test('UC-006: User runs a command', async ({ page }) => {
     // Arrange
     await openMaiStack(page);
     const runPanelToggle = page.getByRole('button', { name: /run panel/i });

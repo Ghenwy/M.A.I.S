@@ -1,6 +1,6 @@
 import type { RouteHandler } from '../_shared/context';
 import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http';
-import { exists, listDirectory, readRawFile, readTextFile, statFile, batchReadTextFiles } from './service';
+import { exists, listDirectory, readRawFile, readTextFile, statFile, batchReadTextFiles, readTailLines } from './service';
 import { ensurePathAllowed } from './policy';
 import { validateFsReadInput } from './schema';
 import { capabilityError } from '../_shared/errors';
@@ -96,6 +96,30 @@ export const handleFsExists: RouteHandler = async (ctx) => {
     return;
   }
   sendJSON(ctx.res, { ok: true, data: result.value });
+};
+
+export const handleFsReadTail: RouteHandler = async (ctx) => {
+  if (ctx.req.method !== 'GET') {
+    return sendCapabilityError(ctx.res, capabilityError('METHOD_NOT_ALLOWED', 405, 'GET only'));
+  }
+
+  const url = new URL(ctx.req.url!, `http://localhost`);
+  const filePath = url.searchParams.get('path');
+  const linesParam = url.searchParams.get('lines');
+  const lines = Math.min(parseInt(linesParam ?? '100', 10) || 100, 1000); // max 1000
+
+  if (!filePath) {
+    return sendCapabilityError(ctx.res, capabilityError('FS_INVALID_PATH', 400, 'path required'));
+  }
+
+  const allowed = ensurePathAllowed(filePath);
+  if (allowed) return sendCapabilityError(ctx.res, allowed);
+
+  const result = await readTailLines(filePath, lines);
+  if (!result.ok) return sendCapabilityError(ctx.res, result.error);
+
+  ctx.res.setHeader('Content-Type', 'application/json');
+  ctx.res.end(JSON.stringify({ ok: true, data: result.value }));
 };
 
 const MAX_BATCH_PATHS = 200;

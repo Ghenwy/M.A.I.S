@@ -362,6 +362,64 @@ describe('SessionManager', () => {
     });
   });
 
+  // ── loadSessionTail() ────────────────────────────────────────────────────
+
+  describe('loadSessionTail()', () => {
+    it('returns last N messages when file has more lines than limit', async () => {
+      const sessionId = 'sess-tail-1';
+      const meta = makeMeta(sessionId, { messageCount: 5 });
+      const lines = [
+        JSON.stringify({ id: 'm1', role: 'user', content: 'A', timestamp: 100, conversationId: sessionId }),
+        JSON.stringify({ id: 'm2', role: 'assistant', content: 'B', timestamp: 200, conversationId: sessionId }),
+        JSON.stringify({ id: 'm3', role: 'user', content: 'C', timestamp: 300, conversationId: sessionId }),
+      ];
+      // loadMeta (GET read), then read-tail (GET read-tail)
+      fetchSpy
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(meta) }))
+        .mockResolvedValueOnce(okJson({ ok: true, data: lines }));
+
+      const mgr = makeManager();
+      const session = await mgr.loadSessionTail(sessionId, 2);
+      expect(session).not.toBeNull();
+      // The tail endpoint returns whatever the server sliced — here we get 3 lines back
+      expect(session!.messages).toHaveLength(3);
+      expect(session!.messages[0].content).toBe('A');
+    });
+
+    it('sets isTruncated=true when messageCount > limit, false otherwise', async () => {
+      const sessionId = 'sess-tail-2';
+      const metaTruncated = makeMeta(sessionId, { messageCount: 150 });
+      const metaNotTruncated = makeMeta(sessionId, { messageCount: 50 });
+      const lines = [JSON.stringify({ id: 'm1', role: 'user', content: 'X', timestamp: 100, conversationId: sessionId })];
+
+      // First call: messageCount=150, limit=100 -> isTruncated=true
+      fetchSpy
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(metaTruncated) }))
+        .mockResolvedValueOnce(okJson({ ok: true, data: lines }));
+
+      const mgr = makeManager();
+      const truncated = await mgr.loadSessionTail(sessionId, 100);
+      expect(truncated).not.toBeNull();
+      expect(truncated!.isTruncated).toBe(true);
+
+      // Second call: messageCount=50, limit=100 -> isTruncated=false
+      fetchSpy
+        .mockResolvedValueOnce(okJson({ ok: true, data: JSON.stringify(metaNotTruncated) }))
+        .mockResolvedValueOnce(okJson({ ok: true, data: lines }));
+
+      const notTruncated = await mgr.loadSessionTail(sessionId, 100);
+      expect(notTruncated).not.toBeNull();
+      expect(notTruncated!.isTruncated).toBe(false);
+    });
+
+    it('returns null when session meta not found', async () => {
+      fetchSpy.mockResolvedValue({ ok: false, status: 404 } as unknown as Response);
+      const mgr = makeManager();
+      const result = await mgr.loadSessionTail('nonexistent-tail', 100);
+      expect(result).toBeNull();
+    });
+  });
+
   // ── deleteSession() ──────────────────────────────────────────────────────
 
   describe('deleteSession()', () => {

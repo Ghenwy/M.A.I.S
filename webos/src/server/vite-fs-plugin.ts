@@ -28,6 +28,7 @@ import {
   handleFsList,
   handleFsRaw,
   handleFsRead,
+  handleFsReadTail,
   handleFsStat,
 } from './capabilities/filesystem-read/router';
 import { createFilesystemWriteHandlers } from './capabilities/filesystem-write/router';
@@ -191,6 +192,7 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/fs/stat', handleFsStat],
   ['/api/fs/exists', handleFsExists],
   ['/api/fs/batch-read', handleFsBatchRead],
+  ['/api/fs/read-tail', handleFsReadTail],
   ['/api/csrf-token', async (ctx) => {
     // H-01: generate rotating token bound to 'webos-local' synthetic session.
     // H-02: do NOT expose token in JSON body.

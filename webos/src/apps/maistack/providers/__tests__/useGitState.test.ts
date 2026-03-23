@@ -34,7 +34,7 @@ describe('useGitState', () => {
       createBranch: vi.fn()
     };
 
-    (ShellGitAdapter as any).mockImplementation(function() { return mockAdapter; });
+    vi.mocked(ShellGitAdapter).mockImplementation(function() { return mockAdapter; });
   });
 
   afterEach(() => {

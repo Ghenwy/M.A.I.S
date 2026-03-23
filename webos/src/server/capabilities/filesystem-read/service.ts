@@ -83,6 +83,21 @@ export async function batchReadTextFiles(paths: string[]): Promise<BatchReadEntr
   );
 }
 
+/**
+ * Read the last N lines of a text file efficiently.
+ * Returns lines array (no trailing empty line). Returns [] if file empty.
+ */
+export async function readTailLines(filePath: string, lines: number): Promise<Result<string[]>> {
+  try {
+    const content = await fsp.readFile(filePath, 'utf-8');
+    const allLines = content.split('\n').filter((l) => l.trim().length > 0);
+    const tail = allLines.slice(Math.max(0, allLines.length - lines));
+    return ok(tail);
+  } catch (error) {
+    return err(capabilityError('FS_NOT_FOUND', 404, String(error), { path: filePath }));
+  }
+}
+
 export async function readRawFile(filePath: string): Promise<
   Result<{ stat: fs.Stats; contentType: string; stream: fs.ReadStream }>
 > {
