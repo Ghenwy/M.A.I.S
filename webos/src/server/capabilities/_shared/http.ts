@@ -219,10 +219,10 @@ function extractCsrfFromCookie(cookieHeader?: string | string[]): string | null 
 
 /**
  * Validate token format (basic structure check).
- * Expected format: 72 hex characters (16 + 48 + 8).
+ * Expected format: 80 hex characters (16 timestamp + 48 random + 16 userHash prefix).
  */
 function isValidTokenFormat(token: string): boolean {
-  return /^[a-f0-9]{72}$/.test(token);
+  return /^[a-f0-9]{80}$/.test(token);
 }
 
 /**
