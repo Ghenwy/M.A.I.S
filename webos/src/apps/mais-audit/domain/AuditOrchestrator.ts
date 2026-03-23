@@ -113,6 +113,7 @@ export class AuditOrchestrator {
     let healthScore: HealthScore | undefined;
     let llmAnalysis: GapAnalysis | undefined;
     let reportPath: string | undefined;
+    let llmError: string | undefined;
 
     try {
       // Phase 1: Fetch existing API data (parallel)
@@ -306,8 +307,20 @@ export class AuditOrchestrator {
             }
           }
         } catch (error) {
-          console.error('LLM analysis failed:', error);
-          // Continue without LLM analysis
+          const llmErrorMessage = error instanceof Error
+            ? error.message
+            : String(error);
+          llmError = llmErrorMessage;
+          console.error('LLM analysis failed:', llmErrorMessage);
+
+          this.emitProgress({
+            runId,
+            phase: 'llm',
+            progress: 80,
+            message: `LLM analysis failed: ${llmErrorMessage}`,
+            timestamp: new Date().toISOString()
+          });
+          // Continue without LLM analysis -- error surfaced via progress and result
         }
       }
 
@@ -348,7 +361,10 @@ export class AuditOrchestrator {
         findings,
         llmAnalysis,
         reportPath,
-        qualityData
+        qualityData,
+        error: llmError
+          ? `LLM analysis failed: ${llmError}`
+          : undefined
       };
 
     } catch (error) {

@@ -30,7 +30,6 @@
     LLMAdapter,
     SchedulerAdapter,
     StorageAdapter,
-    WebSocketAdapter,
     QualityAdapter,
     SecurityAdapter
   } from './adapters/index';
@@ -61,7 +60,6 @@
 
   // Orchestrator (initialized on mount)
   let orchestrator: AuditOrchestrator | null = null;
-  let wsAdapter: WebSocketAdapter | null = null;
 
   // Panel cache for lazy loading — { default: any } matches Svelte's dynamic component shape
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,14 +95,6 @@
     const storageAdapter = new StorageAdapter();
     const qualityAdapter = new QualityAdapter();
     const securityAdapter = new SecurityAdapter();
-    wsAdapter = new WebSocketAdapter();
-
-    // Connect WebSocket
-    try {
-      await wsAdapter.connect();
-    } catch (err) {
-      console.warn('[MaisAudit] WebSocket connection failed, will use polling fallback');
-    }
 
     // Create orchestrator with all 7 ports
     orchestrator = new AuditOrchestrator(
@@ -146,7 +136,6 @@
 
   onDestroy(() => {
     unsubTheme();
-    wsAdapter?.disconnect();
   });
 
   // Run audit action

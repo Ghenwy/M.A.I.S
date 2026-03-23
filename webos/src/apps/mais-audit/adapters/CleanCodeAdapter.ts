@@ -13,6 +13,7 @@ import type {
   CleanCodeTrendResponse,
   Finding
 } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 /**
  * CleanCodeAdapter
@@ -33,7 +34,7 @@ export class CleanCodeAdapter implements CleanCodePort {
    */
   async getHealth(): Promise<CleanCodeHealthResponse['data']> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/cleancode/health`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/cleancode/health`, {
         headers: { 'Content-Type': 'application/json' }
       });
 
@@ -86,7 +87,7 @@ export class CleanCodeAdapter implements CleanCodePort {
       if (filters?.pageSize) params.set('pageSize', String(filters.pageSize));
 
       const url = `${this.baseUrl}/api/cleancode/violations${params.toString() ? '?' + params.toString() : ''}`;
-      const response = await fetch(url, {
+      const response = await fetchWithCsrf(url, {
         headers: { 'Content-Type': 'application/json' }
       });
 
@@ -113,7 +114,7 @@ export class CleanCodeAdapter implements CleanCodePort {
    */
   async getProfiles(): Promise<CleanCodeProfilesResponse['data']> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/cleancode/profiles`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/cleancode/profiles`, {
         headers: { 'Content-Type': 'application/json' }
       });
 
@@ -140,7 +141,7 @@ export class CleanCodeAdapter implements CleanCodePort {
    */
   async getTrend(period: '7d' | '30d'): Promise<CleanCodeTrendResponse['data']> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/cleancode/trend?period=${period}`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/cleancode/trend?period=${period}`, {
         headers: { 'Content-Type': 'application/json' }
       });
 

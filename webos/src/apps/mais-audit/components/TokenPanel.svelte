@@ -7,6 +7,9 @@
    * - GET /api/token/file-ages
    * - GET /api/token/usage-trends
    * - POST /api/token/snapshot
+   *
+   * TODO(P3): Refactor to use TokenAdapter instead of direct endpoint calls.
+   * This component bypasses the hexagonal adapter layer (AP-FRONT-HEX-001).
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';

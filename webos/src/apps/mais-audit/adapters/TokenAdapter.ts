@@ -10,6 +10,7 @@
 
 import type { TokenPort } from '../domain/ports';
 import type { TokenHealthCalculated } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 /**
  * Safe division: returns fallback when denominator is zero.
@@ -173,7 +174,7 @@ export class TokenAdapter implements TokenPort {
    */
   async createSnapshot(): Promise<{ ok: boolean; path: string }> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/snapshot`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/snapshot`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -196,7 +197,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchFileAges(): Promise<Record<string, FileAgeCategory> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/file-ages`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/file-ages`, {
         headers: { 'Content-Type': 'application/json' }
       });
       if (!response.ok) return null;
@@ -209,7 +210,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchUsageTrends(period: string): Promise<UsageTrendResponse['data'] | null> {
     try {
-      const response = await fetch(
+      const response = await fetchWithCsrf(
         `${this.baseUrl}/api/token/usage-trends?period=${period}`,
         { headers: { 'Content-Type': 'application/json' } }
       );
@@ -223,7 +224,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchAuditStatus(): Promise<AuditStatusResponse['data'] | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/audit-status`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/audit-status`, {
         headers: { 'Content-Type': 'application/json' }
       });
       if (!response.ok) return null;
