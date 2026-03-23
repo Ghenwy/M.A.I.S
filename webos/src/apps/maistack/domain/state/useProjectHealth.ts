@@ -44,10 +44,25 @@ export async function fetchProjectHealth(): Promise<HealthState> {
     }
 
     const json = await res.json();
+    // API wraps response: { ok, data: { score, grade, dimensions: Record<string,number> } }
+    // Each dimension is scored 0–25 (4 × 25 = 100 total). Normalize to 0–100 for bar rendering.
+    const payload = json.data ?? json;
+    const rawDims = payload.dimensions ?? {};
+    const DIM_MAX = 25;
+    const dimensions: HealthDimension[] = Array.isArray(rawDims)
+      ? rawDims
+      : Object.entries(rawDims as Record<string, number>).map(([name, raw]) => {
+          const pct = Math.round((raw / DIM_MAX) * 100);
+          return {
+            name,
+            score: pct,
+            grade: pct >= 90 ? 'A' : pct >= 75 ? 'B' : pct >= 60 ? 'C' : 'D',
+          };
+        });
     cachedHealth = {
-      score: json.score ?? 0,
-      grade: json.grade ?? 'N/A',
-      dimensions: Array.isArray(json.dimensions) ? json.dimensions : [],
+      score: payload.score ?? 0,
+      grade: payload.grade ?? 'N/A',
+      dimensions,
       timestamp: Date.now(),
     };
     cacheTimestamp = Date.now();

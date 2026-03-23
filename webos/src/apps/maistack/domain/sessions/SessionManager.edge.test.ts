@@ -251,7 +251,7 @@ describe('SessionManager edge cases', () => {
   // ── saveMessage() - network failure ──────────────────────────────────────
 
   describe('saveMessage() - network failure', () => {
-    it('should resolve even if server returns 500 on append (no response checking)', async () => {
+    it('should throw when server returns 500 on append (enables retry logic)', async () => {
       // Arrange
       const sessionId = 'sess-500-append';
       const msg: Message = {
@@ -262,18 +262,13 @@ describe('SessionManager edge cases', () => {
         conversationId: sessionId,
       };
 
-      // fetchWithCsrf is mocked to call fetch()
-      // When fetch() resolves to 500, appendRaw does not check response.ok
-      // so it completes silently
-      fetchSpy.mockResolvedValueOnce(failJson(500)); // appendRaw
-      fetchSpy.mockResolvedValueOnce(failJson(500)); // loadMeta (also returns null on 500)
+      // appendRaw now checks response.ok and throws on failure,
+      // allowing retryAsync to retry the operation.
+      fetchSpy.mockResolvedValueOnce(failJson(500)); // appendRaw → throws
 
-      // Act — should not throw (appendRaw ignores response)
+      // Act & Assert — must throw so retryAsync can handle it
       const mgr = makeManager();
-      await mgr.saveMessage(sessionId, msg);
-
-      // Assert
-      expect(fetchSpy).toHaveBeenCalled();
+      await expect(mgr.saveMessage(sessionId, msg)).rejects.toThrow('appendRaw failed');
     });
 
     it('should propagate network timeout errors from appendRaw', async () => {
