@@ -125,13 +125,17 @@ export class EngineEventProcessor {
       console.warn('[EngineEventProcessor] save failed:', e)
     );
 
-    // Persist Claude CLI session ID if present
+    // Persist Claude CLI session ID if present or changed (covers auto-retry + fork scenarios).
     if (event.sessionId) {
       const idx = sessions.findIndex((s) => s.id === activeSessionId);
-      if (idx !== -1 && !sessions[idx].claudeSessionId) {
-        this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e) =>
-          console.warn('[EngineEventProcessor] meta update failed:', e)
-        );
+      if (idx !== -1) {
+        const stored = sessions[idx].claudeSessionId;
+        if (!stored || stored !== event.sessionId) {
+          // Re-persist when session ID is new or changed (needed after auto-retry or mode-change fork).
+          this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e: unknown) =>
+            console.warn('[EngineEventProcessor] meta update failed:', e)
+          );
+        }
       }
     }
   }
