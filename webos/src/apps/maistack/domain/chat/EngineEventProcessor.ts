@@ -7,6 +7,7 @@ import type { Message } from './Message';
 import type { SessionManager } from '../sessions/SessionManager';
 import type { SessionMeta } from '../sessions/SessionManager';
 import type { ChatEvent } from './ChatEngine';
+import { retryAsync } from '../persistence/RetryWriter';
 
 export interface ProcessorState {
   messages: Message[];
@@ -16,6 +17,8 @@ export interface ProcessorState {
 
 export interface EventProcessorDeps {
   sessionManager: SessionManager;
+  /** Called when a persistence operation fails after all retries. */
+  onPersistenceError?: (op: string, error: unknown) => void;
 }
 
 /**
@@ -120,10 +123,12 @@ export class EngineEventProcessor {
       return;
     }
 
-    // Persist message
-    this.deps.sessionManager.saveMessage(activeSessionId, event.message).catch((e) =>
-      console.warn('[EngineEventProcessor] save failed:', e)
-    );
+    // Persist message (with retry)
+    const msg = event.message;
+    retryAsync(() => this.deps.sessionManager.saveMessage(activeSessionId, msg)).catch((e) => {
+      console.debug('[EngineEventProcessor] save failed after retries:', e);
+      this.deps.onPersistenceError?.('save', e);
+    });
 
     // Persist Claude CLI session ID if present or changed (covers auto-retry + fork scenarios).
     if (event.sessionId) {
@@ -132,9 +137,13 @@ export class EngineEventProcessor {
         const stored = sessions[idx].claudeSessionId;
         if (!stored || stored !== event.sessionId) {
           // Re-persist when session ID is new or changed (needed after auto-retry or mode-change fork).
-          this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: event.sessionId }).catch((e: unknown) =>
-            console.warn('[EngineEventProcessor] meta update failed:', e)
-          );
+          const newSessionId = event.sessionId;
+          retryAsync(() =>
+            this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: newSessionId })
+          ).catch((e: unknown) => {
+            console.debug('[EngineEventProcessor] meta update failed after retries:', e);
+            this.deps.onPersistenceError?.('meta-update', e);
+          });
         }
       }
     }

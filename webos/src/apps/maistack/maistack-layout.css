@@ -31,6 +31,36 @@
   min-height: 0;
 }
 
+/* Persistence warning banner — shown when saveMessage/updateMeta fails after retries */
+.persistence-warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--os-warning-bg, #FEF9C3);
+  color: var(--os-warning-text, #78350F);
+  border-bottom: 1px solid var(--os-warning-border, #FDE68A);
+  font-size: 12px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+.persistence-warning button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.persistence-warning button:hover {
+  opacity: 1;
+}
+
 /* Tab bar — sits between MaiStackHeader and maistack-body, hidden when single tab */
 .maistack-tabbar {
   flex-shrink: 0;

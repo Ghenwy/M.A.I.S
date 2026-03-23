@@ -58,6 +58,7 @@
   } from './domain/useMaiStackEffects';
   import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
   import { enqueue, dequeue, canEnqueue } from './domain/queue/MessageQueue';
+  import { recoverSessionId } from './domain/sessions/SessionIdRecovery';
 
   interface Props {
     bus: EventBus;
@@ -106,7 +107,12 @@
   // One ChatEngine + EngineEventProcessor per tab; provider is shared + swappable.
   const tabManager = new TabManager({
     createEngine: () => new ChatEngine(provider),
-    createEventProcessor: () => new EngineEventProcessor({ sessionManager: sessionMgr }),
+    createEventProcessor: () => new EngineEventProcessor({
+      sessionManager: sessionMgr,
+      onPersistenceError: (op, _err) => {
+        persistenceWarning = `Could not save ${op === 'save' ? 'message' : 'session data'} — retries exhausted. Check server status.`;
+      },
+    }),
   });
   const _rootTab = tabManager.createRootTab();
   let tabs = $state<ConversationTab[]>([_rootTab]);
@@ -119,6 +125,7 @@
   let activeSessionId = $state<string | null>(null);
   let streamingMessageId = $state<string | null>(null);
   let chatError = $state<string | null>(null);
+  let persistenceWarning = $state<string | null>(null);
   let loadingSession = $state(false);
 
   // Run panel + Session browser
@@ -236,7 +243,21 @@
           sessions = synced.sessions;
           tabs = synced.tabs;
         } else if (!event.sessionId) {
-          console.warn('[MaiStack] message:done missing sessionId - next send will start fresh. convId:', event.conversationId);
+          // P0-2: Attempt recovery of claudeSessionId from fallback sources before surfacing error.
+          const recoveredId = recoverSessionId({
+            tabClaudeSessionId: tab?.claudeSessionId,
+            sessionMeta: sessions.find((s) => s.id === activeSessionId),
+          });
+          if (recoveredId && activeSessionId) {
+            const recoveredEvent = { ...event, sessionId: recoveredId };
+            const synced = syncSessionOnMessageDone(recoveredEvent, tab, tabs, sessions, activeSessionId, permissionMode);
+            sessions = synced.sessions;
+            tabs = synced.tabs;
+            console.debug('[MaiStack] P0-2: recovered claudeSessionId from fallback:', recoveredId, 'convId:', event.conversationId);
+          } else {
+            chatError = 'Session context lost \u2014 the next message may start a fresh conversation. Please check server status.';
+            console.warn('[MaiStack] P0-2: could not recover claudeSessionId \u2014 next send will start fresh. convId:', event.conversationId);
+          }
         }
       }
     });
@@ -270,6 +291,10 @@
     );
     sessions = result.sessions;
     activeSessionId = result.activeSessionId;
+    // P0-1: Persist last active session for auto-restore on page reload.
+    if (result.activeSessionId) {
+      SettingsService.set('maistack.lastActiveSessionId', result.activeSessionId);
+    }
     // Keep the active tab's sessionId in sync with the MaiStack session.
     const tab = tabs.find((t) => t.id === activeTabId);
     if (tab && result.activeSessionId) {
@@ -291,6 +316,10 @@
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
+      // P0-1: Persist last active session for auto-restore on page reload.
+      if (result.activeSessionId) {
+        SettingsService.set('maistack.lastActiveSessionId', result.activeSessionId);
+      }
       // Sync root tab sessionId + reset claudeSessionId for fork correctness (BUG-001/BUG-002)
       const rootTab = tabs[0];
       if (rootTab && result.activeSessionId) {
@@ -323,6 +352,10 @@
       if (result) {
         sessions = result.sessions;
         activeSessionId = result.activeSessionId;
+        // P0-1: Persist last active session for auto-restore on page reload.
+        if (result.activeSessionId) {
+          SettingsService.set('maistack.lastActiveSessionId', result.activeSessionId);
+        }
         // Sync root tab sessionId so fork button works after session load (BUG-001)
         const rootTab = tabs[0];
         if (rootTab && result.activeSessionId) {
@@ -478,8 +511,9 @@
       }
 
       await engine.sendMessage(text, convId, sendOpts);
-    } catch {
+    } catch (e) {
       // ChatEngine emits message:error event; reset compact state on failure
+      console.debug('[MaiStack] sendMessage threw unexpectedly:', e);
       compactPending = false;
     }
   }
@@ -562,9 +596,14 @@
       );
       sessions = result.sessions;
       activeSessionId = result.activeSessionId;
-      if (activeSessionId === null) messages = [];
-    } catch {
+      if (activeSessionId === null) {
+        messages = [];
+        // P0-1: Clear persisted last active session so reload does not attempt to restore deleted session.
+        SettingsService.set('maistack.lastActiveSessionId', '');
+      }
+    } catch (e) {
       // Delete failed: non-blocking, user can retry (best-effort cleanup)
+      console.debug('[MaiStack] deleteSession failed for session:', sessionId, e);
     }
   }
 
@@ -594,6 +633,11 @@
     } catch {
       // Session list failed: start with empty list (graceful degradation)
       sessions = [];
+    }
+    // P0-1: Auto-restore last active session after page reload.
+    const lastActiveId = SettingsService.getSync('maistack.lastActiveSessionId') as string | null;
+    if (lastActiveId && sessions.some((s) => s.id === lastActiveId)) {
+      await handleLoadSession(lastActiveId);
     }
     // Fetch git branch for footer metrics (non-blocking, best-effort)
     gitBranch = await fetchGitBranch(MAIS_ROOT);
@@ -661,6 +705,12 @@
     </div>
 
     <div class="maistack-body">
+      {#if persistenceWarning}
+        <div class="persistence-warning" role="alert">
+          <span>{persistenceWarning}</span>
+          <button onclick={() => (persistenceWarning = null)} aria-label="Dismiss warning">✕</button>
+        </div>
+      {/if}
       {#key activeTabId}
         <ChatPanel
           {messages}

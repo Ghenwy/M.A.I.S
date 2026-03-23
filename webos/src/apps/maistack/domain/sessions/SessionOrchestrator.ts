@@ -6,6 +6,7 @@
 import type { SessionManager } from './SessionManager';
 import type { SessionMeta } from './SessionManager';
 import type { ChatEngine } from '../chat/ChatEngine';
+import { retryAsync } from '../persistence/RetryWriter';
 
 export interface SessionOrchestratorDeps {
   sessionManager: SessionManager;
@@ -102,9 +103,9 @@ export class SessionOrchestrator {
       s.id === sessionId ? { ...s, title } : s
     );
 
-    // Async persist - don't await
-    sessionManager.updateMeta(sessionId, { title }).catch((e) =>
-      console.warn('[SessionOrchestrator] rename failed:', e)
+    // Async persist with retry - don't await
+    retryAsync(() => sessionManager.updateMeta(sessionId, { title })).catch((e) =>
+      console.debug('[SessionOrchestrator] rename failed after retries:', e)
     );
 
     return { sessions, activeSessionId: currentState.activeSessionId };
@@ -134,9 +135,9 @@ export class SessionOrchestrator {
         return b.updatedAt - a.updatedAt;
       });
 
-    // Async persist - don't await
-    sessionManager.updateMeta(sessionId, { favorite: newFav }).catch((e) =>
-      console.warn('[SessionOrchestrator] favorite failed:', e)
+    // Async persist with retry - don't await
+    retryAsync(() => sessionManager.updateMeta(sessionId, { favorite: newFav })).catch((e) =>
+      console.debug('[SessionOrchestrator] favorite failed after retries:', e)
     );
 
     return { sessions, activeSessionId: currentState.activeSessionId };
@@ -187,9 +188,9 @@ export class SessionOrchestrator {
         : s
     );
 
-    // Async persist - don't await
-    sessionManager.updateMeta(conversationId, { title: titlePreview }).catch((e) =>
-      console.warn('[SessionOrchestrator] title update failed:', e)
+    // Async persist with retry - don't await
+    retryAsync(() => sessionManager.updateMeta(conversationId, { title: titlePreview })).catch((e) =>
+      console.debug('[SessionOrchestrator] title update failed after retries:', e)
     );
 
     return { sessions, activeSessionId: currentState.activeSessionId };

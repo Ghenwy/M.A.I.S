@@ -349,6 +349,10 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
       await this.sleep(BACKGROUND_POLL_MS, signal);
     }
+
+    if (watcher.didTimeout()) {
+      console.debug('[ClaudeCLIAdapter] background watcher timed out for session:', sessionId);
+    }
   }
 
   private async readSessionLogRecords(sessionId: string): Promise<SessionLogRecord[]> {

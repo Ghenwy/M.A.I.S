@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 10:36 UTC                                                                   Total Commits: 636  
+|  Generated: 2026-03-23 13:02 UTC                                                                   Total Commits: 637  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 636 commits | 218 features | 184 fixes | Last: 22 mar 2026
+[R] 637 commits | 218 features | 185 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    70 commits  (10.0/day)
-|     Last 30d:  589 commits  (19.6/day)
-|     Last 90d:  636 commits  (7.1/day)
+|     Last 7d:    71 commits  (10.1/day)
+|     Last 30d:  590 commits  (19.7/day)
+|     Last 90d:  637 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -50,7 +50,7 @@
 |   [f0b3e118] 16/03 - feat(webos): desktop context menus + icon drag & drop with persistence
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |
-|   [!] FIX (24)
+|   [!] FIX (25)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -76,6 +76,7 @@
 |   [3b3bd234] 16/03 - fix(skills): expand mais-critical-memory triggers ES+EN — v1.1 ready
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
+|   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
@@ -212,7 +213,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 219/1000
+|                                   Auto-generated from git log | Lines: 220/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

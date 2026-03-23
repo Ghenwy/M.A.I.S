@@ -3,6 +3,7 @@
 
 import type { Message } from '../chat/Message';
 import { randomUUID } from '../../utils/uuid';
+import { MetaWriteQueue } from './MetaWriteQueue';
 
 export interface SessionMeta {
   id: string;
@@ -31,6 +32,8 @@ const FS_API_BASE = '/api/fs';
 const SESSIONS_SUBPATH = 'webos/src/apps/maistack/sessions';
 
 export class SessionManager {
+  private readonly metaQueue = new MetaWriteQueue();
+
   constructor(private readonly maisRoot: string) {}
 
   private sessionPath(sessionId: string): string {
@@ -64,17 +67,19 @@ export class SessionManager {
     const line = JSON.stringify(message) + '\n';
     await this.appendRaw(this.sessionPath(sessionId), line);
 
-    // Update meta
-    const meta = await this.loadMeta(sessionId);
-    if (meta) {
-      meta.updatedAt = Date.now();
-      meta.messageCount += 1;
-      // Use first user message as title if still generic
-      if (message.role === 'user' && meta.messageCount === 1) {
-        meta.title = message.content.slice(0, 60) + (message.content.length > 60 ? '...' : '');
+    // Serialize meta updates to prevent race conditions
+    await this.metaQueue.enqueue(sessionId, async () => {
+      const meta = await this.loadMeta(sessionId);
+      if (meta) {
+        meta.updatedAt = Date.now();
+        meta.messageCount += 1;
+        // Use first user message as title if still generic
+        if (message.role === 'user' && meta.messageCount === 1) {
+          meta.title = message.content.slice(0, 60) + (message.content.length > 60 ? '...' : '');
+        }
+        await this.writeMeta(meta);
       }
-      await this.writeMeta(meta);
-    }
+    });
   }
 
   async loadSession(sessionId: string): Promise<Session | null> {
@@ -135,9 +140,12 @@ export class SessionManager {
   }
 
   async updateMeta(sessionId: string, patch: Partial<SessionMeta>): Promise<void> {
-    const meta = await this.loadMeta(sessionId);
-    if (!meta) return;
-    await this.writeMeta({ ...meta, ...patch, id: meta.id });
+    await this.metaQueue.enqueue(sessionId, async () => {
+      const meta = await this.loadMeta(sessionId);
+      if (meta) {
+        await this.writeMeta({ ...meta, ...patch, id: meta.id });
+      }
+    });
   }
 
   private async loadMeta(sessionId: string): Promise<SessionMeta | null> {
