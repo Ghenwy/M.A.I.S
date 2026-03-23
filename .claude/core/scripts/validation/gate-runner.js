@@ -22,6 +22,7 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const logger = require('../../utils/logger');
 
 const EXIT = {
   SUCCESS: 0,
@@ -514,13 +515,13 @@ async function main() {
   }
 
   if (!params.plan) {
-    console.error('ERROR: --plan is required');
-    console.error('Usage: node gate-runner.js --plan <PATH>');
+    logger.error('ERROR: --plan is required');
+    logger.error('Usage: node gate-runner.js --plan <PATH>');
     process.exit(1);
   }
 
   if (!fs.existsSync(params.plan)) {
-    console.error(`ERROR: Plan file not found: ${params.plan}`);
+    logger.error(`ERROR: Plan file not found: ${params.plan}`);
     process.exit(1);
   }
 
@@ -528,7 +529,7 @@ async function main() {
     const code = await run(params);
     process.exit(code);
   } catch (e) {
-    console.error(`ERROR: ${e.message}`);
+    logger.error(`ERROR: ${e.message}`);
     process.exit(1);
   }
 }

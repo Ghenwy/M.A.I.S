@@ -18,6 +18,7 @@ const crypto = require('crypto');
 
 // Import shared utilities
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 const DEFAULT_SEQUENCE_FILE = '.claude/Framework/commands/mais_analyst_debug/.sequence';
 const DEFAULT_SEQUENCE = { last_sequence: 0, by_project: {}, updated: null };
@@ -198,9 +199,9 @@ function main() {
       console.log(JSON.stringify(output));
     } else {
       if (output.success === false) {
-        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+        logger.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log(`[OK] ${JSON.stringify(output)}`);
+        logger.info(`[OK] ${JSON.stringify(output)}`);
       }
     }
 

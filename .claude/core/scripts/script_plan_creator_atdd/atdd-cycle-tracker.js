@@ -21,6 +21,7 @@ const path = require('path');
 // Import shared utilities
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 const { getFrameworkRoot } = require('../shared/project-root');
+const logger = require('../../utils/logger');
 
 // Constants
 const STATES = {
@@ -435,9 +436,9 @@ function main() {
       console.log(JSON.stringify(output));
     } else {
       if (output.success === false) {
-        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+        logger.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log(`[OK] ${JSON.stringify(output)}`);
+        logger.info(`[OK] ${JSON.stringify(output)}`);
       }
     }
 
@@ -452,7 +453,7 @@ function main() {
     if (args.output === 'json') {
       console.log(JSON.stringify(output));
     } else {
-      console.error(`[ERROR] ${output.error}: ${output.message}`);
+      logger.error(`[ERROR] ${output.error}: ${output.message}`);
     }
 
     process.exit(1);

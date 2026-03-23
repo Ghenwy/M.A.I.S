@@ -16,6 +16,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -382,7 +383,7 @@ if (require.main === module) {
   try {
     main();
   } catch (error) {
-    console.error('[ERROR]', error.message);
+    logger.error('[ERROR]', error.message);
     process.exit(1);
   }
 }

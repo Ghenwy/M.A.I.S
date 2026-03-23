@@ -17,6 +17,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const logger = require('../../utils/logger');
 
 const MATRIX_PATH = path.join(__dirname, '../../../templates/schemas/specs/stack-compatibility-matrix.json');
 
@@ -29,7 +30,7 @@ function loadMatrix() {
     const data = fs.readFileSync(MATRIX_PATH, 'utf8');
     return JSON.parse(data);
   } catch (e) {
-    console.error('ERROR: Cannot load stack-compatibility-matrix.json');
+    logger.error('ERROR: Cannot load stack-compatibility-matrix.json');
     console.error('Path:', MATRIX_PATH);
     process.exit(2);
   }
@@ -224,7 +225,7 @@ EXIT CODES:
   const outputIndex = args.indexOf('--output');
 
   if (stackIndex === -1 || !args[stackIndex + 1]) {
-    console.error('ERROR: --stack is required');
+    logger.error('ERROR: --stack is required');
     process.exit(2);
   }
 

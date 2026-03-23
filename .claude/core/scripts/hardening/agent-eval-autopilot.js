@@ -19,6 +19,7 @@ const { readJson, ensureDir } = require('../shared/file-utils');
 const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
 const { nowIso, parseCommonArgs } = require('./hardening-utils');
 const lib = require('./agent-eval-lib');
+const logger = require('../../utils/logger');
 
 // ============================================================
 // CONSTANTS
@@ -516,7 +517,7 @@ function writeSummaryOutput(args, generated, onlyIteration, agents, iter4, criti
     if (fs.existsSync(mdPath)) {
       process.stdout.write(fs.readFileSync(mdPath, 'utf8'));
     } else {
-      console.log('[INFO] No markdown report available. Run full evaluation first.');
+      logger.info('[INFO] No markdown report available. Run full evaluation first.');
     }
     return;
   }
