@@ -50,57 +50,92 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   ): AsyncIterable<StreamChunk> {
     const abortController = new AbortController();
     this.abortControllers.set(conversationId, abortController);
-    const parser = new CliStreamParser();
-    const args = this.buildCliArgs(message, opts);
 
     // Safety timeout — abort after session max
     const timeoutId = setTimeout(() => abortController.abort(), MAX_SESSION_MS);
 
+    // Stale-session auto-recovery: attempt 0 uses opts as-is (may include --resume).
+    // If CLI exits non-zero with no content AND a resumeId was sent, attempt 1 retries
+    // silently without --resume. User sees no error — fully transparent recovery.
+    let currentOpts = opts;
+    // Tracks the best session ID seen across attempts — emitted on AbortError/cancel so
+    // the next send can still use --resume instead of starting a fresh session.
+    let lastKnownSessionId: string | undefined;
+
     try {
-      const res = await fetchWithCsrf(SHELL_STREAM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cmd: 'claude', args: args.join('\x00'), cwd: this.cwd }),
-        signal: abortController.signal,
-      });
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const parser = new CliStreamParser();
+        const args = this.buildCliArgs(message, currentOpts);
 
-      if (!res.ok || !res.body) {
-        yield { type: 'error', error: `HTTP ${res.status}: ${res.statusText}` };
-        yield { type: 'done' };
-        return;
-      }
+        const res = await fetchWithCsrf(SHELL_STREAM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cmd: 'claude', args: args.join('\x00'), cwd: this.cwd }),
+          signal: abortController.signal,
+        });
 
-      // Parse SSE stream — results written into the meta holder
-      const meta: { sessionId?: string; endedAt?: number } = {};
-      for await (const chunk of this.parseSseStream(res.body, parser, meta)) {
-        yield chunk;
-      }
+        if (!res.ok || !res.body) {
+          yield { type: 'error', error: `HTTP ${res.status}: ${res.statusText}` };
+          yield { type: 'done' };
+          return;
+        }
 
-      const { sessionId: extractedSessionId, endedAt: streamEndedAt } = meta;
-
-      if (
-        extractedSessionId &&
-        parser.getState().pendingAsyncAgentToolIds.size > 0 &&
-        !abortController.signal.aborted
-      ) {
-        for await (const chunk of this.watchBackgroundSession(
-          extractedSessionId,
-          parser.getState(),
-          streamEndedAt ?? Date.now(),
-          abortController.signal,
-        )) {
+        const meta: { sessionId?: string; endedAt?: number; exitCode?: number; stderrLines: string[] } = { stderrLines: [] };
+        for await (const chunk of this.parseSseStream(res.body, parser, meta)) {
           yield chunk;
         }
+        // Promote to outer scope so AbortError catch can emit it with the done chunk.
+        if (meta.sessionId) lastKnownSessionId = meta.sessionId;
+
+        const hadContent =
+          parser.getState().lastAssistantText.length > 0 ||
+          parser.getState().seenToolUseIds.size > 0;
+
+        // Stale --resume: first attempt, non-zero exit, no content, resumeId was used.
+        // Retry transparently without --resume so user sees no interruption.
+        if (attempt === 0 && meta.exitCode && meta.exitCode !== 0 && !hadContent && currentOpts?.resumeId) {
+          currentOpts = { ...currentOpts, resumeId: undefined, forkSession: undefined };
+          continue;
+        }
+
+        // Unrecoverable exit: surface the error (covers attempt 1 + non-resume failures).
+        if (meta.exitCode && meta.exitCode !== 0 && !hadContent) {
+          const stderrTail = meta.stderrLines.length > 0
+            ? `\n\nLast output:\n${meta.stderrLines.slice(-5).join('\n')}`
+            : '';
+          yield { type: 'error', error: `Claude CLI exited with code ${meta.exitCode}.${stderrTail}` };
+          yield { type: 'done' };
+          return;
+        }
+
+        const { sessionId: extractedSessionId, endedAt: streamEndedAt } = meta;
+
+        if (
+          extractedSessionId &&
+          parser.getState().pendingAsyncAgentToolIds.size > 0 &&
+          !abortController.signal.aborted
+        ) {
+          for await (const chunk of this.watchBackgroundSession(
+            extractedSessionId,
+            parser.getState(),
+            streamEndedAt ?? Date.now(),
+            abortController.signal,
+          )) {
+            yield chunk;
+          }
+        }
+
+        // Optional JSONL enrichment: secondary override for context usage
+        const jsonlSessionId = extractedSessionId ?? currentOpts?.resumeId;
+        yield* this.enrichWithJsonl(jsonlSessionId);
+
+        yield { type: 'done', sessionId: extractedSessionId ?? jsonlSessionId };
+        return;
       }
-
-      // Optional JSONL enrichment: secondary override for context usage
-      const jsonlSessionId = extractedSessionId ?? opts?.resumeId;
-      yield* this.enrichWithJsonl(jsonlSessionId);
-
-      yield { type: 'done', sessionId: extractedSessionId ?? jsonlSessionId };
     } catch (err: unknown) {
       if ((err as { name?: string }).name === 'AbortError') {
-        yield { type: 'done' };
+        // Preserve any session ID captured before cancel so next send can use --resume.
+        yield { type: 'done', sessionId: lastKnownSessionId };
       } else {
         const msg = err instanceof Error ? err.message : String(err);
         yield { type: 'error', error: msg };
@@ -142,7 +177,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   private async *parseSseStream(
     body: ReadableStream<Uint8Array>,
     parser: CliStreamParser,
-    meta: { sessionId?: string; endedAt?: number },
+    meta: { sessionId?: string; endedAt?: number; exitCode?: number; stderrLines: string[] },
   ): AsyncIterable<StreamChunk> {
     const reader = body.getReader();
     const decoder = new TextDecoder();
@@ -173,8 +208,21 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
         if (sseEvent.type === 'stdout' && sseEvent.data) {
           for (const parsed of parser.consumeStdoutObjects(sseEvent.data)) {
-            const sessionId = parser.extractSessionId(parsed);
-            if (sessionId && !meta.sessionId) meta.sessionId = sessionId;
+            // Skip hook system events: their session_id is the hook execution context,
+            // NOT the conversation session ID needed for --resume.
+            // Hook subtypes: hook_started, hook_response, hook_completed, hook_aborted.
+            const evtSubtype = parsed['subtype'] as string | undefined;
+            const isHookEvent =
+              parsed['type'] === 'system' &&
+              typeof evtSubtype === 'string' &&
+              evtSubtype.startsWith('hook_');
+            if (!isHookEvent) {
+              const sessionId = parser.extractSessionId(parsed);
+              // Prefer result event (definitive) over earlier ones.
+              if (sessionId && (!meta.sessionId || parsed['type'] === 'result')) {
+                meta.sessionId = sessionId;
+              }
+            }
             for (const chunk of parser.parseChunks(parsed)) {
               if (chunk.type === 'done') continue;
               yield chunk;
@@ -182,20 +230,38 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           }
         } else if (sseEvent.type === 'exit') {
           meta.endedAt = Date.now();
+          if (typeof sseEvent.code === 'number' && sseEvent.code !== 0) {
+            meta.exitCode = sseEvent.code;
+          }
           break streamLoop;
         } else if (sseEvent.type === 'error') {
           yield { type: 'error', error: sseEvent.error ?? 'Stream error' };
           yield { type: 'done' };
           return;
+        } else if (sseEvent.type === 'stderr' && typeof sseEvent.data === 'string') {
+          // Capture stderr for error diagnostics (non-blocking: does not yield to consumer).
+          // Capped at 50 lines to prevent memory growth in long sessions.
+          meta.stderrLines.push(sseEvent.data);
+          if (meta.stderrLines.length > 50) meta.stderrLines.shift();
         }
-        // sseEvent.type === 'stderr': intentionally suppressed (non-blocking)
       }
     }
 
     // Flush remaining buffered objects after stream ends
     for (const parsed of parser.flushStdoutObjects()) {
-      const sessionId = parser.extractSessionId(parsed);
-      if (sessionId && !meta.sessionId) meta.sessionId = sessionId;
+      // Apply same hook filter as main loop: hook_ subtype events carry the hook execution
+      // context UUID, not the conversation session ID needed for --resume.
+      const flushSubtype = parsed['subtype'] as string | undefined;
+      const isFlushHookEvent =
+        parsed['type'] === 'system' &&
+        typeof flushSubtype === 'string' &&
+        flushSubtype.startsWith('hook_');
+      if (!isFlushHookEvent) {
+        const sessionId = parser.extractSessionId(parsed);
+        if (sessionId && (!meta.sessionId || parsed['type'] === 'result')) {
+          meta.sessionId = sessionId;
+        }
+      }
       for (const chunk of parser.parseChunks(parsed)) {
         if (chunk.type === 'done') continue;
         yield chunk;

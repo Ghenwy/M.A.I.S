@@ -92,9 +92,15 @@ function streamWithPty(
     ptyProcess.onExit(({ exitCode }) => {
       alive = false;
       req.removeListener('close', kill);
-      safeWrite(JSON.stringify({ type: 'exit', code: exitCode ?? 0 }));
-      try { res.end(); } catch { /* already closed */ }
-      resolve();
+      try {
+        safeWrite(JSON.stringify({ type: 'exit', code: exitCode ?? 0 }));
+      } finally {
+        // Guarantee stream close and promise resolution even if safeWrite throws
+        // (e.g., client already disconnected). Without this, the frontend never
+        // receives the exit signal and the parseSseStream loop hangs.
+        try { res.end(); } catch { /* already closed */ }
+        resolve();
+      }
     });
   });
 }
@@ -136,9 +142,12 @@ function streamWithSpawn(
 
     child.on('close', (code: number | null) => {
       req.removeListener('close', cleanup);
-      safeWrite(JSON.stringify({ type: 'exit', code: code ?? 0 }));
-      try { res.end(); } catch { /* already closed */ }
-      resolve();
+      try {
+        safeWrite(JSON.stringify({ type: 'exit', code: code ?? 0 }));
+      } finally {
+        try { res.end(); } catch { /* already closed */ }
+        resolve();
+      }
     });
 
     child.on('error', (err: Error) => {

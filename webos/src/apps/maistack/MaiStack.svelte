@@ -230,10 +230,14 @@
       }
 
       // Sync session state for ClaudeSessionId persistence + permissionMode tracking
-      if (event.type === 'message:done' && event.sessionId && activeSessionId) {
-        const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
-        sessions = synced.sessions;
-        tabs = synced.tabs;
+      if (event.type === 'message:done') {
+        if (event.sessionId && activeSessionId) {
+          const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
+          sessions = synced.sessions;
+          tabs = synced.tabs;
+        } else if (!event.sessionId) {
+          console.warn('[MaiStack] message:done missing sessionId - next send will start fresh. convId:', event.conversationId);
+        }
       }
     });
     return () => {
@@ -323,6 +327,9 @@
         const rootTab = tabs[0];
         if (rootTab && result.activeSessionId) {
           rootTab.sessionId = result.activeSessionId;
+          // Restore claudeSessionId so --resume works correctly after page reload.
+          const loadedMeta = result.sessions.find((s) => s.id === result.activeSessionId);
+          rootTab.claudeSessionId = loadedMeta?.claudeSessionId ?? null;
         }
         realTokenCount = null;
         const session = await sessionMgr.loadSession(sessionId);
