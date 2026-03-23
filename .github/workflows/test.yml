@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   test:
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -37,12 +37,36 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
 
-      - name: Install dependencies
+      - name: Install root dependencies
         run: npm ci
+
+      - name: Install webos dependencies
+        run: npm ci
+        working-directory: webos
+
+      - name: Install agent-lab dependencies
+        run: npm ci
+        working-directory: agent-lab
 
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
+
+      - name: Run webos svelte-check
+        run: npm run check
+        working-directory: webos
+
+      - name: Run agent-lab check
+        run: npm run check
+        working-directory: agent-lab
+
+      - name: Run agent-lab tests
+        run: npm test
+        working-directory: agent-lab
 
       - name: Framework Health Check
         if: always()
@@ -96,12 +120,32 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
 
-      - name: Install dependencies
+      - name: Install root dependencies
         run: npm ci
 
-      - name: Run npm audit (high severity)
+      - name: Install webos dependencies
+        run: npm ci
+        working-directory: webos
+
+      - name: Install agent-lab dependencies
+        run: npm ci
+        working-directory: agent-lab
+
+      - name: Run root npm audit (high severity)
         run: npm audit --audit-level=high
+
+      - name: Run webos npm audit (high severity)
+        run: npm audit --audit-level=high
+        working-directory: webos
+
+      - name: Run agent-lab npm audit (high severity)
+        run: npm audit --audit-level=high
+        working-directory: agent-lab
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@0.28.0
@@ -147,6 +191,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             webos/package-lock.json
+            agent-lab/package-lock.json
 
       - name: Install dependencies
         run: npm ci

@@ -7,8 +7,19 @@ import { shellExecSchema } from './schema';
 
 export const ALLOWED_SHELL_COMMANDS = [
   'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude',
-  'bash', // required for daemon launch (Boot.ts bot-daemon nohup &); localhost-only, CLAUDECODE stripped by service
 ];
+
+export function normalizeShellArgs(args?: string | string[]): string[] {
+  if (!args) {
+    return [];
+  }
+
+  if (Array.isArray(args)) {
+    return args.filter(Boolean);
+  }
+
+  return args.split('\x00').filter(Boolean);
+}
 
 export async function validateShellRequest(ctx: RequestContext) {
   const body = await parseBody(ctx.req);
@@ -43,7 +54,7 @@ export async function validateShellRequest(ctx: RequestContext) {
   return {
     data: {
       cmd: parsed.data.cmd,
-      rawArgs: parsed.data.args || '',
+      args: normalizeShellArgs(parsed.data.args),
       cwd,
       sessionId: parsed.data.sessionId,
     },

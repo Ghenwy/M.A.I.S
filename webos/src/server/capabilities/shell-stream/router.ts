@@ -31,7 +31,7 @@ export function createShellStreamHandler(
     try {
       await streamShell(
         validated.data.cmd,
-        validated.data.rawArgs,
+        validated.data.args,
         validated.data.cwd,
         ctx.res,
         ctx.req

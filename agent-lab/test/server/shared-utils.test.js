@@ -151,9 +151,12 @@ describe('capabilityError()', () => {
 // ============================================================
 
 describe('createCapabilityContext()', () => {
-  function makeReq(headers = {}) {
+  function makeReq(headers = {}, remoteAddress = '127.0.0.1') {
     return {
       get: (name) => headers[name.toLowerCase()] ?? undefined,
+      socket: { remoteAddress },
+      connection: { remoteAddress },
+      ip: remoteAddress,
     };
   }
 
@@ -261,12 +264,20 @@ describe('createCapabilityContext()', () => {
     expect(ctx.workspace_root).toBe('/projects/mais');
   });
 
-  it('should always set policy_verdict to "allow"', () => {
+  it('should set policy_verdict to "allow" for loopback requests', () => {
     // Act
-    const ctx = createCapabilityContext(makeReq({}), '/workspace');
+    const ctx = createCapabilityContext(makeReq({}, '127.0.0.1'), '/workspace');
 
     // Assert
     expect(ctx.policy_verdict).toBe('allow');
+  });
+
+  it('should set policy_verdict to "deny" for non-loopback requests', () => {
+    // Act
+    const ctx = createCapabilityContext(makeReq({}, '203.0.113.10'), '/workspace');
+
+    // Assert
+    expect(ctx.policy_verdict).toBe('deny');
   });
 });
 

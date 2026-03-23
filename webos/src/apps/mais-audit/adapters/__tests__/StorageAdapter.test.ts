@@ -577,16 +577,16 @@ describe('StorageAdapter', () => {
         options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+      mockFetchWithCsrf.mockResolvedValueOnce({
         ok: true,
         status: 200
-      } as unknown as Response));
+      } as unknown as Response);
 
       // Act
       await adapter.saveScheduleConfig(config);
 
       // Assert
-      expect(vi.mocked(global.fetch)).toHaveBeenCalledWith(
+      expect(mockFetchWithCsrf).toHaveBeenCalledWith(
         expect.stringContaining('/api/fs/write'),
         expect.objectContaining({
           method: 'POST',
@@ -605,10 +605,10 @@ describe('StorageAdapter', () => {
         options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
-      vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+      mockFetchWithCsrf.mockResolvedValueOnce({
         ok: false,
         status: 500
-      } as unknown as Response));
+      } as unknown as Response);
 
       // Act & Assert - should not throw
       await expect(adapter.saveScheduleConfig(config)).resolves.toBeUndefined();
@@ -624,7 +624,7 @@ describe('StorageAdapter', () => {
         options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' }
       };
 
-      vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new Error('Network error')));
+      mockFetchWithCsrf.mockRejectedValueOnce(new Error('Network error'));
 
       // Act & Assert - should not throw
       await expect(adapter.saveScheduleConfig(config)).resolves.toBeUndefined();

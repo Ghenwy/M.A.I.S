@@ -16,7 +16,7 @@ test.describe('10 - SSE integration', () => {
     // Arrange: mockAllApis provides a connected SSE event
     // Act: navigate and let the app mount
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: TerminalPane writes initial banner to xterm on mount (confirms app mounted cleanly)
     const content = page.locator(SEL.terminalContent);
@@ -29,7 +29,7 @@ test.describe('10 - SSE integration', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: appendLine writes SSE progress data to xterm which renders it in DOM rows
     const content = page.locator(SEL.terminalContent);
@@ -46,7 +46,7 @@ test.describe('10 - SSE integration', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: all 3 payloads are visible in xterm rows
     const content = page.locator(SEL.terminalContent);
@@ -63,8 +63,8 @@ test.describe('10 - SSE integration', () => {
     // Override benchmark for the second fetch (after done) to return regression data
     // page.route is FIFO — second registration for the same URL takes effect after first is consumed
     let callCount = 0;
-    await page.unroute('/api/eval/benchmark');
-    await page.route('/api/eval/benchmark', async (route) => {
+    await page.unroute('/api/v2/eval/benchmark');
+    await page.route('/api/v2/eval/benchmark', async (route) => {
       callCount++;
       if (callCount === 1) {
         // first call on mount — no regressions
@@ -87,7 +87,7 @@ test.describe('10 - SSE integration', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: score matrix is still rendered after the benchmark re-fetch
     await expect(page.locator(SEL.scoreMatrix)).toBeVisible({ timeout: 10_000 });
@@ -99,7 +99,7 @@ test.describe('10 - SSE integration', () => {
 
     // Act
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: the app remains functional — core UI elements are still visible
     await expect(page.locator(SEL.scoreMatrix)).toBeVisible();
@@ -110,7 +110,7 @@ test.describe('10 - SSE integration', () => {
   test('should survive a page reload with SSE reconnecting cleanly', async ({ page }) => {
     // Arrange: standard mocks in beforeEach cover both initial load and reload
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Act: reload the page to trigger SSE reconnect
     await page.reload();

@@ -7,7 +7,7 @@ test.describe('12 - Accessibility', () => {
     // Arrange: mock all APIs then navigate
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should have non-empty visible labels on all 3 action buttons', async ({ page }) => {

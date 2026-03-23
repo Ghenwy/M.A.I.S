@@ -8,6 +8,43 @@
  * @property {'allow' | 'deny'} policy_verdict
  */
 
+function normalizeRemoteAddress(req) {
+  const forwardedFor = typeof req.get === 'function'
+    ? req.get('x-forwarded-for')
+    : req.headers?.['x-forwarded-for'];
+  if (typeof forwardedFor === 'string' && forwardedFor.trim()) {
+    return forwardedFor.split(',')[0].trim();
+  }
+
+  return (
+    req.socket?.remoteAddress ||
+    req.connection?.remoteAddress ||
+    req.ip ||
+    ''
+  );
+}
+
+function isLoopbackAddress(address) {
+  if (!address) return false;
+  const normalized = String(address).trim().toLowerCase();
+  return (
+    normalized === '127.0.0.1' ||
+    normalized === '::1' ||
+    normalized === 'localhost' ||
+    normalized.startsWith('127.') ||
+    normalized.startsWith('::ffff:127.') ||
+    normalized === '::ffff:7f00:1'
+  );
+}
+
+/**
+ * @param {import('express').Request} req
+ * @returns {boolean}
+ */
+export function isTrustedLocalRequest(req) {
+  return isLoopbackAddress(normalizeRemoteAddress(req));
+}
+
 /**
  * @param {import('express').Request} req
  * @param {string} workspaceRoot
@@ -29,6 +66,6 @@ export function createCapabilityContext(req, workspaceRoot) {
     actor,
     scope: rawScope.split(',').map((item) => item.trim()).filter(Boolean),
     workspace_root: workspaceRoot,
-    policy_verdict: 'allow',
+    policy_verdict: isTrustedLocalRequest(req) ? 'allow' : 'deny',
   };
 }

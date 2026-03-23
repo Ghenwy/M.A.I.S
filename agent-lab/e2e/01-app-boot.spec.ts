@@ -6,7 +6,7 @@ test.describe('01 - App boot', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should load the page without an HTTP error', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('01 - App boot', () => {
 
     // Act: navigate fresh with the error listener in place
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: no console errors were emitted
     expect(consoleErrors).toHaveLength(0);

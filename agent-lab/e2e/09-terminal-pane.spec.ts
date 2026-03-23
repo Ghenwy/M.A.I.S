@@ -7,7 +7,7 @@ test.describe('09 - TerminalPane', () => {
     // Arrange: mock all APIs then navigate to the app
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should render the terminal pane container', async ({ page }) => {

@@ -1,19 +1,20 @@
 import { capabilityError } from '../_shared/errors';
 import { err, ok, type Result } from '../_shared/result';
+import { normalizeShellArgs } from './policy';
 
 export async function executeShell(
   cmd: string,
-  rawArgs: string,
+  args: string[] | string,
   cwd: string
 ): Promise<Result<{ stdout: string; stderr: string; exitCode: number }>> {
   try {
     const { execFile } = await import('node:child_process');
     const result = await new Promise<{ stdout: string; stderr: string; exitCode: number }>((resolve, reject) => {
-      const args = rawArgs.split('\x00').filter(Boolean);
+      const normalizedArgs = normalizeShellArgs(args);
       const { CLAUDECODE, ...cleanEnv } = process.env;
       execFile(
         cmd,
-        args,
+        normalizedArgs,
         {
           cwd,
           timeout: 120_000,
@@ -25,7 +26,8 @@ export async function executeShell(
             reject(error);
             return;
           }
-          resolve({ stdout: stdout || '', stderr: stderr || '', exitCode: error?.code ?? 0 });
+          const exitCode = typeof error?.code === 'number' ? error.code : 0;
+          resolve({ stdout: stdout || '', stderr: stderr || '', exitCode });
         }
       );
     });

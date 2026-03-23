@@ -6,7 +6,7 @@ test.describe('04 - Score matrix', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should make the score matrix container visible', async ({ page }) => {

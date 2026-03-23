@@ -6,7 +6,7 @@ test.describe('06 - Iteration status bar', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should make the IterStatusBar container visible', async ({ page }) => {

@@ -37,6 +37,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             webos/package-lock.json
+            agent-lab/package-lock.json
 
       - name: Install root dependencies
         run: npm ci --prefer-offline --no-audit
@@ -82,6 +83,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             webos/package-lock.json
+            agent-lab/package-lock.json
 
       - name: Install root dependencies
         run: npm ci --prefer-offline --no-audit
@@ -118,10 +120,72 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
+  webos-quality:
+    name: WebOS Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install webos dependencies
+        run: npm ci --prefer-offline --no-audit
+        working-directory: webos
+
+      - name: Run webos svelte-check
+        run: npm run check
+        working-directory: webos
+
+  agent-lab-quality:
+    name: Agent Lab Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci --prefer-offline --no-audit
+
+      - name: Install agent-lab dependencies
+        run: npm ci --prefer-offline --no-audit
+        working-directory: agent-lab
+
+      - name: Run agent-lab check
+        run: npm run check
+        working-directory: agent-lab
+
+      - name: Run agent-lab tests
+        run: npm test
+        working-directory: agent-lab
+
   # FINAL GATE
   test-gate:
     name: Test Gate (All Passed)
-    needs: [unit-tests, e2e-tests]
+    needs: [unit-tests, e2e-tests, webos-quality, agent-lab-quality]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -140,6 +204,22 @@ jobs:
             exit 1
           fi
           echo "E2E tests PASSED"
+
+      - name: Check WebOS quality gates passed
+        run: |
+          if [[ "${{ needs.webos-quality.result }}" != "success" ]]; then
+            echo "WebOS quality gates failed: ${{ needs.webos-quality.result }}"
+            exit 1
+          fi
+          echo "WebOS quality gates PASSED"
+
+      - name: Check Agent Lab quality gates passed
+        run: |
+          if [[ "${{ needs.agent-lab-quality.result }}" != "success" ]]; then
+            echo "Agent Lab quality gates failed: ${{ needs.agent-lab-quality.result }}"
+            exit 1
+          fi
+          echo "Agent Lab quality gates PASSED"
 
       - name: All tests passed
         run: echo "Test gate PASSED"

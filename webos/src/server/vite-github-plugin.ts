@@ -25,8 +25,9 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
-import * as crypto from 'node:crypto';
 import { z } from 'zod';
+import { createCsrfProtection } from './capabilities/_shared/http';
+import { isTrustedLocalRequest } from './capabilities/_shared/trust';
 
 // Use createRequire so TypeScript ESM can load CJS github modules.
 const require = createRequire(import.meta.url);
@@ -128,9 +129,7 @@ function parseBody(req: import('http').IncomingMessage): Promise<Record<string, 
   });
 }
 
-// CSRF protection: same token as fs-plugin for consistency
-const CSRF_TOKEN_GITHUB = crypto.randomBytes(32).toString('hex');
-const CSRF_HEADER = 'x-csrf-token';
+const csrf = createCsrfProtection();
 
 // AP-SEC-010: Zod input validation schemas for POST endpoints
 const createIssueSchema = z.object({
@@ -143,11 +142,7 @@ const createIssueSchema = z.object({
 });
 
 function validateCsrfToken(req: import('http').IncomingMessage): boolean {
-  const headerToken = req.headers[CSRF_HEADER];
-  if (Array.isArray(headerToken)) {
-    return headerToken.some(t => t === CSRF_TOKEN_GITHUB);
-  }
-  return headerToken === CSRF_TOKEN_GITHUB;
+  return csrf.validate(req, 'webos-local').valid;
 }
 
 /**
@@ -276,6 +271,13 @@ export function viteGithubPlugin(): Plugin {
 
         if (!url.pathname.startsWith('/api/github/')) {
           return next();
+        }
+
+        if (!isTrustedLocalRequest(req)) {
+          return sendJSON(res, {
+            ok: false,
+            error: 'Privileged GitHub routes require a trusted local request',
+          }, 401);
         }
 
         // Load CJS modules on first github request
