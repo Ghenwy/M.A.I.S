@@ -185,7 +185,7 @@ function cmdAuditLog(flags) {
   const tailN = parseInt(flags.tail || AUDIT_TAIL_DEFAULT, 10);
 
   if (!fs.existsSync(AUDIT_PATH)) {
-    console.log('[INFO] No audit log found at:', AUDIT_PATH);
+    logger.info('[INFO] No audit log found at:', AUDIT_PATH);
     return;
   }
 
@@ -332,6 +332,7 @@ async function cmdCommitFreq(flags) {
   let computeCommitFrequency;
   try {
     ({ computeCommitFrequency } = require('./velocity-calculator'));
+const logger = require('../../utils/logger');
   } catch (_) {
     console.error('[ERROR] computeCommitFrequency not available yet.');
     process.exit(1);
@@ -367,7 +368,7 @@ async function cmdPRChecklist(positional, flags) {
   if (flags.json) { console.log(JSON.stringify(result, null, 2)); return; }
   console.log('[pr-checklist] PR #' + result.prNumber + ' | Domains: ' + (result.domains.join(', ') || 'general'));
   if (result.dryRun) { console.log('[DRY-RUN] Checklist (not posted):\n' + result.checklist); }
-  else { console.log('[OK] Checklist posted as comment.'); }
+  else { logger.info('[OK] Checklist posted as comment.'); }
 }
 
 /**
@@ -468,7 +469,7 @@ async function main() {
       break;
 
     default:
-      console.error(`[ERROR] Unknown command: ${command}`);
+      logger.error(`[ERROR] Unknown command: ${command}`);
       printUsage();
       process.exit(1);
   }

@@ -4,6 +4,9 @@ settings.local.json
 # Private commands (local only, not shared)
 .claude/commands/mais_change.md
 
+# MAIS+ framework execution logs from Pino
+.claude/logs/
+
 # Memory files (user-specific data, not shared)
 .claude/Memory/agentMemory.json
 .claude/Memory/agentMemoryLD.json

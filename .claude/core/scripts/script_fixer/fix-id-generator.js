@@ -18,6 +18,7 @@ const path = require('path');
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 const { generateHash } = require('../shared/sequence-manager');
 const { getProjectRoot } = require('../shared/project-root');
+const logger = require('../../utils/logger');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -241,12 +242,12 @@ if (require.main === module) {
     console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
+      logger.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else if (args.command === 'status') {
-      console.log(`[OK] Last sequence: ${result.last_sequence}, Projects: ${result.projects_count}`);
+      logger.info(`[OK] Last sequence: ${result.last_sequence}, Projects: ${result.projects_count}`);
       console.log(JSON.stringify(result.by_project, null, 2));
     } else {
-      console.log(`[OK] Generated FIX-ID: ${result.fix_id}`);
+      logger.info(`[OK] Generated FIX-ID: ${result.fix_id}`);
     }
   }
 

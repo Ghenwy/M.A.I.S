@@ -43,6 +43,7 @@ const {
     getClaudeProjectsDir,
     getProjectSlug,
 } = require('./session-io');
+const logger = require('../../utils/logger');
 
 // ============================================================================
 // CLI
@@ -98,8 +99,8 @@ async function main() {
 
         jsonlPath = findCurrentSessionFile();
         if (!jsonlPath) {
-            console.error('ERROR: Could not auto-detect session file.');
-            console.error('       Please provide a path or set CLAUDE_SESSION_FILE');
+            logger.error('ERROR: Could not auto-detect session file.');
+            logger.error('       Please provide a path or set CLAUDE_SESSION_FILE');
             printUsage();
             process.exit(1);
         }
@@ -109,7 +110,7 @@ async function main() {
         await analyzeSession(jsonlPath, outputPath);
         process.exit(0);
     } catch (error) {
-        console.error(`ERROR: ${error.message}`);
+        logger.error(`ERROR: ${error.message}`);
         process.exit(1);
     }
 }

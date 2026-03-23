@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readJson, writeJson } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const EXECUTOR_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory.json');
@@ -175,12 +176,12 @@ function mergePattern(memory, pattern) {
     // Promote to auto_recoverable if enough success
     if (existing.occurrences >= 3 && existing.known_fixes.length >= 1 && existing.success_rate >= 0.6) {
       existing.auto_recoverable = true;
-      if (verbose) console.log(`[PROMOTE] ${pattern.pattern_id} now auto_recoverable`);
+      if (verbose) logger.info(`[PROMOTE] ${pattern.pattern_id} now auto_recoverable`);
     }
   } else {
     memory.failure_patterns.push(pattern);
     memory.learning_stats.patterns_learned++;
-    if (verbose) console.log(`[NEW] ${pattern.pattern_id}: ${pattern.error_signature}`);
+    if (verbose) logger.info(`[NEW] ${pattern.pattern_id}: ${pattern.error_signature}`);
   }
 }
 
@@ -216,13 +217,13 @@ function parseSessionEntry(line, errors, corrections) {
 function extractFromSessionFile() {
   const sessionFilePath = process.env.CLAUDE_SESSION_FILE;
   if (!sessionFilePath || !fs.existsSync(sessionFilePath)) {
-    console.log('No CLAUDE_SESSION_FILE found or file does not exist');
+    logger.warn('No CLAUDE_SESSION_FILE found or file does not exist');
     return null;
   }
 
   let content;
   try { content = fs.readFileSync(sessionFilePath, 'utf8'); } catch (e) {
-    if (verbose) console.log(`[ERROR] Could not parse session: ${e.message}`);
+    if (verbose) logger.error(`[ERROR] Could not parse session: ${e.message}`);
     return null;
   }
 
@@ -263,7 +264,7 @@ function processSessionFile(file, memory, verbose) {
     for (const pattern of patterns) mergePattern(memory, pattern);
     return patterns.length;
   } catch (e) {
-    if (verbose) console.log(`[SKIP] ${file}: ${e.message}`);
+    if (verbose) logger.error(`[SKIP] ${file}: ${e.message}`);
     return null;
   }
 }
@@ -273,7 +274,7 @@ function processSessionFile(file, memory, verbose) {
  * Main extraction function
  */
 function runExtraction() {
-  console.log('=== MAIS+ Pattern Extractor ===\n');
+  logger.info('=== MAIS+ Pattern Extractor ===\n');
 
   let memory;
   try {
@@ -283,8 +284,8 @@ function runExtraction() {
     memory.sessions_analyzed = memory.sessions_analyzed || 0;
     memory.learning_stats = memory.learning_stats || { patterns_learned: 0, patterns_promoted: 0 };
   } catch (e) {
-    console.error('ERROR: Could not read executor_memory.json');
-    console.error('Creating new memory file...');
+    logger.error('ERROR: Could not read executor_memory.json');
+    logger.error('Creating new memory file...');
     memory = {
       sessions_analyzed: 0,
       failure_patterns: [],
@@ -344,16 +345,16 @@ function runExtraction() {
   memory.sessions_analyzed += sessionsProcessed;
 
   // Summary
-  console.log(`Sessions processed: ${sessionsProcessed}`);
-  console.log(`Patterns extracted: ${patternsExtracted}`);
-  console.log(`Total patterns: ${memory.failure_patterns.length}`);
-  console.log(`Auto-recoverable: ${memory.failure_patterns.filter(p => p.auto_recoverable).length}`);
+  logger.info(`Sessions processed: ${sessionsProcessed}`);
+  logger.info(`Patterns extracted: ${patternsExtracted}`);
+  logger.info(`Total patterns: ${memory.failure_patterns.length}`);
+  logger.info(`Auto-recoverable: ${memory.failure_patterns.filter(p => p.auto_recoverable).length}`);
 
   if (!dryRun) {
     writeJson(EXECUTOR_MEMORY_PATH, memory);
-    console.log('\nMemory updated.');
+    logger.info('\nMemory updated.');
   } else {
-    console.log('\n[DRY RUN] No changes written.');
+    logger.info('\n[DRY RUN] No changes written.');
   }
 }
 

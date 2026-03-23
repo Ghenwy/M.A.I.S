@@ -39,6 +39,7 @@ const {
     loadMemory,
     saveMemory
 } = require('./memory-utils');
+const logger = require('../../utils/logger');
 
 const {
     compactMemory,
@@ -99,7 +100,7 @@ function main() {
     }
 
     if (args.length < 5) {
-        console.error('ERROR: Missing required arguments');
+        logger.error('ERROR: Missing required arguments');
         printUsage();
         process.exit(1);
     }
@@ -129,7 +130,7 @@ function main() {
         }
         process.exit(0);
     } else {
-        console.error('Failed to write entry');
+        logger.error('Failed to write entry');
         process.exit(1);
     }
 }
@@ -164,7 +165,7 @@ if (require.main === module) {
     try {
         main();
     } catch (error) {
-        console.error('[ERROR]', error.message);
+        logger.error(`[ERROR] ${error.message}`);
         process.exit(1);
     }
 }

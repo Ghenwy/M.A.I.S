@@ -77,6 +77,7 @@ function checkHealth() {
     } catch (error) {
       fileReport.issues.push(`JSON parse error: ${error.message}`);
       fileReport.suggestions.push('Run: node -e "JSON.parse(require(\'fs\').readFileSync(\'path\'))" to debug');
+const logger = require('../../utils/logger');
       report.issues.push(`${filename}: Invalid JSON`);
       report.status = 'unhealthy';
       report.files[filename] = fileReport;
@@ -209,7 +210,7 @@ if (require.main === module) {
   try {
     main();
   } catch (error) {
-    console.error('[ERROR]', error.message);
+    logger.error('[ERROR]', error.message);
     process.exit(1);
   }
 }

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 15:47 UTC                                                                   Total Commits: 642  
+|  Generated: 2026-03-23 17:44 UTC                                                                   Total Commits: 645  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 642 commits | 221 features | 187 fixes | Last: 23 mar 2026
+[R] 645 commits | 221 features | 189 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    76 commits  (10.9/day)
-|     Last 30d:  595 commits  (19.8/day)
-|     Last 90d:  642 commits  (7.1/day)
+|     Last 7d:    79 commits  (11.3/day)
+|     Last 30d:  598 commits  (19.9/day)
+|     Last 90d:  645 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -53,7 +53,7 @@
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
 |   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
 |
-|   [!] FIX (27)
+|   [!] FIX (29)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -82,6 +82,8 @@
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
 |   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
+|   [661e3b54] 23/03 - fix(webos/maistack): resolve health panel display and silent persistence failures
+|   [77f9c626] 23/03 - fix(plan-mode): forbid ExitPlanMode in simulated plan mode
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
@@ -102,7 +104,7 @@
 |   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
 |   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
 |
-|   [~] CHORE (16)
+|   [~] CHORE (17)
 |   ------------------------------------------------------------------------
 |   [1f019f98] 16/03 - chore(framework): regenerate CHANGELOG + skills index
 |   [a4121f65] 16/03 - chore(framework): full sync v10.3.2 — cascade + context tree + inventario + webOS CLAUDE.md
@@ -120,6 +122,7 @@
 |   [35f15762] 16/03 - chore(agents): rebalance skill assignments — 3-6 range enforced
 |   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
 |   [7eb767de] 16/03 - chore: add council analysis outputs and test results
+|   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -218,7 +221,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 225/1000
+|                                   Auto-generated from git log | Lines: 228/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

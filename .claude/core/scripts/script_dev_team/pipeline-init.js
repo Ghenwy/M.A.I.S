@@ -20,6 +20,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
+const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = getProjectRoot();
 const PIPELINES_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'commands', 'mais_dev_team');
@@ -207,7 +208,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -221,7 +222,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -234,7 +235,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -248,7 +249,7 @@ function main() {
           if (args.output === 'json') {
             console.log(JSON.stringify(output));
           } else {
-            console.error(`[ERROR] MISSING-PROJECT-NAME: ${output.message}`);
+            logger.error(`[ERROR] MISSING-PROJECT-NAME: ${output.message}`);
           }
           process.exit(1);
         }
@@ -265,7 +266,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -278,7 +279,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.error(`[ERROR] INVALID-MODE: ${output.message}`);
+          logger.error(`[ERROR] INVALID-MODE: ${output.message}`);
         }
         process.exit(1);
     }
@@ -290,7 +291,7 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.error(JSON.stringify(output));
+    logger.error(JSON.stringify(output));
     process.exit(1);
   }
 }
