@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 13:02 UTC                                                                   Total Commits: 637  
+|  Generated: 2026-03-23 15:47 UTC                                                                   Total Commits: 642  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 637 commits | 218 features | 185 fixes | Last: 23 mar 2026
+[R] 642 commits | 221 features | 187 fixes | Last: 23 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    71 commits  (10.1/day)
-|     Last 30d:  590 commits  (19.7/day)
-|     Last 90d:  637 commits  (7.1/day)
+|     Last 7d:    76 commits  (10.9/day)
+|     Last 30d:  595 commits  (19.8/day)
+|     Last 90d:  642 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (21)
+|   [*] NEW (24)
 |   ------------------------------------------------------------------------
 |   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
 |   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
@@ -49,8 +49,11 @@
 |   [d344c314] 16/03 - feat(webos): auto-fullscreen on boot + dock auto-width
 |   [f0b3e118] 16/03 - feat(webos): desktop context menus + icon drag & drop with persistence
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
+|   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
+|   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
+|   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
 |
-|   [!] FIX (25)
+|   [!] FIX (27)
 |   ------------------------------------------------------------------------
 |   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
 |   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
@@ -77,6 +80,8 @@
 |   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
+|   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
+|   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
@@ -213,7 +218,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 220/1000
+|                                   Auto-generated from git log | Lines: 225/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
