@@ -75,7 +75,7 @@ export class LLMAdapter implements LLMPort {
     const prompt = this.buildRemediationPrompt(request);
 
     try {
-      const output = await this.executeClaude(prompt, process.cwd());
+      const output = await this.executeClaude(prompt, '.');
       return this.parseRemediation(output);
     } catch (error) {
       console.error('LLMAdapter.generateRemediation failed:', error);
