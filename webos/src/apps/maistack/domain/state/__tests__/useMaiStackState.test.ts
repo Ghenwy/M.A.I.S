@@ -121,14 +121,70 @@ describe('useMaiStackState', () => {
       expect(opts).toBeUndefined();
     });
 
-    it('should set forkSession when permissionMode changed from stored value', () => {
+    it('should NOT set forkSession when mode changes (bypass -> plan)', () => {
       const sessions = [
         { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
       ];
       const opts = buildSendOptions(sessions, 's1', 'plan');
-      expect(opts?.forkSession).toBe(true);
+      expect(opts?.forkSession).toBeUndefined();
       expect(opts?.resumeId).toBe('cls-123');
       expect(opts?.permissionMode).toBe('plan');
+    });
+
+    it('should NOT set forkSession when mode changes (plan -> acceptEdits)', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'acceptEdits');
+      expect(opts?.forkSession).toBeUndefined();
+      expect(opts?.resumeId).toBe('cls-123');
+    });
+
+    it('should set appendSystemPrompt with EnterPlanMode when entering plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.appendSystemPrompt).toBeDefined();
+      expect(opts?.appendSystemPrompt).toContain('EnterPlanMode');
+    });
+
+    it('should set appendSystemPrompt with ExitPlanMode when leaving plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'bypass');
+      expect(opts?.appendSystemPrompt).toBeDefined();
+      expect(opts?.appendSystemPrompt).toContain('ExitPlanMode');
+    });
+
+    it('should NOT set appendSystemPrompt for non-plan transitions', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'acceptEdits');
+      expect(opts?.appendSystemPrompt).toBeUndefined();
+    });
+
+    it('should NOT set appendSystemPrompt when staying in plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.appendSystemPrompt).toBeUndefined();
+    });
+
+    it('should preserve resumeId across all mode transitions', () => {
+      const sessionId = 'cls-persist-123';
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: sessionId, permissionMode: 'bypass' },
+      ];
+      const optsPlan = buildSendOptions(sessions, 's1', 'plan');
+      expect(optsPlan?.resumeId).toBe(sessionId);
+
+      sessions[0].permissionMode = 'plan';
+      const optsDefault = buildSendOptions(sessions, 's1', 'default');
+      expect(optsDefault?.resumeId).toBe(sessionId);
     });
 
     it('should not set forkSession when permissionMode matches stored value', () => {

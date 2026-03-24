@@ -7,9 +7,10 @@ export interface SendOptions {
   model?: string;
   systemPrompt?: string;
   temperature?: number;
-  resumeId?: string;        // Claude CLI --resume <session-id>
-  forkSession?: boolean;    // Claude CLI --fork-session: new session ID on resume (mode change)
-  permissionMode?: string;  // Claude CLI permission mode (bypass|acceptEdits|plan)
+  resumeId?: string;            // Claude CLI --resume <session-id>
+  forkSession?: boolean;        // Claude CLI --fork-session: new session ID on resume (tab-fork feature)
+  permissionMode?: string;      // Claude CLI permission mode (bypass|acceptEdits|plan|default)
+  appendSystemPrompt?: string;  // Claude CLI --append-system-prompt: injected once for plan mode transitions
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 
