@@ -1,16 +1,20 @@
 # Enterprise Audit Dossier - M.A.I.S
 
-Frozen on: 2026-03-23
+Frozen on: 2026-03-24
 Scope: root/infra, `.claude`, `webos`, `agent-lab`
 Primary focus: `webos`
 
 Quick navigation: [indice.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/indice.md)
 
+Generated census: [product-degradation-census.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/product-degradation-census.md)
+
+Execution roadmap: [remediation-10-sprints.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/remediation-10-sprints.md)
+
 ## Executive Verdict
 
 Current state is improved but not yet enterprise sign-off ready.
 
-- `webos` is materially safer than baseline: privileged routes now require JWT or trusted-local access, GitHub POSTs share the same CSRF contract as the rest of the control plane, the generic `bash` escape hatch is removed from `/api/shell/exec`, and `svelte-check` is now `0 errors / 82 warnings`.
+- `webos` is materially safer than baseline: privileged routes now require JWT or trusted-local access, GitHub POSTs share the same CSRF contract as the rest of the control plane, the generic `bash` escape hatch is removed from `/api/shell/exec`, and `svelte-check` is now `0 errors / 81 warnings`.
 - `agent-lab` is materially safer than baseline: `/ws/terminal` and privileged mutations now default-deny for non-loopback requests, the client migrated to `/api/v2`, SSE types are explicit, pipeline execution no longer shells out through interpolated strings, and `npm run check` plus `npm test` are green.
 - The repository is still blocked on enterprise sign-off by four hard items:
   - `agent-lab` still has `1 high + 1 moderate` dependency vulnerability in `npm audit`.
@@ -35,7 +39,7 @@ Operational rule:
 
 | Gate | Status | Evidence |
 |---|---|---|
-| `webos npm run check` | PASS | `0 errors / 82 warnings` |
+| `webos npm run check` | PASS | `0 errors / 81 warnings` |
 | `webos lint baseline` | FAIL | `390 errors / 344 warnings` |
 | `webos shell policy tests` | PASS | `25/25 tests` |
 | `webos StorageAdapter regression` | PASS | `34/34 tests` |
@@ -95,6 +99,8 @@ See [evidence/2026-03-23-baseline.md](/home/eco-user/projects/M.A.I.S/docs/audit
 - [annex-agent-lab.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/annex-agent-lab.md)
 - [annex-claude.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/annex-claude.md)
 - [annex-repo-governance.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/annex-repo-governance.md)
+- [product-degradation-census.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/product-degradation-census.md)
+- [remediation-10-sprints.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/remediation-10-sprints.md)
 - [backlog-remediation.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/backlog-remediation.md)
 - [ADR-001-auth-model.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/adrs/ADR-001-auth-model.md)
 - [ADR-002-control-plane-split.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/adrs/ADR-002-control-plane-split.md)

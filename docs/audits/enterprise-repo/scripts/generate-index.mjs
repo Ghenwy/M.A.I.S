@@ -61,6 +61,8 @@ function sortDocs(group, docs) {
   if (group === 'root') {
     const priority = [
       'README.md',
+      'product-degradation-census.md',
+      'remediation-10-sprints.md',
       'annex-webos.md',
       'annex-agent-lab.md',
       'annex-claude.md',
