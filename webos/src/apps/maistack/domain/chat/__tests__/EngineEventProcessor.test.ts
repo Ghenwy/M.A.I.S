@@ -7,6 +7,7 @@ import { EngineEventProcessor } from '../EngineEventProcessor';
 import type { ProcessorState } from '../EngineEventProcessor';
 import type { ChatEvent } from '../ChatEngine';
 import type { Message } from '../Message';
+import type { SessionManager } from '../../sessions/SessionManager';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -49,7 +50,7 @@ describe('EngineEventProcessor', () => {
 
   beforeEach(() => {
     sessionManager = makeSessionManager();
-    processor = new EngineEventProcessor({ sessionManager: sessionManager as any });
+    processor = new EngineEventProcessor({ sessionManager: sessionManager as unknown as SessionManager });
   });
 
   // ── message:start ───────────────────────────────────────────────────────────

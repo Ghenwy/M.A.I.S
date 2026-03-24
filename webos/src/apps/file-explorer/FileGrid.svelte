@@ -59,7 +59,7 @@
       ondblclick={() => handleDoubleClick(entry)}
       onkeydown={(e) => { if (e.key === 'Enter') handleDoubleClick(entry); }}
       aria-label="{entry.name} {entry.type === 'directory' ? 'folder' : 'file'}"
-      aria-selected={selectedEntries.has(entry.path)}
+      aria-pressed={selectedEntries.has(entry.path)}
     >
       <div class="item-icon" aria-hidden="true">{getFileIcon(entry)}</div>
       <div class="item-name">{entry.name}</div>

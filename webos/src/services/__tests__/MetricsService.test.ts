@@ -32,7 +32,7 @@ if (typeof AbortSignal.timeout === 'undefined') {
   (AbortSignal as AbortSignalWithOptionalTimeout).timeout = (_ms: number) => new AbortController().signal;
 }
 
-type MetricsServiceTestState = typeof MetricsService & {
+type MetricsServiceTestState = {
   lastMetrics: SystemMetrics | null;
   online: boolean;
   listeners: Set<(metrics: SystemMetrics) => void>;

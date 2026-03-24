@@ -69,6 +69,11 @@
     doCloseTab(id);
   }
 
+  function handleConfirmCloseTab(): void {
+    if (!confirmCloseTabId) return;
+    doCloseTab(confirmCloseTabId);
+  }
+
   function doCloseTab(id: string): void {
     confirmCloseTabId = null;
     const idx = tabs.findIndex((t) => t.id === id);
@@ -365,7 +370,7 @@
 
   {#if confirmCloseTabId}
     <ConfirmCloseDialog
-      onConfirm={() => doCloseTab(confirmCloseTabId!)}
+      onConfirm={handleConfirmCloseTab}
       onCancel={cancelCloseTab}
     />
   {/if}

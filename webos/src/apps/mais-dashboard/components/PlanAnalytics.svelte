@@ -297,7 +297,6 @@
     overflow-y: auto;
     min-height: 0;
   }
-  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
   .error-msg { font-size: var(--mais-text-xs); color: var(--mais-red, #ef4444); margin: 0; }
 
   @keyframes sk-shimmer {

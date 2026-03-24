@@ -178,7 +178,10 @@ export class DesktopIconDragController {
     }
 
     const iconEl = this.activeIcon;
-    const appId = this.state.iconId!;
+    const appId = this.state.iconId;
+    if (!appId) {
+      return;
+    }
     const wasDragging = this.state.isDragging;
 
     // Only process drag completion if we were actually dragging

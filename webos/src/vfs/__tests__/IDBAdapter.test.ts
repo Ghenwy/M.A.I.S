@@ -26,11 +26,11 @@ type InitializableAdapter = IDBAdapter & {
   initialize(): Promise<void>;
 };
 
-type WritableIdbAdapter = IDBAdapter & {
+type WritableIdbAdapter = {
   idbPut(item: { path: string }): Promise<void>;
 };
 
-type ListableIdbAdapter = IDBAdapter & {
+type ListableIdbAdapter = {
   idbGetAll<T>(): Promise<T[]>;
 };
 
@@ -163,7 +163,10 @@ describe('IDBAdapter', () => {
     });
 
     it('should handle write failure gracefully', async () => {
-      vi.spyOn(adapter as WritableIdbAdapter, 'idbPut').mockRejectedValue(new Error('disk full'));
+      const writableAdapter = adapter as unknown as WritableIdbAdapter;
+      writableAdapter.idbPut = vi.fn(async () => {
+        throw new Error('disk full');
+      });
 
       const result = await adapter.write('/fail.txt', textToBytes('data'));
       expect(result.ok).toBe(false);
@@ -171,9 +174,10 @@ describe('IDBAdapter', () => {
     });
 
     it('should handle list failure gracefully', async () => {
-      vi.spyOn(adapter as ListableIdbAdapter, 'idbGetAll').mockRejectedValue(
-        new Error('IDB corrupted')
-      );
+      const listableAdapter = adapter as unknown as ListableIdbAdapter;
+      listableAdapter.idbGetAll = vi.fn(async () => {
+        throw new Error('IDB corrupted');
+      });
 
       const result = await adapter.list('/');
       expect(result.ok).toBe(false);

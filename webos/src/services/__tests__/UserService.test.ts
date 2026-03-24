@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 
 /**
  * UserService Test Suite
@@ -63,7 +63,7 @@ class UserService {
 
     try {
       const response = await this.httpClient.get(`/users/${id}`);
-      return this.transformUserDTO(response);
+      return this.transformUserDTO(response as UserDTO);
     } catch (error) {
       if (error instanceof Error && error.message.includes('401')) {
         throw new Error('Unauthorized: Please login');
@@ -180,19 +180,19 @@ class UserService {
 describe('UserService', () => {
   let userService: UserService;
   let httpClientMock: {
-    get: ReturnType<typeof vi.fn>;
-    post: ReturnType<typeof vi.fn>;
-    patch: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
+    get: Mock<HttpClient['get']>;
+    post: Mock<HttpClient['post']>;
+    patch: Mock<HttpClient['patch']>;
+    delete: Mock<HttpClient['delete']>;
   };
 
   beforeEach(() => {
     // Arrange: Create mock HTTP client
     httpClientMock = {
-      get: vi.fn(),
-      post: vi.fn(),
-      patch: vi.fn(),
-      delete: vi.fn(),
+      get: vi.fn<HttpClient['get']>(),
+      post: vi.fn<HttpClient['post']>(),
+      patch: vi.fn<HttpClient['patch']>(),
+      delete: vi.fn<HttpClient['delete']>(),
     };
 
     // Arrange: Initialize service with mock

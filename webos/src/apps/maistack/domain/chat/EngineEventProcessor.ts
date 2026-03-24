@@ -147,7 +147,7 @@ export class EngineEventProcessor {
     if (!sessionIdChanged && !permModeChanged) return;
 
     const updates: Partial<SessionMeta> = {};
-    if (sessionIdChanged) updates.claudeSessionId = event.sessionId!;
+    if (sessionIdChanged && event.sessionId) updates.claudeSessionId = event.sessionId;
     if (permModeChanged) updates.permissionMode = currentPermissionMode;
 
     retryAsync(() =>

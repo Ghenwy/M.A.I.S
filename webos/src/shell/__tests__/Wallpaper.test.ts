@@ -3,6 +3,13 @@ import { describe, it, expect, vi } from 'vitest';
 import { Wallpaper, mountWallpaper } from '../Wallpaper';
 import type { EventBus } from '../../ipc/types';
 
+function expectHandlers(list: Array<(data: unknown) => void> | undefined): Array<(data: unknown) => void> {
+  if (list) {
+    return list;
+  }
+  throw new Error('Expected event handler list to exist');
+}
+
 function makeEventBus(): EventBus {
   const handlers: Map<string, Array<(data: unknown) => void>> = new Map();
   return {
@@ -11,7 +18,7 @@ function makeEventBus(): EventBus {
     }),
     on: vi.fn((event: string, handler: (data: unknown) => void) => {
       if (!handlers.has(event)) handlers.set(event, []);
-      handlers.get(event)!.push(handler);
+      expectHandlers(handlers.get(event)).push(handler);
       return () => {};
     }),
     once: vi.fn(),

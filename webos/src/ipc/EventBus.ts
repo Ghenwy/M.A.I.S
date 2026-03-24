@@ -50,11 +50,11 @@ export class EventBusImpl implements EventBus {
     if (!handlerSet) {
       return () => undefined;
     }
-    handlerSet.add(handler);
+    handlerSet.add(handler as Handler<unknown>);
 
     // Return unsubscribe function
     return () => {
-      handlerSet.delete(handler);
+      handlerSet.delete(handler as Handler<unknown>);
       if (handlerSet.size === 0) {
         this.handlers.delete(event);
       }
@@ -73,7 +73,7 @@ export class EventBusImpl implements EventBus {
     if (!onceSet) {
       return;
     }
-    onceSet.add(handler);
+    onceSet.add(handler as Handler<unknown>);
   }
 }
 

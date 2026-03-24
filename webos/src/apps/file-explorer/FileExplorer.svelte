@@ -16,11 +16,9 @@
     bus: EventBus;
   }
 
-  const props: Props = $props();
+  const { vfs, bus }: Props = $props();
 
-  // Props are stable app-lifecycle values (mounted once). State is initialized from initial values.
-  // eslint-disable-next-line svelte/valid-compile -- intentional: vfs/bus never change after mount
-  const s = new FileExplorerState(props.vfs, props.bus);
+  let s = $state<FileExplorerState | null>(null);
 
   let containerEl: HTMLDivElement | null = $state(null);
   let contextMenuEl: HTMLDivElement | null = $state(null);
@@ -29,24 +27,51 @@
 
   let unsubscribeVfsChange: (() => void) | null = null;
 
+  function bindExplorerSurface(node: HTMLDivElement): { destroy(): void } {
+    const handleKeydown = (event: KeyboardEvent) => {
+      s?.handleContainerKeydown(event);
+    };
+    const handleContextMenu = (event: MouseEvent) => {
+      if (!s) return;
+      s.handleContainerContextMenu(event, node);
+    };
+    const handlePointerDown = () => {
+      node.focus();
+    };
+
+    node.addEventListener('keydown', handleKeydown);
+    node.addEventListener('contextmenu', handleContextMenu);
+    node.addEventListener('pointerdown', handlePointerDown);
+
+    return {
+      destroy() {
+        node.removeEventListener('keydown', handleKeydown);
+        node.removeEventListener('contextmenu', handleContextMenu);
+        node.removeEventListener('pointerdown', handlePointerDown);
+      },
+    };
+  }
+
   $effect(() => {
-    if (s.inlineInput.active && inlineInputEl) {
+    if (s?.inlineInput.active && inlineInputEl) {
       inlineInputEl.focus();
     }
   });
 
   $effect(() => {
-    const visible = s.contextMenu.visible && s.contextMenu.entry !== null;
-    adjustedContextMenuPos = { x: s.contextMenu.x, y: s.contextMenu.y };
-    void s.quickAccessPaths.length;
+    if (!s) return;
+    const explorer = s;
+    const visible = explorer.contextMenu.visible && explorer.contextMenu.entry !== null;
+    adjustedContextMenuPos = { x: explorer.contextMenu.x, y: explorer.contextMenu.y };
+    void explorer.quickAccessPaths.length;
 
     if (!visible || !containerEl) return;
 
     void tick().then(() => {
-      if (!containerEl || !contextMenuEl || !s.contextMenu.visible) return;
+      if (!containerEl || !contextMenuEl || !explorer.contextMenu.visible) return;
       const rect = contextMenuEl.getBoundingClientRect();
       adjustedContextMenuPos = constrainContextMenuPosition(
-        { x: s.contextMenu.x, y: s.contextMenu.y },
+        { x: explorer.contextMenu.x, y: explorer.contextMenu.y },
         { width: rect.width || contextMenuEl.offsetWidth, height: rect.height || contextMenuEl.offsetHeight },
         { width: containerEl.clientWidth, height: containerEl.clientHeight },
       );
@@ -55,18 +80,21 @@
   });
 
   function handleGlobalPointerDown(e: MouseEvent) {
-    if (!s.contextMenu.visible) return;
+    const explorer = s;
+    if (!explorer?.contextMenu.visible) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest('.file-explorer-context-menu')) return;
-    s.closeContextMenu();
+    explorer.closeContextMenu();
   }
 
   onMount(() => {
-    s.loadDirectory(s.currentPath, false);
-    s.loadQuickAccess();
+    const state = new FileExplorerState(vfs, bus);
+    s = state;
+    state.loadDirectory(state.currentPath, false);
+    state.loadQuickAccess();
 
-    unsubscribeVfsChange = props.vfs.on('vfs:change', () => {
-      s.loadDirectory(s.currentPath, false);
+    unsubscribeVfsChange = vfs.on('vfs:change', () => {
+      state.loadDirectory(state.currentPath, false);
     });
 
     document.addEventListener('mousedown', handleGlobalPointerDown, true);
@@ -78,102 +106,104 @@
   });
 </script>
 
-<div
-  bind:this={containerEl}
-  class="file-explorer-container"
-  onkeydown={(e) => s.handleContainerKeydown(e)}
-  oncontextmenu={(e) => containerEl && s.handleContainerContextMenu(e, containerEl)}
-  role="application"
-  tabindex="0"
-  aria-label="File Explorer"
->
-  <Sidebar
-    currentPath={s.currentPath}
-    quickAccessPaths={s.quickAccessPaths}
-    onNavigate={(path) => s.handleNavigate(path)}
-    onUnpin={(path) => s.unpinFromQuickAccess(path)}
-  />
-
-  <div class="main-content">
-    <FileExplorerToolbar
-      historyStack={s.historyStack}
-      forwardStack={s.forwardStack}
-      breadcrumbs={s.breadcrumbs}
-      currentPath={s.currentPath}
-      filterQuery={s.filterQuery}
-      selectedEntriesSize={s.selectedEntries.size}
-      viewMode={s.viewMode}
-      inlineInput={s.inlineInput}
-      onBack={() => s.handleBack()}
-      onForward={() => s.handleForward()}
-      onNavigate={(path) => s.loadDirectory(path)}
-      onFilterChange={(q) => { s.filterQuery = q; }}
-      onNewFolder={() => s.handleNewFolder()}
-      onNewFile={() => s.handleNewFile()}
-      onDelete={() => s.handleDelete()}
-      onToggleView={() => s.toggleViewMode()}
-      onSubmitInlineInput={() => s.submitInlineInput()}
-      onCancelInlineInput={() => s.cancelInlineInput()}
-      onInlineInputChange={(v) => { s.inlineInput = { ...s.inlineInput, value: v }; }}
-      onInlineInputMount={(el) => { inlineInputEl = el; }}
+{#if s}
+  {@const explorer = s as FileExplorerState}
+  <div
+    bind:this={containerEl}
+    use:bindExplorerSurface
+    class="file-explorer-container"
+    role="application"
+    tabindex="-1"
+    aria-label="File Explorer"
+  >
+    <Sidebar
+      currentPath={explorer.currentPath}
+      quickAccessPaths={explorer.quickAccessPaths}
+      onNavigate={(path) => explorer.handleNavigate(path)}
+      onUnpin={(path) => explorer.unpinFromQuickAccess(path)}
     />
 
-    {#if s.errorMessage}
-      <div class="error-message">{s.errorMessage}</div>
-    {/if}
-
-    {#if s.isLoading}
-      <div class="loading">Loading...</div>
-    {:else if s.filteredEntries.length === 0 && !s.errorMessage}
-      <div class="empty-state">This folder is empty</div>
-    {:else if s.viewMode === 'list'}
-      <FileList
-        entries={s.filteredEntries}
-        selectedEntries={s.selectedEntries}
-        onNavigate={(path) => s.handleNavigate(path)}
-        onSelectEntry={(path) => s.handleSelectEntry(path)}
-        onSelectAll={() => s.handleSelectAll()}
-        onOpenFile={(entry) => s.handleOpenFile(entry)}
+    <div class="main-content">
+      <FileExplorerToolbar
+        historyStack={explorer.historyStack}
+        forwardStack={explorer.forwardStack}
+        breadcrumbs={explorer.breadcrumbs}
+        currentPath={explorer.currentPath}
+        filterQuery={explorer.filterQuery}
+        selectedEntriesSize={explorer.selectedEntries.size}
+        viewMode={explorer.viewMode}
+        inlineInput={explorer.inlineInput}
+        onBack={() => explorer.handleBack()}
+        onForward={() => explorer.handleForward()}
+        onNavigate={(path) => explorer.loadDirectory(path)}
+        onFilterChange={(q) => { explorer.filterQuery = q; }}
+        onNewFolder={() => explorer.handleNewFolder()}
+        onNewFile={() => explorer.handleNewFile()}
+        onDelete={() => explorer.handleDelete()}
+        onToggleView={() => explorer.toggleViewMode()}
+        onSubmitInlineInput={() => explorer.submitInlineInput()}
+        onCancelInlineInput={() => explorer.cancelInlineInput()}
+        onInlineInputChange={(v) => { explorer.inlineInput = { ...explorer.inlineInput, value: v }; }}
+        onInlineInputMount={(el) => { inlineInputEl = el; }}
       />
-    {:else}
-      <FileGrid
-        entries={s.filteredEntries}
-        selectedEntries={s.selectedEntries}
-        onNavigate={(path) => s.handleNavigate(path)}
-        onSelectEntry={(path) => s.handleSelectEntry(path)}
-        onOpenFile={(entry) => s.handleOpenFile(entry)}
+
+      {#if explorer.errorMessage}
+        <div class="error-message">{explorer.errorMessage}</div>
+      {/if}
+
+      {#if explorer.isLoading}
+        <div class="loading">Loading...</div>
+      {:else if explorer.filteredEntries.length === 0 && !explorer.errorMessage}
+        <div class="empty-state">This folder is empty</div>
+      {:else if explorer.viewMode === 'list'}
+        <FileList
+          entries={explorer.filteredEntries}
+          selectedEntries={explorer.selectedEntries}
+          onNavigate={(path) => explorer.handleNavigate(path)}
+          onSelectEntry={(path) => explorer.handleSelectEntry(path)}
+          onSelectAll={() => explorer.handleSelectAll()}
+          onOpenFile={(entry) => explorer.handleOpenFile(entry)}
+        />
+      {:else}
+        <FileGrid
+          entries={explorer.filteredEntries}
+          selectedEntries={explorer.selectedEntries}
+          onNavigate={(path) => explorer.handleNavigate(path)}
+          onSelectEntry={(path) => explorer.handleSelectEntry(path)}
+          onOpenFile={(entry) => explorer.handleOpenFile(entry)}
+        />
+      {/if}
+    </div>
+
+    {#if explorer.contextMenu.visible && explorer.contextMenu.entry}
+      <ContextMenuOverlay
+        entry={explorer.contextMenu.entry}
+        x={adjustedContextMenuPos.x}
+        y={adjustedContextMenuPos.y}
+        isInQuickAccess={explorer.quickAccessPaths.includes(explorer.contextMenu.entry.path)}
+        onClose={() => explorer.closeContextMenu()}
+        onOpen={() => explorer.handleContextMenuOpen()}
+        onOpenWithEditor={() => explorer.handleContextMenuOpenWithEditor()}
+        onRename={() => explorer.handleContextMenuRename()}
+        onDelete={() => explorer.handleContextMenuDelete()}
+        onCopyPath={() => explorer.handleContextMenuCopyPath()}
+        onPin={() => explorer.handleContextMenuPin()}
+        onUnpin={() => explorer.handleContextMenuUnpin()}
+        onMount={(el) => { contextMenuEl = el; }}
       />
     {/if}
   </div>
 
-  {#if s.contextMenu.visible && s.contextMenu.entry}
-    <ContextMenuOverlay
-      entry={s.contextMenu.entry}
-      x={adjustedContextMenuPos.x}
-      y={adjustedContextMenuPos.y}
-      isInQuickAccess={s.quickAccessPaths.includes(s.contextMenu.entry.path)}
-      onClose={() => s.closeContextMenu()}
-      onOpen={() => s.handleContextMenuOpen()}
-      onOpenWithEditor={() => s.handleContextMenuOpenWithEditor()}
-      onRename={() => s.handleContextMenuRename()}
-      onDelete={() => s.handleContextMenuDelete()}
-      onCopyPath={() => s.handleContextMenuCopyPath()}
-      onPin={() => s.handleContextMenuPin()}
-      onUnpin={() => s.handleContextMenuUnpin()}
-      onMount={(el) => { contextMenuEl = el; }}
-    />
-  {/if}
-</div>
-
-<ConfirmDialog
-  visible={s.confirmDialog.visible}
-  title={s.confirmDialog.title}
-  message={s.confirmDialog.message}
-  confirmLabel="Delete"
-  danger={true}
-  onConfirm={s.confirmDialog.onConfirm}
-  onCancel={() => { s.confirmDialog = { ...s.confirmDialog, visible: false }; }}
-/>
+  <ConfirmDialog
+    visible={explorer.confirmDialog.visible}
+    title={explorer.confirmDialog.title}
+    message={explorer.confirmDialog.message}
+    confirmLabel="Delete"
+    danger={true}
+    onConfirm={explorer.confirmDialog.onConfirm}
+    onCancel={() => { explorer.confirmDialog = { ...explorer.confirmDialog, visible: false }; }}
+  />
+{/if}
 
 <style>
   .file-explorer-container { display: flex; height: 100%; background-color: var(--os-surface-base); color: var(--os-text-primary); font-family: var(--os-font-ui); position: relative; outline: none; }

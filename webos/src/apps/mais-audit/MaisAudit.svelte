@@ -9,6 +9,7 @@
    * Pattern: Lazy-loaded panels with state management
    */
   import type { EventBus } from '../../ipc/types';
+  import type { Component } from 'svelte';
   import { onDestroy, onMount } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
 
@@ -61,9 +62,15 @@
   // Orchestrator (initialized on mount)
   let orchestrator = $state<AuditOrchestrator | null>(null);
 
-  // Panel cache for lazy loading — { default: any } matches Svelte's dynamic component shape
+  type PanelModule = { default: unknown };
+  const panelCache = new Map<string, Promise<PanelModule>>();
+
+  // Dynamic audit panels do not share a single prop contract; this helper intentionally erases that boundary.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const panelCache = new Map<string, Promise<{ default: any }>>();
+  function resolvePanelComponent(mod: PanelModule): Component<any> | null {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mod.default as Component<any> | null;
+  }
 
   const loadPanel = (id: string) => {
     if (!panelCache.has(id)) {
@@ -74,7 +81,11 @@
         panelCache.set(id, Promise.resolve({ default: null }));
       }
     }
-    return panelCache.get(id)!;
+    const panel = panelCache.get(id);
+    if (!panel) {
+      throw new Error(`Missing panel loader for ${id}`);
+    }
+    return panel;
   };
 
   // Current panel promise
@@ -261,8 +272,8 @@
         <div class="skeleton-line short"></div>
       </div>
     {:then mod}
-      {#if mod.default}
-        {@const PanelComponent = mod.default}
+      {@const PanelComponent = resolvePanelComponent(mod)}
+      {#if PanelComponent}
         <PanelComponent {bus} {runState} {orchestrator} />
       {:else}
         <div class="empty-state">

@@ -2,11 +2,6 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { VFS } from '../VirtualFileSystem';
 import type { FSEntry, FSError } from '../types';
 
-function expectPresent<T>(value: T | null): T {
-  expect(value).not.toBeNull();
-  return value as T;
-}
-
 describe('VirtualFileSystem Integration Tests', () => {
   let vfs: VFS;
 
@@ -232,7 +227,10 @@ describe('VirtualFileSystem Integration Tests', () => {
 
       await vfs.write(testPath, 'trigger change');
 
-      expect(expectPresent(changedEntry).path).toBe(testPath);
+      expect(changedEntry).not.toBeNull();
+      if (!changedEntry) throw new Error('Expected vfs:change event');
+      const emittedEntry = changedEntry as FSEntry;
+      expect(emittedEntry.path).toBe(testPath);
 
       unsubscribe();
     });
@@ -248,7 +246,10 @@ describe('VirtualFileSystem Integration Tests', () => {
 
       await vfs.delete(testPath);
 
-      expect(expectPresent(changedEntry).path).toBe(testPath);
+      expect(changedEntry).not.toBeNull();
+      if (!changedEntry) throw new Error('Expected vfs:change event');
+      const emittedEntry = changedEntry as FSEntry;
+      expect(emittedEntry.path).toBe(testPath);
 
       unsubscribe();
     });
@@ -265,7 +266,10 @@ describe('VirtualFileSystem Integration Tests', () => {
 
       await vfs.move(srcPath, dstPath);
 
-      expect(expectPresent(changedEntry).path).toBe(dstPath);
+      expect(changedEntry).not.toBeNull();
+      if (!changedEntry) throw new Error('Expected vfs:change event');
+      const emittedEntry = changedEntry as FSEntry;
+      expect(emittedEntry.path).toBe(dstPath);
 
       unsubscribe();
     });
@@ -282,7 +286,10 @@ describe('VirtualFileSystem Integration Tests', () => {
 
       await vfs.copy(srcPath, dstPath);
 
-      expect(expectPresent(changedEntry).path).toBe(dstPath);
+      expect(changedEntry).not.toBeNull();
+      if (!changedEntry) throw new Error('Expected vfs:change event');
+      const emittedEntry = changedEntry as FSEntry;
+      expect(emittedEntry.path).toBe(dstPath);
 
       unsubscribe();
     });
@@ -296,7 +303,10 @@ describe('VirtualFileSystem Integration Tests', () => {
 
       await vfs.read('/nonexistent.txt');
 
-      expect(expectPresent(emittedError).code).toBe('NOT_FOUND');
+      expect(emittedError).not.toBeNull();
+      if (!emittedError) throw new Error('Expected vfs:error event');
+      const emitted = emittedError as FSError;
+      expect(emitted.code).toBe('NOT_FOUND');
 
       unsubscribe();
     });

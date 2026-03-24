@@ -7,7 +7,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { SnapZoneManager, getSnapZoneManager } from '../SnapZoneManager';
 import type { SnapZone } from '../SnapZoneManager';
 
-type SnapZoneManagerSingleton = typeof SnapZoneManager & {
+type SnapZoneManagerSingleton = {
   instance: SnapZoneManager | null;
 };
 

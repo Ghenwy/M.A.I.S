@@ -138,6 +138,8 @@
     if (!hoverName) return null;
     return AGENTS.find(a => a.name === hoverName) ?? null;
   }
+
+  const hoverAgent = $derived.by(() => getHoverAgent());
 </script>
 
 <section class="card roster-card" aria-labelledby="roster-title">
@@ -205,8 +207,8 @@
       </div>
 
       <!-- Hover info bar -->
-      {#if getHoverAgent()}
-        {@const ag = getHoverAgent()!}
+      {#if hoverAgent}
+        {@const ag = hoverAgent}
         {@const dc = DOMAIN_COLOR[ag.domain] ?? 'var(--os-border-default)'}
         {@const isUsed = usedSet.has(ag.name)}
         <div class="info-bar" role="tooltip" transition:fade={{ duration: 80 }}>

@@ -258,7 +258,4 @@
     font-weight: 600;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .sk-block { animation: none; }
-  }
 </style>

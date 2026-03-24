@@ -154,7 +154,7 @@
       </svg>
       <h2 class="panel-title">GitHub</h2>
     </div>
-    <nav class="sub-tabs" role="tablist" aria-label="GitHub sub-sections">
+    <div class="sub-tabs" role="tablist" aria-label="GitHub sub-sections">
       {#each SUB_TABS as tab}
         <button
           class="sub-tab"
@@ -165,7 +165,7 @@
           onclick={() => activateTab(tab.id)}
         >{tab.label}</button>
       {/each}
-    </nav>
+    </div>
   </header>
 
   <div class="panel-body">

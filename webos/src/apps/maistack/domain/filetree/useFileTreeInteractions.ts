@@ -26,7 +26,10 @@ export function handleContextMenu(
 
   const target = (e.target as HTMLElement).closest('[data-node-path]') as HTMLElement | null;
   if (target) {
-    const nodePath = target.dataset.nodePath!;
+    const nodePath = target.dataset.nodePath;
+    if (!nodePath) {
+      return { visible: true, x, y, node: null };
+    }
     const node = findNode(allNodes, nodePath);
     if (node) {
       setSelectedPath(node.path);
