@@ -8,6 +8,7 @@ import type { SendOptions } from '../providers/ProviderAdapter';
 import type { ProviderConfig } from '../../providers/ProviderFactory';
 import { needsPlanModeTransition, getPlanModePrompt, getExitPlanModePrompt } from '../permissions/PermissionMode';
 import { defaultProviderConfig } from '../../providers/ProviderFactory';
+import { fetchWithCsrf } from '../../../../services/CsrfService';
 import { SettingsService } from '../../../../services/SettingsService';
 import { randomUUID } from '../../utils/uuid';
 
@@ -89,7 +90,7 @@ export async function patchZaiCliSettings(
   newConfig: ProviderConfig,
 ): Promise<void> {
   if (next === 'zai-claude-cli' && prev !== 'zai-claude-cli') {
-    await fetch('/api/zai/patch-cli-settings', {
+    await fetchWithCsrf('/api/zai/patch-cli-settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -100,7 +101,7 @@ export async function patchZaiCliSettings(
       console.warn('[ZaiCLI] patch failed:', e);
     });
   } else if (prev === 'zai-claude-cli' && next !== 'zai-claude-cli') {
-    await fetch('/api/zai/patch-cli-settings', {
+    await fetchWithCsrf('/api/zai/patch-cli-settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'restore' }),

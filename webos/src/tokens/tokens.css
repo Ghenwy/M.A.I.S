@@ -19,22 +19,22 @@
 :root {
   /* MAIS Core Brand */
   --mais-navy:            #0B0B45;
-  --mais-blue:            #1E90FF;
-  --mais-blue-dark:       #1570D8;
+  --mais-blue:            #1570D8;
+  --mais-blue-dark:       #0F5DB8;
   --mais-blue-light:      #5AB0FF;
   --mais-white:           #FFFFFF;
   --mais-black:           #000000;
 
   /* MAIS Semantic Brand */
-  --mais-success:         #32CD32;
-  --mais-warning:         #F5A623;
-  --mais-error:           #E63946;
-  --mais-info:            #1E90FF;
+  --mais-success:         #2E7D32;
+  --mais-warning:         #8A5A00;
+  --mais-error:           #D32F2F;
+  --mais-info:            #1570D8;
 
   /* MAIS Extended Brand */
   --mais-cyan:            #00BFFF;
   --mais-sky:             #87CEEB;
-  --mais-green:           #32CD32;
+  --mais-green:           #2E7D32;
   --mais-lime:            #7FFF00;
   --mais-ink:             #333333;
   --mais-purple:          #A78BFA;

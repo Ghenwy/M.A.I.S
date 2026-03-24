@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS E2E Test Suite — Phase 8 Validation
@@ -326,21 +327,11 @@ test.describe('Phase 9C: App Launcher', () => {
 });
 
 test.describe('Phase 9D: App Mount Pipeline', () => {
-  async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-    // Hover bottom edge to trigger dock autohide reveal
-    const viewport = page.viewportSize()!;
-    await page.mouse.move(viewport.width / 2, viewport.height - 2);
-    await page.waitForTimeout(400);
-  }
-
   test('clicking dock terminal icon opens a window with content', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1500);
 
-    await revealDock(page);
-    const termIcon = page.locator('#os-dock-container [data-app-id="terminal"]');
-    await termIcon.click({ force: true });
-    await page.waitForTimeout(1000);
+    await openDockApp(page, 'terminal', 1000);
 
     const window = page.locator('.os-window').first();
     await expect(window).toBeVisible();
@@ -357,10 +348,7 @@ test.describe('Phase 9D: App Mount Pipeline', () => {
     await page.goto('/');
     await page.waitForTimeout(1500);
 
-    await revealDock(page);
-    const calcIcon = page.locator('#os-dock-container [data-app-id="calculator"]');
-    await calcIcon.click({ force: true });
-    await page.waitForTimeout(1000);
+    await openDockApp(page, 'calculator', 1000);
 
     const windowsBefore = await page.locator('.os-window').count();
     expect(windowsBefore).toBe(1);
@@ -377,13 +365,8 @@ test.describe('Phase 9D: App Mount Pipeline', () => {
     await page.goto('/');
     await page.waitForTimeout(1500);
 
-    await revealDock(page);
-    await page.locator('#os-dock-container [data-app-id="terminal"]').click({ force: true });
-    await page.waitForTimeout(500);
-
-    await revealDock(page);
-    await page.locator('#os-dock-container [data-app-id="calculator"]').click({ force: true });
-    await page.waitForTimeout(500);
+    await openDockApp(page, 'terminal', 500);
+    await openDockApp(page, 'calculator', 500);
 
     const windows = await page.locator('.os-window').count();
     expect(windows).toBe(2);
@@ -393,9 +376,7 @@ test.describe('Phase 9D: App Mount Pipeline', () => {
     await page.goto('/');
     await page.waitForTimeout(1500);
 
-    await revealDock(page);
-    await page.locator('#os-dock-container [data-app-id="calculator"]').click({ force: true });
-    await page.waitForTimeout(500);
+    await openDockApp(page, 'calculator', 500);
     expect(await page.locator('.os-window').count()).toBe(1);
 
     await page.keyboard.press('Control+q');

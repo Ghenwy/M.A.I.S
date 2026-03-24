@@ -1,6 +1,6 @@
 /**
  * Composable for plan filter, sort, and pagination state.
- * Uses Svelte 5 runes.
+ * Uses Svelte 5 runes and must live in a `.svelte.ts` module.
  */
 
 import type { StatusFilter, SortCol, SortDir, FilterState } from '../../domain/plans/index.js';

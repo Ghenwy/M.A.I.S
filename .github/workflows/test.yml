@@ -106,10 +106,10 @@ jobs:
           path: .claude/Framework/temp/test-report.html
           retention-days: 7
 
-  security:
+  webos-lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    name: Security Scan
+    timeout-minutes: 20
+    name: WebOS Lint
 
     steps:
       - name: Checkout repository
@@ -132,9 +132,97 @@ jobs:
         run: npm ci
         working-directory: webos
 
+      - name: Run webos lint
+        run: npm run lint
+        working-directory: webos
+
+  agent-lab-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    name: Agent Lab E2E
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
+
       - name: Install agent-lab dependencies
         run: npm ci
         working-directory: agent-lab
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+        working-directory: agent-lab
+
+      - name: Run agent-lab E2E tests
+        run: npx playwright test
+        working-directory: agent-lab
+        env:
+          NODE_ENV: test
+
+      - name: Upload agent-lab Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-lab-playwright-report
+          path: agent-lab/e2e-report/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Upload agent-lab test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-lab-e2e-results
+          path: agent-lab/test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: Security Scan
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            package-lock.json
+            webos/package-lock.json
+            agent-lab/package-lock.json
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install webos dependencies
+        run: npm ci
+        working-directory: webos
+
+      - name: Install agent-lab dependencies
+        run: npm ci
+        working-directory: agent-lab
+
+      - name: Secret history scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run root npm audit (high severity)
         run: npm audit --audit-level=high
@@ -172,6 +260,21 @@ jobs:
         with:
           name: security-trivy-report
           path: trivy-results.sarif
+          retention-days: 30
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload SBOM artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository-sbom
+          path: sbom.spdx.json
           retention-days: 30
 
   bundle-check:

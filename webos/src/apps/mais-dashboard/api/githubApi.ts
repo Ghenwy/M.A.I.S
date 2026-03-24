@@ -92,8 +92,11 @@ export const githubApi = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: title.trim(), body: body?.trim() || undefined, labels: labels?.trim() || undefined }),
     });
-    const d = await res.json() as { ok?: boolean };
-    return d.ok !== false;
+    const d = await res.json() as { ok?: boolean; error?: string };
+    if (d.ok === false) {
+      throw new Error(d.error ?? 'Failed to create issue');
+    }
+    return true;
   },
 
   // PRs

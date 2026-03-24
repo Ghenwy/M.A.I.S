@@ -17,6 +17,19 @@ async function revealDock(page: Page) {
   await page.waitForTimeout(400);
 }
 
+async function openDesktopBackgroundContextMenu(page: Page) {
+  const desktop = page.locator('#os-desktop-icons');
+  await expect(desktop).toBeVisible({ timeout: 10_000 });
+  const box = await desktop.boundingBox();
+  if (!box) {
+    throw new Error('Desktop icon layer not available');
+  }
+
+  // Use a consistently empty point near the bottom-right corner to avoid icons and open windows.
+  await page.mouse.click(box.x + box.width - 40, box.y + box.height - 40, { button: 'right' });
+  await expect(page.locator('.desktop-context-menu-container .context-menu')).toBeVisible({ timeout: 3_000 });
+}
+
 // Wait for OS to boot
 test.beforeEach(async ({ page }) => {
   await page.goto(BASE_URL);
@@ -39,12 +52,9 @@ test('Desktop Icons - should launch app on double-click', async ({ page }) => {
 });
 
 test('Desktop Background Context Menu - should show menu on right-click', async ({ page }) => {
-  // Click on empty desktop area (avoiding icons)
-  await page.mouse.click(600, 400, { button: 'right' });
+  await openDesktopBackgroundContextMenu(page);
 
-  // Wait for context menu to appear
   const contextMenu = page.locator('.desktop-context-menu-container .context-menu');
-  await expect(contextMenu).toBeVisible({ timeout: 3000 });
 
   // Verify menu items
   await expect(contextMenu.getByText('New File')).toBeVisible();
@@ -57,10 +67,9 @@ test('Desktop Background Context Menu - should show menu on right-click', async 
 });
 
 test('Desktop Background Context Menu - should close on click outside', async ({ page }) => {
-  await page.mouse.click(600, 400, { button: 'right' });
+  await openDesktopBackgroundContextMenu(page);
 
   const contextMenu = page.locator('.desktop-context-menu-container .context-menu');
-  await expect(contextMenu).toBeVisible();
 
   // Click outside menu
   await page.mouse.click(100, 100);
@@ -158,29 +167,22 @@ test('Desktop Icon Drag - should snap to grid on drop', async ({ page }) => {
 });
 
 test('Desktop Organize Icons - should reset icons to grid', async ({ page }) => {
-  // First drag an icon to custom position
   const terminalIcon = page.locator('[data-desktop-icon="terminal"]');
   const initialBox = await terminalIcon.boundingBox();
 
   if (initialBox) {
-    await page.mouse.move(initialBox.x + initialBox.width / 2, initialBox.y + initialBox.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(300, 200, { steps: 15 });
-    await page.mouse.up();
-    await page.waitForTimeout(300);
+    await openDesktopBackgroundContextMenu(page);
 
-    // Now trigger organize from context menu
-    await page.mouse.click(600, 400, { button: 'right' });
-
-    const organizeBtn = page.locator('.desktop-context-menu-container .context-item:has-text("Organize Icons")');
+    const organizeBtn = page.getByRole('button', { name: /Organize Icons/i });
     await organizeBtn.click();
 
     await page.waitForTimeout(500);
 
-    // Icon should be back to grid position
     const finalBox = await terminalIcon.boundingBox();
-    // Grid positions should be multiples of cell size
+    expect(page.locator('.desktop-context-menu-container .context-menu')).not.toBeVisible({ timeout: 2_000 });
     expect(finalBox?.x).toBeGreaterThanOrEqual(24);
+    expect(finalBox?.y).toBeGreaterThanOrEqual(48);
+    expect(finalBox?.x === initialBox.x && finalBox?.y === initialBox.y).toBe(false);
 
     // Take screenshot for evidence
     await page.screenshot({ path: 'test-results/desktop-organize-icons.png' });

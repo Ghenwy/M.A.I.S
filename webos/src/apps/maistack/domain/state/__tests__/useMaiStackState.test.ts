@@ -9,6 +9,7 @@ import {
   createUserMessage,
   patchZaiCliSettings,
 } from '../useMaiStackState';
+import { fetchWithCsrf } from '../../../../../services/CsrfService';
 import { SettingsService } from '../../../../../services/SettingsService';
 
 // Mock SettingsService
@@ -18,6 +19,10 @@ vi.mock('../../../../../services/SettingsService', () => ({
     set: vi.fn(),
     subscribe: vi.fn().mockReturnValue(() => {}),
   },
+}));
+
+vi.mock('../../../../../services/CsrfService', () => ({
+  fetchWithCsrf: vi.fn(),
 }));
 
 // Mock ProviderFactory
@@ -224,7 +229,7 @@ describe('useMaiStackState', () => {
 
   describe('patchZaiCliSettings', () => {
     it('should call patch API when switching to zai-claude-cli', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'zai-claude-cli' as const,
         providers: {
@@ -237,14 +242,13 @@ describe('useMaiStackState', () => {
         },
       };
       await patchZaiCliSettings('claude-cli', 'zai-claude-cli', config);
-      expect(fetchSpy).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
+      expect(fetchWithCsrf).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
         method: 'POST',
       }));
-      fetchSpy.mockRestore();
     });
 
     it('should call restore API when switching away from zai-claude-cli', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'claude-cli' as const,
         providers: {
@@ -257,15 +261,14 @@ describe('useMaiStackState', () => {
         },
       };
       await patchZaiCliSettings('zai-claude-cli', 'claude-cli', config);
-      expect(fetchSpy).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
+      expect(fetchWithCsrf).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ mode: 'restore' }),
       }));
-      fetchSpy.mockRestore();
     });
 
     it('should not call API for non-zai transitions', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'anthropic' as const,
         providers: {
@@ -278,8 +281,7 @@ describe('useMaiStackState', () => {
         },
       };
       await patchZaiCliSettings('claude-cli', 'anthropic', config);
-      expect(fetchSpy).not.toHaveBeenCalled();
-      fetchSpy.mockRestore();
+      expect(fetchWithCsrf).not.toHaveBeenCalled();
     });
   });
 });

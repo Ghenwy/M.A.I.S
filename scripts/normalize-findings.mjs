@@ -456,6 +456,7 @@ function parseEslint(result, collector) {
 function parseTypeScript(result, collector) {
   const combined = `${result.result.stdout}\n${result.result.stderr}`;
   const regex = /^(.+?)\((\d+),(\d+)\): error (TS\d+): (.+)$/gm;
+  const filelessRegex = /^error (TS\d+): (.+)$/gm;
   const grouped = new Map();
 
   for (const match of combined.matchAll(regex)) {
@@ -476,6 +477,28 @@ function parseTypeScript(result, collector) {
     }
 
     grouped.get(key).lineRefs.push(lineRef(line, column));
+  }
+
+  for (const match of combined.matchAll(filelessRegex)) {
+    const code = match[1];
+    const message = match[2].trim();
+
+    const sourceFileMatch = message.match(/source file '([^']+)'/);
+    const outputFileMatch = message.match(/Output file '([^']+)'/);
+    const inferredPath = normalizeFindingPath(
+      sourceFileMatch?.[1] ?? outputFileMatch?.[1] ?? `${result.domain}/tsconfig.json`,
+      result.domain,
+    );
+    const key = `${inferredPath}|${code}|${message}`;
+
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        filePath: inferredPath,
+        code,
+        message,
+        lineRefs: [],
+      });
+    }
   }
 
   for (const issue of grouped.values()) {

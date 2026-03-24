@@ -262,16 +262,13 @@ describe('githubApi.createIssue', () => {
     expect(body.labels).toBe('label1');
   });
 
-  it('should return false when ok is false', async () => {
+  it('should throw when ok is false', async () => {
     // Arrange
     const mockResponse = makeFetchResponse({ ok: false });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(mockResponse));
 
-    // Act
-    const result = await githubApi.createIssue('Title', 'Body');
-
-    // Assert
-    expect(result).toBe(false);
+    // Act / Assert
+    await expect(githubApi.createIssue('Title', 'Body')).rejects.toThrow('Failed to create issue');
   });
 
   it('should return true when ok is not explicitly false', async () => {

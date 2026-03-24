@@ -52,6 +52,7 @@ export interface WindowManagerLike {
   createWindow(manifest: AppManifest, args?: Record<string, unknown>): string;
   closeWindow(id: string): void;
   focusWindow(id: string): void;
+  restoreWindow?(id: string): void;
   getWindows(): { id: string }[];
 }
 
@@ -161,6 +162,22 @@ export async function initShell(
   LauncherService.init(bus, BUILT_IN_APPS);
 
   bus.on('app:launch', async ({ appId, args, filePath }) => {
+    const minimizedWindow = StateStore
+      .getState()
+      .windowOrder
+      .map((windowId) => StateStore.getWindow(windowId))
+      .reverse()
+      .find((record) => record?.appId === appId && record.state === 'minimized');
+
+    if (minimizedWindow) {
+      if (typeof wm.restoreWindow === 'function') {
+        wm.restoreWindow(minimizedWindow.id);
+      } else {
+        wm.focusWindow(minimizedWindow.id);
+      }
+      return;
+    }
+
     const entry = BuiltInAppRegistry.load(appId);
     if (!entry) {
       console.warn(`[Shell] Unknown app: ${appId}`);

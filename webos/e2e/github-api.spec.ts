@@ -20,6 +20,23 @@ const GITHUB_GET_ENDPOINTS = [
   '/api/github/analytics',
 ];
 
+function extractCsrfToken(setCookieHeader: string | undefined): string | null {
+  if (!setCookieHeader) return null;
+  const match = setCookieHeader.match(/(?:^|;\s*|,\s*)csrf_token=([^;,\s]+)/);
+  return match?.[1] ?? null;
+}
+
+async function getGithubCsrfHeaders(request: { get: Function }) {
+  const response = await request.get('http://localhost:5173/api/csrf-token');
+  expect(response.status()).toBe(200);
+  const csrfToken = extractCsrfToken(response.headers()['set-cookie']);
+  expect(csrfToken).toBeTruthy();
+  return {
+    'Content-Type': 'application/json',
+    'x-csrf-token': csrfToken!,
+  };
+}
+
 test.describe('GitHub API — GET endpoints return valid JSON', () => {
   for (const endpoint of GITHUB_GET_ENDPOINTS) {
     test(`GET ${endpoint} returns 200 or 503 with JSON body`, async ({ request }) => {
@@ -118,13 +135,14 @@ test.describe('GitHub API — JSON structure per endpoint', () => {
 });
 
 test.describe('GitHub API — POST endpoints', () => {
-  test('POST /api/github/issues with empty title returns 400 or 503', async ({ request }) => {
+  test('POST /api/github/issues with empty title returns 400 or 503 when CSRF is valid', async ({ request }) => {
     // Arrange: empty title body — server must reject it
     const payload = { title: '', body: '' };
+    const headers = await getGithubCsrfHeaders(request);
 
     // Act
     const response = await request.post('http://localhost:5173/api/github/issues', {
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       data: payload,
     });
 
@@ -142,13 +160,14 @@ test.describe('GitHub API — POST endpoints', () => {
     }
   });
 
-  test('POST /api/github/issues with missing title field returns 400 or 503', async ({ request }) => {
+  test('POST /api/github/issues with missing title field returns 400 or 503 when CSRF is valid', async ({ request }) => {
     // Arrange: no title field at all
     const payload = { body: 'description only' };
+    const headers = await getGithubCsrfHeaders(request);
 
     // Act
     const response = await request.post('http://localhost:5173/api/github/issues', {
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       data: payload,
     });
 

@@ -6,38 +6,44 @@ import { test, expect } from '@playwright/test';
 // ============================================================
 
 test.describe('MaiStack API — CSRF and Shell endpoints', () => {
+  function extractCsrfToken(setCookieHeader: string | undefined): string | null {
+    if (!setCookieHeader) return null;
+    const match = setCookieHeader.match(/(?:^|;\s*|,\s*)csrf_token=([^;,\s]+)/);
+    return match?.[1] ?? null;
+  }
 
-  test('T-01: /api/csrf-token returns valid token', async ({ page }) => {
-    // Arrange
-    await page.goto('/');
+  async function getCsrfHeaders(request: { get: Function }) {
+    const response = await request.get('http://localhost:5173/api/csrf-token');
+    expect(response.status()).toBe(200);
+    const csrfToken = extractCsrfToken(response.headers()['set-cookie']);
+    expect(csrfToken).toBeTruthy();
+    return {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrfToken!,
+    };
+  }
 
-    // Act
-    const res = await page.evaluate(() =>
-      fetch('/api/csrf-token').then(r => r.json())
-    );
+  test('T-01: /api/csrf-token returns valid token cookie bootstrap', async ({ request }) => {
+    const res = await request.get('http://localhost:5173/api/csrf-token');
+    const json = await res.json();
+    const csrfToken = extractCsrfToken(res.headers()['set-cookie']);
 
-    // Assert
-    expect(res.ok).toBe(true);
-    expect(typeof res.token).toBe('string');
-    expect(res.token.length).toBeGreaterThan(10);
+    expect(res.status()).toBe(200);
+    expect(json.ok).toBe(true);
+    expect(typeof csrfToken).toBe('string');
+    expect(csrfToken!.length).toBeGreaterThan(10);
   });
 
-  test('T-02: /api/shell/exec with CSRF returns stdout for echo', async ({ page }) => {
-    // Arrange
+  test('T-02: /api/shell/exec with CSRF returns stdout for echo', async ({ request, page }) => {
     await page.goto('/');
-
-    // Act: fetch CSRF token then execute echo hello
-    const result = await page.evaluate(async () => {
-      const csrf = await fetch('/api/csrf-token').then(r => r.json());
-      const res = await fetch('/api/shell/exec', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf.token },
-        body: JSON.stringify({ cmd: 'echo', args: 'hello' }),
-      });
-      return res.json();
+    const headers = await getCsrfHeaders(request);
+    const res = await request.post('http://localhost:5173/api/shell/exec', {
+      headers,
+      data: { cmd: 'echo', args: ['hello'] },
     });
+    const result = await res.json();
 
-    // Assert
+    expect(res.status()).toBe(200);
     expect(result.ok).toBe(true);
     expect(result.stdout).toContain('hello');
     expect(result.exitCode).toBe(0);
@@ -61,57 +67,36 @@ test.describe('MaiStack API — CSRF and Shell endpoints', () => {
     expect(status).toBe(403);
   });
 
-  test('T-04: /api/shell/stream returns text/event-stream with stdout and exit event', async ({ page }) => {
-    // Arrange
+  test('T-04: /api/shell/stream returns text/event-stream with stdout and exit event', async ({ request, page }) => {
     await page.goto('/');
-
-    // Act: stream echo command and collect full SSE buffer
-    const result = await page.evaluate(async () => {
-      const csrf = await fetch('/api/csrf-token').then(r => r.json());
-      const res = await fetch('/api/shell/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf.token },
-        body: JSON.stringify({ cmd: 'echo', args: 'streaming-test' }),
-      });
-      const contentType = res.headers.get('content-type') ?? '';
-      const reader = res.body!.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let done = false;
-      while (!done) {
-        const chunk = await reader.read();
-        done = chunk.done;
-        if (chunk.value) buffer += decoder.decode(chunk.value, { stream: true });
-        if (buffer.includes('"type":"exit"')) break;
-      }
-      return { contentType, buffer };
+    const headers = await getCsrfHeaders(request);
+    const res = await request.post('http://localhost:5173/api/shell/stream', {
+      headers,
+      data: { cmd: 'echo', args: ['streaming-test'] },
     });
+    const result = {
+      contentType: res.headers()['content-type'] ?? '',
+      buffer: await res.text(),
+    };
 
-    // Assert: must be SSE, contain the echoed word, and include exit event
     expect(result.contentType).toContain('text/event-stream');
     expect(result.buffer).toContain('streaming-test');
     expect(result.buffer).toContain('"type":"exit"');
   });
 
-  test('T-05: /api/shell/exec with claude --version returns non-empty stdout', async ({ page }) => {
+  test('T-05: /api/shell/exec with claude --version returns non-empty stdout', async ({ request, page }) => {
     // This test verifies claude CLI is reachable from the server process.
     test.setTimeout(30_000);
 
-    // Arrange
     await page.goto('/');
-
-    // Act
-    const result = await page.evaluate(async () => {
-      const csrf = await fetch('/api/csrf-token').then(r => r.json());
-      const res = await fetch('/api/shell/exec', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf.token },
-        body: JSON.stringify({ cmd: 'claude', args: '--version' }),
-      });
-      return res.json();
+    const headers = await getCsrfHeaders(request);
+    const res = await request.post('http://localhost:5173/api/shell/exec', {
+      headers,
+      data: { cmd: 'claude', args: ['--version'] },
     });
+    const result = await res.json();
 
-    // Assert: command must succeed and stdout must contain version information
+    expect(res.status()).toBe(200);
     expect(result.ok).toBe(true);
     expect(typeof result.stdout).toBe('string');
     expect(result.stdout.length).toBeGreaterThan(0);

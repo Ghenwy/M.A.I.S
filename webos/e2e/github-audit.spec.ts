@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import * as fs from 'fs';
 import * as path from 'path';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS — GitHub Audit Suite (Consolidated)
@@ -30,18 +31,8 @@ const GITHUB_SUB_TABS = [
 // HELPERS
 // ----------------------------------------------------------------
 
-async function revealDock(page: Page): Promise<void> {
-  const vp = page.viewportSize()!;
-  await page.mouse.move(vp.width / 2, vp.height - 2);
-  await page.waitForTimeout(400);
-}
-
 async function openApp(page: Page, appId: string): Promise<void> {
-  await revealDock(page);
-  const icon = page.locator(`#os-dock-container [data-app-id="${appId}"]`);
-  await expect(icon).toBeVisible();
-  await icon.click({ force: true });
-  await page.waitForTimeout(800);
+  await openDockApp(page, appId, 800);
 }
 
 async function openDashboard(page: Page): Promise<void> {
@@ -197,13 +188,13 @@ test.describe('BLOCK A — Dashboard Navigation', () => {
     await openDashboard(page);
   });
 
-  test('A-01: dashboard renders 6 nav-tabs', async ({ page }) => {
+  test('A-01: dashboard renders 8 nav-tabs', async ({ page }) => {
     // Arrange: dashboard open
     // Act: count nav-tabs
     const tabs = page.locator('.nav-tab');
     // Assert
     const count = await tabs.count();
-    expect(count).toBe(6);
+    expect(count).toBe(8);
   });
 
   test('A-02: GitHub tab is present and visible', async ({ page }) => {
@@ -1086,7 +1077,7 @@ test.describe('BLOCK I — Cross-Tab State Integrity', () => {
     await page.locator('.nav-tab', { hasText: 'Intelligence' }).click();
     await page.waitForTimeout(1700);
     // Assert: status-chip renders with valid value
-    const statusChip = page.locator('.status-chip');
+    const statusChip = page.locator('.status-chip').filter({ hasText: /LIVE|POLLING|DEGRADED/ }).first();
     await expect(statusChip).toBeVisible({ timeout: 5000 });
     const chipText = await statusChip.textContent();
     expect(['LIVE', 'POLLING', 'DEGRADED']).toContain(chipText?.trim());
