@@ -103,7 +103,7 @@ export const handleFsReadTail: RouteHandler = async (ctx) => {
     return sendCapabilityError(ctx.res, capabilityError('METHOD_NOT_ALLOWED', 405, 'GET only'));
   }
 
-  const url = new URL(ctx.req.url!, `http://localhost`);
+  const url = new URL(ctx.req.url ?? '/', 'http://localhost');
   const filePath = url.searchParams.get('path');
   const linesParam = url.searchParams.get('lines');
   const lines = Math.min(parseInt(linesParam ?? '100', 10) || 100, 1000); // max 1000

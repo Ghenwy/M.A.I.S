@@ -203,10 +203,9 @@ export class InMemoryOAuthTokenStore implements OAuthTokenStore {
     this.refreshTokens.set(token.token, { ...token });
 
     // Track by userId for revoke-all
-    if (!this.userRefreshTokenIndex.has(token.userId)) {
-      this.userRefreshTokenIndex.set(token.userId, new Set());
-    }
-    this.userRefreshTokenIndex.get(token.userId)!.add(token.token);
+    const tokensForUser = this.userRefreshTokenIndex.get(token.userId) ?? new Set<string>();
+    this.userRefreshTokenIndex.set(token.userId, tokensForUser);
+    tokensForUser.add(token.token);
   }
 
   async getRefreshToken(token: string): Promise<RefreshTokenRecord | null> {
