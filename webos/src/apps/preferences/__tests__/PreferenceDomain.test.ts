@@ -9,6 +9,11 @@ import {
 } from '../domain/types';
 import { PreferenceMapper } from '../domain/PreferenceMapper';
 
+function expectDefined<T>(value: T | undefined, label: string): T {
+  expect(value, `${label} should be defined`).toBeDefined();
+  return value as T;
+}
+
 const BASE_SYSTEM_INFO: SystemInfo = {
   hostname: 'test-host',
   platform: 'linux',
@@ -75,8 +80,7 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const userRow = section.rows.find((r) => r.label === 'User');
     // Assert
-    expect(userRow).toBeDefined();
-    expect(userRow!.value).toBe('eco-user@test-host');
+    expect(expectDefined(userRow, 'user row').value).toBe('eco-user@test-host');
   });
 
   it('should format Platform row as "platform / arch"', () => {
@@ -84,8 +88,7 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const platformRow = section.rows.find((r) => r.label === 'Platform');
     // Assert
-    expect(platformRow).toBeDefined();
-    expect(platformRow!.value).toBe('linux / x64');
+    expect(expectDefined(platformRow, 'platform row').value).toBe('linux / x64');
   });
 
   it('should set Kernel row to release string', () => {
@@ -93,8 +96,7 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const kernelRow = section.rows.find((r) => r.label === 'Kernel');
     // Assert
-    expect(kernelRow).toBeDefined();
-    expect(kernelRow!.value).toBe('6.8.0');
+    expect(expectDefined(kernelRow, 'kernel row').value).toBe('6.8.0');
   });
 
   it('should format CPU cores as string', () => {
@@ -102,8 +104,7 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const cpuRow = section.rows.find((r) => r.label === 'CPU cores');
     // Assert
-    expect(cpuRow).toBeDefined();
-    expect(cpuRow!.value).toBe('4');
+    expect(expectDefined(cpuRow, 'cpu row').value).toBe('4');
   });
 
   it('should format RAM using formatBytes', () => {
@@ -111,8 +112,7 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const ramRow = section.rows.find((r) => r.label === 'RAM');
     // Assert
-    expect(ramRow).toBeDefined();
-    expect(ramRow!.value).toBe('8 GB');
+    expect(expectDefined(ramRow, 'ram row').value).toBe('8 GB');
   });
 
   it('should set Home row with mono: true', () => {
@@ -120,9 +120,9 @@ describe('buildSystemInfoSection', () => {
     const section = buildSystemInfoSection(BASE_SYSTEM_INFO);
     const homeRow = section.rows.find((r) => r.label === 'Home');
     // Assert
-    expect(homeRow).toBeDefined();
-    expect(homeRow!.value).toBe('/home/eco-user');
-    expect(homeRow!.mono).toBe(true);
+    const row = expectDefined(homeRow, 'home row');
+    expect(row.value).toBe('/home/eco-user');
+    expect(row.mono).toBe(true);
   });
 });
 
@@ -142,8 +142,7 @@ describe('buildWebOSInfoSection', () => {
     const section = buildWebOSInfoSection();
     const versionRow = section.rows.find((r) => r.label === 'Version');
     // Assert
-    expect(versionRow).toBeDefined();
-    expect(versionRow!.value).toBe('1.0.0');
+    expect(expectDefined(versionRow, 'version row').value).toBe('1.0.0');
   });
 
   it('should include a Stack row mentioning Svelte 5', () => {
@@ -151,8 +150,7 @@ describe('buildWebOSInfoSection', () => {
     const section = buildWebOSInfoSection();
     const stackRow = section.rows.find((r) => r.label === 'Stack');
     // Assert
-    expect(stackRow).toBeDefined();
-    expect(stackRow!.value).toContain('Svelte 5');
+    expect(expectDefined(stackRow, 'stack row').value).toContain('Svelte 5');
   });
 
   it('should include User data row with mono: true', () => {
@@ -160,8 +158,7 @@ describe('buildWebOSInfoSection', () => {
     const section = buildWebOSInfoSection();
     const dataRow = section.rows.find((r) => r.label === 'User data');
     // Assert
-    expect(dataRow).toBeDefined();
-    expect(dataRow!.mono).toBe(true);
+    expect(expectDefined(dataRow, 'data row').mono).toBe(true);
   });
 });
 
@@ -172,21 +169,21 @@ describe('buildThemeDisplay', () => {
   it('should mark light as selected when currentMode is light', () => {
     // Act
     const themes = buildThemeDisplay('light');
-    const light = themes.find((t) => t.mode === 'light');
-    const dark = themes.find((t) => t.mode === 'dark');
+    const light = expectDefined(themes.find((t) => t.mode === 'light'), 'light theme');
+    const dark = expectDefined(themes.find((t) => t.mode === 'dark'), 'dark theme');
     // Assert
-    expect(light!.selected).toBe(true);
-    expect(dark!.selected).toBe(false);
+    expect(light.selected).toBe(true);
+    expect(dark.selected).toBe(false);
   });
 
   it('should mark dark as selected when currentMode is dark', () => {
     // Act
     const themes = buildThemeDisplay('dark');
-    const light = themes.find((t) => t.mode === 'light');
-    const dark = themes.find((t) => t.mode === 'dark');
+    const light = expectDefined(themes.find((t) => t.mode === 'light'), 'light theme');
+    const dark = expectDefined(themes.find((t) => t.mode === 'dark'), 'dark theme');
     // Assert
-    expect(dark!.selected).toBe(true);
-    expect(light!.selected).toBe(false);
+    expect(dark.selected).toBe(true);
+    expect(light.selected).toBe(false);
   });
 
   it('should always return exactly 2 entries', () => {
@@ -200,8 +197,8 @@ describe('buildThemeDisplay', () => {
     // Act
     const themes = buildThemeDisplay('dark');
     // Assert
-    expect(themes.find((t) => t.mode === 'light')!.label).toBe('Light');
-    expect(themes.find((t) => t.mode === 'dark')!.label).toBe('Dark');
+    expect(expectDefined(themes.find((t) => t.mode === 'light'), 'light theme').label).toBe('Light');
+    expect(expectDefined(themes.find((t) => t.mode === 'dark'), 'dark theme').label).toBe('Dark');
   });
 });
 
@@ -213,25 +210,25 @@ describe('buildDockPositionDisplay', () => {
     // Act
     const positions = buildDockPositionDisplay('bottom');
     // Assert
-    expect(positions.find((p) => p.position === 'bottom')!.selected).toBe(true);
-    expect(positions.find((p) => p.position === 'left')!.selected).toBe(false);
-    expect(positions.find((p) => p.position === 'right')!.selected).toBe(false);
+    expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').selected).toBe(true);
+    expect(expectDefined(positions.find((p) => p.position === 'left'), 'left position').selected).toBe(false);
+    expect(expectDefined(positions.find((p) => p.position === 'right'), 'right position').selected).toBe(false);
   });
 
   it('should mark left as selected when currentPos is left', () => {
     // Act
     const positions = buildDockPositionDisplay('left');
     // Assert
-    expect(positions.find((p) => p.position === 'left')!.selected).toBe(true);
-    expect(positions.find((p) => p.position === 'bottom')!.selected).toBe(false);
+    expect(expectDefined(positions.find((p) => p.position === 'left'), 'left position').selected).toBe(true);
+    expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').selected).toBe(false);
   });
 
   it('should mark right as selected when currentPos is right', () => {
     // Act
     const positions = buildDockPositionDisplay('right');
     // Assert
-    expect(positions.find((p) => p.position === 'right')!.selected).toBe(true);
-    expect(positions.find((p) => p.position === 'bottom')!.selected).toBe(false);
+    expect(expectDefined(positions.find((p) => p.position === 'right'), 'right position').selected).toBe(true);
+    expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').selected).toBe(false);
   });
 
   it('should always return exactly 3 entries', () => {
@@ -245,9 +242,9 @@ describe('buildDockPositionDisplay', () => {
     // Act
     const positions = buildDockPositionDisplay('right');
     // Assert
-    expect(positions.find((p) => p.position === 'bottom')!.label).toBe('Bottom');
-    expect(positions.find((p) => p.position === 'left')!.label).toBe('Left');
-    expect(positions.find((p) => p.position === 'right')!.label).toBe('Right');
+    expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').label).toBe('Bottom');
+    expect(expectDefined(positions.find((p) => p.position === 'left'), 'left position').label).toBe('Left');
+    expect(expectDefined(positions.find((p) => p.position === 'right'), 'right position').label).toBe('Right');
   });
 });
 
@@ -280,7 +277,7 @@ describe('PreferenceMapper', () => {
       const sections = PreferenceMapper.mapSystemInfo(BASE_SYSTEM_INFO);
       const userRow = sections[0].rows.find((r) => r.label === 'User');
       // Assert
-      expect(userRow!.value).toBe('eco-user@test-host');
+      expect(expectDefined(userRow, 'user row').value).toBe('eco-user@test-host');
     });
   });
 
@@ -289,15 +286,15 @@ describe('PreferenceMapper', () => {
       // Act
       const themes = PreferenceMapper.mapThemes('light');
       // Assert
-      expect(themes.find((t) => t.mode === 'light')!.selected).toBe(true);
-      expect(themes.find((t) => t.mode === 'dark')!.selected).toBe(false);
+      expect(expectDefined(themes.find((t) => t.mode === 'light'), 'light theme').selected).toBe(true);
+      expect(expectDefined(themes.find((t) => t.mode === 'dark'), 'dark theme').selected).toBe(false);
     });
 
     it('should delegate to buildThemeDisplay correctly for dark', () => {
       // Act
       const themes = PreferenceMapper.mapThemes('dark');
       // Assert
-      expect(themes.find((t) => t.mode === 'dark')!.selected).toBe(true);
+      expect(expectDefined(themes.find((t) => t.mode === 'dark'), 'dark theme').selected).toBe(true);
     });
   });
 
@@ -307,15 +304,15 @@ describe('PreferenceMapper', () => {
       const positions = PreferenceMapper.mapDockPositions('bottom');
       // Assert
       expect(positions).toHaveLength(3);
-      expect(positions.find((p) => p.position === 'bottom')!.selected).toBe(true);
+      expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').selected).toBe(true);
     });
 
     it('should return correct selection for left', () => {
       // Act
       const positions = PreferenceMapper.mapDockPositions('left');
       // Assert
-      expect(positions.find((p) => p.position === 'left')!.selected).toBe(true);
-      expect(positions.find((p) => p.position === 'bottom')!.selected).toBe(false);
+      expect(expectDefined(positions.find((p) => p.position === 'left'), 'left position').selected).toBe(true);
+      expect(expectDefined(positions.find((p) => p.position === 'bottom'), 'bottom position').selected).toBe(false);
     });
   });
 
