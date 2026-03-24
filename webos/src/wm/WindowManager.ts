@@ -162,7 +162,10 @@ class WindowManagerImpl implements WindowManagerInterface {
 
     el.addEventListener('pointerdown', () => this.focusWindow(id), { capture: true });
 
-    const titlebar = el.querySelector<HTMLElement>('[data-titlebar]')!;
+    const titlebar = el.querySelector<HTMLElement>('[data-titlebar]');
+    if (!titlebar) {
+      throw new Error('Window titlebar not found');
+    }
     const dragCtrl = new DragController();
     dragCtrl.attach(titlebar, el, id, this.root);
 

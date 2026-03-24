@@ -504,7 +504,16 @@ describe('GithubApiService', () => {
     it('should create issue with title, body, and labels', async () => {
       // Arrange
       const mockResponse = {
-        json: () => Promise.resolve({ ok: true, data: { id: 2, title: 'Bug', body: 'Description', labels: 'bug,urgent' } }),
+        json: () => Promise.resolve({
+          ok: true,
+          data: {
+            number: 2,
+            title: 'Bug',
+            state: 'open',
+            created_at: '2026-03-24T00:00:00Z',
+            labels: [],
+          },
+        }),
       };
       getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
@@ -513,7 +522,7 @@ describe('GithubApiService', () => {
 
       // Assert
       expect(result.ok).toBe(true);
-      expect(expectDefined(result.data, 'created issue').id).toBe(2);
+      expect(expectDefined(result.data, 'created issue').number).toBe(2);
     });
 
     it('should trim whitespace from input fields', async () => {

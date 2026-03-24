@@ -49,7 +49,11 @@
 
   // Composables
   const filters = usePlanFilters();
-  const planOps = usePlans(plans, onRefresh, showConfirm);
+  const planOps = usePlans([], () => onRefresh?.(), showConfirm);
+
+  $effect(() => {
+    planOps.syncPlans(plans);
+  });
 
   // Dropdown state
   let openDropdownId = $state<string | null>(null);

@@ -525,7 +525,8 @@ describe('FileTreeActions', () => {
 
       // Assert
       expect(mockBus.emit).toHaveBeenCalledTimes(2);
-      const calls = vi.mocked(mockBus.emit!).mock.calls;
+      const emitMock = vi.mocked(mockBus.emit as NonNullable<typeof mockBus.emit>);
+      const calls = emitMock.mock.calls;
       const id1 = (calls[0]?.[1] as unknown as Record<string, unknown>)?.id;
       const id2 = (calls[1]?.[1] as unknown as Record<string, unknown>)?.id;
       expect(id1).not.toBe(id2);

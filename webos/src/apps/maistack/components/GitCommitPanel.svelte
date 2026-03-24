@@ -7,7 +7,7 @@
   }
   const { message, onCommit, onMessageChange, opLoading }: Props = $props();
 
-  let localMessage = $state(message);
+  let localMessage = $state('');
   $effect(() => { localMessage = message; });
 
   function handleSubmit(e: Event) {

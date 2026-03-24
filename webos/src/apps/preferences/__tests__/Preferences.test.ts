@@ -1,4 +1,4 @@
-import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
+import { describe, it, beforeEach, afterEach, expect, vi, type Mock } from 'vitest';
 import { SettingsService } from '@services/SettingsService';
 import type { EventBus } from '@ipc/types';
 import type { OSSettings } from '@services/SettingsService';
@@ -7,9 +7,15 @@ import type { OSSettings } from '@services/SettingsService';
 vi.mock('@services/SettingsService');
 
 type MockedSettingsService = {
-  subscribe: ReturnType<typeof vi.fn>;
-  getAllSync: ReturnType<typeof vi.fn>;
-  set: ReturnType<typeof vi.fn>;
+  subscribe: Mock<typeof SettingsService.subscribe>;
+  getAllSync: Mock<typeof SettingsService.getAllSync>;
+  set: Mock<typeof SettingsService.set>;
+};
+
+type MockedBus = EventBus & {
+  emit: Mock<EventBus['emit']>;
+  on: Mock<EventBus['on']>;
+  once: Mock<EventBus['once']>;
 };
 
 type SystemInfo = {
@@ -38,10 +44,10 @@ const defaultSettings: OSSettings = {
   soundVolume: 50,
 };
 
-const emitMock = vi.fn();
-const onMock = vi.fn();
-const onceMock = vi.fn();
-const fetchMock = vi.fn() as ReturnType<typeof vi.fn<typeof fetch>>;
+const emitMock = vi.fn<EventBus['emit']>();
+const onMock = vi.fn<EventBus['on']>();
+const onceMock = vi.fn<EventBus['once']>();
+const fetchMock = vi.fn<typeof fetch>();
 
 global.fetch = fetchMock;
 
@@ -50,7 +56,7 @@ const mockBus = {
   emit: emitMock,
   on: onMock,
   once: onceMock,
-} as unknown as EventBus;
+} as MockedBus;
 
 // Mock DOM element
 const mockDocumentElement = {

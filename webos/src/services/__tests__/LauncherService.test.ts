@@ -12,6 +12,10 @@ interface EventBusHarness {
   emitEvent<K extends keyof OSEvents>(event: K, data: OSEvents[K]): void;
 }
 
+function makeBounds(x: number, y: number, width: number, height: number): DOMRect {
+  return new DOMRect(x, y, width, height);
+}
+
 function getHandlers<K extends keyof OSEvents>(
   handlers: EventHandlers,
   event: K
@@ -127,14 +131,14 @@ describe('LauncherService', () => {
 
     it('should reflect opened windows', () => {
       harness.emitEvent('window:open', {
-        appId: 'terminal', windowId: 'w-001', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
+        appId: 'terminal', windowId: 'w-001', title: 'Terminal', bounds: makeBounds(0, 0, 800, 500),
       });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-001')).toBe(true);
     });
 
     it('should remove app after window:close', () => {
       harness.emitEvent('window:open', {
-        appId: 'terminal', windowId: 'w-002', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
+        appId: 'terminal', windowId: 'w-002', title: 'Terminal', bounds: makeBounds(0, 0, 800, 500),
       });
       harness.emitEvent('window:close', { appId: 'terminal', windowId: 'w-002' });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-002')).toBe(false);
@@ -148,7 +152,7 @@ describe('LauncherService', () => {
 
     it('should return true when app is running', () => {
       harness.emitEvent('window:open', {
-        appId: 'terminal', windowId: 'w-003', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
+        appId: 'terminal', windowId: 'w-003', title: 'Terminal', bounds: makeBounds(0, 0, 800, 500),
       });
       expect(LauncherService.isRunning('terminal')).toBe(true);
     });
@@ -166,7 +170,7 @@ describe('LauncherService', () => {
       const received: unknown[] = [];
       const unsub = LauncherService.subscribe((list) => received.push(list));
       harness.emitEvent('window:open', {
-        appId: 'terminal', windowId: 'w-004', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
+        appId: 'terminal', windowId: 'w-004', title: 'T', bounds: makeBounds(0, 0, 100, 100),
       });
       expect(received.length).toBeGreaterThanOrEqual(2);
       unsub();
@@ -177,7 +181,7 @@ describe('LauncherService', () => {
       const unsub = LauncherService.subscribe((list) => received.push(list));
       unsub();
       harness.emitEvent('window:open', {
-        appId: 'terminal', windowId: 'w-005', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
+        appId: 'terminal', windowId: 'w-005', title: 'T', bounds: makeBounds(0, 0, 100, 100),
       });
       expect(received).toHaveLength(1);
     });

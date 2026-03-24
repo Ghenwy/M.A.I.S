@@ -27,7 +27,7 @@
   }: Props = $props();
 
   let inputEl = $state<HTMLInputElement | null>(null);
-  let inputValue = $state(defaultValue);
+  let inputValue = $state('');
   let cleanupFocusTrap: (() => void) | null = null;
 
   $effect(() => {
@@ -91,6 +91,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="dialog-title"
+      tabindex="-1"
       onkeydown={handleKeydown}
     >
       <div class="dialog-header">

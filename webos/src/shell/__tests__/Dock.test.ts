@@ -150,7 +150,10 @@ describe('mountDock', () => {
     expect(container?.style.flexDirection).toBe('column');
 
     // Simulate position change to bottom
-    positionHandler?.({ position: 'bottom' });
+    expect(positionHandler).not.toBeNull();
+    if (!positionHandler) throw new Error('dock:position:change handler not registered');
+    const onPositionChange = positionHandler as DockPositionHandler;
+    onPositionChange({ position: 'bottom' });
     expect(container?.style.flexDirection).toBe('row');
 
     dock.destroy();
@@ -249,13 +252,19 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
 
       // Act
       const dock = mountDock(parent, bus);
-      openHandler?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
 
       const dots = parent.querySelectorAll('.dock-dot-terminal');
       // Assert: indicator dot exists
       expect(dots.length).toBeGreaterThan(0);
 
-      closeHandler?.({ appId: 'terminal' });
+      expect(closeHandler).not.toBeNull();
+      if (!closeHandler) throw new Error('window:close handler not registered');
+      const onClose = closeHandler as WindowLifecycleHandler;
+      onClose({ appId: 'terminal' });
 
       dock.destroy();
       document.body.removeChild(parent);
@@ -332,7 +341,10 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      openHandler?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
 
       // Assert: dot should be visible (opacity 1)
       expect(terminalDot?.style.opacity).toBe('1');
@@ -361,10 +373,16 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      openHandler?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
       expect(terminalDot?.style.opacity).toBe('1');
 
-      closeHandler?.({ appId: 'terminal' });
+      expect(closeHandler).not.toBeNull();
+      if (!closeHandler) throw new Error('window:close handler not registered');
+      const onClose = closeHandler as WindowLifecycleHandler;
+      onClose({ appId: 'terminal' });
 
       // Assert
       expect(terminalDot?.style.opacity).toBe('0');

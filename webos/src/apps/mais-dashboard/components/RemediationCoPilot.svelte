@@ -144,8 +144,6 @@
   .count-chip { font-size: 11px; font-weight: 600; color: var(--os-warning); background: var(--os-warning-subtle); padding: 1px 8px; border-radius: 100px; }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
-  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
-
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }
     100% { background-position: calc(300px + 100%) 0; }

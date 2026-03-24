@@ -193,7 +193,3 @@
     {/if}
   </fieldset>
 {/each}
-<style>
-  @import './provider-settings.css';
-  @import './provider-fields.css';
-</style>

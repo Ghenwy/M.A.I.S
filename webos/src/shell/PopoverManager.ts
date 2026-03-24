@@ -54,7 +54,10 @@ export class PopoverManager {
       }
     };
     setTimeout(() => {
-      document.addEventListener('click', this.dismissHandler!);
+      const dismissHandler = this.dismissHandler;
+      if (dismissHandler) {
+        document.addEventListener('click', dismissHandler);
+      }
       pop.focus();
     }, 0);
   }

@@ -628,7 +628,7 @@ describe('CleanCodeAdapter', () => {
 
     it('should convert empty violations array', () => {
       // Arrange
-      const violations: Array<Record<string, unknown>> = [];
+      const violations: ViolationsResponse['data']['violations'] = [];
 
       // Act
       const result = adapter.violationsToFindings(violations);

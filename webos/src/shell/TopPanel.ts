@@ -159,7 +159,10 @@ export class TopPanel {
     const volBtn = createIconButton(PanelIcons.VOLUME, 'Volume control');
     volBtn.addEventListener('click', () => {
       this.popovers.toggle(buildVolumePopover(), volBtn);
-      wireVolumePopover(this.popovers.getActivePopover()!);
+      const popover = this.popovers.getActivePopover();
+      if (popover) {
+        wireVolumePopover(popover);
+      }
     });
     right.appendChild(volBtn);
 

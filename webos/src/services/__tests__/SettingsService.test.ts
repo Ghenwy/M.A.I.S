@@ -2,23 +2,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Use a fresh module per test by importing directly from source
 // SettingsService is a singleton so we test via its public API only.
-import { SettingsService } from '../SettingsService';
+import { SettingsService, type OSSettings } from '../SettingsService';
 import { makeMockVFS } from '../../__tests__/utils/testHelpers';
 
 describe('SettingsService', () => {
   beforeEach(() => {
     // Reset singleton internal state between tests so each test gets a clean slate.
     // SettingsService.init() guards with initPromise — must clear it before re-init.
-    const svc = SettingsService as typeof SettingsService & {
+    const svc = SettingsService as unknown as {
       initPromise: Promise<void> | null;
-      settings: {
-        theme: string;
-        dockPosition: string;
-        fontSize: number;
-        wallpaper: string;
-        soundEnabled: boolean;
-        soundVolume: number;
-      };
+      settings: OSSettings;
       vfs: unknown;
       listeners: Set<unknown>;
     };

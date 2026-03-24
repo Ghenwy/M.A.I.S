@@ -6,12 +6,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { randomUUID } from '../uuid';
 
-type TestCrypto = Crypto & {
+type TestCrypto = Omit<Partial<Crypto>, 'randomUUID'> & {
   randomUUID?: unknown;
 };
 
 type GlobalWithTestCrypto = typeof globalThis & {
-  crypto?: TestCrypto;
+  crypto?: Crypto;
 };
 
 function withMockedCrypto(cryptoValue: TestCrypto | undefined, callback: () => void): void {
@@ -21,7 +21,7 @@ function withMockedCrypto(cryptoValue: TestCrypto | undefined, callback: () => v
   if (cryptoValue === undefined) {
     Reflect.deleteProperty(globalWithCrypto, 'crypto');
   } else {
-    globalWithCrypto.crypto = cryptoValue;
+    globalWithCrypto.crypto = cryptoValue as Crypto;
   }
 
   try {

@@ -55,7 +55,7 @@ describe('normalizeToolMeta()', () => {
     const meta = normalizeToolMeta('Bash', { description: longDesc }, 'id-3', 0);
     // Assert
     expect(meta.summary).toHaveLength(90);
-    expect(meta.summary!.endsWith('...')).toBe(true);
+    expect(meta.summary?.endsWith('...')).toBe(true);
   });
 });
 

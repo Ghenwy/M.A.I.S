@@ -430,20 +430,10 @@
     word-break: break-all;
   }
 
-  .spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--os-success-subtle);
-    border-top-color: var(--mais-green);
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-  }
-
-  @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .spinner, .live-dot.connected { animation: none; }
+    .live-dot.connected { animation: none; }
     .feed-item, .icon-btn { transition: none; }
   }
 </style>

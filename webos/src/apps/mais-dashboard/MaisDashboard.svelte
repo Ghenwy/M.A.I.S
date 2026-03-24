@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { EventBus } from '../../ipc/types';
-  import { onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
 
   import { NAV_TABS, type PanelId, type ThemeMode, restoreSavedPanel, saveActivePanel, PANEL_LOADERS, getPanelIdsForTab } from './domain/dashboard';
@@ -18,8 +18,11 @@
 
   $effect(() => { saveActivePanel(activePanel); });
 
-  const unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => { theme = ev.mode; });
-  onDestroy(() => { unsubTheme(); });
+  onMount(() => {
+    return bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
+      theme = ev.mode;
+    });
+  });
 
   const emptyPanelModule: SvelteComponentModule = {
     default: (() => null) as unknown as SvelteComponentModule['default'],

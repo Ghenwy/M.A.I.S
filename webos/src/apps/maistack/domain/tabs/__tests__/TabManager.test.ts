@@ -35,6 +35,14 @@ function makeTabManager(): TabManager {
   });
 }
 
+function expectPresent<T>(value: T | undefined | null): T {
+  expect(value).toBeDefined();
+  if (value == null) {
+    throw new Error('Expected value to be present');
+  }
+  return value;
+}
+
 describe('TabManager', () => {
   describe('createRootTab', () => {
     it('should create a tab with type root', () => {
@@ -100,7 +108,7 @@ describe('TabManager', () => {
       const { tab: fork1 } = mgr.createForkTab();
       // Close fork1 to make room, then create fork2
       mgr.closeTab(fork1.id);
-      const root2 = mgr.getActiveTab()!;
+      const root2 = expectPresent(mgr.getActiveTab());
       root2.sessionId = 'session-1'; // Re-ensure sessionId after potential tab revert
 
       const { tab: fork2 } = mgr.createForkTab();

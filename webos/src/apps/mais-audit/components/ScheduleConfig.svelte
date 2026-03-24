@@ -209,10 +209,11 @@
         {/each}
       </div>
       <div class="scope-paths">
-        <label>Paths to audit:</label>
+        <p class="scope-paths-label">Paths to audit:</p>
         {#each config.scope.paths as _path, i}
           <input
             type="text"
+            id={`scope-path-${i}`}
             bind:value={config.scope.paths[i]}
             class="path-input"
             placeholder="Enter path..."
@@ -239,8 +240,8 @@
         </label>
       </div>
       <div class="format-select">
-        <label>Report Format:</label>
-        <select bind:value={config.options.format}>
+        <label for="report-format-select">Report Format:</label>
+        <select id="report-format-select" bind:value={config.options.format}>
           <option value="json">JSON</option>
           <option value="markdown">Markdown</option>
           <option value="html">HTML</option>
@@ -467,7 +468,7 @@
     gap: 8px;
   }
 
-  .scope-paths label {
+  .scope-paths-label {
     font-size: 0.75rem;
     color: var(--mais-text-dim);
   }
