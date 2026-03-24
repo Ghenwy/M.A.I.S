@@ -235,10 +235,10 @@ export const handleZaiPatchCliSettings: RouteHandler = async (ctx) => {
         ANTHROPIC_MODEL: env['ANTHROPIC_MODEL'],
       };
     }
-    env['ANTHROPIC_DEFAULT_HAIKU_MODEL'] = 'GLM-4.6';
-    env['ANTHROPIC_DEFAULT_SONNET_MODEL'] = 'GLM-4.7';
-    env['ANTHROPIC_DEFAULT_OPUS_MODEL'] = 'GLM-5';
-    env['ANTHROPIC_MODEL'] = 'GLM-5';
+    env['ANTHROPIC_DEFAULT_HAIKU_MODEL'] = 'GLM-4.7';
+    env['ANTHROPIC_DEFAULT_SONNET_MODEL'] = 'GLM-5-Turbo';
+    env['ANTHROPIC_DEFAULT_OPUS_MODEL'] = 'GLM-5-Turbo';
+    env['ANTHROPIC_MODEL'] = 'GLM-5-Turbo';
     env['ANTHROPIC_BASE_URL'] = 'https://api.z.ai/api/anthropic';
     env['ANTHROPIC_AUTH_TOKEN'] = body.apiKey;
   } else {

@@ -28,9 +28,9 @@ vi.mock('../../../providers/ProviderFactory', () => ({
       'claude-cli': { enabled: true },
       anthropic: { enabled: false, apiKey: '', model: 'claude-3-5-sonnet-20241022' },
       'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: 'llama3' },
-      glm: { enabled: false, apiKey: '', model: 'GLM-5' },
+      glm: { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
       openrouter: { enabled: false, apiKey: '', model: 'anthropic/claude-3.5-sonnet' },
-      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5' },
+      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
     },
   }),
 }));
@@ -233,7 +233,7 @@ describe('useMaiStackState', () => {
           'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: false, apiKey: '', model: '' },
-          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5' },
+          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5-Turbo' },
         },
       };
       await patchZaiCliSettings('claude-cli', 'zai-claude-cli', config);

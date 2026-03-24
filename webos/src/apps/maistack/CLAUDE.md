@@ -45,6 +45,12 @@ MaiStack is an AI-first chat IDE registered as a WebOS window app. It follows he
 
 Provider config is persisted via `SettingsService.set('maistack.providerConfig', ...)`.
 
+**Model lists are NOT in the adapter `.ts` files.** They live in the UI components:
+- `components/ProviderConfigSections.svelte` — `GLM_OPTIONS` (GLM-5-Turbo / GLM-4.7) used for both `glm` and `zai-claude-cli`.
+- `components/ProviderConfigPanel.svelte` — same list as `GLM_MODELS`.
+- `claude-cli` has no model field — the CLI picks the model from env vars in `settings.local.json` (`ANTHROPIC_MODEL`, etc.).
+- `zai-claude-cli` on activation patches `settings.local.json` with Z.AI env vars via `useMaiStackState.ts`. Switching back restores the original Anthropic vars automatically.
+
 ### Domain services
 
 - **`ChatEngine`** (`domain/chat/ChatEngine.ts`): event emitter with per-conversation `history` Map. Emits `message:start | message:chunk | message:done | message:error | history:clear`. Provider is swappable via `setProvider()`. Re-subscribed via Svelte `$effect` whenever the derived `engine` changes (i.e., provider switch).

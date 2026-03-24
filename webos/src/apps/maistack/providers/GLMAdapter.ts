@@ -21,9 +21,8 @@ export interface GLMSettings {
 }
 
 export const GLM_MODELS = [
-  { id: 'GLM-5',   label: 'GLM-5 (Opus)' },
-  { id: 'GLM-4.7', label: 'GLM-4.7 (Sonnet)' },
-  { id: 'GLM-4.6', label: 'GLM-4.6 (Haiku)' },
+  { id: 'GLM-5-Turbo', label: 'GLM-5-Turbo (Opus / Sonnet)' },
+  { id: 'GLM-4.7',     label: 'GLM-4.7 (Haiku)'             },
 ] as const;
 
 export type GLMModelId = (typeof GLM_MODELS)[number]['id'];
@@ -31,7 +30,7 @@ export type GLMModelId = (typeof GLM_MODELS)[number]['id'];
 // Local proxy — avoids CORS. Server calls Z.AI server-side.
 const ZAI_PROXY_MESSAGES = '/api/zai/messages';
 const ZAI_PROXY_HEALTH = '/api/zai/health';
-const DEFAULT_MODEL: GLMModelId = 'GLM-5';
+const DEFAULT_MODEL: GLMModelId = 'GLM-5-Turbo';
 
 const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
