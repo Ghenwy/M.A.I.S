@@ -105,6 +105,24 @@ async function getPluginHandlers(): Promise<Map<string, MiddlewareHandler>> {
   return handlers;
 }
 
+function getRequiredHandler(handlers: Map<string, MiddlewareHandler>, path: string): MiddlewareHandler {
+  const handler = handlers.get(path);
+  expect(handler).toBeDefined();
+  if (!handler) {
+    throw new Error(`Missing handler for ${path}`);
+  }
+  return handler;
+}
+
+function getRequiredListener<T>(listeners: T[], index: number, label: string): T {
+  const listener = listeners[index];
+  expect(listener).toBeDefined();
+  if (listener === undefined) {
+    throw new Error(`Missing ${label}`);
+  }
+  return listener;
+}
+
 function validAuditBody(): string {
   return JSON.stringify({
     scope: {
@@ -160,7 +178,7 @@ describe('POST /api/audit/run populates activeRuns', () => {
 
   it('should return 200 with runId and status initiated', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
     expect(handler).toBeDefined();
 
     const req = makeReq('POST', '/api/audit/run', validAuditBody());
@@ -192,7 +210,7 @@ describe('POST /api/audit/run populates activeRuns', () => {
     // We test this by verifying the module can be loaded and POST handler runs without error,
     // AND that the exported plugin function works end-to-end.
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
 
     const req = makeReq('POST', '/api/audit/run', validAuditBody());
     const { res, chunks } = captureRes();
@@ -279,7 +297,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Trigger middleware to setup WS
-    const auditMiddleware = handlers.get('/api/audit')!;
+    const auditMiddleware = getRequiredHandler(handlers, '/api/audit');
     if (auditMiddleware) {
       const dummyRes = captureRes().res;
       const nextFn = vi.fn();
@@ -303,7 +321,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
       // We need to capture the ws object and emit a subscribe message on it.
 
       // Trigger upgrade -- this should set up the connection handler
-      upgradeListeners[0](upgradeReq, mockSocket, Buffer.alloc(0));
+      getRequiredListener(upgradeListeners, 0, 'upgrade listener')(upgradeReq, mockSocket, Buffer.alloc(0));
 
       // handleUpgrade was mocked to immediately call cb(mockWs) and then emit 'connection'
       // but we need to get the mock WSS instance to find the connection handler.
@@ -378,7 +396,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: POST to create a run
-    const postHandler = handlers.get('/api/audit/run')!;
+    const postHandler = getRequiredHandler(handlers, '/api/audit/run');
     const postReq = makeReq('POST', '/api/audit/run', validAuditBody());
     const postCapture = captureRes();
     await postHandler(postReq, postCapture.res, vi.fn());
@@ -392,7 +410,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
     // the GET handler should find it in memory (instead of only looking at disk).
     // Currently the GET handler only reads from disk, so this tests that after the fix
     // the GET handler also checks activeRuns for in-progress runs.
-    const getHandler = handlers.get('/api/audit/run/')!;
+    const getHandler = getRequiredHandler(handlers, '/api/audit/run/');
     const getReq = makeReq('GET', `/${runId}`);
     const getCapture = captureRes();
     await getHandler(getReq, getCapture.res, vi.fn());
@@ -412,7 +430,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
 
   it('should return 200 with { success: true, runId: string }', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/scheduler/run-now')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     expect(handler).toBeDefined();
 
     const req = makeReq('POST', '/api/audit/scheduler/run-now');
@@ -483,7 +501,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: POST run-now to create a run
-    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     const postReq = makeReq('POST', '/api/audit/scheduler/run-now');
     const postCapture = captureRes();
     await runNowHandler(postReq, postCapture.res, vi.fn());
@@ -494,7 +512,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
     const runId = postBody.data.runId;
 
     // Step 2: GET the run status -- should find it in activeRuns
-    const getHandler = handlers.get('/api/audit/run/')!;
+    const getHandler = getRequiredHandler(handlers, '/api/audit/run/');
     const getReq = makeReq('GET', `/${runId}`);
     const getCapture = captureRes();
     await getHandler(getReq, getCapture.res, vi.fn());
@@ -543,7 +561,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
     };
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
-    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
 
     // First call -- should succeed
     const req1 = makeReq('POST', '/api/audit/scheduler/run-now');
@@ -566,7 +584,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
 
   it('should return 405 for non-POST method', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/scheduler/run-now')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     expect(handler).toBeDefined();
 
     const req = makeReq('GET', '/api/audit/scheduler/run-now');
@@ -585,7 +603,7 @@ describe('POST /api/audit/run validation', () => {
 
   it('should return 405 for non-POST method', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
 
     const req = makeReq('GET', '/api/audit/run');
     const { res, chunks, getStatusCode } = captureRes();
@@ -600,7 +618,7 @@ describe('POST /api/audit/run validation', () => {
 
   it('should return 400 for invalid JSON body', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
 
     const req = makeReq('POST', '/api/audit/run', 'not-json');
     const { res, chunks, getStatusCode } = captureRes();
@@ -616,7 +634,7 @@ describe('POST /api/audit/run validation', () => {
 
   it('should return 400 for body that fails Zod validation', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
 
     const req = makeReq('POST', '/api/audit/run', JSON.stringify({ wrong: 'shape' }));
     const { res, chunks, getStatusCode } = captureRes();
@@ -689,7 +707,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: Trigger run-now to create an audit run
-    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     const postReq = makeReq('POST', '/api/audit/scheduler/run-now');
     const postCapture = captureRes();
     await runNowHandler(postReq, postCapture.res, vi.fn());
@@ -699,7 +717,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
     expect(postBody.ok).toBe(true);
 
     // Step 2: GET scheduler status -- lastRun should have a timestamp after run-now
-    const statusHandler = handlers.get('/api/audit/scheduler/status')!;
+    const statusHandler = getRequiredHandler(handlers, '/api/audit/scheduler/status');
     const statusReq = makeReq('GET', '/api/audit/scheduler/status');
     const statusCapture = captureRes();
     await statusHandler(statusReq, statusCapture.res, vi.fn());
@@ -766,14 +784,14 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: Trigger run-now
-    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     const postReq = makeReq('POST', '/api/audit/scheduler/run-now');
     const postCapture = captureRes();
     await runNowHandler(postReq, postCapture.res, vi.fn());
     await new Promise((r) => setTimeout(r, 50));
 
     // Step 2: GET scheduler status -- nextRun should be calculated
-    const statusHandler = handlers.get('/api/audit/scheduler/status')!;
+    const statusHandler = getRequiredHandler(handlers, '/api/audit/scheduler/status');
     const statusReq = makeReq('GET', '/api/audit/scheduler/status');
     const statusCapture = captureRes();
     await statusHandler(statusReq, statusCapture.res, vi.fn());
@@ -845,7 +863,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: PATCH config to set interval to weekly
-    const configHandler = handlers.get('/api/audit/scheduler/config')!;
+    const configHandler = getRequiredHandler(handlers, '/api/audit/scheduler/config');
     const patchReq = makeReq(
       'PATCH',
       '/api/audit/scheduler/config',
@@ -859,14 +877,14 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
     expect(patchBody.ok).toBe(true);
 
     // Step 2: Trigger run-now
-    const runNowHandler = handlers.get('/api/audit/scheduler/run-now')!;
+    const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
     const postReq = makeReq('POST', '/api/audit/scheduler/run-now');
     const postCapture = captureRes();
     await runNowHandler(postReq, postCapture.res, vi.fn());
     await new Promise((r) => setTimeout(r, 50));
 
     // Step 3: GET status -- interval should be weekly, nextRun should reflect 7 days
-    const statusHandler = handlers.get('/api/audit/scheduler/status')!;
+    const statusHandler = getRequiredHandler(handlers, '/api/audit/scheduler/status');
     const statusReq = makeReq('GET', '/api/audit/scheduler/status');
     const statusCapture = captureRes();
     await statusHandler(statusReq, statusCapture.res, vi.fn());
@@ -892,7 +910,7 @@ describe('POST /api/audit/run creates activeRuns entry (P2-7)', () => {
 
   it('should create run in activeRuns and return runId with status initiated', async () => {
     const handlers = await getPluginHandlers();
-    const handler = handlers.get('/api/audit/run')!;
+    const handler = getRequiredHandler(handlers, '/api/audit/run');
 
     const req = makeReq('POST', '/api/audit/run', validAuditBody());
     const { res, chunks } = captureRes();
@@ -965,7 +983,7 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // Step 1: POST /api/audit/run to create a run
-    const postHandler = handlers.get('/api/audit/run')!;
+    const postHandler = getRequiredHandler(handlers, '/api/audit/run');
     const postReq = makeReq('POST', '/api/audit/run', validAuditBody());
     const postCapture = captureRes();
     await postHandler(postReq, postCapture.res, vi.fn());
@@ -975,7 +993,7 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
     const runId = postBody.data.runId;
 
     // Step 2: GET /api/audit/report/:runId -- should return run data from activeRuns
-    const reportHandler = handlers.get('/api/audit/report/')!;
+    const reportHandler = getRequiredHandler(handlers, '/api/audit/report/');
     const getReq = makeReq('GET', `/${runId}`);
     const getCapture = captureRes();
     await reportHandler(getReq, getCapture.res, vi.fn());
@@ -1042,7 +1060,7 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
     (plugin.configureServer as (server: unknown) => void)(fakeServer);
 
     // GET /api/audit/report/:unknownId -- should return 404
-    const reportHandler = handlers.get('/api/audit/report/')!;
+    const reportHandler = getRequiredHandler(handlers, '/api/audit/report/');
     const getReq = makeReq('GET', '/nonexistent-run-id-12345');
     const getCapture = captureRes();
     await reportHandler(getReq, getCapture.res, vi.fn());

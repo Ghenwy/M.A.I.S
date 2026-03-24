@@ -1,6 +1,7 @@
-import { sendJSON } from './shared';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getErrorMessage, sendJSON } from './shared';
 
-export async function handleRunNow(_req: any, res: any): Promise<void> {
+export async function handleRunNow(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     sendJSON(res, {
       success: true,
@@ -10,8 +11,8 @@ export async function handleRunNow(_req: any, res: any): Promise<void> {
         timestamp: new Date().toISOString(),
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[TokenRoutes] Run now error:', error);
-    sendJSON(res, { ok: false, error: error.message || 'Failed to trigger audit' }, 500);
+    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to trigger audit') }, 500);
   }
 }

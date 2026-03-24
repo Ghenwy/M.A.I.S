@@ -22,6 +22,14 @@ function makeReq(
   } as unknown as IncomingMessage;
 }
 
+function getRequiredValue<T>(value: T | null | undefined, label: string): T {
+  expect(value).toBeDefined();
+  if (value === null || value === undefined) {
+    throw new Error(`Missing ${label}`);
+  }
+  return value;
+}
+
 // ─── CORS configuration ──────────────────────────────────────────────────────
 
 describe('CORS configuration', () => {
@@ -172,7 +180,7 @@ describe('Rate limiting', () => {
     map.set('192.168.1.1', { count: 500, reset: Date.now() - 1 }); // expired
     // Next call should reset and allow
     expect(applyRateLimit(map, '192.168.1.1')).toBe(true);
-    expect(map.get('192.168.1.1')!.count).toBe(1);
+    expect(getRequiredValue(map.get('192.168.1.1'), 'rate-limit entry').count).toBe(1);
   });
 
   it('should track different IPs independently', () => {
@@ -180,8 +188,8 @@ describe('Rate limiting', () => {
     applyRateLimit(map, '1.1.1.1');
     applyRateLimit(map, '1.1.1.1');
     applyRateLimit(map, '2.2.2.2');
-    expect(map.get('1.1.1.1')!.count).toBe(2);
-    expect(map.get('2.2.2.2')!.count).toBe(1);
+    expect(getRequiredValue(map.get('1.1.1.1'), 'first IP entry').count).toBe(2);
+    expect(getRequiredValue(map.get('2.2.2.2'), 'second IP entry').count).toBe(1);
   });
 });
 
@@ -206,7 +214,7 @@ describe('Plugin middleware integration', () => {
     const req = makeReq('GET', '/index.html');
     const res = { writeHead: vi.fn(), setHeader: vi.fn(), end: vi.fn() } as unknown as ServerResponse;
 
-    await handler!(req, res, next);
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, next);
     expect(next).toHaveBeenCalledOnce();
   });
 
@@ -230,7 +238,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
 
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(403);
@@ -257,7 +265,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(200);
     expect(body.ok).toBe(true);
@@ -284,7 +292,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(200);
     expect(body.ok).toBe(true);
@@ -321,7 +329,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(403);
     expect(body.ok).toBe(false);
@@ -347,7 +355,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
     const body = JSON.parse(chunks.join(''));
     expect(capturedStatus).toBe(200);
     expect(body.ok).toBe(true);
@@ -375,7 +383,7 @@ describe('Plugin middleware integration', () => {
       statusCode: 200,
     } as unknown as ServerResponse;
 
-    await handler!(req, res, vi.fn());
+    await getRequiredValue(handler, 'filesystem middleware')(req, res, vi.fn());
     const body = JSON.parse(chunks.join(''));
     expect(body.ok).toBe(true);
     expect(body.data.workspaces.v1.workspacePath).not.toBe('/tmp/evil');

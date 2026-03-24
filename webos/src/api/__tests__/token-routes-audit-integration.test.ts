@@ -9,6 +9,24 @@ import * as http from 'node:http';
 
 import { viteTokenRoutesPlugin } from '../token-routes';
 
+type MiddlewareHandler = (
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  next: () => void
+) => void | Promise<void>;
+
+interface JsonBody {
+  [key: string]: unknown;
+  data: Record<string, unknown>;
+  results: Record<string, unknown>;
+}
+
+interface RequestResult {
+  statusCode: number;
+  body: JsonBody;
+  headers: http.IncomingHttpHeaders;
+}
+
 interface TestContext {
   server: http.Server | null;
   port: number;
@@ -22,13 +40,20 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
     baseUrl: '',
   };
 
+  function getServer(): http.Server {
+    if (!ctx.server) {
+      throw new Error('Expected token routes test server to be initialized');
+    }
+    return ctx.server;
+  }
+
   beforeAll(async () => {
     // F1: DISCOVERY - Create real HTTP server with plugin middleware
     const plugin = viteTokenRoutesPlugin();
-    const middlewares: any[] = [];
+    const middlewares: MiddlewareHandler[] = [];
     const mockServerConfig = {
       middlewares: {
-        use: (fn: any) => middlewares.push(fn),
+        use: (fn: MiddlewareHandler) => middlewares.push(fn),
       },
     };
 
@@ -59,8 +84,9 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
 
     // Allocate dynamic port (AP-QA-INT-002: no hardcoding)
     await new Promise<void>((resolve) => {
-      ctx.server!.listen(0, 'localhost', () => {
-        const addr = ctx.server!.address();
+      const server = getServer();
+      server.listen(0, 'localhost', () => {
+        const addr = server.address();
         if (addr && typeof addr !== 'string') {
           ctx.port = addr.port;
           ctx.baseUrl = `http://localhost:${ctx.port}`;
@@ -74,7 +100,7 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
     // F8: TEARDOWN - Close server (Teardown check 1/5)
     if (ctx.server) {
       await new Promise<void>((resolve) => {
-        ctx.server!.close(() => {
+        getServer().close(() => {
           resolve();
         });
       });
@@ -94,9 +120,9 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
   async function makeRequest(
     method: string,
     path: string,
-    body?: any,
+    body?: unknown,
     headers: Record<string, string> = {}
-  ): Promise<{ statusCode: number; body: any; headers: any }> {
+  ): Promise<RequestResult> {
     return new Promise((resolve, reject) => {
       const reqHeaders = {
         'Content-Type': 'application/json',
@@ -120,10 +146,10 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
               resolve({
                 statusCode: res.statusCode || 500,
                 headers: res.headers,
-                body: data ? JSON.parse(data) : null,
+                body: (data ? JSON.parse(data) : {}) as JsonBody,
               });
-            } catch (e) {
-              reject(e);
+            } catch (error: unknown) {
+              reject(error);
             }
           });
         }

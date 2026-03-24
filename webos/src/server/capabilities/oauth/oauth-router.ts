@@ -28,7 +28,7 @@
  * Architecture: Hexagonal — depends on OAuthTokenStore port (injected via factory).
  */
 
-import { Router, type Request, type Response } from 'express';
+import { Router, type NextFunction, type Request, type Response } from 'express';
 import * as crypto from 'node:crypto';
 import { z } from 'zod';
 import { verifyCodeChallenge } from './pkce';
@@ -68,6 +68,16 @@ export interface OAuthServerConfig {
   tokenStore: OAuthTokenStore;
   /** User lookup function — returns { userId, email } or null */
   resolveUser: (userId: string) => Promise<{ userId: string; email?: string } | null>;
+}
+
+interface OAuthRequestUser {
+  sub?: string;
+  userId?: string;
+}
+
+interface OAuthRequest extends Request {
+  correlationId?: string;
+  user?: OAuthRequestUser;
 }
 
 // ---------------------------------------------------------------------------
@@ -122,7 +132,7 @@ export function createOAuthRouter(config: OAuthServerConfig): Router {
   validateServerConfig(config);
 
   const router = Router();
-  router.use((req: any, _res: any, next: any) => {
+  router.use((req: OAuthRequest, _res: Response, next: NextFunction) => {
     // Attach correlation ID for all OAuth requests
     req.correlationId = req.headers['x-correlation-id'] || crypto.randomUUID();
     next();
@@ -148,8 +158,8 @@ export function createOAuthRouter(config: OAuthServerConfig): Router {
 // ---------------------------------------------------------------------------
 
 function handleAuthorize(config: OAuthServerConfig) {
-  return async (req: Request, res: Response): Promise<void> => {
-    const correlationId = (req as any).correlationId;
+  return async (req: OAuthRequest, res: Response): Promise<void> => {
+    const correlationId = req.correlationId ?? crypto.randomUUID();
 
     const parsed = AuthorizeQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -184,7 +194,7 @@ function handleAuthorize(config: OAuthServerConfig) {
     // For this implementation: auto-issue code if user is already authenticated.
     // In production: redirect to login UI, then callback here.
     // The userId should come from the session/cookie of an authenticated user.
-    const userId = (req as any).user?.sub || (req as any).user?.userId;
+    const userId = req.user?.sub || req.user?.userId;
     if (!userId) {
       // Redirect to login, preserving OAuth params in session
       // In production: res.redirect(`/login?return_to=${encodeURIComponent(req.originalUrl)}`);
@@ -230,8 +240,8 @@ function handleAuthorize(config: OAuthServerConfig) {
 // ---------------------------------------------------------------------------
 
 function handleToken(config: OAuthServerConfig) {
-  return async (req: Request, res: Response): Promise<void> => {
-    const correlationId = (req as any).correlationId;
+  return async (req: OAuthRequest, res: Response): Promise<void> => {
+    const correlationId = req.correlationId ?? crypto.randomUUID();
     const grantType = req.body?.grant_type;
 
     if (grantType === 'authorization_code') {
@@ -247,7 +257,7 @@ function handleToken(config: OAuthServerConfig) {
 
 async function handleTokenAuthCode(
   config: OAuthServerConfig,
-  req: Request,
+  req: OAuthRequest,
   res: Response,
   correlationId: string
 ): Promise<void> {
@@ -315,7 +325,7 @@ async function handleTokenAuthCode(
 
 async function handleTokenRefresh(
   config: OAuthServerConfig,
-  req: Request,
+  req: OAuthRequest,
   res: Response,
   correlationId: string
 ): Promise<void> {
@@ -421,8 +431,8 @@ async function handleTokenRefresh(
 // ---------------------------------------------------------------------------
 
 function handleRevoke(config: OAuthServerConfig) {
-  return async (req: Request, res: Response): Promise<void> => {
-    const correlationId = (req as any).correlationId;
+  return async (req: OAuthRequest, res: Response): Promise<void> => {
+    const correlationId = req.correlationId ?? crypto.randomUUID();
 
     const parsed = RevokeSchema.safeParse(req.body);
     if (!parsed.success) {
