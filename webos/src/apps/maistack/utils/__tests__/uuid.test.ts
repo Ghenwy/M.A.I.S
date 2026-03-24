@@ -6,6 +6,35 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { randomUUID } from '../uuid';
 
+type TestCrypto = Crypto & {
+  randomUUID?: unknown;
+};
+
+type GlobalWithTestCrypto = typeof globalThis & {
+  crypto?: TestCrypto;
+};
+
+function withMockedCrypto(cryptoValue: TestCrypto | undefined, callback: () => void): void {
+  const globalWithCrypto = globalThis as GlobalWithTestCrypto;
+  const originalCrypto = globalWithCrypto.crypto;
+
+  if (cryptoValue === undefined) {
+    Reflect.deleteProperty(globalWithCrypto, 'crypto');
+  } else {
+    globalWithCrypto.crypto = cryptoValue;
+  }
+
+  try {
+    callback();
+  } finally {
+    if (originalCrypto === undefined) {
+      Reflect.deleteProperty(globalWithCrypto, 'crypto');
+    } else {
+      globalWithCrypto.crypto = originalCrypto;
+    }
+  }
+}
+
 describe('uuid.randomUUID', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -122,75 +151,50 @@ describe('uuid.randomUUID', () => {
   // ============================================================================
   describe('fallback implementation (RFC4122 v4)', () => {
     it('should return valid UUID when crypto.randomUUID is undefined', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto(undefined, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
 
     it('should return valid UUID when crypto.randomUUID is null', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      (global as any).crypto = { randomUUID: null };
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto({ randomUUID: null }, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
 
     it('should return valid UUID when crypto.randomUUID is not a function', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      (global as any).crypto = { randomUUID: 'not-a-function' };
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto({ randomUUID: 'not-a-function' }, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       expect(uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
 
     it('fallback should have 4 in version position', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto(undefined, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       expect(uuid[14]).toBe('4');
     });
 
     it('fallback should have valid variant bits [8,9,a,b] in position 19', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto(undefined, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       const variantChar = uuid[19].toLowerCase();
@@ -198,17 +202,14 @@ describe('uuid.randomUUID', () => {
     });
 
     it('fallback should generate unique UUIDs', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuid1 = randomUUID();
-      const uuid2 = randomUUID();
-      const uuid3 = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid1 = '';
+      let uuid2 = '';
+      let uuid3 = '';
+      withMockedCrypto(undefined, () => {
+        uuid1 = randomUUID();
+        uuid2 = randomUUID();
+        uuid3 = randomUUID();
+      });
 
       // Assert
       expect(uuid1).not.toBe(uuid2);
@@ -216,31 +217,21 @@ describe('uuid.randomUUID', () => {
     });
 
     it('fallback should generate 50 unique UUIDs', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuids = Array.from({ length: 50 }, () => randomUUID());
-      const uniqueUuids = new Set(uuids);
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uniqueUuids = new Set<string>();
+      withMockedCrypto(undefined, () => {
+        const uuids = Array.from({ length: 50 }, () => randomUUID());
+        uniqueUuids = new Set(uuids);
+      });
 
       // Assert
       expect(uniqueUuids.size).toBe(50);
     });
 
     it('fallback should correct variant bits for x positions (always 8, 9, a, or b)', () => {
-      // Arrange
-      const originalCrypto = global.crypto;
-      delete (global as any).crypto;
-
-      // Act
-      const uuid = randomUUID();
-
-      // Restore
-      (global as any).crypto = originalCrypto;
+      let uuid = '';
+      withMockedCrypto(undefined, () => {
+        uuid = randomUUID();
+      });
 
       // Assert
       const variantSegment = uuid.substring(19, 23);
