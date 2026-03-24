@@ -9,6 +9,12 @@ import { StateStore } from '../StateStore';
 import { ZIndexManager } from '../ZIndexManager';
 import type { WindowRecord } from '../types';
 
+function expectDefined<T>(value: T | null | undefined, message: string): T {
+  expect(value, message).toBeDefined();
+  expect(value, message).not.toBeNull();
+  return value as T;
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -75,6 +81,24 @@ function makePointerEvent(
   });
 }
 
+function getResizeHandle(windowEl: HTMLElement, position: string): HTMLElement {
+  return expectDefined(
+    windowEl.querySelector<HTMLElement>(`[data-resize="${position}"]`),
+    `Expected resize handle ${position}`,
+  );
+}
+
+function getStoredWindowRecord(id: string): WindowRecord {
+  return expectDefined(StateStore.getWindow(id), `Expected window record ${id}`);
+}
+
+function mockImmediateAnimationFrame(): void {
+  vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback): number => {
+    callback(0);
+    return 1;
+  });
+}
+
 // ---------------------------------------------------------------------------
 
 describe('ResizeController', () => {
@@ -115,7 +139,7 @@ describe('ResizeController', () => {
       // Arrange — record with isResizable=false
       const { windowEl } = makeWindowWithHandles(windowId, { isResizable: false });
       const ctrl = new ResizeController();
-      const handle = windowEl.querySelector<HTMLElement>('[data-resize="e"]')!;
+      const handle = getResizeHandle(windowEl, 'e');
       // Act
       ctrl.attach(windowEl, windowId);
 
@@ -142,11 +166,11 @@ describe('ResizeController', () => {
   describe('resize E direction', () => {
     it('should increase window width when dragging east handle right', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const eHandle = windowEl.querySelector<HTMLElement>('[data-resize="e"]')!;
+      const eHandle = getResizeHandle(windowEl, 'e');
 
       // Act
       eHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 500, clientY: 250 }));
@@ -154,19 +178,19 @@ describe('ResizeController', () => {
       eHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 550, clientY: 250 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.width).toBe(450); // 400 + 50
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.width).toBe(450); // 400 + 50
     });
   });
 
   describe('resize W direction', () => {
     it('should increase width and move x left when dragging west handle left', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const wHandle = windowEl.querySelector<HTMLElement>('[data-resize="w"]')!;
+      const wHandle = getResizeHandle(windowEl, 'w');
 
       // Act — drag handle 50px to the left (dx = -50)
       wHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 100, clientY: 250 }));
@@ -174,20 +198,20 @@ describe('ResizeController', () => {
       wHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 50, clientY: 250 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.width).toBe(450);  // 400 + 50
-      expect(record!.bounds.x).toBe(50);        // 100 - 50
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.width).toBe(450); // 400 + 50
+      expect(record.bounds.x).toBe(50); // 100 - 50
     });
   });
 
   describe('resize S direction', () => {
     it('should increase height when dragging south handle down', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const sHandle = windowEl.querySelector<HTMLElement>('[data-resize="s"]')!;
+      const sHandle = getResizeHandle(windowEl, 's');
 
       // Act
       sHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 300, clientY: 400 }));
@@ -195,19 +219,19 @@ describe('ResizeController', () => {
       sHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 300, clientY: 460 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.height).toBe(360); // 300 + 60
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.height).toBe(360); // 300 + 60
     });
   });
 
   describe('resize N direction', () => {
     it('should increase height and move y up when dragging north handle up', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const nHandle = windowEl.querySelector<HTMLElement>('[data-resize="n"]')!;
+      const nHandle = getResizeHandle(windowEl, 'n');
 
       // Act — drag handle 40px up (dy = -40)
       nHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 300, clientY: 100 }));
@@ -215,20 +239,20 @@ describe('ResizeController', () => {
       nHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 300, clientY: 60 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.height).toBe(340);
-      expect(record!.bounds.y).toBe(60);
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.height).toBe(340);
+      expect(record.bounds.y).toBe(60);
     });
   });
 
   describe('corner resize SE', () => {
     it('should increase both width and height when dragging SE corner', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const seHandle = windowEl.querySelector<HTMLElement>('[data-resize="se"]')!;
+      const seHandle = getResizeHandle(windowEl, 'se');
 
       // Act
       seHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 500, clientY: 400 }));
@@ -236,20 +260,20 @@ describe('ResizeController', () => {
       seHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 560, clientY: 450 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.width).toBe(460);
-      expect(record!.bounds.height).toBe(350);
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.width).toBe(460);
+      expect(record.bounds.height).toBe(350);
     });
   });
 
   describe('min/max clamping', () => {
     it('should not resize below minWidth', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId, { minWidth: 100 });
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const eHandle = windowEl.querySelector<HTMLElement>('[data-resize="e"]')!;
+      const eHandle = getResizeHandle(windowEl, 'e');
 
       // Act — drag very far left from east handle to try to shrink below min
       eHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 500, clientY: 250 }));
@@ -257,17 +281,17 @@ describe('ResizeController', () => {
       eHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 100, clientY: 250 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.width).toBeGreaterThanOrEqual(100);
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.width).toBeGreaterThanOrEqual(100);
     });
 
     it('should not resize above maxWidth', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => { cb(0); return 1 as any; });
+      mockImmediateAnimationFrame();
       const { windowEl } = makeWindowWithHandles(windowId, { maxWidth: 500 });
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const eHandle = windowEl.querySelector<HTMLElement>('[data-resize="e"]')!;
+      const eHandle = getResizeHandle(windowEl, 'e');
 
       // Act — drag far right to try to exceed maxWidth
       eHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 500, clientY: 250 }));
@@ -275,19 +299,19 @@ describe('ResizeController', () => {
       eHandle.dispatchEvent(makePointerEvent('pointerup',   { clientX: 1100, clientY: 250 }));
 
       // Assert
-      const record = StateStore.getWindow(windowId);
-      expect(record!.bounds.width).toBeLessThanOrEqual(500);
+      const record = getStoredWindowRecord(windowId);
+      expect(record.bounds.width).toBeLessThanOrEqual(500);
     });
   });
 
   describe('pointer up finalizes bounds', () => {
     it('should remove is-resizing class on pointerup', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1);
       const { windowEl } = makeWindowWithHandles(windowId);
       const ctrl = new ResizeController();
       ctrl.attach(windowEl, windowId);
-      const eHandle = windowEl.querySelector<HTMLElement>('[data-resize="e"]')!;
+      const eHandle = getResizeHandle(windowEl, 'e');
       eHandle.dispatchEvent(makePointerEvent('pointerdown', { clientX: 500, clientY: 250 }));
       expect(windowEl.classList.contains('is-resizing')).toBe(true);
 
