@@ -23,6 +23,29 @@ vi.mock('../../../../../services/CsrfService', () => ({
 
 import { fetchWithCsrf } from '../../../../../services/CsrfService';
 
+type JsonResponse = Pick<Response, 'json'>;
+type FetchWithCsrfCall = [string, RequestInit | undefined];
+
+function createJsonResponse(payload: unknown): JsonResponse {
+  return {
+    json: async () => payload,
+  };
+}
+
+function stubFetchJson(payload: unknown): void {
+  const fetchMock = vi.fn(async () => createJsonResponse(payload) as Response);
+  vi.stubGlobal('fetch', fetchMock as typeof fetch);
+}
+
+function getFetchWithCsrfMock() {
+  return vi.mocked(fetchWithCsrf);
+}
+
+function expectDefined<T>(value: T | null | undefined, label: string): T {
+  expect(value, `${label} should be defined`).toBeDefined();
+  return value as T;
+}
+
 describe('GithubApiService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -158,11 +181,7 @@ describe('GithubApiService', () => {
     it('should return CI runs when fetch succeeds with array', async () => {
       // Arrange
       const mockData = [{ id: 1, name: 'run1' }, { id: 2, name: 'run2' }];
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchCi();
@@ -176,11 +195,7 @@ describe('GithubApiService', () => {
     it('should return notConfigured when API returns configured: false', async () => {
       // Arrange
       const mockResponse = { ok: false, configured: false };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchCi();
@@ -194,11 +209,7 @@ describe('GithubApiService', () => {
     it('should return error when API returns ok: false with error message', async () => {
       // Arrange
       const mockResponse = { ok: false, error: 'API key missing' };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchCi();
@@ -226,11 +237,7 @@ describe('GithubApiService', () => {
     it('should extract data from json.data or json.runs', async () => {
       // Arrange
       const mockResponse = { ok: true, data: [{ id: 3 }] };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchCi();
@@ -244,11 +251,7 @@ describe('GithubApiService', () => {
     it('should return issues when fetch succeeds with array', async () => {
       // Arrange
       const mockData = [{ id: 1, title: 'Issue 1' }];
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchIssues();
@@ -261,11 +264,7 @@ describe('GithubApiService', () => {
     it('should return helpful error when GitHub token not configured', async () => {
       // Arrange
       const mockResponse = { ok: false, configured: false };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchIssues();
@@ -293,11 +292,7 @@ describe('GithubApiService', () => {
     it('should return PRs when fetch succeeds', async () => {
       // Arrange
       const mockData = [{ id: 1, title: 'PR 1' }];
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchPRs();
@@ -309,11 +304,7 @@ describe('GithubApiService', () => {
 
     it('should handle JSON parsing errors gracefully', async () => {
       // Arrange
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.reject(new SyntaxError('Invalid JSON')),
-        })
-      ) as any);
+      stubFetchJson(Promise.reject(new SyntaxError('Invalid JSON')));
 
       // Act
       const result = await fetchPRs();
@@ -327,11 +318,7 @@ describe('GithubApiService', () => {
     it('should return branches when fetch succeeds', async () => {
       // Arrange
       const mockData = [{ name: 'main' }, { name: 'dev' }];
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchBranches();
@@ -345,11 +332,7 @@ describe('GithubApiService', () => {
     it('should return milestones when fetch succeeds', async () => {
       // Arrange
       const mockData = [{ id: 1, title: 'v1.0.0' }];
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchMilestones();
@@ -363,11 +346,7 @@ describe('GithubApiService', () => {
     it('should return DORA metrics when fetch succeeds', async () => {
       // Arrange
       const mockData = { lead_time: 5, deploy_frequency: 10 };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockData),
-        })
-      ) as any);
+      stubFetchJson(mockData);
 
       // Act
       const result = await fetchDora();
@@ -380,11 +359,7 @@ describe('GithubApiService', () => {
     it('should return error when DORA data not available', async () => {
       // Arrange
       const mockResponse = { ok: false, error: 'No data yet' };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchDora();
@@ -399,11 +374,7 @@ describe('GithubApiService', () => {
     it('should return velocity data with weeks', async () => {
       // Arrange
       const mockResponse = { data: { weeks: [{ week: 1, points: 10 }] } };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchVelocity();
@@ -415,11 +386,7 @@ describe('GithubApiService', () => {
     it('should handle missing velocity data', async () => {
       // Arrange
       const mockResponse = { ok: false, error: 'Velocity not available' };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchVelocity();
@@ -433,11 +400,7 @@ describe('GithubApiService', () => {
     it('should return analytics rows when fetch succeeds', async () => {
       // Arrange
       const mockResponse = { data: { rows: [{ metric: 'value' }] } };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchAnalytics();
@@ -449,11 +412,7 @@ describe('GithubApiService', () => {
     it('should return null data when analytics not available', async () => {
       // Arrange
       const mockResponse = { ok: false, error: 'No data' };
-      vi.stubGlobal('fetch', vi.fn(() =>
-        Promise.resolve({
-          json: () => Promise.resolve(mockResponse),
-        })
-      ) as any);
+      stubFetchJson(mockResponse);
 
       // Act
       const result = await fetchAnalytics();
@@ -471,7 +430,7 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: true }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       const result = await rerunWorkflow(42);
@@ -487,7 +446,7 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: false, error: 'Run already completed' }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       const result = await rerunWorkflow(42);
@@ -499,7 +458,7 @@ describe('GithubApiService', () => {
 
     it('should handle network error in rerunWorkflow', async () => {
       // Arrange
-      (fetchWithCsrf as any).mockRejectedValue(new Error('Network failed'));
+      getFetchWithCsrfMock().mockRejectedValue(new Error('Network failed'));
 
       // Act
       const result = await rerunWorkflow(42);
@@ -511,7 +470,7 @@ describe('GithubApiService', () => {
 
     it('should handle unknown error type', async () => {
       // Arrange
-      (fetchWithCsrf as any).mockRejectedValue('Unknown error');
+      getFetchWithCsrfMock().mockRejectedValue('Unknown error');
 
       // Act
       const result = await rerunWorkflow(42);
@@ -528,7 +487,7 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: true, data: { id: 1, title: 'Test Issue' } }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       const result = await createIssue('Test Issue');
@@ -547,14 +506,14 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: true, data: { id: 2, title: 'Bug', body: 'Description', labels: 'bug,urgent' } }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       const result = await createIssue('Bug', 'Description', 'bug,urgent');
 
       // Assert
       expect(result.ok).toBe(true);
-      expect((result.data as any)?.id).toBe(2);
+      expect(expectDefined(result.data, 'created issue').id).toBe(2);
     });
 
     it('should trim whitespace from input fields', async () => {
@@ -562,14 +521,15 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: true, data: { id: 1 } }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      const fetchWithCsrfMock = getFetchWithCsrfMock();
+      fetchWithCsrfMock.mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       await createIssue('  Title  ', '  Body  ', '  label  ');
 
       // Assert
-      const callArgs = (fetchWithCsrf as any).mock.calls[0];
-      const body = JSON.parse(callArgs[1].body);
+      const callArgs = fetchWithCsrfMock.mock.calls[0] as FetchWithCsrfCall;
+      const body = JSON.parse(String(callArgs[1]?.body ?? '{}'));
       expect(body.title).toBe('Title');
       expect(body.body).toBe('Body');
       expect(body.labels).toBe('label');
@@ -580,7 +540,7 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: false, error: 'Title too long' }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      getFetchWithCsrfMock().mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       const result = await createIssue('A very long title that exceeds limit');
@@ -592,7 +552,7 @@ describe('GithubApiService', () => {
 
     it('should handle network error in createIssue', async () => {
       // Arrange
-      (fetchWithCsrf as any).mockRejectedValue(new Error('Connection timeout'));
+      getFetchWithCsrfMock().mockRejectedValue(new Error('Connection timeout'));
 
       // Act
       const result = await createIssue('Test');
@@ -607,14 +567,15 @@ describe('GithubApiService', () => {
       const mockResponse = {
         json: () => Promise.resolve({ ok: true, data: { id: 1 } }),
       };
-      (fetchWithCsrf as any).mockResolvedValue(mockResponse);
+      const fetchWithCsrfMock = getFetchWithCsrfMock();
+      fetchWithCsrfMock.mockResolvedValue(mockResponse as Awaited<ReturnType<typeof fetchWithCsrf>>);
 
       // Act
       await createIssue('Title', '   ');
 
       // Assert
-      const callArgs = (fetchWithCsrf as any).mock.calls[0];
-      const body = JSON.parse(callArgs[1].body);
+      const callArgs = fetchWithCsrfMock.mock.calls[0] as FetchWithCsrfCall;
+      const body = JSON.parse(String(callArgs[1]?.body ?? '{}'));
       expect(body.body).toBeUndefined();
     });
   });
