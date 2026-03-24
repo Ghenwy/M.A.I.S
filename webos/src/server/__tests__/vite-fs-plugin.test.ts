@@ -3,7 +3,7 @@
  * Tests for vite-fs-plugin
  * Covers: isPathAllowed, CSRF, rate limiting, route handlers, and shell allowlist.
  */
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolve } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 

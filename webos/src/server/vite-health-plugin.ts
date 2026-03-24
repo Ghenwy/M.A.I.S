@@ -37,6 +37,8 @@ interface DetailedHealthResponse {
   };
 }
 
+type HealthCheckName = keyof DetailedHealthResponse['checks'];
+
 // Check timeout (milliseconds) - per backend.md rules
 const CHECK_TIMEOUT_MS = 2000;
 
@@ -92,10 +94,10 @@ async function handleDetailedHealth(_req: IncomingMessage, res: ServerResponse):
 
   // Run all checks in parallel with individual timeouts
   const results = await Promise.allSettled([
-    withTimeout(checkRedis(), CHECK_TIMEOUT_MS).then(r => ({ name: 'redis', result: r })),
-    withTimeout(checkFilesystem(), CHECK_TIMEOUT_MS).then(r => ({ name: 'filesystem', result: r })),
-    withTimeout(checkOAuthStore(), CHECK_TIMEOUT_MS).then(r => ({ name: 'oauth', result: r })),
-    withTimeout(checkMemoryDetailed(), CHECK_TIMEOUT_MS).then(r => ({ name: 'memory', result: r })),
+    withTimeout(checkRedis(), CHECK_TIMEOUT_MS).then((result) => ({ name: 'redis' as HealthCheckName, result })),
+    withTimeout(checkFilesystem(), CHECK_TIMEOUT_MS).then((result) => ({ name: 'filesystem' as HealthCheckName, result })),
+    withTimeout(checkOAuthStore(), CHECK_TIMEOUT_MS).then((result) => ({ name: 'oauth' as HealthCheckName, result })),
+    withTimeout(checkMemoryDetailed(), CHECK_TIMEOUT_MS).then((result) => ({ name: 'memory' as HealthCheckName, result })),
   ]);
 
   // Collect results

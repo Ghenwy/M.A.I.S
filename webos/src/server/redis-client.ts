@@ -84,7 +84,7 @@ export class RedisClientImpl implements RedisClient {
       // Dynamic import to allow mock in tests.
       // @ts-ignore -- redis is an optional runtime dependency; types not installed.
       // Install with: npm install redis @types/redis (optional for production use)
-      const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => Record<string, unknown> };
+      const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => unknown };
 
       const options: Record<string, unknown> = {
         host: this.config.host,
@@ -103,10 +103,10 @@ export class RedisClientImpl implements RedisClient {
         options.password = this.config.password;
       }
 
-      this.client = redis.createClient(options) as RawRedisClient;
+      this.client = redis.createClient(options) as unknown as RawRedisClient;
 
       // Handle connection events
-      this.client.on('error', (err: Error) => {
+      this.client.on('error', (err?: unknown) => {
         console.error('Redis client error:', err);
       });
 

@@ -10,7 +10,7 @@
  * C-02: `|| resolved === '/'` removed — root filesystem is BLOCKED.
  * C-03: resolveCanonical uses fs.realpathSync before ALLOWED_ROOTS check.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isPathAllowed, ensurePathAllowed, ALLOWED_ROOTS } from '../policy';
 
 // Mock path.resolve for the non-existent-path fallback branch only.

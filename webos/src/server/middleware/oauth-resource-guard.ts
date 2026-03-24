@@ -49,6 +49,16 @@ export interface OAuthTokenContext {
   expiresAt: number;
 }
 
+function normalizeHeaderValue(header: string | string[] | undefined): string | undefined {
+  if (typeof header === 'string') {
+    return header;
+  }
+  if (Array.isArray(header)) {
+    return header[0];
+  }
+  return undefined;
+}
+
 declare module 'http' {
   interface IncomingMessage {
     oauthToken?: OAuthTokenContext;
@@ -72,13 +82,13 @@ declare module 'http' {
  */
 export function oauthResourceGuard(tokenStore: OAuthTokenStore) {
   return async (req: OAuthRequest, res: OAuthResponse, next?: () => void): Promise<void> => {
-    const correlationId = req.correlationId || req.headers?.['x-correlation-id'] || crypto.randomUUID();
+    const correlationId = req.correlationId
+      || normalizeHeaderValue(req.headers?.['x-correlation-id'])
+      || crypto.randomUUID();
     req.correlationId = correlationId;
 
     // Extract Bearer token
-    const authHeader = typeof req.headers?.authorization === 'string'
-      ? req.headers.authorization
-      : undefined;
+    const authHeader = normalizeHeaderValue(req.headers?.authorization);
 
     const token = extractBearerToken(authHeader);
 

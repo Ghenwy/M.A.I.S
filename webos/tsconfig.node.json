@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "src/server/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts"]
+  "include": ["vite.config.ts", "src/server/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts", "src/shared/**/*.ts"]
 }

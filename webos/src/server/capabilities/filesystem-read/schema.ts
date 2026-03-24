@@ -7,11 +7,15 @@ const fsReadSchema = z.object({
   path: z.string().min(1, 'path required').max(4096, 'path too long').trim(),
 });
 
+type FsReadInputValidation =
+  | { path: string }
+  | { error: ReturnType<typeof capabilityError> };
+
 export function getPathFromUrl(ctx: RequestContext): string {
   return ctx.url?.searchParams?.get('path') || '';
 }
 
-export function validateFsReadInput(ctx: RequestContext) {
+export function validateFsReadInput(ctx: RequestContext): FsReadInputValidation {
   const rawPath = ctx.url?.searchParams?.get('path') || '';
   const result = fsReadSchema.safeParse({ path: rawPath });
   if (!result.success) {

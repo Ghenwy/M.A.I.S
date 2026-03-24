@@ -286,6 +286,14 @@ function checkTokenExpiry(payload: Record<string, unknown>): boolean {
   return exp > now;
 }
 
+function isJwtPayload(payload: Record<string, unknown>): payload is JwtPayload {
+  return (
+    typeof payload.sub === 'string'
+    && typeof payload.iat === 'number'
+    && typeof payload.exp === 'number'
+  );
+}
+
 /**
  * Send JSON response via ServerResponse.
  * Compatible with Express, Vite, and raw Node.js HTTP.
@@ -418,6 +426,21 @@ export function createJwtAuthMiddleware() {
         throw err; // Unexpected error, propagate
       }
 
+      if (!isJwtPayload(decoded)) {
+        log({
+          timestamp_utc: new Date().toISOString(),
+          level: 'warn',
+          message: 'JWT payload missing required claims',
+          code: 'INVALID_TOKEN',
+        });
+        sendJsonResponse(res, 401, {
+          ok: false,
+          code: 'INVALID_TOKEN',
+          message: 'Token missing required claims',
+        });
+        return;
+      }
+
       // Step 4: Check token revocation (if Redis enabled)
       const jti = decoded.jti;
       const userId = decoded.sub;
@@ -438,7 +461,7 @@ export function createJwtAuthMiddleware() {
             if (userRevoked !== null) {
               // Token issued before revocation timestamp
               const revocationData = JSON.parse(userRevoked);
-              const tokenIssuedAt = (decoded.iat || 0) * 1000; // Convert seconds to ms
+              const tokenIssuedAt = decoded.iat * 1000; // Convert seconds to ms
               if (tokenIssuedAt < revocationData.revokedAt) {
                 isRevoked = true;
               }
