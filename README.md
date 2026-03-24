@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>37 Specialized Skills + 34 Specialist Agents + 14 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>32 Specialized Skills + 35 Specialist Agents + 14 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -25,6 +25,7 @@
 <p align="center">
   <a href="#-start-building-in-30-seconds">Quick Start</a> -
   <a href="#-what-you-get">Features</a> -
+  <a href="#-under-the-hood--gamechanger-systems">Gamechanger Systems</a> -
   <a href="#-skills-catalog">Skills</a> -
   <a href="#-specialist-agents">Agents</a> -
   <a href="#-workflow-commands">Commands</a>
@@ -78,7 +79,7 @@ No built-in standards or architecture rules
   <img src=".claude/core/assetsGraficos/imagenes/logos/maisplus_framework_dark.svg" alt="MAIS+ Framework" width="450">
 </p>
 
-> **MAIS+ Framework** is an enterprise-grade AI development system that transforms Claude Code into an autonomous, context-aware development partner with persistent memory, specialized skills, and built-in quality gates.
+> **MAIS+ Framework** is an enterprise-grade AI development system that transforms Claude Code into an autonomous, context-aware development partner with persistent memory, specialized skills, built-in quality gates, and a self-improving agent evaluation loop.
 
 <br>
 
@@ -91,22 +92,22 @@ No built-in standards or architecture rules
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 37 Domain Skills
+### 32 Domain Skills
 
 Specialized capabilities invoked with `/skill-name`
 
-Frontend, Backend, Mobile, Architecture, Ops, Research, Automation
+Frontend, Backend, Architecture, Security, QA, Ops, Research, Automation
 
 </td>
 <td width="33%" align="center" valign="top">
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="48">
 
-### 34 Specialist Agents
+### 35 Specialist Agents
 
 Autonomous agents with **F0-F8 Protocol**
 
-1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds
+1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds + 1 Cross-Domain
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -126,6 +127,45 @@ Full development lifecycle automation
 
 <br>
 
+## Under the Hood — Gamechanger Systems
+
+These are the three systems that separate MAIS+ from any other orchestration framework.
+
+### RSI Loop — Self-Improving Agent Evaluation
+
+An automated 6-phase cycle that observes weak agents, judges their gaps against 10 scoring dimensions, patches their specification files, verifies there is no regression (and auto-reverts if there is), and persists learned improvement patterns across the entire agent fleet.
+
+```
+OBSERVE (grade B/C/D/CR agents)
+  -> REFLECT (gap analysis: BF, SD, TE, TX, OQ, EH, AP, DQ, RA, CO)
+    -> JUDGE (QA gate: maxHighGaps=1, maxTotalGaps=4)
+      -> WRITE (VIGIL-guarded patches to agent .md files)
+        -> VERIFY (re-evaluate; delta < 0 = REVERT automatically)
+          -> LEARN (Bellman utility u_new = u_old + 0.1*(reward - u_old))
+```
+
+Pattern confidence formula: `min(0.95, 0.7 + delta/100)`. Patterns with utility < 0.3 after 5+ attempts are pruned. No other public AI orchestration framework has deterministic auto-revert on regression.
+
+### Memory Pipeline — Accumulated Operational Experience
+
+Three-tier persistent memory with TF-IDF semantic search, a sliding-window compressor, and an autolearning pipeline that decides autonomously what deserves to be remembered.
+
+| Tier | Store | Format | Retention |
+|------|-------|--------|-----------|
+| Agent Memory | Execution logs, metrics | MB-XXXXXX | FIFO@30, compacts 60% |
+| Framework Memory | Architectural decisions | K-XXXXXX | FIFO@30, compacts 60% |
+| Behavioral Memory | Positive/negative patterns | P/N-XXXXXX | No FIFO, permanent |
+
+Auto-learn gate: entry is accepted only when `confidence >= 0.9` AND `structure_score >= 3` AND not duplicate of last 10 entries AND content passes structural validation (WHY/HOW/CONTEXT indicators). Narratives ("Voy a", "Let me", "First") are rejected at the regex level. TF-IDF search indexes all three tiers with an inverted index cached to disk — zero external dependencies.
+
+### Plan Mode v2.0 — Intelligent Planning with Integrity and Autonomy
+
+16 modules across 6 tiers: SHA256 hash validation for tamper detection, a 7-phase reentry detection state machine (so interrupted planning sessions resume exactly where they left off), an agent ranker using `0.60×success_rate + 0.20×speed + 0.20×relevance` against real historical data, a confidence scorer across 5 multifactorial dimensions, a dependency graph optimizer using Kahn's topological sort, and an autonomy engine that decides whether to require human approval or execute automatically.
+
+Autonomy thresholds: `confidence >= 90 AND risk <= 20` triggers `auto_execute` without human intervention. `confidence >= 80 AND risk <= 30` triggers `auto_draft`. Below that: `manual`.
+
+<br>
+
 ## Three-Tier Memory System
 
 <p align="center">
@@ -139,7 +179,7 @@ Full development lifecycle automation
 
 Execution logs, metrics, decisions
 
-`agentMemory.json`
+`agentMemory.json` — MB-XXXXXX
 
 </td>
 <td align="center" width="33%">
@@ -150,7 +190,7 @@ Execution logs, metrics, decisions
 
 Knowledge base, patterns, solutions
 
-`frameworkMemory.json`
+`frameworkMemory.json` — K-XXXXXX
 
 </td>
 <td align="center" width="33%">
@@ -161,14 +201,22 @@ Knowledge base, patterns, solutions
 
 Learning patterns, preferences
 
-`maisMemory.json`
+`maisMemory.json` — P/N-XXXXXX
 
 </td>
 </tr>
 </table>
 </p>
 
-> **Result**: Your AI assistant remembers everything across sessions. No more re-explaining context.
+> **Result**: Your AI assistant remembers everything across sessions and learns from its own mistakes. No more re-explaining context. Patterns from past sessions are retrieved via TF-IDF semantic search before each agent execution.
+
+<br>
+
+## WebOS + Agent Lab
+
+**WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 5.6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
+
+**Agent Lab** is the evaluation server that powers the RSI Loop. It exposes a REST + SSE API for running agent benchmarks, scoring agents across 10 dimensions, tracking improvement trends, and visualizing score matrices in real time. Paired with the RSI Loop, it closes the feedback cycle between observation and improvement.
 
 <br>
 
@@ -180,9 +228,6 @@ Learning patterns, preferences
 
 ```bash
 # 1. Clone
-
-<!-- LATEST_RELEASE -->
-**Latest Release**: [v10.3.2](https://github.com/Ghenwy/M.A.I.S/releases/tag/v10.3.2) (2026-03-09)
 git clone https://github.com/Ghenwy/M.A.I.S.git && cd M.A.I.S
 
 # 2. Setup MCP (optional but recommended)
@@ -197,9 +242,12 @@ claude
 # 5. Invoke a skill or command
 /mais-backend-mastery
 /mais_prd_gen
+/mais_plan_mode
 
 # Done. Start building.
 ```
+
+> **Latest Release**: v10.3.2 — See [CHANGELOG.md](CHANGELOG.md) for full history.
 
 <br>
 
@@ -209,21 +257,22 @@ claude
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/dashboard.svg" width="48">
 </p>
 
-Full development lifecycle automation:
-
 | Command | Description |
 |---------|-------------|
-| `/mais_start` | **Framework initializer** - Run after clone |
+| `/mais_start` | **Framework initializer** — run after clone, health check + repair |
 | `/mais_prd_gen` | Generate PRD/Specs from requirements |
 | `/mais_plan_creator` | Create implementation plan from PRD |
-| `/mais_plan_creator_atdd` | Create ATDD plan (tests first) |
-| `/mais_executor` | Execute plan with agent dispatch |
-| `/mais_plan_mode` | **Interactive plan mode** - analyze -> mini PRD -> plan -> implement |
-| `/mais_analyst_debug` | Deep project analysis (bugs, smells, security) |
-| `/mais_fixer` | Automated fixer for analysis findings |
-| `/mais_dev_team` | **Full pipeline** - PRD to Fix automatically |
-| `/mais_council` | **Multi-agent council** - Debate + consensus + implementation |
-| `/tui` | Open TUI Dashboard for executor monitoring |
+| `/mais_plan_creator_atdd` | Create ATDD plan (tests-first, Red-Green-Refactor) |
+| `/mais_executor` | Execute plan with deterministic agent dispatch |
+| `/mais_plan_mode` | **Interactive plan mode** — analyze -> PRD -> plan -> autonomy gate -> implement |
+| `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
+| `/mais_fixer` | Automated fixer for analysis findings, loop until coverage acceptable |
+| `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
+| `/mais_council` | **Multi-agent council** — debate + consensus + parallel implementation |
+| `/mais_token_audit` | Token hygiene audit with interactive survey |
+| `/mais_change` | Switch AI provider (Claude CLI / GLM Z.AI) |
+| `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
+| `/tui` | Open TUI Dashboard for real-time executor monitoring |
 
 <br>
 
@@ -237,54 +286,68 @@ Full development lifecycle automation:
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-frontend-design-patterns` | React/Next.js patterns, hooks, state management |
-| `mais-tailwind-complete` | Tailwind v4 migration, tokens, optimization |
-| `mais-shadcn-compact` | shadcn/ui integration with MAIS+ brand |
-| `mais-astro` | Astro framework for content-driven sites |
-| `mais-frontend-slides` | HTML presentations with MAIS+ branding |
-| `mais-design-system-intelligence` | Design system strategy, CSS architecture |
-| `mais-ui-a11y-tools` | Accessibility automation tools |
+| `mais-frontend-design-patterns` | React/Next.js App Router, hooks, state management, a11y |
+| `mais-tailwind-complete` | Tailwind v4 migration, design tokens, dark mode WCAG AA |
+| `mais-design-system-intelligence` | Brandbook compliance, design token audits, visual QA |
+| `mais-ui-a11y-tools` | Automated contrast checks, RTL detection, focus audits |
 
 ### Backend & Languages
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-backend-mastery` | Scalable systems, security, databases, CI/CD |
-| `mais-typescript` | Advanced types, generics, utility types |
-| `mais-python` | Style, type hints, ruff/mypy standards |
-| `mais-java` | Spring Boot 3.x, WebFlux, JPA, Security |
-| `mais-js` | Node.js patterns, ES6+, async patterns |
+| `mais-backend-mastery` | Scalable APIs, auth, caching, databases, microservices, OWASP 2025 |
+| `mais-typescript` | Advanced generics, conditional types, mapped types, branded types |
 
-### Architecture & Ops
+### Architecture & Quality
 
 | Skill | What It Does |
 |-------|--------------|
-| `senior-architect` | Architecture assessment, debt, ADRs |
-| `senior-frontend` | Production frontend review, a11y, performance |
-| `senior-backend` | Performance, security, contract validation |
-| `mais-ops-reliability` | SRE, SLOs, incident response, observability |
-| `mais-playwright` | E2E tests, browser automation, screenshots |
+| `senior-architect` | C4 architecture maps, ADRs, debt tracking, anti-pattern detection |
+| `mais-cleancode-enforcement` | CCN gates, LOC limits, TS any%, quality scores 0-100 |
+| `mais-prod-ready` | 18-phase production readiness pipeline |
+| `mais-quality-tools` | Full QA pipeline — CleanCode + Security + E2E + A11y + Release Gate |
+| `mais-code-analysis` | Dead code, memory leak detection, duplicate code analysis |
+| `mais-critical-memory` | Permanent corrections and anti-patterns vault |
+| `mais-docs` | Context bootstrap, technical docs, onboarding guide generation |
 
 ### Research & Planning
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-deepresearch` | Deep web research with citations |
-| `mais-deepresearchmicro` | Quick facts and current data |
-| `mais-brainstorming` | Structured ideas with actionable bullets |
-| `mais-game-changing-features` | 10x product opportunities |
+| `mais-deepresearch` | Deep multi-source research with citations and confidence scoring |
+| `mais-deepresearchmicro` | Quick fact-checking, time-boxed parallel web search |
+| `mais-game-changing-features` | 10x product opportunities, strategic roadmap, competitive analysis |
+| `mais-council` | Multi-agent debate before implementation, consensus-driven design |
 
-### Automation & Tooling
+### Agent Studio & Learning
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-dispatching-parallel-agents` | Parallel agent dispatch, load balancing |
-| `changelog` | Changelog generation from git history |
-| `mais-code-analysis` | Dead code, memory leaks, duplication |
-| `mais-ops-tools` | Quota predictor, memory deduplication |
-| `mais-planning-tools` | Plan-actual tracker, complexity trends |
-| `mais-quality-tools` | Test generation, flaky detection, coverage |
-| `mais-security-tools` | Pentest executor, CVE prioritizer, headers |
+| `mais-agent-studiov2` | Contract kernel, semantic linting, smoke benchmarks, confidence scoring |
+| `mais-agent-studio` | Standard agent creation, correction, migration, benchmarking |
+| `mais-skill-creator` | Skill lifecycle — create, improve, audit, benchmark |
+| `mais-learn` | Session learning extraction, persist to 3-tier memory |
+| `mais-context` | Context and memory management (MWS, compressor, TF-IDF, incremental updater) |
+
+### Security & Ops
+
+| Skill | What It Does |
+|-------|--------------|
+| `mais-security-tools` | Pentest executor, secrets scanner, CVE prioritizer, HTTP headers, SOC2 evidence |
+| `mais-ops-reliability` | SRE, SLO/SLI, incident response, rollback validation |
+| `mais-playwright` | E2E tests, browser automation, MAIS+ viewport standards |
+
+### Automation & Integration
+
+| Skill | What It Does |
+|-------|--------------|
+| `mais-git-sync` | Safe git commit, push, sync with team protection + GitHub issue sync |
+| `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
+| `mais-gitlab-actions` | GitLab API v4 — pipelines, MRs, issues, registry |
+| `mais-dispatching-parallel-agents` | Parallel agent orchestration, confidence scoring, conflict detection |
+| `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
+| `changelog` | Changelog generation from git history, Conventional Commits validation |
+| `remote-sync` | Sync MAIS+ framework with remote develop server |
 
 <br>
 
@@ -294,63 +357,69 @@ Full development lifecycle automation:
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 </p>
 
-### Challenger (F0)
+### Challenger (1 agent)
 
 | Agent | Expertise |
 |-------|-----------|
-| `mais_cto` (Vicente) | CTO-level orchestration, strategy, cross-domain decisions |
+| `mais_cto` (Vicente) | CTO-level orchestration, strategy, cross-domain decisions, P0 incidents |
 
-### Masters (F1-F2, 7 agents)
-
-| Agent | Domain | Expertise |
-|-------|--------|-----------|
-| `mais_front_master` | Frontend | React/Next.js, design systems, A11y |
-| `mais_back_master` | Backend | Scalable systems, APIs, databases |
-| `mais_qa_master` | QA | Testing strategy, observability, SRE |
-| `mais_security_master` | Security | Pentesting, hardening, compliance |
-| `mais_ops_docs_master` | Ops & Docs | Runbooks, incidents, operational docs |
-| `mais_styles_master` | Styles | Design tokens, brand consistency |
-| `mais_tech_excell` | Technical Excellence | Code review, architecture, simplification |
-
-### Diamonds (F3-F5, 12 agents)
+### Masters (7 agents)
 
 | Agent | Domain | Expertise |
 |-------|--------|-----------|
-| `mais_front_one` | Frontend | Feature implementation, optimization |
-| `mais_front_two` | Frontend | Advanced patterns, state management |
-| `mais_back_one` | Backend | Core systems, migrations |
-| `mais_back_two` | Backend | Feature APIs, integrations |
-| `mais_qa_one` | QA | Test automation, strategy |
-| `mais_qa_two` | QA | E2E testing, performance |
-| `mais_sec_one` | Security | Vulnerability assessment, hardening |
-| `mais_sec_two` | Security | Compliance, secrets management |
-| `mais_ops_docs_one` | Ops & Docs | Runbooks, playbooks |
-| `mais_styles_one` | Styles | Component design, tokens |
-| `mais_tech_one` | Tech | Code analysis, refactoring |
-| `mais_researcher` | Research | Deep investigation, synthesis |
+| `mais_front_master` | Frontend | React/Next.js, design systems, A11y, CWV |
+| `mais_back_master` | Backend | Scalable systems, APIs, databases, contract changes |
+| `mais_qa_master` | QA | Test strategy, pyramid restructure, coverage thresholds |
+| `mais_security_master` | Security | Auth strategy, secrets policy, OWASP posture, P0 incidents |
+| `mais_ops_docs_master` | Ops & Docs | Deployment strategy, SLO/SLI, runbook protocol |
+| `mais_styles_master` | Styles | Design system architecture, token contracts, brandbook |
+| `mais_tech_excell` | Technical Excellence | CCN budget, LOC limits, TS strict policy, ADR approval |
 
-### Emeralds (F6-F8, 14 agents)
+### Diamonds (12 agents)
 
 | Agent | Domain | Expertise |
 |-------|--------|-----------|
-| `mais_front_worker_one` | Frontend | Component builds, UI implementation |
-| `mais_front_worker_two` | Frontend | Style integration, responsive design |
-| `mais_front_worker_three` | Frontend | Testing, accessibility validation |
-| `mais_back_worker_one` | Backend | Endpoint implementation, data access |
-| `mais_back_worker_two` | Backend | Query optimization, caching |
-| `mais_back_worker_three` | Backend | Integration, deployment automation |
-| `mais_qa_worker_one` | QA | Unit test execution, coverage |
-| `mais_qa_worker_two` | QA | Integration testing, test data |
-| `mais_qa_worker_three` | QA | Smoke testing, validation |
-| `mais_sec_worker_one` | Security | Basic scanning, log analysis |
-| `mais_sec_worker_two` | Security | Configuration hardening |
-| `mais_ops_docs_worker_one` | Ops & Docs | Documentation, commit validation |
-| `mais_styles_worker_one` | Styles | CSS implementation, responsive fixes |
-| `mais_tech_worker_one` | Tech | Script execution, minor fixes |
+| `mais_front_one` | Frontend | Complex UI features, multi-component, P0/P1 implementation |
+| `mais_front_two` | Frontend | SSR/Next.js audit, WCAG 2.1 deep audit, i18n/l10n |
+| `mais_back_one` | Backend | Complex APIs, DB schema, JWT auth, multi-service |
+| `mais_back_two` | Backend | Event-driven/CQRS validation, API contract testing, migration safety |
+| `mais_qa_one` | QA | E2E suite, test strategy design, P0/P1 coverage enforcement |
+| `mais_qa_two` | QA | Contract testing, mutation testing, test quality audit |
+| `mais_sec_one` | Security | OWASP audit, CVE triage, P0/P1 remediation, 3-phase scan-review-fix |
+| `mais_sec_two` | Security | Parallel security scanning, supply chain review, dependency audit |
+| `mais_ops_docs_one` | Ops & Docs | Runbook design, SLO/SLI structured implementation, CHANGELOG |
+| `mais_styles_one` | Styles | Brandbook compliance audit, WCAG 2.1 AA validation, Tailwind v4 |
+| `mais_tech_one` | Tech Excellence | CCN analysis, ADR creation, TypeScript strict compliance, performance profiling |
+| `mais_researcher` | Research | Multi-source research, competitive analysis, state-of-the-art investigation |
 
-**Hierarchy Protocol**: F0 (strategic) -> F1-F2 (master-level analysis) -> F3-F5 (implementation) -> F6-F8 (execution)
+### Emeralds (14 agents)
 
-**All agents use F0-F8 Protocol**: F0 Precondition -> F1 Discovery -> F2-F6 Analysis -> F7 Decision -> F8 Fix Plan
+| Agent | Domain | Expertise |
+|-------|--------|-----------|
+| `mais_front_worker_one` | Frontend | Single component/CSS fix, unit tests, focused refactor |
+| `mais_front_worker_two` | Frontend | Peer review of front_w_1, React anti-pattern detection |
+| `mais_front_worker_three` | Frontend | React context/reducer, memoization, Suspense/lazy |
+| `mais_back_worker_one` | Backend | Endpoint/middleware fix, unit tests for API routes |
+| `mais_back_worker_two` | Backend | Peer review of back_w_1, parameterized query validation |
+| `mais_back_worker_three` | Backend | DB query fix, ORM optimization, migration read-only validation |
+| `mais_qa_worker_one` | QA | Unit test implementation, mock setup, BDD/AAA pattern |
+| `mais_qa_worker_two` | QA | Peer review of qa_w_1 output, flaky timer detection |
+| `mais_qa_worker_three` | QA | Integration tests for API boundaries, external service mocking |
+| `mais_sec_worker_one` | Security | OWASP grep scan, secrets detection, eslint-security enforcement |
+| `mais_sec_worker_two` | Security | Peer review of sec_w_1 scan, XSS pattern check, CSRF validation |
+| `mais_ops_docs_worker_one` | Ops & Docs | Single runbook section, changelog entry, SLO note |
+| `mais_styles_worker_one` | Styles | CSS fix, Tailwind token replacement, dark mode patch |
+| `mais_tech_worker_one` | Tech Excellence | CCN reduction via extraction, TypeScript any fix, dead code detection |
+
+### Cross-Domain (1 agent)
+
+| Agent | Expertise |
+|-------|-----------|
+| `mais_qa_back_reviewer` | Backend unit test peer review — BDD/AAA audit, fragile mock detection |
+
+**Hierarchy Protocol**: Challenger (strategic) -> Masters (domain authority) -> Diamonds (implementation + validation) -> Emeralds (atomic execution)
+
+**Escalation Matrix**: 56 routing entries across 8 domains. Security domain always routes through Master — no bypass possible.
 
 <br>
 
@@ -362,57 +431,58 @@ Full development lifecycle automation:
 
 ```
 .claude/
-├── CLAUDE.md            # Source of Truth (SOT) - Index
+├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
 ├── CHANGELOG.md         # Framework change history
-├── agents/              # 34 Specialist agents (F0-F8 protocols)
-│   └── CLAUDE.md        # Claude Cascade - Agents module
+├── agents/              # 35 Specialist agents (F0-F8 protocols)
+│   └── CLAUDE.md        # Claude Cascade — Agents module
 ├── commands/            # 14 Workflow commands
-│   └── CLAUDE.md        # Claude Cascade - Commands module
+│   └── CLAUDE.md        # Claude Cascade — Commands module
 ├── templates/           # Schemas, prompts, shared patterns
-│   └── CLAUDE.md        # Claude Cascade - Templates module
+│   └── CLAUDE.md        # Claude Cascade — Templates module
 ├── core/
 │   ├── brandBook/       # MAIS+ design system tokens
 │   ├── cleanCode/       # 26 language-specific standards
 │   ├── scopeMatrix/     # Project scope (PoC -> Enterprise)
-│   ├── scripts/         # Automation scripts
-│   ├── CLAUDE.md        # Claude Cascade - Core module
-│   └── templates/       # Output templates
+│   ├── scripts/
+│   │   ├── hardening/   # RSI Loop, agent eval, framework health, release gate
+│   │   ├── plan-mode/   # Plan Mode v2.0 (16 modules)
+│   │   ├── context/     # TF-IDF search, compressor, incremental updater
+│   │   ├── preflight/   # Memory Warmup Service (MWS)
+│   │   ├── output-filter/ # 9-stage token compression pipeline
+│   │   └── notifications/ # Telegram SDK bridge, session handoff
+│   └── CLAUDE.md        # Claude Cascade — Core module
 ├── Framework/           # Runtime outputs
-│   ├── CLAUDE.md        # Claude Cascade - Framework module
-│   ├── agents/          # Agent execution reports
+│   ├── CLAUDE.md        # Claude Cascade — Framework module
+│   ├── reports/         # Hardening, policy, certification artifacts
 │   ├── commands/        # Command execution artifacts
-│   ├── temp/            # Temporary files
-│   └── research/        # Research artifacts
+│   └── temp/            # Temporary files
 ├── Memory/              # Three-tier memory system
-│   ├── CLAUDE.md        # Claude Cascade - Memory module
-│   ├── agentMemory.json
-│   ├── frameworkMemory.json
-│   └── maisMemory.json
-├── rules/               # Base rules (rules.md)
-├── skills/              # 37 domain-specific skills
-│   └── CLAUDE.md        # Claude Cascade - Skills module
+│   ├── CLAUDE.md        # Claude Cascade — Memory module
+│   ├── agentMemory.json # Operational logs (MB-XXXXXX)
+│   ├── frameworkMemory.json  # Knowledge base (K-XXXXXX)
+│   └── maisMemory.json  # Behavioral patterns (P/N-XXXXXX)
 ├── rules/               # Base rules for all operations
 │   └── rules.md         # Critical MAIS+ Framework rules
-├── Memory/              # Three-tier memory system
-│   ├── agentMemory.json
-│   ├── frameworkMemory.json
-│   └── maisMemory.json
-└── output-styles/       # Output format definitions
+└── skills/              # 32 domain-specific skills
+    └── CLAUDE.md        # Claude Cascade — Skills module
+
+agent-lab/               # RSI Loop evaluation server (REST + SSE)
+webos/                   # Browser-based desktop OS (Vite 6 + Svelte 5)
 ```
 
 ### Claude Cascade System
 
-Native RAG-like system for efficient token usage. Each module has its own `CLAUDE.md` with cross-references:
+Native context-routing system for efficient token usage. Each module has its own `CLAUDE.md` with cross-references — the framework loads only what is relevant to the current task.
 
 | Module | CLAUDE.md | Content |
 |--------|-----------|---------|
 | SOT | `.claude/CLAUDE.md` | Index, routing, critical rules |
-| Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 protocol |
+| Agents | `.claude/agents/CLAUDE.md` | 35 agents, escalation matrix |
 | Commands | `.claude/commands/CLAUDE.md` | 14 commands, workflow |
-| Core | `.claude/core/CLAUDE.md` | CleanCode, Scope Matrix |
-| Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs |
-| Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory |
-| Skills | `.claude/skills/CLAUDE.md` | 37 skills catalog |
+| Core | `.claude/core/CLAUDE.md` | CleanCode, scope matrix, 35 shared utilities |
+| Framework | `.claude/Framework/CLAUDE.md` | Runtime outputs, reports |
+| Memory | `.claude/Memory/CLAUDE.md` | Three-tier memory, TF-IDF |
+| Skills | `.claude/skills/CLAUDE.md` | 32 skills catalog |
 
 <br>
 
@@ -426,7 +496,7 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 |-------|------------|---------|----------|
 | **PoC** | <24h | <2.5h | LINT + BUILD + SMOKE |
 | **MVP** | <80h | <5h | + UNIT in critical |
-| **MVP+** | <168h | <8.3h | + E2E; VISUAL if UI |
+| **MVP+** | <168h | <8.3h | + E2E + VISUAL if UI |
 | **Production** | <360h | <20h | + MANUAL + LOG + A11Y |
 | **Enterprise** | <720h | <50h | Full Production + Security Audit |
 
@@ -436,24 +506,33 @@ Native RAG-like system for efficient token usage. Each module has its own `CLAUD
 
 ## Hardening & Release Gates
 
-Production hardening is now scriptable and evidence-based:
+Production hardening is scriptable, evidence-based, and deterministic.
 
 ```bash
+# Framework health (10 structured checks)
 node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
-node .claude/core/scripts/hardening/drift-detector.js --source .claude/commands --runtime .claude/core/scripts --output json --strict
-node .claude/core/scripts/hardening/script-usage-audit.js --output json
-node .claude/core/scripts/hardening/hook-health.js --settings .claude/settings.template.json --output json
+
+# Command-script drift detection
+node .claude/core/scripts/hardening/drift-detector.js --output json --strict
+
+# Release gate — final PASS/BLOCK decision
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
+
+# RSI Loop — self-improving agent evaluation cycle
+node .claude/core/scripts/hardening/rsi-loop.js
+
+# Output Filter analytics — token compression stats
+node .claude/core/scripts/output-filter/analytics.js
 ```
 
-Evidence outputs:
+Evidence artifacts:
 - `.claude/Framework/reports/hardening/latest/*.json`
 - `.claude/Framework/certifications/production-ready-YYYY-MM-DD.json`
 
-CI coverage includes:
-- `test.yml` (Windows + Linux matrix + framework health)
-- `health.yml` (weekly scheduled: full health + release gate)
-- `labeler.yml` (auto-labels PRs by changed paths)
+CI coverage:
+- `test.yml` — Windows + Linux matrix + framework health
+- `health.yml` — weekly: full health + release gate
+- `labeler.yml` — auto-labels PRs by changed paths
 
 <br>
 
@@ -490,7 +569,7 @@ CI coverage includes:
 <details>
 <summary><strong>What Claude models are supported?</strong></summary>
 
-MAIS+ Framework is optimized for Claude 4.5 and 4.6 (Sonnet, Opus, Haiku). It works best with Claude Code CLI but can be adapted for other Claude interfaces.
+MAIS+ Framework is optimized for Claude 4.5 and 4.6 (Sonnet, Opus, Haiku). It uses the Claude Code CLI OAuth session — no ANTHROPIC_API_KEY required. The Challenger agent (`mais_cto`) runs on Opus 4.6, Masters and Diamonds on Sonnet 4.6, Emeralds on Haiku 4.5.
 </details>
 
 <details>
@@ -502,13 +581,14 @@ MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educa
 <details>
 <summary><strong>How is this different from other AI coding tools?</strong></summary>
 
-- **Claude Cascade**: Native RAG-like system for efficient token usage
-- **Persistent Memory**: 3-tier system remembers across sessions
-- **Specialized Skills**: 37 domain-specific capabilities, not generic coding
-- **Specialist Agents**: 34 autonomous agents with F0-F8 protocols
-- **Workflow Commands**: 14 commands for full development lifecycle
-- **Quality Gates**: Built-in validation from PoC to Enterprise
-- **Zero Dependencies**: Pure Node.js/Python, no external services
+- **Self-Improving Agents**: RSI Loop evaluates, patches, and learns from 35 agents autonomously
+- **Persistent Memory**: 3-tier TF-IDF-indexed memory remembers across sessions and learns from mistakes
+- **Plan Mode v2.0**: SHA256 tamper detection, 7-phase reentry, Bellman-scored autonomy engine
+- **Claude Cascade**: Context-routing system loads only relevant modules — no token bloat
+- **Output Filter Engine**: 9-stage pipeline compresses bash output before Claude reads it (30-60% token savings)
+- **WebOS + Agent Lab**: Full browser desktop OS + RSI evaluation server
+- **56-Entry Escalation Matrix**: Deterministic agent routing — no free-form agent soup
+- **Zero External Dependencies**: Pure Node.js, no external services required
 </details>
 
 <details>
@@ -520,7 +600,7 @@ MAIS+ Framework is cross-platform: Windows, Linux, macOS, WSL. All paths are por
 <details>
 <summary><strong>Can I contribute?</strong></summary>
 
-Yes! Contributions are welcome but subject to license terms. Follow Conventional Commits and ensure quality gates pass.
+Yes. Contributions are welcome but subject to license terms. Follow Conventional Commits and ensure all quality gates pass (`framework-health.js --strict`).
 </details>
 
 <br>
