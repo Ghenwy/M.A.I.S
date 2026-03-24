@@ -1,6 +1,7 @@
-import { spawn, execSync } from 'child_process';
+import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { loadEvalBaseline, loadEvalBenchmark, loadEvalReport, appendHistory } from '../history-repository/service.js';
+import { runNodeScript } from '../../runtime.js';
 
 export function getEvalBenchmark() {
   const data = loadEvalBenchmark();
@@ -21,14 +22,11 @@ export function getEvalReport() {
 export function startEvalRun(runtime, eventsGateway, terminalGateway) {
   const scriptPath = resolve(runtime.hardeningDir, 'agent-eval-autopilot.js');
   const promptPath = resolve(runtime.promptsDir, 'eval-prompt.md');
+  const executeNodeScript = runtime.runNodeScript ?? runNodeScript;
 
   let staticData = '{}';
   try {
-    staticData = execSync(`node ${scriptPath} --output json`, {
-      cwd: runtime.projectRoot,
-      encoding: 'utf8',
-      timeout: 30_000,
-    });
+    staticData = executeNodeScript(runtime, scriptPath, ['--output', 'json'], { timeout: 30_000 });
   } catch (error) {
     terminalGateway.broadcastTerminal(`\r\n[WARN] Static analysis failed: ${error.message}\r\n`);
   }

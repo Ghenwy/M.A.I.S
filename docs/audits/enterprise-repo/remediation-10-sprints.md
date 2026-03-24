@@ -1,12 +1,12 @@
 # Plan Definitivo de Remediacion en 10 Sprints
 
-Generado automaticamente: 2026-03-24T08:59:20.504Z
+Generado automaticamente: 2026-03-24T09:44:38.157Z
 
 Source of Truth: [product-degradation-census.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/product-degradation-census.md)
 
-Snapshot usado: `314` findings abiertos desde la corrida `2026-03-24T08:40:48.124Z`.
+Snapshot usado: `297` findings abiertos desde la corrida `2026-03-24T09:29:37.073Z`.
 
-Resumen del SOT: P0 23 | P1 147 | P2 138 | P3 6
+Resumen del SOT: P0 9 | P1 144 | P2 138 | P3 6
 
 ## Reglas de gobierno
 
@@ -19,11 +19,11 @@ Resumen del SOT: P0 23 | P1 147 | P2 138 | P3 6
 
 | Sprint | Objetivo | Findings | P0 | P1 | P2 | P3 |
 |---|---|---:|---:|---:|---:|---:|
-| 1 | Verdad operativa y gates honestos | 0 | 0 | 0 | 0 | 0 |
-| 2 | Agent Lab a verde total | 16 | 13 | 3 | 0 | 0 |
+| 1 | Verdad operativa y gates honestos | 1 | 1 | 0 | 0 | 0 |
+| 2 | Agent Lab a verde total | 0 | 0 | 0 | 0 | 0 |
 | 3 | WebOS gate recovery I | 68 | 0 | 68 | 0 | 0 |
 | 4 | WebOS E2E tranche A | 5 | 5 | 0 | 0 | 0 |
-| 5 | WebOS E2E tranche B y cierre del suite | 5 | 5 | 0 | 0 | 0 |
+| 5 | WebOS E2E tranche B y cierre del suite | 3 | 3 | 0 | 0 | 0 |
 | 6 | WebOS lint tranche A: plataforma y seguridad | 44 | 0 | 24 | 20 | 0 |
 | 7 | WebOS lint tranche B: dominios y UI | 92 | 0 | 43 | 49 | 0 |
 | 8 | A11Y a cero | 9 | 0 | 9 | 0 | 0 |
@@ -34,7 +34,7 @@ Resumen del SOT: P0 23 | P1 147 | P2 138 | P3 6
 
 Objetivo: Cerrar gaps de CI, verdad operativa, `.claude` y cobertura del propio censo antes del resto del programa.
 
-Carga actual del SOT: 0 findings (P0 0 | P1 0 | P2 0 | P3 0)
+Carga actual del SOT: 1 findings (P0 1 | P1 0 | P2 0 | P3 0)
 
 Criterios de salida:
 - Root + `.claude` sin hallazgos abiertos o con delta explícito replanificado desde el SOT.
@@ -43,9 +43,12 @@ Criterios de salida:
 
 ### Lane A
 
-Findings asignados: 0
+Findings asignados: 1
 
-- Sin findings asignados desde el SOT actual.
+- `PD-claude-002` | `P0` | `ci` | `.claude/core/scripts/hardening/policy-portfolio-sync.js` | .claude policy portfolio sync no está verde
+  Evidencia: failed (exit=1, signal=none)
+  Fix rapido: Inspeccionar el log, corregir la causa raíz y volver a ejecutar el gate completo.
+  Cierre: `node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json`
 
 ### Lane B
 
@@ -64,7 +67,7 @@ Findings asignados: 0
 
 Objetivo: Cerrar el dominio `agent-lab` completo: audit, build, Playwright y compatibilidad post-migración `/api/v2`.
 
-Carga actual del SOT: 16 findings (P0 13 | P1 3 | P2 0 | P3 0)
+Carga actual del SOT: 0 findings (P0 0 | P1 0 | P2 0 | P3 0)
 
 Criterios de salida:
 - `agent_lab_check`, `agent_lab_test`, `agent_lab_playwright`, `agent_lab_npm_audit` y `agent_lab_build` en verde.
@@ -72,24 +75,9 @@ Criterios de salida:
 
 ### Lane A
 
-Findings asignados: 4
+Findings asignados: 0
 
-- `PD-agent-lab-001` | `P0` | `security` | `agent-lab/package-lock.json` | undici: high vulnerability
-  Evidencia: undici -> high; fixAvailable=true; via=Undici: Malicious WebSocket 64-bit length overflows parser and crashes the client, Undici has an HTTP Request/Response Smuggling issue, Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression
-  Fix rapido: Actualizar undici o la cadena transitiva hasta una versión parchada y regenerar lockfile.
-  Cierre: `cd agent-lab && npm audit --audit-level=high --json`
-- `PD-agent-lab-014` | `P1` | `security` | `agent-lab/package-lock.json` | devalue: moderate vulnerability
-  Evidencia: devalue -> moderate; fixAvailable=true; via=devalue has prototype pollution in devalue.parse and devalue.unflatten, Sveltejs devalue's `devalue.parse` and `devalue.unflatten` emit objects with `__proto__` own properties
-  Fix rapido: Actualizar devalue o la cadena transitiva hasta una versión parchada y regenerar lockfile.
-  Cierre: `cd agent-lab && npm audit --audit-level=high --json`
-- `PD-agent-lab-015` | `P1` | `security` | `agent-lab/server/capabilities/eval-api/service.js` | Interpolación shell por string en runtime
-  Evidencia: execSync con template literal en 27: staticData = execSync(`node ${scriptPath} --output json`, {
-  Fix rapido: Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.
-  Cierre: `Static scan sin `execSync` interpolado en runtime productivo`
-- `PD-agent-lab-016` | `P1` | `security` | `agent-lab/server/capabilities/rsi-api/service.js` | Interpolación shell por string en runtime
-  Evidencia: execSync con template literal en 59: staticDiag = execSync(`node ${scriptPath} --diagnose-only --all-eligible`, {
-  Fix rapido: Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.
-  Cierre: `Static scan sin `execSync` interpolado en runtime productivo`
+- Sin findings asignados desde el SOT actual.
 
 ### Lane B
 
@@ -99,56 +87,9 @@ Findings asignados: 0
 
 ### Lane C
 
-Findings asignados: 12
+Findings asignados: 0
 
-- `PD-agent-lab-002` | `P0` | `e2e` | `agent-lab/e2e/01-app-boot.spec.ts` | E2E roto en 01-app-boot.spec.ts
-  Evidencia: agent-lab/e2e/01-app-boot.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-003` | `P0` | `e2e` | `agent-lab/e2e/02-api-contracts.spec.ts` | E2E roto en 02-api-contracts.spec.ts
-  Evidencia: agent-lab/e2e/02-api-contracts.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-004` | `P0` | `e2e` | `agent-lab/e2e/03-control-panel.spec.ts` | E2E roto en 03-control-panel.spec.ts
-  Evidencia: agent-lab/e2e/03-control-panel.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-005` | `P0` | `e2e` | `agent-lab/e2e/04-score-matrix.spec.ts` | E2E roto en 04-score-matrix.spec.ts
-  Evidencia: agent-lab/e2e/04-score-matrix.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-006` | `P0` | `e2e` | `agent-lab/e2e/05-agent-selection.spec.ts` | E2E roto en 05-agent-selection.spec.ts
-  Evidencia: agent-lab/e2e/05-agent-selection.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-007` | `P0` | `e2e` | `agent-lab/e2e/06-iter-status.spec.ts` | E2E roto en 06-iter-status.spec.ts
-  Evidencia: agent-lab/e2e/06-iter-status.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-008` | `P0` | `e2e` | `agent-lab/e2e/07-regression-alert.spec.ts` | E2E roto en 07-regression-alert.spec.ts
-  Evidencia: agent-lab/e2e/07-regression-alert.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-009` | `P0` | `e2e` | `agent-lab/e2e/08-rsi-history.spec.ts` | E2E roto en 08-rsi-history.spec.ts
-  Evidencia: agent-lab/e2e/08-rsi-history.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-010` | `P0` | `e2e` | `agent-lab/e2e/09-terminal-pane.spec.ts` | E2E roto en 09-terminal-pane.spec.ts
-  Evidencia: agent-lab/e2e/09-terminal-pane.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-011` | `P0` | `e2e` | `agent-lab/e2e/10-sse-integration.spec.ts` | E2E roto en 10-sse-integration.spec.ts
-  Evidencia: agent-lab/e2e/10-sse-integration.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-012` | `P0` | `e2e` | `agent-lab/e2e/11-running-state.spec.ts` | E2E roto en 11-running-state.spec.ts
-  Evidencia: agent-lab/e2e/11-running-state.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
-- `PD-agent-lab-013` | `P0` | `e2e` | `agent-lab/e2e/12-accessibility.spec.ts` | E2E roto en 12-accessibility.spec.ts
-  Evidencia: agent-lab/e2e/12-accessibility.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd agent-lab && npx playwright test --reporter=line`
+- Sin findings asignados desde el SOT actual.
 
 
 ## Sprint 3 - WebOS gate recovery I
@@ -503,7 +444,7 @@ Findings asignados: 5
 
 Objetivo: Cerrar el resto del suite Playwright de `webos` y convertirlo en gate blocking real.
 
-Carga actual del SOT: 5 findings (P0 5 | P1 0 | P2 0 | P3 0)
+Carga actual del SOT: 3 findings (P0 3 | P1 0 | P2 0 | P3 0)
 
 Criterios de salida:
 - `webos_playwright` verde completo y sin `timed_out`.
@@ -523,7 +464,7 @@ Findings asignados: 0
 
 ### Lane C
 
-Findings asignados: 5
+Findings asignados: 3
 
 - `PD-webos-005` | `P0` | `e2e` | `webos/e2e/color-contrast.spec.ts` | E2E roto en color-contrast.spec.ts
   Evidencia: webos/e2e/color-contrast.spec.ts aparece en la salida de fallo de Playwright
@@ -535,14 +476,6 @@ Findings asignados: 5
   Cierre: `cd webos && npx playwright test --reporter=line`
 - `PD-webos-008` | `P0` | `e2e` | `webos/e2e/fork-tabs.spec.ts` | E2E roto en fork-tabs.spec.ts
   Evidencia: webos/e2e/fork-tabs.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd webos && npx playwright test --reporter=line`
-- `PD-webos-009` | `P0` | `e2e` | `webos/e2e/github-api.spec.ts` | E2E roto en github-api.spec.ts
-  Evidencia: webos/e2e/github-api.spec.ts aparece en la salida de fallo de Playwright
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Cierre: `cd webos && npx playwright test --reporter=line`
-- `PD-webos-298` | `P0` | `e2e` | `webos/e2e/github-audit.spec.ts` | E2E roto en github-audit.spec.ts
-  Evidencia: webos/e2e/github-audit.spec.ts aparece en la salida de fallo de Playwright
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Cierre: `cd webos && npx playwright test --reporter=line`
 

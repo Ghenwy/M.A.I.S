@@ -5,6 +5,7 @@ import {
   mockBenchmarkWithRegression,
 } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('10 - SSE integration', () => {
   test.beforeEach(async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe('10 - SSE integration', () => {
 
     // Assert: TerminalPane writes initial banner to xterm on mount (confirms app mounted cleanly)
     const content = page.locator(SEL.terminalContent);
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
+    await expect(content).toContainText('[Agent Lab Terminal]', { timeout: 5_000 });
   });
 
   test('should append a progress event payload to the terminal', async ({ page }) => {
@@ -102,6 +103,7 @@ test.describe('10 - SSE integration', () => {
     await page.waitForLoadState('domcontentloaded');
 
     // Assert: the app remains functional — core UI elements are still visible
+    await openAdvancedControls(page);
     await expect(page.locator(SEL.scoreMatrix)).toBeVisible();
     await expect(page.locator(SEL.terminalPane)).toBeVisible();
     await expect(page.locator(SEL.btnRunEval)).toBeEnabled();
@@ -114,11 +116,11 @@ test.describe('10 - SSE integration', () => {
 
     // Act: reload the page to trigger SSE reconnect
     await page.reload();
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
 
     // Assert: terminal xterm banner is present after reload (component re-mounted)
     const content = page.locator(SEL.terminalContent);
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
+    await expect(content).toContainText('[Agent Lab Terminal]', { timeout: 5_000 });
     await expect(page.locator(SEL.scoreMatrix)).toBeVisible();
   });
 });

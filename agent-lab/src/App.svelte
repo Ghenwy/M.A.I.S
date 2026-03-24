@@ -280,8 +280,8 @@
   {/snippet}
 
   {#snippet main()}
-    <div class="main-layout">
-      <div class="agent-list-col">
+    <div class="main-layout" data-testid="main-layout">
+      <div class="agent-list-col" data-testid="agent-list-column">
         <ScoreMatrix
           {agents}
           {selectedAgent}
@@ -293,7 +293,7 @@
         <RegressionAlert {regressions} />
         <RsiHistoryPanel entries={rsiHistory} />
       </div>
-      <div class="agent-detail-col">
+      <div class="agent-detail-col" data-testid="agent-detail-column">
         <ScoreDelta before={scoreBefore} after={scoreAfter} agent={selectedAgent} />
         <PipelineRunHistory entries={pipelineHistory} agent={selectedAgent} />
         <TaskEvidencePane taskScore={taskScores[selectedAgent] ?? null} />

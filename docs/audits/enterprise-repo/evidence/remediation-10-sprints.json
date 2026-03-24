@@ -1,16 +1,16 @@
 {
   "kind": "remediation-10-sprints",
   "schemaVersion": 1,
-  "generatedAt": "2026-03-24T08:59:20.504Z",
+  "generatedAt": "2026-03-24T09:44:38.157Z",
   "sourceOfTruth": "docs/audits/enterprise-repo/product-degradation-census.md",
-  "sourceRunAt": "2026-03-24T08:40:48.124Z",
+  "sourceRunAt": "2026-03-24T09:29:37.073Z",
   "sourceSummary": {
-    "P0": 23,
-    "P1": 147,
+    "P0": 9,
+    "P1": 144,
     "P2": 138,
     "P3": 6
   },
-  "totalFindings": 314,
+  "totalFindings": 297,
   "sprints": [
     {
       "number": 1,
@@ -21,14 +21,31 @@
         "CI ejecuta gates honestos para `webos lint`, `agent-lab playwright`, secret history scan y SBOM.",
         "El censo no colapsa gates rojos heterogéneos en findings genéricos."
       ],
-      "totalFindings": 0,
+      "totalFindings": 1,
       "severitySummary": {
-        "P0": 0,
+        "P0": 1,
         "P1": 0,
         "P2": 0,
         "P3": 0
       },
-      "findings": []
+      "findings": [
+        {
+          "id": "PD-claude-002",
+          "severity": "P0",
+          "domain": ".claude",
+          "type": "ci",
+          "path": ".claude/core/scripts/hardening/policy-portfolio-sync.js",
+          "title": ".claude policy portfolio sync no está verde",
+          "lane": "Lane A",
+          "evidence": {
+            "command": "node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json",
+            "summary": "failed (exit=1, signal=none)"
+          },
+          "quickFix": "Inspeccionar el log, corregir la causa raíz y volver a ejecutar el gate completo.",
+          "properFix": "Mantener el gate como fuente de verdad y cubrir la causa raíz con test/contrato para que no reaparezca.",
+          "closureTest": "node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json"
+        }
+      ]
     },
     {
       "number": 2,
@@ -38,271 +55,14 @@
         "`agent_lab_check`, `agent_lab_test`, `agent_lab_playwright`, `agent_lab_npm_audit` y `agent_lab_build` en verde.",
         "Dominio `agent-lab` sin findings abiertos en el siguiente censo."
       ],
-      "totalFindings": 16,
+      "totalFindings": 0,
       "severitySummary": {
-        "P0": 13,
-        "P1": 3,
+        "P0": 0,
+        "P1": 0,
         "P2": 0,
         "P3": 0
       },
-      "findings": [
-        {
-          "id": "PD-agent-lab-001",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "security",
-          "path": "agent-lab/package-lock.json",
-          "title": "undici: high vulnerability",
-          "lane": "Lane A",
-          "evidence": {
-            "command": "cd agent-lab && npm audit --audit-level=high --json",
-            "summary": "undici -> high; fixAvailable=true; via=Undici: Malicious WebSocket 64-bit length overflows parser and crashes the client, Undici has an HTTP Request/Response Smuggling issue, Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression"
-          },
-          "quickFix": "Actualizar undici o la cadena transitiva hasta una versión parchada y regenerar lockfile.",
-          "properFix": "Cerrar la CVE con actualización compatible, validar regresión y mantener el audit en verde en CI.",
-          "closureTest": "cd agent-lab && npm audit --audit-level=high --json"
-        },
-        {
-          "id": "PD-agent-lab-002",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/01-app-boot.spec.ts",
-          "title": "E2E roto en 01-app-boot.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/01-app-boot.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-003",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/02-api-contracts.spec.ts",
-          "title": "E2E roto en 02-api-contracts.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/02-api-contracts.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-004",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/03-control-panel.spec.ts",
-          "title": "E2E roto en 03-control-panel.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/03-control-panel.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-005",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/04-score-matrix.spec.ts",
-          "title": "E2E roto en 04-score-matrix.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/04-score-matrix.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-006",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/05-agent-selection.spec.ts",
-          "title": "E2E roto en 05-agent-selection.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/05-agent-selection.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-007",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/06-iter-status.spec.ts",
-          "title": "E2E roto en 06-iter-status.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/06-iter-status.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-008",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/07-regression-alert.spec.ts",
-          "title": "E2E roto en 07-regression-alert.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/07-regression-alert.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-009",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/08-rsi-history.spec.ts",
-          "title": "E2E roto en 08-rsi-history.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/08-rsi-history.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-010",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/09-terminal-pane.spec.ts",
-          "title": "E2E roto en 09-terminal-pane.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/09-terminal-pane.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-011",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/10-sse-integration.spec.ts",
-          "title": "E2E roto en 10-sse-integration.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/10-sse-integration.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-012",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/11-running-state.spec.ts",
-          "title": "E2E roto en 11-running-state.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/11-running-state.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-013",
-          "severity": "P0",
-          "domain": "agent-lab",
-          "type": "e2e",
-          "path": "agent-lab/e2e/12-accessibility.spec.ts",
-          "title": "E2E roto en 12-accessibility.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd agent-lab && npx playwright test --reporter=line",
-            "summary": "agent-lab/e2e/12-accessibility.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd agent-lab && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-agent-lab-014",
-          "severity": "P1",
-          "domain": "agent-lab",
-          "type": "security",
-          "path": "agent-lab/package-lock.json",
-          "title": "devalue: moderate vulnerability",
-          "lane": "Lane A",
-          "evidence": {
-            "command": "cd agent-lab && npm audit --audit-level=high --json",
-            "summary": "devalue -> moderate; fixAvailable=true; via=devalue has prototype pollution in devalue.parse and devalue.unflatten, Sveltejs devalue's `devalue.parse` and `devalue.unflatten` emit objects with `__proto__` own properties"
-          },
-          "quickFix": "Actualizar devalue o la cadena transitiva hasta una versión parchada y regenerar lockfile.",
-          "properFix": "Cerrar la CVE con actualización compatible, validar regresión y mantener el audit en verde en CI.",
-          "closureTest": "cd agent-lab && npm audit --audit-level=high --json"
-        },
-        {
-          "id": "PD-agent-lab-015",
-          "severity": "P1",
-          "domain": "agent-lab",
-          "type": "security",
-          "path": "agent-lab/server/capabilities/eval-api/service.js",
-          "title": "Interpolación shell por string en runtime",
-          "lane": "Lane A",
-          "evidence": {
-            "command": "static runtime pattern scan",
-            "summary": "execSync con template literal en 27: staticData = execSync(`node ${scriptPath} --output json`, {"
-          },
-          "quickFix": "Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.",
-          "properFix": "Mover la ejecución a un adapter de proceso seguro con validación de argumentos y timeout común.",
-          "closureTest": "Static scan sin `execSync` interpolado en runtime productivo"
-        },
-        {
-          "id": "PD-agent-lab-016",
-          "severity": "P1",
-          "domain": "agent-lab",
-          "type": "security",
-          "path": "agent-lab/server/capabilities/rsi-api/service.js",
-          "title": "Interpolación shell por string en runtime",
-          "lane": "Lane A",
-          "evidence": {
-            "command": "static runtime pattern scan",
-            "summary": "execSync con template literal en 59: staticDiag = execSync(`node ${scriptPath} --diagnose-only --all-eligible`, {"
-          },
-          "quickFix": "Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.",
-          "properFix": "Mover la ejecución a un adapter de proceso seguro con validación de argumentos y timeout común.",
-          "closureTest": "Static scan sin `execSync` interpolado en runtime productivo"
-        }
-      ]
+      "findings": []
     },
     {
       "number": 3,
@@ -1516,9 +1276,9 @@
         "`webos_playwright` verde completo y sin `timed_out`.",
         "No quedan findings `e2e` abiertos en `webos`."
       ],
-      "totalFindings": 5,
+      "totalFindings": 3,
       "severitySummary": {
-        "P0": 5,
+        "P0": 3,
         "P1": 0,
         "P2": 0,
         "P3": 0
@@ -1567,38 +1327,6 @@
           "evidence": {
             "command": "cd webos && npx playwright test --reporter=line",
             "summary": "webos/e2e/fork-tabs.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd webos && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-webos-009",
-          "severity": "P0",
-          "domain": "webos",
-          "type": "e2e",
-          "path": "webos/e2e/github-api.spec.ts",
-          "title": "E2E roto en github-api.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd webos && npx playwright test --reporter=line",
-            "summary": "webos/e2e/github-api.spec.ts aparece en la salida de fallo de Playwright"
-          },
-          "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
-          "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",
-          "closureTest": "cd webos && npx playwright test --reporter=line"
-        },
-        {
-          "id": "PD-webos-298",
-          "severity": "P0",
-          "domain": "webos",
-          "type": "e2e",
-          "path": "webos/e2e/github-audit.spec.ts",
-          "title": "E2E roto en github-audit.spec.ts",
-          "lane": "Lane C",
-          "evidence": {
-            "command": "cd webos && npx playwright test --reporter=line",
-            "summary": "webos/e2e/github-audit.spec.ts aparece en la salida de fallo de Playwright"
           },
           "quickFix": "Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.",
           "properFix": "Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.",

@@ -18,7 +18,7 @@ test.describe('08 - RsiHistoryPanel', () => {
     await expect(page.locator(SEL.rsiHistoryPanel)).toBeVisible();
   });
 
-  test('should show "No RSI history yet." when entries array is empty', async ({ page }) => {
+  test('should show the empty-state message when entries array is empty', async ({ page }) => {
     // Arrange: override RSI history before navigation to return empty entries
     await mockEmptyRsiHistory(page);
 
@@ -29,7 +29,7 @@ test.describe('08 - RsiHistoryPanel', () => {
     // Assert: empty-state message is visible inside the panel
     const panel = page.locator(SEL.rsiHistoryPanel);
     await expect(panel).toBeVisible();
-    await expect(panel.getByText('No RSI history yet.')).toBeVisible();
+    await expect(page.locator(SEL.historyEmpty)).toContainText('No RSI history');
   });
 
   test('should render exactly 8 history-item rows when fixture has 8 entries', async ({ page }) => {

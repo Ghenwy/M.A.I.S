@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mockAllApis } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('12 - Accessibility', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,6 +9,7 @@ test.describe('12 - Accessibility', () => {
     await mockAllApis(page);
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
   });
 
   test('should have non-empty visible labels on all 3 action buttons', async ({ page }) => {
@@ -26,22 +28,27 @@ test.describe('12 - Accessibility', () => {
     expect(diagnoseText.length).toBeGreaterThan(0);
   });
 
-  test('should render the score matrix as a table element', async ({ page }) => {
-    // Arrange: ScoreMatrix wraps its data in a <table> element
-    // Act: query for a table inside the score-matrix panel
-    const tableEl = page.locator(`${SEL.scoreMatrix} table`);
+  test('should render the score matrix header and interactive agent rows', async ({ page }) => {
+    // Arrange: ScoreMatrix uses a compact interactive list layout
+    // Act: locate the header and the first rendered agent row
+    const header = page.locator(SEL.scoreMatrixHeader);
+    const firstRow = page.locator('[data-testid^="agent-row-"]').first();
 
-    // Assert: a <table> element exists — correct semantic markup
-    await expect(tableEl.first()).toBeVisible();
+    // Assert: the list is visible and exposes an interactive row
+    await expect(header).toBeVisible();
+    await expect(header).toContainText('AGENTS');
+    await expect(firstRow).toBeVisible();
+    await expect(firstRow).toHaveAttribute('role', 'button');
   });
 
-  test('should have a thead with th column header cells in the score matrix', async ({ page }) => {
-    // Arrange: ScoreMatrix renders Agent/Tier/SC/CQ/TD/OP/Total/Grade headers
-    // Act: count the th elements inside thead
-    const thCount = await page.locator(`${SEL.scoreMatrix} table thead th`).count();
+  test('should keep agent rows keyboard-focusable', async ({ page }) => {
+    // Arrange: agent rows are rendered as role=button items with tabindex=0
+    // Act: inspect the first agent row
+    const firstRow = page.locator('[data-testid^="agent-row-"]').first();
+    const tabIndex = await firstRow.getAttribute('tabindex');
 
-    // Assert: at least 1 header cell is present (actual fixture has several columns)
-    expect(thCount).toBeGreaterThanOrEqual(1);
+    // Assert: the row stays in the natural keyboard order
+    expect(tabIndex).toBe('0');
   });
 
   test('should have each action button reachable via keyboard (tabIndex not -1)', async ({ page }) => {

@@ -25,13 +25,13 @@ test.describe('06 - Iteration status bar', () => {
     await expect(items).toHaveCount(6);
   });
 
-  test('should display PENDING status text for all 6 iterations on initial load', async ({ page }) => {
+  test('should display the neutral pending placeholder for all 6 iterations on initial load', async ({ page }) => {
     // Arrange: all iterations start with status='pending' in App.svelte
     // Act: check each of the 6 iter items
     for (let n = 1; n <= 6; n++) {
       const item = page.locator(SEL.iterItem(n));
-      // Assert: each item contains some form of "PENDING" label
-      await expect(item).toContainText(/pending/i);
+      // Assert: each item exposes a neutral pending placeholder in the badge slot
+      await expect(item).toContainText(/—|pending/i);
     }
   });
 

@@ -43,7 +43,7 @@
 </script>
 
 <div class="panel score-matrix" data-testid="score-matrix">
-  <div class="panel-header">AGENTS</div>
+  <div class="panel-header" data-testid="score-matrix-header">AGENTS</div>
   <div class="agent-list">
     {#each sorted as agent}
       <div
@@ -55,10 +55,10 @@
         onclick={() => onSelect?.(agent.agent)}
         onkeydown={(e) => e.key === 'Enter' && onSelect?.(agent.agent)}
       >
-        <span class="agent-name">{agent.agent.replace('mais_', '')}</span>
-        <span class="tier-badge {tierBadgeClass(agent.tier)}">{tierShort(agent.tier)}</span>
-        <span class="score-num">{agent.total}</span>
-        <span class="grade-letter {gradeClass(agent.grade)}">{agent.grade}</span>
+        <span class="agent-name" data-testid="agent-name-{agent.agent}">{agent.agent.replace('mais_', '')}</span>
+        <span class="tier-badge {tierBadgeClass(agent.tier)}" data-testid="agent-tier-{agent.agent}">{tierShort(agent.tier)}</span>
+        <span class="score-num" data-testid="agent-total-{agent.agent}">{agent.total}</span>
+        <span class="grade-letter {gradeClass(agent.grade)}" data-testid="agent-grade-{agent.agent}">{agent.grade}</span>
         <span class="task-score">
           {#if taskScores[agent.agent]}
             <span style="color: var(--crt-warning)">{taskScores[agent.agent].task_score}</span>

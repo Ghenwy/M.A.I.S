@@ -34,12 +34,14 @@ test.describe('01 - App boot', () => {
     await expect(logo).toContainText('MAIS+ AGENT LAB');
   });
 
-  test('should render the sidebar layout region', async ({ page }) => {
+  test('should render the primary workspace columns', async ({ page }) => {
     // Arrange: page loaded in beforeEach
-    // Act: locate the sidebar via a structural landmark or known child
-    const sidebar = page.locator('.sidebar-content').first();
-    // Assert: sidebar is present in the DOM and visible
-    await expect(sidebar).toBeVisible();
+    // Act: locate the two main workspace columns
+    const agentListColumn = page.locator(SEL.agentListColumn);
+    const agentDetailColumn = page.locator(SEL.agentDetailColumn);
+    // Assert: both halves of the workspace are present and visible
+    await expect(agentListColumn).toBeVisible();
+    await expect(agentDetailColumn).toBeVisible();
   });
 
   test('should render the main content area with ScoreMatrix', async ({ page }) => {
