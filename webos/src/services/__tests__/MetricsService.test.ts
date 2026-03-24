@@ -24,8 +24,22 @@ const SAMPLE_METRICS: SystemMetrics = {
 };
 
 // Stub AbortSignal.timeout if not available in this jsdom version
+type AbortSignalWithOptionalTimeout = typeof AbortSignal & {
+  timeout?: (ms: number) => AbortSignal;
+};
+
 if (typeof AbortSignal.timeout === 'undefined') {
-  (AbortSignal as any).timeout = (_ms: number) => new AbortController().signal;
+  (AbortSignal as AbortSignalWithOptionalTimeout).timeout = (_ms: number) => new AbortController().signal;
+}
+
+type MetricsServiceTestState = typeof MetricsService & {
+  lastMetrics: SystemMetrics | null;
+  online: boolean;
+  listeners: Set<(metrics: SystemMetrics) => void>;
+};
+
+function getMetricsServiceTestState(): MetricsServiceTestState {
+  return MetricsService as unknown as MetricsServiceTestState;
 }
 
 function stubFetchOk(): void {
@@ -57,9 +71,10 @@ describe('MetricsService', () => {
     vi.useFakeTimers();
     MetricsService.stop();
     // Reset internal state
-    (MetricsService as any).lastMetrics = null;
-    (MetricsService as any).online = false;
-    (MetricsService as any).listeners = new Set();
+    const metricsServiceTestState = getMetricsServiceTestState();
+    metricsServiceTestState.lastMetrics = null;
+    metricsServiceTestState.online = false;
+    metricsServiceTestState.listeners = new Set();
     vi.unstubAllGlobals();
   });
 
