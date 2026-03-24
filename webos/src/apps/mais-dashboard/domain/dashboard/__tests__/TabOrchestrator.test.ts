@@ -11,6 +11,7 @@ import {
   restoreSavedPanel,
   saveActivePanel,
 } from '../TabOrchestrator';
+import type { PanelId } from '../types';
 
 describe('TabOrchestrator', () => {
   beforeEach(() => {
@@ -94,7 +95,7 @@ describe('TabOrchestrator', () => {
 
     it('should return default layout class for invalid panel ID', () => {
       // Arrange & Act
-      const result = getPanelLayoutClass('invalid-panel' as any);
+      const result = getPanelLayoutClass('invalid-panel' as unknown as PanelId);
 
       // Assert
       expect(result).toBe('panel-overview');
@@ -102,7 +103,7 @@ describe('TabOrchestrator', () => {
 
     it('should return default layout class for empty string', () => {
       // Arrange & Act
-      const result = getPanelLayoutClass('' as any);
+      const result = getPanelLayoutClass('' as unknown as PanelId);
 
       // Assert
       expect(result).toBe('panel-overview');
@@ -110,7 +111,7 @@ describe('TabOrchestrator', () => {
 
     it('should return default layout class for undefined', () => {
       // Arrange & Act
-      const result = getPanelLayoutClass(undefined as any);
+      const result = getPanelLayoutClass(undefined as unknown as PanelId);
 
       // Assert
       expect(result).toBe('panel-overview');
@@ -157,7 +158,7 @@ describe('TabOrchestrator', () => {
 
     it('should return false for undefined', () => {
       // Arrange & Act
-      const result = isValidPanelId(undefined as any);
+      const result = isValidPanelId(undefined as unknown as string);
 
       // Assert
       expect(result).toBe(false);
@@ -165,7 +166,7 @@ describe('TabOrchestrator', () => {
 
     it('should return false for null', () => {
       // Arrange & Act
-      const result = isValidPanelId(null as any);
+      const result = isValidPanelId(null as unknown as string);
 
       // Assert
       expect(result).toBe(false);
