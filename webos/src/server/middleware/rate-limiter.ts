@@ -201,10 +201,8 @@ class RateLimitStore {
    * In-memory sliding window implementation (fallback).
    */
   private recordInMemory(key: string, now: number, windowMs: number): number {
-    if (!this.fallbackStore.has(key)) {
-      this.fallbackStore.set(key, []);
-    }
-    const records = this.fallbackStore.get(key)!;
+    const records = this.fallbackStore.get(key) ?? [];
+    this.fallbackStore.set(key, records);
 
     // Remove expired entries
     const cutoff = now - windowMs;
@@ -244,7 +242,9 @@ class RateLimitStore {
     const records = this.fallbackStore.get(key) || [];
     if (records.length === 0) return 0;
 
-    const oldest = records[0]!.timestamp;
+    const oldestRecord = records[0];
+    if (!oldestRecord) return 0;
+    const oldest = oldestRecord.timestamp;
     const ttl = oldest + windowMs - now;
     return Math.max(0, ttl);
   }

@@ -237,7 +237,10 @@ function verifyJwtSignature(
 
   if (kid && keyRing.allKeys.has(kid)) {
     // Try the specified key first
-    keysToTry.push({ id: kid, secret: keyRing.allKeys.get(kid)! });
+    const secret = keyRing.allKeys.get(kid);
+    if (secret) {
+      keysToTry.push({ id: kid, secret });
+    }
     // Add primary as fallback (in case kid is secondary and primary is now active)
     if (kid !== keyRing.primary.id) {
       keysToTry.push(keyRing.primary);

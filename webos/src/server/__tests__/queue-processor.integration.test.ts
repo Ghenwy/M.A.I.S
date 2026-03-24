@@ -110,12 +110,12 @@ class MockHttpInterceptor {
   private interceptedRequests: Array<{
     method: string;
     url: string;
-    body: any;
+    body: Record<string, unknown> | null;
     responseStatus: number;
   }> = [];
-  private pendingInterceptions: Array<{ method: string; url: string; status: number; body: any }> = [];
+  private pendingInterceptions: Array<{ method: string; url: string; status: number; body: unknown }> = [];
 
-  intercept(url: string, method: string, responseStatus: number, responseBody: any = {}): void {
+  intercept(url: string, method: string, responseStatus: number, responseBody: unknown = {}): void {
     this.pendingInterceptions.push({ method, url, status: responseStatus, body: responseBody });
   }
 
@@ -137,7 +137,7 @@ class MockHttpInterceptor {
     this.interceptedRequests.push({
       method,
       url,
-      body: options.body ? JSON.parse(options.body as string) : null,
+      body: options.body ? JSON.parse(options.body as string) as Record<string, unknown> : null,
       responseStatus: intercept.status,
     });
 

@@ -4,10 +4,25 @@
  * Covers: plugin name, /api/health, /api/ready, method validation, pass-through.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Plugin } from 'vite';
 
-function makeReq(method: string, url: string) {
-  return { method, url, headers: {}, socket: { remoteAddress: '127.0.0.1' } } as any;
+type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
+type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
+type MockRequest = IncomingMessage & {
+  method: string;
+  url: string;
+  headers: Record<string, string>;
+  socket: { remoteAddress: string };
+};
+
+function makeReq(method: string, url: string): MockRequest {
+  return { method, url, headers: {}, socket: { remoteAddress: '127.0.0.1' } } as unknown as MockRequest;
+}
+
+function expectHandler(handler: MiddlewareFn | undefined, route: string): MiddlewareFn {
+  expect(handler, `Missing handler for ${route}`).toBeDefined();
+  return handler as MiddlewareFn;
 }
 
 function captureRes() {
@@ -49,16 +64,17 @@ describe('/api/health endpoint', () => {
     const { viteHealthPlugin } = await import('../vite-health-plugin');
     const plugin = viteHealthPlugin();
 
-    const handlers: Map<string, Function> = new Map();
+    const handlers: Map<string, MiddlewareFn> = new Map();
     const fakeServer = {
       middlewares: {
-        use: vi.fn((path: string, fn: Function) => { handlers.set(path, fn); }),
+        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
       },
     };
-    (plugin.configureServer as Function)(fakeServer);
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer(fakeServer as unknown as ConfigureServerArg);
 
     const { res, chunks, headers } = captureRes();
-    const handler = handlers.get('/api/health')!;
+    const handler = expectHandler(handlers.get('/api/health'), '/api/health');
     handler(makeReq(method, '/api/health'), res, vi.fn());
 
     return { chunks, headers, res };
@@ -102,16 +118,17 @@ describe('/api/ready endpoint', () => {
     const { viteHealthPlugin } = await import('../vite-health-plugin');
     const plugin = viteHealthPlugin();
 
-    const handlers: Map<string, Function> = new Map();
+    const handlers: Map<string, MiddlewareFn> = new Map();
     const fakeServer = {
       middlewares: {
-        use: vi.fn((path: string, fn: Function) => { handlers.set(path, fn); }),
+        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
       },
     };
-    (plugin.configureServer as Function)(fakeServer);
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer(fakeServer as unknown as ConfigureServerArg);
 
     const { res, chunks } = captureRes();
-    const handler = handlers.get('/api/ready')!;
+    const handler = expectHandler(handlers.get('/api/ready'), '/api/ready');
     await handler(makeReq(method, '/api/ready'), res, vi.fn());
 
     return { chunks, res };

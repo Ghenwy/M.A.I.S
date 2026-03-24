@@ -168,7 +168,11 @@ function createSecurityMiddleware() {
   });
 
   // Helmet 8.x doesn't include Permissions-Policy middleware; add manually
-  return (req: any, res: any, next: any) => {
+  type HelmetRequest = Parameters<typeof helmetMiddleware>[0];
+  type HelmetResponse = Parameters<typeof helmetMiddleware>[1];
+  type HelmetNext = Parameters<typeof helmetMiddleware>[2];
+
+  return (req: HelmetRequest, res: HelmetResponse, next: HelmetNext) => {
     helmetMiddleware(req, res, () => {
       // Permissions-Policy: geolocation=(), camera=(), microphone=()
       res.setHeader('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');

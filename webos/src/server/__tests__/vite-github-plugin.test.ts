@@ -4,6 +4,8 @@
  * Covers: plugin name, Zod schema, cache TTL, token guard, route handling.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Plugin } from 'vite';
 import { z } from 'zod';
 
 // Top-level vi.mock calls — Vitest hoists these automatically.
@@ -37,6 +39,20 @@ const createIssueSchema = z.object({
     z.string().max(256),
   ]).optional(),
 });
+
+type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
+type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
+type MockRequest = IncomingMessage & { method: string; url: string; headers: Record<string, string> };
+type MockResponse = ServerResponse & {
+  setHeader: ReturnType<typeof vi.fn>;
+  writeHead: (code: number) => void;
+  end: () => void;
+};
+
+function expectHandler(handler: MiddlewareFn | null): MiddlewareFn {
+  expect(handler).not.toBeNull();
+  return handler as MiddlewareFn;
+}
 
 // ─── Plugin export ────────────────────────────────────────────────────────────
 
@@ -179,24 +195,25 @@ describe('Missing GITHUB_TOKEN guard', () => {
     const { viteGithubPlugin } = await import('../vite-github-plugin');
     const plugin = viteGithubPlugin();
 
-    let middlewareFn: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { middlewareFn = fn; }) },
-    });
+    let middlewareFn: MiddlewareFn | null = null;
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer({
+      middlewares: { use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) },
+    } as unknown as ConfigureServerArg);
 
     let capturedStatus = 200;
     let endCalled = false;
-    const req = { method: 'OPTIONS', url: '/api/github/issues', headers: { host: 'localhost' } } as any;
+    const req = { method: 'OPTIONS', url: '/api/github/issues', headers: { host: 'localhost' } } as unknown as MockRequest;
     const res = {
       get statusCode() { return capturedStatus; },
       set statusCode(v: number) { capturedStatus = v; },
       setHeader: vi.fn(),
       writeHead(code: number) { capturedStatus = code; },
       end() { endCalled = true; },
-    } as any;
+    } as unknown as MockResponse;
 
     // Act
-    await middlewareFn!(req, res, vi.fn());
+    await expectHandler(middlewareFn)(req, res, vi.fn());
 
     // Assert — OPTIONS must always return 204 and call end()
     expect(capturedStatus).toBe(204);
@@ -209,16 +226,17 @@ describe('Missing GITHUB_TOKEN guard', () => {
     const { viteGithubPlugin } = await import('../vite-github-plugin');
     const plugin = viteGithubPlugin();
 
-    let middlewareFn: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { middlewareFn = fn; }) },
-    });
+    let middlewareFn: MiddlewareFn | null = null;
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer({
+      middlewares: { use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) },
+    } as unknown as ConfigureServerArg);
 
     const next = vi.fn();
-    const req = { method: 'GET', url: '/api/fs/list', headers: { host: 'localhost' } } as any;
-    const res = { setHeader: vi.fn(), writeHead: vi.fn(), end: vi.fn() } as any;
+    const req = { method: 'GET', url: '/api/fs/list', headers: { host: 'localhost' } } as unknown as MockRequest;
+    const res = { setHeader: vi.fn(), writeHead: vi.fn(), end: vi.fn() } as unknown as MockResponse;
 
-    await middlewareFn!(req, res, next);
+    await expectHandler(middlewareFn)(req, res, next);
     expect(next).toHaveBeenCalledOnce();
   });
 });

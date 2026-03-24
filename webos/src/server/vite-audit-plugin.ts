@@ -185,6 +185,7 @@ function setupWebSocket(server: ViteDevServer): void {
   if (!httpServer) return;
 
   wss = new WebSocketServer({ noServer: true });
+  const wsServer = wss;
 
   // H-05 fix: validate Origin header to prevent cross-origin WebSocket abuse.
   const ALLOWED_WS_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
@@ -204,13 +205,13 @@ function setupWebSocket(server: ViteDevServer): void {
         socket.destroy();
         return;
       }
-      wss!.handleUpgrade(request, socket, head, (ws) => {
-        wss!.emit('connection', ws, request);
+      wsServer.handleUpgrade(request, socket, head, (ws) => {
+        wsServer.emit('connection', ws, request);
       });
     }
   });
 
-  wss.on('connection', (ws, request) => {
+  wsServer.on('connection', (ws, request) => {
     logger.info({ message: 'WebSocket client connected' });
 
     ws.on('message', (data) => {
@@ -219,10 +220,9 @@ function setupWebSocket(server: ViteDevServer): void {
 
         if (message.type === 'subscribe' && message.runId) {
           // Subscribe to run updates
-          if (!wsClients.has(message.runId)) {
-            wsClients.set(message.runId, new Set());
-          }
-          wsClients.get(message.runId)!.add(ws);
+          const clients = wsClients.get(message.runId) ?? new Set<WebSocket>();
+          wsClients.set(message.runId, clients);
+          clients.add(ws);
 
           // Send current progress if run exists
           const run = activeRuns.get(message.runId);

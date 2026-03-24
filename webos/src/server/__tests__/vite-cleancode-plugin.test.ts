@@ -4,6 +4,8 @@
  * Covers: plugin name, getMaisRoot, /api/cleancode endpoints, error handling.
  */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Plugin } from 'vite';
 import { existsSync } from 'node:fs';
 
 // Top-level vi.mock — Vitest hoists this automatically.
@@ -14,8 +16,21 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...actual, existsSync: vi.fn(actual.existsSync) };
 });
 
-function makeReq(method: string, url: string) {
-  return { method, url, headers: {} } as any;
+type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
+type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
+type MockRequest = IncomingMessage & { method: string; url: string; headers: Record<string, string> };
+type MockResponse = ServerResponse & {
+  setHeader: ReturnType<typeof vi.fn>;
+  end: (data?: string) => void;
+};
+
+function makeReq(method: string, url: string): MockRequest {
+  return { method, url, headers: {} } as unknown as MockRequest;
+}
+
+function expectHandler(handler: MiddlewareFn | undefined, route: string): MiddlewareFn {
+  expect(handler, `Missing handler for ${route}`).toBeDefined();
+  return handler as MiddlewareFn;
 }
 
 function captureRes() {
@@ -26,7 +41,7 @@ function captureRes() {
     set statusCode(v: number) { statusCode = v; },
     setHeader: vi.fn(),
     end(data?: string) { if (data) chunks.push(data); },
-  } as any;
+  } as unknown as MockResponse;
   return { res, chunks, get statusCode() { return statusCode; } };
 }
 
@@ -95,19 +110,16 @@ describe('/api/cleancode/profiles endpoint', () => {
     const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
     const plugin = viteCleanCodePlugin();
 
-    const handlers: Map<string, Function> = new Map();
-    (plugin.configureServer as Function)({
+    const handlers: Map<string, MiddlewareFn> = new Map();
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer({
       middlewares: {
-        use: vi.fn((path: string, fn: Function) => { handlers.set(path, fn); }),
+        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
       },
-    });
+    } as unknown as ConfigureServerArg);
 
     const { res, chunks } = captureRes();
-    const handler = handlers.get('/api/cleancode/profiles');
-    if (!handler) {
-      // Plugin uses multiple .use() calls -- skip if not captured this way
-      return;
-    }
+    const handler = expectHandler(handlers.get('/api/cleancode/profiles'), '/api/cleancode/profiles');
     await handler(makeReq('GET', '/api/cleancode/profiles'), res, vi.fn());
 
     const body = JSON.parse(chunks.join(''));
@@ -121,16 +133,15 @@ describe('/api/cleancode/profiles endpoint', () => {
     const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
     const plugin = viteCleanCodePlugin();
 
-    const handlers: Map<string, Function> = new Map();
-    (plugin.configureServer as Function)({
+    const handlers: Map<string, MiddlewareFn> = new Map();
+    if (!plugin.configureServer) throw new Error('configureServer missing');
+    plugin.configureServer({
       middlewares: {
-        use: vi.fn((path: string, fn: Function) => { handlers.set(path, fn); }),
+        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
       },
-    });
+    } as unknown as ConfigureServerArg);
 
-    const handler = handlers.get('/api/cleancode/profiles');
-    if (!handler) return;
-
+    const handler = expectHandler(handlers.get('/api/cleancode/profiles'), '/api/cleancode/profiles');
     const { res, chunks } = captureRes();
     await handler(makeReq('POST', '/api/cleancode/profiles'), res, vi.fn());
 

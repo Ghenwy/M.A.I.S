@@ -10,8 +10,15 @@ import type { Result } from '../../_shared/result';
 vi.mock('node:fs');
 vi.mock('node:fs/promises');
 
-const mockFs = fs as any;
-const mockFsp = fsp as any;
+const mockFs = {
+  existsSync: vi.mocked(fs.existsSync),
+  createReadStream: vi.mocked(fs.createReadStream),
+};
+const mockFsp = {
+  readdir: vi.mocked(fsp.readdir),
+  stat: vi.mocked(fsp.stat),
+  readFile: vi.mocked(fsp.readFile),
+};
 
 function expectOk<T>(result: Result<T>): asserts result is { ok: true; value: T } {
   expect(result.ok).toBe(true);
@@ -23,7 +30,9 @@ function expectErr<T>(result: Result<T>): asserts result is { ok: false; error: 
 
 function getEntryAt(result: Result<FilesystemEntry[]>, index: number): FilesystemEntry {
   expectOk(result);
-  return result.value[index]!;
+  const entry = result.value[index];
+  expect(entry).toBeDefined();
+  return entry as FilesystemEntry;
 }
 
 function createFsNodeError(message: string, code: string): Error & { code: string } {
