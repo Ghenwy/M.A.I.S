@@ -13,6 +13,13 @@ const STORE_NAME = 'vfs-files';
 export class IDBAdapter implements StorageAdapter {
   private db: IDBDatabase | null = null;
 
+  private getDatabase(): IDBDatabase {
+    if (!this.db) {
+      throw new Error('IDB database is not initialized');
+    }
+    return this.db;
+  }
+
   async initialize(): Promise<void> {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
@@ -193,7 +200,7 @@ export class IDBAdapter implements StorageAdapter {
 
   private idbGet<T>(key: string): Promise<T | undefined> {
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([STORE_NAME], 'readonly');
+      const transaction = this.getDatabase().transaction([STORE_NAME], 'readonly');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.get(key);
 
@@ -204,7 +211,7 @@ export class IDBAdapter implements StorageAdapter {
 
   private idbGetAll<T>(): Promise<T[]> {
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([STORE_NAME], 'readonly');
+      const transaction = this.getDatabase().transaction([STORE_NAME], 'readonly');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.getAll();
 
@@ -215,7 +222,7 @@ export class IDBAdapter implements StorageAdapter {
 
   private idbPut<T extends { path: string }>(item: T): Promise<void> {
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([STORE_NAME], 'readwrite');
+      const transaction = this.getDatabase().transaction([STORE_NAME], 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.put(item);
 
@@ -227,7 +234,7 @@ export class IDBAdapter implements StorageAdapter {
 
   private idbDelete(key: string): Promise<void> {
     return new Promise((resolve, reject) => {
-      const transaction = this.db!.transaction([STORE_NAME], 'readwrite');
+      const transaction = this.getDatabase().transaction([STORE_NAME], 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.delete(key);
 
