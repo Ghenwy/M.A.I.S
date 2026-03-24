@@ -48,7 +48,7 @@ const CASCADE_CONFIG = {
       node_id: 'SKILLS',
       path: '.claude/skills/CLAUDE.md',
       priority: 'MEDIUM',
-      description: '41 domain-specific skills',
+      description: '32 domain-specific skills',
       hint: 'Read when invoking specific skills',
       read_when: ['skill_invocation']
     },
