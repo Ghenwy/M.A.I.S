@@ -571,8 +571,9 @@ export class ChatEngine {
       return chunk.toolStatus;
     }
 
-    if (this.isTerminalStatus(existing?.status)) {
-      return existing!.status!;
+    const existingStatus = existing?.status;
+    if (existingStatus && this.isTerminalStatus(existingStatus)) {
+      return existingStatus;
     }
 
     return 'running';

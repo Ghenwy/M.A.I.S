@@ -1,11 +1,12 @@
 <script lang="ts">
+  import type { EventBus } from '../../../ipc/types';
   import type { SvelteComponentModule } from '../domain/dashboard/types';
 
   interface Props {
     panelPromise: Promise<SvelteComponentModule> | null;
     loadingLabel: string;
     errorMessage: string;
-    bus?: any;
+    bus?: EventBus;
     windowId?: string;
   }
 

@@ -103,7 +103,7 @@ describe('StorageAdapter', () => {
       const report: AuditReport = {
         runId: 'run-456',
         timestamp: '2026-03-20T10:00:00Z',
-        scope: { type: 'mvp' as any, paths: ['webos/src'] },
+        scope: { type: 'webos', paths: ['webos/src'] },
         options: { deepAnalysis: false, llmAnalysis: false, generateReport: true, format: 'json' },
         duration: 1000,
         progress: 100,

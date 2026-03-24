@@ -46,6 +46,14 @@ function makeTabManager(): TabManager {
   });
 }
 
+function expectPresent<T>(value: T | undefined | null): T {
+  expect(value).toBeDefined();
+  if (value == null) {
+    throw new Error('Expected value to be present');
+  }
+  return value;
+}
+
 // -- Shared state across the sequential lifecycle tests --
 
 let tabManager: TabManager;
@@ -129,10 +137,9 @@ describe('Fork Happy Path', () => {
   });
 
   it('should set fork as the active tab', () => {
-    const activeTab = tabManager.getActiveTab();
+    const activeTab = expectPresent(tabManager.getActiveTab());
 
-    expect(activeTab).toBeDefined();
-    expect(activeTab!.id).toBe(forkTab.id);
+    expect(activeTab.id).toBe(forkTab.id);
     expect(tabManager.activeIndex).toBe(1);
   });
 
@@ -179,10 +186,9 @@ describe('Fork Happy Path', () => {
     expect(tabManager.tabs[0].type).toBe('root');
 
     // Verify active tab reverted to root
-    const activeAfterClose = tabManager.getActiveTab();
-    expect(activeAfterClose).toBeDefined();
-    expect(activeAfterClose!.id).toBe(rootTab.id);
-    expect(activeAfterClose!.type).toBe('root');
+    const activeAfterClose = expectPresent(tabManager.getActiveTab());
+    expect(activeAfterClose.id).toBe(rootTab.id);
+    expect(activeAfterClose.type).toBe('root');
 
     // Verify fork state was destroyed (cleared by destroy())
     expect(forkTab.state.messages).toEqual([]);

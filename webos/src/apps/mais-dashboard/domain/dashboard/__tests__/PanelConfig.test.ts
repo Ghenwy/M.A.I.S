@@ -355,7 +355,7 @@ describe('PanelConfig', () => {
   describe('Edge cases and boundary conditions', () => {
     it('should handle null gracefully for getPanelLayoutClass', () => {
       // Arrange & Act
-      const result = getPanelLayoutClass(null as any);
+      const result = getPanelLayoutClass(null as unknown as PanelId);
 
       // Assert
       expect(result).toBe('panel-overview');
@@ -363,7 +363,7 @@ describe('PanelConfig', () => {
 
     it('should handle undefined gracefully for getPanelLayoutClass', () => {
       // Arrange & Act
-      const result = getPanelLayoutClass(undefined as any);
+      const result = getPanelLayoutClass(undefined as unknown as PanelId);
 
       // Assert
       expect(result).toBe('panel-overview');
