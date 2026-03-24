@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-23 18:10 UTC                                                                   Total Commits: 651  
+|  Generated: 2026-03-24 01:51 UTC                                                                   Total Commits: 658  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 651 commits | 222 features | 193 fixes | Last: 23 mar 2026
+[R] 658 commits | 227 features | 193 fixes | Last: 24 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    85 commits  (12.1/day)
-|     Last 30d:  604 commits  (20.1/day)
-|     Last 90d:  651 commits  (7.2/day)
+|     Last 7d:    82 commits  (11.7/day)
+|     Last 30d:  611 commits  (20.4/day)
+|     Last 90d:  658 commits  (7.3/day)
 |
 +======================================================================================================================
 
@@ -26,12 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (25)
+|   [*] NEW (26)
 |   ------------------------------------------------------------------------
-|   [55bcad09] 16/03 - feat(maistack): render Markdown in assistant bubbles (tables, bold, headings)
-|   [ccdcce83] 16/03 - feat(maistack): word-by-word streaming simulation at ~70 tokens/sec
-|   [f6c90c5e] 16/03 - feat(maistack): add ThinkingIndicator with rotating MAIS phrases
-|   [ad7a72b8] 16/03 - feat(maistack): expand ThinkingIndicator phrases + double interval
 |   [96a02505] 16/03 - feat(maistack): add AgentDispatch live board -- spinner per agent, green tick on complete
 |   [8b8eda16] 16/03 - feat(maistack): session actions + UI fixes + 20 tests
 |   [eb28998f] 16/03 - feat(skills): add 0-100 quality score + universal trigger to mais-cleancode-enforcement
@@ -53,14 +49,14 @@
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
 |   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
 |   [b6350044] 23/03 - feat(logging): introduce centralized logger utility using Pino for structured logging
+|   [4e5415a8] 23/03 - feat(mais_start): Sprint 3+4 -- project analyzer, cascade checker tests, spec update
+|   [a6647c43] 23/03 - feat(webos-audit): wire scheduler timestamps + audit report endpoints (P2-1, P2-7)
+|   [a0be8aab] 23/03 - feat(webos-audit): P3 polish -- a11y + design tokens + tests + error boundaries
+|   [18e40b5e] 23/03 - feat: harden control planes and add audit dossier
+|   [c01dd5c8] 24/03 - feat(maistack): native plan mode + no-fork permission architecture
 |
-|   [!] FIX (33)
+|   [!] FIX (28)
 |   ------------------------------------------------------------------------
-|   [f0c8010e] 16/03 - fix(maistack): BUG-1/2/3/4/5/6 + tests + E2E selectors
-|   [1309e76c] 16/03 - fix(maistack): resolve claude CLI hang + missing --verbose flag
-|   [477e76e9] 16/03 - fix(maistack): parse assistant+result NDJSON events from claude CLI
-|   [9b91f381] 16/03 - fix(maistack): set cwd=WEBOS_ROOT so claude CLI finds .claude/ agents/skills
-|   [a88a72dc] 16/03 - fix(maistack): set --agent mais_cto for all CLI sessions
 |   [9129fae6] 16/03 - fix(maistack): a11y aria-hidden + rename-load guard + MAIS brand icon
 |   [e56383c7] 16/03 - fix(maistack): avatar M-mark + AgentDispatch stagger + sessions gitignore
 |   [8c273015] 16/03 - fix(runbooks): add verify section to STEP-008 in payments-rollback
@@ -92,13 +88,17 @@
 |
 |   [?] REFACTOR (2)
 |   ------------------------------------------------------------------------
-|   [ddc340cf] 16/03 - refactor(maistack): genericize ThinkingIndicator phrases
 |   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
+|   [97ebfca3] 23/03 - refactor(webos-audit): P2 dead code removal + CSRF + LLM errors + memory leak
 |
 |   [#] DOCS (2)
 |   ------------------------------------------------------------------------
 |   [00560952] 16/03 - docs(runbook): add Service X HTTP 500 production incident runbook
 |   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
+|
+|   [+] TEST (1)
+|   ------------------------------------------------------------------------
+|   [66647fa1] 24/03 - test(webos-audit): implement 6 happy path acceptance tests (ATDD)
 |
 |   [^] PERF (1)
 |   ------------------------------------------------------------------------
@@ -139,6 +139,11 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Mon, Mar 16 - 10 commit(s)
+|       [!] FIX: 5
+|       [*] NEW: 4
+|       [?] REFACTOR: 1
+|
 |   [CAL] Fri, Mar 13 - 30 commit(s)
 |       [*] NEW: 12
 |       [~] CHORE: 3
@@ -204,14 +209,6 @@
 |       [=] OTHER: 1
 |       [#] DOCS: 4
 |
-|   [CAL] Tue, Mar 3 - 35 commit(s)
-|       [=] OTHER: 4
-|       [~] CHORE: 7
-|       [!] FIX: 6
-|       [*] NEW: 13
-|       [?] REFACTOR: 4
-|       [#] DOCS: 1
-|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -227,7 +224,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 234/1000
+|                                   Auto-generated from git log | Lines: 231/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

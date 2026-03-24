@@ -191,6 +191,59 @@ describe('EngineEventProcessor', () => {
       expect(sessionManager.saveMessage).not.toHaveBeenCalled();
     });
 
+    it('should persist permissionMode when it changes on message:done', async () => {
+      // Arrange
+      const msg = makeMessage({ id: 'perm-msg' });
+      const sessions = [
+        { id: 'active-session', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0,
+          messageCount: 1, claudeSessionId: 'cli-123', permissionMode: 'bypass' },
+      ];
+      const state = makeState({ messages: [msg] });
+      const event: ChatEvent = { type: 'message:done', message: msg, conversationId: 'active-session', sessionId: 'cli-123' };
+      // Act — mode changed to 'plan'
+      processor.processEvent(event, state, 'active-session', sessions, 'plan');
+      await Promise.resolve();
+      // Assert
+      expect(sessionManager.updateMeta).toHaveBeenCalledWith('active-session',
+        expect.objectContaining({ permissionMode: 'plan' })
+      );
+    });
+
+    it('should NOT persist permissionMode when it has not changed', async () => {
+      // Arrange
+      const msg = makeMessage({ id: 'no-change-msg' });
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0,
+          messageCount: 1, claudeSessionId: 'cli-same', permissionMode: 'bypass' },
+      ];
+      const state = makeState({ messages: [msg] });
+      const event: ChatEvent = { type: 'message:done', message: msg, sessionId: 'cli-same' };
+      // Act — same mode
+      processor.processEvent(event, state, 's1', sessions, 'bypass');
+      await Promise.resolve();
+      // Assert — nothing to update
+      expect(sessionManager.updateMeta).not.toHaveBeenCalled();
+    });
+
+    it('should persist both claudeSessionId and permissionMode when both change', async () => {
+      // Arrange
+      const msg = makeMessage();
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0,
+          messageCount: 1, claudeSessionId: 'old-id', permissionMode: 'bypass' },
+      ];
+      const state = makeState({ messages: [msg] });
+      const event: ChatEvent = { type: 'message:done', message: msg, sessionId: 'new-id' };
+      // Act
+      processor.processEvent(event, state, 's1', sessions, 'plan');
+      await Promise.resolve();
+      // Assert — single updateMeta call with both fields
+      expect(sessionManager.updateMeta).toHaveBeenCalledWith('s1', {
+        claudeSessionId: 'new-id',
+        permissionMode: 'plan',
+      });
+    });
+
     it('should clear streamingMessageId even when done event has no message (null guard)', () => {
       // Arrange
       const state = makeState({ streamingMessageId: 'some-id' });
