@@ -10,6 +10,13 @@ import type { AuditScope, AuditOptions } from '../../domain/types';
 import type { TokenPort, CleanCodePort, LLMPort, SchedulerPort, StoragePort, QualityPort, SecurityPort } from '../../domain/ports';
 import { AuditOrchestrator } from '../../domain/AuditOrchestrator';
 
+function expectDefined<T>(value: T | null | undefined, label: string): T {
+  expect(value, `${label} should be defined`).toBeDefined();
+  return value as T;
+}
+
+type ProgressEvent = Parameters<Parameters<AuditOrchestrator['onProgress']>[0]>[0];
+
 // ============================================================================
 // MOCK ADAPTERS (for testing orchestrator logic)
 // ============================================================================
@@ -212,15 +219,15 @@ describe('AuditOrchestrator (ATDD)', () => {
       };
 
       const result = await orchestrator.runAudit(scope, options);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       expect(result.status).toBe('completed');
-      expect(result.healthScore).toBeDefined();
-      expect(result.healthScore!.overall).toBeGreaterThan(0);
-      expect(result.healthScore!.overall).toBeLessThanOrEqual(100);
+      expect(healthScore.overall).toBeGreaterThan(0);
+      expect(healthScore.overall).toBeLessThanOrEqual(100);
 
       // Verify it aggregates both APIs
-      expect(result.healthScore!.dimensions.tokens).toBeGreaterThan(0);
-      expect(result.healthScore!.dimensions.cleanCode).toBeGreaterThan(0);
+      expect(healthScore.dimensions.tokens).toBeGreaterThan(0);
+      expect(healthScore.dimensions.cleanCode).toBeGreaterThan(0);
     });
 
     it('should call existing APIs in parallel', async () => {
@@ -252,13 +259,12 @@ describe('AuditOrchestrator (ATDD)', () => {
 
       expect(result.findings.length).toBeGreaterThan(0);
       // Verify the violation was correctly mapped to a Finding
-      const ccFinding = result.findings.find(f => f.id === 'V-001');
-      expect(ccFinding).toBeDefined();
-      expect(ccFinding!.category).toBe('cleancode');
-      expect(ccFinding!.severity).toBe('high');
-      expect(ccFinding!.type).toBe('complexity');
-      expect(ccFinding!.message).toBe('CCN exceeds threshold');
-      expect(ccFinding!.source).toBe('cleancode-gate');
+      const ccFinding = expectDefined(result.findings.find(f => f.id === 'V-001'), 'cleancode finding');
+      expect(ccFinding.category).toBe('cleancode');
+      expect(ccFinding.severity).toBe('high');
+      expect(ccFinding.type).toBe('complexity');
+      expect(ccFinding.message).toBe('CCN exceeds threshold');
+      expect(ccFinding.source).toBe('cleancode-gate');
     });
   });
 
@@ -276,10 +282,10 @@ describe('AuditOrchestrator (ATDD)', () => {
       };
 
       const result = await orchestrator.runAudit(scope, options);
+      const llmAnalysis = expectDefined(result.llmAnalysis, 'llm analysis');
 
       expect(llmPort.analyzeGaps).toHaveBeenCalled();
-      expect(result.llmAnalysis).toBeDefined();
-      expect(result.llmAnalysis!.gaps.length).toBeGreaterThan(0);
+      expect(llmAnalysis.gaps.length).toBeGreaterThan(0);
     });
 
     it('should generate remediation suggestions', async () => {
@@ -292,9 +298,10 @@ describe('AuditOrchestrator (ATDD)', () => {
       };
 
       const result = await orchestrator.runAudit(scope, options);
+      const llmAnalysis = expectDefined(result.llmAnalysis, 'llm analysis');
 
       expect(llmPort.generateRemediation).toHaveBeenCalled();
-      expect(result.llmAnalysis!.recommendations.length).toBeGreaterThan(0);
+      expect(llmAnalysis.recommendations.length).toBeGreaterThan(0);
     });
   });
 
@@ -376,7 +383,7 @@ describe('AuditOrchestrator (ATDD)', () => {
   describe('Error Handling', () => {
     it('should handle API failures gracefully', async () => {
       // Make token API fail
-      (tokenPort.getHealth as any).mockRejectedValueOnce(new Error('API Error'));
+      vi.mocked(tokenPort.getHealth).mockRejectedValueOnce(new Error('API Error'));
 
       const scope: AuditScope = { type: 'webos', paths: ['webos/src'] };
       const options: AuditOptions = {
@@ -388,16 +395,17 @@ describe('AuditOrchestrator (ATDD)', () => {
 
       // Should not throw, should degrade gracefully
       const result = await orchestrator.runAudit(scope, options);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       // Should still return a result with partial data
       expect(result.status).toBe('completed');
-      expect(result.healthScore!.dimensions.cleanCode).toBeGreaterThan(0);
+      expect(healthScore.dimensions.cleanCode).toBeGreaterThan(0);
       // Token dimension should be 0 or partial
     });
 
     it('should handle LLM timeout gracefully', async () => {
       // Make LLM timeout
-      (llmPort.analyzeGaps as any).mockImplementationOnce(() =>
+      vi.mocked(llmPort.analyzeGaps).mockImplementationOnce(() =>
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error('Timeout')), 100)
         )
@@ -421,7 +429,7 @@ describe('AuditOrchestrator (ATDD)', () => {
 
   describe('Progress Tracking', () => {
     it('should report progress during audit', async () => {
-      const progressEvents: any[] = [];
+      const progressEvents: ProgressEvent[] = [];
       const unsubscribe = orchestrator.onProgress((progress) => {
         progressEvents.push(progress);
       });
@@ -669,6 +677,9 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
   describe('Complete happy path (all phases)', () => {
     it('should execute all phases and produce a complete audit result', async () => {
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
+      const llmAnalysis = expectDefined(result.llmAnalysis, 'llm analysis');
+      const qualityData = expectDefined(result.qualityData, 'quality data');
 
       // Status and metadata
       expect(result.status).toBe('completed');
@@ -678,14 +689,13 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       expect(result.timestamp).toBeTruthy();
 
       // Health score with all 4 dimensions
-      expect(result.healthScore).toBeDefined();
-      expect(result.healthScore!.overall).toBeGreaterThan(0);
-      expect(result.healthScore!.overall).toBeLessThanOrEqual(100);
-      expect(result.healthScore!.grade).toMatch(/^[A-F]$/);
-      expect(result.healthScore!.dimensions.tokens).toBe(85);
-      expect(result.healthScore!.dimensions.cleanCode).toBe(78);
-      expect(result.healthScore!.dimensions.security).toBe(88);
-      expect(result.healthScore!.dimensions.quality).toBeGreaterThan(0);
+      expect(healthScore.overall).toBeGreaterThan(0);
+      expect(healthScore.overall).toBeLessThanOrEqual(100);
+      expect(healthScore.grade).toMatch(/^[A-F]$/);
+      expect(healthScore.dimensions.tokens).toBe(85);
+      expect(healthScore.dimensions.cleanCode).toBe(78);
+      expect(healthScore.dimensions.security).toBe(88);
+      expect(healthScore.dimensions.quality).toBeGreaterThan(0);
 
       // Findings from all sources
       expect(result.findings.length).toBeGreaterThanOrEqual(3); // cleancode + quality + security + gaps
@@ -696,16 +706,14 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       expect(categories.has('gap')).toBe(true);
 
       // LLM analysis present
-      expect(result.llmAnalysis).toBeDefined();
-      expect(result.llmAnalysis!.gaps).toHaveLength(1);
-      expect(result.llmAnalysis!.gaps[0].id).toBe('G-001');
-      expect(result.llmAnalysis!.recommendations.length).toBeGreaterThan(0);
+      expect(llmAnalysis.gaps).toHaveLength(1);
+      expect(llmAnalysis.gaps[0].id).toBe('G-001');
+      expect(llmAnalysis.recommendations.length).toBeGreaterThan(0);
 
       // Quality data
-      expect(result.qualityData).toBeDefined();
-      expect(result.qualityData!.coverage.lines).toBe(80);
-      expect(result.qualityData!.pyramid.unit).toBe(45);
-      expect(result.qualityData!.testCount).toBe(55);
+      expect(qualityData.coverage.lines).toBe(80);
+      expect(qualityData.pyramid.unit).toBe(45);
+      expect(qualityData.testCount).toBe(55);
 
       // Report was saved
       expect(result.reportPath).toBe('/reports/audit-001.json');
@@ -713,11 +721,12 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
 
     it('should verify health score calculation is weighted correctly', async () => {
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       // Token=85*0.3 + CleanCode=78*0.4 + Quality=(80+52)/2=66*0.15 + Security=88*0.15
       // = 25.5 + 31.2 + 9.9 + 13.2 = 79.8 -> 80
       const expected = Math.round(85 * 0.3 + 78 * 0.4 + 66 * 0.15 + 88 * 0.15);
-      expect(result.healthScore!.overall).toBe(expected);
+      expect(healthScore.overall).toBe(expected);
     });
 
     it('should invoke all 7 ports during a full audit', async () => {
@@ -778,13 +787,14 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       );
 
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       expect(result.status).toBe('completed');
       // Token dimension falls back to 0
-      expect(result.healthScore!.dimensions.tokens).toBe(0);
+      expect(healthScore.dimensions.tokens).toBe(0);
       // Other dimensions still populated
-      expect(result.healthScore!.dimensions.cleanCode).toBe(78);
-      expect(result.healthScore!.dimensions.security).toBe(88);
+      expect(healthScore.dimensions.cleanCode).toBe(78);
+      expect(healthScore.dimensions.security).toBe(88);
     });
 
     it('should complete audit when CleanCodePort.getHealth fails', async () => {
@@ -793,10 +803,11 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       );
 
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       expect(result.status).toBe('completed');
       // CleanCode falls back to 1 (the default in calculateHealthScore)
-      expect(result.healthScore!.dimensions.cleanCode).toBeLessThanOrEqual(1);
+      expect(healthScore.dimensions.cleanCode).toBeLessThanOrEqual(1);
     });
 
     it('should complete audit when SecurityPort.scan throws', async () => {
@@ -805,10 +816,11 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       );
 
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       expect(result.status).toBe('completed');
       // Security falls back to default 50
-      expect(result.healthScore!.dimensions.security).toBe(50);
+      expect(healthScore.dimensions.security).toBe(50);
       // No security findings should be present
       const secFindings = result.findings.filter(f => f.category === 'security');
       expect(secFindings).toHaveLength(0);
@@ -845,11 +857,11 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       );
 
       const result = await fullOrchestrator.runAudit(scope, fullOptions);
+      const llmAnalysis = expectDefined(result.llmAnalysis, 'llm analysis');
 
       expect(result.status).toBe('completed');
       // LLM analysis gaps should still be present
-      expect(result.llmAnalysis).toBeDefined();
-      expect(result.llmAnalysis!.gaps).toHaveLength(1);
+      expect(llmAnalysis.gaps).toHaveLength(1);
     });
 
     it('should complete audit when StoragePort.saveReport fails', async () => {
@@ -897,12 +909,12 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
       };
 
       const result = await fullOrchestrator.runAudit(scope, noReportOptions);
+      const healthScore = expectDefined(result.healthScore, 'health score');
 
       // Should still complete with degraded data
       expect(result.status).toBe('completed');
-      expect(result.healthScore).toBeDefined();
       // All dimensions should be at their fallback values
-      expect(result.healthScore!.dimensions.tokens).toBe(0);
+      expect(healthScore.dimensions.tokens).toBe(0);
       expect(result.findings).toHaveLength(0); // No sources returned data
     });
   });
@@ -930,8 +942,7 @@ describe('Full audit workflow with all 7 ports (P3-1)', () => {
 
       const result = await fullOrchestrator.loadLastReport();
 
-      expect(result).toBeDefined();
-      expect(result!.runId).toBe('audit-2026-03-23-abc');
+      expect(expectDefined(result, 'report').runId).toBe('audit-2026-03-23-abc');
       expect(storagePort.loadReport).toHaveBeenCalledWith('audit-2026-03-23-abc');
     });
 
@@ -1070,8 +1081,7 @@ describe('Happy Path: Unified Health Score', () => {
     const result = await orchestrator.runAudit(scope, options);
 
     // Assert: healthScore exists with correct grade and all 4 dimensions
-    expect(result.healthScore).toBeDefined();
-    const hs = result.healthScore!;
+    const hs = expectDefined(result.healthScore, 'health score');
 
     // Verify all 4 dimensions are populated from their respective ports
     expect(hs.dimensions.tokens).toBe(85);       // from TokenPort mock
@@ -1182,9 +1192,9 @@ describe('Happy Path: LLM Gap Analysis', () => {
     expect(callArgs.scope).toEqual(scope);
     expect(callArgs.findings).toBeDefined();
 
-    expect(resultWithLlm.llmAnalysis).toBeDefined();
-    expect(resultWithLlm.llmAnalysis!.gaps.length).toBeGreaterThan(0);
-    expect(resultWithLlm.llmAnalysis!.gaps[0].id).toBe('G-001');
+    const llmAnalysis = expectDefined(resultWithLlm.llmAnalysis, 'llm analysis');
+    expect(llmAnalysis.gaps.length).toBeGreaterThan(0);
+    expect(llmAnalysis.gaps[0].id).toBe('G-001');
 
     // Gap findings should be added to findings array with source 'llm-analysis'
     const gapFindings = resultWithLlm.findings.filter(f => f.source === 'llm-analysis');
