@@ -14,7 +14,6 @@
  */
 
 import type { WebSocketServer } from 'ws';
-import { closeRedisClient } from './redis-client';
 import type { ManagedHttpServer } from './server-registry';
 
 /**

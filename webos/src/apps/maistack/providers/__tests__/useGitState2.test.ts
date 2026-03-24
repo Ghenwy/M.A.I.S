@@ -93,7 +93,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.status()).rejects.toThrow('Network error');
+      await expect(adapter.status()).rejects.toThrow('Network error');
     });
 
     it('should handle empty status output', async () => {
@@ -180,7 +180,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.diff()).rejects.toThrow('Diff failed');
+      await expect(adapter.diff()).rejects.toThrow('Diff failed');
     });
   });
 
@@ -263,7 +263,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.log()).rejects.toThrow('Log failed');
+      await expect(adapter.log()).rejects.toThrow('Log failed');
     });
   });
 
@@ -313,7 +313,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.branches()).rejects.toThrow('Branches failed');
+      await expect(adapter.branches()).rejects.toThrow('Branches failed');
     });
   });
 
@@ -356,7 +356,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.stage(['file.ts'])).rejects.toThrow('Failed to add');
+      await expect(adapter.stage(['file.ts'])).rejects.toThrow('Failed to add');
     });
   });
 
@@ -399,7 +399,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.unstage(['file.ts'])).rejects.toThrow('unstage error');
+      await expect(adapter.unstage(['file.ts'])).rejects.toThrow('unstage error');
     });
   });
 
@@ -435,7 +435,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.commit('msg')).rejects.toThrow('nothing to commit');
+      await expect(adapter.commit('msg')).rejects.toThrow('nothing to commit');
     });
   });
 
@@ -466,7 +466,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.push()).rejects.toThrow('push rejected');
+      await expect(adapter.push()).rejects.toThrow('push rejected');
     });
   });
 
@@ -497,7 +497,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.pull()).rejects.toThrow('pull error');
+      await expect(adapter.pull()).rejects.toThrow('pull error');
     });
   });
 
@@ -528,7 +528,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.switchBranch('unknown')).rejects.toThrow('branch not found');
+      await expect(adapter.switchBranch('unknown')).rejects.toThrow('branch not found');
     });
   });
 
@@ -559,7 +559,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.createBranch('main')).rejects.toThrow('branch exists');
+      await expect(adapter.createBranch('main')).rejects.toThrow('branch exists');
     });
   });
 
@@ -574,7 +574,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.status()).rejects.toThrow('HTTP');
+      await expect(adapter.status()).rejects.toThrow('HTTP');
     });
 
     it('should handle timeout errors', async () => {
@@ -586,7 +586,7 @@ describe('ShellGitAdapter (used by useGitState)', () => {
       const adapter = new ShellGitAdapter('/test/path');
 
       // Act & Assert
-      expect(adapter.status()).rejects.toThrow('timed out');
+      await expect(adapter.status()).rejects.toThrow('timed out');
     });
 
     it('should handle fetch network failure', async () => {

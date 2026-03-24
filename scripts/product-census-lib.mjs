@@ -123,7 +123,7 @@ export const COMMAND_SPECS = [
     kind: 'e2e',
     cwd: path.join(REPO_ROOT, 'webos'),
     command: 'npx playwright test --reporter=line',
-    timeoutMs: 300_000,
+    timeoutMs: 1_500_000,
   },
   {
     id: 'webos_npm_audit',

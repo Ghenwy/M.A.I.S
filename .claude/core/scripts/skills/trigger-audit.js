@@ -2,6 +2,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_excell
  * trigger-audit.js — Batch audit of all MAIS+ skills trigger accuracy.
  * Runs trigger-eval.js for each skill with evals, max N concurrent.
  *

@@ -48,6 +48,7 @@ const DEFAULT_OWNERS_BY_PREFIX = {
   '.claude/core/scripts/notifications/': 'mais_ops_docs_one',
   '.claude/core/scripts/provider/': 'mais_tech_excell',
   '.claude/core/scripts/rules/': 'mais_qa_one',
+  '.claude/core/scripts/skills/': 'mais_tech_excell',
   '.claude/core/scripts/token-audit/': 'mais_qa_one'
 };
 

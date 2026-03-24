@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 /**
  * WebOS Apps Comprehensive Exploration
@@ -21,18 +22,8 @@ import { test, expect, Page } from '@playwright/test';
 // 1280×1080 ensures dock is reachable after mouse reveal
 test.use({ viewport: { width: 1280, height: 1080 } });
 
-async function revealDock(page: Page) {
-  const vp = page.viewportSize()!;
-  await page.mouse.move(vp.width / 2, vp.height - 2);
-  await page.waitForTimeout(600);
-}
-
 async function launchApp(page: Page, appId: string) {
-  await revealDock(page);
-  await page.locator(`#os-dock-container [data-app-id="${appId}"]`)
-    .first()
-    .click({ force: true });
-  await page.waitForTimeout(1500);
+  await openDockApp(page, appId, 1_500);
 }
 
 async function closeWindow(page: Page, ariaLabel: string) {

@@ -126,14 +126,17 @@ describe('system-info service tests', () => {
     });
 
     it('should return uptime from os.uptime()', async () => {
+      const uptimeBefore = os.uptime();
       const { getSystemMetrics } = await import('../service');
 
       const result = await getSystemMetrics();
+      const uptimeAfter = os.uptime();
 
       expect(result.ok).toBe(true);
       if (result.ok) {
         const metrics = result.value;
-        expect(metrics.uptime).toBe(os.uptime());
+        expect(metrics.uptime).toBeGreaterThanOrEqual(uptimeBefore);
+        expect(metrics.uptime).toBeLessThanOrEqual(uptimeAfter);
         expect(typeof metrics.uptime).toBe('number');
       }
     });

@@ -27,7 +27,7 @@
   const latestRun = $derived(runs && runs.length > 0 ? runs[0] : null);
 </script>
 
-<div role="tabpanel" aria-label="CI Runs">
+<div id="gh-panel-ci" role="tabpanel" aria-label="CI Runs">
   {#if notConfigured}
     <div class="config-notice" role="alert">
       Configure GitHub token in <code>settings.local.json</code> &rarr; <code>secrets.github_token</code>

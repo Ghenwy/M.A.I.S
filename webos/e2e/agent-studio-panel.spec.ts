@@ -1,20 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 const BASE_URL = '/';
 const BOOT_WAIT = 1500;
 
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
 async function openDashboard(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const icon = page.locator('#os-dock-container [data-app-id="mais-dashboard"]');
-  await expect(icon).toBeVisible();
-  await icon.click({ force: true });
-  await page.waitForTimeout(1200);
+  await openDockApp(page, 'mais-dashboard', 1_200);
 }
 
 test.describe('Agent Studio Panel', () => {

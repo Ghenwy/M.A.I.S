@@ -1,24 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { openMaiStack } from './helpers/maistack';
 
 const BOOT_WAIT = 2000;
-
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-async function openMaiStack(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const dockItem = page.locator('#os-dock-container [data-app-id="maistack"]');
-  if (await dockItem.count() > 0) {
-    await dockItem.click({ force: true });
-  } else {
-    const desktopIcon = page.locator('[data-app-id="maistack"]').first();
-    await desktopIcon.dblclick({ force: true });
-  }
-  await page.waitForTimeout(1500);
-}
 
 async function sendMessage(page: import('@playwright/test').Page, text: string): Promise<void> {
   const textarea = page.locator('.input-bar-textarea');
@@ -71,8 +54,9 @@ test.describe('MaiStack — G-5 Message Edit', () => {
     const errorCount = await sessionError.count();
 
     if (userCount > 0) {
-      // Happy path: session created and message appended
-      const content = await userMessages.first().textContent();
+      const matchingMessage = userMessages.filter({ hasText: 'hello edit test' }).last();
+      await expect(matchingMessage).toBeVisible({ timeout: 5_000 });
+      const content = await matchingMessage.textContent();
       expect(content).toContain('hello edit test');
     } else if (errorCount > 0) {
       // Error path: session creation failed (server-side), handleSend tried and surfaced error
@@ -109,8 +93,9 @@ test.describe('MaiStack — G-5 Message Edit', () => {
     const userCount = await userMessages.count();
 
     if (userCount > 0) {
-      // Hover user message and verify edit button present
-      await userMessages.first().hover();
+      const targetMessage = userMessages.filter({ hasText: 'edit button contract test' }).last();
+      await expect(targetMessage).toBeVisible({ timeout: 5_000 });
+      await targetMessage.hover();
       await page.waitForTimeout(200);
       const editBtn = page.locator('button[aria-label="Edit message"]');
       await expect(editBtn.first()).toBeAttached({ timeout: 3000 });

@@ -15,8 +15,8 @@
   import PlanStatusDropdown from './PlanStatusDropdown.svelte';
   import PlanDetailPanel from './PlanDetailPanel.svelte';
   import ConfirmDialog from '../../../components/ConfirmDialog.svelte';
-  import { usePlanFilters } from './plan/usePlanFilters.js';
-  import { usePlans } from './plan/usePlans.js';
+  import { usePlanFilters } from './plan/usePlanFilters.svelte.js';
+  import { usePlans } from './plan/usePlans.svelte.js';
 
   interface Props {
     plans: PlanSummary[];

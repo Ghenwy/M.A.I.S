@@ -66,7 +66,13 @@
     state.error = null;
     try {
       const res = await fetch(url);
-      const d = await res.json() as T | { ok?: boolean; data?: T };
+      const d = await res.json() as T | { ok?: boolean; configured?: boolean; error?: string; data?: T };
+      if (!Array.isArray(d) && d && typeof d === 'object' && 'ok' in d && d.ok === false) {
+        state.data = null;
+        state.error = d.error
+          ?? (d.configured === false ? 'GitHub token not configured' : 'GitHub API error');
+        return;
+      }
       state.data = (Array.isArray(d) ? (d as unknown as T) : (d as { data?: T }).data ?? null);
     } catch (e) {
       state.error = e instanceof Error ? e.message : 'Failed to fetch';
@@ -148,7 +154,7 @@
       </svg>
       <h2 class="panel-title">GitHub</h2>
     </div>
-    <nav class="sub-tabs" aria-label="GitHub sub-sections">
+    <nav class="sub-tabs" role="tablist" aria-label="GitHub sub-sections">
       {#each SUB_TABS as tab}
         <button
           class="sub-tab"

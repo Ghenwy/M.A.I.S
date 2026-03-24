@@ -151,7 +151,7 @@ export class SessionManager {
       const metaPaths = metaFiles.map((e) => e.path);
       let batchData: Array<{ path: string; content: string | null }> = [];
       try {
-        const batchRes = await fetch(`${FS_API_BASE}/batch-read`, {
+        const batchRes = await fetchWithCsrf(`${FS_API_BASE}/batch-read`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ paths: metaPaths }),

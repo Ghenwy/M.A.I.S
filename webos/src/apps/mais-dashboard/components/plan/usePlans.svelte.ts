@@ -1,6 +1,6 @@
 /**
  * Composable for plan list operations (fetch, update, delete).
- * Uses Svelte 5 runes.
+ * Uses Svelte 5 runes and must live in a `.svelte.ts` module.
  */
 
 import type { PlanSummary, PlanStatus } from '../../domain/plans/index.js';

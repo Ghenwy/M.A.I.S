@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS E2E Test Suite — G-8 Plan Analytics Dashboard
@@ -8,23 +9,10 @@ const BASE_URL = '/';
 const BOOT_WAIT = 1500; // Time for OS to boot
 
 /**
- * Helper: Reveal dock by moving mouse to bottom edge
- */
-async function revealDock(page: Parameters<typeof test>[0]) {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-/**
  * Helper: Click dock app icon by app-id
  */
 async function openApp(page: Parameters<typeof test>[0], appId: string) {
-  await revealDock(page);
-  const icon = page.locator(`#os-dock-container [data-app-id="${appId}"]`);
-  await expect(icon).toBeVisible();
-  await icon.click({ force: true });
-  await page.waitForTimeout(800);
+  await openDockApp(page, appId, 800);
 }
 
 /**
@@ -51,7 +39,7 @@ test.describe('MAIS Dashboard', () => {
     await expect(window).toBeVisible();
 
     const title = window.locator('.os-window-title');
-    await expect(title).toHaveText('MAIS+ Dashboard');
+    await expect(title).toHaveText('MAIS Dashboard');
   });
 
   test('dashboard displays navigation tabs', async ({ page }) => {

@@ -210,7 +210,7 @@ describe('useGitState', () => {
       mockAdapter.status.mockRejectedValueOnce(new Error('Status failed'));
 
       // Act & Assert
-      expect(mockAdapter.status()).rejects.toThrow('Status failed');
+      await expect(mockAdapter.status()).rejects.toThrow('Status failed');
     });
 
     it('should handle diff() rejection', async () => {
@@ -218,7 +218,7 @@ describe('useGitState', () => {
       mockAdapter.diff.mockRejectedValueOnce(new Error('Diff failed'));
 
       // Act & Assert
-      expect(mockAdapter.diff()).rejects.toThrow('Diff failed');
+      await expect(mockAdapter.diff()).rejects.toThrow('Diff failed');
     });
 
     it('should handle log() rejection', async () => {
@@ -226,7 +226,7 @@ describe('useGitState', () => {
       mockAdapter.log.mockRejectedValueOnce(new Error('Log failed'));
 
       // Act & Assert
-      expect(mockAdapter.log(20)).rejects.toThrow('Log failed');
+      await expect(mockAdapter.log(20)).rejects.toThrow('Log failed');
     });
 
     it('should handle branches() rejection', async () => {
@@ -234,7 +234,7 @@ describe('useGitState', () => {
       mockAdapter.branches.mockRejectedValueOnce(new Error('Branches failed'));
 
       // Act & Assert
-      expect(mockAdapter.branches()).rejects.toThrow('Branches failed');
+      await expect(mockAdapter.branches()).rejects.toThrow('Branches failed');
     });
 
     it('should handle stage() rejection', async () => {
@@ -242,7 +242,7 @@ describe('useGitState', () => {
       mockAdapter.stage.mockRejectedValueOnce(new Error('Stage failed'));
 
       // Act & Assert
-      expect(mockAdapter.stage([])).rejects.toThrow('Stage failed');
+      await expect(mockAdapter.stage([])).rejects.toThrow('Stage failed');
     });
 
     it('should handle unstage() rejection', async () => {
@@ -250,7 +250,7 @@ describe('useGitState', () => {
       mockAdapter.unstage.mockRejectedValueOnce(new Error('Unstage failed'));
 
       // Act & Assert
-      expect(mockAdapter.unstage([])).rejects.toThrow('Unstage failed');
+      await expect(mockAdapter.unstage([])).rejects.toThrow('Unstage failed');
     });
 
     it('should handle commit() rejection', async () => {
@@ -258,7 +258,7 @@ describe('useGitState', () => {
       mockAdapter.commit.mockRejectedValueOnce(new Error('Commit failed'));
 
       // Act & Assert
-      expect(mockAdapter.commit('msg')).rejects.toThrow('Commit failed');
+      await expect(mockAdapter.commit('msg')).rejects.toThrow('Commit failed');
     });
 
     it('should handle push() rejection', async () => {
@@ -266,7 +266,7 @@ describe('useGitState', () => {
       mockAdapter.push.mockRejectedValueOnce(new Error('Push failed'));
 
       // Act & Assert
-      expect(mockAdapter.push()).rejects.toThrow('Push failed');
+      await expect(mockAdapter.push()).rejects.toThrow('Push failed');
     });
 
     it('should handle pull() rejection', async () => {
@@ -274,7 +274,7 @@ describe('useGitState', () => {
       mockAdapter.pull.mockRejectedValueOnce(new Error('Pull failed'));
 
       // Act & Assert
-      expect(mockAdapter.pull()).rejects.toThrow('Pull failed');
+      await expect(mockAdapter.pull()).rejects.toThrow('Pull failed');
     });
 
     it('should handle switchBranch() rejection', async () => {
@@ -282,7 +282,7 @@ describe('useGitState', () => {
       mockAdapter.switchBranch.mockRejectedValueOnce(new Error('Switch failed'));
 
       // Act & Assert
-      expect(mockAdapter.switchBranch('branch')).rejects.toThrow('Switch failed');
+      await expect(mockAdapter.switchBranch('branch')).rejects.toThrow('Switch failed');
     });
 
     it('should handle createBranch() rejection', async () => {
@@ -290,7 +290,7 @@ describe('useGitState', () => {
       mockAdapter.createBranch.mockRejectedValueOnce(new Error('Create failed'));
 
       // Act & Assert
-      expect(mockAdapter.createBranch('branch')).rejects.toThrow('Create failed');
+      await expect(mockAdapter.createBranch('branch')).rejects.toThrow('Create failed');
     });
   });
 
