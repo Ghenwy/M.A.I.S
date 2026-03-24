@@ -5,6 +5,11 @@ import {
 } from '../ContextUsageExtractor';
 import type { SessionLogRecord } from '../../providers/CliBackgroundWatcher';
 
+function expectContextUsage(result: ContextUsage | null): ContextUsage {
+  expect(result).not.toBeNull();
+  return result as ContextUsage;
+}
+
 // ATDD: ContextUsageExtractor — pure domain service
 // Extracts real token usage from Claude CLI session JSONL records.
 // Formula: totalContext = input_tokens + cache_creation_input_tokens + cache_read_input_tokens
@@ -55,12 +60,12 @@ describe('ContextUsageExtractor', () => {
       ];
 
       const result = extractContextUsage(records);
+      const usage = expectContextUsage(result);
 
-      expect(result).not.toBeNull();
-      expect(result!.inputTokens).toBe(1);
-      expect(result!.cacheCreationTokens).toBe(623);
-      expect(result!.cacheReadTokens).toBe(111592);
-      expect(result!.outputTokens).toBe(340);
+      expect(usage.inputTokens).toBe(1);
+      expect(usage.cacheCreationTokens).toBe(623);
+      expect(usage.cacheReadTokens).toBe(111592);
+      expect(usage.outputTokens).toBe(340);
     });
 
     it('computes totalContext = input + cache_creation + cache_read', () => {
