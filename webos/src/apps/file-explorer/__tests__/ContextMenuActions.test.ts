@@ -10,17 +10,26 @@ import {
   contextMenuUnpin,
   type ContextMenuDeps,
 } from '../ContextMenuActions';
-import type { FSEntry } from '../../../vfs/types';
+import type { FSEntry, VirtualFileSystem } from '../../../vfs/types';
+import type { EventBus } from '../../../ipc/types';
+
+function makeMockVfs(): VirtualFileSystem {
+  return {
+    readText: vi.fn().mockResolvedValue({ ok: true, data: 'content' }),
+    write: vi.fn().mockResolvedValue(undefined),
+    delete: vi.fn().mockResolvedValue(undefined),
+    mkdir: vi.fn().mockResolvedValue(undefined),
+  } as unknown as VirtualFileSystem;
+}
+
+function makeMockBus(): EventBus {
+  return { emit: vi.fn(), on: vi.fn(), off: vi.fn() } as unknown as EventBus;
+}
 
 function makeDeps(overrides?: Partial<ContextMenuDeps>): ContextMenuDeps {
   return {
-    vfs: {
-      readText: vi.fn().mockResolvedValue({ ok: true, data: 'content' }),
-      write: vi.fn().mockResolvedValue(undefined),
-      delete: vi.fn().mockResolvedValue(undefined),
-      mkdir: vi.fn().mockResolvedValue(undefined),
-    } as any,
-    bus: { emit: vi.fn(), on: vi.fn(), off: vi.fn() } as any,
+    vfs: makeMockVfs(),
+    bus: makeMockBus(),
     currentPath: '/home',
     loadDirectory: vi.fn(),
     openFile: vi.fn(),
@@ -102,7 +111,7 @@ describe('ContextMenuActions', () => {
 
   describe('contextMenuCopyPath', () => {
     it('should emit notification with path', () => {
-      const bus = { emit: vi.fn(), on: vi.fn(), off: vi.fn() } as any;
+      const bus = makeMockBus();
       Object.defineProperty(navigator, 'clipboard', {
         value: { writeText: vi.fn().mockResolvedValue(undefined) },
         writable: true,
