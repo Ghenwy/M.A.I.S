@@ -226,15 +226,16 @@ class MaisInitializer {
 
   async repair(component) {
     this.log('step', `Repairing component: ${component}`);
-    const valid = ['npm', 'dirs', 'memory', 'settings', 'webos', 'cascade', 'hooks', 'all'];
+    const valid = ['npm', 'dirs', 'memory', 'settings', 'webos', 'cascade', 'hooks', 'root-files', 'all'];
     if (!valid.includes(component)) {
       this.log('error', `Unknown component: ${component}. Valid: ${valid.join(', ')}`);
       return 2;
     }
+    if (component === 'all' || component === 'root-files') this.ensureRootFiles();
     if (component === 'all' || component === 'dirs') this.ensureDirectories();
     if (component === 'all' || component === 'memory') this.ensureMemoryFiles();
     if (component === 'all' || component === 'settings') this.ensureSettingsFile();
-    if (component === 'all' || component === 'npm') this.ensureNpmDependencies();
+    if (component === 'all' || component === 'npm') this.ensureAllDependencies();
     if (component === 'all' || component === 'webos') this.ensureWebOSDependencies();
     if (component === 'all' || component === 'cascade') {
       this.checkCascadeCLAUDEFiles();
@@ -312,8 +313,8 @@ class MaisInitializer {
       healed.forEach(h => this.log('ok', h));
     }
 
-    this.ensureNpmDependencies();
-    this.ensureWebOSDependencies();
+    this.ensureRootFiles();
+    this.ensureAllDependencies();
     this.ensureDirectories();
     this.ensureMemoryFiles();
     this.ensureSettingsFile();
