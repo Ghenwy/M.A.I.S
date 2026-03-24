@@ -20,9 +20,8 @@
   const { providerId, config, onUpdate }: Props = $props();
 
   const GLM_MODELS: { value: string; label: string }[] = [
-    { value: 'GLM-5', label: 'GLM-5 (Opus)' },
-    { value: 'GLM-4.7', label: 'GLM-4.7 (Sonnet)' },
-    { value: 'GLM-4.6', label: 'GLM-4.6 (Haiku)' },
+    { value: 'GLM-5-Turbo', label: 'GLM-5-Turbo (Opus / Sonnet)' },
+    { value: 'GLM-4.7',     label: 'GLM-4.7 (Haiku)'             },
   ];
 
   let isActive = $derived(config.activeProvider === providerId);
