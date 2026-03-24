@@ -1,5 +1,6 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { getErrorMessage, parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
 
 const snapshotSchema = z.object({
   categories: z.array(
@@ -11,7 +12,7 @@ const snapshotSchema = z.object({
   ).min(1, 'At least one category required'),
 });
 
-export async function handleSnapshot(req: any, res: any): Promise<void> {
+export async function handleSnapshot(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
     const body = await parseBody(req);
     const validated = snapshotSchema.safeParse(body);
@@ -28,8 +29,8 @@ export async function handleSnapshot(req: any, res: any): Promise<void> {
     }
 
     sendJSON(res, { success: true, id: snapshotIds[0] }, 201);
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[TokenRoutes] Snapshot error:', error);
-    sendJSON(res, { ok: false, error: error.message || 'Failed to save snapshot' }, 500);
+    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to save snapshot') }, 500);
   }
 }

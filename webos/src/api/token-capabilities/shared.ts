@@ -26,6 +26,10 @@ export function sendJSON<T>(res: ServerResponse, data: T, status = 200): void {
   res.end(JSON.stringify(data));
 }
 
+export function getErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
 // C-06 fix: 1 MB body size limit to prevent DoS via unbounded accumulation.
 const MAX_BODY_SIZE = 1024 * 1024;
 

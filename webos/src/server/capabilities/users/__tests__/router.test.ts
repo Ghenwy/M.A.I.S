@@ -3,17 +3,47 @@ import { Readable } from 'node:stream';
 import { handleCreateUser } from '../router';
 import type { RequestContext } from '../../_shared/context';
 
+interface MockResponse {
+  writeHead(code: number, head?: Record<string, string>): void;
+  setHeader(key: string, value: string): void;
+  end(chunk?: string): void;
+  write(chunk: string): void;
+  getStatusCode(): number;
+  getData(): string;
+  getHeaders(): Record<string, string>;
+}
+
+interface CreatedUserResponse {
+  ok: true;
+  data: {
+    id: string;
+    name: string;
+    email: string;
+    age: number;
+    created_at: string;
+  };
+}
+
+interface ErrorResponse {
+  ok: false;
+  error: {
+    code: string;
+  };
+}
+
+type CreateUserResponse = CreatedUserResponse | ErrorResponse;
+
 /**
  * Mock helpers
  */
-function createMockRequest(body: string): Readable {
+function createMockRequest(body: string): RequestContext['req'] {
   const req = new Readable();
   req.push(body);
   req.push(null);
-  return req as any;
+  return req as unknown as RequestContext['req'];
 }
 
-function createMockResponse() {
+function createMockResponse(): MockResponse {
   let statusCode = 200;
   let data: string = '';
   const headers: Record<string, string> = {};
@@ -49,8 +79,8 @@ function createMockContext(requestBody: string): RequestContext {
   const res = createMockResponse();
 
   return {
-    req: req as any,
-    res: res as any,
+    req,
+    res: res as unknown as RequestContext['res'],
     url: new URL('http://localhost/api/users'),
     capability: {
       request_id: 'req-123',
@@ -61,6 +91,14 @@ function createMockContext(requestBody: string): RequestContext {
       policy_verdict: 'allow',
     },
   };
+}
+
+function getMockResponse(ctx: RequestContext): MockResponse {
+  return ctx.res as unknown as MockResponse;
+}
+
+function parseResponse(ctx: RequestContext): CreateUserResponse {
+  return JSON.parse(getMockResponse(ctx).getData()) as CreateUserResponse;
 }
 
 describe('handleCreateUser', () => {
@@ -74,12 +112,15 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(validPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(201);
     expect(responseData.ok).toBe(true);
+    if (!responseData.ok) {
+      throw new Error('Expected successful response');
+    }
     expect(responseData.data).toBeDefined();
     expect(responseData.data.id).toBeDefined();
     expect(responseData.data.name).toBe('Alice Johnson');
@@ -97,12 +138,15 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(invalidPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
     expect(responseData.ok).toBe(false);
+    if (responseData.ok) {
+      throw new Error('Expected validation error');
+    }
     expect(responseData.error.code).toBe('VALIDATION_ERROR');
   });
 
@@ -116,11 +160,14 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(invalidPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
+    if (responseData.ok) {
+      throw new Error('Expected validation error');
+    }
     expect(responseData.error.code).toBe('VALIDATION_ERROR');
   });
 
@@ -134,11 +181,14 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(invalidPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
+    if (responseData.ok) {
+      throw new Error('Expected validation error');
+    }
     expect(responseData.error.code).toBe('VALIDATION_ERROR');
   });
 
@@ -152,11 +202,14 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(invalidPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
+    if (responseData.ok) {
+      throw new Error('Expected validation error');
+    }
     expect(responseData.error.code).toBe('VALIDATION_ERROR');
   });
 
@@ -166,11 +219,14 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(invalidJson);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
+    if (responseData.ok) {
+      throw new Error('Expected invalid JSON error');
+    }
     expect(responseData.error.code).toBe('INVALID_JSON');
   });
 
@@ -180,11 +236,14 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(emptyPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(400);
+    if (responseData.ok) {
+      throw new Error('Expected validation error');
+    }
     expect(responseData.error.code).toBe('VALIDATION_ERROR');
   });
 
@@ -198,12 +257,15 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(minimalPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const statusCode = res.getStatusCode();
-    const responseData = JSON.parse(res.getData());
+    const responseData = parseResponse(ctx);
 
     expect(statusCode).toBe(201);
     expect(responseData.ok).toBe(true);
+    if (!responseData.ok) {
+      throw new Error('Expected successful response');
+    }
     expect(responseData.data.age).toBe(18);
   });
 
@@ -216,14 +278,15 @@ describe('handleCreateUser', () => {
 
     const ctx1 = createMockContext(payload);
     await handleCreateUser(ctx1);
-    const res1 = ctx1.res as any;
-    const data1 = JSON.parse(res1.getData());
+    const data1 = parseResponse(ctx1);
 
     const ctx2 = createMockContext(payload);
     await handleCreateUser(ctx2);
-    const res2 = ctx2.res as any;
-    const data2 = JSON.parse(res2.getData());
+    const data2 = parseResponse(ctx2);
 
+    if (!data1.ok || !data2.ok) {
+      throw new Error('Expected successful responses');
+    }
     expect(data1.data.id).not.toBe(data2.data.id);
   });
 
@@ -237,7 +300,7 @@ describe('handleCreateUser', () => {
     const ctx = createMockContext(validPayload);
     await handleCreateUser(ctx);
 
-    const res = ctx.res as any;
+    const res = getMockResponse(ctx);
     const headers = res.getHeaders();
 
     expect(headers['Content-Type']).toBe('application/json');
