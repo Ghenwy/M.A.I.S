@@ -48,6 +48,13 @@ function makePointerEvent(
   });
 }
 
+function expectElement<T extends Element>(value: T | null): T {
+  expect(value).not.toBeNull();
+  return value as T;
+}
+
+const RAF_ID = 1;
+
 // ---------------------------------------------------------------------------
 
 describe('DragController', () => {
@@ -172,7 +179,7 @@ describe('DragController', () => {
     it('should not start drag when click originates inside .os-window-controls', () => {
       // Arrange
       ctrl.attach(titlebar, windowEl, windowId, container);
-      const controls = titlebar.querySelector('.os-window-controls')!;
+      const controls = expectElement(titlebar.querySelector('.os-window-controls'));
       const closeBtn = document.createElement('button');
       controls.appendChild(closeBtn);
 
@@ -189,7 +196,7 @@ describe('DragController', () => {
   describe('pointer move', () => {
     it('should schedule requestAnimationFrame on pointermove', () => {
       // Arrange
-      const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(RAF_ID);
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
 
@@ -204,7 +211,7 @@ describe('DragController', () => {
       // Arrange — use fake rAF that executes immediately
       vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((cb) => {
         cb(0);
-        return 1 as any;
+        return RAF_ID;
       });
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
@@ -220,7 +227,7 @@ describe('DragController', () => {
   describe('pointer up', () => {
     it('should remove is-dragging class on pointerup', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(RAF_ID);
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
       expect(windowEl.classList.contains('is-dragging')).toBe(true);
@@ -234,7 +241,7 @@ describe('DragController', () => {
 
     it('should clear willChange on pointerup', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(RAF_ID);
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
 
@@ -247,7 +254,7 @@ describe('DragController', () => {
 
     it('should update StateStore bounds on pointerup', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(RAF_ID);
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
       titlebar.dispatchEvent(makePointerEvent('pointermove', { clientX: 300, clientY: 200 }));
@@ -264,7 +271,7 @@ describe('DragController', () => {
   describe('pointercancel', () => {
     it('should clean up drag state on pointercancel same as pointerup', () => {
       // Arrange
-      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(1 as any);
+      vi.spyOn(globalThis, 'requestAnimationFrame').mockReturnValue(RAF_ID);
       ctrl.attach(titlebar, windowEl, windowId, container);
       titlebar.dispatchEvent(makePointerEvent('pointerdown', { clientX: 150, clientY: 110 }));
       expect(windowEl.classList.contains('is-dragging')).toBe(true);
