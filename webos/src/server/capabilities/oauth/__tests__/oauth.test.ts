@@ -20,6 +20,14 @@ import {
 } from '../token-store';
 import type { AuthorizationCode, AccessTokenRecord, RefreshTokenRecord } from '../token-store';
 
+function expectStoredValue<T>(value: T | null, label: string): T {
+  expect(value).not.toBeNull();
+  if (value === null) {
+    throw new Error(`Expected ${label}`);
+  }
+  return value;
+}
+
 // ─── PKCE utilities ───────────────────────────────────────────────────────────
 
 describe('PKCE utilities', () => {
@@ -208,9 +216,9 @@ describe('InMemoryOAuthTokenStore', () => {
       // Act
       const consumed = await store.consumeAuthCode(code.code);
       // Assert
-      expect(consumed).not.toBeNull();
-      expect(consumed!.code).toBe(code.code);
-      expect(consumed!.userId).toBe('user-1');
+      const storedCode = expectStoredValue(consumed, 'authorization code');
+      expect(storedCode.code).toBe(code.code);
+      expect(storedCode.userId).toBe('user-1');
     });
 
     it('should return null on second consume (single-use enforcement)', async () => {
@@ -250,8 +258,7 @@ describe('InMemoryOAuthTokenStore', () => {
       // Act
       const retrieved = await store.getAccessToken(token.token);
       // Assert
-      expect(retrieved).not.toBeNull();
-      expect(retrieved!.token).toBe(token.token);
+      expect(expectStoredValue(retrieved, 'access token').token).toBe(token.token);
     });
 
     it('should return null for an expired access token and remove it', async () => {
@@ -293,9 +300,9 @@ describe('InMemoryOAuthTokenStore', () => {
       // Act
       const newToken = await store.rotateRefreshToken(old.token, newTokenData);
       // Assert
-      expect(newToken).not.toBeNull();
-      expect(newToken!.token).not.toBe(old.token);
-      expect(newToken!.previousToken).toBe(old.token);
+      const rotatedToken = expectStoredValue(newToken, 'rotated refresh token');
+      expect(rotatedToken.token).not.toBe(old.token);
+      expect(rotatedToken.previousToken).toBe(old.token);
     });
 
     it('should revoke the old token after rotation', async () => {
@@ -313,7 +320,7 @@ describe('InMemoryOAuthTokenStore', () => {
       await store.rotateRefreshToken(old.token, newTokenData);
       const retrievedOld = await store.getRefreshToken(old.token);
       // Assert
-      expect(retrievedOld!.revoked).toBe(true);
+      expect(expectStoredValue(retrievedOld, 'revoked refresh token').revoked).toBe(true);
     });
 
     it('should return null and revoke all user tokens on replay attack (already-revoked token reuse)', async () => {

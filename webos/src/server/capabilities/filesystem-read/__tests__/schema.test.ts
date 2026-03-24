@@ -2,6 +2,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getPathFromUrl } from '../schema';
 
+type FsReadContext = Parameters<typeof getPathFromUrl>[0];
+
 interface MockRequestContext {
   url: {
     searchParams: {
@@ -21,7 +23,7 @@ describe('filesystem-read schema', () => {
         }
       };
 
-      const result = getPathFromUrl(mockCtx as any);
+      const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
       expect(result).toBe('/home/user/file.txt');
       expect(mockCtx.url.searchParams.get).toHaveBeenCalledWith('path');
     });
@@ -35,7 +37,7 @@ describe('filesystem-read schema', () => {
         }
       };
 
-      const result = getPathFromUrl(mockCtx as any);
+      const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
       expect(result).toBe('');
       expect(mockCtx.url.searchParams.get).toHaveBeenCalledWith('path');
     });
@@ -49,7 +51,7 @@ describe('filesystem-read schema', () => {
         }
       };
 
-      const result = getPathFromUrl(mockCtx as any);
+      const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
       expect(result).toBe('');
       expect(mockCtx.url.searchParams.get).toHaveBeenCalledWith('path');
     });
@@ -67,7 +69,7 @@ describe('filesystem-read schema', () => {
         }
       };
 
-      const result = getPathFromUrl(mockCtx as any);
+      const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
       expect(result).toBe('/home/user/file.txt');
       expect(mockCtx.url.searchParams.get).toHaveBeenCalledWith('path');
     });
@@ -80,14 +82,14 @@ describe('filesystem-read schema', () => {
       }
     };
 
-    const result = getPathFromUrl(mockCtx as any);
+    const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
     expect(result).toBe('');
   });
 
   it('handles undefined URL gracefully', () => {
     const mockCtx = {};
 
-    const result = getPathFromUrl(mockCtx as any);
+    const result = getPathFromUrl(mockCtx as unknown as FsReadContext);
     expect(result).toBe('');
   });
 });
