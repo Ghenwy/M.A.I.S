@@ -1,7 +1,12 @@
 {
   "scripts": {
     "build:webos": "cd webos && npm ci && npm run build",
-    "test": "cd webos && npm test"
+    "test": "cd webos && npm test",
+    "census:product:run": "node scripts/run-product-census.mjs",
+    "census:product:normalize": "node scripts/normalize-findings.mjs",
+    "census:product:render": "node scripts/render-product-census.mjs",
+    "plan:remediation:sprints": "node scripts/render-remediation-sprints.mjs",
+    "census:product": "npm run census:product:run && npm run census:product:normalize && npm run census:product:render && npm run plan:remediation:sprints && node docs/audits/enterprise-repo/scripts/generate-index.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.2.71",

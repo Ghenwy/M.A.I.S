@@ -1,8 +1,8 @@
 # Indice Interactivo - Enterprise Audit Dossier
 
-Generado automaticamente: 2026-03-23T22:39:24.947Z
+Generado automaticamente: 2026-03-24T08:59:20.648Z
 
-Total de documentos indexados: 11
+Total de documentos indexados: 13
 
 Regenerar:
 
@@ -13,6 +13,8 @@ node docs/audits/enterprise-repo/scripts/generate-index.mjs
 ## Navegacion Rapida
 
 - [Enterprise Audit Dossier - M.A.I.S](README.md)
+- [Product Degradation Census](product-degradation-census.md)
+- [Plan Definitivo de Remediacion en 10 Sprints](remediation-10-sprints.md)
 - [Annex - WebOS](annex-webos.md)
 - [Annex - Agent Lab](annex-agent-lab.md)
 - [Annex - .claude Framework Surface](annex-claude.md)
@@ -22,11 +24,17 @@ node docs/audits/enterprise-repo/scripts/generate-index.mjs
 ## Mapa Completo
 
 <details open>
-<summary><strong>Dossier Principal</strong> (6)</summary>
+<summary><strong>Dossier Principal</strong> (8)</summary>
 
 - [Enterprise Audit Dossier - M.A.I.S](README.md)
   Ruta: `README.md`
-  Resumen: Frozen on: 2026-03-23
+  Resumen: Frozen on: 2026-03-24
+- [Product Degradation Census](product-degradation-census.md)
+  Ruta: `product-degradation-census.md`
+  Resumen: Generado: 2026-03-24T08:59:19.820Z
+- [Plan Definitivo de Remediacion en 10 Sprints](remediation-10-sprints.md)
+  Ruta: `remediation-10-sprints.md`
+  Resumen: Generado automaticamente: 2026-03-24T08:59:20.504Z
 - [Annex - WebOS](annex-webos.md)
   Ruta: `annex-webos.md`
   Resumen: `webos` is now locally hardened enough to stop the most obvious fail-open problems, but it is still a transitional control plane, not the final enterprise backend.

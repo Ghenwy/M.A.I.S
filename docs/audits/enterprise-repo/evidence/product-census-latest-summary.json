@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-03-24T08:59:19.820Z",
+  "runAt": "2026-03-24T08:40:48.124Z",
+  "findings": 314,
+  "severitySummary": {
+    "P0": 23,
+    "P1": 147,
+    "P2": 138,
+    "P3": 6
+  },
+  "runDir": "docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z"
+}
