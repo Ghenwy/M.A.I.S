@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-24 10:41 UTC                                                                   Total Commits: 664  
+|  Generated: 2026-03-24 21:55 UTC                                                                   Total Commits: 690  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 664 commits | 228 features | 196 fixes | Last: 24 mar 2026
+[R] 690 commits | 229 features | 202 fixes | Last: 24 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    63 commits  (9.0/day)
-|     Last 30d:  617 commits  (20.6/day)
-|     Last 90d:  664 commits  (7.4/day)
+|     Last 7d:    57 commits  (8.1/day)
+|     Last 30d:  643 commits  (21.4/day)
+|     Last 90d:  690 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -26,22 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (25)
+|   [*] NEW (12)
 |   ------------------------------------------------------------------------
-|   [eb28998f] 16/03 - feat(skills): add 0-100 quality score + universal trigger to mais-cleancode-enforcement
-|   [b6e78b75] 16/03 - feat(mais-code-analysis): rewrite skill to production quality — real runtimes, fixed trig...
-|   [b99ccf33] 16/03 - feat(skills): rewrite mais-context to production quality v1.1
-|   [f4267336] 16/03 - feat(skills): rewrite mais-design-system-intelligence to v1.1
-|   [d9f32df8] 16/03 - feat(skills): rewrite mais-dispatching-parallel-agents v3.1 — triggers + workflow + fixes
-|   [1d415b34] 16/03 - feat(skills): rewrite mais-frontend-design-patterns v1.0 -> v2.0
-|   [ed1c90cd] 16/03 - feat(skills): rewrite mais-backend-mastery v3.0 — triggers, TypeScript, fixed code
-|   [2a413cbe] 16/03 - feat(skills): rewrite mais-quality-tools v1.0 -> v2.0 — TypeScript, triggers, runnable code
-|   [ed6fe56c] 16/03 - feat(skills): add mais-critical-memory v1.0 — LLM-driven critical memory vault
-|   [9a96041d] 16/03 - feat(agents): add mais-critical-memory skill to all 35 agents
-|   [6c6fc315] 16/03 - feat(maistack): MaiStack AI IDE — full agent streaming, FileTree, FS write
-|   [0f0b7eea] 16/03 - feat(maistack): add Z.AI Claude Code GLM provider + settings.local.json patch
-|   [d344c314] 16/03 - feat(webos): auto-fullscreen on boot + dock auto-width
-|   [f0b3e118] 16/03 - feat(webos): desktop context menus + icon drag & drop with persistence
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
@@ -53,17 +39,10 @@
 |   [18e40b5e] 23/03 - feat: harden control planes and add audit dossier
 |   [c01dd5c8] 24/03 - feat(maistack): native plan mode + no-fork permission architecture
 |   [283395fe] 24/03 - feat(maistack/permissions): persist permissionMode to disk + E2E test suite
+|   [93863135] 24/03 - feat(maistack): update GLM model catalog to GLM-5-Turbo
 |
-|   [!] FIX (20)
+|   [!] FIX (18)
 |   ------------------------------------------------------------------------
-|   [24bc3986] 16/03 - fix(skills): patch mais-quality-tools v2.0 -> v2.1
-|   [51e38b76] 16/03 - fix(skills): audit Batch A+B -- rewrite contracts, IA-First Contract, unified error codes
-|   [4e296009] 16/03 - fix(skills): audit Batch C+D -- ES triggers, consistency, version alignment
-|   [db3b4ee7] 16/03 - fix(skills): audit Batch E -- minor improvements, guards, LOC reduction
-|   [484914bf] 16/03 - fix(skills): upgrade mais-critical-memory v1.0 -> v1.1 — audit-driven improvements
-|   [3b3bd234] 16/03 - fix(skills): expand mais-critical-memory triggers ES+EN — v1.1 ready
-|   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
-|   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
 |   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -76,37 +55,46 @@
 |   [a052d0a3] 24/03 - fix(claude): close sprint 1 and regenerate census
 |   [c370c3eb] 24/03 - fix(agent-lab): close sprint 2 and regenerate census
 |   [6ac3a284] 24/03 - fix(webos): restore sprint 3 typecheck baseline
+|   [a54a8495] 24/03 - fix(claude): Context Tree + Cascade integrity audit — Sprint 1 & 2
+|   [76d9be64] 24/03 - fix(webos): stabilize gates and ignore generated audit artifacts
+|   [2acb07b9] 24/03 - fix(webos): reduce sprint 6 backend lint debt
+|   [b2dc41d5] 24/03 - fix(webos): continue sprint 6 backend lint cleanup
+|   [72b2a58b] 24/03 - fix(webos): finish sprint 6 backend lint cleanup
+|   [a5bc5f8a] 24/03 - fix(webos): reduce sprint 7 idb adapter lint debt
 |
-|   [?] REFACTOR (2)
+|   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
-|   [38e73f75] 16/03 - refactor(skills): rewrite senior-architect v2.0 -> v2.1
 |   [97ebfca3] 23/03 - refactor(webos-audit): P2 dead code removal + CSRF + LLM errors + memory leak
 |
-|   [#] DOCS (1)
+|   [#] DOCS (2)
 |   ------------------------------------------------------------------------
-|   [8159e7cd] 16/03 - docs(skills): upgrade mais-deepresearch v3.2 -> v3.3
+|   [552ba420] 24/03 - docs(readme): full rewrite v10.3.2 — accurate counts, gamechanger systems
+|   [15330832] 24/03 - docs(readme): document cascade network, treegraph, and inventario systems
 |
-|   [+] TEST (2)
+|   [+] TEST (19)
 |   ------------------------------------------------------------------------
 |   [66647fa1] 24/03 - test(webos-audit): implement 6 happy path acceptance tests (ATDD)
 |   [d30c361c] 24/03 - test(webos): align github and token adapters with csrf
+|   [c7192d3a] 24/03 - test(webos): reduce sprint 7 ui lint debt
+|   [d8bb76dc] 24/03 - test(webos): reduce sprint 7 audit and github lint debt
+|   [eaee802c] 24/03 - test(webos): reduce sprint 7 shell lint debt
+|   [240c9df4] 24/03 - test(webos): reduce sprint 7 shell and utility lint debt
+|   [fc12ad35] 24/03 - test(webos): reduce sprint 7 wm lint debt
+|   [d31f42c2] 24/03 - test(webos): reduce sprint 7 uuid lint debt
+|   [74666b8c] 24/03 - test(webos): reduce sprint 7 session manager lint debt
+|   [b1043fd3] 24/03 - test(webos): reduce sprint 7 maistack lint debt
+|   [132f735d] 24/03 - test(webos): reduce sprint 7 file operations lint debt
+|   [b020648b] 24/03 - test(webos): reduce sprint 7 terminal, vfs, and wm lint debt
+|   [2f8957ff] 24/03 - test(webos): reduce sprint 7 project health lint debt
+|   [985f0850] 24/03 - test(webos): reduce sprint 7 services lint debt
+|   [8b64845c] 24/03 - test(webos): reduce sprint 7 dashboard and vfs lint debt
+|   [11b178a9] 24/03 - test(webos): reduce sprint 7 virtual filesystem lint debt
+|   [45f5e6fa] 24/03 - test(webos): reduce sprint 7 context and metrics lint debt
+|   [fd459b2f] 24/03 - test(webos): reduce sprint 7 shared helper lint debt
+|   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
 |
-|   [^] PERF (1)
+|   [~] CHORE (2)
 |   ------------------------------------------------------------------------
-|   [ae0557a0] 16/03 - perf(cleancode): optimize runtime-analyzers + runtime-context for speed and accuracy
-|
-|   [$] STYLE (2)
-|   ------------------------------------------------------------------------
-|   [3f21ed87] 16/03 - style(maistack): increase bubble width 15% + improve visual separation
-|   [d64a8d7c] 16/03 - style(dock): full-width autohide dock with 1s hide delay
-|
-|   [~] CHORE (7)
-|   ------------------------------------------------------------------------
-|   [59f741b6] 16/03 - chore(cascade): purge 11 deleted skills from inventario + context_tree
-|   [1e0e6c0f] 16/03 - chore(cascade): purge remaining stale skill refs in commands + skills
-|   [35f15762] 16/03 - chore(agents): rebalance skill assignments — 3-6 range enforced
-|   [d3c8499b] 16/03 - chore(cascade): sync skills/CLAUDE.md categories + inventario skill table
-|   [7eb767de] 16/03 - chore: add council analysis outputs and test results
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
 |
@@ -120,12 +108,14 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 16 - 35 commit(s)
-|       [!] FIX: 16
-|       [*] NEW: 6
-|       [?] REFACTOR: 1
-|       [~] CHORE: 11
-|       [#] DOCS: 1
+|   [CAL] Mon, Mar 16 - 67 commit(s)
+|       [!] FIX: 24
+|       [*] NEW: 20
+|       [?] REFACTOR: 2
+|       [~] CHORE: 16
+|       [#] DOCS: 2
+|       [^] PERF: 1
+|       [$] STYLE: 2
 |
 |   [CAL] Fri, Mar 13 - 30 commit(s)
 |       [*] NEW: 12
@@ -207,7 +197,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 214/1000
+|                                   Auto-generated from git log | Lines: 204/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
