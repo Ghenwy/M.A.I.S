@@ -37,11 +37,9 @@ Three-tier memory system for learning and context persistence.
 
 ## Agent Memory (Per-Agent)
 
-Location: `.claude/agent-memory/` (14 agents)
+Location: `.claude/agent-memory/` (35 agents)
 
-Directories: `mais_back_master` | `mais_back_one` | `mais_back_two` | `mais_front_master` | `mais_front_one` | `mais_front_two` | `mais_ops_docs_one` | `mais_qa_one` | `mais_qa_two` | `mais_researcher` | `mais_sec_one` | `mais_styles_one` | `mais_tech_excell` | `mais_tech_one`
-
-Each agent has domain-specific `MEMORY.md` for knowledge persistence (Diamonds + Masters tiers).
+All 35 agents have domain-specific `MEMORY.md` for knowledge persistence. Run `ls .claude/agent-memory/` for the full directory listing.
 
 ---
 

@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-24 15:36 UTC                                                                   Total Commits: 666  
+|  Generated: 2026-03-24 16:29 UTC                                                                   Total Commits: 667  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 666 commits | 229 features | 196 fixes | Last: 24 mar 2026
+[R] 667 commits | 229 features | 196 fixes | Last: 24 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:    41 commits  (5.9/day)
-|     Last 30d:  619 commits  (20.6/day)
-|     Last 90d:  666 commits  (7.4/day)
+|     Last 30d:  620 commits  (20.7/day)
+|     Last 90d:  667 commits  (7.4/day)
 |
 +======================================================================================================================
 
@@ -44,9 +44,8 @@
 |   [283395fe] 24/03 - feat(maistack/permissions): persist permissionMode to disk + E2E test suite
 |   [93863135] 24/03 - feat(maistack): update GLM model catalog to GLM-5-Turbo
 |
-|   [!] FIX (14)
+|   [!] FIX (13)
 |   ------------------------------------------------------------------------
-|   [021e4bc9] 16/03 - fix(maistack): ClaudeCLIAdapter fixes + integration test expansion
 |   [f58a5733] 16/03 - fix(wm): maximize windows use full height (dock autohide overlay)
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -65,9 +64,10 @@
 |   ------------------------------------------------------------------------
 |   [97ebfca3] 23/03 - refactor(webos-audit): P2 dead code removal + CSRF + LLM errors + memory leak
 |
-|   [#] DOCS (1)
+|   [#] DOCS (2)
 |   ------------------------------------------------------------------------
 |   [552ba420] 24/03 - docs(readme): full rewrite v10.3.2 — accurate counts, gamechanger systems
+|   [15330832] 24/03 - docs(readme): document cascade network, treegraph, and inventario systems
 |
 |   [+] TEST (2)
 |   ------------------------------------------------------------------------
@@ -95,8 +95,8 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 16 - 59 commit(s)
-|       [!] FIX: 22
+|   [CAL] Mon, Mar 16 - 60 commit(s)
+|       [!] FIX: 23
 |       [*] NEW: 17
 |       [?] REFACTOR: 2
 |       [~] CHORE: 15

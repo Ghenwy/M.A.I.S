@@ -1,8 +1,4 @@
-# CLAUDE.md
-
----
-
-# Main CLAUDE.md Rules (MANDATORY)
+# CLAUDE.md — Main Rules (MANDATORY)
 
 **Source of Truth**: `.claude/CLAUDE.md` (primary reference for MAIS+ Framework operations)
 
@@ -31,7 +27,7 @@
 
 ## Workflow Anchors
 
-**Subagent dispatch**: Non-trivial tasks (2+ steps, implementations, PRDs, architectural decisions) MUST use Agent tool with specialist subagent. Over-dispatch > under-dispatch.
+**Subagent dispatch**: Non-trivial tasks (+3 steps, implementations, PRDs, architectural decisions) MUST use Agent tool with specialist subagent. Over-dispatch > under-dispatch.
 
 **Git ops**: ALL commits / push / PR via `/mais-git-sync`. NEVER raw git for those operations.
 
@@ -71,7 +67,7 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 
 ## Anti-Patterns (Session-Proven)
 
-**Agent frontmatter**: ONLY 8 canonical fields — `name / description / model / color / memory / background / tools / skills`. Any extra field breaks agent loading across all 34 agents.
+**Agent frontmatter**: ONLY 8 canonical fields — `name / description / model / color / memory / background / tools / skills`. Any extra field breaks agent loading across all 35 agents.
 
 **Hook scripts**: Verify the script file EXISTS on disk before adding to `settings.*.json`. Missing hook = session startup error (was C1-C6 in audit).
 

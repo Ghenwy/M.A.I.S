@@ -31,9 +31,14 @@ const NODE_TO_MODULE = {
   'MEMORY-AGENT': 'agentMemory',
   'RULES-GITHUB': 'rulesGithub',
   'RULES-SLASH': 'rulesSlash',
+  'RULES-BEHAVIOUR': 'behaviourRules',
+  'RULES-PROFILE': 'rulesProfile',
   'AGENTS-INDEX': 'agentsIndex',
   'SKILLS-INDEX': 'skillsIndex',
   'CORE-PLAYBOOK-GH': 'corePlaybookGh',
+  'WEBOS-ROOT': 'webosRoot',
+  'WEBOS-MAISTACK': 'webosMaiStack',
+  'WEBOS-DASHBOARD': 'webosDashboard',
   'AUX-ROOT': 'auxRoot'
 };
 
