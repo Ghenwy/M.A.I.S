@@ -7,7 +7,7 @@ import type { EventBus } from '../../ipc/types';
 import { getBackgroundMenuItems, getIconMenuItems } from './DesktopContextMenu';
 import { constrainContextMenuPosition } from '../../utils/contextMenuPosition';
 import { desktopConfigService } from './DesktopConfigService';
-import type { ContextMenuItem } from '../../components/ContextMenu.svelte';
+import type { ContextMenuItem } from '../../components/context-menu';
 
 interface ContextMenuState {
   visible: boolean;

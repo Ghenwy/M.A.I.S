@@ -4,11 +4,19 @@ import * as path from 'node:path';
 import { capabilityError } from '../_shared/errors';
 import { err, ok, type Result } from '../_shared/result';
 
-export async function listDirectory(dirPath: string): Promise<Result<unknown[]>> {
+export interface FilesystemEntry {
+  name: string;
+  path: string;
+  type: 'directory' | 'file';
+  size: number;
+  mtime: number;
+}
+
+export async function listDirectory(dirPath: string): Promise<Result<FilesystemEntry[]>> {
   try {
     const entries = await fsp.readdir(dirPath, { withFileTypes: true });
     const data = await Promise.all(
-      entries.map(async (entry) => {
+      entries.map(async (entry): Promise<FilesystemEntry> => {
         const fullPath = path.join(dirPath, entry.name);
         let size = 0;
         let mtime = Date.now();
@@ -20,10 +28,12 @@ export async function listDirectory(dirPath: string): Promise<Result<unknown[]>>
           // ignore per-entry stat failures
         }
 
+        const type: FilesystemEntry['type'] = entry.isDirectory() ? 'directory' : 'file';
+
         return {
           name: entry.name,
           path: fullPath,
-          type: entry.isDirectory() ? 'directory' : 'file',
+          type,
           size,
           mtime,
         };
@@ -43,7 +53,7 @@ export async function readTextFile(filePath: string): Promise<Result<string>> {
   }
 }
 
-export async function statFile(filePath: string): Promise<Result<unknown>> {
+export async function statFile(filePath: string): Promise<Result<FilesystemEntry>> {
   try {
     const stat = await fsp.stat(filePath);
     return ok({

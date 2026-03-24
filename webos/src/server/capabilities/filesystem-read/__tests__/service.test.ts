@@ -2,9 +2,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
-import * as path from 'node:path';
-import { listDirectory, readTextFile, statFile, exists, readRawFile } from '../service';
-import { CapabilityError } from '../_shared/errors';
+import { exists, listDirectory, readRawFile, readTextFile, statFile, type FilesystemEntry } from '../service';
+import type { CapabilityError } from '../../_shared/errors';
+import type { Result } from '../../_shared/result';
 
 // Mock fs modules
 vi.mock('node:fs');
@@ -12,6 +12,25 @@ vi.mock('node:fs/promises');
 
 const mockFs = fs as any;
 const mockFsp = fsp as any;
+
+function expectOk<T>(result: Result<T>): asserts result is { ok: true; value: T } {
+  expect(result.ok).toBe(true);
+}
+
+function expectErr<T>(result: Result<T>): asserts result is { ok: false; error: CapabilityError } {
+  expect(result.ok).toBe(false);
+}
+
+function getEntryAt(result: Result<FilesystemEntry[]>, index: number): FilesystemEntry {
+  expectOk(result);
+  return result.value[index]!;
+}
+
+function createFsNodeError(message: string, code: string): Error & { code: string } {
+  const error = new Error(message) as Error & { code: string };
+  error.code = code;
+  return error;
+}
 
 describe('filesystem-read service', () => {
   beforeEach(() => {
@@ -47,7 +66,7 @@ describe('filesystem-read service', () => {
 
       const result = await listDirectory('/test/path');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(Array.isArray(result.value)).toBe(true);
       expect(result.value).toHaveLength(2);
 
@@ -72,13 +91,12 @@ describe('filesystem-read service', () => {
     });
 
     it('returns 404 error on invalid path', async () => {
-      const error = new Error('ENOENT: no such file or directory');
-      error.code = 'ENOENT';
+      const error = createFsNodeError('ENOENT: no such file or directory', 'ENOENT');
       mockFsp.readdir.mockRejectedValue(error);
 
       const result = await listDirectory('/nonexistent/path');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -104,14 +122,14 @@ describe('filesystem-read service', () => {
 
       const result = await listDirectory('/test/path');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(Array.isArray(result.value)).toBe(true);
       expect(result.value).toHaveLength(2);
 
       // First file should have stats, second should have defaults
-      expect(result.value[0].size).toBe(1024);
-      expect(result.value[1].size).toBe(0);
-      expect(result.value[1].mtime).toBeLessThanOrEqual(Date.now());
+      expect(getEntryAt(result, 0).size).toBe(1024);
+      expect(getEntryAt(result, 1).size).toBe(0);
+      expect(getEntryAt(result, 1).mtime).toBeLessThanOrEqual(Date.now());
 
       expect(mockFsp.readdir).toHaveBeenCalledWith('/test/path', { withFileTypes: true });
       expect(mockFsp.stat).toHaveBeenCalledTimes(2);
@@ -129,7 +147,7 @@ describe('filesystem-read service', () => {
 
       const result = await listDirectory('/home/user/docs');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toHaveLength(2);
 
       expect(result.value[0]).toEqual({
@@ -157,19 +175,18 @@ describe('filesystem-read service', () => {
 
       const result = await readTextFile('/test/file.txt');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toBe(mockContent);
       expect(mockFsp.readFile).toHaveBeenCalledWith('/test/file.txt', 'utf-8');
     });
 
     it('returns 404 on not found', async () => {
-      const error = new Error('ENOENT: no such file or directory');
-      error.code = 'ENOENT';
+      const error = createFsNodeError('ENOENT: no such file or directory', 'ENOENT');
       mockFsp.readFile.mockRejectedValue(error);
 
       const result = await readTextFile('/nonexistent/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -178,13 +195,12 @@ describe('filesystem-read service', () => {
     });
 
     it('handles permission errors correctly', async () => {
-      const error = new Error('EACCES: permission denied');
-      error.code = 'EACCES';
+      const error = createFsNodeError('EACCES: permission denied', 'EACCES');
       mockFsp.readFile.mockRejectedValue(error);
 
       const result = await readTextFile('/protected/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -203,7 +219,7 @@ describe('filesystem-read service', () => {
 
       const result = await statFile('/test/file.txt');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toEqual({
         name: 'file.txt',
         path: '/test/file.txt',
@@ -225,18 +241,17 @@ describe('filesystem-read service', () => {
 
       const result = await statFile('/test/directory');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value.type).toBe('directory');
     });
 
     it('returns 404 on not found', async () => {
-      const error = new Error('ENOENT: no such file or directory');
-      error.code = 'ENOENT';
+      const error = createFsNodeError('ENOENT: no such file or directory', 'ENOENT');
       mockFsp.stat.mockRejectedValue(error);
 
       const result = await statFile('/nonexistent/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -249,7 +264,7 @@ describe('filesystem-read service', () => {
 
       const result = exists('/test/file.txt');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toBe(true);
       expect(mockFs.existsSync).toHaveBeenCalledWith('/test/file.txt');
     });
@@ -259,7 +274,7 @@ describe('filesystem-read service', () => {
 
       const result = exists('/nonexistent/file.txt');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toBe(false);
       expect(mockFs.existsSync).toHaveBeenCalledWith('/nonexistent/file.txt');
     });
@@ -276,7 +291,7 @@ describe('filesystem-read service', () => {
 
       const result = await readRawFile('/test/image.png');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value).toEqual({
         stat: mockStat,
         contentType: 'image/png',
@@ -297,12 +312,14 @@ describe('filesystem-read service', () => {
       mockFsp.stat.mockResolvedValue(mockStat);
       mockFs.createReadStream.mockReturnValue({});
       let result = await readRawFile('/test/document.pdf');
+      expectOk(result);
       expect(result.value.contentType).toBe('application/pdf');
 
       // Test unknown extension
       mockFsp.stat.mockResolvedValue(mockStat);
       mockFs.createReadStream.mockReturnValue({});
       result = await readRawFile('/test/file.xyz');
+      expectOk(result);
       expect(result.value.contentType).toBe('application/octet-stream');
     });
 
@@ -315,20 +332,19 @@ describe('filesystem-read service', () => {
 
       const result = await readRawFile('/test/directory');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_IS_DIRECTORY');
       expect(result.error.http_status).toBe(400);
     });
 
     it('returns 404 error when file not found', async () => {
-      const error = new Error('ENOENT: no such file or directory');
-      error.code = 'ENOENT';
+      const error = createFsNodeError('ENOENT: no such file or directory', 'ENOENT');
       mockFsp.stat.mockRejectedValue(error);
 
       const result = await readRawFile('/nonexistent/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -337,26 +353,24 @@ describe('filesystem-read service', () => {
 
   describe('Error handling - EACCES', () => {
     it('handles EACCES (access denied) errors', async () => {
-      const error = new Error('EACCES: permission denied');
-      error.code = 'EACCES';
+      const error = createFsNodeError('EACCES: permission denied', 'EACCES');
       mockFsp.readFile.mockRejectedValue(error);
 
       const result = await readTextFile('/protected/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
     });
 
     it('handles EACCES for stat operations', async () => {
-      const error = new Error('EACCES: permission denied');
-      error.code = 'EACCES';
+      const error = createFsNodeError('EACCES: permission denied', 'EACCES');
       mockFsp.stat.mockRejectedValue(error);
 
       const result = await statFile('/protected/file.txt');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -365,13 +379,12 @@ describe('filesystem-read service', () => {
 
   describe('Error handling - EISDIR', () => {
     it('handles EISDIR (is directory) errors for readTextFile', async () => {
-      const error = new Error('EISDIR: illegal operation on a directory');
-      error.code = 'EISDIR';
+      const error = createFsNodeError('EISDIR: illegal operation on a directory', 'EISDIR');
       mockFsp.readFile.mockRejectedValue(error);
 
       const result = await readTextFile('/directory');
 
-      expect(result.ok).toBe(false);
+      expectErr(result);
       expect(result.error).toBeDefined();
       expect(result.error.code).toBe('FS_NOT_FOUND');
       expect(result.error.http_status).toBe(404);
@@ -387,7 +400,7 @@ describe('filesystem-read service', () => {
 
       const result = await statFile('/directory');
 
-      expect(result.ok).toBe(true);
+      expectOk(result);
       expect(result.value.type).toBe('directory');
     });
   });

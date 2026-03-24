@@ -1,9 +1,9 @@
 import type {
   AgentStudioSummaryPayload,
   StudioWorkspaceSummary,
-} from '../../server/capabilities/agent-studio/types';
+} from '../../shared/agent-studio/types';
 
-export type { AgentStudioSummaryPayload } from '../../server/capabilities/agent-studio/types';
+export type { AgentStudioSummaryPayload } from '../../shared/agent-studio/types';
 
 interface MetricItem {
   label: string;

@@ -3,7 +3,7 @@
  * @module shell/desktop
  */
 
-import type { ContextMenuItem } from '../../components/ContextMenu.svelte';
+import type { ContextMenuItem } from '../../components/context-menu';
 
 export interface BackgroundMenuOptions {
   canCopy?: boolean;

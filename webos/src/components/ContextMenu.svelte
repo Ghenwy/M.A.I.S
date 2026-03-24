@@ -1,15 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { KeyboardNavigationService } from '../services/KeyboardNavigationService';
-
-  export interface ContextMenuItem {
-    label?: string;
-    action?: string;
-    icon?: string;
-    shortcut?: string;
-    divider?: boolean;
-    disabled?: boolean;
-  }
+  import type { ContextMenuItem } from './context-menu';
 
   interface Props {
     items: ContextMenuItem[];

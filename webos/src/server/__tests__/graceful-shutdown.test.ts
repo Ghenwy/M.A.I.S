@@ -7,12 +7,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { setupGracefulShutdown, isShuttingDown } from '../graceful-shutdown';
 import type { Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import type { WebSocketServer } from 'ws';
 
 // Mock server implementations
 const createMockHttpServer = (): Partial<Server> => ({
   close: vi.fn((cb) => cb?.()),
-  address: () => ({ port: 5173 }),
+  address: (): AddressInfo => ({ address: '127.0.0.1', family: 'IPv4', port: 5173 }),
 });
 
 const createMockWsServer = (): Partial<WebSocketServer> => ({

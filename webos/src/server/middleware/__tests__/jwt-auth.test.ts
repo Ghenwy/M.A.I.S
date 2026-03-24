@@ -123,6 +123,10 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     delete process.env.JWT_SECRET;
   });
 
+  function invokeMiddleware(next?: () => void): void {
+    void middleware(mockReq as any, mockRes as any, next);
+  }
+
   // --- Happy Path ---
 
   it('should attach user payload to req.user on valid token', () => {
@@ -134,7 +138,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(true);
     expect((mockReq as any).user).toBeDefined();
@@ -151,7 +155,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(true);
   });
@@ -165,7 +169,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     const user = (mockReq as any).user;
     expect(typeof user.iat).toBe('number');
@@ -181,7 +185,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -195,7 +199,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -208,7 +212,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -221,7 +225,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -241,7 +245,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -259,7 +263,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -274,7 +278,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -294,7 +298,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
     expect((mockRes as any).statusCode).toBe(401);
@@ -330,7 +334,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     const isAuth = isAuthenticatedRequest(mockReq as any);
     expect(isAuth).toBe(true);
@@ -353,7 +357,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     // Expects token to be trimmed internally
     expect(nextCalled).toBe(true);
@@ -367,7 +371,7 @@ describe('JWT Auth Middleware (BACK-04)', () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     // Verify correlation ID preserved in req
     expect((mockReq as any).correlationId).toBe('custom-correlation-123');

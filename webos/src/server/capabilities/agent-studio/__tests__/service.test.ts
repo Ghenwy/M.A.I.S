@@ -20,7 +20,7 @@ function createParserLoaderStub(records: Record<string, unknown>) {
     if (!resolved) {
       throw new Error(`No parser stub for ${parserPath}`);
     }
-    return resolved as { buildDashboardData: (workspacePath: string) => unknown };
+    return resolved as { buildDashboardData: (workspacePath: string) => Record<string, unknown> };
   };
 }
 

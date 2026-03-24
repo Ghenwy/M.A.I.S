@@ -139,7 +139,7 @@ describe('ShellStreamService', () => {
     it('should not throw when flushHeaders is absent on response', async () => {
       // Arrange
       const resNoFlush = createMockResponse();
-      (resNoFlush as Record<string, unknown>).flushHeaders = undefined;
+      (resNoFlush as unknown as Record<string, unknown>).flushHeaders = undefined;
       const commandDone = streamShell('echo', '', '/tmp', resNoFlush, mockReq);
       deferEmit(fakeChild, 'close', 0);
       // Act + Assert — must not throw
