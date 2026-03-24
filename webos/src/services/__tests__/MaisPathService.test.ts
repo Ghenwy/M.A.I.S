@@ -5,12 +5,21 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
+type WindowWithWebosRoot = Window & typeof globalThis & {
+  WEBOS_ROOT?: string;
+};
+
+function getWindowWithWebosRoot(): WindowWithWebosRoot | null {
+  return typeof window === 'undefined' ? null : (window as WindowWithWebosRoot);
+}
+
 describe('MaisPathService', () => {
   beforeEach(() => {
     vi.resetModules();
     // Clean up window.WEBOS_ROOT if set
-    if (typeof window !== 'undefined') {
-      delete (window as any).WEBOS_ROOT;
+    const webosWindow = getWindowWithWebosRoot();
+    if (webosWindow) {
+      delete webosWindow.WEBOS_ROOT;
     }
     // Clean up process.env
     delete process.env.WEBOS_ROOT;
@@ -18,7 +27,10 @@ describe('MaisPathService', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
-    delete (window as any).WEBOS_ROOT;
+    const webosWindow = getWindowWithWebosRoot();
+    if (webosWindow) {
+      delete webosWindow.WEBOS_ROOT;
+    }
     delete process.env.WEBOS_ROOT;
   });
 
@@ -29,7 +41,11 @@ describe('MaisPathService', () => {
   describe('getMaisRoot()', () => {
     it('should return window.WEBOS_ROOT when set on window object', async () => {
       // Arrange
-      (window as any).WEBOS_ROOT = '/custom/webos/root';
+      const webosWindow = getWindowWithWebosRoot();
+      if (!webosWindow) {
+        throw new Error('Expected window to be available in jsdom');
+      }
+      webosWindow.WEBOS_ROOT = '/custom/webos/root';
       const { getMaisRoot } = await import('../MaisPathService');
 
       // Act
@@ -41,7 +57,10 @@ describe('MaisPathService', () => {
 
     it('should return process.env.WEBOS_ROOT when window.WEBOS_ROOT is not set', async () => {
       // Arrange — ensure no window.WEBOS_ROOT
-      delete (window as any).WEBOS_ROOT;
+      const webosWindow = getWindowWithWebosRoot();
+      if (webosWindow) {
+        delete webosWindow.WEBOS_ROOT;
+      }
       process.env.WEBOS_ROOT = '/env/webos/root';
       vi.resetModules();
       const { getMaisRoot } = await import('../MaisPathService');
@@ -55,7 +74,10 @@ describe('MaisPathService', () => {
 
     it('should fall back to process.cwd() when no env vars set', async () => {
       // Arrange
-      delete (window as any).WEBOS_ROOT;
+      const webosWindow = getWindowWithWebosRoot();
+      if (webosWindow) {
+        delete webosWindow.WEBOS_ROOT;
+      }
       delete process.env.WEBOS_ROOT;
       vi.resetModules();
       const { getMaisRoot } = await import('../MaisPathService');
@@ -77,7 +99,11 @@ describe('MaisPathService', () => {
   describe('resolvePath()', () => {
     it('should join base root with relative path', async () => {
       // Arrange
-      (window as any).WEBOS_ROOT = '/project/root';
+      const webosWindow = getWindowWithWebosRoot();
+      if (!webosWindow) {
+        throw new Error('Expected window to be available in jsdom');
+      }
+      webosWindow.WEBOS_ROOT = '/project/root';
       const { resolvePath } = await import('../MaisPathService');
 
       // Act
@@ -89,7 +115,11 @@ describe('MaisPathService', () => {
 
     it('should strip leading slash from relative path to avoid double slash', async () => {
       // Arrange
-      (window as any).WEBOS_ROOT = '/project/root';
+      const webosWindow = getWindowWithWebosRoot();
+      if (!webosWindow) {
+        throw new Error('Expected window to be available in jsdom');
+      }
+      webosWindow.WEBOS_ROOT = '/project/root';
       const { resolvePath } = await import('../MaisPathService');
 
       // Act
@@ -102,7 +132,11 @@ describe('MaisPathService', () => {
 
     it('should handle nested relative paths correctly', async () => {
       // Arrange
-      (window as any).WEBOS_ROOT = '/app';
+      const webosWindow = getWindowWithWebosRoot();
+      if (!webosWindow) {
+        throw new Error('Expected window to be available in jsdom');
+      }
+      webosWindow.WEBOS_ROOT = '/app';
       const { resolvePath } = await import('../MaisPathService');
 
       // Act
@@ -114,7 +148,10 @@ describe('MaisPathService', () => {
 
     it('should use fallback root when no env is set', async () => {
       // Arrange
-      delete (window as any).WEBOS_ROOT;
+      const webosWindow = getWindowWithWebosRoot();
+      if (webosWindow) {
+        delete webosWindow.WEBOS_ROOT;
+      }
       delete process.env.WEBOS_ROOT;
       vi.resetModules();
       const { resolvePath } = await import('../MaisPathService');

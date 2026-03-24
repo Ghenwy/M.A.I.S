@@ -1,9 +1,41 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { SystemMetricsGenerator } from '../SystemMetrics';
 
+type MetricsResponseBody = {
+  ok: boolean;
+  data?: {
+    cpu: number;
+    cpuCores: number;
+    cpuModel: string;
+    loadAvg: number[];
+    memoryTotal: number;
+    memoryUsed: number;
+    memoryFree: number;
+    diskTotal: number;
+    diskUsed: number;
+    uptime: number;
+  };
+};
+
+type WindowProcess = {
+  id: string;
+  title: string;
+  appId: string;
+};
+
+type BusEmit = (event: 'window:close', data: { windowId: string; appId: string }) => void;
+
+function createJsonResponse(body: MetricsResponseBody, init?: ResponseInit): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  });
+}
+
 describe('SystemMetricsGenerator.fetchFromServer', () => {
   let metricsGenerator: SystemMetricsGenerator;
-  let mockFetch: any;
+  let mockFetch: ReturnType<typeof vi.fn<typeof fetch>>;
 
   beforeEach(() => {
     metricsGenerator = new SystemMetricsGenerator();
@@ -11,7 +43,7 @@ describe('SystemMetricsGenerator.fetchFromServer', () => {
     vi.clearAllMocks();
 
     // Create a fresh fetch mock for each test
-    mockFetch = vi.fn();
+    mockFetch = vi.fn() as ReturnType<typeof vi.fn<typeof fetch>>;
     global.fetch = mockFetch;
   });
 
@@ -21,9 +53,8 @@ describe('SystemMetricsGenerator.fetchFromServer', () => {
 
   it('should fetch mock metrics from server and parse correctly', async () => {
     // Mock successful fetch response
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: async () => ({
+    mockFetch.mockResolvedValue(
+      createJsonResponse({
         ok: true,
         data: {
           cpu: 45.6,
@@ -37,8 +68,8 @@ describe('SystemMetricsGenerator.fetchFromServer', () => {
           diskUsed: 53687091200,
           uptime: 3600,
         },
-      }),
-    });
+      })
+    );
 
     const result = await metricsGenerator.fetchFromServer();
 
@@ -61,23 +92,14 @@ describe('SystemMetricsGenerator.fetchFromServer', () => {
   });
 
   it('should return false when server response is not ok', async () => {
-    mockFetch.mockResolvedValue({
-      ok: false,
-      json: async () => ({}),
-    });
+    mockFetch.mockResolvedValue(createJsonResponse({ ok: false }, { status: 500 }));
 
     const result = await metricsGenerator.fetchFromServer();
     expect(result).toBe(false);
   });
 
   it('should return false when data is missing from response', async () => {
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        ok: true,
-        // missing data property
-      }),
-    });
+    mockFetch.mockResolvedValue(createJsonResponse({ ok: true }));
 
     const result = await metricsGenerator.fetchFromServer();
     expect(result).toBe(false);
@@ -93,11 +115,11 @@ describe('SystemMetricsGenerator.fetchFromServer', () => {
 
 describe('updateMetrics functionality', () => {
   let metricsGenerator: SystemMetricsGenerator;
-  let mockFetch: any;
+  let mockFetch: ReturnType<typeof vi.fn<typeof fetch>>;
 
   beforeEach(() => {
     metricsGenerator = new SystemMetricsGenerator();
-    mockFetch = vi.fn();
+    mockFetch = vi.fn() as ReturnType<typeof vi.fn<typeof fetch>>;
     global.fetch = mockFetch;
     vi.clearAllMocks();
   });
@@ -108,9 +130,8 @@ describe('updateMetrics functionality', () => {
 
   it('should update metrics generator with window count and process list', async () => {
     // Mock successful fetch
-    mockFetch.mockResolvedValue({
-      ok: true,
-      json: async () => ({
+    mockFetch.mockResolvedValue(
+      createJsonResponse({
         ok: true,
         data: {
           cpu: 25.0,
@@ -124,8 +145,8 @@ describe('updateMetrics functionality', () => {
           diskUsed: 26843545600,
           uptime: 1800,
         },
-      }),
-    });
+      })
+    );
 
     // Simulate updateMetrics functionality
     await metricsGenerator.fetchFromServer();
@@ -151,11 +172,11 @@ describe('updateMetrics functionality', () => {
 });
 
 describe('handleKillProcess emits window:close via EventBus', () => {
-  let mockBusEmit: any;
-  let mockWindows: any[];
+  let mockBusEmit: ReturnType<typeof vi.fn<BusEmit>>;
+  let mockWindows: WindowProcess[];
 
   beforeEach(() => {
-    mockBusEmit = vi.fn();
+    mockBusEmit = vi.fn() as ReturnType<typeof vi.fn<BusEmit>>;
     mockWindows = [
       { id: 'win1', title: 'Terminal', appId: 'terminal' },
       { id: 'win2', title: 'Browser', appId: 'browser' },
@@ -164,7 +185,7 @@ describe('handleKillProcess emits window:close via EventBus', () => {
   });
 
   it('should emit window:close event when killing process', () => {
-    const handleKillProcess = (pid: string, busEmit: any) => {
+    const handleKillProcess = (pid: string, busEmit: BusEmit) => {
       const windowIndex = parseInt(pid) - 100;
       const windows = [...mockWindows];
 
@@ -188,7 +209,7 @@ describe('handleKillProcess emits window:close via EventBus', () => {
   });
 
   it('should not emit when pid is invalid', () => {
-    const handleKillProcess = (pid: string, busEmit: any) => {
+    const handleKillProcess = (pid: string, busEmit: BusEmit) => {
       const windowIndex = parseInt(pid) - 100;
       const windows = [...mockWindows];
 
@@ -207,7 +228,7 @@ describe('handleKillProcess emits window:close via EventBus', () => {
   });
 
   it('should not emit when window index is out of bounds', () => {
-    const handleKillProcess = (pid: string, busEmit: any) => {
+    const handleKillProcess = (pid: string, busEmit: BusEmit) => {
       const windowIndex = parseInt(pid) - 100;
       const windows = [...mockWindows];
 
@@ -229,11 +250,11 @@ describe('handleKillProcess emits window:close via EventBus', () => {
 
 describe('L1 metricsError state on fetch failure', () => {
   let metricsGenerator: SystemMetricsGenerator;
-  let mockFetch: any;
+  let mockFetch: ReturnType<typeof vi.fn<typeof fetch>>;
 
   beforeEach(() => {
     metricsGenerator = new SystemMetricsGenerator();
-    mockFetch = vi.fn();
+    mockFetch = vi.fn() as ReturnType<typeof vi.fn<typeof fetch>>;
     global.fetch = mockFetch;
     vi.clearAllMocks();
   });
@@ -265,9 +286,8 @@ describe('L1 metricsError state on fetch failure', () => {
   it('should handle successful fetch after failure', async () => {
     // First mock failure, then success
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => ({
+    mockFetch.mockResolvedValueOnce(
+      createJsonResponse({
         ok: true,
         data: {
           cpu: 30.0,
@@ -281,8 +301,8 @@ describe('L1 metricsError state on fetch failure', () => {
           diskUsed: 26843545600,
           uptime: 1800,
         },
-      }),
-    });
+      })
+    );
 
     // First attempt - should fail
     const firstResult = await metricsGenerator.fetchFromServer();
@@ -395,19 +415,19 @@ describe('L3 isDisconnected derived', () => {
     expect(!bus1).toBe(false);
 
     // Case 2: No bus -> disconnected
-    const nullBus = null as any;
+    const nullBus: object | null = null;
     expect(!nullBus).toBe(true);
 
     // Case 3: Bus is undefined -> disconnected
-    const undefinedBus = undefined as any;
+    const undefinedBus: object | undefined = undefined;
     expect(!undefinedBus).toBe(true);
 
     // Case 4: Bus is falsy -> disconnected
-    const falseBus = false as any;
+    const falseBus = false;
     expect(!falseBus).toBe(true);
-    const zeroBus = 0 as any;
+    const zeroBus = 0;
     expect(!zeroBus).toBe(true);
-    const emptyBus = '' as any;
+    const emptyBus = '';
     expect(!emptyBus).toBe(true);
   });
 });
