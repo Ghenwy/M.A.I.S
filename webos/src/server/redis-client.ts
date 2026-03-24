@@ -132,6 +132,13 @@ export class RedisClientImpl implements RedisClient {
     }
   }
 
+  private getClient(): RawRedisClient {
+    if (!this.client) {
+      throw new Error('Redis client not initialized');
+    }
+    return this.client;
+  }
+
   /**
    * Atomically increment counter and set TTL on first creation.
    *
@@ -160,9 +167,10 @@ export class RedisClientImpl implements RedisClient {
         local ttl = redis.call('PTTL', KEYS[1])
         return {current, ttl}
       `;
+      const client = this.getClient();
 
       const result = await Promise.race([
-        this.client!.eval(script, { keys: [key] }),
+        client.eval(script, { keys: [key] }),
         new Promise<number[]>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -192,8 +200,9 @@ export class RedisClientImpl implements RedisClient {
     }
 
     try {
+      const client = this.getClient();
       await Promise.race([
-        this.client!.setEx(key, seconds, value),
+        client.setEx(key, seconds, value),
         new Promise<void>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -213,8 +222,9 @@ export class RedisClientImpl implements RedisClient {
     }
 
     try {
+      const client = this.getClient();
       return await Promise.race([
-        this.client!.get(key),
+        client.get(key),
         new Promise<string | null>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -234,8 +244,9 @@ export class RedisClientImpl implements RedisClient {
     }
 
     try {
+      const client = this.getClient();
       return await Promise.race([
-        this.client!.del(key),
+        client.del(key),
         new Promise<number>((_, reject) =>
           setTimeout(() => reject(new Error('Redis command timeout')), this.config.commandTimeout)
         )
@@ -255,8 +266,9 @@ export class RedisClientImpl implements RedisClient {
     }
 
     try {
+      const client = this.getClient();
       const result = await Promise.race([
-        this.client!.ping(),
+        client.ping(),
         new Promise<string>((_, reject) =>
           setTimeout(() => reject(new Error('Redis ping timeout')), this.config.commandTimeout)
         )
