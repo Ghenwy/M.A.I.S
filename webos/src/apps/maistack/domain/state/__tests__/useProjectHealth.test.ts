@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fetchProjectHealth, clearHealthCache } from '../useProjectHealth';
+import type { HealthState, ProjectHealth } from '../useProjectHealth';
+
+function expectHealthData(result: HealthState): ProjectHealth {
+  expect(result.data).toBeTruthy();
+  return result.data as ProjectHealth;
+}
 
 describe('useProjectHealth', () => {
   beforeEach(() => {
@@ -30,11 +36,11 @@ describe('useProjectHealth', () => {
       });
 
       const result = await fetchProjectHealth();
+      const data = expectHealthData(result);
 
-      expect(result.data).toBeTruthy();
-      expect(result.data!.score).toBe(85);
-      expect(result.data!.grade).toBe('A');
-      expect(result.data!.dimensions).toHaveLength(4);
+      expect(data.score).toBe(85);
+      expect(data.grade).toBe('A');
+      expect(data.dimensions).toHaveLength(4);
       expect(result.loading).toBe(false);
       expect(result.error).toBe(null);
     });
@@ -118,9 +124,10 @@ describe('useProjectHealth', () => {
       const before = Date.now();
       const result = await fetchProjectHealth();
       const after = Date.now();
+      const data = expectHealthData(result);
 
-      expect(result.data!.timestamp).toBeGreaterThanOrEqual(before);
-      expect(result.data!.timestamp).toBeLessThanOrEqual(after);
+      expect(data.timestamp).toBeGreaterThanOrEqual(before);
+      expect(data.timestamp).toBeLessThanOrEqual(after);
     });
 
     it('handles missing dimensions array gracefully', async () => {
@@ -134,8 +141,9 @@ describe('useProjectHealth', () => {
       });
 
       const result = await fetchProjectHealth();
+      const data = expectHealthData(result);
 
-      expect(result.data!.dimensions).toEqual([]);
+      expect(data.dimensions).toEqual([]);
       expect(result.error).toBe(null);
     });
   });
