@@ -273,6 +273,16 @@ export function viteGithubPlugin(): Plugin {
           return next();
         }
 
+        // CORS headers for CSRF support
+        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+
+        if (req.method === 'OPTIONS') {
+          res.writeHead(204);
+          res.end();
+          return;
+        }
+
         if (!isTrustedLocalRequest(req)) {
           return sendJSON(res, {
             ok: false,
@@ -288,16 +298,6 @@ export function viteGithubPlugin(): Plugin {
             ok: false,
             error: 'Failed to load GitHub modules: ' + String(loadErr)
           }, 500);
-        }
-
-        // CORS headers for CSRF support
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-
-        if (req.method === 'OPTIONS') {
-          res.writeHead(204);
-          res.end();
-          return;
         }
 
         // Token guard — SEC-TOKEN-001: never expose the token value itself

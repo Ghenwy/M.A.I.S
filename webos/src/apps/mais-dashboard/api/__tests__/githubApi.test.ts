@@ -7,6 +7,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+vi.mock('../../../../services/CsrfService', () => ({
+  fetchWithCsrf: vi.fn((url: string, options?: RequestInit) => fetch(url, options)),
+}));
+
 import {
   githubApi,
   formatDate,
