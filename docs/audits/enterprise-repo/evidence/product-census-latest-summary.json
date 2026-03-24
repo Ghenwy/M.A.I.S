@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-03-24T08:59:19.820Z",
-  "runAt": "2026-03-24T08:40:48.124Z",
-  "findings": 314,
+  "generatedAt": "2026-03-24T09:44:37.491Z",
+  "runAt": "2026-03-24T09:29:37.073Z",
+  "findings": 297,
   "severitySummary": {
-    "P0": 23,
-    "P1": 147,
+    "P0": 9,
+    "P1": 144,
     "P2": 138,
     "P3": 6
   },
-  "runDir": "docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z"
+  "runDir": "docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z"
 }

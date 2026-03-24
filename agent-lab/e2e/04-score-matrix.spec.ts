@@ -28,7 +28,7 @@ test.describe('04 - Score matrix', () => {
   test('should show a non-empty grade for every row', async ({ page }) => {
     // Arrange: all rows are rendered after data load
     // Act: collect grade cells
-    const gradeCells = page.locator('.grade');
+    const gradeCells = page.locator('[data-testid^="agent-grade-"]');
     const count = await gradeCells.count();
     expect(count).toBeGreaterThan(0);
     // Assert: no grade cell is empty
@@ -41,7 +41,7 @@ test.describe('04 - Score matrix', () => {
   test('should show a non-empty tier label for every row', async ({ page }) => {
     // Arrange: rows rendered from fixture
     // Act: collect tier cells
-    const tierCells = page.locator('.tier');
+    const tierCells = page.locator('[data-testid^="agent-tier-"]');
     const count = await tierCells.count();
     expect(count).toBeGreaterThan(0);
     // Assert: no tier cell is empty
@@ -68,15 +68,17 @@ test.describe('04 - Score matrix', () => {
     await expect(firstRow).toContainText('cto');
   });
 
-  test('should render the table header with all expected column names', async ({ page }) => {
-    // Arrange: table is rendered with a thead
-    // Act: read the entire header row text
-    const thead = page.locator(`${SEL.scoreMatrix} thead`);
-    const headerText = await thead.textContent();
-    // Assert: all expected columns are present in the header
-    const expectedColumns = ['Agent', 'Tier', 'SC', 'CQ', 'TD', 'OP', 'Total', 'Grade'];
-    for (const col of expectedColumns) {
-      expect(headerText).toContain(col);
-    }
+  test('should render the score matrix header and per-row summary values', async ({ page }) => {
+    // Arrange: the score matrix renders a compact list view instead of a semantic table
+    // Act: read the panel header and the top row summary cells
+    const headerText = await page.locator(SEL.scoreMatrixHeader).textContent();
+    const topTier = (await page.locator(SEL.agentTier('mais_cto')).textContent())?.trim() ?? '';
+    const topTotal = (await page.locator(SEL.agentTotal('mais_cto')).textContent())?.trim() ?? '';
+    const topGrade = (await page.locator(SEL.agentGrade('mais_cto')).textContent())?.trim() ?? '';
+    // Assert: the compact list still exposes the key summary fields
+    expect(headerText).toContain('AGENTS');
+    expect(topTier.length).toBeGreaterThan(0);
+    expect(topTotal.length).toBeGreaterThan(0);
+    expect(topGrade.length).toBeGreaterThan(0);
   });
 });

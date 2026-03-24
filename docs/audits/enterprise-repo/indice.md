@@ -1,6 +1,6 @@
 # Indice Interactivo - Enterprise Audit Dossier
 
-Generado automaticamente: 2026-03-24T08:59:20.648Z
+Generado automaticamente: 2026-03-24T09:44:38.294Z
 
 Total de documentos indexados: 13
 
@@ -31,10 +31,10 @@ node docs/audits/enterprise-repo/scripts/generate-index.mjs
   Resumen: Frozen on: 2026-03-24
 - [Product Degradation Census](product-degradation-census.md)
   Ruta: `product-degradation-census.md`
-  Resumen: Generado: 2026-03-24T08:59:19.820Z
+  Resumen: Generado: 2026-03-24T09:44:37.491Z
 - [Plan Definitivo de Remediacion en 10 Sprints](remediation-10-sprints.md)
   Ruta: `remediation-10-sprints.md`
-  Resumen: Generado automaticamente: 2026-03-24T08:59:20.504Z
+  Resumen: Generado automaticamente: 2026-03-24T09:44:38.157Z
 - [Annex - WebOS](annex-webos.md)
   Ruta: `annex-webos.md`
   Resumen: `webos` is now locally hardened enough to stop the most obvious fail-open problems, but it is still a transitional control plane, not the final enterprise backend.

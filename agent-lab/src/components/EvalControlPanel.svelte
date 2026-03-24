@@ -30,8 +30,8 @@
     {/if}
   </div>
 
-  <details class="advanced-section">
-    <summary class="advanced-toggle">advanced</summary>
+  <details class="advanced-section" data-testid="advanced-section">
+    <summary class="advanced-toggle" data-testid="advanced-toggle">advanced</summary>
     <div class="advanced-grid">
       <button class="btn btn-primary" data-testid="btn-run-eval" disabled={running} onclick={() => onRunEval?.()}>
         RUN EVAL

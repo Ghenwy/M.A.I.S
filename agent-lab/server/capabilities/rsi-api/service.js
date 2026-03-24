@@ -1,6 +1,7 @@
-import { spawn, execSync } from 'child_process';
+import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { loadRsiDiagnosis, loadRsiHistory, loadTrendSessions } from '../history-repository/service.js';
+import { runNodeScript } from '../../runtime.js';
 
 export function getHistoryTrends() {
   const sessions = loadTrendSessions();
@@ -51,16 +52,13 @@ export function getRsiDiagnosis() {
 
 export function startRsiRun(runtime, eventsGateway, terminalGateway, mode, agent) {
   const scriptPath = resolve(runtime.hardeningDir, 'rsi-loop.js');
+  const executeNodeScript = runtime.runNodeScript ?? runNodeScript;
 
   if (mode === 'diagnose') {
     const promptPath = resolve(runtime.promptsDir, 'diagnose-prompt.md');
     let staticDiag = '{}';
     try {
-      staticDiag = execSync(`node ${scriptPath} --diagnose-only --all-eligible`, {
-        cwd: runtime.projectRoot,
-        encoding: 'utf8',
-        timeout: 30_000,
-      });
+      staticDiag = executeNodeScript(runtime, scriptPath, ['--diagnose-only', '--all-eligible'], { timeout: 30_000 });
     } catch (error) {
       terminalGateway.broadcastTerminal(`\r\n[WARN] Static diagnosis failed: ${error.message}\r\n`);
     }

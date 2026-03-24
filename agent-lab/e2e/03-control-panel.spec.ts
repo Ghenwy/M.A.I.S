@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mockAllApis, mockEvalRun, mockRsiRun } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('03 - Control panel', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,6 +10,7 @@ test.describe('03 - Control panel', () => {
     await mockRsiRun(page);
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
   });
 
   test('should show all three action buttons in an enabled state on load', async ({ page }) => {

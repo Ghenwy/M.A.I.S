@@ -1,7 +1,7 @@
 # Product Degradation Census
 
-Generado: 2026-03-24T08:59:19.820Z
-Run base: 2026-03-24T08:40:48.124Z
+Generado: 2026-03-24T09:44:37.491Z
+Run base: 2026-03-24T09:29:37.073Z
 Fuente normalizada: `docs/audits/enterprise-repo/evidence/product-census-latest-findings.json`
 
 Regenerar:
@@ -12,19 +12,19 @@ npm run census:product
 
 ## Resumen Ejecutivo
 
-- Hallazgos abiertos totales: 314
-- Severidades: P0=23, P1=147, P2=138, P3=6
+- Hallazgos abiertos totales: 297
+- Severidades: P0=9, P1=144, P2=138, P3=6
 - Waivers activos: 0
-- Bloqueadores de sign-off detectados: 26
+- Bloqueadores de sign-off detectados: 9
 
 ## Estado Global Por Dominio
 
 | Dominio | Hallazgos | P0 | P1 | P2 | P3 | Gates OK | Gates KO |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | root | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
-| webos | 298 | 10 | 144 | 138 | 6 | 3 | 5 |
-| agent-lab | 16 | 13 | 3 | 0 | 0 | 3 | 2 |
-| .claude | 0 | 0 | 0 | 0 | 0 | 5 | 0 |
+| webos | 296 | 8 | 144 | 138 | 6 | 3 | 5 |
+| agent-lab | 0 | 0 | 0 | 0 | 0 | 5 | 0 |
+| .claude | 1 | 1 | 0 | 0 | 0 | 4 | 1 |
 
 ## Snapshot De Gates
 
@@ -47,8 +47,8 @@ npm run census:product
 
 - `agent_lab_check` | PASS | Agent Lab check
 - `agent_lab_test` | PASS | Agent Lab tests
-- `agent_lab_playwright` | FAIL | Agent Lab Playwright
-- `agent_lab_npm_audit` | FAIL | Agent Lab npm audit
+- `agent_lab_playwright` | PASS | Agent Lab Playwright
+- `agent_lab_npm_audit` | PASS | Agent Lab npm audit
 - `agent_lab_build` | PASS | Agent Lab build
 
 ### .claude
@@ -56,7 +56,7 @@ npm run census:product
 - `claude_test_runner` | PASS | .claude master test runner
 - `claude_framework_health` | PASS | .claude framework health
 - `claude_policy_engine` | PASS | .claude policy engine
-- `claude_policy_portfolio_sync` | PASS | .claude policy portfolio sync
+- `claude_policy_portfolio_sync` | FAIL | .claude policy portfolio sync
 - `claude_policy_claims_sync` | PASS | .claude policy claims sync
 
 ## Hallazgos Abiertos Por Severidad
@@ -67,7 +67,7 @@ npm run census:product
 - `PD-webos-001` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/agent-studio-panel.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/agent-studio-panel.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -77,7 +77,7 @@ npm run census:product
 - `PD-webos-002` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/apps-exploration.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/apps-exploration.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -87,7 +87,7 @@ npm run census:product
 - `PD-webos-003` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/apps.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/apps.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -97,7 +97,7 @@ npm run census:product
 - `PD-webos-004` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/audit-full.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/audit-full.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -107,7 +107,7 @@ npm run census:product
 - `PD-webos-005` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/color-contrast.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/color-contrast.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -117,7 +117,7 @@ npm run census:product
 - `PD-webos-006` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/dashboard-full.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/dashboard-full.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -127,7 +127,7 @@ npm run census:product
 - `PD-webos-007` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/desktop-features.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/desktop-features.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
@@ -137,161 +137,21 @@ npm run census:product
 - `PD-webos-008` | `P0` | `open` | `validated-live` | `e2e`
   Ruta: `webos/e2e/fork-tabs.spec.ts`
   Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/fork-tabs.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/10-webos_playwright.stdout.log`
   Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
   Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
   Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
   Prueba de cierre: cd webos && npx playwright test --reporter=line
 
-<a id="pd-webos-009"></a>
-- `PD-webos-009` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `webos/e2e/github-api.spec.ts`
-  Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/github-api.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd webos && npx playwright test --reporter=line
-
-<a id="pd-webos-298"></a>
-- `PD-webos-298` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `webos/e2e/github-audit.spec.ts`
-  Evidencia: `cd webos && npx playwright test --reporter=line` -> webos/e2e/github-audit.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/10-webos_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd webos && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-001"></a>
-- `PD-agent-lab-001` | `P0` | `open` | `validated-live` | `security`
-  Ruta: `agent-lab/package-lock.json`
-  Evidencia: `cd agent-lab && npm audit --audit-level=high --json` -> undici -> high; fixAvailable=true; via=Undici: Malicious WebSocket 64-bit length overflows parser and crashes the client, Undici has an HTTP Request/Response Smuggling issue, Undici has Unbounded Memory Consumption in WebSocket permessage-deflate Decompression
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/18-agent_lab_npm_audit.stdout.log`
-  Impacto: mantiene exposición supply-chain y bloquea sign-off enterprise mientras el gate de seguridad siga rojo.
-  Fix rapido: Actualizar undici o la cadena transitiva hasta una versión parchada y regenerar lockfile.
-  Fix correcto: Cerrar la CVE con actualización compatible, validar regresión y mantener el audit en verde en CI.
-  Prueba de cierre: cd agent-lab && npm audit --audit-level=high --json
-
-<a id="pd-agent-lab-002"></a>
-- `PD-agent-lab-002` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/01-app-boot.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/01-app-boot.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-003"></a>
-- `PD-agent-lab-003` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/02-api-contracts.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/02-api-contracts.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-004"></a>
-- `PD-agent-lab-004` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/03-control-panel.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/03-control-panel.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-005"></a>
-- `PD-agent-lab-005` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/04-score-matrix.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/04-score-matrix.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-006"></a>
-- `PD-agent-lab-006` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/05-agent-selection.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/05-agent-selection.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-007"></a>
-- `PD-agent-lab-007` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/06-iter-status.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/06-iter-status.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-008"></a>
-- `PD-agent-lab-008` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/07-regression-alert.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/07-regression-alert.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-009"></a>
-- `PD-agent-lab-009` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/08-rsi-history.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/08-rsi-history.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-010"></a>
-- `PD-agent-lab-010` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/09-terminal-pane.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/09-terminal-pane.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-011"></a>
-- `PD-agent-lab-011` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/10-sse-integration.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/10-sse-integration.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-012"></a>
-- `PD-agent-lab-012` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/11-running-state.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/11-running-state.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
-
-<a id="pd-agent-lab-013"></a>
-- `PD-agent-lab-013` | `P0` | `open` | `validated-live` | `e2e`
-  Ruta: `agent-lab/e2e/12-accessibility.spec.ts`
-  Evidencia: `cd agent-lab && npx playwright test --reporter=line` -> agent-lab/e2e/12-accessibility.spec.ts aparece en la salida de fallo de Playwright
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/17-agent_lab_playwright.stdout.log`
-  Impacto: rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.
-  Fix rapido: Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.
-  Fix correcto: Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.
-  Prueba de cierre: cd agent-lab && npx playwright test --reporter=line
+<a id="pd-claude-002"></a>
+- `PD-claude-002` | `P0` | `open` | `validated-live` | `ci`
+  Ruta: `.claude/core/scripts/hardening/policy-portfolio-sync.js`
+  Evidencia: `node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json` -> failed (exit=1, signal=none)
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/05-claude_policy_portfolio_sync.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/05-claude_policy_portfolio_sync.stdout.log`
+  Impacto: deja un gate operativo en rojo y reduce la confianza de release o de salud del framework.
+  Fix rapido: Inspeccionar el log, corregir la causa raíz y volver a ejecutar el gate completo.
+  Fix correcto: Mantener el gate como fuente de verdad y cubrir la causa raíz con test/contrato para que no reaparezca.
+  Prueba de cierre: node .claude/core/scripts/hardening/policy-portfolio-sync.js --check --output json
 
 ### P1
 
@@ -300,7 +160,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/studio-panel-model.ts`
   Lineas: 4:8, 6:48
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS6305 en 4:8, 6:48 -> Output file '/home/eco-user/projects/M.A.I.S/webos/src/server/capabilities/agent-studio/types.d.ts' has not been built from source file '/home/eco-user/projects/M.A.I.S/webos/src/…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -311,7 +171,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/studio-panel-model.ts`
   Lineas: 145:42
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS7006 en 145:42 -> Parameter 'row' implicitly has an 'any' type.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -322,7 +182,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/graceful-shutdown.test.ts`
   Lineas: 15:3
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2322 en 15:3 -> Type '() => { port: number; }' is not assignable to type '() => string | AddressInfo | null'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -333,7 +193,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-fs-plugin.test.ts`
   Lineas: 91:3
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2304 en 91:3 -> Cannot find name 'beforeAll'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -344,7 +204,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/agent-studio/__tests__/service.test.ts`
   Lineas: 134:7, 175:7, 196:7
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2322 en 134:7, 175:7, 196:7 -> Type '(parserPath: string) => { buildDashboardData: (workspacePath: string) => unknown; }' is not assignable to type '(parserPath: string) => DashboardParserModule'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -355,7 +215,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts`
   Lineas: 18:1, 25:5
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2304 en 18:1, 25:5 -> Cannot find name 'vi'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -366,7 +226,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts`
   Lineas: 24:3
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2304 en 24:3 -> Cannot find name 'beforeEach'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -377,7 +237,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/schema.test.ts`
   Lineas: 19:18, 33:18, 47:18, 61:18
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2304 en 19:18, 33:18, 47:18, 61:18 -> Cannot find name 'vi'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -388,7 +248,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 7:33
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2307 en 7:33 -> Cannot find module '../_shared/errors' or its corresponding type declarations.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir la ruta/import o instalar la dependencia faltante.
   Fix correcto: Revisar la topología de módulos y aliases para evitar drift entre runtime y typecheck.
@@ -399,7 +259,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 108:35, 109:21, 112:21, 113:21, 114:21, 133:21, 135:21, 143:21, 51:35, 52:21, 54:21, 62:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 108:35, 109:21, 112:21, 113:21, 114:21, 133:21 (+6 más) -> Property 'value' does not exist on type 'Result<unknown[]>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -410,7 +270,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 167:13, 182:13, 234:13, 326:13, 341:13, 354:13, 369:13, 76:13
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 167:13, 182:13, 234:13, 326:13, 341:13, 354:13 (+2 más) -> Property 'code' does not exist on type 'Error'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -421,7 +281,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 82:21, 83:21, 84:21, 85:21, 86:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 82:21, 83:21, 84:21, 85:21, 86:21 -> Property 'error' does not exist on type 'Result<unknown[]>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -432,7 +292,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 161:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 161:21 -> Property 'value' does not exist on type 'Result<string>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -443,7 +303,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 173:21, 174:21, 175:21, 176:21, 177:21, 188:21, 189:21, 190:21, 191:21, 347:21, 348:21, 349:21, 375:21, 376:21, 377:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 173:21, 174:21, 175:21, 176:21, 177:21, 188:21 (+9 más) -> Property 'error' does not exist on type 'Result<string>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -454,7 +314,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 207:21, 229:21, 391:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 207:21, 229:21, 391:21 -> Property 'value' does not exist on type 'Result<unknown>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -465,7 +325,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 240:21, 241:21, 242:21, 360:21, 361:21, 362:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 240:21, 241:21, 242:21, 360:21, 361:21, 362:21 -> Property 'error' does not exist on type 'Result<unknown>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -476,7 +336,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 253:21, 263:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 253:21, 263:21 -> Property 'value' does not exist on type 'Result<boolean>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -487,7 +347,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 280:21, 300:21, 306:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 280:21, 300:21, 306:21 -> Property 'value' does not exist on type 'Result<{ stat: Stats; contentType: string; stream: ReadStream; }>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -498,7 +358,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 319:21, 320:21, 321:21, 332:21, 333:21, 334:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2339 en 319:21, 320:21, 321:21, 332:21, 333:21, 334:21 -> Property 'error' does not exist on type 'Result<{ stat: Stats; contentType: string; stream: ReadStream; }>'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Actualizar la interfaz/tipo o proteger el acceso con un narrowing correcto.
   Fix correcto: Sincronizar el contrato entre productor y consumidor del dato.
@@ -509,7 +369,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/router.ts`
   Lineas: 12:41, 29:41, 46:41, 69:41
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2345 en 12:41, 29:41, 46:41, 69:41 -> Argument of type 'CapabilityError | undefined' is not assignable to parameter of type 'CapabilityError'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -520,7 +380,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/shell-stream/__tests__/service.test.ts`
   Lineas: 142:8
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2352 en 142:8 -> Conversion of type 'ServerResponse<IncomingMessage>' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was inte…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -531,7 +391,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/system-info/__tests__/service.test.ts`
   Lineas: 55:16, 56:16, 57:16
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS18046 en 55:16, 56:16, 57:16 -> 'metrics.loadAvg' is of type 'unknown'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -542,7 +402,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/__tests__/correlation.test.ts`
   Lineas: 58:13, 77:6
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2352 en 58:13, 77:6 -> Conversion of type 'IncomingMessage' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -553,7 +413,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/__tests__/jwt-auth.test.ts`
   Lineas: 137:16, 154:16, 168:16, 184:16, 198:16, 211:16, 224:16, 244:16, 262:16, 277:16, 297:16, 333:16, 356:16, 370:16
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2345 en 137:16, 154:16, 168:16, 184:16, 198:16, 211:16 (+8 más) -> Argument of type 'MockRequest' is not assignable to parameter of type 'AuthenticatedRequest'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -564,7 +424,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/jwt-auth.ts`
   Lineas: 441:37
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2362 en 441:37 -> The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -575,7 +435,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/jwt-auth.ts`
   Lineas: 501:7
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2739 en 501:7 -> Type 'Record<string, unknown>' is missing the following properties from type 'JwtPayload': sub, iat, exp
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -586,7 +446,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/oauth-resource-guard.ts`
   Lineas: 76:5
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2322 en 76:5 -> Type 'string | string[]' is not assignable to type 'string | undefined'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -597,7 +457,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/oauth-resource-guard.ts`
   Lineas: 100:25, 108:24, 126:22, 86:24
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2345 en 100:25, 108:24, 126:22, 86:24 -> Argument of type 'string | string[]' is not assignable to parameter of type 'string'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -608,7 +468,7 @@ npm run census:product
   Ruta: `webos/src/server/redis-client.ts`
   Lineas: 106:21
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2352 en 106:21 -> Conversion of type 'Record<string, unknown>' to type 'RawRedisClient' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert …
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -619,7 +479,7 @@ npm run census:product
   Ruta: `webos/src/server/redis-client.ts`
   Lineas: 109:31
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS2345 en 109:31 -> Argument of type '(err: Error) => void' is not assignable to parameter of type '(arg?: unknown) => void'.
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Alinear el tipo esperado con el valor real o normalizar el contrato antes de asignarlo.
   Fix correcto: Corregir el boundary tipado para que el dato se valide/normalize en el adapter y no aguas abajo.
@@ -630,7 +490,7 @@ npm run census:product
   Ruta: `webos/src/server/vite-health-plugin.ts`
   Lineas: 104:7
   Evidencia: `cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false` -> TS7053 en 104:7 -> Element implicitly has an 'any' type because expression of type 'string' can't be used to index type '{ redis?: HealthCheck | undefined; filesystem?: HealthCheck | undefined; oaut…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/13-webos_tsc_node.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/13-webos_tsc_node.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -641,7 +501,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/DesktopContextMenu.ts`
   Lineas: 6:15
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS2614 en 6:15 -> Module '"*.svelte"' has no exported member 'ContextMenuItem'. Did you mean to use 'import ContextMenuItem from "*.svelte"' instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -652,7 +512,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/DesktopContextMenuHandler.ts`
   Lineas: 10:15
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS2614 en 10:15 -> Module '"*.svelte"' has no exported member 'ContextMenuItem'. Did you mean to use 'import ContextMenuItem from "*.svelte"' instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -663,7 +523,7 @@ npm run census:product
   Ruta: `webos/src/tests/security/auth-matrix.test.ts`
   Lineas: 149:52, 153:54, 209:52, 213:54, 281:52, 285:54, 326:54, 361:54, 370:54
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS6305 en 149:52, 153:54, 209:52, 213:54, 281:52, 285:54 (+3 más) -> Output file '/home/eco-user/projects/M.A.I.S/webos/src/server/middleware/jwt-auth.d.ts' has not been built from source file '/home/eco-user/projects/M.A.I.S/webos/src/server/middl…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -674,7 +534,7 @@ npm run census:product
   Ruta: `webos/src/tests/security/filesystem-delete.test.ts`
   Lineas: 22:5
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS6305 en 22:5 -> Output file '/home/eco-user/projects/M.A.I.S/webos/src/server/capabilities/filesystem-write/service.d.ts' has not been built from source file '/home/eco-user/projects/M.A.I.S/webo…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -685,7 +545,7 @@ npm run census:product
   Ruta: `webos/src/tests/security/filesystem-policy.test.ts`
   Lineas: 19:50
   Evidencia: `cd webos && npx tsc --noEmit --pretty false` -> TS6305 en 19:50 -> Output file '/home/eco-user/projects/M.A.I.S/webos/src/server/capabilities/filesystem-read/policy.d.ts' has not been built from source file '/home/eco-user/projects/M.A.I.S/webos/…
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/12-webos_tsc.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/12-webos_tsc.stdout.log`
   Impacto: rompe la señal del compilador y reduce la capacidad del repositorio para detectar incompatibilidades de contrato.
   Fix rapido: Corregir el error de tipado en el punto señalado y volver a ejecutar el compilador.
   Fix correcto: Ajustar contratos, adapters o tipos compartidos para que el compilador quede como fuente de verdad.
@@ -696,7 +556,7 @@ npm run census:product
   Ruta: `webos/src/__tests__/utils/testHelpers.ts`
   Lineas: 227:65, 315:20, 321:19
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 227:65, 315:20, 321:19 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -707,7 +567,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes-audit-integration.test.ts`
   Lineas: 28:24, 31:19, 97:12, 99:42, 99:56
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 28:24, 31:19, 97:12, 99:42, 99:56 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -718,7 +578,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes-snapshot-integration.test.ts`
   Lineas: 12:46, 140:12, 142:42, 142:56, 25:42, 437:10, 63:24, 66:19
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 12:46, 140:12, 142:42, 142:56, 25:42, 437:10 (+2 más) (8 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -729,7 +589,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes.test.ts`
   Lineas: 49:30
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 49:30 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -740,7 +600,7 @@ npm run census:product
   Ruta: `webos/src/api/token-capabilities/file-ages.ts`
   Lineas: 47:46, 54:19, 8:43, 8:53
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 47:46, 54:19, 8:43, 8:53 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -751,7 +611,7 @@ npm run census:product
   Ruta: `webos/src/api/token-capabilities/schedule-run-now.ts`
   Lineas: 13:19, 3:42, 3:52
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 13:19, 3:42, 3:52 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -762,7 +622,7 @@ npm run census:product
   Ruta: `webos/src/api/token-capabilities/snapshot.ts`
   Lineas: 14:43, 14:53, 31:19
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 14:43, 14:53, 31:19 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -773,7 +633,7 @@ npm run census:product
   Ruta: `webos/src/api/token-capabilities/usage-trends.ts`
   Lineas: 53:46, 53:56, 93:19
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 53:46, 53:56, 93:19 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -784,7 +644,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/__tests__/ContextMenuActions.test.ts`
   Lineas: 105:67, 22:10, 23:58
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 105:67, 22:10, 23:58 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -795,7 +655,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/__tests__/fileExplorerState.test.ts`
   Lineas: 1033:28, 1047:28, 1061:28, 185:24, 259:24, 272:24, 283:24, 295:24, 350:24, 434:24, 511:24, 673:45, 673:64, 673:73, 680:20, 681:51, 689:25, 691:45, 691:64, 691:73, 698:20, 699:51, 720:45, 720:64, 720:73, 727:20, 728:51, 736:25, 738:45, 738:64, 738:73, 745:20, 746:51, 755:24, 782:26, 783:24, 803:24, 889:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 1033:28, 1047:28, 1061:28, 185:24, 259:24, 272:24 (+32 más) (38 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -806,7 +666,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/FileExplorer.svelte`
   Lineas: 22:3
   Evidencia: `cd webos && npm run lint -- --format json` -> svelte/valid-compile en 22:3 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint svelte/valid-compile en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -817,7 +677,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts`
   Lineas: 379:31, 400:31, 424:29
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 379:31, 400:31, 424:29 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -828,7 +688,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/CleanCodeAdapter.test.ts`
   Lineas: 631:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 631:25 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -839,7 +699,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/StorageAdapter.test.ts`
   Lineas: 106:33
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 106:33 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -850,7 +710,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/domain/__tests__/audit-model.test.ts`
   Lineas: 313:41, 325:41
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 313:41, 325:41 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -861,7 +721,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/PanelGrid.svelte`
   Lineas: 12:43, 13:10
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 12:43, 13:10 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -872,7 +732,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/TabContent.svelte`
   Lineas: 8:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 8:11 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -883,7 +743,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/domain/dashboard/__tests__/PanelConfig.test.ts`
   Lineas: 358:50, 366:55
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 358:50, 366:55 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -894,7 +754,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/domain/dashboard/__tests__/PanelRegistry.test.ts`
   Lineas: 210:53, 218:48
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 210:53, 218:48 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -905,7 +765,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/domain/dashboard/__tests__/TabOrchestrator.test.ts`
   Lineas: 105:48, 113:55, 160:50, 168:45, 97:61
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 105:48, 113:55, 160:50, 168:45, 97:61 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -916,7 +776,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/domain/dashboard/types.ts`
   Lineas: 37:58
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 37:58 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -927,7 +787,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/domain/github/__tests__/GithubApiService.test.ts`
   Lineas: 165:12, 183:12, 201:12, 233:12, 251:12, 268:12, 300:12, 316:12, 334:12, 352:12, 370:12, 387:12, 406:12, 422:12, 440:12, 456:12, 474:25, 490:25, 502:25, 514:25, 531:25, 550:25, 557:30, 565:25, 571:42, 583:25, 595:25, 610:25, 616:42
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 165:12, 183:12, 201:12, 233:12, 251:12, 268:12 (+23 más) (29 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -938,7 +798,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/MaisDashboard.svelte`
   Lineas: 23:46
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 23:46 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -949,7 +809,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/chat/__tests__/EngineEventProcessor.test.ts`
   Lineas: 52:78
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 52:78 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -960,7 +820,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/providers/__tests__/CliBackgroundWatcher.test.ts`
   Lineas: 116:17, 117:24, 118:15
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 116:17, 117:24, 118:15 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -971,7 +831,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/run/__tests__/RunLauncher.test.ts`
   Lineas: 532:95
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 532:95 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -982,7 +842,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/sessions/__tests__/SessionFilters.test.ts`
   Lineas: 10:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 10:20 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -993,7 +853,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/sessions/__tests__/SessionOrchestrator.test.ts`
   Lineas: 136:28, 178:28, 190:28
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 136:28, 178:28, 190:28 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1004,7 +864,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/providers/__tests__/useGitState.test.ts`
   Lineas: 17:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 17:20 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1015,7 +875,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/utils/__tests__/uuid.test.ts`
   Lineas: 127:25, 133:18, 142:18, 148:18, 157:18, 163:18, 172:25, 178:18, 187:25, 193:18, 203:25, 211:18, 221:25, 228:18, 237:25, 243:18
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 127:25, 133:18, 142:18, 148:18, 157:18, 163:18 (+10 más) (16 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1026,7 +886,7 @@ npm run census:product
   Ruta: `webos/src/apps/preferences/__tests__/Preferences.test.ts`
   Lineas: 11:48, 144:22, 177:22, 248:17, 273:17, 293:17, 332:20, 47:22, 53:15, 67:17, 91:17
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 11:48, 144:22, 177:22, 248:17, 273:17, 293:17 (+5 más) (11 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1037,7 +897,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/__tests__/SystemMonitor.test.ts`
   Lineas: 154:20, 155:20, 167:54, 191:54, 210:54, 232:18, 398:29, 402:39, 406:31, 408:26, 410:28, 6:18, 96:18
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 154:20, 155:20, 167:54, 191:54, 210:54, 232:18 (+7 más) (13 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1048,7 +908,7 @@ npm run census:product
   Ruta: `webos/src/apps/terminal/__tests__/Terminal.test.ts`
   Lineas: 102:67, 142:33, 219:57, 294:39, 305:39, 316:39, 358:35
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 102:67, 142:33, 219:57, 294:39, 305:39, 316:39 (+1 más) (7 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1059,7 +919,7 @@ npm run census:product
   Ruta: `webos/src/ipc/EventBus.ts`
   Lineas: 6:53, 7:57
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 6:53, 7:57 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1070,7 +930,7 @@ npm run census:product
   Ruta: `webos/src/middleware/auth-middleware.example.ts`
   Lineas: 128:35, 133:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 128:35, 133:21 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1081,7 +941,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/queue-processor.integration.test.ts`
   Lineas: 113:11, 116:92, 118:80
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 113:11, 116:92, 118:80 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1092,7 +952,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/rate-limiter.test.ts`
   Lineas: 292:16, 300:16, 305:16, 305:43, 32:11, 421:16, 430:16, 451:46, 466:15, 63:55, 73:30, 78:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 292:16, 300:16, 305:16, 305:43, 32:11, 421:16 (+6 más) (12 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1103,7 +963,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/timeout-middleware.test.ts`
   Lineas: 196:16, 197:16, 298:36, 310:36, 320:38, 54:16, 55:16
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 196:16, 197:16, 298:36, 310:36, 320:38, 54:16 (+1 más) (7 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1114,7 +974,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-cleancode-plugin.test.ts`
   Lineas: 18:42, 29:8
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 18:42, 29:8 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1125,7 +985,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-github-plugin.test.ts`
   Lineas: 189:101, 196:10, 218:91, 219:77
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 189:101, 196:10, 218:91, 219:77 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1136,7 +996,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-health-plugin.test.ts`
   Lineas: 10:82
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 10:82 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1147,7 +1007,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts`
   Lineas: 21:28
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 21:28 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1158,7 +1018,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/schema.test.ts`
   Lineas: 24:48, 38:48, 52:48, 70:48, 83:46, 90:46
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 24:48, 38:48, 52:48, 70:48, 83:46, 90:46 (6 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1169,7 +1029,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts`
   Lineas: 13:22, 14:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 13:22, 14:24 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1180,7 +1040,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/oauth/oauth-router.ts`
   Lineas: 125:20, 125:31, 125:42, 152:35, 187:28, 187:54, 234:35, 425:35
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 125:20, 125:31, 125:42, 152:35, 187:28, 187:54 (+2 más) (8 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1191,7 +1051,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/users/__tests__/router.test.ts`
   Lineas: 100:28, 119:28, 13:17, 137:28, 155:28, 169:28, 183:28, 201:28, 219:30, 224:30, 240:28, 52:17, 53:17, 77:28
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 100:28, 119:28, 13:17, 137:28, 155:28, 169:28 (+8 más) (14 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1202,7 +1062,7 @@ npm run census:product
   Ruta: `webos/src/server/example-timeout-usage.ts`
   Lineas: 28:28
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 28:28 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1213,7 +1073,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/__tests__/jwt-auth.test.ts`
   Lineas: 132:17, 140:24, 141:24, 142:24, 149:17, 163:17, 170:30, 179:17, 187:24, 188:24, 189:24, 193:17, 201:24, 202:24, 206:17, 214:24, 215:24, 219:17, 227:24, 228:24, 239:17, 247:24, 248:24, 257:17, 265:24, 266:24, 272:17, 280:24, 281:24, 292:17, 300:24, 301:24, 328:17, 335:54, 340:36, 351:17, 360:24, 364:17, 365:17, 373:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 132:17, 140:24, 141:24, 142:24, 149:17, 163:17 (+34 más) (40 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1224,7 +1084,7 @@ npm run census:product
   Ruta: `webos/src/server/timeout-middleware.ts`
   Lineas: 174:13, 213:13, 256:35
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 174:13, 213:13, 256:35 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1235,7 +1095,7 @@ npm run census:product
   Ruta: `webos/src/server/vite-fs-plugin.ts`
   Lineas: 171:16, 171:26, 171:37
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 171:16, 171:26, 171:37 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1246,7 +1106,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/LauncherService.test.ts`
   Lineas: 106:20, 124:20, 135:20, 92:20, 95:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 106:20, 124:20, 135:20, 92:20, 95:20 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1257,7 +1117,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/MaisPathService.test.ts`
   Lineas: 105:18, 117:25, 13:25, 21:23, 32:18, 44:25, 58:25, 80:18, 92:18
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 105:18, 117:25, 13:25, 21:23, 32:18, 44:25 (+3 más) (9 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1268,7 +1128,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/MetricsService.test.ts`
   Lineas: 28:19, 60:24, 61:24, 62:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 28:19, 60:24, 61:24, 62:24 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1279,7 +1139,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/SettingsService.test.ts`
   Lineas: 12:36
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 12:36 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1290,7 +1150,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/UserService.test.ts`
   Lineas: 136:26, 164:23, 264:49, 36:35, 490:14, 629:65
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 136:26, 164:23, 264:49, 36:35, 490:14, 629:65 (6 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1301,7 +1161,7 @@ npm run census:product
   Ruta: `webos/src/shell/__tests__/Dock.test.ts`
   Lineas: 149:25, 240:94, 248:23, 254:24, 331:23, 360:23, 363:24, 489:50, 502:22, 505:18, 516:37, 517:83
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 149:25, 240:94, 248:23, 254:24, 331:23, 360:23 (+6 más) (12 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1312,7 +1172,7 @@ npm run census:product
   Ruta: `webos/src/shell/__tests__/ShellWidgets.test.ts`
   Lineas: 288:76, 670:29, 671:29, 685:29, 686:29, 698:29, 699:29, 710:29, 714:88, 722:29, 726:89, 735:29, 739:89, 748:29, 751:89, 759:29, 762:79, 770:29, 773:82, 782:29, 786:82, 795:29, 799:76, 808:29, 812:80, 821:29, 825:78, 834:29, 835:29
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 288:76, 670:29, 671:29, 685:29, 686:29, 698:29 (+23 más) (29 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1323,7 +1183,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/__tests__/DesktopContextMenuHandler.test.ts`
   Lineas: 264:24, 278:24, 345:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 264:24, 278:24, 345:25 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1334,7 +1194,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/__tests__/DesktopIconDragController.extra.test.ts`
   Lineas: 21:26
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 21:26 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1345,7 +1205,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/__tests__/DesktopIconDragController.test.ts`
   Lineas: 20:26
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 20:26 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1356,7 +1216,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/IDBAdapter.test.ts`
   Lineas: 141:32, 149:27, 157:27
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 141:32, 149:27, 157:27 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1367,7 +1227,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/VirtualFileSystem.test.ts`
   Lineas: 221:25, 239:25, 257:25, 275:25, 289:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 221:25, 239:25, 257:25, 275:25, 289:25 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1378,7 +1238,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/DragController.test.ts`
   Lineas: 192:89, 207:21, 223:74, 237:74, 250:74, 267:74
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 192:89, 207:21, 223:74, 237:74, 250:74, 267:74 (6 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1389,7 +1249,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/ResizeController.test.ts`
   Lineas: 145:101, 165:101, 186:101, 206:101, 227:101, 248:101, 266:101, 286:74
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 145:101, 165:101, 186:101, 206:101, 227:101, 248:101 (+2 más) (8 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1400,7 +1260,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/SnapZoneManager.test.ts`
   Lineas: 12:23, 32:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 12:23, 32:25 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1411,7 +1271,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/WindowManager.full.test.ts`
   Lineas: 65:20, 66:28, 67:31, 85:26
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 65:20, 66:28, 67:31, 85:26 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1422,7 +1282,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/WindowManager.test.ts`
   Lineas: 25:26
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-explicit-any en 25:26 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Sustituir `any` por un tipo concreto o por `unknown` con narrowing explícito.
   Fix correcto: Modelar el contrato de datos en puertos/tipos compartidos para evitar `any` transitorio.
@@ -1433,7 +1293,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/FileExplorer.svelte`
   Lineas: 81:1
   Evidencia: `cd webos && npm run check` -> Warn en 81:1 -> noninteractive element cannot have nonnegative tabIndex value
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1444,7 +1304,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/FileExplorer.svelte`
   Lineas: 81:1
   Evidencia: `cd webos && npm run check` -> Warn en 81:1 -> Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1455,7 +1315,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/FileGrid.svelte`
   Lineas: 62:7
   Evidencia: `cd webos && npm run check` -> Warn en 62:7 -> The attribute 'aria-selected' is not supported by the role 'button'. This role is implicit on the element `<button>`
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1466,7 +1326,7 @@ npm run census:product
   Ruta: `webos/src/apps/image-viewer/ImageViewer.svelte`
   Lineas: 140:1
   Evidencia: `cd webos && npm run check` -> Warn en 140:1 -> Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1477,7 +1337,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/components/ScheduleConfig.svelte`
   Lineas: 212:9, 242:9
   Evidencia: `cd webos && npm run check` -> Warn en 212:9, 242:9 -> A form label must be associated with a control
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1488,7 +1348,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/CodeBlock.svelte`
   Lineas: 97:3
   Evidencia: `cd webos && npm run check` -> Warn en 97:3 -> noninteractive element cannot have nonnegative tabIndex value
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1499,7 +1359,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/SessionBrowser.svelte`
   Lineas: 76:1
   Evidencia: `cd webos && npm run check` -> Warn en 76:1 -> Elements with the 'dialog' interactive role must have a tabindex value
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1510,7 +1370,7 @@ npm run census:product
   Ruta: `webos/src/components/InputDialog.svelte`
   Lineas: 89:5
   Evidencia: `cd webos && npm run check` -> Warn en 89:5 -> Elements with the 'dialog' interactive role must have a tabindex value
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1521,7 +1381,7 @@ npm run census:product
   Ruta: `webos/src/components/SearchOverlay.svelte`
   Lineas: 90:3
   Evidencia: `cd webos && npm run check` -> Warn en 90:3 -> Elements with the 'dialog' interactive role must have a tabindex value
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: degrada accesibilidad WCAG, navegación por teclado o semántica ARIA en UI productiva
   Fix rapido: Alinear el markup con el rol/atributo correcto y asegurar foco/label explícitos.
   Fix correcto: Corregir semántica, añadir test de a11y/teclado y volver a validar con `svelte-check`.
@@ -1531,7 +1391,7 @@ npm run census:product
 - `PD-webos-086` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/api/__tests__/token-routes-snapshot-integration.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/api/__tests__/token-routes-snapshot-integration.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1541,7 +1401,7 @@ npm run census:product
 - `PD-webos-087` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1551,7 +1411,7 @@ npm run census:product
 - `PD-webos-088` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/acceptance/browser-safety.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/acceptance/browser-safety.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1561,7 +1421,7 @@ npm run census:product
 - `PD-webos-089` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/unit/LLMAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/unit/LLMAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1571,7 +1431,7 @@ npm run census:product
 - `PD-webos-090` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/unit/QualityAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/unit/QualityAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1581,7 +1441,7 @@ npm run census:product
 - `PD-webos-091` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/unit/QualityTools.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/unit/QualityTools.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1591,7 +1451,7 @@ npm run census:product
 - `PD-webos-092` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/__tests__/unit/SecurityAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/__tests__/unit/SecurityAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1601,7 +1461,7 @@ npm run census:product
 - `PD-webos-093` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/CleanCodeAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/adapters/__tests__/CleanCodeAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1611,7 +1471,7 @@ npm run census:product
 - `PD-webos-094` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/SchedulerAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/adapters/__tests__/SchedulerAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1621,7 +1481,7 @@ npm run census:product
 - `PD-webos-095` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/StorageAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/adapters/__tests__/StorageAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1631,7 +1491,7 @@ npm run census:product
 - `PD-webos-096` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-audit/adapters/__tests__/TokenAdapter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-audit/adapters/__tests__/TokenAdapter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1641,7 +1501,7 @@ npm run census:product
 - `PD-webos-097` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-dashboard/__tests__/dashboard-smoke.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-dashboard/__tests__/dashboard-smoke.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1651,7 +1511,7 @@ npm run census:product
 - `PD-webos-098` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/mais-dashboard/api/__tests__/githubApi.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/mais-dashboard/api/__tests__/githubApi.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1661,7 +1521,7 @@ npm run census:product
 - `PD-webos-099` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/maistack/domain/run/__tests__/RunLauncher.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/maistack/domain/run/__tests__/RunLauncher.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1671,7 +1531,7 @@ npm run census:product
 - `PD-webos-100` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/maistack/domain/sessions/__tests__/MetaWriteQueue.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/maistack/domain/sessions/__tests__/MetaWriteQueue.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1681,7 +1541,7 @@ npm run census:product
 - `PD-webos-101` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/maistack/domain/sessions/SessionManager.edge.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/maistack/domain/sessions/SessionManager.edge.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1691,7 +1551,7 @@ npm run census:product
 - `PD-webos-102` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/maistack/providers/__tests__/useGitState.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/maistack/providers/__tests__/useGitState.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1701,7 +1561,7 @@ npm run census:product
 - `PD-webos-103` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/apps/maistack/providers/__tests__/useGitState2.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/apps/maistack/providers/__tests__/useGitState2.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1711,7 +1571,7 @@ npm run census:product
 - `PD-webos-104` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/middleware/__tests__/auth-middleware.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/middleware/__tests__/auth-middleware.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1721,7 +1581,7 @@ npm run census:product
 - `PD-webos-105` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/__tests__/graceful-shutdown.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/__tests__/graceful-shutdown.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1731,7 +1591,7 @@ npm run census:product
 - `PD-webos-106` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/__tests__/rate-limiter.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/__tests__/rate-limiter.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1741,7 +1601,7 @@ npm run census:product
 - `PD-webos-107` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/__tests__/timeout-middleware.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/__tests__/timeout-middleware.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1751,7 +1611,7 @@ npm run census:product
 - `PD-webos-108` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/__tests__/vite-fs-plugin.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/__tests__/vite-fs-plugin.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1761,7 +1621,7 @@ npm run census:product
 - `PD-webos-109` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/__tests__/vite-github-plugin.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/__tests__/vite-github-plugin.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1771,7 +1631,7 @@ npm run census:product
 - `PD-webos-110` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/server/middleware/__tests__/jwt-auth.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/server/middleware/__tests__/jwt-auth.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1781,7 +1641,7 @@ npm run census:product
 - `PD-webos-111` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/services/__tests__/CsrfService.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/services/__tests__/CsrfService.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1791,7 +1651,7 @@ npm run census:product
 - `PD-webos-112` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/services/__tests__/MaisPathService.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/services/__tests__/MaisPathService.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1801,7 +1661,7 @@ npm run census:product
 - `PD-webos-113` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/services/__tests__/MetricsService.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/services/__tests__/MetricsService.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1811,7 +1671,7 @@ npm run census:product
 - `PD-webos-114` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/services/__tests__/SettingsService.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/services/__tests__/SettingsService.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1821,7 +1681,7 @@ npm run census:product
 - `PD-webos-115` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/shell/desktop/__tests__/DesktopConfigService.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/shell/desktop/__tests__/DesktopConfigService.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1831,7 +1691,7 @@ npm run census:product
 - `PD-webos-116` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/tests/security/auth-matrix.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/tests/security/auth-matrix.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
@@ -1841,41 +1701,11 @@ npm run census:product
 - `PD-webos-117` | `P1` | `open` | `validated-live` | `test`
   Ruta: `webos/src/vfs/__tests__/VirtualFileSystem.test.ts`
   Evidencia: `cd webos && npm run test:run -- --reporter=dot` -> webos/src/vfs/__tests__/VirtualFileSystem.test.ts aparece en la salida de fallo de Vitest
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/09-webos_test_run.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stderr.log`, `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/09-webos_test_run.stdout.log`
   Impacto: mantiene regresiones abiertas en la suite automatizada del dominio.
   Fix rapido: Corregir el primer assertion roto y volver a ejecutar el archivo afectado.
   Fix correcto: Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.
   Prueba de cierre: cd webos && npm run test:run -- --reporter=dot
-
-<a id="pd-agent-lab-014"></a>
-- `PD-agent-lab-014` | `P1` | `open` | `validated-live` | `security`
-  Ruta: `agent-lab/package-lock.json`
-  Evidencia: `cd agent-lab && npm audit --audit-level=high --json` -> devalue -> moderate; fixAvailable=true; via=devalue has prototype pollution in devalue.parse and devalue.unflatten, Sveltejs devalue's `devalue.parse` and `devalue.unflatten` emit objects with `__proto__` own properties
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/18-agent_lab_npm_audit.stdout.log`
-  Impacto: mantiene exposición supply-chain y bloquea sign-off enterprise mientras el gate de seguridad siga rojo.
-  Fix rapido: Actualizar devalue o la cadena transitiva hasta una versión parchada y regenerar lockfile.
-  Fix correcto: Cerrar la CVE con actualización compatible, validar regresión y mantener el audit en verde en CI.
-  Prueba de cierre: cd agent-lab && npm audit --audit-level=high --json
-
-<a id="pd-agent-lab-015"></a>
-- `PD-agent-lab-015` | `P1` | `open` | `validated-static` | `security`
-  Ruta: `agent-lab/server/capabilities/eval-api/service.js`
-  Lineas: 27
-  Evidencia: `static runtime pattern scan` -> execSync con template literal en 27: staticData = execSync(`node ${scriptPath} --output json`, {
-  Impacto: mantiene shelling por string en superficie de runtime y aumenta riesgo de quoting roto o evolución insegura.
-  Fix rapido: Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.
-  Fix correcto: Mover la ejecución a un adapter de proceso seguro con validación de argumentos y timeout común.
-  Prueba de cierre: Static scan sin `execSync` interpolado en runtime productivo
-
-<a id="pd-agent-lab-016"></a>
-- `PD-agent-lab-016` | `P1` | `open` | `validated-static` | `security`
-  Ruta: `agent-lab/server/capabilities/rsi-api/service.js`
-  Lineas: 59
-  Evidencia: `static runtime pattern scan` -> execSync con template literal en 59: staticDiag = execSync(`node ${scriptPath} --diagnose-only --all-eligible`, {
-  Impacto: mantiene shelling por string en superficie de runtime y aumenta riesgo de quoting roto o evolución insegura.
-  Fix rapido: Reemplazar `execSync` por `spawnSync`/`spawn` con `args[]` explícitos.
-  Fix correcto: Mover la ejecución a un adapter de proceso seguro con validación de argumentos y timeout común.
-  Prueba de cierre: Static scan sin `execSync` interpolado en runtime productivo
 
 ### P2
 
@@ -1884,7 +1714,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/FileExplorer.svelte`
   Lineas: 23:35, 23:46
   Evidencia: `cd webos && npm run check` -> Warn en 23:35, 23:46 -> This reference only captures the initial value of `props`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -1895,7 +1725,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/Sidebar.svelte`
   Lineas: 288:5
   Evidencia: `cd webos && npm run check` -> Warn en 288:5 -> Unused CSS selector ".sidebar-item"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1906,7 +1736,7 @@ npm run census:product
   Ruta: `webos/src/apps/file-explorer/Sidebar.svelte`
   Lineas: 288:20
   Evidencia: `cd webos && npm run check` -> Warn en 288:20 -> Unused CSS selector ".nav-item"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1917,7 +1747,7 @@ npm run census:product
   Ruta: `webos/src/apps/image-viewer/ImageViewer.svelte`
   Lineas: 17:40
   Evidencia: `cd webos && npm run check` -> Warn en 17:40 -> This reference only captures the initial value of `imageList`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -1928,7 +1758,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/AgentObservatory.svelte`
   Lineas: 433:3, 446:5
   Evidencia: `cd webos && npm run check` -> Warn en 433:3, 446:5 -> Unused CSS selector ".spinner"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1939,7 +1769,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/PlanAnalytics.svelte`
   Lineas: 300:3
   Evidencia: `cd webos && npm run check` -> Warn en 300:3 -> Unused CSS selector ".state-msg"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1950,7 +1780,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/PlanList.svelte`
   Lineas: 52:28
   Evidencia: `cd webos && npm run check` -> Warn en 52:28 -> This reference only captures the initial value of `plans`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -1961,7 +1791,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/PlanList.svelte`
   Lineas: 52:35
   Evidencia: `cd webos && npm run check` -> Warn en 52:35 -> This reference only captures the initial value of `onRefresh`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -1972,7 +1802,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/PlanMetrics.svelte`
   Lineas: 262:5
   Evidencia: `cd webos && npm run check` -> Warn en 262:5 -> Unused CSS selector ".sk-block"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1983,7 +1813,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/RemediationCoPilot.svelte`
   Lineas: 147:3
   Evidencia: `cd webos && npm run check` -> Warn en 147:3 -> Unused CSS selector ".state-msg"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -1994,7 +1824,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/MaisDashboard.svelte`
   Lineas: 20:22
   Evidencia: `cd webos && npm run check` -> Warn en 20:22 -> This reference only captures the initial value of `bus`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -2005,7 +1835,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/widgets/AgentUsageDonut.svelte`
   Lineas: 182:3
   Evidencia: `cd webos && npm run check` -> Warn en 182:3 -> Unused CSS selector ".state-msg"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2016,7 +1846,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/widgets/CostWidget.svelte`
   Lineas: 141:3
   Evidencia: `cd webos && npm run check` -> Warn en 141:3 -> Unused CSS selector ".state-msg"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2027,7 +1857,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/GitCommitPanel.svelte`
   Lineas: 10:29
   Evidencia: `cd webos && npm run check` -> Warn en 10:29 -> This reference only captures the initial value of `message`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -2038,7 +1868,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-backdrop"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2049,7 +1879,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-panel"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2060,7 +1890,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-header"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2071,7 +1901,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-title"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2082,7 +1912,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-close"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2093,7 +1923,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-close:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2104,7 +1934,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-close:focus-visible"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2115,7 +1945,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-body"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2126,7 +1956,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-optional"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2137,7 +1967,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-key-row"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2148,7 +1978,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-key-input"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2159,7 +1989,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-show-key"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2170,7 +2000,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-show-key:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2181,7 +2011,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-show-key:focus-visible"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2192,7 +2022,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-footer"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2203,7 +2033,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2214,7 +2044,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn--cancel"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2225,7 +2055,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn--cancel:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2236,7 +2066,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn--save"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2247,7 +2077,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn--save:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2258,7 +2088,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-btn:focus-visible"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2269,7 +2099,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-label"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2280,7 +2110,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-input"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2291,7 +2121,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-input:focus"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2302,7 +2132,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderConfigSections.svelte`
   Lineas: 197:8
   Evidencia: `cd webos && npm run check` -> Warn en 197:8 -> Unused CSS selector ".ps-input:focus-visible"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2313,7 +2143,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 22:70
   Evidencia: `cd webos && npm run check` -> Warn en 22:70 -> This reference only captures the initial value of `initialConfig`. Did you mean to reference it inside a derived instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -2324,7 +2154,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-section"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2335,7 +2165,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-section--active"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2346,7 +2176,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-active-section"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2357,7 +2187,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-section-title"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2368,7 +2198,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-section-active-indicator"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2379,7 +2209,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-group"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2390,7 +2220,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-label"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2401,7 +2231,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-label:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2412,7 +2242,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-label--selected"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2423,7 +2253,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-label input[type="radio"]"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2434,7 +2264,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-radio-text"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2445,7 +2275,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-active-badge"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2456,7 +2286,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-toggle-field"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2467,7 +2297,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-toggle-label"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2478,7 +2308,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-toggle-label input[type="checkbox"]"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2489,7 +2319,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-optional"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2500,7 +2330,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-key-row"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2511,7 +2341,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-key-input"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2522,7 +2352,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-show-key"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2533,7 +2363,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-show-key:hover"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2544,7 +2374,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-show-key:focus-visible"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2555,7 +2385,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/ProviderSettings.svelte`
   Lineas: 162:8
   Evidencia: `cd webos && npm run check` -> Warn en 162:8 -> Unused CSS selector ".ps-note"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2566,7 +2396,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/CpuRing.svelte`
   Lineas: 98:5
   Evidencia: `cd webos && npm run check` -> Warn en 98:5 -> Unused CSS selector ".cpu-ring-track"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2577,7 +2407,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/CpuRing.svelte`
   Lineas: 98:22
   Evidencia: `cd webos && npm run check` -> Warn en 98:22 -> Unused CSS selector ".cpu-ring-fill"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2588,7 +2418,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/MemoryBars.svelte`
   Lineas: 168:5
   Evidencia: `cd webos && npm run check` -> Warn en 168:5 -> Unused CSS selector ".memory-bar-fill"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2599,7 +2429,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/SystemMonitor.svelte`
   Lineas: 179:8
   Evidencia: `cd webos && npm run check` -> Warn en 179:8 -> Unused CSS selector ".monitor-tab"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2610,7 +2440,7 @@ npm run census:product
   Ruta: `webos/src/apps/system-monitor/SystemMonitor.svelte`
   Lineas: 179:8
   Evidencia: `cd webos && npm run check` -> Warn en 179:8 -> Unused CSS selector ".section-tab"
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: añade ruido de calidad y dificulta distinguir warnings reales de deuda visual o de mantenimiento.
   Fix rapido: Eliminar el selector muerto o reconectar la clase al markup real.
   Fix correcto: Reducir CSS zombie y añadir revisión de clases usadas/no usadas por componente.
@@ -2621,7 +2451,7 @@ npm run census:product
   Ruta: `webos/src/components/InputDialog.svelte`
   Lineas: 30:27
   Evidencia: `cd webos && npm run check` -> Warn en 30:27 -> This reference only captures the initial value of `defaultValue`. Did you mean to reference it inside a closure instead?
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/07-webos_check.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/07-webos_check.stdout.log`
   Impacto: mantiene warnings de reactividad y puede ocultar capturas de estado no actualizadas.
   Fix rapido: Mover la referencia a una closure reactiva, `onMount` o una derivación estable.
   Fix correcto: Reestructurar la creación del estado para que el ownership y el lifecycle queden explícitos.
@@ -2632,7 +2462,7 @@ npm run census:product
   Ruta: `webos/src/__tests__/acceptance/popover-focus-trap.test.ts`
   Lineas: 98:22
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 98:22 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2643,7 +2473,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes-audit-integration.test.ts`
   Lineas: 62:7, 63:22, 77:9
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 62:7, 63:22, 77:9 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2654,7 +2484,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes-snapshot-integration.test.ts`
   Lineas: 112:9, 97:7, 98:22
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 112:9, 97:7, 98:22 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2665,7 +2495,7 @@ npm run census:product
   Ruta: `webos/src/api/__tests__/token-routes.test.ts`
   Lineas: 43:11, 62:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 43:11, 62:11 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2676,7 +2506,7 @@ npm run census:product
   Ruta: `webos/src/apps/calculator/CalcEngine.ts`
   Lineas: 101:23, 107:19, 75:24, 81:15, 83:17, 85:25, 95:23
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 101:23, 107:19, 75:24, 81:15, 83:17, 85:25 (+1 más) (7 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2687,7 +2517,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts`
   Lineas: 1074:16, 1186:12, 1187:12, 218:14, 219:14, 222:14, 223:14, 257:14, 258:14, 259:14, 260:14, 261:14, 282:14, 297:14, 394:14, 682:14, 683:14, 684:14, 685:14, 686:14, 687:14, 688:14, 700:14, 701:14, 702:14, 706:14, 707:14, 708:14, 720:14, 784:14, 786:14, 787:14, 799:14, 811:14, 852:14, 905:14, 934:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 1074:16, 1186:12, 1187:12, 218:14, 219:14, 222:14 (+31 más) (37 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2698,7 +2528,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-audit/MaisAudit.svelte`
   Lineas: 77:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 77:12 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2709,7 +2539,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/components/AgentRoster.svelte`
   Lineas: 209:22
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 209:22 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2720,7 +2550,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/MaisDashboard.svelte`
   Lineas: 29:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 29:12 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2731,7 +2561,7 @@ npm run census:product
   Ruta: `webos/src/apps/mais-dashboard/widgets/AgentUsageDonut.svelte`
   Lineas: 48:24, 48:46
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 48:24, 48:46 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2742,7 +2572,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/__tests__/FileTreeActions.test.ts`
   Lineas: 528:31
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 528:31 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2753,7 +2583,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/components/__tests__/MessageBubble.edit.test.ts`
   Lineas: 134:5
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 134:5 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2764,7 +2594,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/chat/ChatEngine.ts`
   Lineas: 575:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 575:14 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2775,7 +2605,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/chat/EngineEventProcessor.ts`
   Lineas: 150:53
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 150:53 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2786,7 +2616,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/context/__tests__/ContextUsageExtractor.test.ts`
   Lineas: 60:14, 61:14, 62:14, 63:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 60:14, 61:14, 62:14, 63:14 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2797,7 +2627,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/filetree/useFileTreeInteractions.ts`
   Lineas: 29:22
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 29:22 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2808,7 +2638,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/sessions/__tests__/SessionOrchestrator.test.ts`
   Lineas: 106:17, 118:17, 141:17, 155:17, 179:17, 191:17, 255:17, 344:17, 358:17, 370:17, 382:17, 394:17, 411:17, 426:17, 440:17, 475:17, 492:17, 62:17, 86:17
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 106:17, 118:17, 141:17, 155:17, 179:17, 191:17 (+13 más) (19 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2819,7 +2649,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/sessions/SessionManager.edge.test.ts`
   Lineas: 106:14, 107:14, 108:14, 128:14, 157:14, 158:14, 187:14, 188:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 106:14, 107:14, 108:14, 128:14, 157:14, 158:14 (+2 más) (8 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2830,7 +2660,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/sessions/SessionManager.test.ts`
   Lineas: 245:14, 246:14, 247:14, 260:14, 385:14, 386:14, 403:14, 412:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 245:14, 246:14, 247:14, 260:14, 385:14, 386:14 (+2 más) (8 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2841,7 +2671,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/shared/__tests__/ToolMetaNormalizer.test.ts`
   Lineas: 58:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 58:12 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2852,7 +2682,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/state/__tests__/useProjectHealth.test.ts`
   Lineas: 122:14, 123:14, 138:14, 35:14, 36:14, 37:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 122:14, 123:14, 138:14, 35:14, 36:14, 37:14 (6 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2863,7 +2693,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/tabs/__tests__/ForkHappyPath.test.ts`
   Lineas: 135:12, 184:12, 185:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 135:12, 184:12, 185:12 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2874,7 +2704,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/tabs/__tests__/TabManager.test.ts`
   Lineas: 103:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 103:21 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2885,7 +2715,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/domain/useMaiStackEffects.ts`
   Lineas: 188:27
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 188:27 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2896,7 +2726,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/e2e/maistack.spec.ts`
   Lineas: 108:12, 42:12, 87:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 108:12, 42:12, 87:12 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2907,7 +2737,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/MaiStack.svelte`
   Lineas: 312:12, 611:39
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 312:12, 611:39 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2918,7 +2748,7 @@ npm run census:product
   Ruta: `webos/src/apps/maistack/services/__tests__/file-operations.test.ts`
   Lineas: 352:14, 353:14, 354:14, 364:14, 365:14, 366:14, 378:14, 379:14, 380:14, 594:20, 595:31, 610:20, 611:31, 626:20, 627:31, 642:20, 643:31
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 352:14, 353:14, 354:14, 364:14, 365:14, 366:14 (+11 más) (17 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2929,7 +2759,7 @@ npm run census:product
   Ruta: `webos/src/apps/preferences/__tests__/PreferenceDomain.test.ts`
   Lineas: 106:12, 115:12, 124:12, 125:12, 146:12, 155:12, 164:12, 178:12, 179:12, 188:12, 189:12, 203:12, 204:12, 216:12, 217:12, 218:12, 225:12, 226:12, 233:12, 234:12, 248:12, 249:12, 250:12, 283:14, 292:14, 293:14, 300:14, 310:14, 317:14, 318:14, 79:12, 88:12, 97:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 106:12, 115:12, 124:12, 125:12, 146:12, 155:12 (+27 más) (33 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2940,7 +2770,7 @@ npm run census:product
   Ruta: `webos/src/apps/text-editor/__tests__/UndoManager.test.ts`
   Lineas: 103:14, 104:14, 112:14, 113:14, 114:14, 115:14, 130:14, 203:14, 51:21, 52:14, 71:14, 72:14, 81:14, 82:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 103:14, 104:14, 112:14, 113:14, 114:14, 115:14 (+8 más) (14 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2951,7 +2781,7 @@ npm run census:product
   Ruta: `webos/src/apps/text-editor/TextEditor.svelte`
   Lineas: 368:35
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 368:35 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2962,7 +2792,7 @@ npm run census:product
   Ruta: `webos/src/ipc/EventBus.ts`
   Lineas: 49:24, 69:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 49:24, 69:21 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2973,7 +2803,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-audit-plugin.test.ts`
   Lineas: 1045:27, 163:21, 195:21, 282:29, 381:25, 395:24, 415:21, 486:27, 497:24, 546:27, 569:21, 588:21, 603:21, 619:21, 692:27, 702:27, 769:27, 776:27, 848:27, 862:27, 869:27, 895:21, 968:25, 978:27
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 1045:27, 163:21, 195:21, 282:29, 381:25, 395:24 (+18 más) (24 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2984,7 +2814,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-fs-plugin.test.ts`
   Lineas: 175:12, 183:12, 184:12, 209:11, 233:11, 260:11, 287:11, 324:11, 350:11, 378:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 175:12, 183:12, 184:12, 209:11, 233:11, 260:11 (+4 más) (10 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -2995,7 +2825,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-github-plugin.test.ts`
   Lineas: 199:11, 221:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 199:11, 221:11 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3006,7 +2836,7 @@ npm run census:product
   Ruta: `webos/src/server/__tests__/vite-health-plugin.test.ts`
   Lineas: 114:21, 61:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 114:21, 61:21 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3017,7 +2847,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts`
   Lineas: 110:14, 111:14, 112:14, 113:14, 121:14, 122:14, 134:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 110:14, 111:14, 112:14, 113:14, 121:14, 122:14 (+1 más) (7 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3028,7 +2858,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/filesystem-read/router.ts`
   Lineas: 106:23
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 106:23 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3039,7 +2869,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/oauth/__tests__/oauth.test.ts`
   Lineas: 212:14, 213:14, 254:14, 297:14, 298:14, 316:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 212:14, 213:14, 254:14, 297:14, 298:14, 316:14 (6 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3050,7 +2880,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/oauth/token-store.ts`
   Lineas: 209:5
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 209:5 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3061,7 +2891,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/shell-exec/router.ts`
   Lineas: 16:43
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 16:43 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3072,7 +2902,7 @@ npm run census:product
   Ruta: `webos/src/server/capabilities/shell-stream/router.ts`
   Lineas: 18:43
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 18:43 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3083,7 +2913,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/jwt-auth.ts`
   Lineas: 240:39
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 240:39 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3094,7 +2924,7 @@ npm run census:product
   Ruta: `webos/src/server/middleware/rate-limiter.ts`
   Lineas: 207:21, 247:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 207:21, 247:20 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3105,7 +2935,7 @@ npm run census:product
   Ruta: `webos/src/server/redis-client.ts`
   Lineas: 165:9, 196:9, 217:9, 238:9, 259:9
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 165:9, 196:9, 217:9, 238:9, 259:9 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3116,7 +2946,7 @@ npm run census:product
   Ruta: `webos/src/server/vite-audit-plugin.ts`
   Lineas: 207:7, 208:9, 225:11
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 207:7, 208:9, 225:11 (3 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3127,7 +2957,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/CsrfService.test.ts`
   Lineas: 194:23, 216:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 194:23, 216:24 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3138,7 +2968,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/LauncherService.test.ts`
   Lineas: 14:7
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 14:7 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3149,7 +2979,7 @@ npm run census:product
   Ruta: `webos/src/services/__tests__/NotificationService.test.ts`
   Lineas: 13:7
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 13:7 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3160,7 +2990,7 @@ npm run census:product
   Ruta: `webos/src/services/AudioService.ts`
   Lineas: 83:17, 84:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 83:17, 84:20 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3171,7 +3001,7 @@ npm run census:product
   Ruta: `webos/src/shell/__tests__/TopPanelPopovers.test.ts`
   Lineas: 111:20, 126:17
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 111:20, 126:17 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3182,7 +3012,7 @@ npm run census:product
   Ruta: `webos/src/shell/__tests__/Wallpaper.test.ts`
   Lineas: 14:7
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 14:7 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3193,7 +3023,7 @@ npm run census:product
   Ruta: `webos/src/shell/desktop/DesktopIconDragController.ts`
   Lineas: 181:19
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 181:19 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3204,7 +3034,7 @@ npm run census:product
   Ruta: `webos/src/shell/PopoverManager.ts`
   Lineas: 57:42
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 57:42 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3215,7 +3045,7 @@ npm run census:product
   Ruta: `webos/src/shell/TopPanel.ts`
   Lineas: 162:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 162:25 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3226,7 +3056,7 @@ npm run census:product
   Ruta: `webos/src/tests/security/auth-matrix.test.ts`
   Lineas: 144:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 144:12 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3237,7 +3067,7 @@ npm run census:product
   Ruta: `webos/src/tests/security/filesystem-policy.test.ts`
   Lineas: 138:12, 72:12, 73:12, 74:12, 95:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 138:12, 72:12, 73:12, 74:12, 95:12 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3248,7 +3078,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/IDBAdapter.test.ts`
   Lineas: 41:26, 56:25, 65:26, 97:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 41:26, 56:25, 65:26, 97:21 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3259,7 +3089,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/LocalStorageAdapter.test.ts`
   Lineas: 146:21, 35:26, 50:25, 59:26, 92:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 146:21, 35:26, 50:25, 59:26, 92:21 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3270,7 +3100,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/MemoryAdapter.test.ts`
   Lineas: 100:21, 119:14, 128:21, 157:7, 160:14, 169:14, 20:25, 29:25, 40:21, 56:14, 57:14, 62:14, 88:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 100:21, 119:14, 128:21, 157:7, 160:14, 169:14 (+7 más) (13 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3281,7 +3111,7 @@ npm run census:product
   Ruta: `webos/src/vfs/__tests__/ServerAdapter.test.ts`
   Lineas: 50:25
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 50:25 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3292,7 +3122,7 @@ npm run census:product
   Ruta: `webos/src/vfs/IDBAdapter.ts`
   Lineas: 196:27, 207:27, 218:27, 230:27
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 196:27, 207:27, 218:27, 230:27 (4 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3303,7 +3133,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/DragController.test.ts`
   Lineas: 175:24
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 175:24 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3314,7 +3144,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/ResizeController.test.ts`
   Lineas: 118:22, 149:23, 158:14, 169:23, 178:14, 179:14, 190:23, 199:14, 210:23, 219:14, 220:14, 231:24, 240:14, 241:14, 252:23, 261:14, 270:23, 279:14, 290:23
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 118:22, 149:23, 158:14, 169:23, 178:14, 179:14 (+13 más) (19 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3325,7 +3155,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/SnapZoneManager.test.ts`
   Lineas: 116:14, 129:14, 65:14, 78:14, 91:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 116:14, 129:14, 65:14, 78:14, 91:14 (5 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3336,7 +3166,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/StateStore.test.ts`
   Lineas: 60:14, 69:14
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 60:14, 69:14 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3347,7 +3177,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/WindowManager.full.test.ts`
   Lineas: 160:14, 206:21, 219:21, 247:21, 273:23, 277:22, 281:18, 289:19, 318:21, 331:21, 344:21, 359:21, 404:21, 429:35, 433:22, 437:14, 438:14, 462:29, 464:21, 489:21, 536:21, 554:21
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 160:14, 206:21, 219:21, 247:21, 273:23, 277:22 (+16 más) (22 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3358,7 +3188,7 @@ npm run census:product
   Ruta: `webos/src/wm/__tests__/WindowManager.test.ts`
   Lineas: 43:12, 45:12
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 43:12, 45:12 (2 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3369,7 +3199,7 @@ npm run census:product
   Ruta: `webos/src/wm/ResizeController.ts`
   Lineas: 102:20
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 102:20 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3380,7 +3210,7 @@ npm run census:product
   Ruta: `webos/src/wm/WindowManager.ts`
   Lineas: 165:22
   Evidencia: `cd webos && npm run lint -- --format json` -> @typescript-eslint/no-non-null-assertion en 165:22 (1 ocurrencia(s))
-  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z/08-webos_lint.stdout.log`
+  Artefactos: `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z/08-webos_lint.stdout.log`
   Impacto: mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.
   Fix rapido: Resolver la violación de ESLint @typescript-eslint/no-non-null-assertion en las líneas reportadas.
   Fix correcto: Alinear el archivo con las reglas del stack y dejar el lint de ese archivo a cero.
@@ -3462,14 +3292,11 @@ npm run census:product
 
 ### security
 
-- [`PD-agent-lab-001`](#pd-agent-lab-001) | `P0` | `security` | `agent-lab/package-lock.json` | undici: high vulnerability
-- [`PD-agent-lab-014`](#pd-agent-lab-014) | `P1` | `security` | `agent-lab/package-lock.json` | devalue: moderate vulnerability
-- [`PD-agent-lab-015`](#pd-agent-lab-015) | `P1` | `security` | `agent-lab/server/capabilities/eval-api/service.js` | Interpolación shell por string en runtime
-- [`PD-agent-lab-016`](#pd-agent-lab-016) | `P1` | `security` | `agent-lab/server/capabilities/rsi-api/service.js` | Interpolación shell por string en runtime
+- Sin hallazgos en este tipo.
 
 ### ci
 
-- Sin hallazgos en este tipo.
+- [`PD-claude-002`](#pd-claude-002) | `P0` | `ci` | `.claude/core/scripts/hardening/policy-portfolio-sync.js` | .claude policy portfolio sync no está verde
 
 ### build
 
@@ -3781,20 +3608,6 @@ npm run census:product
 - [`PD-webos-006`](#pd-webos-006) | `P0` | `e2e` | `webos/e2e/dashboard-full.spec.ts` | E2E roto en dashboard-full.spec.ts
 - [`PD-webos-007`](#pd-webos-007) | `P0` | `e2e` | `webos/e2e/desktop-features.spec.ts` | E2E roto en desktop-features.spec.ts
 - [`PD-webos-008`](#pd-webos-008) | `P0` | `e2e` | `webos/e2e/fork-tabs.spec.ts` | E2E roto en fork-tabs.spec.ts
-- [`PD-webos-009`](#pd-webos-009) | `P0` | `e2e` | `webos/e2e/github-api.spec.ts` | E2E roto en github-api.spec.ts
-- [`PD-webos-298`](#pd-webos-298) | `P0` | `e2e` | `webos/e2e/github-audit.spec.ts` | E2E roto en github-audit.spec.ts
-- [`PD-agent-lab-002`](#pd-agent-lab-002) | `P0` | `e2e` | `agent-lab/e2e/01-app-boot.spec.ts` | E2E roto en 01-app-boot.spec.ts
-- [`PD-agent-lab-003`](#pd-agent-lab-003) | `P0` | `e2e` | `agent-lab/e2e/02-api-contracts.spec.ts` | E2E roto en 02-api-contracts.spec.ts
-- [`PD-agent-lab-004`](#pd-agent-lab-004) | `P0` | `e2e` | `agent-lab/e2e/03-control-panel.spec.ts` | E2E roto en 03-control-panel.spec.ts
-- [`PD-agent-lab-005`](#pd-agent-lab-005) | `P0` | `e2e` | `agent-lab/e2e/04-score-matrix.spec.ts` | E2E roto en 04-score-matrix.spec.ts
-- [`PD-agent-lab-006`](#pd-agent-lab-006) | `P0` | `e2e` | `agent-lab/e2e/05-agent-selection.spec.ts` | E2E roto en 05-agent-selection.spec.ts
-- [`PD-agent-lab-007`](#pd-agent-lab-007) | `P0` | `e2e` | `agent-lab/e2e/06-iter-status.spec.ts` | E2E roto en 06-iter-status.spec.ts
-- [`PD-agent-lab-008`](#pd-agent-lab-008) | `P0` | `e2e` | `agent-lab/e2e/07-regression-alert.spec.ts` | E2E roto en 07-regression-alert.spec.ts
-- [`PD-agent-lab-009`](#pd-agent-lab-009) | `P0` | `e2e` | `agent-lab/e2e/08-rsi-history.spec.ts` | E2E roto en 08-rsi-history.spec.ts
-- [`PD-agent-lab-010`](#pd-agent-lab-010) | `P0` | `e2e` | `agent-lab/e2e/09-terminal-pane.spec.ts` | E2E roto en 09-terminal-pane.spec.ts
-- [`PD-agent-lab-011`](#pd-agent-lab-011) | `P0` | `e2e` | `agent-lab/e2e/10-sse-integration.spec.ts` | E2E roto en 10-sse-integration.spec.ts
-- [`PD-agent-lab-012`](#pd-agent-lab-012) | `P0` | `e2e` | `agent-lab/e2e/11-running-state.spec.ts` | E2E roto en 11-running-state.spec.ts
-- [`PD-agent-lab-013`](#pd-agent-lab-013) | `P0` | `e2e` | `agent-lab/e2e/12-accessibility.spec.ts` | E2E roto en 12-accessibility.spec.ts
 
 ### contract
 
@@ -3851,24 +3664,7 @@ npm run census:product
 - [`PD-webos-006`](#pd-webos-006) | `P0` | `webos/e2e/dashboard-full.spec.ts` | E2E roto en dashboard-full.spec.ts
 - [`PD-webos-007`](#pd-webos-007) | `P0` | `webos/e2e/desktop-features.spec.ts` | E2E roto en desktop-features.spec.ts
 - [`PD-webos-008`](#pd-webos-008) | `P0` | `webos/e2e/fork-tabs.spec.ts` | E2E roto en fork-tabs.spec.ts
-- [`PD-webos-009`](#pd-webos-009) | `P0` | `webos/e2e/github-api.spec.ts` | E2E roto en github-api.spec.ts
-- [`PD-webos-298`](#pd-webos-298) | `P0` | `webos/e2e/github-audit.spec.ts` | E2E roto en github-audit.spec.ts
-- [`PD-agent-lab-001`](#pd-agent-lab-001) | `P0` | `agent-lab/package-lock.json` | undici: high vulnerability
-- [`PD-agent-lab-002`](#pd-agent-lab-002) | `P0` | `agent-lab/e2e/01-app-boot.spec.ts` | E2E roto en 01-app-boot.spec.ts
-- [`PD-agent-lab-003`](#pd-agent-lab-003) | `P0` | `agent-lab/e2e/02-api-contracts.spec.ts` | E2E roto en 02-api-contracts.spec.ts
-- [`PD-agent-lab-004`](#pd-agent-lab-004) | `P0` | `agent-lab/e2e/03-control-panel.spec.ts` | E2E roto en 03-control-panel.spec.ts
-- [`PD-agent-lab-005`](#pd-agent-lab-005) | `P0` | `agent-lab/e2e/04-score-matrix.spec.ts` | E2E roto en 04-score-matrix.spec.ts
-- [`PD-agent-lab-006`](#pd-agent-lab-006) | `P0` | `agent-lab/e2e/05-agent-selection.spec.ts` | E2E roto en 05-agent-selection.spec.ts
-- [`PD-agent-lab-007`](#pd-agent-lab-007) | `P0` | `agent-lab/e2e/06-iter-status.spec.ts` | E2E roto en 06-iter-status.spec.ts
-- [`PD-agent-lab-008`](#pd-agent-lab-008) | `P0` | `agent-lab/e2e/07-regression-alert.spec.ts` | E2E roto en 07-regression-alert.spec.ts
-- [`PD-agent-lab-009`](#pd-agent-lab-009) | `P0` | `agent-lab/e2e/08-rsi-history.spec.ts` | E2E roto en 08-rsi-history.spec.ts
-- [`PD-agent-lab-010`](#pd-agent-lab-010) | `P0` | `agent-lab/e2e/09-terminal-pane.spec.ts` | E2E roto en 09-terminal-pane.spec.ts
-- [`PD-agent-lab-011`](#pd-agent-lab-011) | `P0` | `agent-lab/e2e/10-sse-integration.spec.ts` | E2E roto en 10-sse-integration.spec.ts
-- [`PD-agent-lab-012`](#pd-agent-lab-012) | `P0` | `agent-lab/e2e/11-running-state.spec.ts` | E2E roto en 11-running-state.spec.ts
-- [`PD-agent-lab-013`](#pd-agent-lab-013) | `P0` | `agent-lab/e2e/12-accessibility.spec.ts` | E2E roto en 12-accessibility.spec.ts
-- [`PD-agent-lab-014`](#pd-agent-lab-014) | `P1` | `agent-lab/package-lock.json` | devalue: moderate vulnerability
-- [`PD-agent-lab-015`](#pd-agent-lab-015) | `P1` | `agent-lab/server/capabilities/eval-api/service.js` | Interpolación shell por string en runtime
-- [`PD-agent-lab-016`](#pd-agent-lab-016) | `P1` | `agent-lab/server/capabilities/rsi-api/service.js` | Interpolación shell por string en runtime
+- [`PD-claude-002`](#pd-claude-002) | `P0` | `.claude/core/scripts/hardening/policy-portfolio-sync.js` | .claude policy portfolio sync no está verde
 
 ## Waivers Justificados
 
@@ -3878,6 +3674,7 @@ npm run census:product
 
 | Run | Generado | Hallazgos | P0 | P1 | P2 | P3 |
 |---|---|---:|---:|---:|---:|---:|
+| `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T09-29-37-071Z` | 2026-03-24T09:44:37.491Z | 297 | 9 | 144 | 138 | 6 |
 | `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-40-48-122Z` | 2026-03-24T08:59:19.820Z | 314 | 23 | 147 | 138 | 6 |
 | `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T08-20-29-145Z` | 2026-03-24T08:39:18.739Z | 313 | 22 | 147 | 138 | 6 |
 | `docs/audits/enterprise-repo/evidence/product-census-runs/2026-03-24T07-52-11-019Z` | 2026-03-24T08:10:55.245Z | 316 | 24 | 149 | 137 | 6 |

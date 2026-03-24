@@ -6,6 +6,7 @@ import {
   mockEvalRunFailure,
 } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('11 - Running state (try/finally safety)', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,6 +19,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
     await mockEvalRun(page);
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL and wait for the POST to finish
     await page.locator(SEL.btnRunEval).click();
@@ -33,6 +35,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
     await mockRsiRun(page);
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RSI CYCLE
     await page.locator(SEL.btnRsiCycle).click();
@@ -48,6 +51,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
     await mockEvalRunFailure(page);
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL which will receive an error response
     await page.locator(SEL.btnRunEval).click();
@@ -73,6 +77,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
 
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL — route is stalled, running=true is set synchronously
     await page.locator(SEL.btnRunEval).click();
@@ -101,6 +106,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
 
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: trigger the RUN EVAL action
     await page.locator(SEL.btnRunEval).click();
