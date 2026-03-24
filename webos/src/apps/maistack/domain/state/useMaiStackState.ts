@@ -6,6 +6,7 @@ import type { Message } from '../chat/Message';
 import type { SessionMeta } from '../sessions/SessionManager';
 import type { SendOptions } from '../providers/ProviderAdapter';
 import type { ProviderConfig } from '../../providers/ProviderFactory';
+import { needsPlanModeTransition, getPlanModePrompt, getExitPlanModePrompt } from '../permissions/PermissionMode';
 import { defaultProviderConfig } from '../../providers/ProviderFactory';
 import { SettingsService } from '../../../../services/SettingsService';
 import { randomUUID } from '../../utils/uuid';
@@ -57,9 +58,13 @@ export function buildSendOptions(
 
   if (activeMeta.claudeSessionId) {
     opts.resumeId = activeMeta.claudeSessionId;
-    // Mode changed since session was created/last forked -> fork to apply new mode
-    if (activeMeta.permissionMode && activeMeta.permissionMode !== currentPermissionMode) {
-      opts.forkSession = true;
+    // No fork on mode change — --permission-mode is per-invocation in --print mode.
+    // Plan mode transitions use native EnterPlanMode/ExitPlanMode via --append-system-prompt.
+    const transition = needsPlanModeTransition(activeMeta.permissionMode, currentPermissionMode);
+    if (transition === 'enter') {
+      opts.appendSystemPrompt = getPlanModePrompt();
+    } else if (transition === 'exit') {
+      opts.appendSystemPrompt = getExitPlanModePrompt();
     }
   }
 
