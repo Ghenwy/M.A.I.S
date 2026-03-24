@@ -1,21 +1,63 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { LauncherService } from '../LauncherService';
-import type { EventBus } from '../../ipc/types';
+import type { EventBus, OSEvents } from '../../ipc/types';
 import type { AppManifest } from '../../apps/types';
 
-function makeEventBus(): EventBus {
-  const handlers: Map<string, Array<(data: unknown) => void>> = new Map();
+type EventHandlers = {
+  [K in keyof OSEvents]?: Array<(data: OSEvents[K]) => void>;
+};
+
+interface EventBusHarness {
+  bus: EventBus;
+  emitEvent<K extends keyof OSEvents>(event: K, data: OSEvents[K]): void;
+}
+
+function getHandlers<K extends keyof OSEvents>(
+  handlers: EventHandlers,
+  event: K
+): Array<(data: OSEvents[K]) => void> {
+  const existing = handlers[event];
+  if (existing) {
+    return existing as Array<(data: OSEvents[K]) => void>;
+  }
+
+  const created: Array<(data: OSEvents[K]) => void> = [];
+  handlers[event] = created as EventHandlers[K];
+  return created;
+}
+
+function makeEventBusHarness(): EventBusHarness {
+  const handlers: EventHandlers = {};
+
+  const emitImpl: EventBus['emit'] = (event, data) => {
+    const listeners = handlers[event] as Array<(payload: OSEvents[typeof event]) => void> | undefined;
+    listeners?.forEach((handler) => handler(data));
+  };
+
+  const onImpl: EventBus['on'] = (event, handler) => {
+    const listeners = getHandlers(handlers, event);
+    listeners.push(handler);
+    return () => {
+      const index = listeners.indexOf(handler);
+      if (index >= 0) listeners.splice(index, 1);
+    };
+  };
+
+  const onceImpl: EventBus['once'] = (event, handler) => {
+    const unsubscribe = onImpl(event, (data) => {
+      unsubscribe();
+      handler(data);
+    });
+  };
+
   return {
-    emit: vi.fn((event: string, data: unknown) => {
-      (handlers.get(event) ?? []).forEach((h) => h(data));
-    }),
-    on: vi.fn((event: string, handler: (data: unknown) => void) => {
-      if (!handlers.has(event)) handlers.set(event, []);
-      handlers.get(event)!.push(handler);
-      return () => {};
-    }),
-    once: vi.fn(),
-  } as unknown as EventBus;
+    bus: {
+      emit: vi.fn(emitImpl),
+      on: vi.fn(onImpl),
+      once: vi.fn(onceImpl),
+    },
+    emitEvent: emitImpl,
+  };
 }
 
 const sampleManifest: AppManifest = {
@@ -32,9 +74,11 @@ const sampleManifest: AppManifest = {
 
 describe('LauncherService', () => {
   let bus: EventBus;
+  let harness: EventBusHarness;
 
   beforeEach(() => {
-    bus = makeEventBus();
+    harness = makeEventBusHarness();
+    bus = harness.bus;
     // Re-init for each test with fresh bus
     LauncherService.init(bus, [sampleManifest]);
   });
@@ -82,17 +126,17 @@ describe('LauncherService', () => {
     });
 
     it('should reflect opened windows', () => {
-      (bus.emit as unknown as (event: string, data: unknown) => void)('window:open', {
+      harness.emitEvent('window:open', {
         appId: 'terminal', windowId: 'w-001', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-001')).toBe(true);
     });
 
     it('should remove app after window:close', () => {
-      (bus.emit as any)('window:open', {
+      harness.emitEvent('window:open', {
         appId: 'terminal', windowId: 'w-002', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
-      (bus.emit as any)('window:close', { appId: 'terminal', windowId: 'w-002' });
+      harness.emitEvent('window:close', { appId: 'terminal', windowId: 'w-002' });
       expect(LauncherService.getRunning().some((r) => r.windowId === 'w-002')).toBe(false);
     });
   });
@@ -103,7 +147,7 @@ describe('LauncherService', () => {
     });
 
     it('should return true when app is running', () => {
-      (bus.emit as any)('window:open', {
+      harness.emitEvent('window:open', {
         appId: 'terminal', windowId: 'w-003', title: 'Terminal', bounds: { x: 0, y: 0, width: 800, height: 500 },
       });
       expect(LauncherService.isRunning('terminal')).toBe(true);
@@ -121,7 +165,7 @@ describe('LauncherService', () => {
     it('should fire listener on window open event', () => {
       const received: unknown[] = [];
       const unsub = LauncherService.subscribe((list) => received.push(list));
-      (bus.emit as any)('window:open', {
+      harness.emitEvent('window:open', {
         appId: 'terminal', windowId: 'w-004', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
       });
       expect(received.length).toBeGreaterThanOrEqual(2);
@@ -132,7 +176,7 @@ describe('LauncherService', () => {
       const received: unknown[] = [];
       const unsub = LauncherService.subscribe((list) => received.push(list));
       unsub();
-      (bus.emit as any)('window:open', {
+      harness.emitEvent('window:open', {
         appId: 'terminal', windowId: 'w-005', title: 'T', bounds: { x: 0, y: 0, width: 100, height: 100 },
       });
       expect(received).toHaveLength(1);
