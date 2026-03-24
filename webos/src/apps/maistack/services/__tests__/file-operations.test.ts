@@ -26,6 +26,25 @@ vi.mock('../../../../services/CsrfService', () => ({
 import { fetchWithCsrf } from '../../../../services/CsrfService';
 
 describe('file-operations', () => {
+  function expectPresent<T>(value: T | null | undefined, label: string): T {
+    expect(value, label).not.toBeNull();
+    expect(value, label).not.toBeUndefined();
+    return value as T;
+  }
+
+  function expectClipboardEntry() {
+    return expectPresent(getClipboard(), 'Expected clipboard entry');
+  }
+
+  function expectFetchCall(index = 0): [string, RequestInit] {
+    const call = expectPresent(
+      vi.mocked(fetchWithCsrf).mock.calls[index],
+      `Expected fetchWithCsrf call at index ${index}`,
+    );
+    const requestInit = expectPresent(call[1], 'Expected RequestInit for fetchWithCsrf call');
+    return [call[0] as string, requestInit as RequestInit];
+  }
+
   beforeEach(() => {
     // Clear mocks and clipboard before each test
     vi.clearAllMocks();
@@ -345,25 +364,23 @@ describe('file-operations', () => {
     it('should set and retrieve clipboard entry for copy operation', () => {
       // Arrange & Act
       setClipboard('/home/file.txt', 'file.txt', 'copy');
-      const entry = getClipboard();
+      const entry = expectClipboardEntry();
 
       // Assert
-      expect(entry).toBeDefined();
-      expect(entry!.path).toBe('/home/file.txt');
-      expect(entry!.name).toBe('file.txt');
-      expect(entry!.operation).toBe('copy');
+      expect(entry.path).toBe('/home/file.txt');
+      expect(entry.name).toBe('file.txt');
+      expect(entry.operation).toBe('copy');
     });
 
     it('should set and retrieve clipboard entry for cut operation', () => {
       // Arrange & Act
       setClipboard('/home/folder', 'folder', 'cut');
-      const entry = getClipboard();
+      const entry = expectClipboardEntry();
 
       // Assert
-      expect(entry).toBeDefined();
-      expect(entry!.path).toBe('/home/folder');
-      expect(entry!.name).toBe('folder');
-      expect(entry!.operation).toBe('cut');
+      expect(entry.path).toBe('/home/folder');
+      expect(entry.name).toBe('folder');
+      expect(entry.operation).toBe('cut');
     });
 
     it('should overwrite previous clipboard entry', () => {
@@ -372,12 +389,12 @@ describe('file-operations', () => {
 
       // Act
       setClipboard('/new/path', 'new', 'cut');
-      const entry = getClipboard();
+      const entry = expectClipboardEntry();
 
       // Assert
-      expect(entry!.path).toBe('/new/path');
-      expect(entry!.name).toBe('new');
-      expect(entry!.operation).toBe('cut');
+      expect(entry.path).toBe('/new/path');
+      expect(entry.name).toBe('new');
+      expect(entry.operation).toBe('cut');
     });
 
     it('should return null when clipboard is empty', () => {
@@ -591,8 +608,8 @@ describe('file-operations', () => {
       await createFile('/home/', 'test.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
-      const body = JSON.parse(call[1]!.body as string);
+      const [, requestInit] = expectFetchCall();
+      const body = JSON.parse(requestInit.body as string);
       expect(body.path).toBe('/home/test.txt');
     });
 
@@ -607,8 +624,8 @@ describe('file-operations', () => {
       await createFile('/home', 'test.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
-      const body = JSON.parse(call[1]!.body as string);
+      const [, requestInit] = expectFetchCall();
+      const body = JSON.parse(requestInit.body as string);
       expect(body.path).toBe('/home/test.txt');
     });
 
@@ -623,8 +640,8 @@ describe('file-operations', () => {
       await renameItem('/home/docs/file.txt', 'renamed.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
-      const body = JSON.parse(call[1]!.body as string);
+      const [, requestInit] = expectFetchCall();
+      const body = JSON.parse(requestInit.body as string);
       expect(body.newPath).toBe('/home/docs/renamed.txt');
     });
 
@@ -639,8 +656,8 @@ describe('file-operations', () => {
       await renameItem('/file.txt', 'renamed.txt');
 
       // Assert
-      const call = vi.mocked(fetchWithCsrf).mock.calls[0]!;
-      const body = JSON.parse(call[1]!.body as string);
+      const [, requestInit] = expectFetchCall();
+      const body = JSON.parse(requestInit.body as string);
       expect(body.newPath).toBe('/renamed.txt');
     });
   });
