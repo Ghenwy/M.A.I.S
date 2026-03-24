@@ -205,7 +205,8 @@
         event,
         { messages, streamingMessageId, chatError },
         activeSessionId,
-        sessions
+        sessions,
+        permissionMode
       );
 
       messages = newState.messages;

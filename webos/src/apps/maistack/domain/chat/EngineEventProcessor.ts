@@ -29,13 +29,15 @@ export class EngineEventProcessor {
   constructor(private deps: EventProcessorDeps) {}
 
   /**
-   * Process a single ChatEngine event and return new state
+   * Process a single ChatEngine event and return new state.
+   * @param currentPermissionMode - Active permission mode; passed to persist mode changes alongside claudeSessionId.
    */
   processEvent(
     event: ChatEvent,
     currentState: ProcessorState,
     activeSessionId: string | null,
-    sessions: SessionMeta[]
+    sessions: SessionMeta[],
+    currentPermissionMode?: string
   ): ProcessorState {
     switch (event.type) {
       case 'message:start':
@@ -45,7 +47,7 @@ export class EngineEventProcessor {
         return this.handleMessageUpdate(event, currentState);
 
       case 'message:done':
-        this.handleMessageDoneAsync(event, activeSessionId, sessions);
+        this.handleMessageDoneAsync(event, activeSessionId, sessions, currentPermissionMode);
         return this.handleMessageDone(event, currentState);
 
       case 'message:error':
@@ -111,13 +113,15 @@ export class EngineEventProcessor {
   }
 
   /**
-   * Async side effects for message:done (persistence)
-   * Fire-and-forget - don't block state update
+   * Async side effects for message:done (persistence).
+   * Persists claudeSessionId when changed and permissionMode whenever provided.
+   * Fire-and-forget — does not block state update.
    */
   private handleMessageDoneAsync(
     event: ChatEvent,
     activeSessionId: string | null,
-    sessions: SessionMeta[]
+    sessions: SessionMeta[],
+    currentPermissionMode?: string
   ): void {
     if (!event.message || !activeSessionId) {
       return;
@@ -130,23 +134,28 @@ export class EngineEventProcessor {
       this.deps.onPersistenceError?.('save', e);
     });
 
-    // Persist Claude CLI session ID if present or changed (covers auto-retry + fork scenarios).
-    if (event.sessionId) {
-      const idx = sessions.findIndex((s) => s.id === activeSessionId);
-      if (idx !== -1) {
-        const stored = sessions[idx].claudeSessionId;
-        if (!stored || stored !== event.sessionId) {
-          // Re-persist when session ID is new or changed (needed after auto-retry or mode-change fork).
-          const newSessionId = event.sessionId;
-          retryAsync(() =>
-            this.deps.sessionManager.updateMeta(activeSessionId, { claudeSessionId: newSessionId })
-          ).catch((e: unknown) => {
-            console.debug('[EngineEventProcessor] meta update failed after retries:', e);
-            this.deps.onPersistenceError?.('meta-update', e);
-          });
-        }
-      }
-    }
+    // Persist session meta: claudeSessionId and/or permissionMode when changed.
+    const idx = sessions.findIndex((s) => s.id === activeSessionId);
+    if (idx === -1) return;
+
+    const storedSessionId = sessions[idx].claudeSessionId;
+    const storedPermMode = sessions[idx].permissionMode;
+
+    const sessionIdChanged = event.sessionId && (!storedSessionId || storedSessionId !== event.sessionId);
+    const permModeChanged = currentPermissionMode !== undefined && storedPermMode !== currentPermissionMode;
+
+    if (!sessionIdChanged && !permModeChanged) return;
+
+    const updates: Partial<SessionMeta> = {};
+    if (sessionIdChanged) updates.claudeSessionId = event.sessionId!;
+    if (permModeChanged) updates.permissionMode = currentPermissionMode;
+
+    retryAsync(() =>
+      this.deps.sessionManager.updateMeta(activeSessionId, updates)
+    ).catch((e: unknown) => {
+      console.debug('[EngineEventProcessor] meta update failed after retries:', e);
+      this.deps.onPersistenceError?.('meta-update', e);
+    });
   }
 
   private handleError(
