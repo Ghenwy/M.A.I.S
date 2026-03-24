@@ -7,6 +7,12 @@ import type { Message } from '../../domain/chat/Message';
 describe('MessageBubble Edit Button Contract', () => {
   let container: HTMLDivElement;
 
+  function expectPresent<T>(value: T | null | undefined, label: string): T {
+    expect(value, label).not.toBeNull();
+    expect(value, label).not.toBeUndefined();
+    return value as T;
+  }
+
   function createMessage(
     role: 'user' | 'assistant',
     content: string,
@@ -37,17 +43,15 @@ describe('MessageBubble Edit Button Contract', () => {
   }
 
   function enterEditMode(): void {
-    const editBtn = queryEditButton();
-    expect(editBtn).not.toBeNull();
-    editBtn!.click();
+    const editBtn = expectPresent(queryEditButton(), 'Expected edit button');
+    editBtn.click();
     flushSync();
   }
 
   function setTextareaValue(value: string): void {
-    const textarea = queryTextarea();
-    expect(textarea).not.toBeNull();
-    textarea!.value = value;
-    textarea!.dispatchEvent(new Event('input', { bubbles: true }));
+    const textarea = expectPresent(queryTextarea(), 'Expected textarea');
+    textarea.value = value;
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
     flushSync();
   }
 
@@ -70,7 +74,8 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       const editBtn = queryEditButton();
       expect(editBtn).not.toBeNull();
-      expect(editBtn!.getAttribute('aria-label')).toBe('Edit message');
+      const requiredEditButton = expectPresent(editBtn, 'Expected edit button');
+      expect(requiredEditButton.getAttribute('aria-label')).toBe('Edit message');
     });
 
     it('should hide edit button when role=user and streaming=true', () => {
@@ -123,7 +128,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Updated content');
-      querySaveButton()!.click();
+      expectPresent(querySaveButton(), 'Expected save button').click();
       flushSync();
       expect(onEditMessage).toHaveBeenCalledTimes(1);
       const callArgs = onEditMessage.mock.calls[0];
@@ -142,7 +147,7 @@ describe('MessageBubble Edit Button Contract', () => {
         props: { message, streaming: false, onEditMessage, messageIndex: 0 },
       });
       enterEditMode();
-      querySaveButton()!.click();
+      expectPresent(querySaveButton(), 'Expected save button').click();
       flushSync();
       expect(onEditMessage).toHaveBeenCalledWith(0, 'Unchanged text');
     });
@@ -160,7 +165,7 @@ describe('MessageBubble Edit Button Contract', () => {
       const saveBtn = querySaveButton();
       expect(saveBtn).not.toBeNull();
       expect(() => {
-        saveBtn!.click();
+        expectPresent(saveBtn, 'Expected save button').click();
         flushSync();
       }).not.toThrow();
     });
@@ -172,7 +177,7 @@ describe('MessageBubble Edit Button Contract', () => {
         props: { message, streaming: false },
       });
       enterEditMode();
-      querySaveButton()!.click();
+      expectPresent(querySaveButton(), 'Expected save button').click();
       flushSync();
       expect(queryTextarea()).toBeNull();
       expect(queryEditButton()).not.toBeNull();
@@ -189,7 +194,8 @@ describe('MessageBubble Edit Button Contract', () => {
       enterEditMode();
       const textarea = queryTextarea();
       expect(textarea).not.toBeNull();
-      expect(textarea!.value).toBe('Pre-filled content');
+      const requiredTextarea = expectPresent(textarea, 'Expected textarea');
+      expect(requiredTextarea.value).toBe('Pre-filled content');
     });
 
     it('should show save and cancel buttons in edit mode', () => {
@@ -201,8 +207,8 @@ describe('MessageBubble Edit Button Contract', () => {
       enterEditMode();
       expect(querySaveButton()).not.toBeNull();
       expect(queryCancelButton()).not.toBeNull();
-      expect(querySaveButton()!.textContent).toContain('Save');
-      expect(queryCancelButton()!.textContent).toContain('Cancel');
+      expect(expectPresent(querySaveButton(), 'Expected save button').textContent).toContain('Save');
+      expect(expectPresent(queryCancelButton(), 'Expected cancel button').textContent).toContain('Cancel');
     });
 
     it('should exit edit mode and restore edit button after save', () => {
@@ -214,7 +220,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Modified');
-      querySaveButton()!.click();
+      expectPresent(querySaveButton(), 'Expected save button').click();
       flushSync();
       expect(queryTextarea()).toBeNull();
       expect(querySaveButton()).toBeNull();
@@ -232,7 +238,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('This change should be discarded');
-      queryCancelButton()!.click();
+      expectPresent(queryCancelButton(), 'Expected cancel button').click();
       flushSync();
       expect(queryTextarea()).toBeNull();
       expect(queryEditButton()).not.toBeNull();
@@ -247,7 +253,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Modified but cancelled');
-      queryCancelButton()!.click();
+      expectPresent(queryCancelButton(), 'Expected cancel button').click();
       flushSync();
       expect(onEditMessage).not.toHaveBeenCalled();
     });
@@ -260,7 +266,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Temporary garbage');
-      queryCancelButton()!.click();
+      expectPresent(queryCancelButton(), 'Expected cancel button').click();
       flushSync();
       expect(container.textContent || '').toContain('Must survive cancel');
     });
@@ -276,7 +282,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Ctrl+Enter save');
-      const textarea = queryTextarea()!;
+      const textarea = expectPresent(queryTextarea(), 'Expected textarea');
       textarea.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Enter',
@@ -298,7 +304,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Cmd+Enter save');
-      const textarea = queryTextarea()!;
+      const textarea = expectPresent(queryTextarea(), 'Expected textarea');
       textarea.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Enter',
@@ -320,7 +326,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Will be discarded');
-      const textarea = queryTextarea()!;
+      const textarea = expectPresent(queryTextarea(), 'Expected textarea');
       textarea.dispatchEvent(
         new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
       );
@@ -339,7 +345,7 @@ describe('MessageBubble Edit Button Contract', () => {
       });
       enterEditMode();
       setTextareaValue('Newline, not submit');
-      const textarea = queryTextarea()!;
+      const textarea = expectPresent(queryTextarea(), 'Expected textarea');
       textarea.dispatchEvent(
         new KeyboardEvent('keydown', {
           key: 'Enter',
