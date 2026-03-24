@@ -80,8 +80,9 @@ class AudioServiceImpl {
     if (!def) return;
     if (!this.ensureContext()) return;
 
-    const ctx = this.ctx!;
-    const master = this.masterGain!;
+    const ctx = this.ctx;
+    const master = this.masterGain;
+    if (!ctx || !master) return;
 
     // Respect autoplay policy: only play if context is running
     // Suspended context will be resumed on first user interaction via resumeOnGesture()

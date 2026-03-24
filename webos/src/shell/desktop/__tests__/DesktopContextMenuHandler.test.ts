@@ -6,6 +6,12 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DesktopContextMenuHandler } from '../DesktopContextMenuHandler';
 import type { EventBus } from '../../../ipc/types';
 
+type DesktopConfigServiceModule = {
+  desktopConfigService: {
+    getIconPosition: ReturnType<typeof vi.fn>;
+  };
+};
+
 // Mock the dependencies
 vi.mock('../DesktopContextMenu', () => ({
   getBackgroundMenuItems: vi.fn(() => [
@@ -260,8 +266,8 @@ describe('DesktopContextMenuHandler', () => {
     it('should pass hasCustomPosition true when icon position exists', async () => {
       // Arrange
       const module = await vi.importMock('../DesktopContextMenu');
-      const configModule = await vi.importMock('../DesktopConfigService');
-      (configModule as any).desktopConfigService.getIconPosition.mockReturnValue({ x: 50, y: 100 });
+      const configModule = await vi.importMock('../DesktopConfigService') as DesktopConfigServiceModule;
+      configModule.desktopConfigService.getIconPosition.mockReturnValue({ x: 50, y: 100 });
       document.body.appendChild(parentEl);
 
       // Act
@@ -274,8 +280,8 @@ describe('DesktopContextMenuHandler', () => {
     it('should pass hasCustomPosition false when icon position does not exist', async () => {
       // Arrange
       const module = await vi.importMock('../DesktopContextMenu');
-      const configModule = await vi.importMock('../DesktopConfigService');
-      (configModule as any).desktopConfigService.getIconPosition.mockReturnValue(undefined);
+      const configModule = await vi.importMock('../DesktopConfigService') as DesktopConfigServiceModule;
+      configModule.desktopConfigService.getIconPosition.mockReturnValue(undefined);
       document.body.appendChild(parentEl);
 
       // Act
@@ -342,7 +348,10 @@ describe('DesktopContextMenuHandler', () => {
 
       // Assert
       expect(target?.type).toBe('icon');
-      expect((target as any)?.appId).toBe('my-app');
+      if (!target || target.type !== 'icon') {
+        throw new Error('Expected icon context menu target');
+      }
+      expect(target.appId).toBe('my-app');
     });
   });
 

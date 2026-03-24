@@ -45,7 +45,9 @@
         if (realEntries.length >= REAL_DATA_THRESHOLD) {
           const counts = new Map<string, number>();
           for (const e of realEntries) {
-            counts.set(e.agent!, (counts.get(e.agent!) ?? 0) + 1);
+            const agentName = e.agent;
+            if (!agentName) continue;
+            counts.set(agentName, (counts.get(agentName) ?? 0) + 1);
           }
           const sorted = [...counts.entries()]
             .sort((a, b) => b[1] - a[1])

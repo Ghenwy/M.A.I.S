@@ -9,7 +9,19 @@ describe('SettingsService', () => {
   beforeEach(() => {
     // Reset singleton internal state between tests so each test gets a clean slate.
     // SettingsService.init() guards with initPromise — must clear it before re-init.
-    const svc = SettingsService as any;
+    const svc = SettingsService as typeof SettingsService & {
+      initPromise: Promise<void> | null;
+      settings: {
+        theme: string;
+        dockPosition: string;
+        fontSize: number;
+        wallpaper: string;
+        soundEnabled: boolean;
+        soundVolume: number;
+      };
+      vfs: unknown;
+      listeners: Set<unknown>;
+    };
     svc.initPromise = null;
     svc.settings = {
       theme: 'light',
