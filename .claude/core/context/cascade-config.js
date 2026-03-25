@@ -92,6 +92,22 @@ const CASCADE_CONFIG = {
       hint: 'Read architectural decisions, solutions, patterns discovered',
       read_when: ['session_start', 'session_resume', 'agent_start']
     },
+    maisMcp: {
+      node_id: 'MCP-SERVER',
+      path: '.claude/core/software/MaisMcp/src/server/server.js',
+      priority: 'HIGH',
+      description: 'MaisMcp native MCP server - 8 tools (memory, health, context, state, settings, agents)',
+      hint: 'Read when working with MCP tools: mais_memory_search, mais_health_check, mais_release_gate, mais_context_search, mais_state_sync, mais_settings, mais_agent_lookup, mais_memory_write',
+      read_when: ['mcp', 'tool_call', 'mcp_server', 'mais_mcp']
+    },
+    mcpRules: {
+      node_id: 'MCP-RULES',
+      path: '.claude/rules/mcp-rules.md',
+      priority: 'HIGH',
+      description: 'MCP triggering matrix - when to use mcp__mais__* vs classic tools',
+      hint: 'Read before any MCP tool call to verify correct usage and avoid duplicate classic calls',
+      read_when: ['mcp', 'tool_call', 'mcp_rules']
+    },
     templates: {
       node_id: 'TEMPLATES',
       path: '.claude/templates/CLAUDE.md',
