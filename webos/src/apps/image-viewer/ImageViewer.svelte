@@ -79,9 +79,13 @@
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement && canvasRef.containerElement) {
-      canvasRef.containerElement.requestFullscreen().catch(() => {});
+      canvasRef.containerElement.requestFullscreen().catch((error: unknown) => {
+        console.warn('[ImageViewer] requestFullscreen failed', error);
+      });
     } else if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch((error: unknown) => {
+        console.warn('[ImageViewer] exitFullscreen failed', error);
+      });
     }
   };
 

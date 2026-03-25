@@ -780,7 +780,9 @@
     // Copy session ID
     function copySID() {
       if (navigator.clipboard && window._maisFullSid) {
-        navigator.clipboard.writeText(window._maisFullSid).catch(function(){});
+        navigator.clipboard.writeText(window._maisFullSid).catch(function(error){
+          console.warn('[MAIS Dashboard] Failed to copy session id', error);
+        });
       }
     }
 

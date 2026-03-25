@@ -5,15 +5,33 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as os from 'node:os';
+import * as childProcess from 'node:child_process';
 
 // Mock child_process to avoid actual df command execution
 vi.mock('node:child_process', () => ({
-  execSync: vi.fn(),
+  execFile: vi.fn(),
 }));
 
 describe('system-info service tests', () => {
+  const execFileMock = childProcess.execFile as ReturnType<typeof vi.fn>;
+
+  function mockDfResult(stdout: string, error: Error | null = null): void {
+    execFileMock.mockImplementation((...args: unknown[]) => {
+      const callback = args.at(-1);
+      if (typeof callback !== 'function') {
+        throw new Error('Missing execFile callback');
+      }
+      callback(error, stdout, '');
+      return { pid: 1234 } as ReturnType<typeof childProcess.execFile>;
+    });
+  }
+
   beforeEach(() => {
     vi.clearAllMocks();
+    mockDfResult(
+      'Filesystem     1B-blocks      Used Available Use% Mounted on\n' +
+        '/dev/root     107374182400 53687091200 53687091200  50% /',
+    );
   });
 
   describe('getSystemMetrics', () => {
@@ -76,10 +94,9 @@ describe('system-info service tests', () => {
     });
 
     it('should return disk metrics when df command succeeds', async () => {
-      const { execSync } = await import('node:child_process');
-      vi.mocked(execSync).mockReturnValue(
+      mockDfResult(
         'Filesystem     1B-blocks      Used Available Use% Mounted on\n' +
-        '/dev/root     107374182400 53687091200 53687091200  50% /'
+          '/dev/root     107374182400 53687091200 53687091200  50% /',
       );
 
       const { getSystemMetrics } = await import('../service');
@@ -95,10 +112,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return disk metrics as 0 when df command fails', async () => {
-      const { execSync } = await import('node:child_process');
-      vi.mocked(execSync).mockImplementation(() => {
-        throw new Error('df command not available');
-      });
+      mockDfResult('', new Error('df command not available'));
 
       const { getSystemMetrics } = await import('../service');
 
