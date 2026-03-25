@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-25 18:38 UTC                                                                   Total Commits: 629  
+|  Generated: 2026-03-25 21:58 UTC                                                                   Total Commits: 630  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 629 commits | 209 features | 178 fixes | Last: 25 mar 2026
+[R] 630 commits | 210 features | 178 fixes | Last: 25 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    70 commits  (10.0/day)
-|     Last 30d:  582 commits  (19.4/day)
-|     Last 90d:  629 commits  (7.0/day)
+|     Last 7d:    71 commits  (10.1/day)
+|     Last 30d:  583 commits  (19.4/day)
+|     Last 90d:  630 commits  (7.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (17)
+|   [*] NEW (18)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -45,6 +45,7 @@
 |   [4f8e1c93] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
 |   [1642433c] 25/03 - feat(maisrag): Sprint 1 Foundation CP-001 — hexagonal scaffold complete
 |   [a9aad16e] 25/03 - feat(maisrag): Sprint 2 CP-002 — 11 mechanical scripts + fixtures + 109 tests green
+|   [dac2448b] 25/03 - feat(maisrag): Sprint 3-5 CP-003..CP-007 -- agents, services, MCP integration
 |
 |   [!] FIX (22)
 |   ------------------------------------------------------------------------
@@ -210,7 +211,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 217/1000
+|                                   Auto-generated from git log | Lines: 218/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
