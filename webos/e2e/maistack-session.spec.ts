@@ -18,6 +18,39 @@ async function findInputBar(page: import('@playwright/test').Page) {
   return null;
 }
 
+async function startFreshChat(page: import('@playwright/test').Page): Promise<void> {
+  const newChatButton = page.getByRole('button', { name: /new chat/i }).first();
+  await expect(newChatButton).toBeVisible({ timeout: 10_000 });
+  await newChatButton.click();
+  await expect(page.locator('.chat-panel')).toBeVisible({ timeout: 10_000 });
+}
+
+async function waitForComposerReady(page: import('@playwright/test').Page): Promise<void> {
+  await expect(page.locator('button[aria-label="Send message"]').first()).toBeVisible({ timeout: 30_000 });
+}
+
+async function sendUserMessage(
+  page: import('@playwright/test').Page,
+  text: string,
+  expectedUserCount: number,
+): Promise<void> {
+  await waitForComposerReady(page);
+  const textarea = page.locator('.input-bar-textarea').first();
+  const chatPanel = page.locator('.chat-panel').first();
+  const userMessages = chatPanel.locator('[data-role="user"]');
+
+  await textarea.click();
+  await textarea.fill('');
+  await textarea.pressSequentially(text, { delay: 20 });
+
+  const sendButton = page.locator('button[aria-label="Send message"]').first();
+  await expect(sendButton).toBeEnabled({ timeout: 5_000 });
+  await sendButton.click();
+
+  await expect.poll(async () => await userMessages.count(), { timeout: 20_000 }).toBe(expectedUserCount);
+  await expect(userMessages.filter({ hasText: text }).last()).toBeVisible({ timeout: 10_000 });
+}
+
 test.describe('MaiStack Sessions and Context Verification', () => {
 
   test('T-11: Session persistence across reloads', async ({ page }) => {
@@ -30,14 +63,17 @@ test.describe('MaiStack Sessions and Context Verification', () => {
 
     const inputEl = await findInputBar(page);
     expect(inputEl).not.toBeNull();
+    if (!inputEl) {
+      throw new Error('Expected MaiStack input bar to be present');
+    }
 
     const uniqueId = Date.now().toString();
     const testMessage = `Test persistence message: ${uniqueId}`;
 
     // Act: Send message
-    await inputEl!.click();
-    await inputEl!.fill(testMessage);
-    await inputEl!.press('Control+Enter');
+    await inputEl.click();
+    await inputEl.fill(testMessage);
+    await inputEl.press('Control+Enter');
 
     // Assert: Wait for it to appear and for response
     const chatWindow = page.locator('.os-window').first();
@@ -78,40 +114,28 @@ test.describe('MaiStack Sessions and Context Verification', () => {
     await page.goto('/');
     await page.waitForTimeout(BOOT_WAIT);
     await openMaiStack(page);
+    await startFreshChat(page);
 
-    const inputEl = await findInputBar(page);
-    expect(inputEl).not.toBeNull();
+    const chatPanel = page.locator('.chat-panel').first();
+    const userMessages = chatPanel.locator('[data-role="user"]');
 
-    // Send Secret
-    await inputEl!.click();
-    await inputEl!.fill('My secret word is "Ostrich". Please just say "ok".');
-    await inputEl!.press('Control+Enter');
-    
-    await page.waitForTimeout(8000); // Give it time to response
+    await sendUserMessage(page, 'My secret word is "Ostrich". Please just say "ok".', 1);
 
     // Send 5 dummy messages to simulate a long conversation
     for (let i = 0; i < 5; i++) {
-        await inputEl!.click();
-        await inputEl!.fill(`This is dummy message ${i}, just reply with "received".`);
-        await inputEl!.press('Control+Enter');
-        await page.waitForTimeout(5000); // Wait for the network/AI
+      await sendUserMessage(page, `This is dummy message ${i}, just reply with "received".`, i + 2);
     }
 
     // Ask for the secret
-    await inputEl!.click();
-    await inputEl!.fill('What was my secret word from the beginning?');
-    await inputEl!.press('Control+Enter');
+    await sendUserMessage(page, 'What was my secret word from the beginning?', 7);
 
-    // Verify the conversation history still retains the early context after multiple turns.
-    // The provider response itself is nondeterministic, so the stable contract here is
-    // transcript retention rather than exact recall phrasing.
-    const chatWindow = page.locator('.os-window').first();
+    // Verify transcript retention inside the active chat panel only. This avoids
+    // coupling to session-list/sidebar text and focuses on the active conversation.
     await expect(async () => {
-        const text = await chatWindow.textContent() ?? '';
-        expect(text).toContain('My secret word is "Ostrich"');
-        expect(text).toContain('What was my secret word from the beginning?');
-        const userMessages = page.locator('[data-role="user"]');
-        expect(await userMessages.count()).toBeGreaterThanOrEqual(7);
+      const userTexts = await userMessages.allTextContents();
+      expect(userTexts.length).toBeGreaterThanOrEqual(7);
+      expect(userTexts.some((text) => text.includes('My secret word is "Ostrich"'))).toBe(true);
+      expect(userTexts.some((text) => text.includes('What was my secret word from the beginning?'))).toBe(true);
     }).toPass({ timeout: 60_000 });
   });
 

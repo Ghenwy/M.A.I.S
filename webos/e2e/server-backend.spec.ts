@@ -23,9 +23,12 @@ async function getShellHeaders(request: import('@playwright/test').APIRequestCon
   expect(response.status()).toBe(200);
   const csrfToken = extractCsrfToken(response.headers()['set-cookie']);
   expect(csrfToken).toBeTruthy();
+  if (!csrfToken) {
+    throw new Error('Expected CSRF token cookie to be present');
+  }
   return {
     'Content-Type': 'application/json',
-    'x-csrf-token': csrfToken!,
+    'x-csrf-token': csrfToken,
   };
 }
 
@@ -46,9 +49,11 @@ async function openTerminalWindow(page: import('@playwright/test').Page) {
   await page.goto('/');
   await page.waitForTimeout(BOOT_WAIT);
   await openApp(page, 'terminal');
-  const input = page.getByRole('textbox', { name: 'Terminal input' });
-  await expect(input).toBeVisible();
-  return input;
+  const window = page.locator('.os-window').first();
+  await expect(window).toBeVisible();
+  await expect(window.locator('.xterm-container')).toBeVisible();
+  await expect(window.locator('.xterm-helper-textarea')).toBeAttached();
+  return window;
 }
 
 // ---- API Endpoints ----
@@ -297,10 +302,13 @@ test.describe('Window Controls', () => {
     // Get maximized size
     const maxBox = await window.boundingBox();
     expect(maxBox).not.toBeNull();
+    if (!initialBox || !maxBox) {
+      throw new Error('Expected window bounding boxes to be available');
+    }
 
     // Maximized should be larger than initial
-    expect(maxBox!.width).toBeGreaterThan(initialBox!.width);
-    expect(maxBox!.height).toBeGreaterThan(initialBox!.height);
+    expect(maxBox.width).toBeGreaterThan(initialBox.width);
+    expect(maxBox.height).toBeGreaterThan(initialBox.height);
   });
 
   test('traffic light buttons are visible and colored', async ({ page }) => {
@@ -319,8 +327,12 @@ test.describe('Window Controls', () => {
 
     // Check button dimensions (should be 14px circles)
     const closeBox = await closeBtn.boundingBox();
-    expect(closeBox!.width).toBeGreaterThanOrEqual(12);
-    expect(closeBox!.height).toBeGreaterThanOrEqual(12);
+    expect(closeBox).not.toBeNull();
+    if (!closeBox) {
+      throw new Error('Expected close button bounding box');
+    }
+    expect(closeBox.width).toBeGreaterThanOrEqual(12);
+    expect(closeBox.height).toBeGreaterThanOrEqual(12);
   });
 });
 
