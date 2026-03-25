@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["operation"],
+  "properties": {
+    "operation": {
+      "type": "string",
+      "enum": ["get", "update", "list"]
+    },
+    "command": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "updates": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

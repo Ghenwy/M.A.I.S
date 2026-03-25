@@ -542,3 +542,15 @@ if (require.main === module) {
     process.exit(1);
   }
 }
+
+// ============================================================================
+// Module exports (for programmatic use via MaisMcp adapters)
+// ============================================================================
+if (require.main !== module) {
+  module.exports = {
+    search,
+    buildIndex,
+    getStatus,
+    loadIndex
+  };
+}

@@ -1,0 +1,19 @@
+Analyze these MaisMcp tool efficiency metrics and suggest improvements.
+
+METRICS:
+{{METRICS_JSON}}
+
+For each tool with success_rate < 90% or tool_calls_reduction_pct < 50%:
+1. Rate description clarity (1-5)
+2. Rate input schema precision (1-5)
+3. Suggest specific improvement (description rewrite OR schema fix)
+
+Output format (JSON):
+{
+  "analysis": [{
+    "tool_id": "...",
+    "description_score": 1-5,
+    "schema_score": 1-5,
+    "proposal": {"type": "description", "tool": "...", "value": "new description <80 chars"}
+  }]
+}

@@ -32,6 +32,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 |-- documentation.md      # Language, comments, ADRs, changelog, API contracts
 |-- playbooks.md          # Canonical location, structure, maintenance
 |-- actualization.md      # Context sync, health check, release gate, versioning
+|-- mcp-rules.md          # MCP triggering matrix (mais + playwright), memory boundary
 |-- README.md             # This structural guide
 ```
 
@@ -45,7 +46,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | Integrity | ASCII 7-bit encoding, Portable paths, Operational output format | Security |
 | Operation | AI-first work mode, Evidence required, Canonical locations, No duplicates, Directory verification | Quality |
 | Spec | Contextual language, DevFamily trio (P0-P3/CRITICAL-LOW/NOW-LATER) | Consistency |
-| MCP | playwright required, availability check protocol | Infrastructure |
+| MCP | mais+playwright MCP triggering matrix, memory boundary (3 systems), fallback rules | Infrastructure |
 | GitHub | Mandatory `/mais-git-sync` usage, issue sync protocol | Operations |
 | Slash | HR-001 recognition, HR-002 invocation, HR-003 no simulation | Command handling |
 | Auto-Commit | Commit after verified changes, pre-commit evidence gate, no push by default | Workflow |
@@ -72,6 +73,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | frontend.md | diamond, emerald | frontend | Cascade FRONTEND profile |
 | backend.md | diamond, emerald | backend | Cascade BACKEND profile |
 | QA_testing.md | diamond, emerald | qa | Cascade QA profile |
+| mcp-rules.md | all | all | When mcp__mais__* or mcp__playwright__* in deferred tools list |
 
 ---
 
