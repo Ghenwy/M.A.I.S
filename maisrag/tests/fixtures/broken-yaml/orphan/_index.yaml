@@ -1,0 +1,16 @@
+rag_meta:
+  rag_version: "1.0.0"
+  level: 2
+  parent: "MaisRag_sample/shell/_index.yaml"
+  last_verified: "2026-01-01T00:00:00Z"
+domain: "shell"
+source_path: "src/shell"
+summary: "Shell subdir"
+children:
+  - name: "GhostFile.ts"
+    location: "src/shell/GhostFile.ts"
+    lines:
+      start: 1
+      end: 100
+    importance: "high"
+    summary: "This file does not exist on disk"
