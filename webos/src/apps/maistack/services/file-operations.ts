@@ -89,7 +89,9 @@ export async function pasteItem(destDir: string): Promise<OpResult> {
 }
 
 export function copyPathToClipboard(path: string): void {
-  navigator.clipboard.writeText(path).catch(() => {});
+  navigator.clipboard.writeText(path).catch((error) => {
+    console.warn('[file-operations] Failed to copy path to clipboard', error);
+  });
 }
 
 export function setClipboard(path: string, name: string, operation: 'copy' | 'cut'): void {

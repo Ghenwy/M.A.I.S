@@ -165,6 +165,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .memory-bar-fill { transition: none; }
+    .segment { transition: none; }
   }
 </style>

@@ -138,8 +138,6 @@
   /* AP-STY-003 exception: !important overrides inherited .cost-value color on dimmed
    * secondary figures. Component nesting creates specificity conflict. Justified 2026-03-12. */
   .cost-dim { color: var(--db-text-faint) !important; }
-  .state-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
-
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }
     100% { background-position: calc(300px + 100%) 0; }

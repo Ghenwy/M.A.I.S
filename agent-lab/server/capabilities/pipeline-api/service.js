@@ -1,6 +1,41 @@
-import { spawn, execSync } from 'child_process';
+import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { appendHistory, loadPipelineHistory, persistPipelineRun } from '../history-repository/service.js';
+
+function runBenchmarkJson(runtime, agent) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('node', ['benchmark-runner.js', '--agent', agent, '--output', 'json'], {
+      cwd: runtime.appRoot,
+      env: runtime.cleanEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk.toString();
+    });
+
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk.toString();
+    });
+
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) {
+        reject(new Error(stderr.trim() || `benchmark-runner exited with code ${code}`));
+        return;
+      }
+
+      try {
+        resolve(JSON.parse(stdout));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  });
+}
 
 export function getPipelineHistory() {
   return loadPipelineHistory();
@@ -23,13 +58,7 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
 
     let analyzeResult = null;
     try {
-      const rawBench = execSync(`node benchmark-runner.js --agent ${agent} --output json`, {
-        cwd: runtime.appRoot,
-        env: runtime.cleanEnv,
-        encoding: 'utf8',
-        timeout: 120_000,
-      });
-      const parsed = JSON.parse(rawBench);
+      const parsed = await runBenchmarkJson(runtime, agent);
       analyzeResult = parsed.agents && parsed.agents[0];
       if (baselineScore === null) baselineScore = analyzeResult?.task_score ?? 0;
       terminalGateway.broadcastTerminal(`[PIPELINE:1] task_score=${analyzeResult?.task_score} doc_score=${analyzeResult?.doc_score} elapsed=${analyzeResult?.task_evidence?.elapsed_ms}ms\r\n`);
@@ -124,13 +153,7 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
 
     let reEvalResult = null;
     try {
-      const rawReEval = execSync(`node benchmark-runner.js --agent ${agent} --output json`, {
-        cwd: runtime.appRoot,
-        env: runtime.cleanEnv,
-        encoding: 'utf8',
-        timeout: 120_000,
-      });
-      const parsedRe = JSON.parse(rawReEval);
+      const parsedRe = await runBenchmarkJson(runtime, agent);
       reEvalResult = parsedRe.agents && parsedRe.agents[0];
       terminalGateway.broadcastTerminal(`[PIPELINE:4] re-eval task_score=${reEvalResult?.task_score}\r\n`);
       eventsGateway.broadcastSSE({ type: 'pipeline:reeval', data: { agent, result: reEvalResult }, timestamp: new Date().toISOString() });

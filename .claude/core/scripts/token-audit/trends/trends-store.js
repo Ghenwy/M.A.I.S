@@ -27,9 +27,11 @@ const { ensureDir } = require('../../shared/file-utils');
 // Database path
 const DB_DIR = path.join(getProjectRoot(), '.claude', 'Framework', 'data');
 const DB_PATH = path.join(DB_DIR, 'token-trends.db');
+const MEMORY_SENTINEL = 'memory-fallback';
 
 // SQLite will be loaded lazily
 let Database = null;
+let memoryStore = [];
 
 /**
  * Load better-sqlite3 if available, otherwise sqlite3
@@ -38,18 +40,34 @@ function loadDatabase() {
   if (Database) return Database;
 
   try {
-    Database = require('better-sqlite3');
+    const BetterSqlite = require('better-sqlite3');
+    const probe = new BetterSqlite(':memory:');
+    probe.close();
+    Database = BetterSqlite;
   } catch (e) {
     try {
       Database = require('sqlite3');
     } catch (e2) {
-      throw new Error(
-        'TRENDS-NO-DRIVER: No SQLite driver found. Install: npm install better-sqlite3'
-      );
+      Database = MEMORY_SENTINEL;
     }
   }
 
   return Database;
+}
+
+function isMemoryDriver(Driver) {
+  return Driver === MEMORY_SENTINEL;
+}
+
+function normalizeSnapshot(snapshot, id = memoryStore.length + 1) {
+  return {
+    id,
+    timestamp: snapshot.timestamp || new Date().toISOString(),
+    category: snapshot.category,
+    tokens: snapshot.tokens,
+    files_count: snapshot.files_count ?? null,
+    metadata: snapshot.metadata ?? null
+  };
 }
 
 /**
@@ -61,6 +79,10 @@ async function init() {
   ensureDir(DB_DIR);
 
   const Driver = loadDatabase();
+  if (isMemoryDriver(Driver)) {
+    memoryStore = [];
+    return;
+  }
 
   // Detect driver type: better-sqlite3 has default export, sqlite3 does not
   const isBetterSqlite = typeof Driver === 'function';
@@ -142,6 +164,11 @@ async function saveSnapshot(data) {
 
   const Driver = loadDatabase();
   const metadataJson = metadata ? JSON.stringify(metadata) : null;
+  if (isMemoryDriver(Driver)) {
+    const row = normalizeSnapshot({ category, tokens, files_count, metadata });
+    memoryStore.push(row);
+    return row.id;
+  }
 
   // Detect driver type
   const isBetterSqlite = typeof Driver === 'function';
@@ -184,6 +211,14 @@ async function saveSnapshot(data) {
  */
 async function getTrends(period, category) {
   const Driver = loadDatabase();
+  if (isMemoryDriver(Driver)) {
+    const periodMap = { '7d': 7, '30d': 30, '90d': 90, all: 0 };
+    const days = periodMap[period] ?? 7;
+    const minTimestamp = days > 0 ? Date.now() - (days * 24 * 60 * 60 * 1000) : 0;
+    return memoryStore
+      .filter((row) => (!category || row.category === category) && new Date(row.timestamp).getTime() > minTimestamp)
+      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+  }
 
   const periodMap = {
     '7d': 7,
@@ -242,6 +277,16 @@ async function getTrends(period, category) {
  */
 async function getLatest() {
   const Driver = loadDatabase();
+  if (isMemoryDriver(Driver)) {
+    const latestByCategory = new Map();
+    for (const row of memoryStore) {
+      const current = latestByCategory.get(row.category);
+      if (!current || row.id > current.id) {
+        latestByCategory.set(row.category, row);
+      }
+    }
+    return [...latestByCategory.values()].sort((a, b) => a.category.localeCompare(b.category));
+  }
 
   const query = `
     SELECT
@@ -289,6 +334,41 @@ async function getLatest() {
  */
 async function getStatsByCategory(period) {
   const Driver = loadDatabase();
+  if (isMemoryDriver(Driver)) {
+    const trends = await getTrends(period);
+    const grouped = new Map();
+    for (const row of trends) {
+      const current = grouped.get(row.category) ?? {
+        category: row.category,
+        snapshots: 0,
+        total_tokens: 0,
+        min_tokens: row.tokens,
+        max_tokens: row.tokens,
+        total_files_count: 0,
+        files_count_entries: 0
+      };
+      current.snapshots += 1;
+      current.total_tokens += row.tokens;
+      current.min_tokens = Math.min(current.min_tokens, row.tokens);
+      current.max_tokens = Math.max(current.max_tokens, row.tokens);
+      if (typeof row.files_count === 'number') {
+        current.total_files_count += row.files_count;
+        current.files_count_entries += 1;
+      }
+      grouped.set(row.category, current);
+    }
+    return [...grouped.values()]
+      .map((row) => ({
+        category: row.category,
+        snapshots: row.snapshots,
+        total_tokens: row.total_tokens,
+        avg_tokens: row.snapshots > 0 ? row.total_tokens / row.snapshots : 0,
+        min_tokens: row.min_tokens,
+        max_tokens: row.max_tokens,
+        avg_files_count: row.files_count_entries > 0 ? row.total_files_count / row.files_count_entries : null
+      }))
+      .sort((a, b) => a.category.localeCompare(b.category));
+  }
 
   const periodMap = {
     '7d': 7,
@@ -346,6 +426,12 @@ async function getStatsByCategory(period) {
  */
 async function cleanup(days = 90) {
   const Driver = loadDatabase();
+  if (isMemoryDriver(Driver)) {
+    const threshold = Date.now() - (days * 24 * 60 * 60 * 1000);
+    const before = memoryStore.length;
+    memoryStore = memoryStore.filter((row) => new Date(row.timestamp).getTime() >= threshold);
+    return before - memoryStore.length;
+  }
 
   const query = `
     DELETE FROM token_usage

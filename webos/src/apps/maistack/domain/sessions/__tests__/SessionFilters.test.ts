@@ -6,8 +6,7 @@ import {
   filterAndSort,
   formatSessionDate,
 } from '../SessionFilters';
-
-type SessionMeta = any;
+import type { SessionMeta } from '../SessionManager';
 
 describe('SessionFilters', () => {
   let sessions: SessionMeta[];

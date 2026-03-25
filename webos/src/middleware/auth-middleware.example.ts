@@ -125,13 +125,15 @@ function createApp(): Express {
   // ============================================================================
 
   app.use((err: Error, req: Request, res: Response, _next: NextFunction) => {
-    const correlationId = (req as any).id || 'unknown';
+    const requestWithId = req as Request & { id?: string };
+    const appError = err as Error & { code?: string };
+    const correlationId = requestWithId.id || 'unknown';
 
     console.error({
       level: 'error',
       type: 'unhandled_error',
-      code: (err as any).code || 'INTERNAL_ERROR',
-      message: err.message,
+      code: appError.code || 'INTERNAL_ERROR',
+      message: appError.message,
       correlationId,
       timestamp: new Date().toISOString(),
       // SECURITY: never log stack trace, token, or sensitive data

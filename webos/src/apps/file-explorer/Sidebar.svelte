@@ -285,6 +285,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sidebar-item, .nav-item { transition: none; }
+    .nav-btn, .qa-row, .qa-unpin { transition: none; }
   }
 </style>

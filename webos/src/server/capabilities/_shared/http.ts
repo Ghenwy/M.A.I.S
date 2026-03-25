@@ -291,6 +291,24 @@ export function createCsrfProtection() {
       const now = Date.now();
       const expiresAt = now + CSRF_TTL_MS;
 
+      const existingEntry = csrfTokenStore.get(userId);
+      if (existingEntry && now <= existingEntry.expiresAt) {
+        existingEntry.expiresAt = expiresAt;
+        const cookieValue = [
+          `${CSRF_COOKIE_NAME}=${existingEntry.token}`,
+          'HttpOnly',
+          'SameSite=Strict',
+          'Path=/',
+          `Max-Age=${Math.floor(CSRF_TTL_MS / 1000)}`,
+        ].join('; ');
+
+        return {
+          token: existingEntry.token,
+          cookie: cookieValue,
+          expiresAt,
+        };
+      }
+
       // Generate cryptographically secure token
       const token = generateCsrfToken(userId);
 

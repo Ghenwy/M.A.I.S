@@ -48,6 +48,12 @@ function makeMeta(id: string, overrides: Record<string, unknown> = {}) {
   };
 }
 
+function expectPresent<T>(value: T | null | undefined, label: string): T {
+  expect(value, label).not.toBeNull();
+  expect(value, label).not.toBeUndefined();
+  return value as T;
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -102,10 +108,10 @@ describe('SessionManager edge cases', () => {
       const session = await mgr.loadSession(sessionId);
 
       // Assert
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(2);
-      expect(session!.messages[0].content).toBe('First message');
-      expect(session!.messages[1].content).toBe('Response');
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(2);
+      expect(loadedSession.messages[0].content).toBe('First message');
+      expect(loadedSession.messages[1].content).toBe('Response');
     });
 
     it('should return empty array when all lines are corrupted', async () => {
@@ -124,8 +130,8 @@ describe('SessionManager edge cases', () => {
       const session = await mgr.loadSession(sessionId);
 
       // Assert
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(0);
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(0);
     });
 
     it('should handle partially valid JSONL file with whitespace anomalies', async () => {
@@ -153,9 +159,9 @@ describe('SessionManager edge cases', () => {
       const session = await mgr.loadSession(sessionId);
 
       // Assert
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(2);
-      expect(session!.messages.every((m) => m.content === 'Message')).toBe(true);
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(2);
+      expect(loadedSession.messages.every((m) => m.content === 'Message')).toBe(true);
     });
 
     it('should handle JSONL with truncated JSON at end of file', async () => {
@@ -183,9 +189,9 @@ describe('SessionManager edge cases', () => {
       const session = await mgr.loadSession(sessionId);
 
       // Assert — should skip truncated line
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(1);
-      expect(session!.messages[0].content).toBe('Valid');
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(1);
+      expect(loadedSession.messages[0].content).toBe('Valid');
     });
   });
 
@@ -251,7 +257,7 @@ describe('SessionManager edge cases', () => {
   // ── saveMessage() - network failure ──────────────────────────────────────
 
   describe('saveMessage() - network failure', () => {
-    it('should resolve even if server returns 500 on append (no response checking)', async () => {
+    it('should throw when server returns 500 on append (enables retry logic)', async () => {
       // Arrange
       const sessionId = 'sess-500-append';
       const msg: Message = {
@@ -262,18 +268,13 @@ describe('SessionManager edge cases', () => {
         conversationId: sessionId,
       };
 
-      // fetchWithCsrf is mocked to call fetch()
-      // When fetch() resolves to 500, appendRaw does not check response.ok
-      // so it completes silently
-      fetchSpy.mockResolvedValueOnce(failJson(500)); // appendRaw
-      fetchSpy.mockResolvedValueOnce(failJson(500)); // loadMeta (also returns null on 500)
+      // appendRaw now checks response.ok and throws on failure,
+      // allowing retryAsync to retry the operation.
+      fetchSpy.mockResolvedValueOnce(failJson(500)); // appendRaw → throws
 
-      // Act — should not throw (appendRaw ignores response)
+      // Act & Assert — must throw so retryAsync can handle it
       const mgr = makeManager();
-      await mgr.saveMessage(sessionId, msg);
-
-      // Assert
-      expect(fetchSpy).toHaveBeenCalled();
+      await expect(mgr.saveMessage(sessionId, msg)).rejects.toThrow('appendRaw failed');
     });
 
     it('should propagate network timeout errors from appendRaw', async () => {

@@ -95,6 +95,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cpu-ring-track, .cpu-ring-fill { transition: none; }
+    .progress-ring { transition: none; }
   }
 </style>

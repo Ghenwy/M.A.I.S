@@ -1,5 +1,24 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { MemoryAdapter } from '../MemoryAdapter';
+import type { FSEntry, FSError, FSResult } from '../types';
+
+function expectSuccessData<T>(result: FSResult<T>): T {
+  expect(result.ok).toBe(true);
+  expect(result.data).toBeDefined();
+  return result.data as T;
+}
+
+function expectFailureError(result: FSResult<unknown>): FSError {
+  expect(result.ok).toBe(false);
+  expect(result.error).toBeDefined();
+  return result.error as FSError;
+}
+
+function expectSingleEntry(result: FSResult<FSEntry[]>): FSEntry {
+  const entries = expectSuccessData(result);
+  expect(entries.length).toBeGreaterThan(0);
+  return entries[0];
+}
 
 describe('MemoryAdapter', () => {
   let adapter: MemoryAdapter;
@@ -15,9 +34,9 @@ describe('MemoryAdapter', () => {
       expect(writeResult.ok).toBe(true);
 
       const readResult = await adapter.read('/test/file.bin');
-      expect(readResult.ok).toBe(true);
-      expect(readResult.data).toBeInstanceOf(Uint8Array);
-      expect(Array.from(readResult.data!)).toEqual([10, 20, 30]);
+      const readData = expectSuccessData(readResult);
+      expect(readData).toBeInstanceOf(Uint8Array);
+      expect(Array.from(readData)).toEqual([10, 20, 30]);
     });
 
     it('should overwrite an existing file', async () => {
@@ -25,8 +44,8 @@ describe('MemoryAdapter', () => {
       await adapter.write('/file.txt', new Uint8Array([9, 8, 7]));
 
       const result = await adapter.read('/file.txt');
-      expect(result.ok).toBe(true);
-      expect(Array.from(result.data!)).toEqual([9, 8, 7]);
+      const readData = expectSuccessData(result);
+      expect(Array.from(readData)).toEqual([9, 8, 7]);
     });
 
     it('should store correct FSEntry metadata on write', async () => {
@@ -36,8 +55,7 @@ describe('MemoryAdapter', () => {
       const after = Date.now();
 
       const listResult = await adapter.list('/docs/readme.md');
-      expect(listResult.ok).toBe(true);
-      const entry = listResult.data![0];
+      const entry = expectSingleEntry(listResult);
 
       expect(entry.name).toBe('readme.md');
       expect(entry.path).toBe('/docs/readme.md');
@@ -51,15 +69,15 @@ describe('MemoryAdapter', () => {
   describe('read - non-existent path', () => {
     it('should return ok:false with NOT_FOUND code for missing path', async () => {
       const result = await adapter.read('/does/not/exist.txt');
-      expect(result.ok).toBe(false);
-      expect(result.error).toBeDefined();
-      expect(result.error!.code).toBe('NOT_FOUND');
-      expect(result.error!.path).toBe('/does/not/exist.txt');
+      const error = expectFailureError(result);
+      expect(error.code).toBe('NOT_FOUND');
+      expect(error.path).toBe('/does/not/exist.txt');
     });
 
     it('should include the requested path in the error message', async () => {
       const result = await adapter.read('/missing.bin');
-      expect(result.error!.message).toContain('/missing.bin');
+      const error = expectFailureError(result);
+      expect(error.message).toContain('/missing.bin');
     });
   });
 
@@ -84,8 +102,8 @@ describe('MemoryAdapter', () => {
       await adapter.delete('/a.txt');
 
       const bResult = await adapter.read('/b.txt');
-      expect(bResult.ok).toBe(true);
-      expect(Array.from(bResult.data!)).toEqual([2]);
+      const readData = expectSuccessData(bResult);
+      expect(Array.from(readData)).toEqual([2]);
     });
   });
 
@@ -96,8 +114,7 @@ describe('MemoryAdapter', () => {
       await adapter.write('/etc/config.cfg', new Uint8Array([3]));
 
       const result = await adapter.list('/home/user/');
-      expect(result.ok).toBe(true);
-      const paths = result.data!.map((e) => e.path);
+      const paths = expectSuccessData(result).map((entry) => entry.path);
       expect(paths).toContain('/home/user/doc.txt');
       expect(paths).toContain('/home/user/image.png');
       expect(paths).not.toContain('/etc/config.cfg');
@@ -115,8 +132,7 @@ describe('MemoryAdapter', () => {
       await adapter.write('/b/c.txt', new Uint8Array([2]));
 
       const result = await adapter.list('/');
-      expect(result.ok).toBe(true);
-      expect(result.data!.length).toBe(2);
+      expect(expectSuccessData(result).length).toBe(2);
     });
 
     it('should not match paths that share a prefix but are different directories', async () => {
@@ -124,8 +140,7 @@ describe('MemoryAdapter', () => {
       await adapter.write('/home-backup/file.txt', new Uint8Array([2]));
 
       const result = await adapter.list('/home');
-      expect(result.ok).toBe(true);
-      const paths = result.data!.map((e) => e.path);
+      const paths = expectSuccessData(result).map((entry) => entry.path);
       expect(paths).toContain('/home/file.txt');
       expect(paths).not.toContain('/home-backup/file.txt');
     });
@@ -154,10 +169,11 @@ describe('MemoryAdapter', () => {
       await adapter.write('/iso.bin', original);
 
       const first = await adapter.read('/iso.bin');
-      first.data![0] = 99;
+      const firstData = expectSuccessData(first);
+      firstData[0] = 99;
 
       const second = await adapter.read('/iso.bin');
-      expect(second.data![0]).toBe(1);
+      expect(expectSuccessData(second)[0]).toBe(1);
     });
 
     it('should store a copy: mutating the source buffer after write does not affect stored data', async () => {
@@ -166,7 +182,7 @@ describe('MemoryAdapter', () => {
       source[0] = 255;
 
       const result = await adapter.read('/copy.bin');
-      expect(result.data![0]).toBe(10);
+      expect(expectSuccessData(result)[0]).toBe(10);
     });
   });
 

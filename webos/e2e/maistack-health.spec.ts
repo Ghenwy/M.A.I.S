@@ -1,24 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { openMaiStack } from './helpers/maistack';
 
 const BOOT_WAIT = 2000;
-
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-async function openMaiStack(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const dockItem = page.locator('#os-dock-container [data-app-id="maistack"]');
-  if (await dockItem.count() > 0) {
-    await dockItem.click({ force: true });
-  } else {
-    const desktopIcon = page.locator('[data-app-id="maistack"]').first();
-    await desktopIcon.dblclick({ force: true });
-  }
-  await page.waitForTimeout(1500);
-}
 
 test.describe('MaiStack — G-7 Project Health Panel', () => {
 

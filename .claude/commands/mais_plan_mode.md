@@ -21,6 +21,14 @@ CONTRACT_PRINCIPLE: Execution reads plan from DISK, never from memory
 SURVEY_IS_EXIT_PLAN_MODE: P5 HALT until user approval [7/8/9/0/A]
 SUBAGENT_INJECTION: .claude/templates/plan-mode/subagent_prompt_injection.md
 AUTONOMY_KILL_SWITCH: .claude/Framework/commands/mais_plan_mode/AUTONOMY_DISABLED
+
+SIMULATED_PLAN_MODE: true
+  This command uses PROMPT-INJECTION plan mode, NOT native Claude Code plan mode.
+  EnterPlanMode native tool is NEVER called.
+  ExitPlanMode native tool MUST NEVER be called — it will fail with is_error:true
+  because the session was never in native plan mode (root cause: JSONL cea033a6, 2026-03-23).
+  After user approves [7] or [8], proceed DIRECTLY to P6. No ExitPlanMode needed.
+  FORBIDDEN: Calling ExitPlanMode under any circumstances in this command.
 ```
 
 ---
@@ -328,6 +336,10 @@ IF autonomy_decision.mode IN ['auto_draft', 'auto_execute'] AND NOT AUTONOMY_DIS
 HALT. WAITING FOR USER INPUT...
 IF option: EXECUTE: node .claude/core/scripts/plan-mode/exit-plan-mode.js --plan-id {plan_mode_id} --approve {option}
 IF 7: GOTO P6 | IF 8: GOTO P6 (custom) | IF 9: GOTO Phase 2 | IF 0: GOTO P7 | IF A: GOTO P6 (auto)
+
+# CRITICAL: Do NOT call native ExitPlanMode tool here or at any point.
+# Simulated plan mode — no native plan mode to exit. Proceed directly to P6.
+# Ask the user: "Plan listo. Procedo con /mais_executor, o prefieres revisar primero?"
 ```
 
 #### GC-4: Auto-Approve Rules

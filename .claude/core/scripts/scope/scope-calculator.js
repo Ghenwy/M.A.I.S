@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+const logger = require('../../utils/logger');
 /**
  * @owner mais_tech_one
  * MAIS+ Scope Calculator v1.0
@@ -204,19 +205,19 @@ function main() {
   }
 
   if (!params.scope) {
-    console.error('ERROR: --scope is required');
+    logger.error('ERROR: --scope is required');
     console.error('Valid scopes: ' + Object.keys(SCOPE_DATA).join(', '));
     process.exit(1);
   }
 
   if (!SCOPE_DATA[params.scope]) {
-    console.error(`ERROR: Invalid scope "${params.scope}"`);
+    logger.error(`ERROR: Invalid scope "${params.scope}"`);
     console.error('Valid scopes: ' + Object.keys(SCOPE_DATA).join(', '));
     process.exit(1);
   }
 
   if (!FACTOR[params.est_h]) {
-    console.error(`ERROR: Invalid est_h "${params.est_h}"`);
+    logger.error(`ERROR: Invalid est_h "${params.est_h}"`);
     console.error('Valid values: ' + Object.keys(FACTOR).join(', '));
     process.exit(1);
   }
@@ -235,7 +236,7 @@ function main() {
         console.log(formatText(result));
     }
   } catch (e) {
-    console.error(`ERROR: ${e.message}`);
+    logger.error(`ERROR: ${e.message}`);
     process.exit(1);
   }
 }

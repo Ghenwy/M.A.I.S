@@ -19,6 +19,7 @@ const { resolveInput, validateJson, fileExists } = require('../shared/resolver-b
 const { readJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
 const { calculateMinimumSubphases, getMinimumSubphasesRuleText } = require('../shared/minimum-subphases');
+const logger = require('../../utils/logger');
 
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
@@ -363,10 +364,10 @@ if (require.main === module) {
     console.log(JSON.stringify(result));
   } else {
     if (result.success === false || result.valid === false) {
-      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
+      logger.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else {
-      console.log(`[OK] Plan validated: ${result.plan_path}`);
-      console.log(`Type: ${result.plan_type}, Subphases: ${result.subphases_count}`);
+      logger.info(`[OK] Plan validated: ${result.plan_path}`);
+      logger.info(`Type: ${result.plan_type}, Subphases: ${result.subphases_count}`);
     }
   }
 

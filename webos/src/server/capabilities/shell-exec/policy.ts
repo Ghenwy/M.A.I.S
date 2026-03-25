@@ -1,16 +1,38 @@
 import * as os from 'node:os';
 import type { RequestContext } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
+import { capabilityError, type CapabilityError } from '../_shared/errors';
 import { parseBody } from '../_shared/http';
 import { ensurePathAllowed } from '../filesystem-read/policy';
 import { shellExecSchema } from './schema';
 
 export const ALLOWED_SHELL_COMMANDS = [
   'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude',
-  'bash', // required for daemon launch (Boot.ts bot-daemon nohup &); localhost-only, CLAUDECODE stripped by service
 ];
 
-export async function validateShellRequest(ctx: RequestContext) {
+export function normalizeShellArgs(args?: string | string[]): string[] {
+  if (!args) {
+    return [];
+  }
+
+  if (Array.isArray(args)) {
+    return args.filter(Boolean);
+  }
+
+  return args.split('\x00').filter(Boolean);
+}
+
+export interface ValidShellRequest {
+  cmd: string;
+  args: string[];
+  cwd: string;
+  sessionId?: string;
+}
+
+export type ShellValidationResult =
+  | { data: ValidShellRequest }
+  | { error: CapabilityError };
+
+export async function validateShellRequest(ctx: RequestContext): Promise<ShellValidationResult> {
   const body = await parseBody(ctx.req);
   const parsed = shellExecSchema.safeParse(body);
   if (!parsed.success) {
@@ -43,7 +65,7 @@ export async function validateShellRequest(ctx: RequestContext) {
   return {
     data: {
       cmd: parsed.data.cmd,
-      rawArgs: parsed.data.args || '',
+      args: normalizeShellArgs(parsed.data.args),
       cwd,
       sessionId: parsed.data.sessionId,
     },

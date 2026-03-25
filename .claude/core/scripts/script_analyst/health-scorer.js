@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const logger = require('../../utils/logger');
 
 /**
  * @owner mais_tech_one
@@ -314,9 +315,9 @@ function main() {
       console.log(JSON.stringify(output));
     } else {
       if (output.success === false) {
-        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+        logger.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log(`[OK] ${JSON.stringify(output)}`);
+        logger.info(`[OK] ${JSON.stringify(output)}`);
       }
     }
 

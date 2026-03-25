@@ -8,6 +8,14 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { AppManifest } from '../../apps/types';
 import type { StateStoreImpl } from '../StateStore';
+import type { EventBus } from '../../ipc/types';
+import type { WindowBounds, WindowRecord } from '../types';
+
+function expectDefined<T>(value: T | null | undefined, message: string): T {
+  expect(value, message).toBeDefined();
+  expect(value, message).not.toBeNull();
+  return value as T;
+}
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -41,6 +49,21 @@ function fireAnimationEnd(el: HTMLElement, animationName: string): void {
   el.dispatchEvent(evt);
 }
 
+function getWindowRecord(stateStore: StateStoreImpl, id: string): WindowRecord {
+  return expectDefined(stateStore.getWindow(id), `Expected window record ${id}`);
+}
+
+function getWindowElement(root: HTMLElement, id: string): HTMLElement {
+  return expectDefined(
+    root.querySelector<HTMLElement>(`[data-window-id="${id}"]`),
+    `Expected window element ${id}`,
+  );
+}
+
+function getPrevBounds(record: WindowRecord): WindowBounds {
+  return expectDefined(record.prevBounds, `Expected prevBounds for ${record.id}`);
+}
+
 // ---------------------------------------------------------------------------
 
 describe('WindowManager', () => {
@@ -50,21 +73,20 @@ describe('WindowManager', () => {
   let StateStore: StateStoreImpl;
   let ZIndexManager: typeof import('../ZIndexManager').ZIndexManager;
   let root: HTMLDivElement;
-  let bus: { emit: ReturnType<typeof vi.fn>; on: ReturnType<typeof vi.fn> };
-
-  // Capture correct types
-  type WMModule = typeof import('../WindowManager');
-  type SSModule = { StateStore: StateStoreImpl };
-  type ZIModule = { ZIndexManager: typeof import('../ZIndexManager').ZIndexManager };
+  let bus: {
+    emit: ReturnType<typeof vi.fn>;
+    on: ReturnType<typeof vi.fn>;
+    once: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
-    const wmMod = await import('../WindowManager') as WMModule;
-    const ssMod = await import('../StateStore') as unknown as SSModule;
-    const ziMod = await import('../ZIndexManager') as unknown as ZIModule;
+    const wmMod = await import('../WindowManager');
+    const ssMod = await import('../StateStore');
+    const ziMod = await import('../ZIndexManager');
 
-    wm = (wmMod as any).wm;
-    StateStore = (ssMod as any).StateStore;
-    ZIndexManager = (ziMod as any).ZIndexManager;
+    wm = wmMod.wm;
+    StateStore = ssMod.StateStore;
+    ZIndexManager = ziMod.ZIndexManager;
 
     // Clear all windows from StateStore
     const state = StateStore.getState();
@@ -81,8 +103,8 @@ describe('WindowManager', () => {
     Object.defineProperty(root, 'offsetHeight', { configurable: true, get: () => 800 });
     document.body.appendChild(root);
 
-    bus = { emit: vi.fn(), on: vi.fn() };
-    wm.init(root, bus as any);
+    bus = { emit: vi.fn(), on: vi.fn(), once: vi.fn() };
+    wm.init(root, bus as unknown as EventBus);
   });
 
   afterEach(() => {
@@ -153,11 +175,10 @@ describe('WindowManager', () => {
 
       // Act
       const id = wm.createWindow(manifest);
-      const record = StateStore.getWindow(id);
+      const record = getWindowRecord(StateStore, id);
 
       // Assert
-      expect(record).toBeDefined();
-      expect(record!.zIndex).toBeGreaterThan(0);
+      expect(record.zIndex).toBeGreaterThan(0);
     });
 
     it('should register window in StateStore', () => {
@@ -203,7 +224,7 @@ describe('WindowManager', () => {
     it('should remove element from DOM after animationend', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.closeWindow(id);
@@ -216,7 +237,7 @@ describe('WindowManager', () => {
     it('should remove window from StateStore after animationend', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.closeWindow(id);
@@ -244,7 +265,7 @@ describe('WindowManager', () => {
     it('should add is-focused class to window element', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       winEl.classList.remove('is-focused');
 
       // Act
@@ -270,15 +291,15 @@ describe('WindowManager', () => {
       // Arrange
       const id1 = wm.createWindow(makeManifest({ id: 'app1' }));
       const id2 = wm.createWindow(makeManifest({ id: 'app2' }));
-      const zBefore = StateStore.getWindow(id1)!.zIndex;
+      const zBefore = getWindowRecord(StateStore, id1).zIndex;
 
       // Act
       wm.focusWindow(id1);
-      const zAfter = StateStore.getWindow(id1)!.zIndex;
+      const zAfter = getWindowRecord(StateStore, id1).zIndex;
 
       // Assert
       expect(zAfter).toBeGreaterThan(zBefore);
-      const z2 = StateStore.getWindow(id2)!.zIndex;
+      const z2 = getWindowRecord(StateStore, id2).zIndex;
       expect(zAfter).toBeGreaterThan(z2);
     });
 
@@ -286,7 +307,7 @@ describe('WindowManager', () => {
       // Arrange
       const id1 = wm.createWindow(makeManifest({ id: 'app1' }));
       const id2 = wm.createWindow(makeManifest({ id: 'app2' }));
-      const el1 = root.querySelector<HTMLElement>(`[data-window-id="${id1}"]`)!;
+      const el1 = getWindowElement(root, id1);
 
       // Act
       wm.focusWindow(id2);
@@ -315,7 +336,7 @@ describe('WindowManager', () => {
     it('should set visibility to hidden after animationend', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.minimizeWindow(id);
@@ -328,7 +349,7 @@ describe('WindowManager', () => {
     it('should set state to minimized after animationend', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.minimizeWindow(id);
@@ -341,7 +362,7 @@ describe('WindowManager', () => {
     it('should NOT emit window:close when minimizing', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       bus.emit.mockClear();
 
       // Act
@@ -356,7 +377,7 @@ describe('WindowManager', () => {
     it('should be idempotent when called twice on already minimized window', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       wm.minimizeWindow(id);
       fireAnimationEnd(winEl, 'os-window-minimize');
       bus.emit.mockClear();
@@ -401,7 +422,7 @@ describe('WindowManager', () => {
     it('should apply full container-width bounds to element style', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.maximizeWindow(id);
@@ -426,16 +447,16 @@ describe('WindowManager', () => {
     it('should save prevBounds before maximizing', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const originalBounds = { ...StateStore.getWindow(id)!.bounds };
+      const originalBounds = { ...getWindowRecord(StateStore, id).bounds };
 
       // Act
       wm.maximizeWindow(id);
-      const record = StateStore.getWindow(id)!;
+      const record = getWindowRecord(StateStore, id);
+      const prevBounds = getPrevBounds(record);
 
       // Assert
-      expect(record.prevBounds).toBeDefined();
-      expect(record.prevBounds!.width).toBe(originalBounds.width);
-      expect(record.prevBounds!.height).toBe(originalBounds.height);
+      expect(prevBounds.width).toBe(originalBounds.width);
+      expect(prevBounds.height).toBe(originalBounds.height);
     });
   });
 
@@ -459,9 +480,9 @@ describe('WindowManager', () => {
     it('should restore element width to saved prevBounds width', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const originalWidth = StateStore.getWindow(id)!.bounds.width;
+      const originalWidth = getWindowRecord(StateStore, id).bounds.width;
       wm.maximizeWindow(id);
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
 
       // Act
       wm.restoreWindow(id);
@@ -486,7 +507,7 @@ describe('WindowManager', () => {
     it('should restore visibility when restoring from minimized', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       wm.minimizeWindow(id);
       fireAnimationEnd(winEl, 'os-window-minimize');
       expect(winEl.style.visibility).toBe('hidden');
@@ -533,7 +554,7 @@ describe('WindowManager', () => {
       const snapshot = wm.getWindows();
 
       // Act — close window after snapshot
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       wm.closeWindow(id);
       fireAnimationEnd(winEl, 'os-window-close');
 
@@ -551,7 +572,7 @@ describe('WindowManager', () => {
     it('should remove is-focused class from focused window', () => {
       // Arrange
       const id = wm.createWindow(makeManifest());
-      const winEl = root.querySelector<HTMLElement>(`[data-window-id="${id}"]`)!;
+      const winEl = getWindowElement(root, id);
       expect(winEl.classList.contains('is-focused')).toBe(true);
 
       // Act
@@ -584,4 +605,3 @@ describe('WindowManager', () => {
     });
   });
 });
-

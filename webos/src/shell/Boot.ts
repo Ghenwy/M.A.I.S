@@ -52,6 +52,7 @@ export interface WindowManagerLike {
   createWindow(manifest: AppManifest, args?: Record<string, unknown>): string;
   closeWindow(id: string): void;
   focusWindow(id: string): void;
+  restoreWindow?(id: string): void;
   getWindows(): { id: string }[];
 }
 
@@ -146,15 +147,9 @@ export async function initShell(
       const existsJson = await existsRes.json() as { ok: boolean; data?: boolean };
       if (existsJson.data) return;
 
-      // Launch daemon
-      await fetchWithCsrf('/api/shell/exec', {
+      // Launch daemon through dedicated capability to keep shell-exec narrow.
+      await fetchWithCsrf('/api/system/telegram-daemon/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cmd: 'bash',
-          args: ['-c', `CLAUDECODE= nohup node ${MAIS_ROOT}/.claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &`].join('\x00'),
-          cwd: MAIS_ROOT,
-        }),
       });
     } catch (err) {
       console.warn('[Boot] Telegram auto-start failed:', err instanceof Error ? err.message : String(err));
@@ -167,6 +162,22 @@ export async function initShell(
   LauncherService.init(bus, BUILT_IN_APPS);
 
   bus.on('app:launch', async ({ appId, args, filePath }) => {
+    const minimizedWindow = StateStore
+      .getState()
+      .windowOrder
+      .map((windowId) => StateStore.getWindow(windowId))
+      .reverse()
+      .find((record) => record?.appId === appId && record.state === 'minimized');
+
+    if (minimizedWindow) {
+      if (typeof wm.restoreWindow === 'function') {
+        wm.restoreWindow(minimizedWindow.id);
+      } else {
+        wm.focusWindow(minimizedWindow.id);
+      }
+      return;
+    }
+
     const entry = BuiltInAppRegistry.load(appId);
     if (!entry) {
       console.warn(`[Shell] Unknown app: ${appId}`);

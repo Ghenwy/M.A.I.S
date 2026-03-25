@@ -5,11 +5,25 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { SnapZoneManager, getSnapZoneManager } from '../SnapZoneManager';
+import type { SnapZone } from '../SnapZoneManager';
+
+type SnapZoneManagerSingleton = {
+  instance: SnapZoneManager | null;
+};
+
+function getSingletonClass(): SnapZoneManagerSingleton {
+  return SnapZoneManager as unknown as SnapZoneManagerSingleton;
+}
+
+function expectSnapZone(zone: SnapZone | null): SnapZone {
+  expect(zone).not.toBeNull();
+  return zone as SnapZone;
+}
 
 // Reset singleton between tests
 function resetSingleton(): SnapZoneManager {
   // Access private static field via type cast
-  (SnapZoneManager as any).instance = null;
+  getSingletonClass().instance = null;
   return SnapZoneManager.getInstance();
 }
 
@@ -28,8 +42,8 @@ describe('SnapZoneManager', () => {
 
   afterEach(() => {
     // Clean up any preview elements left in DOM
-    document.querySelectorAll('.os-snap-preview').forEach(el => el.remove());
-    (SnapZoneManager as any).instance = null;
+    document.querySelectorAll('.os-snap-preview').forEach((element) => element.remove());
+    getSingletonClass().instance = null;
   });
 
   // -------------------------------------------------------------------------
@@ -61,8 +75,7 @@ describe('SnapZoneManager', () => {
       const zone = mgr.checkSnap(x, y, W, H, THRESHOLD, PANEL_H, DOCK_H);
 
       // Assert
-      expect(zone).not.toBeNull();
-      expect(zone!.name).toBe('left-half');
+      expect(expectSnapZone(zone).name).toBe('left-half');
     });
 
     it('should return right-half zone when cursor is near right edge', () => {
@@ -74,8 +87,7 @@ describe('SnapZoneManager', () => {
       const zone = mgr.checkSnap(x, y, W, H, THRESHOLD, PANEL_H, DOCK_H);
 
       // Assert
-      expect(zone).not.toBeNull();
-      expect(zone!.name).toBe('right-half');
+      expect(expectSnapZone(zone).name).toBe('right-half');
     });
 
     it('should return maximize zone when cursor is near top edge (not corner)', () => {
@@ -87,8 +99,7 @@ describe('SnapZoneManager', () => {
       const zone = mgr.checkSnap(x, y, W, H, THRESHOLD, PANEL_H, DOCK_H);
 
       // Assert
-      expect(zone).not.toBeNull();
-      expect(zone!.name).toBe('maximize');
+      expect(expectSnapZone(zone).name).toBe('maximize');
     });
 
     it('should return null for cursor in center (no snap)', () => {
@@ -112,8 +123,7 @@ describe('SnapZoneManager', () => {
       const zone = mgr.checkSnap(x, y, W, H, THRESHOLD, PANEL_H, DOCK_H);
 
       // Assert
-      expect(zone).not.toBeNull();
-      expect(zone!.name).toBe('top-left');
+      expect(expectSnapZone(zone).name).toBe('top-left');
     });
 
     it('should return top-right zone when cursor is in top-right corner', () => {
@@ -125,8 +135,7 @@ describe('SnapZoneManager', () => {
       const zone = mgr.checkSnap(x, y, W, H, THRESHOLD, PANEL_H, DOCK_H);
 
       // Assert
-      expect(zone).not.toBeNull();
-      expect(zone!.name).toBe('top-right');
+      expect(expectSnapZone(zone).name).toBe('top-right');
     });
   });
 

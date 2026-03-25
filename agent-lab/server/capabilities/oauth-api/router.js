@@ -32,6 +32,7 @@
  */
 
 import { Router } from 'express';
+import { requireTrustedLocal } from '../_shared/policy.js';
 import {
   loadOAuthConfig,
   buildOAuthDependencies,
@@ -50,6 +51,7 @@ import {
  */
 export function createOAuthApiRouter() {
   const router = Router();
+  const workspaceRoot = process.cwd();
 
   // Attempt to load config; if missing vars, operate in unconfigured mode.
   let deps = null;
@@ -82,6 +84,10 @@ export function createOAuthApiRouter() {
   // POST /oauth/authorize
   // ---------------------------------------------------------------------------
   router.post('/authorize', requireConfigured, async (req, res) => {
+    const ctx = requireTrustedLocal(req, res, workspaceRoot);
+    if (!ctx) {
+      return;
+    }
     const correlationId = (typeof req.headers['x-correlation-id'] === 'string'
       ? req.headers['x-correlation-id']
       : `auto-${Date.now()}`);
@@ -107,6 +113,10 @@ export function createOAuthApiRouter() {
   // POST /oauth/token
   // ---------------------------------------------------------------------------
   router.post('/token', requireConfigured, async (req, res) => {
+    const ctx = requireTrustedLocal(req, res, workspaceRoot);
+    if (!ctx) {
+      return;
+    }
     const correlationId = (typeof req.headers['x-correlation-id'] === 'string'
       ? req.headers['x-correlation-id']
       : `auto-${Date.now()}`);
@@ -131,6 +141,10 @@ export function createOAuthApiRouter() {
   // POST /oauth/revoke
   // ---------------------------------------------------------------------------
   router.post('/revoke', requireConfigured, async (req, res) => {
+    const ctx = requireTrustedLocal(req, res, workspaceRoot);
+    if (!ctx) {
+      return;
+    }
     const correlationId = (typeof req.headers['x-correlation-id'] === 'string'
       ? req.headers['x-correlation-id']
       : `auto-${Date.now()}`);

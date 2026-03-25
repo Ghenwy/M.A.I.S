@@ -4,9 +4,11 @@
   // Security: API keys masked by default, never logged.
 
   import { onMount, onDestroy } from 'svelte';
-  import type { ProviderConfig } from '../providers/ProviderFactory';
+  import { defaultProviderConfig, type ProviderConfig } from '../providers/ProviderFactory';
   import type { ProviderId } from '../domain/providers/types';
   import ProviderConfigSections from './ProviderConfigSections.svelte';
+  import './provider-settings.css';
+  import './provider-fields.css';
 
   interface Props {
     open: boolean;
@@ -18,12 +20,16 @@
 
   const { open, onClose, onSave, initialConfig }: Props = $props();
 
+  function cloneProviderConfig(config: ProviderConfig): ProviderConfig {
+    return JSON.parse(JSON.stringify(config)) as ProviderConfig;
+  }
+
   // Local mutable copy of config — only committed on Save.
-  let localConfig = $state<ProviderConfig>(JSON.parse(JSON.stringify(initialConfig)));
+  let localConfig = $state<ProviderConfig>(defaultProviderConfig());
 
   // Re-sync local config when initialConfig prop changes (e.g., external load).
   $effect(() => {
-    localConfig = JSON.parse(JSON.stringify(initialConfig));
+    localConfig = cloneProviderConfig(initialConfig);
   });
 
   // Focus trap refs.
@@ -81,7 +87,7 @@
   }
 
   async function handleSave(): Promise<void> {
-    await onSave(JSON.parse(JSON.stringify(localConfig)));
+    await onSave(cloneProviderConfig(localConfig));
     onClose();
   }
 
@@ -89,7 +95,7 @@
     providerId: K,
     updater: (provider: ProviderConfig['providers'][K]) => ProviderConfig['providers'][K],
   ): void {
-    const updated = JSON.parse(JSON.stringify(localConfig)) as ProviderConfig;
+    const updated = cloneProviderConfig(localConfig);
     updated.providers[providerId] = updater(updated.providers[providerId]);
     localConfig = updated;
   }
@@ -158,7 +164,3 @@
     </div>
   </div>
 {/if}
-
-<style>
-  @import './provider-settings.css';
-</style>

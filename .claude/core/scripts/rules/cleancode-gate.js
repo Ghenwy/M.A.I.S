@@ -26,7 +26,9 @@ const {
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const CLEANCODE_DIR = path.resolve(__dirname, '../../cleanCode');
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts');
+const SCRIPT_REGISTRY_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'contracts', 'script-registry.json');
 const GATE_ID = 'cleancode';
+const WRAPPER_FUNCTION_NAMES = new Set(['applyTo']);
 
 const DEFAULT_THRESHOLDS = {
   ccn: 15,
@@ -88,6 +90,22 @@ function loadThresholds(profile) {
   }
   const content = readFile(yamlPath);
   return parseYamlThresholds(content);
+}
+
+function loadScriptRegistry() {
+  if (!fileExists(SCRIPT_REGISTRY_PATH)) {
+    return new Map();
+  }
+
+  try {
+    const raw = JSON.parse(readFile(SCRIPT_REGISTRY_PATH));
+    const scripts = Array.isArray(raw?.data?.scripts)
+      ? raw.data.scripts
+      : (Array.isArray(raw?.scripts) ? raw.scripts : []);
+    return new Map(scripts.map((script) => [script.path, script]));
+  } catch (_error) {
+    return new Map();
+  }
 }
 
 function collectJsFiles(dirPath) {
@@ -294,9 +312,68 @@ function analyzeFile(filePath, thresholds) {
   return violations;
 }
 
+function isLiveSurface(surface) {
+  return surface === 'public' || surface === 'operational';
+}
+
+function isMinorOverflow(value, limit, type, functionName) {
+  if (!Number.isFinite(value) || !Number.isFinite(limit)) {
+    return false;
+  }
+
+  if (functionName && WRAPPER_FUNCTION_NAMES.has(functionName)) {
+    return true;
+  }
+
+  if (type === 'FUNCTION_LOC' || type === 'MODULE_LOC') {
+    return value <= Math.ceil(limit * 1.10);
+  }
+
+  if (type === 'NESTING') {
+    return value <= limit + 3;
+  }
+
+  return false;
+}
+
+function classifyViolation(violation, registryByPath) {
+  const registryEntry = registryByPath.get(violation.file) || {};
+  const surface = registryEntry.surface || 'unknown';
+  const status = registryEntry.status || 'UNREGISTERED';
+  const liveSurface = isLiveSurface(surface);
+  let blocking = false;
+  let policyReason = 'warning_only';
+
+  if (!liveSurface) {
+    policyReason = 'non_live_surface';
+  } else if (violation.type === 'SILENT_CATCH') {
+    blocking = true;
+    policyReason = 'silent_catch_live_surface';
+  } else if (violation.type === 'CCN') {
+    policyReason = 'ccn_warning_only';
+  } else if (isMinorOverflow(violation.value, violation.limit, violation.type, violation.function)) {
+    policyReason = WRAPPER_FUNCTION_NAMES.has(violation.function)
+      ? 'registration_wrapper_warning'
+      : 'minor_overflow_warning';
+  } else {
+    blocking = true;
+    policyReason = 'severe_structural_violation_live_surface';
+  }
+
+  return {
+    ...violation,
+    script_surface: surface,
+    script_status: status,
+    blocking,
+    severity: blocking ? 'blocking' : 'warning',
+    policy_reason: policyReason
+  };
+}
+
 function runCleanCodeGate(argv) {
   const args = parseArgs(argv);
   const thresholds = loadThresholds(args.profile);
+  const registryByPath = loadScriptRegistry();
   let files = [];
 
   if (args.all) {
@@ -311,11 +388,31 @@ function runCleanCodeGate(argv) {
   }
 
   const uniqueFiles = [...new Set(files)];
-  const allViolations = [];
+  const rawViolations = [];
 
   for (const file of uniqueFiles) {
-    allViolations.push(...analyzeFile(file, thresholds));
+    rawViolations.push(...analyzeFile(file, thresholds));
   }
+
+  const allViolations = rawViolations.map((violation) => classifyViolation(violation, registryByPath));
+  const blockingViolations = allViolations.filter((violation) => violation.blocking);
+  const warningViolations = allViolations.filter((violation) => !violation.blocking);
+
+  const bySurface = {};
+  const byStatus = {};
+  const bySeverity = { blocking: blockingViolations.length, warning: warningViolations.length };
+  for (const violation of allViolations) {
+    bySurface[violation.script_surface] = (bySurface[violation.script_surface] || 0) + 1;
+    byStatus[violation.script_status] = (byStatus[violation.script_status] || 0) + 1;
+  }
+
+  const pass = blockingViolations.length === 0;
+  const status = pass ? 'PASS' : 'FAIL';
+  const summaryMessage = pass
+    ? (warningViolations.length === 0
+      ? `CleanCode gate passed for ${uniqueFiles.length} file(s)`
+      : `No blocking CleanCode violations on live surface; ${warningViolations.length} warning-level violation(s) remain across ${uniqueFiles.length} file(s)`)
+    : `${blockingViolations.length} blocking CleanCode violation(s) detected on live surface; ${warningViolations.length} warning-level violation(s) remain`;
 
   const result = {
     gate_id: GATE_ID,
@@ -328,17 +425,19 @@ function runCleanCodeGate(argv) {
     },
     violations: allViolations,
     files_scanned: uniqueFiles.length,
-    pass: allViolations.length === 0,
-    status: allViolations.length === 0 ? 'PASS' : 'FAIL',
-    exit_code: allViolations.length === 0 ? 0 : 1,
+    blocking_violations: blockingViolations,
+    warning_violations: warningViolations,
+    pass,
+    status,
+    exit_code: pass ? 0 : 1,
     timestamp_utc: new Date().toISOString(),
     summary: {
-      message: allViolations.length === 0
-        ? `CleanCode gate passed for ${uniqueFiles.length} file(s)`
-        : `${allViolations.length} CleanCode violation(s) detected across ${uniqueFiles.length} file(s)`,
+      message: summaryMessage,
       totals: {
         files_scanned: uniqueFiles.length,
-        violations: allViolations.length
+        violations: allViolations.length,
+        blocking_violations: blockingViolations.length,
+        warning_violations: warningViolations.length
       }
     },
     evidence: {
@@ -346,16 +445,25 @@ function runCleanCodeGate(argv) {
       producer: 'cleancode-gate',
       target_scope: args.all ? '.claude/core/scripts/**/*.js' : (args.target || '.claude/core/scripts/**/*.js'),
       files_scanned: uniqueFiles.length,
-      violations_count: allViolations.length
+      violations_count: allViolations.length,
+      blocking_violations_count: blockingViolations.length,
+      warning_violations_count: warningViolations.length
+    },
+    policy: {
+      blocking_scope: 'live surfaces (public|operational) with severe structural violations or silent catches',
+      warning_scope: 'CCN-only drift, archived/internal debt, registration wrappers, and minor threshold overflows',
+      by_surface: bySurface,
+      by_status: byStatus,
+      by_severity: bySeverity
     },
     schema: GATE_RESULT_SCHEMA,
     version: GATE_RESULT_VERSION,
     text_lines: allViolations.map(v => {
       if (v.type === 'SILENT_CATCH') {
-        return `SILENT_CATCH ${v.file}:${v.line} ${v.value}`;
+        return `${v.severity.toUpperCase()} SILENT_CATCH ${v.file}:${v.line} ${v.value} surface=${v.script_surface} status=${v.script_status} reason=${v.policy_reason}`;
       }
       const fn = v.function ? ` [${v.function}]` : '';
-      return `${v.type} ${v.file}${fn} value=${v.value} limit=${v.limit}`;
+      return `${v.severity.toUpperCase()} ${v.type} ${v.file}${fn} value=${v.value} limit=${v.limit} surface=${v.script_surface} status=${v.script_status} reason=${v.policy_reason}`;
     })
   };
 

@@ -91,6 +91,7 @@
     class="search-panel os-glass-overlay"
     role="dialog"
     aria-label="App launcher"
+    tabindex="-1"
     onkeydown={handleKeydown}
   >
     <div class="search-input-row">

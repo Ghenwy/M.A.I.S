@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS E2E Test Suite — Window Management (FASE 5.1)
@@ -8,23 +9,10 @@ const BASE_URL = '/';
 const BOOT_WAIT = 1500;
 
 /**
- * Helper: Reveal dock by moving mouse to bottom edge
- */
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-/**
  * Helper: Open app by dock icon click
  */
 async function openApp(page: import('@playwright/test').Page, appId: string): Promise<void> {
-  await revealDock(page);
-  const icon = page.locator(`#os-dock-container [data-app-id="${appId}"]`);
-  await expect(icon).toBeVisible();
-  await icon.click({ force: true });
-  await page.waitForTimeout(800);
+  await openDockApp(page, appId, 800);
 }
 
 // ============================================================
@@ -71,7 +59,7 @@ test.describe('Window Management', () => {
     await openApp(page, 'calculator');
 
     const window = page.locator('.os-window').first();
-    const titleBar = window.locator('.os-window-titlebar').first();
+    const titleBar = window.locator('[data-titlebar]').first();
 
     // Get initial position
     const initialBox = await window.boundingBox();
@@ -83,7 +71,6 @@ test.describe('Window Management', () => {
     const targetX = startX + 150;
     const targetY = startY + 100;
 
-    await titleBar.dispatchEvent('mousedown', { clientX: startX, clientY: startY });
     await page.mouse.move(startX, startY);
     await page.mouse.down();
     await page.mouse.move(targetX, targetY, { steps: 10 });
@@ -159,10 +146,7 @@ test.describe('Window Management', () => {
     expect(await window.isVisible()).toBe(false);
 
     // Act: click dock icon again to restore
-    await revealDock(page);
-    const icon = page.locator('#os-dock-container [data-app-id="calculator"]');
-    await icon.click({ force: true });
-    await page.waitForTimeout(800);
+    await openDockApp(page, 'calculator', 800);
 
     // Assert: window is visible again
     const restored = page.locator('.os-window').first();
@@ -198,7 +182,7 @@ test.describe('Window Management', () => {
 
     // Act: click the first window to focus it
     const firstWindow = windows.nth(0);
-    await firstWindow.click();
+    await firstWindow.dispatchEvent('pointerdown');
     await page.waitForTimeout(300);
 
     // Assert: focused window has higher z-index than the other
@@ -208,7 +192,7 @@ test.describe('Window Management', () => {
 
     // Click the second window
     const secondWindow = windows.nth(1);
-    await secondWindow.click();
+    await secondWindow.dispatchEvent('pointerdown');
     await page.waitForTimeout(300);
 
     const zSecond = await secondWindow.evaluate((el) => {

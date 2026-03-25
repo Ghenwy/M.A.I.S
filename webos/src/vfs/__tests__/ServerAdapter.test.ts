@@ -9,6 +9,11 @@ function mockFetch(response: unknown, ok = true) {
   }) as unknown as typeof fetch;
 }
 
+function expectData<T>(value: T | undefined): T {
+  expect(value).toBeDefined();
+  return value as T;
+}
+
 
 describe('ServerAdapter', () => {
   let adapter: ServerAdapter;
@@ -47,7 +52,7 @@ describe('ServerAdapter', () => {
       // Use constructor check instead of toBeInstanceOf for Vitest compatibility
       expect(result.data).toBeTruthy();
       expect(result.data?.constructor.name).toBe('Uint8Array');
-      expect(Array.from(result.data!)).toEqual(Array.from(new TextEncoder().encode('hello')));
+      expect(Array.from(expectData(result.data))).toEqual(Array.from(new TextEncoder().encode('hello')));
     });
 
     it('should return error result when json.ok is false', async () => {

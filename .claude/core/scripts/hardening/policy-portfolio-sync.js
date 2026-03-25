@@ -9,10 +9,10 @@ const path = require('path');
 const {
   parseCommonArgs,
   resolveRepoPath,
-  readJson,
   nowIso
 } = require('./hardening-utils');
 const {
+  readVersionedJsonFile,
   stableStringify,
   writeVersionedJsonFile
 } = require('../shared/versioned-persistence');
@@ -73,7 +73,7 @@ function stripVolatileFields(value) {
 }
 
 function comparePayload(currentPath, nextPayload) {
-  const current = readJson(resolveRepoPath(currentPath), null);
+  const current = readVersionedJsonFile(resolveRepoPath(currentPath), null);
   if (!current) {
     return false;
   }

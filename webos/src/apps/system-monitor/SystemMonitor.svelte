@@ -2,6 +2,7 @@
   import { onMount, onDestroy } from 'svelte';
   import type { WMState } from '../../wm/types';
   import type { EventBus } from '../../ipc/types';
+  import './system-monitor.css';
   import CpuRing from './CpuRing.svelte';
   import MemoryBars from './MemoryBars.svelte';
   import ProcessList from './ProcessList.svelte';
@@ -175,7 +176,3 @@
     {/if}
   </div>
 </div>
-
-<style>
-  @import './system-monitor.css';
-</style>

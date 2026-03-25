@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isTrustedLocalRequest } from './trust';
 
 export interface CapabilityContext {
   request_id: string;
@@ -45,7 +46,7 @@ export function createCapabilityContext(
     actor,
     scope: rawScope.split(',').map((item) => item.trim()).filter(Boolean),
     workspace_root: workspaceRoot,
-    policy_verdict: 'allow',
+    policy_verdict: isTrustedLocalRequest(req) ? 'allow' : 'deny',
   };
 }
 

@@ -24,7 +24,8 @@ async function boot(): Promise<void> {
   // Phase 1: VFS probe
   const { VFSInstance } = await import('./vfs/VirtualFileSystem');
   await VFSInstance.probe();
-  VFSInstance.getBackendLevel();
+  const backendLevel = VFSInstance.getBackendLevel();
+  console.info(`[boot] VFS ready backend=${backendLevel}`);
 
   const { bus } = await import('./ipc/EventBus');
 
@@ -74,6 +75,7 @@ async function boot(): Promise<void> {
 
   // Phase 5: Boot complete
   bus.emit('os:boot', { timestamp: Date.now() });
+  console.info('[boot] MAIS WebOS ready');
 }
 
 boot().catch((err) => {

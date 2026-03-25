@@ -14,6 +14,7 @@
  * AP-SEC-010: Input validation via Zod schemas on WebSocket messages.
  */
 import type { Plugin } from 'vite';
+import * as childProcess from 'node:child_process';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
@@ -32,6 +33,106 @@ const resizeMessageSchema = z.object({
 });
 
 const wsMessageSchema = z.discriminatedUnion('type', [inputMessageSchema, resizeMessageSchema]);
+
+type TerminalBridge = {
+  write(data: string): void;
+  resize(cols: number, rows: number): void;
+  kill(): void;
+  onData(listener: (data: string) => void): void;
+  onExit(listener: () => void): void;
+};
+
+function createShellEnv(): NodeJS.ProcessEnv {
+  const { CLAUDECODE: _removed, ...cleanEnv } = process.env;
+
+  return {
+    ...cleanEnv,
+    TERM: 'xterm-256color',
+    COLORTERM: 'truecolor',
+  };
+}
+
+function createSpawnFallbackBridge(cwd: string, env: NodeJS.ProcessEnv): TerminalBridge {
+  const child = childProcess.spawn('bash', [], {
+    cwd,
+    env,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  child.stdout.setEncoding('utf8');
+  child.stderr.setEncoding('utf8');
+
+  return {
+    write(data: string) {
+      if (!child.killed) {
+        child.stdin.write(data);
+      }
+    },
+    resize() {
+      // Plain child_process streams do not support PTY resize.
+    },
+    kill() {
+      if (!child.killed) {
+        child.kill();
+      }
+    },
+    onData(listener: (data: string) => void) {
+      child.stdout.on('data', (chunk: string) => listener(chunk));
+      child.stderr.on('data', (chunk: string) => listener(chunk));
+    },
+    onExit(listener: () => void) {
+      let settled = false;
+      const once = () => {
+        if (settled) return;
+        settled = true;
+        listener();
+      };
+
+      child.on('close', once);
+      child.on('error', (error) => {
+        console.error('[PTY] Fallback shell failed:', error);
+        once();
+      });
+    },
+  };
+}
+
+async function createTerminalBridge(cwd: string): Promise<TerminalBridge> {
+  const env = createShellEnv();
+
+  try {
+    const nodePty = await import('node-pty');
+    const pty = nodePty.spawn('bash', [], {
+      name: 'xterm-256color',
+      cols: 80,
+      rows: 24,
+      cwd,
+      env: env as Record<string, string>,
+    });
+
+    return {
+      write(data: string) {
+        pty.write(data);
+      },
+      resize(cols: number, rows: number) {
+        pty.resize(cols, rows);
+      },
+      kill() {
+        pty.kill();
+      },
+      onData(listener: (data: string) => void) {
+        pty.onData(listener);
+      },
+      onExit(listener: () => void) {
+        pty.onExit(() => listener());
+      },
+    };
+  } catch (error) {
+    console.warn('[PTY] node-pty unavailable, using spawned bash fallback');
+    void error;
+    return createSpawnFallbackBridge(cwd, env);
+  }
+}
 
 export function vitePtyPlugin(): Plugin {
   return {
@@ -66,39 +167,25 @@ export function vitePtyPlugin(): Plugin {
       });
 
       wss.on('connection', async (ws: WebSocket) => {
-        let pty: ReturnType<typeof import('node-pty').spawn> | null = null;
+        let terminalProcess: TerminalBridge | null = null;
 
         try {
-          const nodePty = await import('node-pty');
-          const { CLAUDECODE, ...cleanEnv } = process.env;
-          void CLAUDECODE;
+          terminalProcess = await createTerminalBridge(os.homedir());
 
-          pty = nodePty.spawn('bash', [], {
-            name: 'xterm-256color',
-            cols: 80,
-            rows: 24,
-            cwd: os.homedir(),
-            env: {
-              ...cleanEnv,
-              TERM: 'xterm-256color',
-              COLORTERM: 'truecolor',
-            } as Record<string, string>,
-          });
-
-          pty.onData((data: string) => {
+          terminalProcess.onData((data: string) => {
             if (ws.readyState === ws.OPEN) {
               ws.send(data);
             }
           });
 
-          pty.onExit(() => {
+          terminalProcess.onExit(() => {
             if (ws.readyState === ws.OPEN) {
               ws.close();
             }
           });
 
           ws.on('message', (raw: Buffer | string) => {
-            if (!pty) return;
+            if (!terminalProcess) return;
             const rawStr = raw.toString();
 
             // AP-SEC-010: Validate WebSocket messages with Zod
@@ -108,9 +195,9 @@ export function vitePtyPlugin(): Plugin {
 
               if (validated.success) {
                 if (validated.data.type === 'input') {
-                  pty.write(validated.data.data);
+                  terminalProcess.write(validated.data.data);
                 } else if (validated.data.type === 'resize') {
-                  pty.resize(validated.data.cols, validated.data.rows);
+                  terminalProcess.resize(validated.data.cols, validated.data.rows);
                 }
               } else {
                 // Invalid schema: send error but don't close connection
@@ -123,8 +210,8 @@ export function vitePtyPlugin(): Plugin {
           });
 
           ws.on('close', () => {
-            pty?.kill();
-            pty = null;
+            terminalProcess?.kill();
+            terminalProcess = null;
           });
         } catch (err) {
           console.error('[PTY] Failed to spawn:', err);

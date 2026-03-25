@@ -25,6 +25,16 @@ import { isPathAllowed, ensurePathAllowed } from '../../server/capabilities/file
 /** Absolute path to a temp symlink created during this test run. */
 let symlinkPath: string | null = null;
 
+function expectCapabilityError(
+  result: ReturnType<typeof ensurePathAllowed>
+): Exclude<ReturnType<typeof ensurePathAllowed>, null> {
+  expect(result).not.toBeNull();
+  if (result === null) {
+    throw new Error('Expected filesystem policy error');
+  }
+  return result;
+}
+
 afterAll(() => {
   // Clean up the symlink if it was created.
   if (symlinkPath) {
@@ -67,11 +77,10 @@ describe('AC-SEC-02: root filesystem backdoor removed', () => {
 
 describe('AC-SEC-02b: ensurePathAllowed("/") produces 403 error', () => {
   it('returns a CapabilityError with http_status 403', () => {
-    const result = ensurePathAllowed('/');
-    expect(result).not.toBeNull();
-    expect(result!.code).toBe('FS_PATH_FORBIDDEN');
-    expect(result!.http_status).toBe(403);
-    expect(result!.message).toBe('Path not allowed');
+    const result = expectCapabilityError(ensurePathAllowed('/'));
+    expect(result.code).toBe('FS_PATH_FORBIDDEN');
+    expect(result.http_status).toBe(403);
+    expect(result.message).toBe('Path not allowed');
   });
 
   it('returns null (allowed) for /home/eco-user', () => {
@@ -90,9 +99,8 @@ describe('AC-SEC-02c: /etc/passwd is unreachable', () => {
   });
 
   it('ensurePathAllowed("/etc/passwd") returns 403', () => {
-    const result = ensurePathAllowed('/etc/passwd');
-    expect(result).not.toBeNull();
-    expect(result!.http_status).toBe(403);
+    const result = expectCapabilityError(ensurePathAllowed('/etc/passwd'));
+    expect(result.http_status).toBe(403);
   });
 });
 
@@ -134,8 +142,7 @@ describe('AC-SEC-03: symlink traversal blocked via realpathSync resolution', () 
     }
 
     const result = ensurePathAllowed(symlinkPath);
-    expect(result).not.toBeNull();
-    expect(result!.http_status).toBe(403);
+    expect(expectCapabilityError(result).http_status).toBe(403);
   });
 
   it('a real file under /tmp is still allowed (no false positives)', () => {

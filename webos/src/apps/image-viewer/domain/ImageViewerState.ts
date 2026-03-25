@@ -24,6 +24,21 @@ export class ImageViewerState {
     private imageList: string[]
   ) {}
 
+  setImageList(imageList: string[]): void {
+    this.imageList = imageList;
+    if (imageList.length === 0) {
+      this.currentIndex = 0;
+      this.imageState.path = '';
+      this.imageState.url = '';
+      this.imageState.loading = false;
+      this.imageState.error = '';
+      return;
+    }
+    if (this.currentIndex >= imageList.length) {
+      this.loadByIndex(imageList.length - 1);
+    }
+  }
+
   loadImage(path: string): void {
     this.imageState.path = path;
     this.imageState.loading = true;

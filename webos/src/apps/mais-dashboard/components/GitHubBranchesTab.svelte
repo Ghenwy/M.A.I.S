@@ -10,7 +10,7 @@
   const { branches, loading, error }: Props = $props();
 </script>
 
-<div role="tabpanel" aria-label="Branches">
+<div id="gh-panel-branches" role="tabpanel" aria-label="Branches">
   {#if loading}
     <div class="loading-state" role="status" aria-live="polite">Loading&hellip;</div>
   {:else if error}

@@ -3,8 +3,8 @@ import type { EventBus, OSEvents } from './types';
 type Handler<T> = (data: T) => void;
 
 export class EventBusImpl implements EventBus {
-  private handlers: Map<keyof OSEvents, Set<Handler<any>>> = new Map();
-  private onceHandlers: Map<keyof OSEvents, Set<Handler<any>>> = new Map();
+  private handlers: Map<keyof OSEvents, Set<Handler<unknown>>> = new Map();
+  private onceHandlers: Map<keyof OSEvents, Set<Handler<unknown>>> = new Map();
 
   emit<K extends keyof OSEvents>(event: K, data: OSEvents[K]): void {
     // Regular handlers
@@ -46,12 +46,15 @@ export class EventBusImpl implements EventBus {
       this.handlers.set(event, new Set());
     }
 
-    const handlerSet = this.handlers.get(event)!;
-    handlerSet.add(handler);
+    const handlerSet = this.handlers.get(event);
+    if (!handlerSet) {
+      return () => undefined;
+    }
+    handlerSet.add(handler as Handler<unknown>);
 
     // Return unsubscribe function
     return () => {
-      handlerSet.delete(handler);
+      handlerSet.delete(handler as Handler<unknown>);
       if (handlerSet.size === 0) {
         this.handlers.delete(event);
       }
@@ -66,8 +69,11 @@ export class EventBusImpl implements EventBus {
       this.onceHandlers.set(event, new Set());
     }
 
-    const onceSet = this.onceHandlers.get(event)!;
-    onceSet.add(handler);
+    const onceSet = this.onceHandlers.get(event);
+    if (!onceSet) {
+      return;
+    }
+    onceSet.add(handler as Handler<unknown>);
   }
 }
 

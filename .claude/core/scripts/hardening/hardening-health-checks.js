@@ -100,7 +100,7 @@ function buildCleancodeFindings(payload) {
     return [createBrokenGateFinding('cleancode', payload)];
   }
 
-  const count = (payload.violations || []).length;
+  const count = payload.summary?.totals?.blocking_violations ?? (payload.blocking_violations || []).length;
   if (payload.pass) {
     return [];
   }
@@ -110,9 +110,10 @@ function buildCleancodeFindings(payload) {
     code: 'CLEANCODE-VIOLATIONS',
     severity: 'HIGH',
     priority: 'P1',
-    message: `${count} CleanCode violation(s) detected`,
+    message: `${count} blocking CleanCode violation(s) detected`,
     details: {
       violations_count: count,
+      warning_violations_count: payload.summary?.totals?.warning_violations ?? (payload.warning_violations || []).length,
       files_scanned: payload.files_scanned
     }
   }];

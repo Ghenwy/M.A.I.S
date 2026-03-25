@@ -1,6 +1,6 @@
 import type { RsiHistoryEntry } from '../types/eval';
 
-const BASE_URL = '/api';
+const BASE_URL = '/api/v2';
 
 export async function runDiagnosis(agent?: string): Promise<unknown> {
   const body = agent ? { agent } : { allEligible: true };

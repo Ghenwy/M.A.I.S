@@ -68,7 +68,7 @@
 
   <div class="history-scroll">
     {#if summaries().length === 0}
-      <div class="empty">No RSI history. Run a cycle to see results here.</div>
+      <div class="empty" data-testid="rsi-history-empty">No RSI history. Run a cycle to see results here.</div>
     {:else}
       {#each summaries() as s}
         <div class="agent-row" data-testid="history-item">

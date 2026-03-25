@@ -7,6 +7,14 @@ import { test, expect, type Page } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:5173';
 
+function expectText(value: string | null): string {
+  expect(value).toBeTruthy();
+  if (!value) {
+    throw new Error('Expected text content');
+  }
+  return value;
+}
+
 // -----------------------------------------------------------------------
 // Helper: navigate to WebOS and open MaiStack IDE app
 // -----------------------------------------------------------------------
@@ -37,9 +45,8 @@ test.describe('MaiStack IDE', () => {
     // At minimum one assistant message bubble should appear
     const assistantBubble = page.locator('.message-bubble[data-role="assistant"]').first();
     await assistantBubble.waitFor({ state: 'visible', timeout: 60000 });
-    const text = await assistantBubble.textContent();
-    expect(text).toBeTruthy();
-    expect(text!.length).toBeGreaterThan(0);
+    const text = expectText(await assistantBubble.textContent());
+    expect(text.length).toBeGreaterThan(0);
   });
 
   // -----------------------------------------------------------------------
@@ -82,9 +89,8 @@ test.describe('MaiStack IDE', () => {
     // At minimum the root directory entry should be visible
     const rootEntry = fileTree.locator('[data-testid="file-tree-entry"]').first();
     await rootEntry.waitFor({ state: 'visible' });
-    const entryText = await rootEntry.textContent();
-    expect(entryText).toBeTruthy();
-    expect(entryText!.trim().length).toBeGreaterThan(0);
+    const entryText = expectText(await rootEntry.textContent());
+    expect(entryText.trim().length).toBeGreaterThan(0);
   });
 
   // -----------------------------------------------------------------------
@@ -103,9 +109,9 @@ test.describe('MaiStack IDE', () => {
 
     // Assert — at minimum the panel should have some content
     const content = await gitStatusPanel.textContent();
-    expect(content).toBeTruthy();
+    const gitStatusText = expectText(content);
     // One of: "nothing to commit", a file path, or branch name
-    expect(content!.trim().length).toBeGreaterThan(0);
+    expect(gitStatusText.trim().length).toBeGreaterThan(0);
   });
 
   // -----------------------------------------------------------------------

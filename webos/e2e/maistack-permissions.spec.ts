@@ -1,89 +1,276 @@
+/**
+ * E2E: MaiStack permission mode cycling button (G-6)
+ *
+ * Verifies the 4-mode cycle (bypass -> acceptEdits -> plan -> default -> bypass)
+ * using the button.perm-toggle design introduced in the no-fork architecture.
+ *
+ * NOTE: permissionMode persists via SettingsService across runs.
+ * All tests that require a known starting state call resetToBypass() first.
+ *
+ * Requirements:
+ * - Dev server at http://localhost:5173
+ * - Screenshots saved to e2e/screenshots/
+ */
 import { test, expect } from '@playwright/test';
+import type { Page, Locator } from '@playwright/test';
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const BOOT_WAIT = 2000;
+const SCREENSHOTS_DIR = 'e2e/screenshots';
 
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-async function openMaiStack(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const dockItem = page.locator('#os-dock-container [data-app-id="maistack"]');
-  if (await dockItem.count() > 0) {
-    await dockItem.click({ force: true });
-  } else {
-    const desktopIcon = page.locator('[data-app-id="maistack"]').first();
-    await desktopIcon.dblclick({ force: true });
+/**
+ * Open MaiStack using JS evaluate to bypass viewport restriction.
+ * The dock auto-hides via CSS transform; the item exists in the DOM
+ * but may be off-screen. Dispatching a synthetic click works reliably.
+ */
+async function openMaiStack(page: Page): Promise<void> {
+  const launched = await page.evaluate(() => {
+    const dockBtn = document.querySelector(
+      '#os-dock-container [data-app-id="maistack"]'
+    ) as HTMLElement | null;
+    if (dockBtn) {
+      dockBtn.click();
+      return true;
+    }
+    const icon = document.querySelector('[data-app-id="maistack"]') as HTMLElement | null;
+    if (icon) {
+      icon.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+      return true;
+    }
+    return false;
+  });
+  if (!launched) {
+    throw new Error('MaiStack launcher not found in DOM');
   }
   await page.waitForTimeout(1500);
 }
 
-test.describe('MaiStack — G-6 Permission Mode Selector', () => {
+async function getPermButton(page: Page): Promise<Locator> {
+  return page.locator('button.perm-toggle');
+}
 
-  test('should render the permission selector container in the MaiStack toolbar', async ({ page }) => {
-    // Arrange
+/** Click and wait for Svelte 5 reactive flush (100ms is enough for $state propagation). */
+async function clickAndFlush(btn: Locator, page: Page): Promise<void> {
+  await btn.click();
+  await page.waitForTimeout(100);
+}
+
+/**
+ * Cycles the button until bypass mode is reached.
+ * Needed because permissionMode persists across test runs via SettingsService.
+ * Max 4 clicks (cycle length) — always terminates.
+ */
+async function resetToBypass(btn: Locator, page: Page): Promise<void> {
+  for (let i = 0; i < 4; i++) {
+    const labelText = await btn.locator('.perm-label').textContent();
+    if (labelText?.trim() === 'bypass permissions on') return;
+    await clickAndFlush(btn, page);
+  }
+}
+
+// ─── Test Suite ───────────────────────────────────────────────────────────────
+
+test.describe('MaiStack — G-6 Permission Mode Cycling Button', () => {
+
+  // ── Presence ──────────────────────────────────────────────────────────────
+
+  test('should render button.perm-toggle visible in the MaiStack toolbar', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(BOOT_WAIT);
     await openMaiStack(page);
 
-    // Assert: .perm-selector wrapper is present in the toolbar
-    const permSelector = page.locator('.perm-selector');
-    await expect(permSelector).toBeVisible({ timeout: 5000 });
-    await page.screenshot({ path: 'webos/e2e/screenshots/maistack-permissions.png' });
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await page.screenshot({ path: `${SCREENSHOTS_DIR}/maistack-permissions-button.png` });
   });
 
-  test('should render the perm-select native dropdown with aria-label', async ({ page }) => {
-    // Arrange
+  // ── Bypass mode state ─────────────────────────────────────────────────────
+
+  test('bypass mode shows "bypass permissions on" indicator text', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(BOOT_WAIT);
     await openMaiStack(page);
 
-    // Act
-    const permSelect = page.locator('select.perm-select');
-    await expect(permSelect).toBeVisible({ timeout: 5000 });
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
 
-    // Assert: accessible select with label
-    await expect(permSelect).toHaveAttribute('aria-label', 'Permission mode');
+    const label = btn.locator('.perm-label');
+    await expect(label).toHaveText('bypass permissions on');
   });
 
-  test('should provide exactly 4 permission mode options matching PERMISSION_MODES', async ({ page }) => {
-    // Arrange
+  test('bypass mode has aria-label containing "Bypass"', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(BOOT_WAIT);
     await openMaiStack(page);
 
-    // Act
-    const permSelect = page.locator('select.perm-select');
-    await expect(permSelect).toBeVisible({ timeout: 5000 });
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
 
-    // Assert: 4 modes defined in PermissionMode.ts: bypass, plan, ask, deny
-    const options = permSelect.locator('option');
-    await expect(options).toHaveCount(4);
-
-    const optionValues = await options.evaluateAll((els: HTMLOptionElement[]) =>
-      els.map((el) => el.value),
-    );
-    expect(optionValues).toContain('bypass');
-    expect(optionValues).toContain('plan');
-    expect(optionValues).toContain('ask');
-    expect(optionValues).toContain('deny');
+    await expect(btn).toHaveAttribute('aria-label', /Bypass/);
   });
 
-  test('should default to "bypass" permission mode per getDefaultMode contract', async ({ page }) => {
-    // Arrange
+  test('bypass mode has no .plan or .ask class', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(BOOT_WAIT);
     await openMaiStack(page);
 
-    // Act
-    const permSelect = page.locator('select.perm-select');
-    await expect(permSelect).toBeVisible({ timeout: 5000 });
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
 
-    // Assert: initial value is bypass (backward-compat contract in PermissionMode.ts)
-    const currentValue = await permSelect.inputValue();
-    expect(currentValue).toBe('bypass');
+    await expect(btn).not.toHaveClass(/\bplan\b/);
+    await expect(btn).not.toHaveClass(/\bask\b/);
+  });
+
+  // ── Cycle: click 1 — bypass -> acceptEdits ─────────────────────────────────
+
+  test('1st click: cycles from bypass to acceptEdits mode', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+
+    await expect(btn.locator('.perm-label')).toHaveText('accept edits on');
+    await expect(btn).not.toHaveClass(/\bplan\b/);
+    await expect(btn).not.toHaveClass(/\bask\b/);
+  });
+
+  // ── Cycle: click 2 — acceptEdits -> plan ──────────────────────────────────
+
+  test('2nd click: cycles from acceptEdits to plan mode', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+    await clickAndFlush(btn, page); // acceptEdits -> plan
+
+    await expect(btn.locator('.perm-label')).toHaveText('plan mode on');
+    await expect(btn).toHaveClass(/\bplan\b/);
+    await expect(btn).not.toHaveClass(/\bask\b/);
+    await page.screenshot({ path: `${SCREENSHOTS_DIR}/maistack-permissions-plan.png` });
+  });
+
+  // ── Cycle: click 3 — plan -> default (ask) ────────────────────────────────
+
+  test('3rd click: cycles from plan to default (ask) mode', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+    await clickAndFlush(btn, page); // acceptEdits -> plan
+    await clickAndFlush(btn, page); // plan -> default
+
+    await expect(btn.locator('.perm-label')).toHaveText('ask before execute');
+    await expect(btn).toHaveClass(/\bask\b/);
+    await expect(btn).not.toHaveClass(/\bplan\b/);
+    await page.screenshot({ path: `${SCREENSHOTS_DIR}/maistack-permissions-ask.png` });
+  });
+
+  // ── Cycle: click 4 — default -> bypass (wrap) ─────────────────────────────
+
+  test('4th click: wraps from default back to bypass', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+    await clickAndFlush(btn, page); // acceptEdits -> plan
+    await clickAndFlush(btn, page); // plan -> default
+    await clickAndFlush(btn, page); // default -> bypass
+
+    await expect(btn.locator('.perm-label')).toHaveText('bypass permissions on');
+    await expect(btn).not.toHaveClass(/\bplan\b/);
+    await expect(btn).not.toHaveClass(/\bask\b/);
+  });
+
+  // ── Full 4-step cycle ends at start (mode-agnostic) ───────────────────────
+
+  test('full 4-step cycle returns to identical initial state', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+
+    // Capture current state (whatever it is — we test cycle invariant)
+    const initialLabel = (await btn.locator('.perm-label').textContent())!.trim();
+    const initialAriaLabel = (await btn.getAttribute('aria-label'))!;
+
+    // Full cycle
+    await clickAndFlush(btn, page);
+    await clickAndFlush(btn, page);
+    await clickAndFlush(btn, page);
+    await clickAndFlush(btn, page);
+
+    await expect(btn.locator('.perm-label')).toHaveText(initialLabel);
+    await expect(btn).toHaveAttribute('aria-label', initialAriaLabel);
+  });
+
+  // ── aria-label updates with mode ──────────────────────────────────────────
+
+  test('aria-label contains "Accept Edits" after bypass -> acceptEdits click', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page);
+    await expect(btn).toHaveAttribute('aria-label', /Accept Edits/);
+  });
+
+  test('aria-label contains "Plan" after acceptEdits -> plan click', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+    await clickAndFlush(btn, page); // acceptEdits -> plan
+    await expect(btn).toHaveAttribute('aria-label', /Plan/);
+  });
+
+  test('aria-label contains "Ask" after plan -> default click', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForTimeout(BOOT_WAIT);
+    await openMaiStack(page);
+
+    const btn = await getPermButton(page);
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    await resetToBypass(btn, page);
+
+    await clickAndFlush(btn, page); // bypass -> acceptEdits
+    await clickAndFlush(btn, page); // acceptEdits -> plan
+    await clickAndFlush(btn, page); // plan -> default
+    await expect(btn).toHaveAttribute('aria-label', /Ask/);
   });
 
 });

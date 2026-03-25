@@ -237,7 +237,10 @@ function verifyJwtSignature(
 
   if (kid && keyRing.allKeys.has(kid)) {
     // Try the specified key first
-    keysToTry.push({ id: kid, secret: keyRing.allKeys.get(kid)! });
+    const secret = keyRing.allKeys.get(kid);
+    if (secret) {
+      keysToTry.push({ id: kid, secret });
+    }
     // Add primary as fallback (in case kid is secondary and primary is now active)
     if (kid !== keyRing.primary.id) {
       keysToTry.push(keyRing.primary);
@@ -284,6 +287,14 @@ function checkTokenExpiry(payload: Record<string, unknown>): boolean {
   }
   const now = Math.floor(Date.now() / 1000);
   return exp > now;
+}
+
+function isJwtPayload(payload: Record<string, unknown>): payload is JwtPayload {
+  return (
+    typeof payload.sub === 'string'
+    && typeof payload.iat === 'number'
+    && typeof payload.exp === 'number'
+  );
 }
 
 /**
@@ -418,6 +429,21 @@ export function createJwtAuthMiddleware() {
         throw err; // Unexpected error, propagate
       }
 
+      if (!isJwtPayload(decoded)) {
+        log({
+          timestamp_utc: new Date().toISOString(),
+          level: 'warn',
+          message: 'JWT payload missing required claims',
+          code: 'INVALID_TOKEN',
+        });
+        sendJsonResponse(res, 401, {
+          ok: false,
+          code: 'INVALID_TOKEN',
+          message: 'Token missing required claims',
+        });
+        return;
+      }
+
       // Step 4: Check token revocation (if Redis enabled)
       const jti = decoded.jti;
       const userId = decoded.sub;
@@ -438,7 +464,7 @@ export function createJwtAuthMiddleware() {
             if (userRevoked !== null) {
               // Token issued before revocation timestamp
               const revocationData = JSON.parse(userRevoked);
-              const tokenIssuedAt = (decoded.iat || 0) * 1000; // Convert seconds to ms
+              const tokenIssuedAt = decoded.iat * 1000; // Convert seconds to ms
               if (tokenIssuedAt < revocationData.revokedAt) {
                 isRevoked = true;
               }

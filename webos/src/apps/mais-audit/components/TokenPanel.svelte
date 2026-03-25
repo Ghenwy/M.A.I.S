@@ -7,10 +7,14 @@
    * - GET /api/token/file-ages
    * - GET /api/token/usage-trends
    * - POST /api/token/snapshot
+   *
+   * TODO(P3): Refactor to use TokenAdapter instead of direct endpoint calls.
+   * This component bypasses the hexagonal adapter layer (AP-FRONT-HEX-001).
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
   import { onMount } from 'svelte';
+  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
     bus: EventBus;
@@ -43,9 +47,9 @@
 
     try {
       const [agesRes, trendsRes, statusRes] = await Promise.all([
-        fetch('/api/token/file-ages'),
-        fetch('/api/token/usage-trends?period=30d'),
-        fetch('/api/token/audit-status')
+        fetchWithCsrf('/api/token/file-ages'),
+        fetchWithCsrf('/api/token/usage-trends?period=30d'),
+        fetchWithCsrf('/api/token/audit-status')
       ]);
 
       if (agesRes.ok) {
@@ -76,7 +80,7 @@
 
   async function triggerSnapshot() {
     try {
-      const res = await fetch('/api/token/snapshot', { method: 'POST' });
+      const res = await fetchWithCsrf('/api/token/snapshot', { method: 'POST' });
       if (res.ok) {
         await loadTokenData();
       }

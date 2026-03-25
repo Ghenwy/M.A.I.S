@@ -1,24 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { openMaiStack } from './helpers/maistack';
 
 const BOOT_WAIT = 2000;
-
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-async function openMaiStack(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const dockItem = page.locator('#os-dock-container [data-app-id="maistack"]');
-  if (await dockItem.count() > 0) {
-    await dockItem.click({ force: true });
-  } else {
-    const desktopIcon = page.locator('[data-app-id="maistack"]').first();
-    await desktopIcon.dblclick({ force: true });
-  }
-  await page.waitForTimeout(1500);
-}
 
 async function openSessionBrowser(page: import('@playwright/test').Page): Promise<void> {
   // Sessions button is in the toolbar with aria-label="Browse all sessions"
@@ -88,8 +71,8 @@ test.describe('MaiStack — G-3 Session Export', () => {
       await page.waitForTimeout(200);
 
       // Assert: two export format options exist
-      const mdOption = dialog.locator('.sb-export-option', { hasText: 'Markdown' });
-      const jsonOption = dialog.locator('.sb-export-option', { hasText: 'JSON' });
+      const mdOption = exportDropdown.locator('.sb-export-option', { hasText: 'Markdown' }).first();
+      const jsonOption = exportDropdown.locator('.sb-export-option', { hasText: 'JSON' }).first();
       await expect(mdOption).toBeVisible();
       await expect(jsonOption).toBeVisible();
     }

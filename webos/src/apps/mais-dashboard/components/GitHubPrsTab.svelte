@@ -10,7 +10,7 @@
   const { prs, loading, error }: Props = $props();
 </script>
 
-<div role="tabpanel" aria-label="Pull Requests">
+<div id="gh-panel-prs" role="tabpanel" aria-label="Pull Requests">
   {#if loading}
     <div class="loading-state" role="status" aria-live="polite">Loading&hellip;</div>
   {:else if error}

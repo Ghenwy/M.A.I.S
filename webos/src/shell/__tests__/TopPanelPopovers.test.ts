@@ -8,6 +8,14 @@ import {
   wireVolumePopover,
 } from '../TopPanelPopovers';
 
+function expectElement<T>(value: T | null): T {
+  expect(value).not.toBeNull();
+  if (value === null) {
+    throw new Error('Expected DOM element to exist');
+  }
+  return value;
+}
+
 // Stub AudioService used inside wireVolumePopover
 vi.mock('../../services/AudioService', () => ({
   AudioService: {
@@ -108,7 +116,7 @@ describe('wireVolumePopover', () => {
       <button class="vol-mute">Mute</button>
     `;
     wireVolumePopover(popover);
-    const slider = popover.querySelector<HTMLInputElement>('.vol-slider')!;
+    const slider = expectElement(popover.querySelector<HTMLInputElement>('.vol-slider'));
     slider.value = '75';
     slider.dispatchEvent(new Event('input'));
     expect(AudioService.setVolume).toHaveBeenCalledWith(75);
@@ -123,7 +131,7 @@ describe('wireVolumePopover', () => {
       <button class="vol-mute">Mute</button>
     `;
     wireVolumePopover(popover);
-    const btn = popover.querySelector<HTMLButtonElement>('.vol-mute')!;
+    const btn = expectElement(popover.querySelector<HTMLButtonElement>('.vol-mute'));
     btn.click();
     expect(AudioService.setEnabled).toHaveBeenCalled();
   });

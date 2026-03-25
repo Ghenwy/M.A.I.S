@@ -21,6 +21,7 @@ const path = require('path');
 
 // Import shared utilities
 const { readJson, fileExists } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 const PRD_DIR = path.resolve(__dirname, '../../../Framework/commands/mais_prd_gen');
 const PROJECT_ID_PATTERN = /^[a-z]+-[a-z0-9-]+-[0-9]{4}$/;
@@ -245,7 +246,7 @@ OUTPUT:
     if (output === 'json') {
       console.log(JSON.stringify(result));
     } else {
-      console.error(`ERROR: ${result.error}`);
+      logger.error(`ERROR: ${result.error}`);
     }
     process.exit(1);
   }

@@ -21,7 +21,7 @@ npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 
 **Stack**: Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes). Express 5 backend embedded in Vite plugins -- not a separate process.
 
-**Boot**: `src/main.ts` -> `Boot.ts` -> VFS.probe() -> WM.init() -> Shell.init() -> Services.init() -> 10 apps
+**Boot**: `src/main.ts` -> `Boot.ts` -> VFS.probe() -> WM.init() -> Shell.init() -> Services.init() -> 11 apps
 
 | Domain | Path | Role |
 |--------|------|------|
@@ -29,7 +29,7 @@ npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 | vfs | `src/vfs/` | VirtualFileSystem -- 4 adapters (Memory, LS, IDB, Server) |
 | ipc | `src/ipc/` | EventBus -- typed pub/sub for OS-level events |
 | shell | `src/shell/` | Boot (orchestrator), Dock (app manifest), TopPanel, Wallpaper |
-| apps | `src/apps/` | 10 built-in applications |
+| apps | `src/apps/` | 11 built-in applications |
 | services | `src/services/` | 11 singleton services (Settings, Theme, Metrics, Sanitizer...) |
 | server | `src/server/` | 6 Vite plugins + 12 capability handler modules |
 
@@ -92,3 +92,6 @@ Path aliases (`@wm`, `@vfs`, `@ipc`, `@shell`, `@apps`, `@components`, `@service
 
 - `src/apps/mais-dashboard/CLAUDE.md` -- 8-tab MAIS dashboard, lazy-loading, design tokens
 - `src/apps/maistack/CLAUDE.md` -- AI IDE chat (Claude OAuth, SessionManager)
+
+---
+*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*

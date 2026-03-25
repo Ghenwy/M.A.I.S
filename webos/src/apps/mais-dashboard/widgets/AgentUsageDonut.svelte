@@ -45,7 +45,9 @@
         if (realEntries.length >= REAL_DATA_THRESHOLD) {
           const counts = new Map<string, number>();
           for (const e of realEntries) {
-            counts.set(e.agent!, (counts.get(e.agent!) ?? 0) + 1);
+            const agentName = e.agent;
+            if (!agentName) continue;
+            counts.set(agentName, (counts.get(agentName) ?? 0) + 1);
           }
           const sorted = [...counts.entries()]
             .sort((a, b) => b[1] - a[1])
@@ -179,7 +181,7 @@
   .badge-blue { background: rgba(30, 144, 255, 0.15); color: var(--mais-blue); }
 
   .card-body { padding: var(--mais-space-3) var(--mais-space-4); }
-  .state-msg, .empty-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
+  .empty-msg { font-size: var(--mais-text-xs); color: var(--db-text-mute); margin: 0; }
 
   @keyframes sk-shimmer {
     0%   { background-position: -300px 0; }

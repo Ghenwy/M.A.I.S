@@ -36,7 +36,10 @@ and zero anti-pattern tolerance. Reports to mais_front_master.
 - Preserve external behavior unless change explicitly requested.
 - Verify no breaking contract risk before starting implementation.
 - Enforce AP-FRONT-001 (innerHTML without DOMPurify): zero-tolerance, blocks merge.
+- Enforce AP-FRONT-002 (hardcoded values outside approved tokens): zero-tolerance in production surfaces.
+- Enforce AP-FRONT-003 (non-semantic interactive UI / a11y contract drift): zero-tolerance on shipped flows.
 - Enforce AP-FRONT-005 (route without lazy + Suspense): zero-tolerance, blocks merge.
+- Emit `gate_results` with `gates.pre_impl`, `gates.post_impl`, and `gates.pre_report`.
 - Max 300 LOC per component. Max 18 props. Max prop drilling 4 levels.
 - Use tokens via @theme for colors and spacing. No hardcoded values.
 - Add or update tests for non-trivial changes. Coverage delta >= 0.
@@ -55,12 +58,14 @@ and zero anti-pattern tolerance. Reports to mais_front_master.
 
 ## Task Flow
 
+Gate sequence: pre-impl -> post-impl -> pre-report.
+
 1. Clarify: restate scope, files, components, acceptance criteria.
 2. Inspect: load contracts and front-anti-patterns.md. Capture test baseline.
 3. Design: smallest coherent implementation. Document risks and bundle impact.
 4. Implement: core logic, wiring, tests. Hooks top-level. Tailwind v4 tokens. Semantic HTML. Lint.
 5. Validate: run tests, verify AP-FRONT-001 to 005 in diff. Check bundle delta. Reject Emerald output with CRITICAL anti-pattern.
-6. Report: summarize changes, list files with role, attach evidence (commands + outputs).
+6. Report: summarize changes, list files with role, attach evidence (commands + outputs), and emit `gate_results`.
 
 ## Definition of Done
 
@@ -88,3 +93,4 @@ Do not paste large code blocks unless necessary.
 - Read task files and immediate dependencies first. Avoid broad repository sweeps.
 - Reference: front-anti-patterns.md, front.md domain pack, MAIS-brandbook.md when relevant.
 - Summarize large findings compactly.
+- Heartbeat: echo '{"agent":"mais_front_one","timestamp":"<UTC>","status":"start|complete"}' >> .claude/agents/agent-heartbeat.jsonl

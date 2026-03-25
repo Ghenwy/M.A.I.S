@@ -15,7 +15,7 @@ export function createShellStreamHandler(
 
     const validated = await validateShellRequest(ctx);
     if ('error' in validated) {
-      return sendCapabilityError(ctx.res, validated.error!);
+      return sendCapabilityError(ctx.res, validated.error);
     }
 
     const ip = ctx.req.socket.remoteAddress || 'unknown';
@@ -31,7 +31,7 @@ export function createShellStreamHandler(
     try {
       await streamShell(
         validated.data.cmd,
-        validated.data.rawArgs,
+        validated.data.args,
         validated.data.cwd,
         ctx.res,
         ctx.req

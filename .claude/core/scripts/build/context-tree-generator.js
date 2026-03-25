@@ -57,7 +57,7 @@ function extractAgentsData(content) {
   const countMatch = content.match(/##\s+Agents\s+\((\d+)\)/);
 
   return {
-    count: countMatch ? parseInt(countMatch[1]) : 34,
+    count: countMatch ? parseInt(countMatch[1]) : 35,
     hierarchy: hierarchyMatch ? hierarchyMatch[0].trim() : 'See full hierarchy in agents/CLAUDE.md',
     breakdown: '1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds'
   };
@@ -78,7 +78,7 @@ function extractSkillsData(content) {
   const countMatch = content.match(/Total\s+skills:\s+(\d+)/);
 
   return {
-    count: countMatch ? parseInt(countMatch[1]) : 37,
+    count: countMatch ? parseInt(countMatch[1]) : 32,
     categories: categoriesMatch ? categoriesMatch[0].trim() : 'See skills index'
   };
 }
@@ -88,7 +88,7 @@ function extractCoreData(content) {
   const scriptsMatch = content.match(/##\s+Directory\s+Structure[\s\S]+?(?=\n##|\n---)/);
 
   return {
-    shared_utilities: 18,
+    shared_utilities: 43,
     structure: scriptsMatch ? scriptsMatch[0].trim() : 'See core/CLAUDE.md'
   };
 }
@@ -98,7 +98,7 @@ function extractTemplatesData(content) {
   const structureMatch = content.match(/##\s+Directory\s+Structure[\s\S]+?(?=\n##|\n---)/);
 
   return {
-    total_prompts: 184,
+    total_prompts: 187,
     domains: 'Generation (147) | Operational (37)',
     structure: structureMatch ? structureMatch[0].trim() : 'See templates/CLAUDE.md'
   };
@@ -210,7 +210,9 @@ function generateContextTree() {
 
 function main() {
   const outputDir = path.join(PROJECT_ROOT, '.claude', 'core', 'context');
-  const outputPath = path.join(outputDir, 'context_tree.json');
+  // NOTE: outputs to cascade-metadata.json — do NOT overwrite context_tree.json
+  // context_tree.json uses the hierarchical schema required by cascade-bridge.js
+  const outputPath = path.join(outputDir, 'cascade-metadata.json');
 
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });

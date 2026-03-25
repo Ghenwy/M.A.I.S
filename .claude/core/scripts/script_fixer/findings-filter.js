@@ -17,6 +17,7 @@ const path = require('path');
 // Import shared utilities
 const { readJson, fileExists } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
+const logger = require('../../utils/logger');
 
 // Project root detection
 const PROJECT_ROOT = getProjectRoot();
@@ -273,9 +274,9 @@ if (require.main === module) {
     console.log(JSON.stringify(result));
   } else {
     if (result.success === false) {
-      console.error(`[ERROR] ${result.error}: ${result.message || ''}`);
+      logger.error(`[ERROR] ${result.error}: ${result.message || ''}`);
     } else {
-      console.log(`[OK] ${JSON.stringify(result)}`);
+      logger.info(`[OK] ${JSON.stringify(result)}`);
     }
   }
 

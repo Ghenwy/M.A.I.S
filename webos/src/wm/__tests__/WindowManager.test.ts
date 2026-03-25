@@ -1,5 +1,14 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import type { EventBus } from '../../ipc/types';
+
+function expectElement<T>(value: T | null): T {
+  expect(value).not.toBeNull();
+  if (value === null) {
+    throw new Error('Expected element to exist');
+  }
+  return value;
+}
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -22,7 +31,7 @@ describe('WindowManager — XSS prevention', () => {
       off: vi.fn(),
     };
 
-    wm.init(root, bus as any);
+    wm.init(root, bus as unknown as EventBus);
 
     const maliciousTitle = '<img src=x onerror=alert(1)>';
     const windowId = wm.createWindow({
@@ -37,12 +46,11 @@ describe('WindowManager — XSS prevention', () => {
       permissions: {},
     });
 
-    const titleEl = root.querySelector('.os-window-title');
-    expect(titleEl).not.toBeNull();
+    const titleEl = expectElement(root.querySelector<HTMLElement>('.os-window-title'));
     // textContent should show the raw string, not interpret as HTML
-    expect(titleEl!.textContent).toBe(maliciousTitle);
+    expect(titleEl.textContent).toBe(maliciousTitle);
     // innerHTML should NOT contain unescaped angle brackets from the title
-    expect(titleEl!.innerHTML).not.toContain('<img');
+    expect(titleEl.innerHTML).not.toContain('<img');
 
     wm.closeWindow(windowId);
   });

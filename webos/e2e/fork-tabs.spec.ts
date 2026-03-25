@@ -15,12 +15,29 @@ async function openMaiStack(page: Page): Promise<void> {
   await page.waitForSelector('[role="application"][aria-label="MaiStack IDE"]', { timeout: 15_000 });
 }
 
+async function resetMaiStackToFreshChat(page: Page): Promise<void> {
+  const closeButtons = page.locator('.ms-tab__close');
+  while ((await closeButtons.count()) > 0) {
+    await closeButtons.first().click();
+    await page.waitForTimeout(150);
+  }
+
+  const newChatBtn = page.locator(
+    '[aria-label="New chat"], [data-testid="new-chat-btn"], button:has-text("New Chat")',
+  ).first();
+  if (await newChatBtn.isVisible().catch(() => false)) {
+    await newChatBtn.click();
+  }
+
+  await expect(page.locator('[role="tablist"][aria-label="Conversation tabs"]')).toHaveCount(0);
+}
+
 async function sendMessage(page: Page, text: string): Promise<void> {
   const input = page.locator('[data-testid="input-bar-textarea"], textarea').first();
   await input.fill(text);
   await input.press('Control+Enter');
-  // Wait for user message bubble to appear — guarantees session was created
-  await page.waitForSelector('.message-bubble, [data-testid="message-bubble"]', { timeout: 10_000 });
+  const bubble = page.locator('.message-bubble, [data-testid="message-bubble"]', { hasText: text }).last();
+  await expect(bubble).toBeVisible({ timeout: 10_000 });
 }
 
 // ── Suite 1 — Initial State ──────────────────────────────────────────────────
@@ -32,6 +49,7 @@ test.describe('Fork Tabs — Initial State', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
   test('should hide tabbar when only root tab exists', async ({ page }) => {
@@ -44,15 +62,16 @@ test.describe('Fork Tabs — Initial State', () => {
     await expect(addBtn).toBeVisible({ timeout: 5_000 });
   });
 
-  test('should show error message when fork is clicked with no session', async ({ page }) => {
+  test('should create a fresh fork tab from a new empty chat session', async ({ page }) => {
     const addBtn = page.locator('[aria-label="New fork tab"]');
     await expect(addBtn).toBeVisible({ timeout: 5_000 });
     await addBtn.click();
-    // ChatPanel renders error as .chat-panel-error[role="alert"]
-    const errorEl = page.locator('.chat-panel-error, .chat-error, [data-testid="chat-error"], [role="alert"]').first();
-    await expect(errorEl).toBeVisible({ timeout: 5_000 });
-    const errorText = await errorEl.textContent();
-    expect(errorText?.toLowerCase()).toMatch(/message|fork/);
+
+    const tabBar = page.locator('[role="tablist"][aria-label="Conversation tabs"]');
+    await expect(tabBar).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('[role="tab"]', { hasText: 'Fork 1' })).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('.chat-panel-error[role="alert"], [data-testid="chat-error"]')).toHaveCount(0);
+    await expect(page.getByText('Start a conversation')).toBeVisible();
   });
 });
 
@@ -65,6 +84,7 @@ test.describe('Fork Tabs — Fork Creation Happy Path', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
   test('should show tabbar with Fork 1 after fork from first direct message', async ({ page }) => {
@@ -111,6 +131,7 @@ test.describe('Fork Tabs — Fork After New Chat (BUG-001 regression)', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
   test('should allow fork after New Chat and message', async ({ page }) => {
@@ -135,7 +156,7 @@ test.describe('Fork Tabs — Fork After New Chat (BUG-001 regression)', () => {
     await expect(forkTab).toBeVisible({ timeout: 5_000 });
   });
 
-  test('should not have fork button in error state after new chat and message', async ({ page }) => {
+  test('should keep the fork action operable after new chat and message', async ({ page }) => {
     // Arrange
     const newChatBtn = page.locator(
       '[aria-label="New chat"], [data-testid="new-chat-btn"], button[title*="New"]',
@@ -147,10 +168,8 @@ test.describe('Fork Tabs — Fork After New Chat (BUG-001 regression)', () => {
     await sendMessage(page, 'Error state guard test');
     const addBtn = page.locator('[aria-label="New fork tab"]');
 
-    // Assert — button must be enabled, no error visible before fork
+    // Assert — button must remain enabled after session creation.
     await expect(addBtn).not.toHaveAttribute('aria-disabled', 'true', { timeout: 5_000 });
-    const errorEl = page.locator('.chat-panel-error, .chat-error, [data-testid="chat-error"]');
-    await expect(errorEl).not.toBeVisible();
   });
 });
 
@@ -163,9 +182,10 @@ test.describe('Fork Tabs — Fork Tab Interaction', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
-  test('should remove pending class from fork tab after first message in fork', async ({ page }) => {
+  test('should preserve inherited context and new message inside the fork tab', async ({ page }) => {
     // Arrange
     await sendMessage(page, 'Root message before fork');
     const addBtn = page.locator('[aria-label="New fork tab"]');
@@ -176,9 +196,11 @@ test.describe('Fork Tabs — Fork Tab Interaction', () => {
     // Act — send a message in the fork tab
     await sendMessage(page, 'First fork message');
 
-    // Assert — pending class must be gone
-    const forkTab = page.locator('[role="tab"]', { hasText: 'Fork 1' });
-    await expect(forkTab).not.toHaveClass(/ms-tab--pending/, { timeout: 15_000 });
+    // Assert — the fork keeps the inherited root context and also shows the new fork message.
+    const chatArea = page.locator('.chat-panel, [data-testid="chat-panel"], .ms-chat').first();
+    const chatContent = await chatArea.textContent();
+    expect(chatContent).toContain('Root message before fork');
+    expect(chatContent).toContain('First fork message');
   });
 
   test('should keep fork messages independent from root', async ({ page }) => {
@@ -194,9 +216,12 @@ test.describe('Fork Tabs — Fork Tab Interaction', () => {
     // Act — send distinct message in fork
     await sendMessage(page, forkMarker);
 
-    // Switch back to root tab
+    // Switch back to root tab using the keyboard contract from the active fork tab.
+    const forkTab = page.locator('[role="tab"]', { hasText: 'Fork 1' });
     const rootTab = page.locator('[role="tab"]').first();
-    await rootTab.click();
+    await expect(forkTab).toHaveAttribute('aria-selected', 'true', { timeout: 5_000 });
+    await forkTab.press('ArrowLeft');
+    await expect(rootTab).toHaveAttribute('aria-selected', 'true', { timeout: 5_000 });
 
     // Assert — root tab content must not contain the fork-only marker
     const chatArea = page.locator('.chat-panel, [data-testid="chat-panel"], .ms-chat').first();
@@ -214,6 +239,7 @@ test.describe('Fork Tabs — Tab Switching', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
   test('should preserve root messages when switching root -> fork -> root', async ({ page }) => {
@@ -242,14 +268,15 @@ test.describe('Fork Tabs — Tab Switching', () => {
     await addBtn.click();
     await page.waitForSelector('[role="tablist"][aria-label="Conversation tabs"]', { timeout: 10_000 });
 
-    // Act — click root tab
+    // Act — switch back using the keyboard contract implemented by TabBar.
     const rootTab = page.locator('[role="tab"]').first();
-    await rootTab.click();
+    const forkTab = page.locator('[role="tab"]', { hasText: 'Fork 1' });
+    await expect(forkTab).toHaveAttribute('aria-selected', 'true', { timeout: 5_000 });
+    await forkTab.press('ArrowLeft');
 
     // Assert
-    const forkTab = page.locator('[role="tab"]', { hasText: 'Fork 1' });
     await expect(rootTab).toHaveAttribute('aria-selected', 'true', { timeout: 5_000 });
-    await expect(forkTab).toHaveAttribute('aria-selected', 'false');
+    await expect(forkTab).toHaveAttribute('aria-selected', 'false', { timeout: 5_000 });
   });
 });
 
@@ -332,34 +359,23 @@ test.describe('Fork Tabs — Error Paths', () => {
     await page.goto('http://localhost:5173');
     await page.waitForTimeout(2000);
     await openMaiStack(page);
+    await resetMaiStackToFreshChat(page);
   });
 
-  test('should show user-facing message on NO_SESSION_TO_FORK', async ({ page }) => {
-    // Arrange — click fork without any session
+  test('should create a fresh fork without surfacing an inline error on empty new chat', async ({ page }) => {
     const addBtn = page.locator('[aria-label="New fork tab"]');
     await expect(addBtn).toBeVisible({ timeout: 5_000 });
 
-    // Act
     await addBtn.click();
-
-    // Assert — error element rendered by ChatPanel (.chat-panel-error[role="alert"])
-    const errorEl = page.locator('.chat-panel-error, .chat-error, [data-testid="chat-error"], [role="alert"]').first();
-    await expect(errorEl).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('[role="tab"]', { hasText: 'Fork 1' })).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('.chat-panel-error[role="alert"], [data-testid="chat-error"]')).toHaveCount(0);
   });
 
-  test('should clear fork error after next user message', async ({ page }) => {
-    // Arrange — trigger the NO_SESSION_TO_FORK error
+  test('should keep the empty fork state visible after creation', async ({ page }) => {
     const addBtn = page.locator('[aria-label="New fork tab"]');
     await expect(addBtn).toBeVisible({ timeout: 5_000 });
     await addBtn.click();
-    const errorEl = page.locator('.chat-panel-error, .chat-error, [data-testid="chat-error"], [role="alert"]').first();
-    await expect(errorEl).toBeVisible({ timeout: 5_000 });
-
-    // Act — send a message to clear the error
-    await sendMessage(page, 'Clearing the fork error');
-
-    // Assert — error must be gone
-    const errorAfter = page.locator('.chat-panel-error, .chat-error, [data-testid="chat-error"]');
-    await expect(errorAfter).not.toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText('Start a conversation')).toBeVisible();
+    await expect(page.locator('.chat-panel-error[role="alert"], [data-testid="chat-error"]')).toHaveCount(0);
   });
 });

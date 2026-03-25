@@ -5,6 +5,16 @@ import { MetricsWidget } from '../MetricsWidget';
 import { BuiltInAppRegistry } from '../AppRegistry';
 import { PanelIcons, createIconButton, createAvatarCircle } from '../PanelIcons';
 import { MetricsService, type SystemMetrics } from '../../services/MetricsService';
+import type { VirtualFileSystem } from '../../vfs/types';
+import type { EventBus } from '../../ipc/types';
+
+function createMockVfs(): VirtualFileSystem {
+  return {} as unknown as VirtualFileSystem;
+}
+
+function createMockBus(): EventBus {
+  return {} as unknown as EventBus;
+}
 
 // ============================================================================
 // CLOCK WIDGET TESTS
@@ -285,7 +295,7 @@ describe('MetricsWidget', () => {
   beforeEach(() => {
     // Mock MetricsService.subscribe to capture the callback
     unsubscribeFn = vi.fn();
-    vi.spyOn(MetricsService, 'subscribe').mockReturnValue(unsubscribeFn as any);
+    vi.spyOn(MetricsService, 'subscribe').mockReturnValue(unsubscribeFn);
   });
 
   afterEach(() => {
@@ -667,8 +677,8 @@ describe('AppRegistry', () => {
   describe('buildRuntimeProps', () => {
     it('should return vfs and bus for terminal app', () => {
       // Arrange
-      const mockVfs = {} as any;
-      const mockBus = {} as any;
+      const mockVfs = createMockVfs();
+      const mockBus = createMockBus();
       const args = { _windowId: 'win123' };
 
       // Act
@@ -682,8 +692,8 @@ describe('AppRegistry', () => {
 
     it('should return vfs and bus for file-explorer app', () => {
       // Arrange
-      const mockVfs = {} as any;
-      const mockBus = {} as any;
+      const mockVfs = createMockVfs();
+      const mockBus = createMockBus();
 
       // Act
       const props = BuiltInAppRegistry.buildRuntimeProps('file-explorer', mockVfs, mockBus);
@@ -695,8 +705,8 @@ describe('AppRegistry', () => {
 
     it('should return empty object for calculator app', () => {
       // Arrange
-      const mockVfs = {} as any;
-      const mockBus = {} as any;
+      const mockVfs = createMockVfs();
+      const mockBus = createMockBus();
 
       // Act
       const props = BuiltInAppRegistry.buildRuntimeProps('calculator', mockVfs, mockBus);
@@ -707,11 +717,11 @@ describe('AppRegistry', () => {
 
     it('should extract filePath from args for text-editor', () => {
       // Arrange
-      const mockVfs = {} as any;
+      const mockVfs = createMockVfs();
       const args = { filePath: '/home/test.txt' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('text-editor', mockVfs, {} as any, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('text-editor', mockVfs, createMockBus(), args);
 
       // Assert
       expect(props.filePath).toBe('/home/test.txt');
@@ -719,11 +729,11 @@ describe('AppRegistry', () => {
 
     it('should handle image-viewer with imageList from args', () => {
       // Arrange
-      const mockVfs = {} as any;
+      const mockVfs = createMockVfs();
       const args = { imageList: ['/img1.png', '/img2.png'] };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, {} as any, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, createMockBus(), args);
 
       // Assert
       expect(Array.isArray(props.imageList)).toBe(true);
@@ -732,11 +742,11 @@ describe('AppRegistry', () => {
 
     it('should handle image-viewer with filePath fallback to imageList', () => {
       // Arrange
-      const mockVfs = {} as any;
+      const mockVfs = createMockVfs();
       const args = { filePath: '/img.png' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, {} as any, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, createMockBus(), args);
 
       // Assert
       expect(Array.isArray(props.imageList)).toBe(true);
@@ -745,10 +755,10 @@ describe('AppRegistry', () => {
 
     it('should return empty imageList when no args provided for image-viewer', () => {
       // Arrange
-      const mockVfs = {} as any;
+      const mockVfs = createMockVfs();
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, {} as any);
+      const props = BuiltInAppRegistry.buildRuntimeProps('image-viewer', mockVfs, createMockBus());
 
       // Assert
       expect(props.imageList).toEqual([]);
@@ -756,10 +766,10 @@ describe('AppRegistry', () => {
 
     it('should return bus for preferences app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('preferences', {} as any, mockBus);
+      const props = BuiltInAppRegistry.buildRuntimeProps('preferences', createMockVfs(), mockBus);
 
       // Assert
       expect(props.bus).toBe(mockBus);
@@ -767,10 +777,10 @@ describe('AppRegistry', () => {
 
     it('should return wmState and bus for system-monitor app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('system-monitor', {} as any, mockBus);
+      const props = BuiltInAppRegistry.buildRuntimeProps('system-monitor', createMockVfs(), mockBus);
 
       // Assert
       expect(props.wmState).toBeDefined();
@@ -779,11 +789,11 @@ describe('AppRegistry', () => {
 
     it('should return bus and windowId for mais-dashboard app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
       const args = { _windowId: 'dash-123' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('mais-dashboard', {} as any, mockBus, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('mais-dashboard', createMockVfs(), mockBus, args);
 
       // Assert
       expect(props.bus).toBe(mockBus);
@@ -792,11 +802,11 @@ describe('AppRegistry', () => {
 
     it('should return bus and windowId for maistack app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
       const args = { _windowId: 'stack-123' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('maistack', {} as any, mockBus, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('maistack', createMockVfs(), mockBus, args);
 
       // Assert
       expect(props.bus).toBe(mockBus);
@@ -805,11 +815,11 @@ describe('AppRegistry', () => {
 
     it('should return bus and windowId for maistack-git app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
       const args = { _windowId: 'git-123' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('maistack-git', {} as any, mockBus, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('maistack-git', createMockVfs(), mockBus, args);
 
       // Assert
       expect(props.bus).toBe(mockBus);
@@ -818,11 +828,11 @@ describe('AppRegistry', () => {
 
     it('should return bus and windowId for mais-audit app', () => {
       // Arrange
-      const mockBus = {} as any;
+      const mockBus = createMockBus();
       const args = { _windowId: 'audit-123' };
 
       // Act
-      const props = BuiltInAppRegistry.buildRuntimeProps('mais-audit', {} as any, mockBus, args);
+      const props = BuiltInAppRegistry.buildRuntimeProps('mais-audit', createMockVfs(), mockBus, args);
 
       // Assert
       expect(props.bus).toBe(mockBus);
@@ -831,8 +841,8 @@ describe('AppRegistry', () => {
 
     it('should default to empty object for unknown app ID', () => {
       // Arrange
-      const mockVfs = {} as any;
-      const mockBus = {} as any;
+      const mockVfs = createMockVfs();
+      const mockBus = createMockBus();
 
       // Act
       const props = BuiltInAppRegistry.buildRuntimeProps('unknown-app', mockVfs, mockBus);

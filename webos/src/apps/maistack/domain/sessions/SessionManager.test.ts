@@ -49,6 +49,12 @@ function makeMeta(id: string, overrides: Record<string, unknown> = {}) {
   };
 }
 
+function expectPresent<T>(value: T | null | undefined, label: string): T {
+  expect(value, label).not.toBeNull();
+  expect(value, label).not.toBeUndefined();
+  return value as T;
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -241,10 +247,10 @@ describe('SessionManager', () => {
 
       const mgr = makeManager();
       const session = await mgr.loadSession(sessionId);
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(2);
-      expect(session!.messages[0].content).toBe('Hi');
-      expect(session!.messages[1].role).toBe('assistant');
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(2);
+      expect(loadedSession.messages[0].content).toBe('Hi');
+      expect(loadedSession.messages[1].role).toBe('assistant');
     });
 
     it('returns empty messages array for empty JSONL', async () => {
@@ -256,8 +262,8 @@ describe('SessionManager', () => {
 
       const mgr = makeManager();
       const session = await mgr.loadSession(sessionId);
-      expect(session).not.toBeNull();
-      expect(session!.messages).toHaveLength(0);
+      const loadedSession = expectPresent(session, 'Expected session to load');
+      expect(loadedSession.messages).toHaveLength(0);
     });
   });
 
@@ -380,10 +386,10 @@ describe('SessionManager', () => {
 
       const mgr = makeManager();
       const session = await mgr.loadSessionTail(sessionId, 2);
-      expect(session).not.toBeNull();
+      const loadedSession = expectPresent(session, 'Expected session tail to load');
       // The tail endpoint returns whatever the server sliced — here we get 3 lines back
-      expect(session!.messages).toHaveLength(3);
-      expect(session!.messages[0].content).toBe('A');
+      expect(loadedSession.messages).toHaveLength(3);
+      expect(loadedSession.messages[0].content).toBe('A');
     });
 
     it('sets isTruncated=true when messageCount > limit, false otherwise', async () => {
@@ -399,8 +405,8 @@ describe('SessionManager', () => {
 
       const mgr = makeManager();
       const truncated = await mgr.loadSessionTail(sessionId, 100);
-      expect(truncated).not.toBeNull();
-      expect(truncated!.isTruncated).toBe(true);
+      const truncatedSession = expectPresent(truncated, 'Expected truncated session tail');
+      expect(truncatedSession.isTruncated).toBe(true);
 
       // Second call: messageCount=50, limit=100 -> isTruncated=false
       fetchSpy
@@ -408,8 +414,8 @@ describe('SessionManager', () => {
         .mockResolvedValueOnce(okJson({ ok: true, data: lines }));
 
       const notTruncated = await mgr.loadSessionTail(sessionId, 100);
-      expect(notTruncated).not.toBeNull();
-      expect(notTruncated!.isTruncated).toBe(false);
+      const completeSession = expectPresent(notTruncated, 'Expected full session tail');
+      expect(completeSession.isTruncated).toBe(false);
     });
 
     it('returns null when session meta not found', async () => {

@@ -1,5 +1,6 @@
 import * as childProcess from 'node:child_process';
 import type { ServerResponse, IncomingMessage } from 'node:http';
+import { normalizeShellArgs } from '../shell-exec/policy';
 
 /**
  * Stream shell command output as SSE events.
@@ -16,12 +17,12 @@ import type { ServerResponse, IncomingMessage } from 'node:http';
  */
 export async function streamShell(
   cmd: string,
-  rawArgs: string,
+  args: string[] | string,
   cwd: string,
   res: ServerResponse,
   req: IncomingMessage
 ): Promise<void> {
-  const args = rawArgs.split('\x00').filter(Boolean);
+  const normalizedArgs = normalizeShellArgs(args);
   const { CLAUDECODE: _stripped, ...cleanEnv } = process.env;
 
   res.writeHead(200, {
@@ -42,10 +43,10 @@ export async function streamShell(
 
   try {
     const nodePty = await import('node-pty');
-    return await streamWithPty(nodePty, cmd, args, cleanEnv, cwd, res, req, safeWrite);
+    return await streamWithPty(nodePty, cmd, normalizedArgs, cleanEnv, cwd, res, req, safeWrite);
   } catch {
     // node-pty unavailable — fall back to piped spawn
-    return streamWithSpawn(cmd, args, cleanEnv, cwd, res, req, safeWrite);
+    return streamWithSpawn(cmd, normalizedArgs, cleanEnv, cwd, res, req, safeWrite);
   }
 }
 

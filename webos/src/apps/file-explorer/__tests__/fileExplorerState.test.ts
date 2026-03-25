@@ -88,6 +88,18 @@ describe('FileExplorerState', () => {
   let mockVfs: VirtualFileSystem;
   let mockBus: EventBus;
 
+  const waitForTick = () => new Promise<void>((resolve) => setTimeout(resolve, 10));
+  const getListMock = () => vi.mocked(mockVfs.list);
+  const getReadTextMock = () => vi.mocked(mockVfs.readText);
+  const getMkdirMock = () => vi.mocked(mockVfs.mkdir);
+  const getWriteMock = () => vi.mocked(mockVfs.write);
+  const getDeleteMock = () => vi.mocked(mockVfs.delete);
+  const expectInlineCallback = () => {
+    const callback = state.inlineInput.callback;
+    expect(callback).toBeTypeOf('function');
+    return callback;
+  };
+
   const createMockVfs = (): VirtualFileSystem => ({
     list: vi.fn().mockResolvedValue({
       ok: true,
@@ -182,7 +194,7 @@ describe('FileExplorerState', () => {
 
     it('should sort entries with directories first', async () => {
       // Arrange
-      (mockVfs.list as any).mockResolvedValueOnce({
+      getListMock().mockResolvedValueOnce({
         ok: true,
         data: [
           { name: 'z-file.txt', type: 'file', path: '/home/z-file.txt', size: 0, mtime: 0 },
@@ -256,7 +268,7 @@ describe('FileExplorerState', () => {
     it('should handle permission denied errors', async () => {
       // Arrange
       const permError: FSError = { code: 'PERMISSION_DENIED', message: 'Access denied' };
-      (mockVfs.list as any).mockResolvedValueOnce({ ok: false, error: permError });
+      getListMock().mockResolvedValueOnce({ ok: false, error: permError });
 
       // Act
       await state.loadDirectory('/restricted');
@@ -269,7 +281,7 @@ describe('FileExplorerState', () => {
     it('should handle generic load errors', async () => {
       // Arrange
       const error: FSError = { code: 'UNKNOWN', message: 'Failed to load' };
-      (mockVfs.list as any).mockResolvedValueOnce({ ok: false, error });
+      getListMock().mockResolvedValueOnce({ ok: false, error });
 
       // Act
       await state.loadDirectory('/home');
@@ -280,7 +292,7 @@ describe('FileExplorerState', () => {
 
     it('should handle vfs.list throw exceptions', async () => {
       // Arrange
-      (mockVfs.list as any).mockRejectedValueOnce(new Error('Network error'));
+      getListMock().mockRejectedValueOnce(new Error('Network error'));
 
       // Act
       await state.loadDirectory('/home');
@@ -292,7 +304,7 @@ describe('FileExplorerState', () => {
     it('should set loading state during load', async () => {
       // Arrange
       let isLoadingDuringCall = false;
-      (mockVfs.list as any).mockImplementationOnce(async () => {
+      getListMock().mockImplementationOnce(async () => {
         isLoadingDuringCall = state.isLoading;
         return Promise.resolve({
           ok: true,
@@ -347,7 +359,7 @@ describe('FileExplorerState', () => {
 
   describe('filtering and derived state', () => {
     beforeEach(async () => {
-      (mockVfs.list as any).mockResolvedValueOnce({
+      getListMock().mockResolvedValueOnce({
         ok: true,
         data: [
           { name: 'document.txt', type: 'file', path: '/home/document.txt', size: 0, mtime: 0 },
@@ -431,7 +443,7 @@ describe('FileExplorerState', () => {
 
   describe('selection management', () => {
     beforeEach(async () => {
-      (mockVfs.list as any).mockResolvedValueOnce({
+      getListMock().mockResolvedValueOnce({
         ok: true,
         data: [
           { name: 'file1.txt', type: 'file', path: '/home/file1.txt', size: 0, mtime: 0 },
@@ -508,7 +520,7 @@ describe('FileExplorerState', () => {
   describe('navigation history', () => {
     it('should handle back navigation', async () => {
       // Arrange
-      (mockVfs.list as any).mockResolvedValue({
+      getListMock().mockResolvedValue({
         ok: true,
         data: [
           { name: 'file.txt', type: 'file', path: '/home/file.txt', size: 0, mtime: 0 },
@@ -520,7 +532,7 @@ describe('FileExplorerState', () => {
 
       // Act
       state.handleBack();
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await waitForTick();
 
       // Assert
       expect(state.currentPath).toBe('/home');
@@ -545,7 +557,7 @@ describe('FileExplorerState', () => {
 
       // Act
       state.handleForward();
-      await new Promise(resolve => setTimeout(resolve, 10));
+      await waitForTick();
 
       // Assert
       expect(state.currentPath).toBe('/forward');
@@ -669,16 +681,14 @@ describe('FileExplorerState', () => {
     it('should create folder and reload directory on callback', async () => {
       // Arrange
       state.currentPath = '/home';
-      let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
-        callback = cb;
+      state.showInlineInput = vi.fn((label: string, defaultValue: string, cb: (name: string) => void) => {
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFolder();
-      (callback as any)('new-folder');
-      await new Promise(resolve => (setTimeout as any)(resolve, 10));
+      expectInlineCallback()('new-folder');
+      await waitForTick();
 
       // Assert
       expect(mockVfs.mkdir).toHaveBeenCalledWith('/home/new-folder');
@@ -686,17 +696,15 @@ describe('FileExplorerState', () => {
 
     it('should handle folder creation error', async () => {
       // Arrange
-      (mockVfs.mkdir as any).mockRejectedValueOnce(new Error('Failed'));
-      let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
-        callback = cb;
+      getMkdirMock().mockRejectedValueOnce(new Error('Failed'));
+      state.showInlineInput = vi.fn((label: string, defaultValue: string, cb: (name: string) => void) => {
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFolder();
-      (callback as any)('new-folder');
-      await new Promise(resolve => (setTimeout as any)(resolve, 10));
+      expectInlineCallback()('new-folder');
+      await waitForTick();
 
       // Assert
       expect(state.errorMessage).toBe('Failed to create folder');
@@ -716,16 +724,14 @@ describe('FileExplorerState', () => {
     it('should create file and reload directory on callback', async () => {
       // Arrange
       state.currentPath = '/home';
-      let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
-        callback = cb;
+      state.showInlineInput = vi.fn((label: string, defaultValue: string, cb: (name: string) => void) => {
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFile();
-      (callback as any)('new-file.txt');
-      await new Promise(resolve => (setTimeout as any)(resolve, 10));
+      expectInlineCallback()('new-file.txt');
+      await waitForTick();
 
       // Assert
       expect(mockVfs.write).toHaveBeenCalledWith('/home/new-file.txt', '');
@@ -733,17 +739,15 @@ describe('FileExplorerState', () => {
 
     it('should handle file creation error', async () => {
       // Arrange
-      (mockVfs.write as any).mockRejectedValueOnce(new Error('Failed'));
-      let callback: ((name: string) => void) | null = null;
-      state.showInlineInput = vi.fn((label: any, defaultValue: any, cb: any) => {
-        callback = cb;
+      getWriteMock().mockRejectedValueOnce(new Error('Failed'));
+      state.showInlineInput = vi.fn((label: string, defaultValue: string, cb: (name: string) => void) => {
         state.inlineInput = { active: true, label, value: defaultValue, callback: cb };
       });
 
       // Act
       state.handleNewFile();
-      (callback as any)('new-file.txt');
-      await new Promise(resolve => (setTimeout as any)(resolve, 10));
+      expectInlineCallback()('new-file.txt');
+      await waitForTick();
 
       // Assert
       expect(state.errorMessage).toBe('Failed to create file');
@@ -752,7 +756,7 @@ describe('FileExplorerState', () => {
 
   describe('delete operations', () => {
     beforeEach(async () => {
-      (mockVfs.list as any).mockResolvedValueOnce({
+      getListMock().mockResolvedValueOnce({
         ok: true,
         data: [
           { name: 'file1.txt', type: 'file', path: '/home/file1.txt', size: 0, mtime: 0 },
@@ -779,8 +783,8 @@ describe('FileExplorerState', () => {
     it('should handle delete errors gracefully', async () => {
       // Arrange
       state.selectedEntries.add('/home/file1.txt');
-      (mockVfs.delete as any).mockRejectedValueOnce(new Error('Delete failed'));
-      (mockVfs.list as any).mockResolvedValueOnce({
+      getDeleteMock().mockRejectedValueOnce(new Error('Delete failed'));
+      getListMock().mockResolvedValueOnce({
         ok: true,
         data: [
           { name: 'file1.txt', type: 'file', path: '/home/file1.txt', size: 0, mtime: 0 },
@@ -800,7 +804,7 @@ describe('FileExplorerState', () => {
       // Arrange
       state.selectedEntries.add('/home/file1.txt');
       let reloadCalled = false;
-      (mockVfs.list as any).mockImplementation(() => {
+      getListMock().mockImplementation(() => {
         reloadCalled = true;
         return Promise.resolve({
           ok: true,
@@ -886,7 +890,7 @@ describe('FileExplorerState', () => {
 
   describe('keyboard navigation', () => {
     beforeEach(async () => {
-      (mockVfs.list as any).mockResolvedValue({
+      getListMock().mockResolvedValue({
         ok: true,
         data: [
           { name: 'file1.txt', type: 'file', path: '/home/file1.txt', size: 0, mtime: 0 },
@@ -1030,7 +1034,7 @@ describe('FileExplorerState', () => {
 
     it('should load quick access from file', async () => {
       // Arrange
-      (mockVfs.readText as any).mockResolvedValueOnce({
+      getReadTextMock().mockResolvedValueOnce({
         ok: true,
         data: JSON.stringify(['/home/documents', '/home/downloads']),
       });
@@ -1044,7 +1048,7 @@ describe('FileExplorerState', () => {
 
     it('should handle invalid quick access JSON', async () => {
       // Arrange
-      (mockVfs.readText as any).mockResolvedValueOnce({
+      getReadTextMock().mockResolvedValueOnce({
         ok: true,
         data: 'invalid json',
       });
@@ -1058,7 +1062,7 @@ describe('FileExplorerState', () => {
 
     it('should handle missing quick access file', async () => {
       // Arrange
-      (mockVfs.readText as any).mockResolvedValueOnce({
+      getReadTextMock().mockResolvedValueOnce({
         ok: false,
       });
 

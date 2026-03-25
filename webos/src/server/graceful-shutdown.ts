@@ -13,9 +13,8 @@
  * @version 1.0.0
  */
 
-import type { Server } from 'node:http';
 import type { WebSocketServer } from 'ws';
-import { closeRedisClient } from './redis-client';
+import type { ManagedHttpServer } from './server-registry';
 
 /**
  * Shutdown configuration.
@@ -24,7 +23,7 @@ export interface ShutdownConfig {
   /** Milliseconds to wait for graceful shutdown before force exit */
   timeout: number;
   /** HTTP server instance */
-  httpServer: Server | null;
+  httpServer: ManagedHttpServer | null;
   /** WebSocket server instance (pty) */
   wsServer: WebSocketServer | null;
   /** Custom cleanup callbacks */
@@ -66,7 +65,7 @@ function logShutdown(event: string, details?: Record<string, unknown>): void {
 /**
  * Stop accepting new connections on HTTP server.
  */
-function closeHttpServer(server: Server): Promise<void> {
+function closeHttpServer(server: ManagedHttpServer): Promise<void> {
   return new Promise((resolve) => {
     logShutdown('HTTP server closing', { address: server.address() });
 

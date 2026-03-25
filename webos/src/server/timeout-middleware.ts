@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
 import { randomUUID } from 'crypto';
 
+interface RequestWithTimeoutContext extends Request {
+  correlationId?: string;
+  abortSignal?: AbortSignal;
+}
+
 /**
  * Query timeout configuration (AP-BACK-006: explicit query timeout)
  * Default: 5000ms (user-facing queries), Max: 30000ms (batch operations)
@@ -169,9 +174,10 @@ export async function withQueryTimeout<T>(
  */
 export function createTimeoutMiddleware(timeoutMs: number = 10000) {
   return (req: Request, res: Response, next: NextFunction) => {
+    const request = req as RequestWithTimeoutContext;
     // Assign correlation ID to request (for logging/tracing)
     const correlationId = randomUUID();
-    (req as any).correlationId = correlationId;
+    request.correlationId = correlationId;
 
     // Log inbound request at system boundary
     StructuredLogger.info('request_received', correlationId, {
@@ -210,7 +216,7 @@ export function createTimeoutMiddleware(timeoutMs: number = 10000) {
     }, timeoutMs);
 
     // Attach abort controller signal to request for downstream usage
-    (req as any).abortSignal = abortController.signal;
+    request.abortSignal = abortController.signal;
 
     // Cleanup: remove timeout handle when response finishes
     res.on('finish', () => {
@@ -253,7 +259,7 @@ export function createTimeoutMiddleware(timeoutMs: number = 10000) {
  */
 export function createErrorHandler() {
   return (err: Error, req: Request, res: Response, next: NextFunction) => {
-    const correlationId = (req as any).correlationId || randomUUID();
+    const correlationId = (req as RequestWithTimeoutContext).correlationId || randomUUID();
 
     if (err instanceof AppError) {
       // Typed application error - log and respond

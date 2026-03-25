@@ -18,6 +18,13 @@
   // LLM analysis data
   const llmAnalysis = $derived(runState.llmAnalysis);
 
+  // LLM error detection
+  const llmError = $derived(
+    runState.error && runState.error.startsWith('LLM analysis failed:')
+      ? runState.error
+      : null
+  );
+
   // Filter state
   let filterType = $state<string>('all');
 
@@ -54,13 +61,18 @@
           <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
       </div>
-      <p>No LLM analysis data</p>
-      <p class="hint">Run "Deep Analysis" to detect gaps and drifts</p>
+      {#if llmError}
+        <p class="error-message">{llmError}</p>
+        <p class="hint">Check LLM connectivity and try "Deep Analysis" again</p>
+      {:else}
+        <p>No LLM analysis data</p>
+        <p class="hint">Run "Deep Analysis" to detect gaps and drifts</p>
+      {/if}
     </div>
   {:else}
     <!-- Summary -->
-    <section class="section summary-section">
-      <div class="summary-cards">
+    <section class="section summary-section" aria-label="Gap analysis summary">
+      <div class="summary-cards" aria-live="polite">
         <div class="summary-card gaps">
           <span class="summary-count">{llmAnalysis.gaps.length}</span>
           <span class="summary-label">Gaps Found</span>
@@ -82,8 +94,9 @@
     <!-- Gaps -->
     <section class="section">
       <div class="section-header">
-        <h3>Gaps</h3>
-        <select bind:value={filterType} class="filter-select">
+        <h3 id="gaps-heading">Gaps</h3>
+        <label for="filter-gap-type" class="sr-only">Filter gap type</label>
+        <select id="filter-gap-type" bind:value={filterType} class="filter-select" aria-labelledby="gaps-heading">
           <option value="all">All types</option>
           <option value="missing_feature">Missing Features</option>
           <option value="missing_test">Missing Tests</option>
@@ -181,6 +194,12 @@
     margin-top: 8px;
   }
 
+  .error-message {
+    color: var(--mais-error);
+    font-weight: 500;
+    margin: 0 0 4px 0;
+  }
+
   .section {
     background: var(--mais-bg-elevated);
     border: 1px solid var(--mais-border);
@@ -205,8 +224,8 @@
   }
 
   .summary-section {
-    background: linear-gradient(135deg, var(--mais-accent) 0%, #4169E1 100%);
-    color: white;
+    background: linear-gradient(135deg, var(--mais-blue) 0%, var(--mais-indigo) 100%);
+    color: var(--mais-white);
   }
 
   .summary-cards {
@@ -262,13 +281,13 @@
   }
 
   .gap-card.critical {
-    border-left-color: #ef4444;
-    background: rgba(239, 68, 68, 0.03);
+    border-left-color: var(--os-error);
+    background: var(--os-wash-error);
   }
 
   .gap-card.high {
-    border-left-color: #f97316;
-    background: rgba(249, 115, 22, 0.03);
+    border-left-color: var(--mais-orange);
+    background: var(--os-wash-warning);
   }
 
   .gap-header, .drift-header {
@@ -374,5 +393,17 @@
     font-size: 0.875rem;
     text-align: center;
     padding: 16px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

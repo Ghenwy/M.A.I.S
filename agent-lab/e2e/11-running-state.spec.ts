@@ -6,6 +6,7 @@ import {
   mockEvalRunFailure,
 } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('11 - Running state (try/finally safety)', () => {
   test.beforeEach(async ({ page }) => {
@@ -17,7 +18,8 @@ test.describe('11 - Running state (try/finally safety)', () => {
     // Arrange: mock eval/run to return 200 immediately
     await mockEvalRun(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL and wait for the POST to finish
     await page.locator(SEL.btnRunEval).click();
@@ -32,7 +34,8 @@ test.describe('11 - Running state (try/finally safety)', () => {
     // Arrange: mock rsi/run to return 200 immediately
     await mockRsiRun(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RSI CYCLE
     await page.locator(SEL.btnRsiCycle).click();
@@ -47,7 +50,8 @@ test.describe('11 - Running state (try/finally safety)', () => {
     // Arrange: mock eval/run to return 500 — this exercises the finally branch
     await mockEvalRunFailure(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL which will receive an error response
     await page.locator(SEL.btnRunEval).click();
@@ -61,7 +65,7 @@ test.describe('11 - Running state (try/finally safety)', () => {
   test('should disable all buttons while a POST request is in flight', async ({ page }) => {
     // Arrange: stall the route so we can inspect mid-flight disabled state
     let resolveRoute!: () => void;
-    await page.route('/api/eval/run', (route) => {
+    await page.route('/api/v2/eval/run', (route) => {
       new Promise<void>((res) => { resolveRoute = res; }).then(() =>
         route.fulfill({
           status: 200,
@@ -72,7 +76,8 @@ test.describe('11 - Running state (try/finally safety)', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: click RUN EVAL — route is stalled, running=true is set synchronously
     await page.locator(SEL.btnRunEval).click();
@@ -87,10 +92,10 @@ test.describe('11 - Running state (try/finally safety)', () => {
     await expect(page.locator(SEL.btnRunEval)).toBeEnabled({ timeout: 5_000 });
   });
 
-  test('should send the request as HTTP POST to /api/eval/run', async ({ page }) => {
+  test('should send the request as HTTP POST to /api/v2/eval/run', async ({ page }) => {
     // Arrange: capture the actual request method
     let capturedMethod = '';
-    await page.route('/api/eval/run', (route) => {
+    await page.route('/api/v2/eval/run', (route) => {
       capturedMethod = route.request().method();
       route.fulfill({
         status: 200,
@@ -100,7 +105,8 @@ test.describe('11 - Running state (try/finally safety)', () => {
     });
 
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
 
     // Act: trigger the RUN EVAL action
     await page.locator(SEL.btnRunEval).click();

@@ -5,6 +5,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LocalStorageAdapter } from '../LocalStorageAdapter';
+import type { FSEntry, FSResult } from '../types';
 
 function textToBytes(s: string): Uint8Array {
   return new TextEncoder().encode(s);
@@ -12,6 +13,12 @@ function textToBytes(s: string): Uint8Array {
 
 function bytesToText(b: Uint8Array): string {
   return new TextDecoder().decode(b);
+}
+
+function expectSuccessData<T>(result: FSResult<T>): T {
+  expect(result.ok).toBe(true);
+  expect(result.data).toBeDefined();
+  return result.data as T;
 }
 
 describe('LocalStorageAdapter', () => {
@@ -31,8 +38,7 @@ describe('LocalStorageAdapter', () => {
       expect(writeResult.ok).toBe(true);
 
       const readResult = await adapter.read('/test.txt');
-      expect(readResult.ok).toBe(true);
-      expect(bytesToText(readResult.data!)).toBe('Hello, VFS!');
+      expect(bytesToText(expectSuccessData(readResult))).toBe('Hello, VFS!');
     });
 
     it('should return NOT_FOUND error for missing path', async () => {
@@ -46,8 +52,7 @@ describe('LocalStorageAdapter', () => {
       await adapter.write('/bin.dat', data);
 
       const result = await adapter.read('/bin.dat');
-      expect(result.ok).toBe(true);
-      expect(Array.from(result.data!)).toEqual([0, 1, 2, 127, 128, 255]);
+      expect(Array.from(expectSuccessData(result))).toEqual([0, 1, 2, 127, 128, 255]);
     });
 
     it('should overwrite existing file on second write', async () => {
@@ -55,8 +60,7 @@ describe('LocalStorageAdapter', () => {
       await adapter.write('/overwrite.txt', textToBytes('second'));
 
       const result = await adapter.read('/overwrite.txt');
-      expect(result.ok).toBe(true);
-      expect(bytesToText(result.data!)).toBe('second');
+      expect(bytesToText(expectSuccessData(result))).toBe('second');
     });
   });
 
@@ -89,7 +93,7 @@ describe('LocalStorageAdapter', () => {
       const result = await adapter.list('/docs');
       expect(result.ok).toBe(true);
       expect(result.data?.length).toBe(2);
-      const names = result.data!.map(e => e.name).sort();
+      const names = expectSuccessData<FSEntry[]>(result).map((entry) => entry.name).sort();
       expect(names).toEqual(['a.txt', 'b.txt']);
     });
 
@@ -143,7 +147,7 @@ describe('LocalStorageAdapter', () => {
       const result = await adapter.list('/');
       expect(result.ok).toBe(true);
       // Should only see valid entries
-      const names = result.data!.map(e => e.name);
+      const names = expectSuccessData<FSEntry[]>(result).map((entry) => entry.name);
       expect(names).toContain('good.txt');
     });
 

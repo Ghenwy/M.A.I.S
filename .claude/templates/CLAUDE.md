@@ -9,12 +9,12 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 | Component | Path | Content |
 |-----------|------|---------|
 | **SOT** | `.claude/CLAUDE.md` | Primary reference |
-| Agents | `.claude/agents/CLAUDE.md` | 34 agents, F0-F8 |
+| Agents | `.claude/agents/CLAUDE.md` | 35 agents, F0-F8 |
 | Commands | `.claude/commands/CLAUDE.md` | 14 commands |
 | Core | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
-| Skills | `.claude/skills/CLAUDE.md` | 37 skills |
+| Skills | `.claude/skills/CLAUDE.md` | 32 skills |
 | **Templates** | THIS FILE | Schemas, prompts, shared |
 | Rules | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 

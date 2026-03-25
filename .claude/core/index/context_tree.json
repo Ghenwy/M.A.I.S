@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-03-09T12:00:00.000Z",
-  "version": "1.0",
+  "generated_utc": "2026-03-24T00:00:00.000Z",
+  "version": "1.1",
   "description": "MAIS+ Framework context tree - entity index for playbook context sync",
   "agents": [
     {
@@ -206,6 +206,12 @@
       "tier": "emerald",
       "domain": "tech_excell",
       "codename": "tec_w_1"
+    },
+    {
+      "name": "mais_qa_back_reviewer",
+      "tier": "cross-domain",
+      "domain": "qa-back",
+      "codename": "qa_back_reviewer"
     }
   ],
   "skills": [
@@ -312,6 +318,30 @@
     {
       "name": "remote-sync",
       "path": ".claude/skills/remote-sync/SKILL.md"
+    },
+    {
+      "name": "mais-agent-studio",
+      "path": ".claude/skills/mais-agent-studio/SKILL.md"
+    },
+    {
+      "name": "mais-agent-studiov2",
+      "path": ".claude/skills/mais-agent-studiov2/SKILL.md"
+    },
+    {
+      "name": "mais-cleancode-enforcement",
+      "path": ".claude/skills/mais-cleancode-enforcement/SKILL.md"
+    },
+    {
+      "name": "mais-critical-memory",
+      "path": ".claude/skills/mais-critical-memory/SKILL.md"
+    },
+    {
+      "name": "mais-docs",
+      "path": ".claude/skills/mais-docs/SKILL.md"
+    },
+    {
+      "name": "mais-prod-ready",
+      "path": ".claude/skills/mais-prod-ready/SKILL.md"
     }
   ],
   "commands": [

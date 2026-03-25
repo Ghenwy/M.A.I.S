@@ -205,7 +205,8 @@
         event,
         { messages, streamingMessageId, chatError },
         activeSessionId,
-        sessions
+        sessions,
+        permissionMode
       );
 
       messages = newState.messages;
@@ -308,7 +309,10 @@
     if (tab && result.activeSessionId) {
       tab.sessionId = result.activeSessionId;
     }
-    return result.activeSessionId!;
+    if (!result.activeSessionId) {
+      throw new Error('Session orchestrator did not return an active session id');
+    }
+    return result.activeSessionId;
   }
 
   async function handleNewChat() {
@@ -606,8 +610,9 @@
     messageQueue = result.rest;
     syncQueueToTab();
     persistQueue(activeSessionId, messageQueue);  // P2-3: keep persisted queue in sync
-    if (result.next) {
-      queueMicrotask(() => handleSend(result.next!));
+    const nextMessage = result.next;
+    if (nextMessage) {
+      queueMicrotask(() => handleSend(nextMessage));
     }
   }
 

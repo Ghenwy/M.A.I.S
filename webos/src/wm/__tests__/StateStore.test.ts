@@ -20,6 +20,14 @@ function makeRecord(overrides: Partial<WindowRecord> & { id: string }): WindowRe
   };
 }
 
+function expectRecord(value: WindowRecord | undefined): WindowRecord {
+  expect(value).toBeDefined();
+  if (!value) {
+    throw new Error('Expected WindowRecord to be present');
+  }
+  return value;
+}
+
 describe('StateStore', () => {
   let store: StateStoreImpl;
 
@@ -57,16 +65,15 @@ describe('StateStore', () => {
       const state = store.getState();
       const occurrences = state.windowOrder.filter((id) => id === 'win-u').length;
       expect(occurrences).toBe(1);
-      expect(state.windows.get('win-u')!.title).toBe('After');
+      expect(expectRecord(state.windows.get('win-u')).title).toBe('After');
     });
   });
 
   describe('getWindow', () => {
     it('should return the WindowRecord for an existing id', () => {
       store.setWindow(makeRecord({ id: 'win-get', title: 'Get Me' }));
-      const found = store.getWindow('win-get');
-      expect(found).toBeDefined();
-      expect(found!.title).toBe('Get Me');
+      const found = expectRecord(store.getWindow('win-get'));
+      expect(found.title).toBe('Get Me');
     });
 
     it('should return undefined for an unknown id', () => {

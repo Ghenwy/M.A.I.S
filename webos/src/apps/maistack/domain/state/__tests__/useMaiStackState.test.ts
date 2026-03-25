@@ -9,6 +9,7 @@ import {
   createUserMessage,
   patchZaiCliSettings,
 } from '../useMaiStackState';
+import { fetchWithCsrf } from '../../../../../services/CsrfService';
 import { SettingsService } from '../../../../../services/SettingsService';
 
 // Mock SettingsService
@@ -20,6 +21,10 @@ vi.mock('../../../../../services/SettingsService', () => ({
   },
 }));
 
+vi.mock('../../../../../services/CsrfService', () => ({
+  fetchWithCsrf: vi.fn(),
+}));
+
 // Mock ProviderFactory
 vi.mock('../../../providers/ProviderFactory', () => ({
   defaultProviderConfig: () => ({
@@ -28,9 +33,9 @@ vi.mock('../../../providers/ProviderFactory', () => ({
       'claude-cli': { enabled: true },
       anthropic: { enabled: false, apiKey: '', model: 'claude-3-5-sonnet-20241022' },
       'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: 'llama3' },
-      glm: { enabled: false, apiKey: '', model: 'GLM-5' },
+      glm: { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
       openrouter: { enabled: false, apiKey: '', model: 'anthropic/claude-3.5-sonnet' },
-      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5' },
+      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
     },
   }),
 }));
@@ -121,14 +126,70 @@ describe('useMaiStackState', () => {
       expect(opts).toBeUndefined();
     });
 
-    it('should set forkSession when permissionMode changed from stored value', () => {
+    it('should NOT set forkSession when mode changes (bypass -> plan)', () => {
       const sessions = [
         { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
       ];
       const opts = buildSendOptions(sessions, 's1', 'plan');
-      expect(opts?.forkSession).toBe(true);
+      expect(opts?.forkSession).toBeUndefined();
       expect(opts?.resumeId).toBe('cls-123');
       expect(opts?.permissionMode).toBe('plan');
+    });
+
+    it('should NOT set forkSession when mode changes (plan -> acceptEdits)', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'acceptEdits');
+      expect(opts?.forkSession).toBeUndefined();
+      expect(opts?.resumeId).toBe('cls-123');
+    });
+
+    it('should set appendSystemPrompt with EnterPlanMode when entering plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.appendSystemPrompt).toBeDefined();
+      expect(opts?.appendSystemPrompt).toContain('EnterPlanMode');
+    });
+
+    it('should set appendSystemPrompt with ExitPlanMode when leaving plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'bypass');
+      expect(opts?.appendSystemPrompt).toBeDefined();
+      expect(opts?.appendSystemPrompt).toContain('ExitPlanMode');
+    });
+
+    it('should NOT set appendSystemPrompt for non-plan transitions', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'acceptEdits');
+      expect(opts?.appendSystemPrompt).toBeUndefined();
+    });
+
+    it('should NOT set appendSystemPrompt when staying in plan mode', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'plan' },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'plan');
+      expect(opts?.appendSystemPrompt).toBeUndefined();
+    });
+
+    it('should preserve resumeId across all mode transitions', () => {
+      const sessionId = 'cls-persist-123';
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: sessionId, permissionMode: 'bypass' },
+      ];
+      const optsPlan = buildSendOptions(sessions, 's1', 'plan');
+      expect(optsPlan?.resumeId).toBe(sessionId);
+
+      sessions[0].permissionMode = 'plan';
+      const optsDefault = buildSendOptions(sessions, 's1', 'default');
+      expect(optsDefault?.resumeId).toBe(sessionId);
     });
 
     it('should not set forkSession when permissionMode matches stored value', () => {
@@ -168,7 +229,7 @@ describe('useMaiStackState', () => {
 
   describe('patchZaiCliSettings', () => {
     it('should call patch API when switching to zai-claude-cli', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'zai-claude-cli' as const,
         providers: {
@@ -177,18 +238,17 @@ describe('useMaiStackState', () => {
           'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
           glm: { enabled: false, apiKey: '', model: '' },
           openrouter: { enabled: false, apiKey: '', model: '' },
-          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5' },
+          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5-Turbo' },
         },
       };
       await patchZaiCliSettings('claude-cli', 'zai-claude-cli', config);
-      expect(fetchSpy).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
+      expect(fetchWithCsrf).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
         method: 'POST',
       }));
-      fetchSpy.mockRestore();
     });
 
     it('should call restore API when switching away from zai-claude-cli', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'claude-cli' as const,
         providers: {
@@ -201,15 +261,14 @@ describe('useMaiStackState', () => {
         },
       };
       await patchZaiCliSettings('zai-claude-cli', 'claude-cli', config);
-      expect(fetchSpy).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
+      expect(fetchWithCsrf).toHaveBeenCalledWith('/api/zai/patch-cli-settings', expect.objectContaining({
         method: 'POST',
         body: JSON.stringify({ mode: 'restore' }),
       }));
-      fetchSpy.mockRestore();
     });
 
     it('should not call API for non-zai transitions', async () => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('ok'));
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('ok'));
       const config = {
         activeProvider: 'anthropic' as const,
         providers: {
@@ -222,8 +281,7 @@ describe('useMaiStackState', () => {
         },
       };
       await patchZaiCliSettings('claude-cli', 'anthropic', config);
-      expect(fetchSpy).not.toHaveBeenCalled();
-      fetchSpy.mockRestore();
+      expect(fetchWithCsrf).not.toHaveBeenCalled();
     });
   });
 });

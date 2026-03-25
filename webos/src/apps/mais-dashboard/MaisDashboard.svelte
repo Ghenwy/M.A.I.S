@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { EventBus } from '../../ipc/types';
-  import { onDestroy } from 'svelte';
+  import { onMount } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
 
   import { NAV_TABS, type PanelId, type ThemeMode, restoreSavedPanel, saveActivePanel, PANEL_LOADERS, getPanelIdsForTab } from './domain/dashboard';
+  import type { SvelteComponentModule } from './domain/dashboard/types';
 
   import VitalsBar from './components/VitalsBar.svelte';
   import DashboardHeader from './components/DashboardHeader.svelte';
@@ -17,16 +18,27 @@
 
   $effect(() => { saveActivePanel(activePanel); });
 
-  const unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => { theme = ev.mode; });
-  onDestroy(() => { unsubTheme(); });
+  onMount(() => {
+    return bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
+      theme = ev.mode;
+    });
+  });
 
-  const panelCache = new Map<string, Promise<any>>();
+  const emptyPanelModule: SvelteComponentModule = {
+    default: (() => null) as unknown as SvelteComponentModule['default'],
+  };
+
+  const panelCache = new Map<string, Promise<SvelteComponentModule>>();
   const loadPanel = (id: string) => {
     if (!panelCache.has(id)) {
-      const loader = PANEL_LOADERS[id] || (() => Promise.resolve({ default: null }));
+      const loader = PANEL_LOADERS[id] ?? (() => Promise.resolve(emptyPanelModule));
       panelCache.set(id, loader());
     }
-    return panelCache.get(id)!;
+    const panelPromise = panelCache.get(id);
+    if (!panelPromise) {
+      throw new Error(`Missing panel loader for ${id}`);
+    }
+    return panelPromise;
   };
 
   const panelPromises = $derived.by(() => {
