@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["gate", "profile"],
+  "properties": {
+    "gate": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": false
+}

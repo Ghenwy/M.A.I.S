@@ -1,0 +1,136 @@
+'use strict';
+/**
+ * MaisMcp - Subprocess Runner
+ * Executes child processes with timeout, JSON extraction, and typed errors.
+ * NEVER uses shell:true (AP-BACK-001 / security.md).
+ */
+
+const { spawn } = require('child_process');
+const { McpError, ERROR_CODES } = require('../domain/errors');
+
+/**
+ * Extract the last valid JSON object from mixed stdout (logs + JSON).
+ *
+ * @param {string} stdout - Raw subprocess output
+ * @returns {object|null}
+ */
+function extractLastJson(stdout) {
+  const matches = stdout.match(/\{[\s\S]*\}/g);
+
+  if (!matches) {
+    return null;
+  }
+
+  for (let i = matches.length - 1; i >= 0; i--) {
+    try {
+      const parsed = JSON.parse(matches[i]);
+      return parsed;
+    } catch (_parseErr) {
+      // Continue to previous match
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Spawn a child process with explicit timeout. Never uses shell:true.
+ *
+ * @param {string} command - Executable name (e.g. 'node')
+ * @param {string[]} args - Arguments array
+ * @param {object} options - Execution options
+ * @param {string} [options.cwd] - Working directory (default: process.cwd())
+ * @param {number} [options.timeout=60000] - Timeout in ms (connect+read)
+ * @param {boolean} [options.parseJson=false] - Extract last valid JSON from stdout
+ * @param {object} [options.env] - Environment variables (default: process.env)
+ * @returns {Promise<{stdout: string, stderr: string, exitCode: number, parsed: object|null}>}
+ * @throws {McpError} MCP_ERR_006 on timeout, MCP_ERR_003 on process/parse failure
+ */
+function spawnWithTimeout(command, args, options) {
+  const cwd = options.cwd || process.cwd();
+  const timeout = options.timeout || 60000;
+  const parseJson = options.parseJson || false;
+  const env = options.env || process.env;
+
+  return new Promise(function executor(resolve, reject) {
+    const child = spawn(command, args, {
+      cwd,
+      env,
+      stdio: 'pipe'
+      // shell: false is the default -- never shell:true (AP-BACK-001)
+    });
+
+    let stdout = '';
+    let stderr = '';
+    let killed = false;
+
+    const timer = setTimeout(function onTimeout() {
+      killed = true;
+      child.kill('SIGKILL');
+      reject(new McpError(
+        ERROR_CODES.MCP_ERR_006,
+        'Subprocess timeout exceeded',
+        'TimeoutError'
+      ));
+    }, timeout);
+
+    child.stdout.on('data', function onData(chunk) {
+      stdout += chunk.toString();
+    });
+
+    child.stderr.on('data', function onStderrData(chunk) {
+      stderr += chunk.toString();
+    });
+
+    child.on('close', function onClose(code) {
+      clearTimeout(timer);
+
+      if (killed) {
+        return;
+      }
+
+      if (code !== 0) {
+        const truncatedStderr = stderr.slice(0, 200);
+        reject(new McpError(
+          ERROR_CODES.MCP_ERR_003,
+          `Subprocess exited ${code}: ${truncatedStderr}`,
+          'AdapterError'
+        ));
+        return;
+      }
+
+      let parsed = null;
+
+      if (parseJson) {
+        parsed = extractLastJson(stdout);
+
+        if (!parsed) {
+          reject(new McpError(
+            ERROR_CODES.MCP_ERR_003,
+            'No valid JSON in subprocess output',
+            'AdapterError'
+          ));
+          return;
+        }
+      }
+
+      resolve({
+        stdout,
+        stderr,
+        exitCode: code,
+        parsed
+      });
+    });
+
+    child.on('error', function onError(err) {
+      clearTimeout(timer);
+      reject(new McpError(
+        ERROR_CODES.MCP_ERR_003,
+        `Spawn error: ${err.message}`,
+        'AdapterError'
+      ));
+    });
+  });
+}
+
+module.exports = { spawnWithTimeout };

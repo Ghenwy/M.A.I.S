@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["success", "entry_id", "tier"],
+  "properties": {
+    "success": { "type": "boolean" },
+    "entry_id": { "type": "string" },
+    "tier": { "type": "string" },
+    "took_ms": { "type": "number" }
+  }
+}

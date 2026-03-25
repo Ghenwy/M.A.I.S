@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["tier", "content"],
+  "properties": {
+    "tier": {
+      "type": "string",
+      "enum": ["agent", "framework", "mais"]
+    },
+    "content": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "id_prefix": {
+      "type": "string",
+      "enum": ["K", "P", "N", "MB"]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "additionalProperties": false
+}

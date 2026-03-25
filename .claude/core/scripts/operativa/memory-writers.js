@@ -162,7 +162,7 @@ function buildFrameworkEvidenceObj(evidence, timestamp) {
 
 function checkFrameworkDuplicate(memory, details) {
     const detailsHash = sha256(sanitizeField(details));
-    return memory.knowledge_base.entries.some(e => sha256(e.details) === detailsHash);
+    return memory.knowledge_base.entries.some(e => sha256(sanitizeField(e.details || '')) === detailsHash);
 }
 
 /**
