@@ -100,18 +100,19 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
     const os = require('os');
     const mcpSetupPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'setup', 'mcp-setup.js');
 
+    const REQUIRED_MCPS = ['desktopCommander', 'playwright', 'mais'];
     const getMissing = () => {
       const cfgPath = path.join(os.homedir(), '.claude.json');
-      if (!fs.existsSync(cfgPath)) return ['desktopCommander', 'playwright'];
+      if (!fs.existsSync(cfgPath)) return [...REQUIRED_MCPS];
       try {
         const servers = (JSON.parse(fs.readFileSync(cfgPath, 'utf8'))).mcpServers || {};
-        return ['desktopCommander', 'playwright'].filter(s => !servers[s]);
-      } catch { return ['desktopCommander', 'playwright']; }
+        return REQUIRED_MCPS.filter(s => !servers[s]);
+      } catch { return [...REQUIRED_MCPS]; }
     };
 
     let missing = getMissing();
     if (missing.length === 0) {
-      this.results.checks.passed.push('MCP servers: desktopCommander + playwright OK');
+      this.results.checks.passed.push('MCP servers: desktopCommander + playwright + mais OK');
       return;
     }
 
@@ -126,8 +127,8 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
         this.clearProgress(timer);
         missing = getMissing();
         if (missing.length === 0) {
-          this.log('ok', 'MCP servers installed: desktopCommander + playwright');
-          this.results.checks.passed.push('MCP servers: desktopCommander + playwright (auto-installed)');
+          this.log('ok', 'MCP servers installed: desktopCommander + playwright + mais');
+          this.results.checks.passed.push('MCP servers: desktopCommander + playwright + mais (auto-installed)');
           return;
         }
       } catch { this.clearProgress(timer); }
@@ -237,8 +238,8 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       const cfgPath = path.join(os.homedir(), '.claude.json');
       const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
       const servers = cfg.mcpServers || {};
-      const present = ['desktopCommander', 'playwright'].filter(s => servers[s]).length;
-      scores.mcp = Math.round((present / 2) * 100);
+      const present = ['desktopCommander', 'playwright', 'mais'].filter(s => servers[s]).length;
+      scores.mcp = Math.round((present / 3) * 100);
     } catch { scores.mcp = 0; }
 
     // cascade: uses _cascadeIntegrityScore stored by checkCascadeIntegrity()

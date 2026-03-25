@@ -31,6 +31,12 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 ```
 playwright:        UI testing + Browser automation
 Setup: node .claude/core/scripts/setup/mcp-setup.js --install
+
+mais:              Memory search, health, context, state, settings, agents
+Setup: node .claude/core/software/MaisMcp/scripts/register.js (or restart Claude Code)
+Tools: mais_memory_search, mais_memory_write, mais_health_check, mais_release_gate,
+       mais_context_search, mais_state_sync, mais_settings, mais_agent_lookup
+Triggering rules: .claude/rules/mcp-rules.md
 ```
 
 ---

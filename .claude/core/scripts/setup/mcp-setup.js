@@ -114,6 +114,10 @@ function listInstalledMCPs() {
 }
 
 function getMCPCommand(mcpName, platform) {
+  const maisMcpServerPath = path.join(
+    path.resolve(__dirname, '../../../..'),
+    '.claude/core/software/MaisMcp/src/server/server.js'
+  );
   const mcpConfigs = {
     playwright: {
       windows: {
@@ -133,6 +137,16 @@ function getMCPCommand(mcpName, platform) {
       unix: {
         command: 'npx',
         args: ['-y', '@wonderwhy-er/desktop-commander@latest']
+      }
+    },
+    mais: {
+      windows: {
+        command: 'node',
+        args: [maisMcpServerPath]
+      },
+      unix: {
+        command: 'node',
+        args: [maisMcpServerPath]
       }
     }
   };
@@ -249,7 +263,7 @@ function checkMCPStatus() {
   log('\n[MCP Servers]', 'yellow');
   const installed = listInstalledMCPs();
 
-  const required = ['playwright', 'desktopCommander'];
+  const required = ['playwright', 'desktopCommander', 'mais'];
 
   for (const mcp of required) {
     if (installed.includes(mcp)) {
@@ -301,12 +315,16 @@ function installMCPs() {
   log('\n[Installing MCP Servers]\n', 'yellow');
 
   // Install Playwright MCP
-  log('[1/2] Playwright MCP (UI testing)', 'cyan');
+  log('[1/3] Playwright MCP (UI testing)', 'cyan');
   addMCPViaCLI('playwright', platform);
 
   // Install Desktop Commander MCP
-  log('\n[2/2] Desktop Commander MCP (terminal/files)', 'cyan');
+  log('\n[2/3] Desktop Commander MCP (terminal/files)', 'cyan');
   addMCPViaCLI('desktopCommander', platform);
+
+  // Install MAIS MCP (native framework server)
+  log('\n[3/3] MAIS MCP (framework memory/health/context/state)', 'cyan');
+  addMCPViaCLI('mais', platform);
 
   // Final status
   log('\n[Verification]', 'yellow');

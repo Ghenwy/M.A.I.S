@@ -187,7 +187,7 @@ Weighted formula across 11 components:
 | Preflight | 10% | 0 errors (70 if warnings only) |
 | WebOS | 8% | `webos/node_modules` exists OR `webos/` absent (100% if N/A) |
 | Claude CLI | 5% | `claude --version` succeeds |
-| MCP Servers | 7% | Both `desktopCommander` + `playwright` in `~/.claude.json` (auto-installed if missing) |
+| MCP Servers | 7% | `desktopCommander` + `playwright` + `mais` in `~/.claude.json` (auto-installed if missing) |
 | Cascade Integrity | 10% | `validateConfig()` 0 errors/warnings + `context_tree.json` valid |
 | CLAUDE.md Files | 8% | All Cascade CLAUDE.md files exist + within LOC limits |
 | Hooks | 7% | All template hook event types present in `settings.local.json` |
