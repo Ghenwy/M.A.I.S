@@ -1,0 +1,651 @@
+{
+  "metadata": {
+    "project_id": "cli-agentic-rag-0029",
+    "prefix": "cli",
+    "subprefix": "agentic-rag",
+    "version": "1.0.0",
+    "generated_by": "mais_tech_excell",
+    "generated_at": "2026-03-25T00:00:00.000Z",
+    "framework_version": "10.3.2",
+    "source_document": ".claude/Framework/docs/MaisRag-design.md",
+    "source_version": "v0.4",
+    "confidence_score": 0.94,
+    "quality_score": 91,
+    "scope": "enterprise",
+    "stack": ["Node.js 18+ LTS", "TypeScript 5.x strict", "YAML (js-yaml)", "Zod", "chokidar", "Claude Code CLI (haiku agents)"],
+    "tech_badge": "[Node.js] [TypeScript] [YAML] [Zod] [chokidar] [Claude-Haiku]",
+    "summary_card": "MaisRag is an agentic RAG system -- hierarchical, self-healing, auto-updatable -- built as an optional MAIS+ subproject. It uses structured YAML indexes (max 3 levels) with chain navigation instead of vector embeddings. Five haiku-tier agents handle all comprehension tasks (analysis, verification, updating, exploration, validation) while mechanical scripts handle pure I/O. The system integrates via conditional MCP tool, supports multi-repo federation via a single root _index.yaml, and auto-heals stale/orphaned entries autonomously. Hexagonal architecture with ports+adapters, ATDD methodology with red/green fields.",
+    "assumptions": [
+      {
+        "id": "A-001",
+        "description": "Claude Code CLI with OAuth session available for haiku agent dispatch via Agent tool",
+        "confidence": 0.95,
+        "impact": "Without CLI session, agent dispatch fails -- entire system non-functional"
+      },
+      {
+        "id": "A-002",
+        "description": "chokidar v3+ available for file watching; not a mandatory runtime dependency (graceful degradation to staleness polling)",
+        "confidence": 0.90,
+        "impact": "Low -- staleness check covers same use case, just with latency"
+      },
+      {
+        "id": "A-003",
+        "description": "Target codebases are JS/TS/Svelte/Python/Go -- analyst agent comprehension quality degrades for uncommon languages",
+        "confidence": 0.85,
+        "impact": "Medium -- summaries for exotic stacks may be less precise"
+      },
+      {
+        "id": "A-004",
+        "description": "settings.local.json exists and is writable for RAG registry storage",
+        "confidence": 0.98,
+        "impact": "Without registry, MCP tool cannot locate RAG -- conditional activation fails gracefully"
+      }
+    ]
+  },
+  "objective": {
+    "what": "Build MaisRag: an agentic Retrieval-Augmented Generation system that replaces vector embeddings with hierarchical structured YAML indexes navigated by LLM agents. The system analyzes external codebases, generates multi-level YAML knowledge graphs, and provides chain-navigation retrieval with self-healing capabilities.",
+    "why": "The MAIS+ framework needs authoritative, precise codebase knowledge for projects OUTSIDE .claude/ (user projects, external repos). Current Glob+Grep is stateless, has no semantic understanding, and requires re-scanning every session. MaisRag provides persistent, semantically rich, auto-maintained knowledge with exact file+line+section locators -- enabling agents to answer codebase questions with validated evidence in a single navigation chain.",
+    "scope": "enterprise",
+    "deliverables": [
+      "Subproject maisrag/ with full hexagonal architecture (domain/ports/adapters)",
+      "5 haiku-tier agents: mais_rag_analyst, mais_rag_verifier, mais_rag_updater, mais_rag_explorer, mais_rag_validator",
+      "3 skills: mais-rag-gen (generation), mais-rag-use (retrieval), mais-rag-health (self-healing)",
+      "Mechanical scripts: fs-scanner, yaml-io, zero-config, cascade-updater, registry, health-scanner, watcher, path-resolver, mtime-checker, intent-router, staleness",
+      "Zod schemas for YAML levels 0/1/2/3 with strict validation",
+      "MCP adapter: mais_rag_query tool (conditional, registry-based activation)",
+      "RAG registry in settings.local.json (mais_rag.registrations)",
+      "File watcher daemon (optional, chokidar-based) with auto-update triggers",
+      "Changelog system (_changelog.yaml auto-maintained by agents)",
+      "Unit tests for all mechanical scripts + integration tests for agent+script flows",
+      "First real generation against WebOS as smoke test"
+    ]
+  },
+  "constraints": {
+    "time_ia_max_hours": 50,
+    "time_human_max_hours": 720,
+    "time_estimation": "alto",
+    "duration_hours_calculated": 100,
+    "qa_minimum": ["LINT", "BUILD", "SMOKE", "UNIT", "FUNC", "E2E", "MANUAL", "LOG", "SEC"],
+    "architecture": {
+      "pattern": "Hexagonal Architecture (ports + adapters)",
+      "justification": "Domain logic (YAML schema validation, chain navigation, registry management) must be isolated from infrastructure (filesystem, Claude CLI, MCP server, chokidar). This enables testing domain logic without agents or filesystem, and swapping adapters (e.g., different file watchers) without touching core. Does NOT meet ADR-004 triggers for Clean Architecture upgrade (fewer than 5 orchestrated use cases, no cross-cutting adapter layer needed).",
+      "methodology": "ATDD (Acceptance Test-Driven Development)",
+      "methodology_justification": "MaisRag is a feature-rich system with user-visible flows (generation, retrieval, health) and agent-driven behavior. ATDD outside (acceptance criteria for each skill/phase) + TDD inside (unit tests for mechanical scripts). Red fields (acceptance tests written first, failing) then green fields (implementation until tests pass).",
+      "layers": {
+        "domain": "Zod schemas, YAML level contracts, chain navigation logic, staleness rules, registry model, finding model",
+        "ports": {
+          "inbound": ["GenerateRagPort", "QueryRagPort", "HealthCheckPort", "RegisterRagPort", "AddDomainPort"],
+          "outbound": ["FileSystemPort", "YamlReaderPort", "YamlWriterPort", "AgentDispatchPort", "RegistryPort", "WatcherPort", "McpToolPort"]
+        },
+        "adapters": {
+          "inbound": ["SkillAdapter (mais-rag-gen)", "SkillAdapter (mais-rag-use)", "SkillAdapter (mais-rag-health)", "McpAdapter (mais_rag_query)"],
+          "outbound": ["NodeFsAdapter", "JsYamlAdapter", "ZodValidationAdapter", "ClaudeAgentAdapter", "SettingsJsonRegistryAdapter", "ChokidarWatcherAdapter"]
+        }
+      }
+    },
+    "boundary_rule": "MaisRag is authoritative source for content OUTSIDE .claude/ when installed and built. Core .claude/ (framework MAIS+) continues using three-tier memory (agentMemory/frameworkMemory/maisMemory). Zero overlap.",
+    "agent_principle": "Agents make ALL content decisions (summaries, importance, see_also, diagnostics). Scripts execute ONLY mechanical I/O (list dirs, read mtime, count lines, write files, validate schemas). If a decision matters, an agent takes it. If an operation is pure I/O without judgment, a script does it.",
+    "max_yaml_levels": 3,
+    "rag_location": "Always external to the project being analyzed. Never inside the target codebase. Centralized path chosen by user.",
+    "parallel_agent_limit": 7,
+    "staleness_default_hours": 24,
+    "passive_dirs": ["node_modules", "dist", ".git", "build", "coverage", "__pycache__", ".next"],
+    "encoding": "UTF-8 source files, ASCII 7-bit operational output",
+    "no_embeddings": "Zero vector embeddings. All retrieval via structured YAML chain navigation + LLM comprehension."
+  },
+  "cleanCode": {
+    "profiles": ["general", "typescript", "javascript", "nodejs"],
+    "load_order": ["general", "javascript", "typescript", "nodejs"],
+    "gates": {
+      "ccn_per_function": 15,
+      "function_size_loc": 125,
+      "module_size_loc": 650,
+      "nesting_depth": 5,
+      "max_params_per_fn": 5,
+      "max_statements_per_fn": 50,
+      "max_exports_per_module": 15,
+      "any_usage_ratio_max": 0.15,
+      "ts_ignore_count_max": 12,
+      "max_functions_per_module": 20,
+      "max_endpoints_per_router": 30,
+      "max_callbacks_depth": 5,
+      "forbid_top_level_mutation": true,
+      "require_es_modules": true
+    },
+    "security_critical_rules": ["GEN-CONFIG-001", "JS-VAR-001", "TS-ANY-001", "NODE-ASYNC-001"],
+    "forbidden_patterns": ["eval()", "new Function() with user input", "child_process shell:true", "innerHTML=", "catch(e){}", "console.log for diagnostics (use logger)"]
+  },
+  "useCases": {
+    "CORE": [
+      {
+        "id": "UC-001",
+        "name": "Complete RAG Generation",
+        "description": "User invokes /mais-rag-gen with source paths. System surveys (or auto-detects via zero-config), dispatches haiku analysts in parallel (max 7), builds YAML hierarchy bottom-up (level 3 -> 0), verifies all entries against real filesystem, generates master index, registers RAG in settings.local.json.",
+        "phases": ["F0-Survey", "F1-Analysis (parallel haiku agents)", "F2-Structure (bottom-up YAML build)", "F3-Verification (4 haiku verifiers)", "F4-Master Index + Registry"],
+        "acceptance_criteria": [
+          "Generated YAML structure has max 3 levels per domain",
+          "Every entry.location points to an existing file",
+          "Every entry.lines range is valid (end <= actual line count)",
+          "Summary Quality Gate: no summary < 8 words or == filename",
+          "All Zod schemas validate without errors",
+          "RAG registered in settings.local.json mais_rag.registrations",
+          "_changelog.yaml created with generation event"
+        ],
+        "priority": "P0",
+        "estimated_time": "8h IA"
+      },
+      {
+        "id": "UC-002",
+        "name": "Chain Navigation Retrieval",
+        "description": "User invokes /mais-rag-use with a natural language query. System runs staleness check, semantic intent router (fast-route/skip-2/full-chain), dispatches 3 parallel explorers for chain navigation, validator agent confirms findings against real files, returns validated breadcrumb chain + exact file+line+extract.",
+        "phases": ["F0-Staleness Check", "F1-Semantic Intent Router", "F2-Chain Navigation (3 parallel explorers)", "F3-Validation (1 haiku validator)", "F4-Delivery"],
+        "acceptance_criteria": [
+          "Staleness check triggers update if domain.last_verified > staleness_hours",
+          "Intent router returns valid route_type (fast|skip2|full) with rationale",
+          "At least 1 finding returned with breadcrumb_chain + file + lines + extract + validated:true",
+          "Zero fabrication: unverifiable findings discarded with reason",
+          "Findings prioritized by importance DESC",
+          "Response includes yaml_origin for traceability"
+        ],
+        "priority": "P0",
+        "estimated_time": "6h IA"
+      },
+      {
+        "id": "UC-003",
+        "name": "Self-Healing Health Check",
+        "description": "User invokes /mais-rag-health. Script-layer (health-scanner.js) detects structural issues (orphans, stale, line_drift). Agent-layer diagnoses and heals: verifier finds substitutes for orphans, updater rewrites stale entries with fresh LLM-quality content, updater recalculates drifted line ranges.",
+        "phases": ["Layer 1: Script detection (mechanical)", "Layer 2: Agent healing (LLM comprehension)", "Layer 3: Final report"],
+        "acceptance_criteria": [
+          "ORPHAN entries: agent searches for substitute file, updates or marks orphan:true",
+          "STALE entries: agent reads modified file, rewrites summary+sections+lines+importance",
+          "LINE_DRIFT entries: agent recalculates line ranges from real file",
+          "All changes logged in _changelog.yaml with agent rationale",
+          "Exit code: 0 (all OK/HEALED), 1 (unresolvable ORPHANs), 2 (critical error)",
+          "ASCII health table: domain | checks | healed | orphans | ok"
+        ],
+        "priority": "P0",
+        "estimated_time": "5h IA"
+      },
+      {
+        "id": "UC-004",
+        "name": "Mechanical Script Layer",
+        "description": "All I/O-only scripts that agents delegate to. Pure filesystem operations, YAML read/write with Zod validation, directory scanning, mtime checking, registry management, path resolution (hybrid alias+absolute fallback).",
+        "scripts": [
+          {"name": "fs-scanner.js", "purpose": "List filesystem: file names, paths, sizes, mtime. Zero content generation."},
+          {"name": "yaml-io.js", "purpose": "Read/write YAML with Zod schema validation per level."},
+          {"name": "zero-config.js", "purpose": "Auto-detect candidate directories (>3 code files, filter passive dirs)."},
+          {"name": "cascade-updater.js", "purpose": "Cascade ascendente: update parent YAMLs when child changes."},
+          {"name": "registry.js", "purpose": "Read/write mais_rag.registrations in settings.local.json."},
+          {"name": "health-scanner.js", "purpose": "Mechanical detection: file_exists, mtime comparison, line count validation."},
+          {"name": "watcher.js", "purpose": "chokidar file watcher daemon. Triggers mais_rag_updater on changes."},
+          {"name": "path-resolver.js", "purpose": "Hybrid alias (env var) + absolute fallback path resolution."},
+          {"name": "mtime-checker.js", "purpose": "Compare entry.last_verified vs file mtime for staleness."},
+          {"name": "intent-router.js", "purpose": "Prepare _index.yaml data for agent intent routing decision."},
+          {"name": "staleness.js", "purpose": "Check staleness_hours per domain, flag stale domains."}
+        ],
+        "acceptance_criteria": [
+          "Every script is pure I/O: no LLM calls, no content generation, no importance judgment",
+          "Every script validates inputs with Zod before side effects",
+          "Every script returns structured JSON output (not console.log prose)",
+          "100% unit test coverage for all scripts",
+          "All scripts respect CleanCode gates (CCN<=15, function<=125 LOC, module<=650 LOC)"
+        ],
+        "priority": "P0",
+        "estimated_time": "6h IA"
+      },
+      {
+        "id": "UC-005",
+        "name": "Zod Schema Validation Layer",
+        "description": "Strict Zod schemas for each YAML level (0/1/2/3) ensuring structural integrity. Every YAML written or read is validated. Schema violations block writes and trigger error reporting.",
+        "schemas": [
+          {"level": 0, "name": "RagLevel0Schema", "validates": "rag_meta, base_paths (aliases + absolute_fallback), domains (yaml + source_path + path_alias + summary + key_areas + staleness_hours), passive_dirs"},
+          {"level": 1, "name": "RagLevel1Schema", "validates": "domain, source_path, path_alias, rag_meta (parent + level + last_verified), summary, children (yaml OR leaf files with location + lines + importance + sections + see_also), passive_dirs"},
+          {"level": 2, "name": "RagLevel2Schema", "validates": "Same as Level 1 with deeper children structure, sections with line ranges"},
+          {"level": 3, "name": "RagLevel3Schema", "validates": "Maximum detail: files with location + lines + importance + sections (each with lines + summary) + see_also + exports + summary. Leaf nodes."}
+        ],
+        "acceptance_criteria": [
+          "All 4 schemas defined and exported as reusable Zod objects",
+          "Schema validation runs on every YAML write (yaml-io.js)",
+          "Schema validation runs on every YAML read (yaml-io.js)",
+          "Invalid YAML produces structured error with field path + expected type + received value",
+          "Schemas are the single source of truth for YAML structure"
+        ],
+        "priority": "P0",
+        "estimated_time": "3h IA"
+      }
+    ],
+    "NICE": [
+      {
+        "id": "UC-006",
+        "name": "Incremental Domain Addition",
+        "description": "Add new domain to existing RAG via --add-domain. Cascade ascendente updates all parent levels. Verifies no source_path overlap with existing domains.",
+        "acceptance_criteria": [
+          "New domain analyzed and YAML generated without touching existing domains",
+          "Cascade ascendente updates all parent YAMLs (level N-1, N-2, ... root)",
+          "No overlap detection: if source_path matches existing domain, error with suggestion",
+          "_changelog.yaml records add_domain event"
+        ],
+        "priority": "P1",
+        "estimated_time": "3h IA"
+      },
+      {
+        "id": "UC-007",
+        "name": "MCP Conditional Tool Integration",
+        "description": "mais_rag_query MCP tool registered in MaisMcp. Active ONLY when RAG registry has entries. Silently returns RAG_NOT_CONFIGURED when no RAGs registered. Supports --rag-name for multi-RAG selection.",
+        "acceptance_criteria": [
+          "MCP tool registered in MaisMcp adapter layer",
+          "Returns RAG_NOT_CONFIGURED (not error) when no registrations",
+          "Returns RAG_NOT_FOUND when specified RAG name not in registry or path invalid",
+          "Executes chain navigation using registered RAG path as root",
+          "Supports multiple RAGs via rag_name parameter, uses default when omitted",
+          "Follows MCP rules from .claude/rules/mcp-rules.md"
+        ],
+        "priority": "P1",
+        "estimated_time": "4h IA"
+      },
+      {
+        "id": "UC-008",
+        "name": "File Watcher Auto-Update",
+        "description": "Optional chokidar-based file watcher daemon. On file change/create/delete: triggers mais_rag_updater agent to update affected YAML entries. Not a permanent daemon -- launched as npm script, stops when user terminates.",
+        "acceptance_criteria": [
+          "Watcher starts via npm script or CLI command",
+          "On file_change: finds YAML entry with matching location, triggers updater agent",
+          "On file_created: checks if file belongs to indexed domain, triggers analyst if yes",
+          "On file_deleted: marks entry as ORPHAN in YAML, logs to _changelog.yaml",
+          "Graceful shutdown on SIGINT/SIGTERM",
+          "Fallback: staleness check covers same scenario when watcher not running"
+        ],
+        "priority": "P2",
+        "estimated_time": "3h IA"
+      },
+      {
+        "id": "UC-009",
+        "name": "Dry-Run Mode",
+        "description": "Preview RAG structure without writing files. Shows directory tree, estimated YAML count, detected domains, candidate files per domain.",
+        "acceptance_criteria": [
+          "Zero filesystem writes in dry-run mode",
+          "Output: projected directory tree + domain list + file counts + estimated YAML count",
+          "Uses same zero-config detection as full generation"
+        ],
+        "priority": "P2",
+        "estimated_time": "1h IA"
+      }
+    ],
+    "STRETCH": [
+      {
+        "id": "UC-010",
+        "name": "Template Profiles",
+        "description": "Stack-specific templates (Svelte5/Vite, NestJS, Next.js) as optional starting points for analyst agent. Decision deferred to post-first-real-generation evaluation.",
+        "status": "DEFERRED",
+        "justification": "Design document explicitly marks this as BAJO EVALUACION. Decision after first real generation against WebOS shows whether templates add net value or noise.",
+        "priority": "P3",
+        "estimated_time": "TBD"
+      },
+      {
+        "id": "UC-011",
+        "name": "Cross-RAG Federation Queries",
+        "description": "Query across multiple registered RAGs simultaneously. Merge findings from different codebases with cross-reference links.",
+        "priority": "P3",
+        "estimated_time": "4h IA"
+      }
+    ]
+  },
+  "architecture": {
+    "pattern": "Hexagonal Architecture",
+    "subproject_location": "maisrag/",
+    "branch": "feature/maisRag",
+    "structure": {
+      "maisrag/": {
+        "CLAUDE.md": "SOT of the subproject",
+        "README.md": "Setup, usage, architecture overview",
+        "package.json": "Dependencies: js-yaml, zod, chokidar, typescript",
+        "tsconfig.json": "TypeScript 5.x strict mode",
+        ".claude/": {
+          "agents/": "5 haiku-tier agent definitions (canonical 8 fields)",
+          "skills/": {
+            "mais-rag-gen/": "Generation skill: SKILL.md + workspace/ + scripts/ + references/",
+            "mais-rag-use/": "Retrieval skill: SKILL.md + workspace/ + scripts/ + references/",
+            "mais-rag-health/": "Health+self-healing skill: SKILL.md + workspace/ + scripts/ + references/"
+          }
+        },
+        "src/": {
+          "domain/": {
+            "schemas/": "Zod schemas: level-0.ts, level-1.ts, level-2.ts, level-3.ts, finding.ts, registry.ts",
+            "models/": "Domain models: RagIndex, RagDomain, RagEntry, RagSection, Finding, BreadcrumbChain",
+            "rules/": "Business rules: staleness-rules.ts, navigation-rules.ts, passive-dir-rules.ts"
+          },
+          "ports/": {
+            "inbound/": "GenerateRagPort, QueryRagPort, HealthCheckPort, RegisterRagPort, AddDomainPort",
+            "outbound/": "FileSystemPort, YamlReaderPort, YamlWriterPort, AgentDispatchPort, RegistryPort, WatcherPort"
+          },
+          "adapters/": {
+            "inbound/": "SkillAdapters (gen/use/health), McpAdapter (mais_rag_query)",
+            "outbound/": "NodeFsAdapter, JsYamlAdapter, ZodValidationAdapter, ClaudeAgentAdapter, SettingsJsonRegistryAdapter, ChokidarWatcherAdapter"
+          },
+          "services/": "Application services orchestrating ports: GenerationService, RetrievalService, HealthService"
+        },
+        "tests/": {
+          "unit/": "Tests for all mechanical scripts + domain logic + Zod schemas",
+          "integration/": "Tests for agent+script flows (generation, retrieval, health)",
+          "acceptance/": "ATDD acceptance tests: red fields first, green fields on implementation"
+        }
+      }
+    },
+    "agents": [
+      {
+        "name": "mais_rag_analyst",
+        "tier": "Emerald",
+        "model": "haiku",
+        "memory": "project",
+        "role": "Reads source files and comprehends content. Generates summaries, importance ratings, see_also links, and section detection with expert-level LLM judgment.",
+        "invoked_by": "mais-rag-gen (Phase 1)",
+        "max_parallel": 7
+      },
+      {
+        "name": "mais_rag_verifier",
+        "tier": "Emerald",
+        "model": "haiku",
+        "memory": "project",
+        "role": "Verifies YAML entries against real filesystem. Confirms paths exist, line ranges are accurate, sections are precise. Detects orphans.",
+        "invoked_by": "mais-rag-gen (Phase 3), mais-rag-health (Layer 2 ORPHAN)"
+      },
+      {
+        "name": "mais_rag_updater",
+        "tier": "Emerald",
+        "model": "haiku",
+        "memory": "project",
+        "role": "Updates YAML entries when source files change. Reads modified files, comprehends changes, rewrites summary+sections+lines+importance with LLM quality. Handles STALE and LINE_DRIFT issues.",
+        "invoked_by": "mais-rag-health (Layer 2 STALE/LINE_DRIFT), watcher daemon, staleness check"
+      },
+      {
+        "name": "mais_rag_explorer",
+        "tier": "Emerald",
+        "model": "haiku",
+        "memory": "project",
+        "role": "Navigates YAML hierarchy following chain navigation pattern. Reads micro-descriptions and pointers, makes routing decisions (fast-route/skip-2/full-chain). Follows see_also links when primary route has low confidence.",
+        "invoked_by": "mais-rag-use (Phase 1 Intent Router, Phase 2 Chain Navigation)",
+        "max_parallel": 3
+      },
+      {
+        "name": "mais_rag_validator",
+        "tier": "Emerald",
+        "model": "haiku",
+        "memory": "project",
+        "role": "Validates findings from explorers. Goes to real files, confirms existence, extracts 3-5 line representative extracts. Eliminates redundancies and contradictions. Zero fabrication.",
+        "invoked_by": "mais-rag-use (Phase 3 Validation)"
+      }
+    ],
+    "data_flow": {
+      "generation": "User -> SkillAdapter -> GenerationService -> [fs-scanner via FileSystemPort] -> [AgentDispatch: analysts] -> [yaml-io via YamlWriterPort] -> [AgentDispatch: verifiers] -> [registry via RegistryPort] -> RAG output",
+      "retrieval": "User/MCP -> SkillAdapter/McpAdapter -> RetrievalService -> [staleness via FileSystemPort] -> [AgentDispatch: explorer intent] -> [AgentDispatch: 3 explorers] -> [AgentDispatch: validator] -> Findings",
+      "health": "User -> SkillAdapter -> HealthService -> [health-scanner via FileSystemPort] -> [AgentDispatch: verifier/updater per issue] -> Report"
+    },
+    "mermaid_source": "graph TD\n  A[User / MCP Tool] --> B{Inbound Adapter}\n  B -->|/mais-rag-gen| C[GenerationService]\n  B -->|/mais-rag-use| D[RetrievalService]\n  B -->|/mais-rag-health| E[HealthService]\n  B -->|mais_rag_query| D\n  C --> F[FileSystemPort]\n  C --> G[AgentDispatchPort]\n  C --> H[YamlWriterPort]\n  C --> I[RegistryPort]\n  D --> F\n  D --> G\n  D --> J[YamlReaderPort]\n  E --> F\n  E --> G\n  E --> H\n  F --> K[NodeFsAdapter]\n  G --> L[ClaudeAgentAdapter]\n  H --> M[JsYaml + Zod Adapter]\n  I --> N[SettingsJson Adapter]\n  J --> M\n  L --> O[mais_rag_analyst]\n  L --> P[mais_rag_verifier]\n  L --> Q[mais_rag_updater]\n  L --> R[mais_rag_explorer]\n  L --> S[mais_rag_validator]"
+  },
+  "contracts": {
+    "api": {
+      "skills": [
+        {
+          "name": "/mais-rag-gen",
+          "trigger": "/mais-rag-gen [paths...] [--name <name>] [--output <path>] [--dry-run] [--add-domain <path>] [--autopilot]",
+          "input": "Source paths (or auto-detect), name, output location",
+          "output": "MaisRag_<name>/ directory with YAML hierarchy + registry entry",
+          "error_codes": ["RAG-GEN-001 (no source files)", "RAG-GEN-002 (Zod validation failed)", "RAG-GEN-003 (verification failed)", "RAG-GEN-004 (agent dispatch failed)", "RAG-GEN-005 (registry write failed)"]
+        },
+        {
+          "name": "/mais-rag-use",
+          "trigger": "/mais-rag-use <query> [--rag-name <name>] [--no-cache]",
+          "input": "Natural language query, optional RAG name",
+          "output": "Validated findings with breadcrumb_chain + file + lines + extract",
+          "error_codes": ["RAG-USE-001 (RAG not registered)", "RAG-USE-002 (RAG path invalid)", "RAG-USE-003 (staleness update failed)", "RAG-USE-004 (no findings)", "RAG-USE-005 (validation failed)"]
+        },
+        {
+          "name": "/mais-rag-health",
+          "trigger": "/mais-rag-health [--rag-name <name>]",
+          "input": "Optional RAG name (uses default)",
+          "output": "Health report + auto-healed entries",
+          "error_codes": ["RAG-HEALTH-001 (RAG not found)", "RAG-HEALTH-002 (unresolvable orphans)", "RAG-HEALTH-003 (critical scanner error)"]
+        }
+      ],
+      "mcp_tool": {
+        "name": "mais_rag_query",
+        "description": "Query MaisRag knowledge base for codebase information. Conditional: only active when RAG registry has entries.",
+        "parameters": {
+          "query": {"type": "string", "required": true, "description": "Natural language question about the codebase"},
+          "rag_name": {"type": "string", "required": false, "description": "Specific RAG name. Uses default if omitted."}
+        },
+        "returns": {
+          "success": "{ status: 'OK', findings: [...], breadcrumbs: [...] }",
+          "no_rag": "{ status: 'RAG_NOT_CONFIGURED', message: 'No RAGs registered. Run /mais-rag-gen first.' }",
+          "not_found": "{ status: 'RAG_NOT_FOUND', name: '<requested>' }"
+        }
+      }
+    },
+    "data": {
+      "yaml_level_0": {
+        "fields": ["rag_meta (name, generated, last_verified, version, schema_version, staleness_hours_default)", "base_paths (aliases, absolute_fallback)", "domains (yaml, source_path, path_alias, summary, key_areas, staleness_hours)", "passive_dirs"],
+        "location": "MaisRag_<name>/_index.yaml"
+      },
+      "yaml_level_1": {
+        "fields": ["domain", "source_path", "path_alias", "rag_meta (parent, level, last_verified)", "summary", "children (yaml OR leaf files)", "passive_dirs"],
+        "location": "MaisRag_<name>/<domain>/_index.yaml"
+      },
+      "yaml_level_2": {
+        "fields": ["domain/<subdir>", "source_path", "rag_meta", "summary", "children (deeper yaml OR leaf files with location, lines, importance, sections, see_also)"],
+        "location": "MaisRag_<name>/<domain>/<subdir>/_index.yaml"
+      },
+      "yaml_level_3": {
+        "fields": ["domain/<subdir>/<leaf>", "source_path", "rag_meta", "summary", "files/apps (location, entry, registered_as, importance, files with location, lines, importance, sections, see_also, exports, summary)"],
+        "location": "MaisRag_<name>/<domain>/<subdir>/<leaf>/_index.yaml"
+      },
+      "finding": {
+        "fields": ["breadcrumb_chain[]", "file", "lines", "importance", "extract", "validated", "yaml_origin", "see_also_followed"]
+      },
+      "registry": {
+        "location": "settings.local.json -> mais_rag.registrations[]",
+        "fields": ["name", "path", "index", "registered_at", "active"]
+      },
+      "changelog": {
+        "location": "MaisRag_<name>/_changelog.yaml",
+        "fields": ["timestamp", "action", "file", "change_type", "yaml_updated", "agent_rationale"]
+      }
+    },
+    "state": {
+      "passive_existence": "Directories without analytical value (node_modules, dist, .git, build, coverage) are registered with passive:true + 1-line summary. No subdirectories, no internal paths.",
+      "staleness": "Per-domain configurable via staleness_hours in root _index.yaml. Default: 24h. Comparison: now - domain.last_verified > staleness_hours.",
+      "orphan": "Entry whose location points to a non-existent file. Agent attempts substitution before marking orphan:true.",
+      "line_drift": "Entry whose lines range exceeds actual file line count. Agent recalculates from real file."
+    }
+  },
+  "qa": {
+    "gates": [
+      {"gate": "GATE_LINT", "required": true, "command": "npx eslint src/ --ext .ts,.js", "expected": "exit_code=0", "timeout_sec": 120},
+      {"gate": "GATE_BUILD", "required": true, "command": "npx tsc --noEmit", "expected": "exit_code=0", "timeout_sec": 60},
+      {"gate": "GATE_TYPES", "required": true, "command": "npx tsc --noEmit --strict", "expected": "exit_code=0, any_ratio<=15%", "timeout_sec": 60},
+      {"gate": "GATE_TEST_UNIT", "required": true, "command": "npx vitest run tests/unit/ --reporter=json", "expected": "exit_code=0, coverage.lines>=40%, coverage.branches>=25%", "timeout_sec": 300},
+      {"gate": "GATE_TEST_INTEGRATION", "required": true, "command": "npx vitest run tests/integration/ --reporter=json", "expected": "exit_code=0", "timeout_sec": 600},
+      {"gate": "GATE_TEST_ACCEPTANCE", "required": true, "command": "npx vitest run tests/acceptance/ --reporter=json", "expected": "exit_code=0, all red->green transitions verified", "timeout_sec": 600},
+      {"gate": "GATE_SMOKE", "required": true, "command": "node tests/smoke/generate-smoke.js", "expected": "RAG generated for test fixture, exit_code=0", "timeout_sec": 120},
+      {"gate": "GATE_SEC", "required": true, "command": "npm audit --audit-level=high", "expected": "no HIGH or CRITICAL vulnerabilities", "timeout_sec": 60},
+      {"gate": "GATE_CLEANCODE", "required": true, "command": "node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target maisrag/src/ --agent mais_tech_excell", "expected": "score>=80, verdict!=BLOCK", "timeout_sec": 180},
+      {"gate": "GATE_LOG", "required": true, "command": "Verify all scripts use structured JSON output, no console.log prose", "expected": "Zero console.log diagnostic pollution", "timeout_sec": 60}
+    ],
+    "success_criteria": [
+      "All Zod schemas validate against generated YAML structures",
+      "Chain navigation retrieves accurate findings for WebOS test queries",
+      "Self-healing resolves simulated ORPHAN/STALE/LINE_DRIFT issues",
+      "MCP tool returns correct status for registered/unregistered RAGs",
+      "All mechanical scripts have unit test coverage >= 70% lines",
+      "Zero flaky tests (TST-FLK-001)",
+      "TypeScript strict mode passes with any_ratio <= 15%",
+      "All modules within 650 LOC, all functions within 125 LOC, CCN <= 15"
+    ],
+    "coverage": {
+      "min_lines": 40,
+      "focus_lines": 70,
+      "focus_target": "domain/ + ports/ + scripts/",
+      "min_branches": 25,
+      "min_mutation": 10
+    },
+    "test_pyramid": {
+      "unit": "70% -- All mechanical scripts, Zod schemas, domain rules, path resolver",
+      "integration": "20% -- Agent+script flows (generation pipeline, retrieval pipeline, health pipeline)",
+      "acceptance": "10% -- ATDD red/green field tests for each skill (mais-rag-gen, mais-rag-use, mais-rag-health)"
+    },
+    "atdd_methodology": {
+      "red_fields": "Write acceptance tests FIRST for each use case. Tests describe expected behavior (e.g., 'given source paths, when /mais-rag-gen is invoked, then YAML hierarchy exists with valid schemas'). Tests FAIL initially.",
+      "green_fields": "Implement code until acceptance tests pass. Unit tests (TDD) drive internal implementation of each script and domain module.",
+      "cycle": "Red (acceptance) -> Red (unit) -> Green (unit) -> Green (acceptance) -> Refactor"
+    }
+  },
+  "risks": {
+    "top_3": [
+      {
+        "id": "R-001",
+        "description": "Haiku agent comprehension quality varies by language/framework. Analyst-generated summaries for niche stacks may be imprecise or shallow.",
+        "severity": "HIGH",
+        "probability": "MEDIUM",
+        "mitigation": "Summary Quality Gate (reject < 8 words or == filename). Verification phase (Phase 3) catches inaccuracies. First smoke test against known WebOS codebase establishes quality baseline. Consider sonnet upgrade for critical analysis if haiku proves insufficient.",
+        "contingency": "Fallback to manual review of analyst output for first N generations"
+      },
+      {
+        "id": "R-002",
+        "description": "Large codebases (>10K files) may exceed reasonable generation time and agent dispatch budget. Parallel agent limit of 7 may bottleneck Phase 1 analysis.",
+        "severity": "HIGH",
+        "probability": "MEDIUM",
+        "mitigation": "Zero-config filtering removes passive directories early. Domain-level parallelism. Incremental --add-domain for phased onboarding. Timeout per domain with partial-success handling.",
+        "contingency": "Split large repos into multiple smaller RAGs (one per major subsystem)"
+      },
+      {
+        "id": "R-003",
+        "description": "YAML hierarchy staleness in fast-moving codebases. If watcher is not running and staleness_hours is too long, retrieval returns outdated information.",
+        "severity": "MEDIUM",
+        "probability": "HIGH",
+        "mitigation": "Staleness check is MANDATORY before every retrieval (Phase 0 of mais-rag-use). Configurable per-domain staleness_hours. Watcher daemon provides near-real-time updates when active. Health check provides comprehensive audit.",
+        "contingency": "Reduce staleness_hours_default to 4-8h for fast-moving codebases"
+      }
+    ],
+    "additional": [
+      {
+        "id": "R-004",
+        "description": "Settings.local.json corruption could lose RAG registry",
+        "severity": "MEDIUM",
+        "mitigation": "Atomic write pattern for registry updates. Backup before write. Validate JSON after write."
+      },
+      {
+        "id": "R-005",
+        "description": "Zod schema evolution requires YAML migration when schemas change",
+        "severity": "LOW",
+        "mitigation": "Schema versioning (schema_version field in rag_meta). Migration scripts for version bumps."
+      }
+    ]
+  },
+  "checkpoints": [
+    {
+      "id": "CP-001",
+      "name": "Foundation",
+      "description": "Subproject initialized, TypeScript configured, Zod schemas defined, domain models created",
+      "deliverables": ["maisrag/ structure", "package.json + tsconfig.json", "4 Zod schemas (levels 0-3)", "Domain models", "Port interfaces"],
+      "estimated_time": "6h IA"
+    },
+    {
+      "id": "CP-002",
+      "name": "Mechanical Scripts",
+      "description": "All 11 mechanical scripts implemented with unit tests",
+      "deliverables": ["fs-scanner, yaml-io, zero-config, cascade-updater, registry, health-scanner, watcher, path-resolver, mtime-checker, intent-router, staleness", "Unit tests >= 70% coverage"],
+      "estimated_time": "8h IA"
+    },
+    {
+      "id": "CP-003",
+      "name": "Agent Definitions",
+      "description": "5 agent .md files with canonical 8 fields, haiku model, memory:project",
+      "deliverables": ["mais_rag_analyst.md", "mais_rag_verifier.md", "mais_rag_updater.md", "mais_rag_explorer.md", "mais_rag_validator.md"],
+      "estimated_time": "3h IA"
+    },
+    {
+      "id": "CP-004",
+      "name": "Generation Skill",
+      "description": "mais-rag-gen skill complete with all 4 phases + dry-run + add-domain",
+      "deliverables": ["SKILL.md", "Phase 0-4 implementation", "Integration tests", "Acceptance tests (ATDD)"],
+      "estimated_time": "10h IA"
+    },
+    {
+      "id": "CP-005",
+      "name": "Retrieval Skill",
+      "description": "mais-rag-use skill complete with chain navigation + validation",
+      "deliverables": ["SKILL.md", "Phase 0-4 implementation", "Integration tests", "Acceptance tests (ATDD)"],
+      "estimated_time": "8h IA"
+    },
+    {
+      "id": "CP-006",
+      "name": "Health Skill + Self-Healing",
+      "description": "mais-rag-health skill with 3-layer detection+healing",
+      "deliverables": ["SKILL.md", "Layer 1-3 implementation", "Integration tests", "Acceptance tests (ATDD)"],
+      "estimated_time": "6h IA"
+    },
+    {
+      "id": "CP-007",
+      "name": "MCP Integration",
+      "description": "mais_rag_query tool in MaisMcp with conditional activation",
+      "deliverables": ["MCP adapter", "Registry integration", "mcp-rules.md update"],
+      "estimated_time": "4h IA"
+    },
+    {
+      "id": "CP-008",
+      "name": "Smoke Test: WebOS",
+      "description": "First real generation against WebOS codebase. Validates end-to-end flow.",
+      "deliverables": ["Generated MaisRag_WebOS/", "Retrieval test queries", "Health check validation", "Quality baseline report"],
+      "estimated_time": "5h IA"
+    }
+  ],
+  "learned_from": [
+    {
+      "source": "cli-agent-lab-0025",
+      "insight": "Workspace pattern (skill/workspace/session-<timestamp>/) proven effective for agent output isolation",
+      "applied_to": "All 3 skills use workspace/ pattern"
+    },
+    {
+      "source": "web-maistack-ide-0027",
+      "insight": "Claude CLI OAuth session (not API key) is the correct dispatch pattern for agents",
+      "applied_to": "ClaudeAgentAdapter uses claude -p with OAuth session"
+    },
+    {
+      "source": "MAIS+ Memory System",
+      "insight": "Three-tier memory (agent/framework/mais) should not overlap with MaisRag. Clear boundary rule prevents confusion.",
+      "applied_to": "Boundary rule: MaisRag covers OUTSIDE .claude/, MAIS+ memory covers INSIDE .claude/"
+    },
+    {
+      "source": "Agent frontmatter incident",
+      "insight": "Only 8 canonical frontmatter fields allowed. Extra fields break all agents.",
+      "applied_to": "All 5 agent definitions use exactly: name/description/model/color/memory/background/tools/skills"
+    }
+  ],
+  "compatibility": {
+    "mais_ecosystem": {
+      "framework_version": "10.3.2",
+      "agent_hierarchy": "5 new Emerald agents under existing hierarchy. No new Masters or Diamonds required.",
+      "memory_system": "No overlap. MaisRag agents use memory:project (auto-memory). MAIS+ three-tier remains authoritative for .claude/.",
+      "mcp_integration": "New tool mais_rag_query added to MaisMcp. Follows existing mcp-rules.md patterns. Conditional activation.",
+      "skill_system": "3 new skills follow existing skill patterns (SKILL.md + workspace/ + scripts/ + references/).",
+      "cleancode_compliance": "All code follows general + typescript + javascript + nodejs profiles.",
+      "settings_integration": "RAG registry stored in settings.local.json (existing secrets hub). New mais_rag section.",
+      "test_framework": "Unit/integration/acceptance tests compatible with runner.js (74 existing suites + new).",
+      "subproject_pattern": "Follows webos/ pattern: own CLAUDE.md, own branch, own .claude/ structure, PRs target master."
+    },
+    "hexagonal_architecture": {
+      "justification": "Domain logic isolated from infrastructure. Testable without agents or filesystem. Adapters swappable. Does not trigger ADR-004 escalation to Clean Architecture.",
+      "domain_isolation": "Zod schemas, navigation rules, staleness rules, finding models -- zero infrastructure dependencies.",
+      "port_abstraction": "All external interactions (filesystem, YAML, agents, registry, watcher) behind port interfaces.",
+      "adapter_implementation": "Concrete implementations: NodeFsAdapter, JsYamlAdapter, ClaudeAgentAdapter, etc."
+    },
+    "atdd_methodology": {
+      "justification": "Feature-rich system with user-visible flows. ATDD defines outside behavior. TDD drives inside implementation.",
+      "red_field_examples": [
+        "Given source paths /webos/src/, When /mais-rag-gen is invoked, Then MaisRag_WebOS/ exists with valid _index.yaml",
+        "Given registered RAG and query 'what styles does TopPanel use', When /mais-rag-use is invoked, Then findings include css/ domain with validated file+lines+extract",
+        "Given YAML with entry pointing to deleted file, When /mais-rag-health runs, Then entry marked orphan:true with agent rationale in _changelog.yaml"
+      ],
+      "green_field_flow": "Implement scripts + adapters + services until acceptance tests pass"
+    }
+  }
+}
