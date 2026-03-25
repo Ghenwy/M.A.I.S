@@ -18,6 +18,7 @@ If unavailable: fall back to classic Bash/Read equivalents without error.
 | Leer/escribir estado de comandos | `mcp__mais__mais_state_sync` | `Read/Write(state-sync.js output)` |
 | Leer settings (con secrets redactados) | `mcp__mais__mais_settings` | `Read(settings.local.json)` |
 | Buscar agentes o escalation paths | `mcp__mais__mais_agent_lookup` | `Read(agents.json) + Read(escalation-matrix.json)` |
+| Consultar RAG registrado via chain navigation | `mcp__mais__mais_rag_query` | `Bash(skill-use-adapter.js ...)` — condicion: `mais_rag.registrations.length > 0` |
 
 ---
 
