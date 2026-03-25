@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-24 21:55 UTC                                                                   Total Commits: 690  
+|  Generated: 2026-03-25 09:53 UTC                                                                   Total Commits: 695  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 690 commits | 229 features | 202 fixes | Last: 24 mar 2026
+[R] 695 commits | 230 features | 204 fixes | Last: 25 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    57 commits  (8.1/day)
-|     Last 30d:  643 commits  (21.4/day)
-|     Last 90d:  690 commits  (7.7/day)
+|     Last 7d:    60 commits  (8.6/day)
+|     Last 30d:  648 commits  (21.6/day)
+|     Last 90d:  695 commits  (7.7/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (12)
+|   [*] NEW (13)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -40,8 +40,9 @@
 |   [c01dd5c8] 24/03 - feat(maistack): native plan mode + no-fork permission architecture
 |   [283395fe] 24/03 - feat(maistack/permissions): persist permissionMode to disk + E2E test suite
 |   [93863135] 24/03 - feat(maistack): update GLM model catalog to GLM-5-Turbo
+|   [f9bffbde] 24/03 - feat(setup): add pnpm workspace scaffolding to mais-start
 |
-|   [!] FIX (18)
+|   [!] FIX (20)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -61,6 +62,8 @@
 |   [b2dc41d5] 24/03 - fix(webos): continue sprint 6 backend lint cleanup
 |   [72b2a58b] 24/03 - fix(webos): finish sprint 6 backend lint cleanup
 |   [a5bc5f8a] 24/03 - fix(webos): reduce sprint 7 idb adapter lint debt
+|   [f40f9ec0] 25/03 - fix(webos): finish sprint 8 and 9 quality cleanup
+|   [accfa6d6] 25/03 - fix(webos): add terminal fallback when node-pty is unavailable
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -71,7 +74,7 @@
 |   [552ba420] 24/03 - docs(readme): full rewrite v10.3.2 — accurate counts, gamechanger systems
 |   [15330832] 24/03 - docs(readme): document cascade network, treegraph, and inventario systems
 |
-|   [+] TEST (19)
+|   [+] TEST (20)
 |   ------------------------------------------------------------------------
 |   [66647fa1] 24/03 - test(webos-audit): implement 6 happy path acceptance tests (ATDD)
 |   [d30c361c] 24/03 - test(webos): align github and token adapters with csrf
@@ -92,23 +95,23 @@
 |   [45f5e6fa] 24/03 - test(webos): reduce sprint 7 context and metrics lint debt
 |   [fd459b2f] 24/03 - test(webos): reduce sprint 7 shared helper lint debt
 |   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
+|   [24f44fe1] 25/03 - test(webos): stabilize remaining e2e session and terminal specs
 |
-|   [~] CHORE (2)
+|   [~] CHORE (3)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
+|   [852694e5] 25/03 - chore(claude): resync policy portfolio contracts
 |
-|   [=] OTHER (3)
+|   [=] OTHER (1)
 |   ------------------------------------------------------------------------
-|   [297cdeb4] 16/03 - index on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
-|   [467b129d] 16/03 - WIP on feature/MaiStack: 7eb767d chore: add council analysis outputs and test results
 |   [251d36e8] 23/03 - fix
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 16 - 67 commit(s)
+|   [CAL] Mon, Mar 16 - 69 commit(s)
 |       [!] FIX: 24
 |       [*] NEW: 20
 |       [?] REFACTOR: 2
@@ -116,6 +119,7 @@
 |       [#] DOCS: 2
 |       [^] PERF: 1
 |       [$] STYLE: 2
+|       [=] OTHER: 2
 |
 |   [CAL] Fri, Mar 13 - 30 commit(s)
 |       [*] NEW: 12
@@ -197,7 +201,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 204/1000
+|                                   Auto-generated from git log | Lines: 208/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
