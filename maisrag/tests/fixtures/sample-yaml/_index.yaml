@@ -1,0 +1,13 @@
+rag_meta:
+  rag_version: "1.0.0"
+  level: 0
+  generated_at: "2026-01-01T00:00:00Z"
+  last_verified: "2026-01-01T00:00:00Z"
+  project_name: "sample"
+domains:
+  - name: "shell"
+    path: "MaisRag_sample/shell"
+    index: "MaisRag_sample/shell/_index.yaml"
+    source_path: "src/shell"
+    summary: "Shell domain with Boot Dock TopPanel components"
+    last_verified: "2026-01-01T00:00:00Z"

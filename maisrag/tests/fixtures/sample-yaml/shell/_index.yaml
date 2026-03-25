@@ -1,0 +1,8 @@
+rag_meta:
+  rag_version: "1.0.0"
+  level: 1
+  parent: "MaisRag_sample/_index.yaml"
+  last_verified: "2026-01-01T00:00:00Z"
+domain: "shell"
+source_path: "src/shell"
+summary: "Shell domain components for WebOS boot and UI"

@@ -15,10 +15,12 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "chokidar": "^5.0.0",
     "js-yaml": "^4.1.0",
     "zod": "^3.23.0"
   },
   "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
     "@types/node": "^20.19.37",
     "@typescript-eslint/eslint-plugin": "^8.0.0",
     "@typescript-eslint/parser": "^8.0.0",
