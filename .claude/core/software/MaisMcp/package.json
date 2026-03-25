@@ -1,0 +1,19 @@
+{
+  "name": "mais-mcp",
+  "version": "1.0.0",
+  "description": "MAIS+ Framework MCP Server",
+  "main": "src/server/server.js",
+  "scripts": {
+    "start": "node src/server/server.js",
+    "test": "node --test test/unit/*.test.js test/integration/*.test.js",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:integration": "node --test test/integration/*.test.js",
+    "test:e2e": "node test/e2e/mcp-e2e.test.js",
+    "test:smoke": "node test/smoke/smoke.test.js"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "engines": {
+    "node": ">=18"
+  }
+}

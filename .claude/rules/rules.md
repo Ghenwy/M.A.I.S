@@ -121,7 +121,11 @@ IF MCP tool NOT available:
   4. WAIT for user confirmation before proceeding
 ```
 
-## 4. Changelog Reference
+## 4. MAIS MCP Tool Usage
+- **Triggering rules**: `.claude/rules/mcp-rules.md` (when to use `mcp__mais__*` vs classic tools)
+- **Priority**: MCP tools ALWAYS preferred over equivalent Bash/Read operations when connected.
+
+## 5. Changelog Reference
 - **Changelog**: `.claude/CHANGELOG.md` - Framework change history
 - **Generate**: `node .claude/core/scripts/changelog/generate.js`
 

@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "agents": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "channel": {
+      "type": "string"
+    },
+    "via": {
+      "type": "string"
+    },
+    "msg_type": {
+      "type": "string"
+    }
+  }
+}
