@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-25 14:23 UTC                                                                   Total Commits: 701  
+|  Generated: 2026-03-25 18:38 UTC                                                                   Total Commits: 629  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 701 commits | 232 features | 205 fixes | Last: 25 mar 2026
+[R] 629 commits | 209 features | 178 fixes | Last: 25 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    66 commits  (9.4/day)
-|     Last 30d:  654 commits  (21.8/day)
-|     Last 90d:  701 commits  (7.8/day)
+|     Last 7d:    70 commits  (10.0/day)
+|     Last 30d:  582 commits  (19.4/day)
+|     Last 90d:  629 commits  (7.0/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (15)
+|   [*] NEW (17)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -43,8 +43,10 @@
 |   [f9bffbde] 24/03 - feat(setup): add pnpm workspace scaffolding to mais-start
 |   [68c96277] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
 |   [4f8e1c93] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
+|   [1642433c] 25/03 - feat(maisrag): Sprint 1 Foundation CP-001 — hexagonal scaffold complete
+|   [a9aad16e] 25/03 - feat(maisrag): Sprint 2 CP-002 — 11 mechanical scripts + fixtures + 109 tests green
 |
-|   [!] FIX (21)
+|   [!] FIX (22)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -67,6 +69,7 @@
 |   [f40f9ec0] 25/03 - fix(webos): finish sprint 8 and 9 quality cleanup
 |   [accfa6d6] 25/03 - fix(webos): add terminal fallback when node-pty is unavailable
 |   [89f09440] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001
+|   [0d69a9a6] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001 + cascade enhancements
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -100,13 +103,14 @@
 |   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
 |   [24f44fe1] 25/03 - test(webos): stabilize remaining e2e session and terminal specs
 |
-|   [~] CHORE (5)
+|   [~] CHORE (6)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
 |   [852694e5] 25/03 - chore(claude): resync policy portfolio contracts
 |   [fb2eccd9] 25/03 - chore(repo): close final census findings
 |   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
+|   [28d09216] 25/03 - chore(changelog): update CHANGELOG + skills index post mcpEvolution fixes
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -117,20 +121,10 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Mon, Mar 16 - 69 commit(s)
-|       [!] FIX: 24
-|       [*] NEW: 20
-|       [?] REFACTOR: 2
-|       [~] CHORE: 16
-|       [#] DOCS: 2
-|       [^] PERF: 1
-|       [$] STYLE: 2
-|       [=] OTHER: 2
-|
-|   [CAL] Fri, Mar 13 - 30 commit(s)
-|       [*] NEW: 12
+|   [CAL] Fri, Mar 13 - 21 commit(s)
+|       [*] NEW: 7
 |       [~] CHORE: 3
-|       [!] FIX: 13
+|       [!] FIX: 9
 |       [=] OTHER: 2
 |
 |   [CAL] Thu, Mar 12 - 21 commit(s)
@@ -155,11 +149,12 @@
 |       [~] CHORE: 8
 |       [+] TEST: 1
 |
-|   [CAL] Mon, Mar 9 - 72 commit(s)
+|   [CAL] Mon, Mar 9 - 74 commit(s)
 |       [?] REFACTOR: 9
 |       [*] NEW: 23
 |       [~] CHORE: 15
 |       [!] FIX: 23
+|       [=] OTHER: 2
 |       [+] TEST: 2
 |
 |   [CAL] Sun, Mar 8 - 3 commit(s)
@@ -192,6 +187,14 @@
 |       [=] OTHER: 1
 |       [#] DOCS: 4
 |
+|   [CAL] Tue, Mar 3 - 35 commit(s)
+|       [=] OTHER: 4
+|       [~] CHORE: 7
+|       [!] FIX: 6
+|       [*] NEW: 13
+|       [?] REFACTOR: 4
+|       [#] DOCS: 1
+|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -207,7 +210,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 214/1000
+|                                   Auto-generated from git log | Lines: 217/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

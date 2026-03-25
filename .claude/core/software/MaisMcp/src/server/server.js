@@ -15,6 +15,8 @@ const { ContextAdapter } = require('../adapters/context/context-adapter');
 const { StateAdapter } = require('../adapters/state/state-adapter');
 const { SettingsAdapter } = require('../adapters/settings/settings-adapter');
 const { AgentAdapter } = require('../adapters/agents/agent-adapter');
+const { RagAdapter } = require('../adapters/rag/rag-adapter');
+const { RagQueryService } = require('../domain/services/rag-query-service');
 const { MemorySearchService } = require('../domain/services/memory-search-service');
 const { MemoryWriteService } = require('../domain/services/memory-write-service');
 const { HealthCheckService } = require('../domain/services/health-check-service');
@@ -145,6 +147,16 @@ const AGENT_LOOKUP_INPUT_SCHEMA = {
   additionalProperties: false
 };
 
+const RAG_QUERY_INPUT_SCHEMA = {
+  type: 'object',
+  required: ['query'],
+  properties: {
+    query: { type: 'string', minLength: 1, maxLength: 500 },
+    rag_name: { type: 'string', maxLength: 200 }
+  },
+  additionalProperties: false
+};
+
 // ============================================================================
 // Build dependency graph
 // ============================================================================
@@ -158,6 +170,7 @@ function buildServices() {
   const stateAdapter = new StateAdapter();
   const settingsAdapter = new SettingsAdapter();
   const agentAdapter = new AgentAdapter();
+  const ragAdapter = new RagAdapter();
 
   const searchService = new MemorySearchService(searchAdapter);
   const writeService = new MemoryWriteService(writeAdapter);
@@ -167,6 +180,7 @@ function buildServices() {
   const stateSyncService = new StateSyncService(stateAdapter);
   const settingsService = new SettingsService(settingsAdapter);
   const agentLookupService = new AgentLookupService(agentAdapter);
+  const ragQueryService = new RagQueryService(ragAdapter);
 
   return {
     searchService,
@@ -176,11 +190,12 @@ function buildServices() {
     contextSearchService,
     stateSyncService,
     settingsService,
-    agentLookupService
+    agentLookupService,
+    ragQueryService
   };
 }
 
-function buildRouter(searchService, writeService, healthCheckService, releaseGateService, contextSearchService, stateSyncService, settingsService, agentLookupService) {
+function buildRouter(searchService, writeService, healthCheckService, releaseGateService, contextSearchService, stateSyncService, settingsService, agentLookupService, ragQueryService) {
   const router = new Router();
 
   router.registerTool(
@@ -312,6 +327,19 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
 
       const { createValidationError } = require('../domain/errors');
       throw createValidationError(`Unknown operation: ${operation}`);
+    }
+  );
+
+  router.registerTool(
+    'mais_rag_query',
+    'Query a registered MaisRag via chain navigation. Requires mais_rag.registrations in settings. Returns RAG_NOT_CONFIGURED when no RAGs registered.',
+    RAG_QUERY_INPUT_SCHEMA,
+    async function handleRagQuery(args, context) {
+      const result = await ragQueryService.query(
+        { query: args.query, rag_name: args.rag_name },
+        { trace_id: context && context.trace_id }
+      );
+      return result;
     }
   );
 
@@ -605,7 +633,8 @@ function start() {
     services.contextSearchService,
     services.stateSyncService,
     services.settingsService,
-    services.agentLookupService
+    services.agentLookupService,
+    services.ragQueryService
   );
 
   setupGracefulShutdown();
