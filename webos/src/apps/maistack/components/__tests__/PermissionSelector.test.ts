@@ -91,7 +91,7 @@ describe('PermissionSelector.svelte', () => {
     expect(onModeChange).toHaveBeenCalledWith('plan');
   });
 
-  it('calls onModeChange with next mode on click (plan -> bypass)', () => {
+  it('calls onModeChange with next mode on click (plan -> default)', () => {
     const onModeChange = vi.fn();
     mount(PermissionSelector, {
       target: container,
@@ -100,7 +100,37 @@ describe('PermissionSelector.svelte', () => {
     flushSync();
     const button = container.querySelector('button') as HTMLButtonElement;
     button.click();
+    expect(onModeChange).toHaveBeenCalledWith('default');
+  });
+
+  it('calls onModeChange with next mode on click (default -> bypass)', () => {
+    const onModeChange = vi.fn();
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'default' as PermissionModeId, onModeChange },
+    });
+    flushSync();
+    const button = container.querySelector('button') as HTMLButtonElement;
+    button.click();
     expect(onModeChange).toHaveBeenCalledWith('bypass');
+  });
+
+  it('shows indicator text for default (ask) mode', () => {
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'default' as PermissionModeId, onModeChange: vi.fn() },
+    });
+    const label = container.querySelector('.perm-label');
+    expect(label?.textContent?.trim()).toBe('ask before execute');
+  });
+
+  it('button has accessible aria-label containing Ask for default mode', () => {
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'default' as PermissionModeId, onModeChange: vi.fn() },
+    });
+    const button = container.querySelector('button');
+    expect(button?.getAttribute('aria-label')).toContain('Ask');
   });
 
   it('has plan class applied when mode is plan', () => {
@@ -112,6 +142,15 @@ describe('PermissionSelector.svelte', () => {
     expect(button?.classList.contains('plan')).toBe(true);
   });
 
+  it('has ask class applied when mode is default', () => {
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'default' as PermissionModeId, onModeChange: vi.fn() },
+    });
+    const button = container.querySelector('button');
+    expect(button?.classList.contains('ask')).toBe(true);
+  });
+
   it('does not have plan class when mode is bypass', () => {
     mount(PermissionSelector, {
       target: container,
@@ -121,17 +160,26 @@ describe('PermissionSelector.svelte', () => {
     expect(button?.classList.contains('plan')).toBe(false);
   });
 
-  it('getNextMode cycle matches all 3 PERMISSION_MODES', () => {
+  it('does not have ask class when mode is bypass', () => {
+    mount(PermissionSelector, {
+      target: container,
+      props: { mode: 'bypass' as PermissionModeId, onModeChange: vi.fn() },
+    });
+    const button = container.querySelector('button');
+    expect(button?.classList.contains('ask')).toBe(false);
+  });
+
+  it('getNextMode cycle covers all 4 PERMISSION_MODES', () => {
     const ids = PERMISSION_MODES.map((m) => m.id);
-    expect(ids).toHaveLength(3);
+    expect(ids).toHaveLength(4);
     // verify full cycle reachability
     let mode: PermissionModeId = 'bypass';
     const visited = new Set<string>();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 4; i++) {
       visited.add(mode);
       mode = getNextMode(mode);
     }
-    expect(visited.size).toBe(3);
+    expect(visited.size).toBe(4);
     expect(mode).toBe('bypass');
   });
 });

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { mockAllApis, mockEvalRun, mockRsiRun } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
+import { openAdvancedControls } from './helpers/ui';
 
 test.describe('03 - Control panel', () => {
   test.beforeEach(async ({ page }) => {
@@ -8,7 +9,8 @@ test.describe('03 - Control panel', () => {
     await mockEvalRun(page);
     await mockRsiRun(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
+    await openAdvancedControls(page);
   });
 
   test('should show all three action buttons in an enabled state on load', async ({ page }) => {
@@ -47,10 +49,10 @@ test.describe('03 - Control panel', () => {
   });
 
   test('should disable all three buttons while a POST is in flight', async ({ page }) => {
-    // Arrange: override /api/eval/run with a route that never resolves (hangs)
+    // Arrange: override /api/v2/eval/run with a route that never resolves (hangs)
     let resolveHang!: () => void;
     const hangPromise = new Promise<void>((res) => { resolveHang = res; });
-    await page.route('/api/eval/run', async (route) => {
+    await page.route('/api/v2/eval/run', async (route) => {
       await hangPromise; // block indefinitely during the test
       await route.fulfill({ status: 200, body: '{}' });
     });
@@ -67,32 +69,32 @@ test.describe('03 - Control panel', () => {
     resolveHang();
   });
 
-  test('should send POST to /api/eval/run when RUN EVAL is clicked', async ({ page }) => {
+  test('should send POST to /api/v2/eval/run when RUN EVAL is clicked', async ({ page }) => {
     // Arrange: set up request interception before clicking
     const [request] = await Promise.all([
-      page.waitForRequest('/api/eval/run'),
+      page.waitForRequest('/api/v2/eval/run'),
       page.locator(SEL.btnRunEval).click(),
     ]);
     // Assert: the request was a POST to the correct endpoint
     expect(request.method()).toBe('POST');
-    expect(request.url()).toContain('/api/eval/run');
+    expect(request.url()).toContain('/api/v2/eval/run');
   });
 
-  test('should send POST to /api/rsi/run when RSI CYCLE is clicked', async ({ page }) => {
+  test('should send POST to /api/v2/rsi/run when RSI CYCLE is clicked', async ({ page }) => {
     // Arrange: set up request interception before clicking
     const [request] = await Promise.all([
-      page.waitForRequest('/api/rsi/run'),
+      page.waitForRequest('/api/v2/rsi/run'),
       page.locator(SEL.btnRsiCycle).click(),
     ]);
     // Assert: the request was a POST to the RSI run endpoint
     expect(request.method()).toBe('POST');
-    expect(request.url()).toContain('/api/rsi/run');
+    expect(request.url()).toContain('/api/v2/rsi/run');
   });
 
   test('should include mode=diagnose in the POST body when DIAGNOSE is clicked', async ({ page }) => {
     // Arrange: intercept the POST before clicking
     const [request] = await Promise.all([
-      page.waitForRequest('/api/rsi/run'),
+      page.waitForRequest('/api/v2/rsi/run'),
       page.locator(SEL.btnDiagnose).click(),
     ]);
     // Act: parse the request body
@@ -107,7 +109,7 @@ test.describe('03 - Control panel', () => {
     // Act: click and wait for the request to complete
     await page.locator(SEL.btnRunEval).click();
     // Wait for the network to go idle so the try/finally has run
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     // Assert: buttons are enabled again (running=false)
     await expect(page.locator(SEL.btnRunEval)).toBeEnabled();
     await expect(page.locator(SEL.btnRsiCycle)).toBeEnabled();

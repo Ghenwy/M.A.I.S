@@ -3,7 +3,7 @@
 // Tests adapter method calls through mocking
 // BDD/AAA pattern: Arrange/Act/Assert
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, type Mock } from 'vitest';
 
 // Mock ShellGitAdapter before importing useGitState
 vi.mock('../ShellGitAdapter');
@@ -12,29 +12,86 @@ vi.mock('../../../services/MaisPathService', () => ({
 }));
 
 import { ShellGitAdapter } from '../ShellGitAdapter';
+import type { GitPort, GitStatus, GitBranchInfo, GitCommit, GitFile } from '../ShellGitAdapter';
+
+type MockGitPort = {
+  [K in keyof GitPort]: Mock<GitPort[K]>;
+};
+
+function createGitFile(path: string, status: GitFile['status'] = 'M'): GitFile {
+  return { path, status };
+}
+
+function createStatus(overrides: Partial<GitStatus> = {}): GitStatus {
+  return {
+    branch: 'main',
+    ahead: 0,
+    behind: 0,
+    staged: [],
+    unstaged: [],
+    untracked: [],
+    ...overrides,
+  };
+}
+
+function createBranchInfo(overrides: Partial<GitBranchInfo> = {}): GitBranchInfo {
+  return {
+    current: 'main',
+    local: ['main'],
+    remote: [],
+    ...overrides,
+  };
+}
+
+function createCommits(): GitCommit[] {
+  return [
+    {
+      hash: 'abc123',
+      shortHash: 'abc123',
+      message: 'Initial commit',
+      author: 'User',
+      date: '2026-03-20',
+      timestamp: new Date('2026-03-20').getTime(),
+    },
+    {
+      hash: 'def456',
+      shortHash: 'def456',
+      message: 'Add feature',
+      author: 'User',
+      date: '2026-03-19',
+      timestamp: new Date('2026-03-19').getTime(),
+    },
+  ];
+}
+
+function isDirty(status: GitStatus): boolean {
+  return status.staged.length > 0 || status.unstaged.length > 0 || status.untracked.length > 0;
+}
 
 describe('useGitState', () => {
-  let mockAdapter: any;
+  let mockAdapter: MockGitPort;
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     // Setup mock adapter with all required methods
     mockAdapter = {
-      status: vi.fn(),
-      diff: vi.fn(),
-      log: vi.fn(),
-      branches: vi.fn(),
-      stage: vi.fn(),
-      unstage: vi.fn(),
-      commit: vi.fn(),
-      push: vi.fn(),
-      pull: vi.fn(),
-      switchBranch: vi.fn(),
-      createBranch: vi.fn()
+      status: vi.fn<GitPort['status']>(),
+      diff: vi.fn<GitPort['diff']>(),
+      log: vi.fn<GitPort['log']>(),
+      branches: vi.fn<GitPort['branches']>(),
+      stage: vi.fn<GitPort['stage']>(),
+      unstage: vi.fn<GitPort['unstage']>(),
+      commit: vi.fn<GitPort['commit']>(),
+      push: vi.fn<GitPort['push']>(),
+      pull: vi.fn<GitPort['pull']>(),
+      switchBranch: vi.fn<GitPort['switchBranch']>(),
+      createBranch: vi.fn<GitPort['createBranch']>()
     };
 
-    vi.mocked(ShellGitAdapter).mockImplementation(function() { return mockAdapter; });
+    vi.mocked(ShellGitAdapter).mockImplementation(function() {
+      return mockAdapter as unknown as ShellGitAdapter;
+    });
   });
 
   afterEach(() => {
@@ -56,20 +113,14 @@ describe('useGitState', () => {
   describe('adapter method call patterns', () => {
     it('should have status() method that returns promise', async () => {
       // Arrange
-      mockAdapter.status.mockResolvedValueOnce({
-        isDirty: false,
-        branch: 'main',
-        staged: [],
-        unstaged: [],
-        untracked: []
-      });
+      mockAdapter.status.mockResolvedValueOnce(createStatus());
 
       // Act
       const result = await mockAdapter.status();
 
       // Assert
       expect(result).toBeDefined();
-      expect(result.isDirty).toBe(false);
+      expect(isDirty(result)).toBe(false);
       expect(result.branch).toBe('main');
       expect(mockAdapter.status).toHaveBeenCalledTimes(1);
     });
@@ -110,11 +161,7 @@ describe('useGitState', () => {
 
     it('should have branches() method', async () => {
       // Arrange
-      mockAdapter.branches.mockResolvedValueOnce({
-        current: 'main',
-        local: ['main'],
-        remote: []
-      });
+      mockAdapter.branches.mockResolvedValueOnce(createBranchInfo());
 
       // Act
       await mockAdapter.branches();
@@ -210,7 +257,7 @@ describe('useGitState', () => {
       mockAdapter.status.mockRejectedValueOnce(new Error('Status failed'));
 
       // Act & Assert
-      expect(mockAdapter.status()).rejects.toThrow('Status failed');
+      await expect(mockAdapter.status()).rejects.toThrow('Status failed');
     });
 
     it('should handle diff() rejection', async () => {
@@ -218,7 +265,7 @@ describe('useGitState', () => {
       mockAdapter.diff.mockRejectedValueOnce(new Error('Diff failed'));
 
       // Act & Assert
-      expect(mockAdapter.diff()).rejects.toThrow('Diff failed');
+      await expect(mockAdapter.diff()).rejects.toThrow('Diff failed');
     });
 
     it('should handle log() rejection', async () => {
@@ -226,7 +273,7 @@ describe('useGitState', () => {
       mockAdapter.log.mockRejectedValueOnce(new Error('Log failed'));
 
       // Act & Assert
-      expect(mockAdapter.log(20)).rejects.toThrow('Log failed');
+      await expect(mockAdapter.log(20)).rejects.toThrow('Log failed');
     });
 
     it('should handle branches() rejection', async () => {
@@ -234,7 +281,7 @@ describe('useGitState', () => {
       mockAdapter.branches.mockRejectedValueOnce(new Error('Branches failed'));
 
       // Act & Assert
-      expect(mockAdapter.branches()).rejects.toThrow('Branches failed');
+      await expect(mockAdapter.branches()).rejects.toThrow('Branches failed');
     });
 
     it('should handle stage() rejection', async () => {
@@ -242,7 +289,7 @@ describe('useGitState', () => {
       mockAdapter.stage.mockRejectedValueOnce(new Error('Stage failed'));
 
       // Act & Assert
-      expect(mockAdapter.stage([])).rejects.toThrow('Stage failed');
+      await expect(mockAdapter.stage([])).rejects.toThrow('Stage failed');
     });
 
     it('should handle unstage() rejection', async () => {
@@ -250,7 +297,7 @@ describe('useGitState', () => {
       mockAdapter.unstage.mockRejectedValueOnce(new Error('Unstage failed'));
 
       // Act & Assert
-      expect(mockAdapter.unstage([])).rejects.toThrow('Unstage failed');
+      await expect(mockAdapter.unstage([])).rejects.toThrow('Unstage failed');
     });
 
     it('should handle commit() rejection', async () => {
@@ -258,7 +305,7 @@ describe('useGitState', () => {
       mockAdapter.commit.mockRejectedValueOnce(new Error('Commit failed'));
 
       // Act & Assert
-      expect(mockAdapter.commit('msg')).rejects.toThrow('Commit failed');
+      await expect(mockAdapter.commit('msg')).rejects.toThrow('Commit failed');
     });
 
     it('should handle push() rejection', async () => {
@@ -266,7 +313,7 @@ describe('useGitState', () => {
       mockAdapter.push.mockRejectedValueOnce(new Error('Push failed'));
 
       // Act & Assert
-      expect(mockAdapter.push()).rejects.toThrow('Push failed');
+      await expect(mockAdapter.push()).rejects.toThrow('Push failed');
     });
 
     it('should handle pull() rejection', async () => {
@@ -274,7 +321,7 @@ describe('useGitState', () => {
       mockAdapter.pull.mockRejectedValueOnce(new Error('Pull failed'));
 
       // Act & Assert
-      expect(mockAdapter.pull()).rejects.toThrow('Pull failed');
+      await expect(mockAdapter.pull()).rejects.toThrow('Pull failed');
     });
 
     it('should handle switchBranch() rejection', async () => {
@@ -282,7 +329,7 @@ describe('useGitState', () => {
       mockAdapter.switchBranch.mockRejectedValueOnce(new Error('Switch failed'));
 
       // Act & Assert
-      expect(mockAdapter.switchBranch('branch')).rejects.toThrow('Switch failed');
+      await expect(mockAdapter.switchBranch('branch')).rejects.toThrow('Switch failed');
     });
 
     it('should handle createBranch() rejection', async () => {
@@ -290,52 +337,32 @@ describe('useGitState', () => {
       mockAdapter.createBranch.mockRejectedValueOnce(new Error('Create failed'));
 
       // Act & Assert
-      expect(mockAdapter.createBranch('branch')).rejects.toThrow('Create failed');
+      await expect(mockAdapter.createBranch('branch')).rejects.toThrow('Create failed');
     });
   });
 
   describe('adapter integration patterns', () => {
     it('should support sequential status calls', async () => {
       // Arrange
-      mockAdapter.status.mockResolvedValueOnce({
-        isDirty: false,
-        branch: 'main',
-        staged: [],
-        unstaged: [],
-        untracked: []
-      });
-      mockAdapter.status.mockResolvedValueOnce({
-        isDirty: true,
-        branch: 'main',
-        staged: ['file.ts'],
-        unstaged: [],
-        untracked: []
-      });
+      mockAdapter.status.mockResolvedValueOnce(createStatus());
+      mockAdapter.status.mockResolvedValueOnce(
+        createStatus({ staged: [createGitFile('file.ts')] }),
+      );
 
       // Act
       const result1 = await mockAdapter.status();
       const result2 = await mockAdapter.status();
 
       // Assert
-      expect(result1.isDirty).toBe(false);
-      expect(result2.isDirty).toBe(true);
+      expect(isDirty(result1)).toBe(false);
+      expect(isDirty(result2)).toBe(true);
       expect(mockAdapter.status).toHaveBeenCalledTimes(2);
     });
 
     it('should support concurrent adapter calls', async () => {
       // Arrange
-      mockAdapter.status.mockResolvedValue({
-        isDirty: false,
-        branch: 'main',
-        staged: [],
-        unstaged: [],
-        untracked: []
-      });
-      mockAdapter.branches.mockResolvedValue({
-        current: 'main',
-        local: ['main'],
-        remote: []
-      });
+      mockAdapter.status.mockResolvedValue(createStatus());
+      mockAdapter.branches.mockResolvedValue(createBranchInfo());
       mockAdapter.log.mockResolvedValue([]);
 
       // Act
@@ -357,13 +384,9 @@ describe('useGitState', () => {
     it('should support chained status reload after operation', async () => {
       // Arrange
       mockAdapter.stage.mockResolvedValueOnce(undefined);
-      mockAdapter.status.mockResolvedValueOnce({
-        isDirty: true,
-        branch: 'main',
-        staged: ['file.ts'],
-        unstaged: [],
-        untracked: []
-      });
+      mockAdapter.status.mockResolvedValueOnce(
+        createStatus({ staged: [createGitFile('file.ts')] }),
+      );
 
       // Act
       await mockAdapter.stage(['file.ts']);
@@ -371,7 +394,7 @@ describe('useGitState', () => {
 
       // Assert
       expect(mockAdapter.stage).toHaveBeenCalled();
-      expect(status.staged).toContain('file.ts');
+      expect(status.staged.map((file) => file.path)).toContain('file.ts');
     });
 
     it('should support full git workflow: stage -> commit -> push', async () => {
@@ -379,13 +402,7 @@ describe('useGitState', () => {
       mockAdapter.stage.mockResolvedValue(undefined);
       mockAdapter.commit.mockResolvedValue(undefined);
       mockAdapter.push.mockResolvedValue(undefined);
-      mockAdapter.status.mockResolvedValue({
-        isDirty: false,
-        branch: 'main',
-        staged: [],
-        unstaged: [],
-        untracked: []
-      });
+      mockAdapter.status.mockResolvedValue(createStatus());
 
       // Act
       await mockAdapter.stage(['file.ts']);
@@ -397,30 +414,29 @@ describe('useGitState', () => {
       expect(mockAdapter.stage).toHaveBeenCalledWith(['file.ts']);
       expect(mockAdapter.commit).toHaveBeenCalledWith('feat: add feature');
       expect(mockAdapter.push).toHaveBeenCalled();
-      expect(finalStatus.isDirty).toBe(false);
+      expect(isDirty(finalStatus)).toBe(false);
     });
   });
 
   describe('adapter method return values', () => {
     it('should return GitStatus from status()', async () => {
       // Arrange
-      const mockStatus = {
-        isDirty: true,
+      const mockStatus = createStatus({
         branch: 'feature/test',
-        staged: ['file1.ts'],
-        unstaged: ['file2.ts'],
-        untracked: ['file3.ts']
-      };
+        staged: [createGitFile('file1.ts')],
+        unstaged: [createGitFile('file2.ts')],
+        untracked: ['file3.ts'],
+      });
       mockAdapter.status.mockResolvedValueOnce(mockStatus);
 
       // Act
       const result = await mockAdapter.status();
 
       // Assert
-      expect(result.isDirty).toBe(true);
+      expect(isDirty(result)).toBe(true);
       expect(result.branch).toBe('feature/test');
-      expect(result.staged).toContain('file1.ts');
-      expect(result.unstaged).toContain('file2.ts');
+      expect(result.staged.map((file) => file.path)).toContain('file1.ts');
+      expect(result.unstaged.map((file) => file.path)).toContain('file2.ts');
       expect(result.untracked).toContain('file3.ts');
     });
 
@@ -439,10 +455,7 @@ describe('useGitState', () => {
 
     it('should return GitCommit array from log()', async () => {
       // Arrange
-      const commits = [
-        { hash: 'abc123', message: 'Initial commit', author: 'User', date: '2026-03-20' },
-        { hash: 'def456', message: 'Add feature', author: 'User', date: '2026-03-19' }
-      ];
+      const commits = createCommits();
       mockAdapter.log.mockResolvedValueOnce(commits);
 
       // Act
@@ -457,11 +470,10 @@ describe('useGitState', () => {
 
     it('should return GitBranchInfo from branches()', async () => {
       // Arrange
-      const branchInfo = {
-        current: 'main',
+      const branchInfo = createBranchInfo({
         local: ['main', 'develop', 'feature/test'],
-        remote: ['origin/main', 'origin/develop']
-      };
+        remote: ['origin/main', 'origin/develop'],
+      });
       mockAdapter.branches.mockResolvedValueOnce(branchInfo);
 
       // Act
@@ -483,7 +495,7 @@ describe('useGitState', () => {
 
     it('should have independent mock instances', async () => {
       // Arrange
-      mockAdapter.status.mockResolvedValueOnce({ isDirty: true, branch: 'test', staged: [], unstaged: [], untracked: [] });
+      mockAdapter.status.mockResolvedValueOnce(createStatus({ branch: 'test' }));
       await mockAdapter.status();
 
       // Assert - previous call should not affect new test

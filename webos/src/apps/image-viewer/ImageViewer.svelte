@@ -14,7 +14,7 @@
   let { imageList = [] }: Props = $props();
 
   // Domain layer
-  const domain = new ImageViewerDomain(imageList);
+  const domain = new ImageViewerDomain([]);
 
   // UI state
   let isFullscreen = $state(false);
@@ -29,6 +29,10 @@
   // Derived state
   $effect(() => { updateCounter; });
   let cssTransform = $derived(domain.zoom.cssTransform);
+
+  $effect(() => {
+    domain.state.setImageList(imageList);
+  });
 
   // Actions
   const navigatePrev = () => { if (domain.state.hasPrev) domain.state.loadByIndex(domain.state.currentIndex - 1); };
@@ -66,7 +70,7 @@
   const toggleSlideshow = () => {
     domain.slideshow.toggle(() => {
       domain.state.loadByIndex(
-        domain.state.currentIndex < imageList.length - 1
+        domain.state.currentIndex < domain.state.navigationState.totalCount - 1
           ? domain.state.currentIndex + 1
           : 0
       );
@@ -75,9 +79,13 @@
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement && canvasRef.containerElement) {
-      canvasRef.containerElement.requestFullscreen().catch(() => {});
+      canvasRef.containerElement.requestFullscreen().catch((error: unknown) => {
+        console.warn('[ImageViewer] requestFullscreen failed', error);
+      });
     } else if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch((error: unknown) => {
+        console.warn('[ImageViewer] exitFullscreen failed', error);
+      });
     }
   };
 
@@ -123,7 +131,7 @@
     canvasRef.containerElement?.addEventListener('mousedown', handlers.drag);
     document.addEventListener('fullscreenchange', handleFullscreenChange);
 
-    if (imageList.length > 0) domain.state.loadByIndex(0);
+    if (domain.state.navigationState.totalCount > 0) domain.state.loadByIndex(0);
 
     return () => {
       canvasRef.containerElement?.removeEventListener('wheel', handlers.wheel);
@@ -137,11 +145,13 @@
   });
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   class="image-viewer"
   bind:this={canvasRef.containerElement}
   onkeydown={handlers.keyboard}
   role="application"
+  tabindex="-1"
   aria-label="Image viewer"
 >
   <ImageToolbar

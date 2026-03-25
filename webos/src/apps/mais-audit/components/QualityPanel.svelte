@@ -7,14 +7,13 @@
    */
   import type { EventBus } from '../../../ipc/types';
   import type { AuditRunState, AuditOrchestrator } from '../domain/audit-model';
-  import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props {
     bus: EventBus;
     runState: AuditRunState;
     orchestrator: AuditOrchestrator | null;
   }
-  const { bus: _bus, runState, orchestrator: _orchestrator }: Props = $props();
+  const { bus: _bus, runState, orchestrator }: Props = $props();
 
   // Quality metrics from real port data — $derived so they update reactively
   const coverage = $derived(
@@ -34,22 +33,38 @@
 
   const hasData = $derived(runState.qualityData !== null);
 
+  let panelError = $state<string | null>(null);
+
+  /**
+   * Invoke a quality tool through the orchestrator (hexagonal compliance).
+   * Routes through QualityPort.runQualityTool() with real commands.
+   */
   async function invokeQualityTool(tool: string) {
+    if (!orchestrator) {
+      panelError = 'Orchestrator not available. Run Quick Refresh first.';
+      return;
+    }
+
+    panelError = null;
     try {
-      await fetchWithCsrf('/api/shell/exec', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cmd: 'echo', args: [tool], cwd: '.' })
-      });
-      if (import.meta.env.DEV) console.log('[QualityPanel] Invoked quality tool:', tool);
+      const result = await orchestrator.runQualityTool(tool);
+      if (import.meta.env.DEV) {
+        console.log('[QualityPanel] Quality tool result:', tool, result.ok);
+      }
     } catch (err) {
-      console.error('[QualityPanel] Tool invocation failed:', err);
+      panelError = err instanceof Error
+        ? err.message
+        : `Quality tool "${tool}" failed`;
     }
   }
 </script>
 
 <div class="quality-panel">
-  {#if !hasData && runState.status === 'idle'}
+  {#if runState.status === 'running' || runState.status === 'pending'}
+    <div class="loading-banner" role="status" aria-live="polite">
+      Loading quality metrics...
+    </div>
+  {:else if !hasData && runState.status === 'idle'}
     <div class="empty-state-banner">
       Run Quick Refresh to load quality metrics.
     </div>
@@ -139,6 +154,12 @@
     {/if}
   </section>
 
+  {#if panelError}
+    <div class="inline-error" role="alert">
+      {panelError}
+    </div>
+  {/if}
+
   <!-- Tools -->
   <section class="section tools">
     <h3>Quality Tools</h3>
@@ -160,6 +181,16 @@
 </div>
 
 <style>
+  .loading-banner {
+    padding: 12px 16px;
+    background: var(--os-wash-accent);
+    border: 1px solid var(--os-border-subtle);
+    border-radius: 8px;
+    color: var(--os-text-secondary);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
   .empty-state-banner {
     padding: 12px 16px;
     background: var(--mais-bg-elevated);
@@ -219,9 +250,9 @@
     transition: width 0.3s ease;
   }
 
-  .pyramid-level.e2e { background: #ef4444; }
-  .pyramid-level.integration { background: #f59e0b; }
-  .pyramid-level.unit { background: #22c55e; }
+  .pyramid-level.e2e { background: var(--os-error); }
+  .pyramid-level.integration { background: var(--os-warning); }
+  .pyramid-level.unit { background: var(--os-success); }
 
   .level-label {
     font-weight: 600;
@@ -333,6 +364,15 @@
     font-size: 0.875rem;
     text-align: center;
     padding: 16px;
+  }
+
+  .inline-error {
+    padding: 12px 16px;
+    background: var(--os-wash-error);
+    border: 1px solid var(--os-error);
+    border-radius: 8px;
+    color: var(--mais-error);
+    font-size: 0.875rem;
   }
 
   .tools-grid {

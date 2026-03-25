@@ -18,33 +18,51 @@ import { IncomingMessage, ServerResponse } from 'http';
 import { Socket } from 'net';
 import { rateLimitMiddleware, resetStore } from '../middleware/rate-limiter';
 
+type RateLimitRequest = IncomingMessage & {
+  correlationId?: string;
+};
+
+type HeaderValue = string | string[];
+
+interface MockResponse extends ServerResponse {
+  end(chunk?: string | Buffer): this;
+  getAllHeaders(): Record<string, HeaderValue>;
+}
+
+interface RateLimitErrorResponse {
+  error: {
+    correlationId?: string;
+    code: string;
+  };
+}
+
 // Force in-memory mode for all tests (no Redis dependency)
 process.env.USE_REDIS_RATE_LIMIT = 'false';
 
 /**
  * Helper to create mock IncomingMessage request.
  */
-function createMockRequest(ip: string = '192.168.1.1'): IncomingMessage {
+function createMockRequest(ip: string = '192.168.1.1'): RateLimitRequest {
   const socket = new Socket();
   const req = new IncomingMessage(socket);
 
-  // Mock socket properties
-  (req as any).socket = {
-    remoteAddress: ip
-  };
+  Object.defineProperty(req.socket, 'remoteAddress', {
+    configurable: true,
+    value: ip,
+  });
 
   req.headers = {
     'x-correlation-id': `test-correlation-${Date.now()}`
   };
   req.method = 'GET';
   req.url = '/api/test';
-  return req;
+  return req as RateLimitRequest;
 }
 
 /**
  * Helper to create mock ServerResponse.
  */
-function createMockResponse(): ServerResponse {
+function createMockResponse(): MockResponse {
   const res = new ServerResponse(createMockRequest());
   res.statusCode = 200;
 
@@ -60,24 +78,24 @@ function createMockResponse(): ServerResponse {
     return headers.get(name.toLowerCase());
   };
 
-  res.writeHead = function(code: number, headersObj?: any) {
+  res.writeHead = function(code: number, headersObj?: Record<string, HeaderValue>) {
     this.statusCode = code;
     if (headersObj) {
       Object.entries(headersObj).forEach(([key, value]) => {
-        this.setHeader(key, value as string);
+        this.setHeader(key, value);
       });
     }
     return this;
   };
 
-  res.end = function(chunk?: any) {
+  res.end = function(chunk?: string | Buffer) {
     this.statusCode = res.statusCode || 200;
     return this;
   };
 
-  (res as any).getAllHeaders = () => Object.fromEntries(headers);
-
-  return res;
+  return Object.assign(res, {
+    getAllHeaders: () => Object.fromEntries(headers),
+  }) as MockResponse;
 }
 
 /**
@@ -289,7 +307,7 @@ describe('Rate Limiter Middleware', () => {
       // Use up limit
       const req1 = createMockRequest(ip);
       req1.headers['x-correlation-id'] = correlationId;
-      (req1 as any).correlationId = correlationId;
+      req1.correlationId = correlationId;
       const res1 = createMockResponse();
       const next1 = vi.fn();
       middleware(req1, res1, next1);
@@ -297,13 +315,13 @@ describe('Rate Limiter Middleware', () => {
       // Exceed limit and capture response body
       const req2 = createMockRequest(ip);
       req2.headers['x-correlation-id'] = correlationId;
-      (req2 as any).correlationId = correlationId;
+      req2.correlationId = correlationId;
       const res2 = createMockResponse();
       const next2 = vi.fn();
 
       let responseBody = '';
-      (res2 as any).end = function(chunk: any) {
-        responseBody = chunk;
+      res2.end = function(chunk?: string | Buffer) {
+        responseBody = typeof chunk === 'string' ? chunk : chunk ? chunk.toString() : '';
         this.statusCode = res2.statusCode || 200;
         return this;
       };
@@ -311,7 +329,7 @@ describe('Rate Limiter Middleware', () => {
       middleware(req2, res2, next2);
 
       expect(res2.statusCode).toBe(429);
-      const errorResponse = JSON.parse(responseBody);
+      const errorResponse = JSON.parse(responseBody) as RateLimitErrorResponse;
       expect(errorResponse.error.correlationId).toBe(correlationId);
       expect(errorResponse.error.code).toBe('RATE_LIMIT_EXCEEDED');
     });
@@ -418,7 +436,7 @@ describe('Rate Limiter Middleware', () => {
       // Use up limit
       const req1 = createMockRequest(ip);
       req1.headers['x-correlation-id'] = correlationId;
-      (req1 as any).correlationId = correlationId;
+      req1.correlationId = correlationId;
       const res1 = createMockResponse();
       const next1 = vi.fn();
       middleware(req1, res1, next1);
@@ -427,7 +445,7 @@ describe('Rate Limiter Middleware', () => {
       consoleErrorSpy.mockClear();
       const req2 = createMockRequest(ip);
       req2.headers['x-correlation-id'] = correlationId;
-      (req2 as any).correlationId = correlationId;
+      req2.correlationId = correlationId;
       const res2 = createMockResponse();
       const next2 = vi.fn();
       middleware(req2, res2, next2);
@@ -448,9 +466,17 @@ describe('Rate Limiter Middleware', () => {
       });
 
       expect(errorLog).toBeDefined();
-      const parsed = JSON.parse((errorLog as any)?.[0]);
-      expect(parsed?.level).toBe('warn');
-      expect(parsed?.correlation_id).toBe(correlationId);
+      const errorEntry = errorLog?.[0];
+      expect(typeof errorEntry).toBe('string');
+      if (typeof errorEntry !== 'string') {
+        throw new Error('Expected structured JSON log entry');
+      }
+      const parsed = JSON.parse(errorEntry) as {
+        level?: string;
+        correlation_id?: string;
+      };
+      expect(parsed.level).toBe('warn');
+      expect(parsed.correlation_id).toBe(correlationId);
 
       consoleErrorSpy.mockRestore();
     });
@@ -463,7 +489,7 @@ describe('Rate Limiter Middleware', () => {
 
       const req = createMockRequest();
       delete req.headers['x-correlation-id'];
-      (req as any).correlationId = undefined;
+      req.correlationId = undefined;
       const res = createMockResponse();
       const next = vi.fn();
 

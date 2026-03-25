@@ -18,9 +18,9 @@ export function defaultProviderConfig(): ProviderConfig {
       'claude-cli': { enabled: true },
       anthropic: { enabled: false, apiKey: '', model: 'claude-3-5-sonnet-20241022' },
       'openai-compat': { enabled: false, baseUrl: 'http://localhost:11434/v1', apiKey: '', model: 'llama3' },
-      glm: { enabled: false, apiKey: '', model: 'GLM-5' },
+      glm: { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
       openrouter: { enabled: false, apiKey: '', model: 'anthropic/claude-3.5-sonnet' },
-      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5' },
+      'zai-claude-cli': { enabled: false, apiKey: '', model: 'GLM-5-Turbo' },
     },
   };
 }

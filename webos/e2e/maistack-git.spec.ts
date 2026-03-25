@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MaiStack Git E2E — MaiStackGit window and git API (T-15 to T-17)
@@ -8,48 +9,32 @@ import { test, expect } from '@playwright/test';
 
 const BOOT_WAIT = 2000;
 
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
 async function openApp(page: import('@playwright/test').Page, appId: string): Promise<void> {
-  await revealDock(page);
-  const dockItem = page.locator(`#os-dock-container [data-app-id="${appId}"]`);
-  if (await dockItem.count() > 0) {
-    await dockItem.click({ force: true });
-  } else {
-    const desktopIcon = page.locator(`[data-app-id="${appId}"]`).first();
-    if (await desktopIcon.count() > 0) {
-      await desktopIcon.dblclick({ force: true });
-    }
-  }
-  await page.waitForTimeout(1500);
+  await openDockApp(page, appId, 1_500);
 }
 
 // Fetch CSRF token then call /api/shell/exec with given cmd and args.
 // Returns the parsed JSON response body.
 async function shellExec(
-  page: import('@playwright/test').Page,
+  request: { get: Function; post: Function },
   cmd: string,
-  args: string,
+  args: string[],
   cwd?: string
 ): Promise<{ ok: boolean; stdout: string; stderr: string; exitCode: number }> {
-  return page.evaluate(
-    async ({ cmd, args, cwd }) => {
-      const csrf = await fetch('/api/csrf-token').then(r => r.json());
-      const body: Record<string, string> = { cmd, args };
-      if (cwd) body.cwd = cwd;
-      const res = await fetch('/api/shell/exec', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrf.token },
-        body: JSON.stringify(body),
-      });
-      return res.json();
+  const csrfResponse = await request.get('http://localhost:5173/api/csrf-token');
+  const csrfToken = csrfResponse.headers()['set-cookie']?.match(/(?:^|;\s*|,\s*)csrf_token=([^;,\s]+)/)?.[1];
+  expect(csrfToken).toBeTruthy();
+
+  const body: Record<string, unknown> = { cmd, args };
+  if (cwd) body.cwd = cwd;
+  const res = await request.post('http://localhost:5173/api/shell/exec', {
+    headers: {
+      'Content-Type': 'application/json',
+      'x-csrf-token': csrfToken!,
     },
-    { cmd, args, cwd }
-  );
+    data: body,
+  });
+  return res.json();
 }
 
 test.describe('MaiStackGit App', () => {
@@ -77,15 +62,12 @@ test.describe('MaiStackGit App', () => {
     await expect(page.locator('.os-window').first()).toBeVisible();
   });
 
-  test('T-16: git status via /api/shell/exec returns exit code 0 in MAIS repo', async ({ page }) => {
-    // Arrange
+  test('T-16: git status via /api/shell/exec returns exit code 0 in MAIS repo', async ({ request, page }) => {
     await page.goto('/');
-
-    // Act: run git status --short in the project directory
     const result = await shellExec(
-      page,
+      request,
       'git',
-      'status\x00--short',
+      ['status', '--short'],
       '/home/eco-user/projects/M.A.I.S'
     );
 
@@ -94,15 +76,12 @@ test.describe('MaiStackGit App', () => {
     expect(result.exitCode).toBe(0);
   });
 
-  test('T-17: git log via /api/shell/exec returns recent commit hashes', async ({ page }) => {
-    // Arrange
+  test('T-17: git log via /api/shell/exec returns recent commit hashes', async ({ request, page }) => {
     await page.goto('/');
-
-    // Act: run git log --oneline -5
     const result = await shellExec(
-      page,
+      request,
       'git',
-      'log\x00--oneline\x00-5',
+      ['log', '--oneline', '-5'],
       '/home/eco-user/projects/M.A.I.S'
     );
 

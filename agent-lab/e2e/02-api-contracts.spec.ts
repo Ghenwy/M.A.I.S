@@ -3,13 +3,13 @@ import { mockAllApis, mockEmptyRsiHistory } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
 
 const VALID_GRADES = new Set(['S+', 'S', 'A', 'B', 'C', 'D', 'CR']);
-const VALID_TIERS = new Set(['challenger', 'master', 'diamond', 'emerald']);
+const VALID_TIERS = new Set(['CHL', 'MST', 'DIA', 'EMR']);
 
 test.describe('02 - API contracts', () => {
   test.beforeEach(async ({ page }) => {
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should render exactly 34 agent rows after benchmark data loads', async ({ page }) => {
@@ -23,7 +23,7 @@ test.describe('02 - API contracts', () => {
   test('should display only valid grade values in every row', async ({ page }) => {
     // Arrange: rows are rendered after data load
     // Act: collect the text content of every grade cell
-    const gradeCells = page.locator('.grade');
+    const gradeCells = page.locator('[data-testid^="agent-grade-"]');
     const count = await gradeCells.count();
     // Assert: each cell contains a known grade enum value
     for (let i = 0; i < count; i++) {
@@ -35,11 +35,11 @@ test.describe('02 - API contracts', () => {
   test('should display only valid tier values across all agent rows', async ({ page }) => {
     // Arrange: rows rendered from fixture data
     // Act: collect text content of tier cells
-    const tierCells = page.locator('.tier');
+    const tierCells = page.locator('[data-testid^="agent-tier-"]');
     const count = await tierCells.count();
     // Assert: every tier value belongs to the canonical tier set
     for (let i = 0; i < count; i++) {
-      const text = (await tierCells.nth(i).textContent())?.trim()?.toLowerCase() ?? '';
+      const text = (await tierCells.nth(i).textContent())?.trim() ?? '';
       expect(VALID_TIERS.has(text)).toBe(true);
     }
   });
@@ -57,8 +57,8 @@ test.describe('02 - API contracts', () => {
     // Arrange: TerminalPane writes banner to xterm on mount (before WS connects)
     // Act: locate the terminal content element
     const terminal = page.locator(SEL.terminalContent);
-    // Assert: xterm DOM renderer exposes the text in row spans (accessible via innerText)
-    await expect(terminal.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
+    // Assert: xterm DOM renderer exposes the text in the terminal container
+    await expect(terminal).toContainText('[Agent Lab Terminal]', { timeout: 5_000 });
   });
 
   test('should expose WebSocket terminal endpoint at /ws/terminal', async ({ page }) => {
@@ -90,13 +90,13 @@ test.describe('02 - API contracts', () => {
     page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
     // Act: navigate so trends are fetched
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
     // Assert: no error was logged while processing the trends response
     expect(errors).toHaveLength(0);
   });
 
-  test('should handle a 404 on /api/eval/baseline without crashing the app', async ({ page }) => {
-    // Arrange: mockAllApis already mocks /api/eval/baseline to return 404
+  test('should handle a 404 on /api/v2/eval/baseline without crashing the app', async ({ page }) => {
+    // Arrange: mockAllApis already mocks /api/v2/eval/baseline to return 404
     // Act: the score matrix should still be visible (app degrades gracefully)
     const matrix = page.locator(SEL.scoreMatrix);
     // Assert: the app did not crash; the matrix is rendered

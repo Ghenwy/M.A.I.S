@@ -20,6 +20,7 @@ const path = require('path');
 // Import shared utilities
 const { fileExists, writeFile } = require('../shared/file-utils');
 const { getNextSequence, generateHash } = require('../shared/sequence-manager');
+const logger = require('../../utils/logger');
 
 const LAST_ID_PATH = path.join(__dirname, '../../../Framework/commands/mais_prd_gen/.last_id');
 
@@ -257,7 +258,7 @@ FORMAT: PREFIX-SUBPREFIX-NNNN
   const dryRun = args.includes('--dry-run');
 
   if (stackIndex === -1 || !args[stackIndex + 1]) {
-    console.error('ERROR: --stack is required');
+    logger.error('ERROR: --stack is required');
     process.exit(1);
   }
 

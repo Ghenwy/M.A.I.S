@@ -4,6 +4,14 @@ import { mount, flushSync } from 'svelte';
 import MessageBubble from '../MessageBubble.svelte';
 import type { Message } from '../../domain/chat/Message';
 
+function expectElement<T>(value: T | null): T {
+  expect(value).toBeTruthy();
+  if (value === null) {
+    throw new Error('Expected element to exist');
+  }
+  return value;
+}
+
 describe('MessageBubble - Edit functionality', () => {
   let container: HTMLDivElement;
 
@@ -131,7 +139,7 @@ describe('MessageBubble - Edit functionality', () => {
     expect(textarea).toBeTruthy();
 
     // Press Escape
-    textarea!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expectElement(textarea).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     flushSync();
 
     // Textarea should be hidden now (edit mode closed)

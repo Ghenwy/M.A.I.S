@@ -22,6 +22,8 @@
   import { fetchPipelineHistory } from './services/PipelineHistoryClient';
   import type { PipelineRunEntry } from './types/eval';
 
+  const API_BASE = '/api/v2';
+
   let agents: AgentScore[] = $state([]);
   let regressions: Array<{ agent: string; current: number; baseline: number; delta: number }> = $state([]);
   let selectedAgent: string = $state('');
@@ -98,7 +100,7 @@
         running = false;
         diagnoseTrigger += 1;
         if (currentMode === 'benchmark') {
-          fetch('/api/benchmark/real').then(r => r.json()).then(bm => {
+          fetch(`${API_BASE}/benchmark/real`).then(r => r.json()).then(bm => {
             realBenchmark = bm;
           });
         } else {
@@ -148,7 +150,7 @@
           : `No improvement after ${d.loops} loop(s)`;
         if (pipelineElapsedTimer) { clearInterval(pipelineElapsedTimer); pipelineElapsedTimer = null; }
         running = false;
-        fetch('/api/benchmark/real').then(r => r.json()).then(bm => {
+        fetch(`${API_BASE}/benchmark/real`).then(r => r.json()).then(bm => {
           if (bm) realBenchmark = bm;
         }).catch(() => null);
         fetchPipelineHistory().then(h => { pipelineHistory = h; });
@@ -167,7 +169,7 @@
     iterations = [1,2,3,4].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[EVAL] Starting full evaluation...');
     try {
-      await fetch('/api/eval/run', { method: 'POST' });
+      await fetch(`${API_BASE}/eval/run`, { method: 'POST' });
     } finally {
       running = false;
     }
@@ -179,7 +181,7 @@
     iterations = [1,2,3,4,5,6].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[RSI] Starting RSI cycle...');
     try {
-      await fetch('/api/rsi/run', {
+      await fetch(`${API_BASE}/rsi/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(selectedAgent ? { mode: 'full', agent: selectedAgent } : { mode: 'full', allEligible: true })
@@ -195,7 +197,7 @@
     iterations = [1,2,3].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[RSI] Running diagnosis only...');
     try {
-      await fetch('/api/rsi/run', {
+      await fetch(`${API_BASE}/rsi/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'diagnose', allEligible: true })
@@ -211,7 +213,7 @@
     iterations = [1].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine('[BENCHMARK] Starting real pipeline benchmark...');
     try {
-      await fetch('/api/benchmark/real', {
+      await fetch(`${API_BASE}/benchmark/real`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(selectedAgent ? { agent: selectedAgent } : {})
@@ -234,7 +236,7 @@
     iterations = [1,2,3,4,5].map(n => ({ iteration: n, status: 'pending' as const, progress: 0 }));
     terminalRef?.appendLine(`[PIPELINE] Starting for ${selectedAgent}...`);
     try {
-      await fetch('/api/pipeline/run', {
+      await fetch(`${API_BASE}/pipeline/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agent: selectedAgent })
@@ -244,8 +246,12 @@
     }
   }
 
-  let taskScores = $derived(
-    realBenchmark ? Object.fromEntries(realBenchmark.agents.map(a => [a.agent, a])) : {}
+  let taskScores: Record<string, AgentTaskScore> = $derived(
+    (() => {
+      const benchmark = realBenchmark as RealBenchmarkResult | null;
+      if (!benchmark) return {};
+      return Object.fromEntries(benchmark.agents.map((a: AgentTaskScore) => [a.agent, a]));
+    })()
   );
 
   let pipelineHistory: PipelineRunEntry[] = $state([]);
@@ -274,8 +280,8 @@
   {/snippet}
 
   {#snippet main()}
-    <div class="main-layout">
-      <div class="agent-list-col">
+    <div class="main-layout" data-testid="main-layout">
+      <div class="agent-list-col" data-testid="agent-list-column">
         <ScoreMatrix
           {agents}
           {selectedAgent}
@@ -287,7 +293,7 @@
         <RegressionAlert {regressions} />
         <RsiHistoryPanel entries={rsiHistory} />
       </div>
-      <div class="agent-detail-col">
+      <div class="agent-detail-col" data-testid="agent-detail-column">
         <ScoreDelta before={scoreBefore} after={scoreAfter} agent={selectedAgent} />
         <PipelineRunHistory entries={pipelineHistory} agent={selectedAgent} />
         <TaskEvidencePane taskScore={taskScores[selectedAgent] ?? null} />

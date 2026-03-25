@@ -1,5 +1,6 @@
 // GitHub API client for dashboard.
 // Centralizes all GitHub API calls with type safety.
+import { fetchWithCsrf } from '../../../services/CsrfService';
 
 export interface CiRun {
   id: number;
@@ -75,7 +76,7 @@ export const githubApi = {
   },
 
   async rerunCi(runId: number): Promise<boolean> {
-    const res = await fetch(`/api/github/ci/${runId}/rerun`, { method: 'POST' });
+    const res = await fetchWithCsrf(`/api/github/ci/${runId}/rerun`, { method: 'POST' });
     const d = await res.json() as { ok?: boolean };
     return d.ok === true;
   },
@@ -86,13 +87,16 @@ export const githubApi = {
   },
 
   async createIssue(title: string, body?: string, labels?: string): Promise<boolean> {
-    const res = await fetch('/api/github/issues', {
+    const res = await fetchWithCsrf('/api/github/issues', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ title: title.trim(), body: body?.trim() || undefined, labels: labels?.trim() || undefined }),
     });
-    const d = await res.json() as { ok?: boolean };
-    return d.ok !== false;
+    const d = await res.json() as { ok?: boolean; error?: string };
+    if (d.ok === false) {
+      throw new Error(d.error ?? 'Failed to create issue');
+    }
+    return true;
   },
 
   // PRs

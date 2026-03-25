@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { createCapabilityContext } from '../_shared/context.js';
+import { requireTrustedLocal } from '../_shared/policy.js';
 import { sendJson } from '../_shared/http.js';
 import { getHistoryTrends, getRsiDiagnosis, getRsiHistory, reviewPatch, startRsiRun } from './service.js';
 
@@ -26,7 +27,10 @@ export function createRsiRouter(runtime, eventsGateway, terminalGateway) {
   });
 
   router.post('/run', (req, res) => {
-    createCapabilityContext(req, runtime.projectRoot);
+    const ctx = requireTrustedLocal(req, res, runtime.projectRoot);
+    if (!ctx) {
+      return;
+    }
     const { mode, agent } = req.body || {};
     const responseMode = mode === 'diagnose' ? 'diagnose' : 'rsi';
     sendJson(res, { ok: true, data: { started: true, mode: responseMode } });
@@ -34,7 +38,10 @@ export function createRsiRouter(runtime, eventsGateway, terminalGateway) {
   });
 
   router.post('/patch/review', (req, res) => {
-    createCapabilityContext(req, runtime.projectRoot);
+    const ctx = requireTrustedLocal(req, res, runtime.projectRoot);
+    if (!ctx) {
+      return;
+    }
     res.json(reviewPatch(req.body || {}));
   });
 

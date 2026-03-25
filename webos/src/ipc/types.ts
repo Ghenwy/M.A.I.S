@@ -47,6 +47,14 @@ export interface DockPositionChangeEvent {
   position: 'bottom' | 'left' | 'right';
 }
 
+export interface AuditRecommendationEvent {
+  priority: number;
+  action: string;
+  impact: string;
+  effort: 'low' | 'medium' | 'high';
+  category: string;
+}
+
 export interface OSEvents {
   'window:open': WindowOpenEvent;
   'window:close': WindowCloseEvent;
@@ -72,6 +80,8 @@ export interface OSEvents {
   'desktop:rename': { appId: string };
   'desktop:remove-icon': { appId: string };
   'desktop:select': { appId: string; cell: HTMLElement };
+  'audit:apply-fix': AuditRecommendationEvent;
+  'audit:defer': AuditRecommendationEvent;
 }
 
 export interface EventBus {

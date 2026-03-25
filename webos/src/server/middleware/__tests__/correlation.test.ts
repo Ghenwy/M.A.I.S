@@ -55,7 +55,7 @@ describe('correlationMiddleware()', () => {
     // Act
     correlationMiddleware(req, res, next);
     // Assert
-    expect((req as Record<string, unknown>).correlationId).toBe('injected-id');
+    expect((req as unknown as Record<string, unknown>).correlationId).toBe('injected-id');
   });
 
   it('should call next() exactly once', () => {
@@ -74,7 +74,7 @@ describe('getCorrelationId()', () => {
   it('should return the correlationId attached to the request', () => {
     // Arrange
     const req = makeReq();
-    (req as Record<string, unknown>).correlationId = 'my-corr-id';
+    (req as unknown as Record<string, unknown>).correlationId = 'my-corr-id';
     // Act
     const id = getCorrelationId(req);
     // Assert

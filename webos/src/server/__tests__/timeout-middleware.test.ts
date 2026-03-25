@@ -2,6 +2,37 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { createTimeoutMiddleware, createErrorHandler, AppError, StructuredLogger } from '../timeout-middleware';
 
+type TimeoutMiddleware = ReturnType<typeof createTimeoutMiddleware>;
+type TimeoutRequest = Parameters<TimeoutMiddleware>[0] & {
+  correlationId?: string;
+  abortSignal?: AbortSignal;
+  method: string;
+  path: string;
+  headers: Record<string, string>;
+};
+
+type TimeoutResponse = Parameters<TimeoutMiddleware>[1] & {
+  _finishCallback?: () => void;
+  _closeCallback?: () => void;
+  headersSent: boolean;
+  statusCode: number;
+  status: ReturnType<typeof vi.fn>;
+  json: ReturnType<typeof vi.fn>;
+  on: ReturnType<typeof vi.fn>;
+};
+
+function getErrorPayload(response: TimeoutResponse): { error: Record<string, unknown> } {
+  return response.json.mock.calls[0]?.[0] as { error: Record<string, unknown> };
+}
+
+function getLoggedEntry(method: 'log' | 'error'): Record<string, unknown> {
+  const entry = vi.mocked(console[method]).mock.calls[0]?.[0];
+  if (typeof entry !== 'string') {
+    throw new Error(`Expected JSON ${method} entry`);
+  }
+  return JSON.parse(entry) as Record<string, unknown>;
+}
+
 /**
  * Unit tests for timeout middleware and error handling
  * Focused on core logic without requiring Express/supertest
@@ -51,8 +82,8 @@ describe('AppError', () => {
 });
 
 describe('createTimeoutMiddleware', () => {
-  let mockReq: any;
-  let mockRes: any;
+  let mockReq: TimeoutRequest;
+  let mockRes: TimeoutResponse;
   let nextCalled: boolean;
 
   beforeEach(() => {
@@ -60,7 +91,7 @@ describe('createTimeoutMiddleware', () => {
       method: 'GET',
       path: '/test',
       headers: {}
-    };
+    } as unknown as TimeoutRequest;
 
     mockRes = {
       headersSent: false,
@@ -77,7 +108,7 @@ describe('createTimeoutMiddleware', () => {
         if (event === 'close') mockRes._closeCallback = callback;
         return this;
       })
-    };
+    } as unknown as TimeoutResponse;
 
     nextCalled = false;
   });
@@ -138,7 +169,7 @@ describe('createTimeoutMiddleware', () => {
     expect(mockRes.status).toHaveBeenCalledWith(503);
     expect(mockRes.json).toHaveBeenCalled();
 
-    const errorResponse = mockRes.json.mock.calls[0][0];
+    const errorResponse = getErrorPayload(mockRes);
     expect(errorResponse.error.code).toBe('REQUEST_TIMEOUT');
 
     vi.useRealTimers();
@@ -154,7 +185,7 @@ describe('createTimeoutMiddleware', () => {
 
     vi.advanceTimersByTime(100);
 
-    const errorResponse = mockRes.json.mock.calls[0][0];
+    const errorResponse = getErrorPayload(mockRes);
     expect(errorResponse.error.correlationId).toBe(correlationId);
 
     vi.useRealTimers();
@@ -193,15 +224,15 @@ describe('createTimeoutMiddleware', () => {
 });
 
 describe('createErrorHandler', () => {
-  let mockReq: any;
-  let mockRes: any;
+  let mockReq: TimeoutRequest;
+  let mockRes: TimeoutResponse;
 
   beforeEach(() => {
     mockReq = {
       method: 'GET',
       path: '/test',
       correlationId: 'test-corr-id'
-    };
+    } as unknown as TimeoutRequest;
 
     mockRes = {
       statusCode: 200,
@@ -212,7 +243,7 @@ describe('createErrorHandler', () => {
       json: vi.fn(function(this: Record<string, unknown>, _body: unknown) {
         return this;
       })
-    };
+    } as unknown as TimeoutResponse;
 
     // Mock console methods
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -251,7 +282,7 @@ describe('createErrorHandler', () => {
 
     handler(error, mockReq, mockRes, next);
 
-    const response = mockRes.json.mock.calls[0][0];
+    const response = getErrorPayload(mockRes);
     expect(response.error.message).toBe('Internal server error');
     expect(response.error.message).not.toContain('password');
   });
@@ -264,7 +295,7 @@ describe('createErrorHandler', () => {
 
     handler(error, mockReq, mockRes, next);
 
-    const response = mockRes.json.mock.calls[0][0];
+    const response = getErrorPayload(mockRes);
     expect(response.error.correlationId).toBe('test-corr-id-123');
   });
 
@@ -276,7 +307,7 @@ describe('createErrorHandler', () => {
 
     handler(error, mockReq, mockRes, next);
 
-    const response = mockRes.json.mock.calls[0][0];
+    const response = getErrorPayload(mockRes);
     expect(response.error.correlationId).toBeDefined();
     expect(typeof response.error.correlationId).toBe('string');
   });
@@ -295,8 +326,7 @@ describe('Structured Logging', () => {
   it('should log with JSON structure', () => {
     StructuredLogger.info('test_event', 'corr-123');
 
-    const logged = (console.log as any).mock.calls[0][0];
-    const parsed = JSON.parse(logged);
+    const parsed = getLoggedEntry('log');
 
     expect(parsed.timestamp_utc).toBeDefined();
     expect(parsed.correlation_id).toBe('corr-123');
@@ -307,8 +337,7 @@ describe('Structured Logging', () => {
   it('should include metadata in JSON log', () => {
     StructuredLogger.info('test_event', 'corr-123', { method: 'GET', path: '/api' });
 
-    const logged = (console.log as any).mock.calls[0][0];
-    const parsed = JSON.parse(logged);
+    const parsed = getLoggedEntry('log');
 
     expect(parsed.method).toBe('GET');
     expect(parsed.path).toBe('/api');
@@ -317,8 +346,7 @@ describe('Structured Logging', () => {
   it('should log errors with error level', () => {
     StructuredLogger.error('error_event', 'corr-456', { code: 'TIMEOUT' });
 
-    const logged = (console.error as any).mock.calls[0][0];
-    const parsed = JSON.parse(logged);
+    const parsed = getLoggedEntry('error');
 
     expect(parsed.level).toBe('error');
     expect(parsed.code).toBe('TIMEOUT');

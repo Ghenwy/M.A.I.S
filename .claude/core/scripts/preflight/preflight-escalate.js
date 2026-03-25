@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = process.cwd();
 const ESCALATION_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'escalations');
@@ -341,7 +342,7 @@ if (require.main === module) {
   try {
     main();
   } catch (error) {
-    console.error('[ERROR]', error.message);
+    logger.error('[ERROR]', error.message);
     process.exit(1);
   }
 }

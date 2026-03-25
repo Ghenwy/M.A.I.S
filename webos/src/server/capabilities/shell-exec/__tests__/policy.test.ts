@@ -1,21 +1,17 @@
 /**
  * ShellExecPolicy unit tests — AP-SEC-001 enforcement.
  *
- * Note: `bash` is intentionally present in ALLOWED_SHELL_COMMANDS since a prior
- * sprint added it for bot-daemon launch (Boot.ts nohup &). The service strips
- * CLAUDECODE env and enforces an explicit arg allowlist, making direct code
- * execution via `bash -c <payload>` impossible through the shell-exec endpoint.
- * AP-SEC-001-EXCEPTION logged in policy.ts comment.
+ * `bash` is intentionally NOT present in ALLOWED_SHELL_COMMANDS anymore.
+ * Fixed-purpose daemon launches now go through dedicated server routes so the
+ * general shell capability keeps a narrow command surface.
  */
 import { describe, it, expect } from 'vitest';
-import { ALLOWED_SHELL_COMMANDS } from '../policy';
+import { ALLOWED_SHELL_COMMANDS, normalizeShellArgs } from '../policy';
 
 describe('ShellExecPolicy', () => {
   describe('ALLOWED_SHELL_COMMANDS', () => {
-    it('should include bash (AP-SEC-001-EXCEPTION: required for daemon launch, CLAUDECODE stripped)', () => {
-      // bash is intentionally allowed for bot-daemon nohup launch.
-      // Direct injection via bash -c is blocked by arg validation in validateShellRequest.
-      expect(ALLOWED_SHELL_COMMANDS).toContain('bash');
+    it('should not include bash', () => {
+      expect(ALLOWED_SHELL_COMMANDS).not.toContain('bash');
     });
 
     it('should NOT include sh', () => {
@@ -29,11 +25,9 @@ describe('ShellExecPolicy', () => {
     });
   });
 
-  describe('bash -c style injection rejection', () => {
-    it('bash is in allowlist (intentional — daemon launch exception)', () => {
-      // bash IS allowed; injection prevention relies on arg validation, not exclusion.
-      const cmd = 'bash';
-      expect(ALLOWED_SHELL_COMMANDS.includes(cmd)).toBe(true);
+  describe('command rejection', () => {
+    it('should reject bash as command', () => {
+      expect(ALLOWED_SHELL_COMMANDS.includes('bash')).toBe(false);
     });
 
     it('should reject sh as command (not in allowlist)', () => {
@@ -42,11 +36,24 @@ describe('ShellExecPolicy', () => {
     });
 
     it('should reject commands not in the allowlist', () => {
-      // bash excluded from this list: it is intentionally allowed (see AP-SEC-001-EXCEPTION).
-      const dangerousCmds = ['sh', 'zsh', 'python', 'perl', 'ruby', 'curl', 'wget'];
+      const dangerousCmds = ['bash', 'sh', 'zsh', 'python', 'perl', 'ruby', 'curl', 'wget'];
       for (const cmd of dangerousCmds) {
         expect(ALLOWED_SHELL_COMMANDS.includes(cmd)).toBe(false);
       }
+    });
+  });
+
+  describe('normalizeShellArgs', () => {
+    it('should preserve canonical array arguments', () => {
+      expect(normalizeShellArgs(['vitest', 'run', '--reporter=json'])).toEqual([
+        'vitest',
+        'run',
+        '--reporter=json',
+      ]);
+    });
+
+    it('should accept the legacy NUL-delimited shim', () => {
+      expect(normalizeShellArgs('arg1\x00arg2\x00')).toEqual(['arg1', 'arg2']);
     });
   });
 });

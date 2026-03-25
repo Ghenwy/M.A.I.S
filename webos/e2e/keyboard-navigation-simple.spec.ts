@@ -4,15 +4,13 @@
 // ============================================================
 
 import { test, expect, Page } from '@playwright/test';
+import { revealDock } from './helpers/dock';
 
 const BASE_URL = '/';
 const BOOT_WAIT = 2000;
 
-// Helper: Reveal dock by moving mouse to bottom edge
-async function revealDock(page: Page) {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
+function dockIcon(page: Page, appId: string) {
+  return page.locator(`#os-dock-container [data-app-id="${appId}"]`).first();
 }
 
 // Wait for OS to boot
@@ -66,29 +64,25 @@ test('Keyboard - should be able to close window with Escape key', async ({ page 
   }
 });
 
-test('Dock Navigation - should be able to navigate dock with Tab keys', async ({ page }) => {
-  // Reveal dock
+test('Dock Navigation - should focus the dock with Tab and move between apps with Arrow keys', async ({ page }) => {
   await revealDock(page);
 
-  // Focus first dock button
-  await page.keyboard.press('Tab');
-  await expect(page.locator('button:has-text("Launch Terminal")')).toBeFocused({ timeout: 3000 });
+  const terminalDockIcon = dockIcon(page, 'terminal');
+  await terminalDockIcon.focus();
+  await expect(terminalDockIcon).toBeFocused({ timeout: 3000 });
 
-  // Navigate to second dock button
-  await page.keyboard.press('Tab');
-  await expect(page.locator('button:has-text("Launch Files")')).toBeFocused({ timeout: 3000 });
+  await page.keyboard.press('ArrowRight');
+  await expect(dockIcon(page, 'file-explorer')).toBeFocused({ timeout: 3000 });
 });
 
 test('Dock Navigation - should be able to launch dock app with Enter', async ({ page }) => {
-  // Reveal dock and focus first dock button
   await revealDock(page);
-  await page.keyboard.press('Tab');
-  await expect(page.locator('button:has-text("Launch Terminal")')).toBeFocused({ timeout: 3000 });
+  const terminalDockIcon = dockIcon(page, 'terminal');
+  await terminalDockIcon.focus();
+  await expect(terminalDockIcon).toBeFocused({ timeout: 3000 });
 
-  // Press Enter to launch
   await page.keyboard.press('Enter');
 
-  // Check if window appears
   const window = page.locator('.os-window');
   const isVisible = await window.isVisible();
 

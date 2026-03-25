@@ -1,6 +1,10 @@
 import express, { Request, Response } from 'express';
 import { createTimeoutMiddleware, createErrorHandler } from './timeout-middleware';
 
+interface RequestWithAbortSignal extends Request {
+  abortSignal?: AbortSignal;
+}
+
 /**
  * Example Express app setup with timeout middleware
  * ORDERING: timeout middleware BEFORE routes, error handler AFTER routes
@@ -18,6 +22,7 @@ app.use(timeoutMiddleware);
 
 // Example route with slow operation
 app.get('/api', async (req: Request, res: Response) => {
+  const request = req as RequestWithAbortSignal;
   let operationTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
   try {
@@ -25,7 +30,7 @@ app.get('/api', async (req: Request, res: Response) => {
     const delay = req.query.delay ? parseInt(req.query.delay as string) : 5000;
 
     // Use AbortSignal from request for cancellable async operations
-    const signal = (req as any).abortSignal;
+    const signal = request.abortSignal;
 
     // Example: fetch with timeout support
     await new Promise((resolve, reject) => {

@@ -114,7 +114,9 @@ function countBodyTokens(content) {
 
 function getSectionAliases(sectionName) {
   return {
-    PREFLIGHT: ['Task Flow'],
+    PREFLIGHT: ['PREFLIGHT', 'Task Flow'],
+    HARDRULES: ['HARDRULES', 'Must'],
+    GATES: ['GATES', 'Task Flow', 'Output Expectations'],
     MEMORY: ['Memory Behavior'],
     VERSION: ['Version'],
     ERROR_CLASS: ['Error Classification']
@@ -509,7 +511,10 @@ function checkHardRulesDomain(body, domain, antiPatterns) {
 }
 
 function checkHeartbeatFormat(body, agentName) {
-  const content = getSectionContent(body, 'MEMORY').join('\n');
+  const content = [
+    ...getSectionContent(body, 'MEMORY'),
+    ...getSectionContent(body, 'Context Discipline')
+  ].join('\n');
   const present = /heartbeat|echo.*\{|agent-heartbeat/i.test(content);
   if (!present) return { present: false, validJson: false, hasRequiredFields: false };
   const m = content.match(/\{[^}]+\}/);

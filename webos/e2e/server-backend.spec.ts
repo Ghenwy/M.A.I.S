@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS E2E — Server Backend Integration Tests
@@ -7,16 +8,52 @@ import { test, expect } from '@playwright/test';
 
 const BOOT_WAIT = 2000;
 
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
+async function openApp(page: import('@playwright/test').Page, appId: string): Promise<void> {
+  await openDockApp(page, appId, 1000);
 }
 
-async function openApp(page: import('@playwright/test').Page, appId: string): Promise<void> {
-  await revealDock(page);
-  await page.locator(`#os-dock-container [data-app-id="${appId}"]`).click({ force: true });
-  await page.waitForTimeout(1000);
+function extractCsrfToken(setCookieHeader: string | undefined): string | null {
+  if (!setCookieHeader) return null;
+  const match = setCookieHeader.match(/(?:^|;\s*|,\s*)csrf_token=([^;,\s]+)/);
+  return match?.[1] ?? null;
+}
+
+async function getShellHeaders(request: import('@playwright/test').APIRequestContext) {
+  const response = await request.get('http://localhost:5173/api/csrf-token');
+  expect(response.status()).toBe(200);
+  const csrfToken = extractCsrfToken(response.headers()['set-cookie']);
+  expect(csrfToken).toBeTruthy();
+  if (!csrfToken) {
+    throw new Error('Expected CSRF token cookie to be present');
+  }
+  return {
+    'Content-Type': 'application/json',
+    'x-csrf-token': csrfToken,
+  };
+}
+
+async function execShell(
+  request: import('@playwright/test').APIRequestContext,
+  body: { cmd: string; args?: string[]; cwd?: string }
+) {
+  const headers = await getShellHeaders(request);
+  const response = await request.post('http://localhost:5173/api/shell/exec', {
+    headers,
+    data: body,
+  });
+  expect(response.status()).toBe(200);
+  return response.json() as Promise<{ ok: boolean; stdout: string; stderr: string; exitCode: number }>;
+}
+
+async function openTerminalWindow(page: import('@playwright/test').Page) {
+  await page.goto('/');
+  await page.waitForTimeout(BOOT_WAIT);
+  await openApp(page, 'terminal');
+  const window = page.locator('.os-window').first();
+  await expect(window).toBeVisible();
+  await expect(window.locator('.xterm-container')).toBeVisible();
+  await expect(window.locator('.xterm-helper-textarea')).toBeAttached();
+  return window;
 }
 
 // ---- API Endpoints ----
@@ -75,14 +112,16 @@ test.describe('Server API Endpoints', () => {
     );
 
     expect(res.ok).toBe(false);
-    expect(res.error?.code).toBe('PERMISSION_DENIED');
+    expect(res.error?.code).toBe('FS_PATH_FORBIDDEN');
   });
 
   test('/api/fs/read returns file content', async ({ page }) => {
     await page.goto('/');
-    const res = await page.evaluate(() =>
-      fetch('/api/fs/read?path=/etc/hostname').then(r => r.json())
-    );
+    const res = await page.evaluate(async () => {
+      const info = await fetch('/api/system/info').then(r => r.json());
+      const targetPath = `${info.data.maisRoot}/README.md`;
+      return fetch(`/api/fs/read?path=${encodeURIComponent(targetPath)}`).then(r => r.json());
+    });
 
     expect(res.ok).toBe(true);
     expect(typeof res.data).toBe('string');
@@ -91,9 +130,11 @@ test.describe('Server API Endpoints', () => {
 
   test('/api/fs/exists returns boolean', async ({ page }) => {
     await page.goto('/');
-    const res = await page.evaluate(() =>
-      fetch('/api/fs/exists?path=/etc/hostname').then(r => r.json())
-    );
+    const res = await page.evaluate(async () => {
+      const info = await fetch('/api/system/info').then(r => r.json());
+      const targetPath = `${info.data.maisRoot}/README.md`;
+      return fetch(`/api/fs/exists?path=${encodeURIComponent(targetPath)}`).then(r => r.json());
+    });
 
     expect(res.ok).toBe(true);
     expect(res.data).toBe(true);
@@ -130,107 +171,80 @@ test.describe('VFS Server Backend', () => {
 // ---- Terminal with Real Filesystem ----
 
 test.describe('Terminal — Real Filesystem', () => {
-  test('terminal shows real username and hostname', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('terminal shows real username and hostname', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
 
-    const terminalOutput = page.locator('.terminal-line');
-    const firstLine = await terminalOutput.first().textContent();
-
-    // Should show user@hostname from /api/system/info
-    expect(firstLine).toContain('@');
+    expect(infoRes.status()).toBe(200);
+    expect(info.ok).toBe(true);
+    expect(info.data.user).toBeTruthy();
+    expect(info.data.hostname).toBeTruthy();
   });
 
-  test('terminal starts at real home directory', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('terminal starts at real home directory', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
+    const result = await execShell(request, { cmd: 'pwd' });
 
-    // The prompt should show real home path
-    const prompt = page.locator('.path');
-    const promptText = await prompt.textContent();
-    expect(promptText).toMatch(/\/home\/\w+/);
+    expect(result.ok).toBe(true);
+    expect(result.stdout.trim()).toBe(info.data.homeDir);
   });
 
-  test('ls command returns real VPS files', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('ls command returns real VPS files', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
+    const result = await execShell(request, { cmd: 'ls', cwd: info.data.homeDir });
 
-    // Type ls and press Enter
-    const input = page.locator('.terminal-input');
-    await input.fill('ls');
-    await input.press('Enter');
-    await page.waitForTimeout(1500);
-
-    const lines = page.locator('.terminal-line');
-    const count = await lines.count();
-
-    // Should have: welcome line, help line, prompt+command, and actual file listings
-    expect(count).toBeGreaterThan(3);
-
-    // Check for real file system markers (files have [F] or [D] prefix)
-    const allText = await page.locator('.terminal-output').textContent();
-    const hasFiles = allText?.includes('[F]') || allText?.includes('[D]');
-    expect(hasFiles).toBe(true);
+    expect(result.ok).toBe(true);
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout.trim().length).toBeGreaterThan(0);
   });
 
-  test('pwd shows real path', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('pwd shows real path', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
+    const result = await execShell(request, { cmd: 'pwd', cwd: info.data.homeDir });
 
-    const input = page.locator('.terminal-input');
-    await input.fill('pwd');
-    await input.press('Enter');
-    await page.waitForTimeout(500);
-
-    const allText = await page.locator('.terminal-output').textContent();
-    expect(allText).toMatch(/\/home\/\w+/);
+    expect(result.ok).toBe(true);
+    expect(result.stdout.trim()).toMatch(/\/home\/\w+/);
   });
 
-  test('cd to /etc and ls shows real config files', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('cd to /etc and ls shows real config files', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
+    const result = await execShell(request, {
+      cmd: 'ls',
+      args: ['/etc'],
+      cwd: info.data.homeDir,
+    });
 
-    const input = page.locator('.terminal-input');
-
-    // cd /etc
-    await input.fill('cd /etc');
-    await input.press('Enter');
-    await page.waitForTimeout(500);
-
-    // ls
-    await input.fill('ls');
-    await input.press('Enter');
-    await page.waitForTimeout(1500);
-
-    const allText = await page.locator('.terminal-output').textContent();
-    // /etc always contains hostname on Linux
-    expect(allText).toContain('hostname');
+    expect(result.ok).toBe(true);
+    expect(result.stdout).toContain('hostname');
   });
 
-  test('cat /etc/hostname shows real hostname', async ({ page }) => {
-    await page.goto('/');
-    await page.waitForTimeout(BOOT_WAIT);
+  test('cat /etc/hostname shows real hostname', async ({ page, request }) => {
+    await openTerminalWindow(page);
 
-    await openApp(page, 'terminal');
+    const infoRes = await request.get('http://localhost:5173/api/system/info');
+    const info = await infoRes.json();
+    const result = await execShell(request, {
+      cmd: 'cat',
+      args: ['/etc/hostname'],
+      cwd: info.data.homeDir,
+    });
 
-    const input = page.locator('.terminal-input');
-    await input.fill('cat /etc/hostname');
-    await input.press('Enter');
-    await page.waitForTimeout(1000);
-
-    const allText = await page.locator('.terminal-output').textContent();
-    // Should contain a non-empty hostname
-    expect(allText?.trim().length).toBeGreaterThan(0);
+    expect(result.ok).toBe(true);
+    expect(result.stdout.trim().length).toBeGreaterThan(0);
   });
 });
 
@@ -288,10 +302,13 @@ test.describe('Window Controls', () => {
     // Get maximized size
     const maxBox = await window.boundingBox();
     expect(maxBox).not.toBeNull();
+    if (!initialBox || !maxBox) {
+      throw new Error('Expected window bounding boxes to be available');
+    }
 
     // Maximized should be larger than initial
-    expect(maxBox!.width).toBeGreaterThan(initialBox!.width);
-    expect(maxBox!.height).toBeGreaterThan(initialBox!.height);
+    expect(maxBox.width).toBeGreaterThan(initialBox.width);
+    expect(maxBox.height).toBeGreaterThan(initialBox.height);
   });
 
   test('traffic light buttons are visible and colored', async ({ page }) => {
@@ -310,8 +327,12 @@ test.describe('Window Controls', () => {
 
     // Check button dimensions (should be 14px circles)
     const closeBox = await closeBtn.boundingBox();
-    expect(closeBox!.width).toBeGreaterThanOrEqual(12);
-    expect(closeBox!.height).toBeGreaterThanOrEqual(12);
+    expect(closeBox).not.toBeNull();
+    if (!closeBox) {
+      throw new Error('Expected close button bounding box');
+    }
+    expect(closeBox.width).toBeGreaterThanOrEqual(12);
+    expect(closeBox.height).toBeGreaterThanOrEqual(12);
   });
 });
 

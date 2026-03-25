@@ -1,6 +1,6 @@
 import type { TrendsResponse } from '../types/eval';
 
-const BASE_URL = '/api';
+const BASE_URL = '/api/v2';
 
 /**
  * Fetches per-agent sparkline history and sustained improvement flags.

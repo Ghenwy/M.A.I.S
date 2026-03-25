@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readJson } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = process.cwd();
 const CERT_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'preflight', 'certificates');
@@ -285,7 +286,7 @@ if (require.main === module) {
   try {
     main();
   } catch (error) {
-    console.error('[ERROR]', error.message);
+    logger.error('[ERROR]', error.message);
     process.exit(1);
   }
 }

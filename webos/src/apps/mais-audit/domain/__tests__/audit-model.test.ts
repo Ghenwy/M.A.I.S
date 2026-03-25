@@ -310,7 +310,7 @@ describe('MAIS Audit Domain Model', () => {
     describe('restoreSavedTab', () => {
       it('should return saved tab from localStorage when present', () => {
         // Arrange
-        (window.localStorage.getItem as any).mockReturnValue('cleancode');
+        vi.mocked(window.localStorage.getItem).mockReturnValue('cleancode');
 
         // Act
         const result = restoreSavedTab();
@@ -322,7 +322,7 @@ describe('MAIS Audit Domain Model', () => {
 
       it('should return overview as default when localStorage has no saved tab', () => {
         // Arrange
-        (window.localStorage.getItem as any).mockReturnValue(null);
+        vi.mocked(window.localStorage.getItem).mockReturnValue(null);
 
         // Act
         const result = restoreSavedTab();

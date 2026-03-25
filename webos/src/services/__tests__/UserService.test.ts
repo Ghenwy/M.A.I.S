@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 
 /**
  * UserService Test Suite
@@ -31,9 +31,27 @@ interface CreateUserInput {
   role?: 'admin' | 'user';
 }
 
+interface UserCollectionResponse {
+  data: UserDTO[];
+}
+
+interface HttpClient {
+  get(path: string, options?: { params?: Record<string, unknown> }): Promise<UserDTO | UserCollectionResponse>;
+  post(path: string, payload: CreateUserInput & { role: 'admin' | 'user' }): Promise<UserDTO>;
+  patch(path: string, updates: Partial<CreateUserInput>): Promise<UserDTO>;
+  delete(path: string): Promise<void>;
+}
+
+function toUserRole(role: string): User['role'] {
+  if (role === 'admin' || role === 'user' || role === 'guest') {
+    return role;
+  }
+  return 'guest';
+}
+
 // Service under test (simplified)
 class UserService {
-  constructor(private httpClient: any) {}
+  constructor(private httpClient: HttpClient) {}
 
   /**
    * Fetch user by ID and transform response
@@ -45,7 +63,7 @@ class UserService {
 
     try {
       const response = await this.httpClient.get(`/users/${id}`);
-      return this.transformUserDTO(response);
+      return this.transformUserDTO(response as UserDTO);
     } catch (error) {
       if (error instanceof Error && error.message.includes('401')) {
         throw new Error('Unauthorized: Please login');
@@ -64,7 +82,7 @@ class UserService {
 
     const response = await this.httpClient.get('/users', {
       params: { page, limit },
-    });
+    }) as UserCollectionResponse;
     return response.data.map((dto: UserDTO) => this.transformUserDTO(dto));
   }
 
@@ -121,7 +139,7 @@ class UserService {
 
     const response = await this.httpClient.get('/users', {
       params: { role },
-    });
+    }) as UserCollectionResponse;
     return response.data.map((dto: UserDTO) => this.transformUserDTO(dto));
   }
 
@@ -133,7 +151,7 @@ class UserService {
       id: dto.id,
       name: dto.name.toUpperCase(),
       email: dto.email.toLowerCase(),
-      role: (dto.role as any) || 'guest',
+      role: toUserRole(dto.role),
       createdAt: new Date().toISOString(),
     };
   }
@@ -161,15 +179,20 @@ class UserService {
  */
 describe('UserService', () => {
   let userService: UserService;
-  let httpClientMock: any;
+  let httpClientMock: {
+    get: Mock<HttpClient['get']>;
+    post: Mock<HttpClient['post']>;
+    patch: Mock<HttpClient['patch']>;
+    delete: Mock<HttpClient['delete']>;
+  };
 
   beforeEach(() => {
     // Arrange: Create mock HTTP client
     httpClientMock = {
-      get: vi.fn(),
-      post: vi.fn(),
-      patch: vi.fn(),
-      delete: vi.fn(),
+      get: vi.fn<HttpClient['get']>(),
+      post: vi.fn<HttpClient['post']>(),
+      patch: vi.fn<HttpClient['patch']>(),
+      delete: vi.fn<HttpClient['delete']>(),
     };
 
     // Arrange: Initialize service with mock
@@ -261,7 +284,7 @@ describe('UserService', () => {
 
       it('should throw error for non-integer ID', async () => {
         // Arrange - Act & Assert
-        await expect(userService.getUser(1.5 as any)).rejects.toThrow('Invalid user ID');
+        await expect(userService.getUser(1.5)).rejects.toThrow('Invalid user ID');
         expect(httpClientMock.get).not.toHaveBeenCalled();
       });
     });
@@ -487,7 +510,7 @@ describe('UserService', () => {
           name: 'test',
           email: 'test@example.com',
           role: 'superadmin',
-        } as any;
+        } as unknown as CreateUserInput;
 
         // Act & Assert
         await expect(userService.createUser(input)).rejects.toThrow('Invalid role');
@@ -626,7 +649,7 @@ describe('UserService', () => {
     describe('error path: invalid role', () => {
       it('should throw error for invalid role', async () => {
         // Arrange - Act & Assert
-        await expect(userService.getUsersByRole('superadmin' as any)).rejects.toThrow('Invalid role');
+        await expect(userService.getUsersByRole('superadmin' as unknown as 'admin' | 'user')).rejects.toThrow('Invalid role');
         expect(httpClientMock.get).not.toHaveBeenCalled();
       });
     });

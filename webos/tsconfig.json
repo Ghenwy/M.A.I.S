@@ -33,6 +33,5 @@
     }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],
-  "exclude": ["src/server/**/*.ts", "src/__tests__/e2e/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "exclude": ["src/server/**/*.ts", "src/__tests__/e2e/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts", "src/tests/security/**/*.ts"]
 }

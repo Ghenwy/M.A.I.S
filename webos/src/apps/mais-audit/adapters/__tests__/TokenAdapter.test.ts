@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TokenAdapter } from '../TokenAdapter';
 
+vi.mock('../../../../services/CsrfService', () => ({
+  fetchWithCsrf: vi.fn((url: string, options?: RequestInit) => fetch(url, options)),
+}));
+
 describe('TokenAdapter', () => {
   beforeEach(() => {
     vi.clearAllMocks();

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, mkdirSync, appendFileSync, writeFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { spawnSync } from 'child_process';
 import {
   readVersionedJsonFile,
   writeVersionedJsonFile
@@ -60,7 +61,32 @@ export function writeTextFile(filePath, value) {
   writeFileSync(filePath, value, 'utf8');
 }
 
+export function runNodeScript(runtime, scriptPath, args = [], options = {}) {
+  const result = spawnSync('node', [scriptPath, ...args], {
+    cwd: options.cwd ?? runtime.projectRoot,
+    env: options.env ?? runtime.cleanEnv ?? process.env,
+    encoding: 'utf8',
+    timeout: options.timeout ?? 30_000,
+    shell: false,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+  });
+
+  if (result.error) {
+    throw result.error;
+  }
+
+  if (result.status !== 0) {
+    const details = result.stderr?.trim() || result.stdout?.trim();
+    const message = details || `Node script exited with status ${result.status ?? 'unknown'}`;
+    throw new Error(message);
+  }
+
+  return result.stdout ?? '';
+}
+
 RUNTIME.readJsonFile = readJsonFile;
 RUNTIME.readTextFile = readTextFile;
 RUNTIME.writeJsonFile = writeJsonFile;
 RUNTIME.writeTextFile = writeTextFile;
+RUNTIME.runNodeScript = runNodeScript;

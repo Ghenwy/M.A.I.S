@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDockApp } from './helpers/dock';
 
 // ============================================================
 // MAIS WebOS E2E Test Suite — MAIS+ Dashboard Full (FASE 5.2)
@@ -10,23 +11,10 @@ const BOOT_WAIT = 1500;
 const DASHBOARD_APP_ID = 'mais-dashboard';
 
 /**
- * Helper: Reveal dock by moving mouse to bottom edge
- */
-async function revealDock(page: import('@playwright/test').Page): Promise<void> {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(400);
-}
-
-/**
  * Helper: Open dashboard app from dock
  */
 async function openDashboard(page: import('@playwright/test').Page): Promise<void> {
-  await revealDock(page);
-  const icon = page.locator(`#os-dock-container [data-app-id="${DASHBOARD_APP_ID}"]`);
-  await expect(icon).toBeVisible();
-  await icon.click({ force: true });
-  await page.waitForTimeout(1200);
+  await openDockApp(page, DASHBOARD_APP_ID, 1_200);
 }
 
 // Dashboard navigation tabs as defined in MaisDashboard.svelte
@@ -96,7 +84,7 @@ test.describe('MAIS+ Dashboard', () => {
     }
 
     // Assert: overview panel content exists
-    const panelContent = window.locator('.mais-dashboard, [class*="dashboard"]');
+    const panelContent = window.locator('.mais-dashboard').first();
     await expect(panelContent).toBeVisible();
 
     await page.screenshot({ path: 'test-results/evidence-dashboard-overview.png' });
@@ -214,17 +202,18 @@ test.describe('MAIS+ Dashboard', () => {
     expect(await page.locator('.os-window').count()).toBe(1);
 
     // Act: close via close button
-    const closeBtn = page.locator('.os-btn-close').first();
+    const closeBtn = page.locator('.os-window').first().locator('.os-btn-close');
     await expect(closeBtn).toBeVisible();
-    await closeBtn.click();
-    await page.waitForTimeout(600);
+    await closeBtn.dispatchEvent('click');
 
     // Assert: window is fully removed from DOM
-    expect(await page.locator('.os-window').count()).toBe(0);
+    await expect
+      .poll(() => page.locator('.os-window').count(), { timeout: 3_000 })
+      .toBe(0);
 
     // No dashboard container should remain
     const orphan = page.locator('.mais-dashboard');
-    expect(await orphan.count()).toBe(0);
+    await expect.poll(() => orphan.count(), { timeout: 3_000 }).toBe(0);
 
     await page.screenshot({ path: 'test-results/evidence-dashboard-closed.png' });
   });

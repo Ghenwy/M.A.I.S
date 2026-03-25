@@ -2,6 +2,7 @@
 'use strict';
 
 /**
+ * @owner mais_tech_excell
  * trigger-eval.js — Evaluates whether Claude correctly triggers a skill
  * for a given query using `claude -p` with stream-json output.
  *

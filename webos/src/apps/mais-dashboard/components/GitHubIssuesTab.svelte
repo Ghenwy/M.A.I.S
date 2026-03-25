@@ -37,7 +37,7 @@
   }
 </script>
 
-<div role="tabpanel" aria-label="Issues">
+<div id="gh-panel-issues" role="tabpanel" aria-label="Issues">
   <div class="tab-toolbar">
     <button class="btn-new-issue" onclick={() => { modalOpen = true; formError = null; }} aria-label="Create new issue">+ New Issue</button>
   </div>

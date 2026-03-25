@@ -62,6 +62,22 @@ export class CalcEngine {
     return tokens;
   }
 
+  private getOperatorInfo(token: string): { precedence: number; rightAssociative: boolean } {
+    const operator = this.operators.get(token);
+    if (!operator) {
+      throw new Error(`Unknown operator: ${token}`);
+    }
+    return operator;
+  }
+
+  private popStackValue<T>(stack: T[], message: string): T {
+    const value = stack.pop();
+    if (value === undefined) {
+      throw new Error(message);
+    }
+    return value;
+  }
+
   private shuntingYard(tokens: string[]): string[] {
     const output: string[] = [];
     const stack: string[] = [];
@@ -72,17 +88,18 @@ export class CalcEngine {
       } else if (this.functions.has(token)) {
         stack.push(token);
       } else if (this.operators.has(token)) {
-        const opInfo = this.operators.get(token)!;
+        const opInfo = this.getOperatorInfo(token);
         while (stack.length > 0) {
           const top = stack[stack.length - 1];
+          const topInfo = this.operators.has(top) ? this.getOperatorInfo(top) : null;
           if (
-            this.operators.has(top) &&
+            topInfo &&
             ((!opInfo.rightAssociative &&
-              this.operators.get(top)!.precedence >= opInfo.precedence) ||
+              topInfo.precedence >= opInfo.precedence) ||
               (opInfo.rightAssociative &&
-                this.operators.get(top)!.precedence > opInfo.precedence))
+                topInfo.precedence > opInfo.precedence))
           ) {
-            output.push(stack.pop()!);
+            output.push(this.popStackValue(stack, 'Invalid operator stack'));
           } else {
             break;
           }
@@ -92,19 +109,19 @@ export class CalcEngine {
         stack.push(token);
       } else if (token === ')') {
         while (stack.length > 0 && stack[stack.length - 1] !== '(') {
-          output.push(stack.pop()!);
+          output.push(this.popStackValue(stack, 'Mismatched parentheses'));
         }
         if (stack.length === 0) throw new Error('Mismatched parentheses');
-        stack.pop(); // Remove '('
+        this.popStackValue(stack, 'Mismatched parentheses'); // Remove '('
 
         if (stack.length > 0 && this.functions.has(stack[stack.length - 1])) {
-          output.push(stack.pop()!);
+          output.push(this.popStackValue(stack, 'Missing function token'));
         }
       }
     }
 
     while (stack.length > 0) {
-      const top = stack.pop()!;
+      const top = this.popStackValue(stack, 'Mismatched parentheses');
       if (top === '(' || top === ')') throw new Error('Mismatched parentheses');
       output.push(top);
     }

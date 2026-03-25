@@ -78,6 +78,7 @@
   role="dialog"
   aria-modal="true"
   aria-label="Session browser"
+  tabindex="-1"
   onkeydown={handleKeydown}
 >
   <div

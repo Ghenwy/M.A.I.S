@@ -4,7 +4,7 @@
 // Happy paths: launch via stream, launch via exec fallback, kill, clearCompleted.
 // Error paths: stream failure, exec failure, malformed SSE, missing abort.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { RunLauncher } from '../RunLauncher';
+import { RunLauncher, type RunProcess } from '../RunLauncher';
 
 // Mock CsrfService: fetchWithCsrf delegates to global fetch
 vi.mock('../../../../../services/CsrfService', () => ({
@@ -529,7 +529,8 @@ describe('RunLauncher', () => {
       // Stream may complete quickly, so just verify the test doesn't crash
       // If retrieved is undefined, the stream must have completed (status=done) and been cleared
       // If it's defined, it's still running
-      expect(['running', 'pending', 'done', 'error', undefined].includes(retrieved?.status as any)).toBe(true);
+      const validStatuses: Array<RunProcess['status'] | undefined> = ['running', 'pending', 'done', 'error', undefined];
+      expect(validStatuses.includes(retrieved?.status)).toBe(true);
     });
 
     it('should clean output callbacks for removed processes', async () => {

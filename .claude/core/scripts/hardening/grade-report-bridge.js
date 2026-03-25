@@ -296,6 +296,7 @@ module.exports = {
 if (require.main === module) {
   const fs   = require('fs');
   const path = require('path');
+const logger = require('../../utils/logger');
 
   const argv = process.argv.slice(2);
 
@@ -350,8 +351,8 @@ if (require.main === module) {
     try {
       fs.mkdirSync(outputDir, { recursive: true });
       fs.writeFileSync(outFile, JSON.stringify(report, null, 2), 'utf8');
-      console.log('[OK] Report written: ' + outFile);
-      console.log('[OK] Grade: ' + composite.grade + ' (' + composite.finalScore + '/100)');
+      logger.info('[OK] Report written: ' + outFile);
+      logger.info('[OK] Grade: ' + composite.grade + ' (' + composite.finalScore + '/100)');
     } catch (e) {
       console.error('[ERROR] Cannot write report: ' + e.message);
       process.exit(1);

@@ -30,13 +30,21 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       const mcPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', 'memory-check.js');
       if (fs.existsSync(mcPath)) {
         const mcOutput = execSync(`node "${mcPath}"`, { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
-        this.log('ok', 'Memory health check completed');
-        const statusMatch = mcOutput.match(/Status: (\w+)/i);
-        if (statusMatch) {
-          const memStatus = statusMatch[1].toUpperCase();
-          if (memStatus === 'HEALTHY') this.results.checks.passed.push('Memory: HEALTHY');
-          else if (memStatus === 'DEGRADED') this.warnings.push('Memory: DEGRADED');
-          else this.errors.push(`Memory: ${memStatus}`);
+        if (!mcOutput || mcOutput.trim().length === 0) {
+          this.warnings.push('Memory check: script produced no output');
+          this.log('warn', 'Memory check: no output produced');
+        } else {
+          this.log('ok', 'Memory health check completed');
+          const statusMatch = mcOutput.match(/Status: (\w+)/i);
+          if (statusMatch) {
+            const memStatus = statusMatch[1].toUpperCase();
+            if (memStatus === 'HEALTHY') this.results.checks.passed.push('Memory: HEALTHY');
+            else if (memStatus === 'DEGRADED') this.warnings.push('Memory: DEGRADED');
+            else this.errors.push(`Memory: ${memStatus}`);
+          } else {
+            this.warnings.push('Memory check: no Status line in output');
+            this.log('warn', 'Memory check: output did not contain Status line');
+          }
         }
       }
     } catch (error) {
@@ -142,10 +150,16 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       try {
         const p = path.join(CLAUDE_DIR, 'core', 'scripts', 'preflight', t.file);
         if (fs.existsSync(p)) {
-          execSync(`node "${p}" ${t.args}`.trim(), { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
-          this.results.checks.passed.push(`${t.name} validation: PASS`);
+          const output = execSync(`node "${p}" ${t.args}`.trim(), { encoding: 'utf8', stdio: 'pipe', timeout: 30000 });
+          if (!output || output.trim().length === 0) {
+            this.warnings.push(`${t.name} validation: produced no output`);
+          } else {
+            this.results.checks.passed.push(`${t.name} validation: PASS`);
+          }
         }
-      } catch { this.warnings.push(`${t.name} validation: FAILED`); }
+      } catch (error) {
+        this.warnings.push(`${t.name} validation: FAILED (${error.message.substring(0, 40)})`);
+      }
     }
   };
 
@@ -168,7 +182,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
   };
 
   instance.calculateHealthScore = function calculateHealthScore() {
-    const weights = { npm: 15, dirs: 10, memory: 20, settings: 15, preflight: 15, webos: 10, claudeCli: 5, mcp: 10 };
+    const weights = { npm: 12, dirs: 8, memory: 15, settings: 10, preflight: 10, webos: 8, claudeCli: 5, mcp: 7, cascade: 10, claudeMd: 8, hooks: 7 };
     const scores = {};
     const os = require('os');
 
@@ -226,6 +240,20 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       const present = ['desktopCommander', 'playwright'].filter(s => servers[s]).length;
       scores.mcp = Math.round((present / 2) * 100);
     } catch { scores.mcp = 0; }
+
+    // cascade: uses _cascadeIntegrityScore stored by checkCascadeIntegrity()
+    scores.cascade = this._cascadeIntegrityScore !== undefined ? this._cascadeIntegrityScore : 50;
+
+    // claudeMd: uses _cascadeClaudeMdScore stored by checkCascadeCLAUDEFiles()
+    if (this._cascadeClaudeMdScore) {
+      const { valid, total: totalExpected } = this._cascadeClaudeMdScore;
+      scores.claudeMd = totalExpected > 0 ? Math.round((valid / totalExpected) * 100) : 100;
+    } else {
+      scores.claudeMd = 50;
+    }
+
+    // hooks: uses _hooksScore stored by checkSettingsHooksDrift()
+    scores.hooks = this._hooksScore !== undefined ? this._hooksScore : 50;
 
     let total = 0;
     for (const [k, w] of Object.entries(weights)) total += (scores[k] / 100) * w;

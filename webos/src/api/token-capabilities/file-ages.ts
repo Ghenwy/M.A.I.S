@@ -1,13 +1,23 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { getErrorMessage, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
 
 const fileAgesSchema = z.object({
   directory: z.string().optional().default('.claude/'),
 });
 
-export async function handleFileAges(req: any, res: any): Promise<void> {
+type FileAgeRecord = {
+  path: string;
+  age_days: number;
+  size: number;
+  size_formatted?: string;
+  modified?: string;
+};
+
+export async function handleFileAges(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    const url = new URL(req.url, `http://${req.headers.host}`);
+    const host = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host;
+    const url = new URL(req.url ?? '/', `http://${host ?? 'localhost'}`);
     const directory = url.searchParams.get('directory') || '.claude/';
     const validated = fileAgesSchema.safeParse({ directory });
     if (!validated.success) {
@@ -24,13 +34,7 @@ export async function handleFileAges(req: any, res: any): Promise<void> {
     const result = analyzer.analyze(targetDirectory, {
       recursive: true,
     });
-    const files = Object.values(result.files_by_category ?? {}).flat() as Array<{
-      path: string;
-      age_days: number;
-      size: number;
-      size_formatted?: string;
-      modified?: string;
-    }>;
+    const files = Object.values(result.files_by_category ?? {}).flat() as FileAgeRecord[];
     const risk = getRiskReport(files);
     const oldestFiles = analyzer.identifyOldest(files, 20);
 
@@ -44,15 +48,15 @@ export async function handleFileAges(req: any, res: any): Promise<void> {
           high: risk.by_risk?.high || 0,
           critical: risk.by_risk?.critical || 0,
         },
-        oldest_files: oldestFiles.map((file: any) => ({
+        oldest_files: oldestFiles.map((file: FileAgeRecord) => ({
           path: file.path.replace(projectRoot, ''),
           age_days: file.age_days,
           size: file.size_formatted ?? file.size,
         })),
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[TokenRoutes] File ages error:', error);
-    sendJSON(res, { ok: false, error: error.message || 'Failed to analyze file ages' }, 500);
+    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to analyze file ages') }, 500);
   }
 }

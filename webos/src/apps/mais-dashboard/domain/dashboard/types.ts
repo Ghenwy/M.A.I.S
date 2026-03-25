@@ -34,7 +34,11 @@ export interface NavTab {
 /**
  * Lazy panel module type
  */
-export type SvelteComponentModule = { default: Component<any> };
+export type SvelteComponentModule = {
+  // Dynamic panel imports intentionally erase heterogeneous prop signatures at the loader boundary.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  default: Component<any>;
+};
 
 /**
  * Panel loader function signature

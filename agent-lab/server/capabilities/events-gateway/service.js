@@ -18,7 +18,7 @@ export function createEventsGateway(broadcastTerminal) {
       'Cache-Control': 'no-cache',
       Connection: 'keep-alive',
     });
-    res.write('data: {"type":"connected"}\n\n');
+    res.write(`data: ${JSON.stringify({ type: 'connected', timestamp: new Date().toISOString() })}\n\n`);
     sseClients.add(res);
     req.on('close', () => sseClients.delete(res));
   }

@@ -252,6 +252,277 @@ function applyTo(instance, {
     }
     return healed;
   };
+
+  instance.detectPackageManager = function detectPackageManager() {
+    try {
+      const versionOutput = execSync('pnpm --version', { stdio: 'pipe', timeout: 5000 });
+      const version = versionOutput.toString().trim();
+      return { name: 'pnpm', version: version };
+    } catch {
+      this.log('info', 'pnpm not found -- installing globally via npm...');
+      try {
+        execSync('npm install -g pnpm', { stdio: 'pipe', timeout: 60000 });
+        const versionOutput = execSync('pnpm --version', { stdio: 'pipe', timeout: 5000 });
+        const version = versionOutput.toString().trim();
+        return { name: 'pnpm', version: version };
+      } catch {
+        this.warnings.push('pnpm unavailable -- using npm per-directory installs');
+        return { name: 'npm', version: null };
+      }
+    }
+  };
+
+  instance.ensureRootPackageJson = function ensureRootPackageJson() {
+    const pkgPath = path.join(PROJECT_ROOT, 'package.json');
+    if (fs.existsSync(pkgPath)) {
+      this.results.checks.passed.push('root package.json: OK');
+      return;
+    }
+    const rawName = path.basename(PROJECT_ROOT).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+    const pkgName = rawName || 'mais-project';
+    const scripts = {
+      'mais:health': 'node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict'
+    };
+    const webosExists = fs.existsSync(path.join(PROJECT_ROOT, 'webos', 'package.json'));
+    if (webosExists) {
+      scripts.dev = 'cd webos && npm run dev';
+      scripts.build = 'cd webos && npm run build';
+      scripts.test = 'cd webos && npm test';
+    }
+    const pkgContent = {
+      name: pkgName,
+      version: '1.0.0',
+      private: true,
+      scripts: scripts
+    };
+    const pkgJson = JSON.stringify(pkgContent, null, 2) + '\n';
+    fs.writeFileSync(pkgPath, pkgJson);
+    this.log('create', 'Created: package.json');
+    this.results.files.created.push('package.json');
+  };
+
+  instance.ensurePnpmWorkspace = function ensurePnpmWorkspace() {
+    const wsPath = path.join(PROJECT_ROOT, 'pnpm-workspace.yaml');
+    if (fs.existsSync(wsPath)) {
+      this.results.checks.passed.push('pnpm-workspace.yaml: OK');
+      return;
+    }
+    const packages = [];
+    const webosExists = fs.existsSync(path.join(PROJECT_ROOT, 'webos', 'package.json'));
+    if (webosExists) {
+      packages.push("  - 'webos'");
+    }
+    const coreExists = fs.existsSync(path.join(PROJECT_ROOT, '.claude', 'core', 'package.json'));
+    if (coreExists) {
+      packages.push("  - '.claude/core'");
+    }
+    const yamlContent = 'packages:\n' + packages.join('\n') + '\n';
+    fs.writeFileSync(wsPath, yamlContent);
+    this.log('create', 'Created: pnpm-workspace.yaml');
+    this.results.files.created.push('pnpm-workspace.yaml');
+  };
+
+  instance.ensureRootClaudeIgnore = function ensureRootClaudeIgnore() {
+    const ignorePath = path.join(PROJECT_ROOT, '.claudeignore');
+    if (fs.existsSync(ignorePath)) {
+      this.results.checks.passed.push('.claudeignore: OK');
+      return;
+    }
+    const lines = [
+      '# MAIS+ Framework -- Claude Code Ignore',
+      '# Excludes generated/transient content. Never excludes source files.',
+      '',
+      '# Dependencies (installed, not source)',
+      'node_modules/',
+      '.claude/core/node_modules/',
+      '',
+      '# Build outputs (fully regenerable)',
+      'dist/',
+      'build/',
+      'coverage/',
+      'webos/dist/',
+      'webos/coverage/',
+      '*.tsbuildinfo',
+      '',
+      '# Framework generated files',
+      '.claude/Framework/cache/',
+      '.claude/Framework/metrics/',
+      '.claude/Framework/logs/',
+      '.claude/Framework/temp/',
+      '.claude/Framework/preflight/',
+      '',
+      '# TOON files (auto-generated from JSON)',
+      '*.toon',
+      '',
+      '# Lock files (regenerable from package.json)',
+      'package-lock.json',
+      'pnpm-lock.yaml',
+      'yarn.lock',
+      '',
+      '# Logs',
+      '*.log',
+      '',
+      '# OS / IDE',
+      '.DS_Store',
+      'Thumbs.db',
+      '.vscode/',
+      '.idea/',
+      '',
+      '# Test artifacts',
+      'test-results/',
+      'webos/test-results/',
+      'webos/e2e/screenshots/',
+      '',
+      '# NEVER EXCLUDE (framework source):',
+      '# .claude/agents/ .claude/commands/ .claude/skills/',
+      '# .claude/core/ (except node_modules) .claude/rules/ .claude/templates/',
+      '# CLAUDE.md (all)'
+    ];
+    const fileContent = lines.join('\n') + '\n';
+    fs.writeFileSync(ignorePath, fileContent);
+    this.log('create', 'Created: .claudeignore');
+    this.results.files.created.push('.claudeignore');
+  };
+
+  instance.ensureRootGitIgnore = function ensureRootGitIgnore() {
+    const gitPath = path.join(PROJECT_ROOT, '.gitignore');
+    const SECURITY_ENTRIES = ['settings.local.json', '.env', 'node_modules/'];
+    if (!fs.existsSync(gitPath)) {
+      const lines = [
+        '# MAIS+ Framework -- Git Ignore',
+        '',
+        '# Secrets (NEVER commit)',
+        'settings.local.json',
+        '.env',
+        '.env.*',
+        '!.env.example',
+        '',
+        '# Dependencies',
+        'node_modules/',
+        '',
+        '# Build outputs',
+        'dist/',
+        'build/',
+        'coverage/',
+        '*.tsbuildinfo',
+        '',
+        '# Logs',
+        '*.log',
+        '.claude/logs/',
+        '',
+        '# OS / IDE',
+        '.DS_Store',
+        'Thumbs.db',
+        '.vscode/',
+        '.idea/',
+        '',
+        '# Test artifacts',
+        'test-results/',
+        'webos/test-results/',
+        'webos/e2e/screenshots/',
+        '',
+        '# Framework temp',
+        '.claude/Framework/temp/',
+        '.claude/Framework/cache/'
+      ];
+      const fileContent = lines.join('\n') + '\n';
+      fs.writeFileSync(gitPath, fileContent);
+      this.log('create', 'Created: .gitignore');
+      this.results.files.created.push('.gitignore');
+      return;
+    }
+    const content = fs.readFileSync(gitPath, 'utf8');
+    const missing = SECURITY_ENTRIES.filter(function(e) {
+      return !content.includes(e);
+    });
+    if (missing.length > 0) {
+      const addition = '\n# MAIS+ security additions\n' + missing.join('\n') + '\n';
+      fs.appendFileSync(gitPath, addition);
+      this.log('ok', '.gitignore: added missing security entries');
+    } else {
+      this.results.checks.passed.push('.gitignore: OK');
+    }
+  };
+
+  instance.ensureRootClaudeMd = function ensureRootClaudeMd() {
+    const mdPath = path.join(PROJECT_ROOT, 'CLAUDE.md');
+    if (fs.existsSync(mdPath)) {
+      this.results.checks.passed.push('CLAUDE.md: OK');
+      return;
+    }
+    const lines = [
+      '# CLAUDE.md -- Main Rules (MANDATORY)',
+      '',
+      '**Source of Truth**: `.claude/CLAUDE.md` (primary reference for MAIS+ Framework operations)',
+      '',
+      '## Critical Rules',
+      '',
+      '**Developments & Implementations**: ALL code implementations MUST follow `.claude/rules/develop_basics.md`.',
+      '',
+      '**One Action Per Line (Vertical Code)**: Never pack multiple logical steps into a single line.',
+      '',
+      '## Claude Cascade -- Priority Order',
+      '',
+      '| Component | Path |',
+      '|-----------|------|',
+      '| **SOT** | `.claude/CLAUDE.md` |',
+      '| Agents | `.claude/agents/CLAUDE.md` |',
+      '| Commands | `.claude/commands/CLAUDE.md` |',
+      '| Core | `.claude/core/CLAUDE.md` |',
+      '| Rules | `.claude/rules/rules.md` |',
+      '',
+      '## Workflow Anchors',
+      '',
+      '- **Subagent dispatch**: Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent.',
+      '- **Git ops**: ALL commits/push/PR via `/mais-git-sync`. NEVER raw git.',
+      '- **Done criteria**: Evidence required (command + cwd + output).',
+      '',
+      '*MAIS+ Framework v10.3.2*'
+    ];
+    const fileContent = lines.join('\n') + '\n';
+    fs.writeFileSync(mdPath, fileContent);
+    this.log('create', 'Created: CLAUDE.md');
+    this.results.files.created.push('CLAUDE.md');
+  };
+
+  instance.ensureRootFiles = function ensureRootFiles() {
+    this.log('step', 'Checking root project files...');
+    this.ensureRootPackageJson();
+    this.ensureRootClaudeIgnore();
+    this.ensureRootGitIgnore();
+    this.ensureRootClaudeMd();
+  };
+
+  instance.ensureAllDependencies = function ensureAllDependencies() {
+    this.log('step', 'Resolving package manager...');
+    const pm = this.detectPackageManager();
+    const pmMsg = pm.name === 'pnpm'
+      ? ('pnpm v' + pm.version + ' -- workspace mode')
+      : 'npm -- per-directory mode';
+    this.log('info', pmMsg);
+
+    if (pm.name === 'pnpm') {
+      this.ensurePnpmWorkspace();
+      const timer = this.showProgress('pnpm install (all workspaces)');
+      try {
+        execSync('pnpm install --frozen-lockfile=false', {
+          encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT, timeout: 180000
+        });
+        this.clearProgress(timer);
+        this.log('ok', 'pnpm: all workspace packages installed');
+        this.results.npm.installed.push('workspace(pnpm)');
+        this.results.checks.passed.push('pnpm workspace install: OK');
+      } catch (err) {
+        this.clearProgress(timer);
+        this.results.npm.failed.push({ pkg: 'workspace', error: err.message });
+        this.errors.push('pnpm install failed: ' + err.message.substring(0, 100));
+        this.diagnose(err.message);
+      }
+    } else {
+      this.ensureNpmDependencies();
+      this.ensureWebOSDependencies();
+    }
+  };
 }
 
 module.exports = { applyTo };

@@ -10,7 +10,7 @@
  * C-02: `|| resolved === '/'` removed — root filesystem is BLOCKED.
  * C-03: resolveCanonical uses fs.realpathSync before ALLOWED_ROOTS check.
  */
-import { describe, it, expect } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isPathAllowed, ensurePathAllowed, ALLOWED_ROOTS } from '../policy';
 
 // Mock path.resolve for the non-existent-path fallback branch only.
@@ -18,7 +18,17 @@ import { isPathAllowed, ensurePathAllowed, ALLOWED_ROOTS } from '../policy';
 vi.mock('node:path');
 import * as pathModule from 'node:path';
 
-const path = pathModule as any;
+const mockResolve = vi.mocked(pathModule.resolve);
+
+function expectCapabilityError(
+  result: ReturnType<typeof ensurePathAllowed>
+): Exclude<ReturnType<typeof ensurePathAllowed>, null> {
+  expect(result).not.toBeNull();
+  if (result === null) {
+    throw new Error('Expected capability error');
+  }
+  return result;
+}
 
 describe('filesystem-read policy', () => {
   beforeEach(() => {
@@ -29,7 +39,7 @@ describe('filesystem-read policy', () => {
     it('allows paths in allowed roots', () => {
       // These paths do not exist on disk, so the fallback (path.resolve mock)
       // is used. The mock returns the input unchanged (absolute paths only).
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
 
       expect(isPathAllowed('/home/user/file.txt')).toBe(true);
       expect(isPathAllowed('/tmp/tempfile')).toBe(true);
@@ -44,7 +54,7 @@ describe('filesystem-read policy', () => {
     });
 
     it('denies paths outside allowed roots', () => {
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
 
       expect(isPathAllowed('/outside/path/file.txt')).toBe(false);
       expect(isPathAllowed('/home/user/.ssh/id_rsa')).toBe(true);
@@ -58,13 +68,13 @@ describe('filesystem-read policy', () => {
 
     it('prefix-bypass protection: /homeuser/evil is NOT allowed', () => {
       // Regression: old startsWith('/home') would wrongly allow /homeuser/evil.
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
       expect(isPathAllowed('/homeuser/evil')).toBe(false);
       expect(isPathAllowed('/tmpX/evil')).toBe(false);
     });
 
     it('handles relative paths and resolves them (fallback branch)', () => {
-      path.resolve.mockImplementation((p: string) => {
+      mockResolve.mockImplementation((p: string) => {
         if (p === 'relative/path') return '/home/user/current/relative/path';
         if (p === '../outside') return '/outside';
         if (p === './relative/file') return '/home/user/current/relative/file';
@@ -77,7 +87,7 @@ describe('filesystem-read policy', () => {
     });
 
     it('handles path normalization correctly (fallback branch)', () => {
-      path.resolve.mockImplementation((p: string) => {
+      mockResolve.mockImplementation((p: string) => {
         if (p === '/home/user/../user/file') return '/home/user/file';
         if (p === '/home/user/./file') return '/home/user/file';
         if (p === '/home//user/file') return '/home/user/file';
@@ -94,36 +104,34 @@ describe('filesystem-read policy', () => {
 
   describe('ensurePathAllowed', () => {
     it('returns null for allowed paths', () => {
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
 
       const result = ensurePathAllowed('/home/user/file.txt');
       expect(result).toBeNull();
     });
 
     it('returns CapabilityError for disallowed paths', () => {
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
 
-      const result = ensurePathAllowed('/outside/path/file.txt');
+      const result = expectCapabilityError(ensurePathAllowed('/outside/path/file.txt'));
 
-      expect(result).toBeDefined();
       expect(result).toBeInstanceOf(Object);
-      expect(result!.code).toBe('FS_PATH_FORBIDDEN');
-      expect(result!.http_status).toBe(403);
-      expect(result!.message).toBe('Path not allowed');
-      expect(result!.details).toEqual({ path: '/outside/path/file.txt' });
+      expect(result.code).toBe('FS_PATH_FORBIDDEN');
+      expect(result.http_status).toBe(403);
+      expect(result.message).toBe('Path not allowed');
+      expect(result.details).toEqual({ path: '/outside/path/file.txt' });
     });
 
     it('C-02: ensurePathAllowed("/") returns 403 — root is forbidden', () => {
-      path.resolve.mockImplementation((p: string) => p);
+      mockResolve.mockImplementation((p: string) => p);
 
-      const result = ensurePathAllowed('/');
-      expect(result).not.toBeNull();
-      expect(result!.code).toBe('FS_PATH_FORBIDDEN');
-      expect(result!.http_status).toBe(403);
+      const result = expectCapabilityError(ensurePathAllowed('/'));
+      expect(result.code).toBe('FS_PATH_FORBIDDEN');
+      expect(result.http_status).toBe(403);
     });
 
     it('handles edge cases with path resolution (fallback branch)', () => {
-      path.resolve.mockImplementation((p: string) => {
+      mockResolve.mockImplementation((p: string) => {
         if (p === '../outside') return '/outside';
         if (p === 'relative/file') return '/home/relative/file';
         return p;
@@ -131,7 +139,7 @@ describe('filesystem-read policy', () => {
 
       const result1 = ensurePathAllowed('../outside');
       expect(result1).not.toBeNull();
-      expect(result1!.code).toBe('FS_PATH_FORBIDDEN');
+      expect(expectCapabilityError(result1).code).toBe('FS_PATH_FORBIDDEN');
 
       const result2 = ensurePathAllowed('relative/file');
       expect(result2).toBeNull();

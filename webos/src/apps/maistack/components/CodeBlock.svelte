@@ -96,7 +96,6 @@
   </div>
   <pre
     class="code-block-pre"
-    tabindex="0"
     role="region"
     aria-label="Code content"
   ><code class="code-block-code">{#each tokens as token (token.text + token.cls)}{#if token.cls}<span class={token.cls}>{token.text}</span>{:else}{token.text}{/if}{/each}</code></pre>

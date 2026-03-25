@@ -37,6 +37,14 @@ function stubCsrfCookie(value: string): void {
   vi.spyOn(document, 'cookie', 'get').mockReturnValue(`csrf_token=${value}`);
 }
 
+function expectCall<T>(value: T | undefined): T {
+  expect(value).toBeDefined();
+  if (value === undefined) {
+    throw new Error('Expected fetch call to be present');
+  }
+  return value;
+}
+
 // ---------------------------------------------------------------------------
 
 describe('CsrfService', () => {
@@ -189,9 +197,8 @@ describe('CsrfService', () => {
 
       // Assert — the actual request carries the CSRF header
       const calls = fetchMock.mock.calls;
-      const postCall = calls.find(c => c[0] === '/api/data');
-      expect(postCall).toBeDefined();
-      const headers = postCall![1]?.headers as Record<string, string>;
+      const postCall = expectCall(calls.find(c => c[0] === '/api/data'));
+      const headers = postCall[1]?.headers as Record<string, string>;
       expect(headers['x-csrf-token']).toBeDefined();
     });
   });
@@ -211,9 +218,8 @@ describe('CsrfService', () => {
       await fetchWithCsrf('/api/read', { method: 'GET' });
 
       // Assert — fetch called once, no token fetch triggered
-      const getCall = fetchMock.mock.calls.find(c => c[0] === '/api/read');
-      expect(getCall).toBeDefined();
-      const headers = (getCall![1]?.headers ?? {}) as Record<string, string>;
+      const getCall = expectCall(fetchMock.mock.calls.find(c => c[0] === '/api/read'));
+      const headers = (getCall[1]?.headers ?? {}) as Record<string, string>;
       expect(headers['x-csrf-token']).toBeUndefined();
     });
   });

@@ -9,6 +9,7 @@
    * Pattern: Lazy-loaded panels with state management
    */
   import type { EventBus } from '../../ipc/types';
+  import type { Component } from 'svelte';
   import { onDestroy, onMount } from 'svelte';
   import { SettingsService } from '../../services/SettingsService';
 
@@ -30,7 +31,6 @@
     LLMAdapter,
     SchedulerAdapter,
     StorageAdapter,
-    WebSocketAdapter,
     QualityAdapter,
     SecurityAdapter
   } from './adapters/index';
@@ -60,12 +60,17 @@
   });
 
   // Orchestrator (initialized on mount)
-  let orchestrator: AuditOrchestrator | null = null;
-  let wsAdapter: WebSocketAdapter | null = null;
+  let orchestrator = $state<AuditOrchestrator | null>(null);
 
-  // Panel cache for lazy loading — { default: any } matches Svelte's dynamic component shape
+  type PanelModule = { default: unknown };
+  const panelCache = new Map<string, Promise<PanelModule>>();
+
+  // Dynamic audit panels do not share a single prop contract; this helper intentionally erases that boundary.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const panelCache = new Map<string, Promise<{ default: any }>>();
+  function resolvePanelComponent(mod: PanelModule): Component<any> | null {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return mod.default as Component<any> | null;
+  }
 
   const loadPanel = (id: string) => {
     if (!panelCache.has(id)) {
@@ -76,19 +81,25 @@
         panelCache.set(id, Promise.resolve({ default: null }));
       }
     }
-    return panelCache.get(id)!;
+    const panel = panelCache.get(id);
+    if (!panel) {
+      throw new Error(`Missing panel loader for ${id}`);
+    }
+    return panel;
   };
 
   // Current panel promise
   const panelPromise = $derived(loadPanel(activeTab));
 
   // Subscribe to theme changes
-  const unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
-    theme = ev.mode;
-  });
+  let unsubTheme = () => {};
 
   // Initialize orchestrator
   onMount(async () => {
+    unsubTheme = bus.on('theme:change', (ev: { mode: 'light' | 'dark' }) => {
+      theme = ev.mode;
+    });
+
     // Create adapters
     const tokenAdapter = new TokenAdapter();
     const cleanCodeAdapter = new CleanCodeAdapter();
@@ -97,14 +108,6 @@
     const storageAdapter = new StorageAdapter();
     const qualityAdapter = new QualityAdapter();
     const securityAdapter = new SecurityAdapter();
-    wsAdapter = new WebSocketAdapter();
-
-    // Connect WebSocket
-    try {
-      await wsAdapter.connect();
-    } catch (err) {
-      console.warn('[MaisAudit] WebSocket connection failed, will use polling fallback');
-    }
 
     // Create orchestrator with all 7 ports
     orchestrator = new AuditOrchestrator(
@@ -146,7 +149,6 @@
 
   onDestroy(() => {
     unsubTheme();
-    wsAdapter?.disconnect();
   });
 
   // Run audit action
@@ -246,12 +248,12 @@
   {/if}
 
   <!-- Tab navigation -->
-  <nav class="audit-tabs" role="tablist" aria-label="Audit sections">
+  <div class="audit-tabs" role="tablist" aria-label="Audit sections">
     {#each AUDIT_TABS as tab}
       <button
         role="tab"
         aria-selected={activeTab === tab.id}
-        aria-controls="panel-{tab.id}"
+        aria-controls={`panel-${tab.id}`}
         class="tab-btn"
         class:active={activeTab === tab.id}
         onclick={() => { activeTab = tab.id; }}
@@ -259,23 +261,20 @@
         {tab.label}
       </button>
     {/each}
-  </nav>
+  </div>
 
   <!-- Main content -->
-  <main id="audit-main" class="audit-content" role="tabpanel" aria-live="polite">
+  <main id="audit-main" class="audit-content" aria-live="polite">
+    <section id={`panel-${activeTab}`}>
     {#await panelPromise}
       <div class="skeleton">
         <div class="skeleton-line"></div>
         <div class="skeleton-line short"></div>
       </div>
     {:then mod}
-      {#if mod.default}
-        <svelte:component
-          this={mod.default}
-          {bus}
-          {runState}
-          {orchestrator}
-        />
+      {@const PanelComponent = resolvePanelComponent(mod)}
+      {#if PanelComponent}
+        <PanelComponent {bus} {runState} {orchestrator} />
       {:else}
         <div class="empty-state">
           Panel not found
@@ -286,6 +285,7 @@
         Failed to load panel: {err.message}
       </div>
     {/await}
+    </section>
   </main>
 </div>
 

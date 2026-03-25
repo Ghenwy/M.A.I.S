@@ -224,7 +224,7 @@ export class ListenerTracker {
   add<K extends keyof HTMLElementEventMap>(
     element: HTMLElement,
     event: K,
-    handler: (this: HTMLElement, ev: HTMLElementEventMap[K]) => any
+    handler: (this: HTMLElement, ev: HTMLElementEventMap[K]) => void
   ): void {
     element.addEventListener(event, handler);
 
@@ -312,14 +312,17 @@ export const setupDOMLifecycle = {
  * ```
  */
 export async function assertRejectsWithCode(
-  promise: Promise<any>,
+  promise: Promise<unknown>,
   code: string
 ): Promise<boolean> {
   try {
     await promise;
     return false;
-  } catch (error: any) {
-    return error?.code === code;
+  } catch (error: unknown) {
+    if (!error || typeof error !== 'object' || !('code' in error)) {
+      return false;
+    }
+    return error.code === code;
   }
 }
 

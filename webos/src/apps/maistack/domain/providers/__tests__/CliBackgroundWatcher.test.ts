@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { CliBackgroundWatcher } from '../CliBackgroundWatcher';
 import type { CliStreamState } from '../CliStreamParser';
+import type { SessionLogRecord } from '../CliBackgroundWatcher';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -111,12 +112,13 @@ describe('CliBackgroundWatcher', () => {
       // Arrange
       const state = makeState();
       const watcher = makeWatcher(state, Date.now() - 1000);
+      const invalidRecords = [
+        null as unknown as SessionLogRecord,
+        { type: 123 } as unknown as SessionLogRecord,
+        {} as unknown as SessionLogRecord,
+      ];
       // Act
-      const chunks = watcher.parseSessionLogRecords([
-        null as any,
-        { type: 123 as any },
-        {} as any,
-      ]);
+      const chunks = watcher.parseSessionLogRecords(invalidRecords);
       // Assert
       expect(chunks).toHaveLength(0);
     });

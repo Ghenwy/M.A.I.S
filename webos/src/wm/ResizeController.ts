@@ -99,7 +99,8 @@ export class ResizeController {
     const sb = this.state.startBounds;
 
     let { x, y, width, height } = sb;
-    const handle = this.state.handle!;
+    const handle = this.state.handle;
+    if (!handle) return;
 
     if (handle.includes('e')) width  = sb.width  + dx;
     if (handle.includes('s')) height = sb.height + dy;

@@ -1,19 +1,62 @@
-import { describe, it, beforeEach, afterEach, expect, vi } from 'vitest';
+import { describe, it, beforeEach, afterEach, expect, vi, type Mock } from 'vitest';
 import { SettingsService } from '@services/SettingsService';
 import type { EventBus } from '@ipc/types';
+import type { OSSettings } from '@services/SettingsService';
 
 // Mock external dependencies
 vi.mock('@services/SettingsService');
 
-// Mock global fetch
-global.fetch = vi.fn();
+type MockedSettingsService = {
+  subscribe: Mock<typeof SettingsService.subscribe>;
+  getAllSync: Mock<typeof SettingsService.getAllSync>;
+  set: Mock<typeof SettingsService.set>;
+};
 
-const mockSettingsService = SettingsService as any;
+type MockedBus = EventBus & {
+  emit: Mock<EventBus['emit']>;
+  on: Mock<EventBus['on']>;
+  once: Mock<EventBus['once']>;
+};
+
+type SystemInfo = {
+  hostname: string;
+  platform: string;
+  arch: string;
+  release: string;
+  user: string;
+  homeDir: string;
+  cpuCores: number;
+  totalMemory: number;
+};
+
+type SystemInfoEnvelope = {
+  ok: boolean;
+  data?: SystemInfo;
+  error?: string;
+};
+
+const defaultSettings: OSSettings = {
+  theme: 'light',
+  dockPosition: 'bottom',
+  fontSize: 13,
+  wallpaper: '',
+  soundEnabled: true,
+  soundVolume: 50,
+};
+
+const emitMock = vi.fn<EventBus['emit']>();
+const onMock = vi.fn<EventBus['on']>();
+const onceMock = vi.fn<EventBus['once']>();
+const fetchMock = vi.fn<typeof fetch>();
+
+global.fetch = fetchMock;
+
+const mockSettingsService = SettingsService as unknown as MockedSettingsService;
 const mockBus = {
-  emit: vi.fn(),
-  on: vi.fn(),
-  once: vi.fn(),
-} as unknown as EventBus;
+  emit: emitMock,
+  on: onMock,
+  once: onceMock,
+} as MockedBus;
 
 // Mock DOM element
 const mockDocumentElement = {
@@ -28,29 +71,41 @@ Object.defineProperty(document, 'documentElement', {
   writable: true,
 });
 
+function createJsonResponse(body: SystemInfoEnvelope, init?: ResponseInit): Response {
+  return new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+    ...init,
+  });
+}
+
+async function fetchSystemInfo(): Promise<SystemInfo> {
+  const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(3000) });
+  const json = await res.json() as SystemInfoEnvelope;
+
+  if (json.ok && json.data) {
+    return json.data;
+  }
+
+  throw new Error('Invalid response');
+}
+
 describe('Preferences.svelte', () => {
   beforeEach(() => {
     vi.useFakeTimers();
 
     // Reset mocks
     mockSettingsService.subscribe.mockReset();
-    mockSettingsService.getAllSync.mockReturnValue({
-      theme: 'light',
-      dockPosition: 'bottom',
-      fontSize: 13,
-      wallpaper: '',
-      soundEnabled: true,
-      soundVolume: 50,
-    });
+    mockSettingsService.getAllSync.mockReturnValue(defaultSettings);
     mockSettingsService.set.mockResolvedValue(undefined);
 
-    (mockBus.emit as any).mockReset();
+    emitMock.mockReset();
 
     mockDocumentElement.classList.toggle.mockClear();
     mockDocumentElement.setAttribute.mockClear();
 
     // Reset fetch mock
-    (fetch as any).mockClear();
+    fetchMock.mockClear();
   });
 
   afterEach(() => {
@@ -64,9 +119,8 @@ describe('Preferences.svelte', () => {
       mockSettingsService.subscribe.mockReturnValue(() => {});
 
       // Mock a successful fetch response
-      (fetch as any).mockResolvedValue({
-        ok: true,
-        json: () => Promise.resolve({
+      fetchMock.mockResolvedValue(
+        createJsonResponse({
           ok: true,
           data: {
             hostname: 'test-host',
@@ -77,24 +131,21 @@ describe('Preferences.svelte', () => {
             homeDir: '/home/test',
             cpuCores: 4,
             totalMemory: 8589934592,
-          }
+          },
         })
-      });
+      );
 
       // Since we can't directly simulate Svelte onMount, we test that
       // the mock setup is correct and would work in the actual component
       expect(typeof mockSettingsService.subscribe).toBe('function');
-      expect(typeof fetch).toBe('function');
+      expect(typeof fetchMock).toBe('function');
     });
 
     it('fetches system info on mount', () => {
-      (fetch as any).mockResolvedValue({
-        ok: true,
-        json: () => Promise.resolve({ ok: true, data: {} })
-      });
+      fetchMock.mockResolvedValue(createJsonResponse({ ok: true, data: undefined }));
 
       // Verify that fetch would be called with correct parameters
-      expect(fetch).not.toHaveBeenCalled(); // Not called yet, but setup is correct
+      expect(fetchMock).not.toHaveBeenCalled(); // Not called yet, but setup is correct
     });
   });
 
@@ -141,7 +192,7 @@ describe('Preferences.svelte', () => {
     it('debounces SettingsService.set call with 300ms delay', () => {
       // Create a fresh mock for this test to avoid cross-test contamination
       const freshMockSet = vi.fn();
-      let timeoutId: any = null;
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
       let callCount = 0;
 
       const onFontSizeInput = (value: number) => {
@@ -174,7 +225,7 @@ describe('Preferences.svelte', () => {
       mockSettingsService.set.mockRejectedValue(new Error('Failed to save'));
 
       // Simulate the debounced function with error handling
-      let timeoutId: any = null;
+      let timeoutId: ReturnType<typeof setTimeout> | null = null;
 
       const onFontSizeInput = (value: number) => {
         if (timeoutId) clearTimeout(timeoutId);
@@ -229,7 +280,7 @@ describe('Preferences.svelte', () => {
 
   describe('fetchSystemInfo function', () => {
     it('fetches /api/system/info and updates state successfully', async () => {
-      const systemInfo = {
+      const systemInfo: SystemInfo = {
         hostname: 'test-host',
         platform: 'test-platform',
         arch: 'test-arch',
@@ -240,74 +291,26 @@ describe('Preferences.svelte', () => {
         totalMemory: 8589934592,
       };
 
-      const mockResponse = {
-        ok: true,
-        json: () => Promise.resolve({ ok: true, data: systemInfo })
-      };
-
-      (fetch as any).mockResolvedValue(mockResponse);
-
-      // Simulate the fetch function from Preferences.svelte
-      const fetchSystemInfo = async () => {
-        try {
-          const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(3000) });
-          const json = await res.json();
-          if (json.ok && json.data) {
-            return json.data;
-          }
-          throw new Error('Invalid response');
-        } catch (error) {
-          throw error;
-        }
-      };
+      fetchMock.mockResolvedValue(createJsonResponse({ ok: true, data: systemInfo }));
 
       const result = await fetchSystemInfo();
 
-      expect(fetch).toHaveBeenCalledWith('/api/system/info', expect.objectContaining({
+      expect(fetchMock).toHaveBeenCalledWith('/api/system/info', expect.objectContaining({
         signal: expect.any(Object)
       }));
       expect(result).toEqual(systemInfo);
     });
 
     it('handles fetch error gracefully', async () => {
-      (fetch as any).mockRejectedValue(new Error('Network error'));
-
-      // Simulate the fetch function
-      const fetchSystemInfo = async () => {
-        try {
-          const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(3000) });
-          const json = await res.json();
-          if (json.ok && json.data) {
-            return json.data;
-          }
-          throw new Error('Invalid response');
-        } catch (error) {
-          throw error;
-        }
-      };
+      fetchMock.mockRejectedValue(new Error('Network error'));
 
       await expect(fetchSystemInfo()).rejects.toThrow('Network error');
     });
 
     it('handles non-OK response', async () => {
-      (fetch as any).mockResolvedValue({
-        ok: false,
-        json: () => Promise.resolve({ ok: false, error: 'Not found' })
-      });
-
-      // Simulate the fetch function
-      const fetchSystemInfo = async () => {
-        try {
-          const res = await fetch('/api/system/info', { signal: AbortSignal.timeout(3000) });
-          const json = await res.json();
-          if (json.ok && json.data) {
-            return json.data;
-          }
-          throw new Error('Invalid response');
-        } catch (error) {
-          throw error;
-        }
-      };
+      fetchMock.mockResolvedValue(
+        createJsonResponse({ ok: false, error: 'Not found' }, { status: 404 })
+      );
 
       await expect(fetchSystemInfo()).rejects.toThrow('Invalid response');
     });
@@ -329,7 +332,7 @@ describe('Error handling and edge cases', () => {
     const clearTimeoutSpy = vi.spyOn(global, 'clearTimeout');
 
     // Simulate cleanup behavior from onDestroy
-    let timeoutId: any;
+    let timeoutId: ReturnType<typeof setTimeout>;
     timeoutId = setTimeout(() => {}, 1000);
 
     // Component destruction should clear timers

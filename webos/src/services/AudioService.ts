@@ -80,8 +80,9 @@ class AudioServiceImpl {
     if (!def) return;
     if (!this.ensureContext()) return;
 
-    const ctx = this.ctx!;
-    const master = this.masterGain!;
+    const ctx = this.ctx;
+    const master = this.masterGain;
+    if (!ctx || !master) return;
 
     // Respect autoplay policy: only play if context is running
     // Suspended context will be resumed on first user interaction via resumeOnGesture()
@@ -126,12 +127,16 @@ class AudioServiceImpl {
     if (this.masterGain) {
       this.masterGain.gain.value = this.volume / 100;
     }
-    SettingsService.set('soundVolume', this.volume).catch(() => {});
+    SettingsService.set('soundVolume', this.volume).catch((error: unknown) => {
+      console.warn('[AudioService] Failed to persist sound volume', error);
+    });
   }
 
   setEnabled(val: boolean): void {
     this.enabled = val;
-    SettingsService.set('soundEnabled', val).catch(() => {});
+    SettingsService.set('soundEnabled', val).catch((error: unknown) => {
+      console.warn('[AudioService] Failed to persist sound enabled state', error);
+    });
   }
 
   getEnabled(): boolean {
@@ -156,7 +161,9 @@ class AudioServiceImpl {
 
   destroy(): void {
     this.unsubscribe?.();
-    this.ctx?.close().catch(() => {});
+    this.ctx?.close().catch((error: unknown) => {
+      console.warn('[AudioService] Failed to close audio context', error);
+    });
     this.ctx = null;
     this.masterGain = null;
   }

@@ -8,7 +8,7 @@
   interface Props { bus: EventBus; }
   const { bus }: Props = $props();
 
-  const START_CMD = 'CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &';
+  const START_CMD = 'node .claude/core/scripts/notifications/bot-daemon.js';
 
   type TgState = 'checking' | 'no_credentials' | 'bot_running' | 'bot_stopped' | 'starting' | 'error';
   let tgState = $state<TgState>('checking');
@@ -18,7 +18,7 @@
 
   async function checkCredentials(): Promise<string | null> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/settings.local.json`)}`);
+      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/settings.local.json`)}`);
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) return null;
       const settings = JSON.parse(json.data) as { secrets?: { telegram_bot_token?: { value?: string } } };
@@ -29,22 +29,16 @@
   async function checkBotRunning(): Promise<boolean> {
     try {
       const res = await fetch(`/api/fs/exists?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Framework/logs/bot-audit.jsonl`)}`);
-      const json = await res.json() as { ok: boolean; exists?: boolean };
-      return json.ok && (json.exists ?? false);
+      const json = await res.json() as { ok: boolean; data?: boolean };
+      return json.ok && (json.data ?? false);
     } catch { return false; }
   }
 
   async function startBot(): Promise<void> {
     tgState = 'starting';
     try {
-      await fetchWithCsrf('/api/shell/exec', {
+      await fetchWithCsrf('/api/system/telegram-daemon/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          cmd: 'bash',
-          args: ['-c', 'CLAUDECODE= nohup node .claude/core/scripts/notifications/bot-daemon.js > /dev/null 2>&1 &'],
-          cwd: getMaisRoot(),
-        }),
       });
       // Allow daemon time to create audit log
       await new Promise(r => setTimeout(r, 1500));

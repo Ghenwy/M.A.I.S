@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const logger = require('../../utils/logger');
 
 /**
  * Parse CLI arguments
@@ -219,9 +220,9 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else if (output.success === false) {
-          console.error(`[ERROR] ${output.error}: ${output.message}`);
+          logger.error(`[ERROR] ${output.error}: ${output.message}`);
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -238,7 +239,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -255,9 +256,9 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else if (output.success === false) {
-          console.error(`[ERROR] ${output.error}: ${output.message}`);
+          logger.error(`[ERROR] ${output.error}: ${output.message}`);
         } else {
-          console.log(`[OK] ${JSON.stringify(output)}`);
+          logger.info(`[OK] ${JSON.stringify(output)}`);
         }
         break;
 
@@ -270,7 +271,7 @@ function main() {
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else {
-          console.error(`[ERROR] INVALID-MODE: ${output.message}`);
+          logger.error(`[ERROR] INVALID-MODE: ${output.message}`);
         }
         process.exit(1);
     }
@@ -282,7 +283,7 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.error(JSON.stringify(output));
+    logger.error(JSON.stringify(output));
     process.exit(1);
   }
 }

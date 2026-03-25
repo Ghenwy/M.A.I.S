@@ -4,6 +4,19 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 ---
 
+## Claude Cascade
+
+| Component | Path |
+|-----------|------|
+| **SOT** | `.claude/CLAUDE.md` |
+| Agents | `.claude/agents/CLAUDE.md` |
+| **Commands** | THIS FILE |
+| Core | `.claude/core/CLAUDE.md` |
+| Memory | `.claude/Memory/CLAUDE.md` |
+| Skills | `.claude/skills/CLAUDE.md` |
+| Templates | `.claude/templates/CLAUDE.md` |
+| Rules | `.claude/rules/rules.md` |
+
 ## Commands (14)
 
 | Command | Purpose | When |
@@ -39,8 +52,6 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 ---
 
 ## Shared Templates Index
-
-Templates shared between commands. Each command references the ones it needs.
 
 ### Executor Templates (`templates/executor/`)
 

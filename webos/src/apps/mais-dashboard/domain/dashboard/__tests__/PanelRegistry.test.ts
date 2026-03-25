@@ -207,7 +207,7 @@ describe('PanelRegistry', () => {
 
     it('should return empty array for undefined tab', () => {
       // Arrange & Act
-      const result = getPanelIdsForTab(undefined as any);
+      const result = getPanelIdsForTab(undefined as unknown as string);
 
       // Assert
       expect(result).toEqual([]);
@@ -215,7 +215,7 @@ describe('PanelRegistry', () => {
 
     it('should return empty array for null tab', () => {
       // Arrange & Act
-      const result = getPanelIdsForTab(null as any);
+      const result = getPanelIdsForTab(null as unknown as string);
 
       // Assert
       expect(result).toEqual([]);

@@ -7,6 +7,30 @@ import { test, expect } from '@playwright/test';
 // Required ratios: 4.5:1 (normal text), 3:1 (large text 18pt+)
 
 test.describe('WCAG Color Contrast Compliance', () => {
+  async function getResolvedTokenColor(
+    page: import('@playwright/test').Page,
+    token: string,
+    property: 'color' | 'backgroundColor' = 'color',
+  ): Promise<string> {
+    return page.evaluate(
+      ({ token, property }) => {
+        const probe = document.createElement('div');
+        probe.style.position = 'fixed';
+        probe.style.pointerEvents = 'none';
+        probe.style.opacity = '0';
+        probe.style[property] = `var(${token})`;
+        document.body.appendChild(probe);
+        const resolved =
+          property === 'color'
+            ? getComputedStyle(probe).color
+            : getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return resolved;
+      },
+      { token, property },
+    );
+  }
+
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
     // Wait for design tokens to load
@@ -60,15 +84,18 @@ test.describe('WCAG Color Contrast Compliance', () => {
 
     // Convert to linear RGB
     const toLinear = (value: number): number => {
-      return value <= 10.31475 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+      const normalized = value / 255;
+      return normalized <= 0.03928
+        ? normalized / 12.92
+        : Math.pow((normalized + 0.055) / 1.055, 2.4);
     };
 
     const [r1, g1, b1] = parseColor(color1);
     const [r2, g2, b2] = parseColor(color2);
 
     // Calculate relative luminance
-    const lum1 = 0.2126 * toLinear(r1/255) + 0.7152 * toLinear(g1/255) + 0.0722 * toLinear(b1/255);
-    const lum2 = 0.2126 * toLinear(r2/255) + 0.7152 * toLinear(g2/255) + 0.0722 * toLinear(b2/255);
+    const lum1 = 0.2126 * toLinear(r1) + 0.7152 * toLinear(g1) + 0.0722 * toLinear(b1);
+    const lum2 = 0.2126 * toLinear(r2) + 0.7152 * toLinear(g2) + 0.0722 * toLinear(b2);
 
     // Return contrast ratio (lighter / darker)
     const lighter = Math.max(lum1, lum2);
@@ -87,15 +114,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const pair of colorPairs) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, pair.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, pair.background);
+        const textColor = await getResolvedTokenColor(page, pair.text);
+        const bgColor = await getResolvedTokenColor(page, pair.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -104,15 +124,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
     });
 
     test('Secondary text contrast', async ({ page }) => {
-      const textColor = await page.evaluate((token) => {
-        const style = getComputedStyle(document.documentElement);
-        return style.getPropertyValue(token).trim();
-      }, '--os-text-secondary');
-
-      const bgColor = await page.evaluate((token) => {
-        const style = getComputedStyle(document.documentElement);
-        return style.getPropertyValue(token).trim();
-      }, '--os-surface-base');
+      const textColor = await getResolvedTokenColor(page, '--os-text-secondary');
+      const bgColor = await getResolvedTokenColor(page, '--os-surface-base', 'backgroundColor');
 
       const ratio = calculateContrast(textColor, bgColor);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -126,15 +139,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -151,15 +157,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -200,15 +199,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const pair of colorPairs) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, pair.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, pair.background);
+        const textColor = await getResolvedTokenColor(page, pair.text);
+        const bgColor = await getResolvedTokenColor(page, pair.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -217,15 +209,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
     });
 
     test('Dark mode secondary text', async ({ page }) => {
-      const textColor = await page.evaluate((token) => {
-        const style = getComputedStyle(document.documentElement);
-        return style.getPropertyValue(token).trim();
-      }, '--os-text-secondary');
-
-      const bgColor = await page.evaluate((token) => {
-        const style = getComputedStyle(document.documentElement);
-        return style.getPropertyValue(token).trim();
-      }, '--os-surface-base');
+      const textColor = await getResolvedTokenColor(page, '--os-text-secondary');
+      const bgColor = await getResolvedTokenColor(page, '--os-surface-base', 'backgroundColor');
 
       const ratio = calculateContrast(textColor, bgColor);
       expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -243,15 +228,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -269,15 +247,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -298,15 +269,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(4.5);
@@ -345,15 +309,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
       ];
 
       for (const test of tests) {
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.background);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.background, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
         expect(ratio).toBeGreaterThanOrEqual(3);
@@ -416,15 +373,8 @@ test.describe('WCAG Color Contrast Compliance', () => {
           });
         }
 
-        const textColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.text);
-
-        const bgColor = await page.evaluate((token) => {
-          const style = getComputedStyle(document.documentElement);
-          return style.getPropertyValue(token).trim();
-        }, test.bg);
+        const textColor = await getResolvedTokenColor(page, test.text);
+        const bgColor = await getResolvedTokenColor(page, test.bg, 'backgroundColor');
 
         const ratio = calculateContrast(textColor, bgColor);
 

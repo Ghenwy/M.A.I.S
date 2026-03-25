@@ -1,6 +1,7 @@
 import { test, expect, Page } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
+import { openDockApp, revealDock } from './helpers/dock';
 
 /**
  * MAIS WebOS — Full Audit
@@ -33,18 +34,8 @@ async function ss(page: Page, name: string) {
   await page.screenshot({ path: path.join(SS_DIR, `${name}.png`) });
 }
 
-async function revealDock(page: Page) {
-  const vp = page.viewportSize()!;
-  await page.mouse.move(vp.width / 2, vp.height - 2);
-  await page.waitForTimeout(700);
-}
-
 async function openApp(page: Page, appId: string) {
-  await revealDock(page);
-  await page.locator(`#os-dock-container [data-app-id="${appId}"]`)
-    .first()
-    .click({ force: true });
-  await page.waitForTimeout(2000);
+  await openDockApp(page, appId, 2_000);
 }
 
 async function closeApp(page: Page, ariaLabel: string) {

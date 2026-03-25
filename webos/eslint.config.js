@@ -33,12 +33,17 @@ export default [
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
+        parser: tsParser,
+        extraFileExtensions: ['.svelte'],
       }
     },
     plugins: {
+      '@typescript-eslint': tsPlugin,
       'jsx-a11y': jsxA11y
     },
     rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'warn',
       // A11y rules: role-has-required-aria-props and aria-props upgraded to error.
       'jsx-a11y/click-events-have-key-events': 'warn',
       'jsx-a11y/no-static-element-interactions': 'warn',

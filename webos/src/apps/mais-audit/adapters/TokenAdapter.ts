@@ -10,6 +10,15 @@
 
 import type { TokenPort } from '../domain/ports';
 import type { TokenHealthCalculated } from '../domain/types';
+import { fetchWithCsrf } from '../../../services/CsrfService';
+
+/**
+ * Safe division: returns fallback when denominator is zero.
+ * Prevents NaN from propagating through score calculations.
+ */
+function safeDivide(numerator: number, denominator: number, fallback: number = 0): number {
+  return denominator > 0 ? numerator / denominator : fallback;
+}
 
 interface FileAgeCategory {
   count: number;
@@ -110,11 +119,23 @@ export class TokenAdapter implements TokenPort {
           filesCount: this.sumFileCounts(fileAgesData)
         },
         memory: {
-          totalSize: 0, // Not available from current API
+          /**
+           * Intentionally zero. The /api/token/* endpoints do not expose
+           * memory file sizes. To populate this field, the backend would
+           * need a new endpoint (e.g. GET /api/token/memory-stats) that
+           * reads .claude/Memory/*.json and sums byte sizes.
+           */
+          totalSize: 0,
           totalTokens: usageData?.summary?.avg_tokens ?? 0
         },
         sessions: {
-          totalCount: 0, // Not available from current API
+          /**
+           * Intentionally zero. The current token API does not track
+           * individual session counts. To populate, the backend would
+           * need to expose a session-count metric from agentMemory.json
+           * or the audit scheduler's run history.
+           */
+          totalCount: 0,
           byAge: this.categorizeByAge(fileAgesData)
         }
       };
@@ -165,7 +186,7 @@ export class TokenAdapter implements TokenPort {
    */
   async createSnapshot(): Promise<{ ok: boolean; path: string }> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/snapshot`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/snapshot`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
@@ -188,7 +209,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchFileAges(): Promise<Record<string, FileAgeCategory> | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/file-ages`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/file-ages`, {
         headers: { 'Content-Type': 'application/json' }
       });
       if (!response.ok) return null;
@@ -201,7 +222,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchUsageTrends(period: string): Promise<UsageTrendResponse['data'] | null> {
     try {
-      const response = await fetch(
+      const response = await fetchWithCsrf(
         `${this.baseUrl}/api/token/usage-trends?period=${period}`,
         { headers: { 'Content-Type': 'application/json' } }
       );
@@ -215,7 +236,7 @@ export class TokenAdapter implements TokenPort {
 
   private async fetchAuditStatus(): Promise<AuditStatusResponse['data'] | null> {
     try {
-      const response = await fetch(`${this.baseUrl}/api/token/audit-status`, {
+      const response = await fetchWithCsrf(`${this.baseUrl}/api/token/audit-status`, {
         headers: { 'Content-Type': 'application/json' }
       });
       if (!response.ok) return null;
@@ -230,17 +251,16 @@ export class TokenAdapter implements TokenPort {
     if (!fileAges) return 50;
     const recent = fileAges['recent']?.count ?? 0;
     const total = this.sumFileCounts(fileAges);
-    if (total === 0) return 50;
-    return Math.round((recent / total) * 100);
+    return Math.round(safeDivide(recent, total, 0.5) * 100);
   }
 
   private calculateMemoryScore(fileAges: Record<string, FileAgeCategory> | null): number {
     if (!fileAges) return 50;
     const total = this.sumFileCounts(fileAges);
-    if (total === 0) return 50;
     // Penalize for old files; recent count is not directly used in this formula
     const ancient = fileAges['ancient']?.count ?? 0;
-    return Math.max(0, 100 - (ancient / total) * 100);
+    const ancientRatio = safeDivide(ancient, total, 0.5);
+    return Math.max(0, 100 - ancientRatio * 100);
   }
 
   private calculateSessionScore(fileAges: Record<string, FileAgeCategory> | null): number {

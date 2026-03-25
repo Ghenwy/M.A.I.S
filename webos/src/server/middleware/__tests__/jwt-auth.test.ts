@@ -14,21 +14,30 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as crypto from 'node:crypto';
-import type { ServerResponse } from 'node:http';
 import { createJwtAuthMiddleware, JwtPayload, isAuthenticatedRequest } from '../jwt-auth';
 
-interface MockRequest {
+type JwtMiddleware = ReturnType<typeof createJwtAuthMiddleware>;
+type JwtMiddlewareRequest = Parameters<JwtMiddleware>[0];
+type JwtMiddlewareResponse = Parameters<JwtMiddleware>[1];
+
+interface MockRequest extends JwtMiddlewareRequest {
   headers: Record<string, string>;
   id?: string;
   user?: JwtPayload;
   correlationId?: string;
 }
 
-interface MockResponse {
+interface AuthErrorResponse {
+  ok: false;
+  code: string;
+  message: string;
+}
+
+interface MockResponse extends JwtMiddlewareResponse {
   statusCode: number;
-  jsonData: unknown;
+  jsonData: AuthErrorResponse | Record<string, unknown> | null;
   status(code: number): MockResponse;
-  json(data: unknown): MockResponse;
+  json(data: AuthErrorResponse | Record<string, unknown>): MockResponse;
   writeHead(code: number, headers: Record<string, string>): MockResponse;
   end(data?: string): MockResponse;
 }
@@ -123,35 +132,47 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     delete process.env.JWT_SECRET;
   });
 
+  function setAuthorizationHeader(value?: string): void {
+    mockReq.headers = value ? { authorization: value } : {};
+  }
+
+  function getErrorResponse(): AuthErrorResponse {
+    return mockRes.jsonData as AuthErrorResponse;
+  }
+
+  function invokeMiddleware(next?: () => void): void {
+    void middleware(mockReq, mockRes, next);
+  }
+
   // --- Happy Path ---
 
   it('should attach user payload to req.user on valid token', () => {
     const payload = { sub: 'user-123', role: 'admin' };
     const token = createValidToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(true);
-    expect((mockReq as any).user).toBeDefined();
-    expect((mockReq as any).user.sub).toBe('user-123');
-    expect((mockReq as any).user.role).toBe('admin');
+    expect(mockReq.user).toBeDefined();
+    expect(mockReq.user?.sub).toBe('user-123');
+    expect(mockReq.user?.role).toBe('admin');
   });
 
   it('should call next() on valid token', () => {
     const payload = { sub: 'user-456', email: 'test@example.com' };
     const token = createValidToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(true);
   });
@@ -160,14 +181,14 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const payload = { sub: 'user-789' };
     const token = createValidToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
-    const user = (mockReq as any).user;
+    const user = mockReq.user;
     expect(typeof user.iat).toBe('number');
     expect(typeof user.exp).toBe('number');
     expect(user.exp).toBeGreaterThan(user.iat);
@@ -176,56 +197,56 @@ describe('JWT Auth Middleware (BACK-04)', () => {
   // --- Missing Header ---
 
   it('should return 401 MISSING_TOKEN when Authorization header absent', () => {
-    (mockReq as any).headers = {};
+    setAuthorizationHeader();
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.ok).toBe(false);
-    expect((mockRes as any).jsonData.code).toBe('MISSING_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().ok).toBe(false);
+    expect(getErrorResponse().code).toBe('MISSING_TOKEN');
   });
 
   it('should return 401 MISSING_TOKEN when Authorization header empty', () => {
-    (mockReq as any).headers = { authorization: '' };
+    setAuthorizationHeader('');
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('MISSING_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('MISSING_TOKEN');
   });
 
   it('should return 401 MISSING_TOKEN for malformed Bearer (no space)', () => {
-    (mockReq as any).headers = { authorization: 'BearerINVALID' };
+    setAuthorizationHeader('BearerINVALID');
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('MISSING_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('MISSING_TOKEN');
   });
 
   it('should return 401 MISSING_TOKEN when token part empty', () => {
-    (mockReq as any).headers = { authorization: 'Bearer ' };
+    setAuthorizationHeader('Bearer ');
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('MISSING_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('MISSING_TOKEN');
   });
 
   // --- Invalid Signature ---
@@ -236,16 +257,16 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const [header, payload_b64, sig] = token.split('.');
     const wrongToken = `${header}.${payload_b64}.WRONG_SIGNATURE`;
 
-    (mockReq as any).headers = { authorization: `Bearer ${wrongToken}` };
+    setAuthorizationHeader(`Bearer ${wrongToken}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('INVALID_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('INVALID_TOKEN');
   });
 
   // --- Expired Token ---
@@ -254,31 +275,31 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const payload = { sub: 'user-123' };
     const token = createExpiredToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('INVALID_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('INVALID_TOKEN');
   });
 
   // --- Malformed Token ---
 
   it('should return 401 INVALID_TOKEN on malformed token (missing parts)', () => {
-    (mockReq as any).headers = { authorization: 'Bearer header.payload' };
+    setAuthorizationHeader('Bearer header.payload');
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('INVALID_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('INVALID_TOKEN');
   });
 
   it('should return 401 INVALID_TOKEN on malformed payload JSON', () => {
@@ -289,16 +310,16 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const signature = crypto.createHmac('sha256', JWT_SECRET).update(message).digest('base64url');
     const token = `${message}.${signature}`;
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     expect(nextCalled).toBe(false);
-    expect((mockRes as any).statusCode).toBe(401);
-    expect((mockRes as any).jsonData.code).toBe('INVALID_TOKEN');
+    expect(mockRes.statusCode).toBe(401);
+    expect(getErrorResponse().code).toBe('INVALID_TOKEN');
   });
 
   // --- Config Validation ---
@@ -325,19 +346,19 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const payload = { sub: 'user-123' };
     const token = createValidToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer ${token}` };
+    setAuthorizationHeader(`Bearer ${token}`);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
-    const isAuth = isAuthenticatedRequest(mockReq as any);
+    const isAuth = isAuthenticatedRequest(mockReq);
     expect(isAuth).toBe(true);
   });
 
   it('should return false for request without user in isAuthenticatedRequest', () => {
-    const req = { headers: {} } as any;
+    const req = { headers: {} } as unknown as JwtMiddlewareRequest;
     const isAuth = isAuthenticatedRequest(req);
     expect(!isAuth).toBe(true);
   });
@@ -348,28 +369,28 @@ describe('JWT Auth Middleware (BACK-04)', () => {
     const payload = { sub: 'user-123' };
     const token = createValidToken(payload, JWT_SECRET);
 
-    (mockReq as any).headers = { authorization: `Bearer  ${token}  ` };
+    setAuthorizationHeader(`Bearer  ${token}  `);
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     // Expects token to be trimmed internally
     expect(nextCalled).toBe(true);
-    expect((mockReq as any).user).toBeDefined();
+    expect(mockReq.user).toBeDefined();
   });
 
   it('should preserve correlation ID on error', () => {
-    (mockReq as any).headers = {};
-    (mockReq as any).id = 'custom-correlation-123';
+    setAuthorizationHeader();
+    mockReq.id = 'custom-correlation-123';
     const next = () => {
       nextCalled = true;
     };
 
-    middleware(mockReq, mockRes, next);
+    invokeMiddleware(next);
 
     // Verify correlation ID preserved in req
-    expect((mockReq as any).correlationId).toBe('custom-correlation-123');
+    expect(mockReq.correlationId).toBe('custom-correlation-123');
   });
 });

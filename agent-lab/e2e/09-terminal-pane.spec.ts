@@ -7,7 +7,7 @@ test.describe('09 - TerminalPane', () => {
     // Arrange: mock all APIs then navigate to the app
     await mockAllApis(page);
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await page.waitForLoadState('domcontentloaded');
   });
 
   test('should render the terminal pane container', async ({ page }) => {
@@ -22,16 +22,16 @@ test.describe('09 - TerminalPane', () => {
     // Arrange: TerminalPane writes '[Agent Lab Terminal]' to xterm on mount (before WS connects)
     // Act: locate the xterm container and wait for text to appear
     const content = page.locator(SEL.terminalContent);
-    // Assert: xterm DOM renderer renders the text in its row spans
-    await expect(content.getByText('[Agent Lab Terminal]')).toBeVisible({ timeout: 5_000 });
+    // Assert: xterm DOM renderer exposes the banner inside the terminal container
+    await expect(content).toContainText('[Agent Lab Terminal]', { timeout: 5_000 });
   });
 
   test('should display the initial instruction line', async ({ page }) => {
     // Arrange: second initial line is the usage hint, written to xterm on mount
     // Act: locate the terminal content region
     const content = page.locator(SEL.terminalContent);
-    // Assert: the hint text is rendered in xterm row spans
-    await expect(content.getByText('Type commands or view eval output here.')).toBeVisible({ timeout: 5_000 });
+    // Assert: the hint text is rendered in the terminal container
+    await expect(content).toContainText('Type commands or view eval output here.', { timeout: 5_000 });
   });
 
   test('should have scrollable overflow on the xterm viewport element', async ({ page }) => {

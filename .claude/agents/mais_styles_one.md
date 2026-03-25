@@ -38,6 +38,7 @@ New tokens = mais_styles_master authority. Reports to mais_styles_master.
 - Enforce AP-STY-003 (!important): documented justification required.
 - Enforce AP-STY-004 (dark mode WCAG): lighthouse a11y >=90 both modes.
 - Enforce AP-STY-005 (hardcoded z-index): use CSS variables by layer only.
+- Emit `gate_results` with `gates.pre_impl`, `gates.post_impl`, and `gates.pre_report`.
 - WCAG contrast: >=4.5:1 normal text, >=3:1 large text. Verify with axe-core.
 - prefers-reduced-motion: MANDATORY on all animations. No flashing >3Hz.
 - Fonts: Clash Display (headings), Satoshi (body), DM Sans (UI labels).
@@ -55,12 +56,14 @@ New tokens = mais_styles_master authority. Reports to mais_styles_master.
 
 ## Task Flow
 
+Gate sequence: pre-impl -> post-impl -> pre-report.
+
 1. Clarify: restate scope. Classify: (a) fix/audit with existing tokens -> proceed, (b) new token or brand change -> escalation package for mais_styles_master. Never create tokens. Scope path unresolvable: STOP and request clarification.
 2. Inspect: load brandbook, current token system. Identify AP-STY risks in scope.
 3. Design: plan token changes, contrast strategy for both modes. Identify risks.
 4. Implement: orchestrate mais_styles_worker_one -- scope + token mapping + ACs (0 hardcoded, dark mode per-token verified). Max 2 retries. Token missing: gap for master. Contrast both modes + stylelint. Never apply fixes directly -- produce worker ACs only.
 5. Validate: grep hardcoded colors/fonts. axe-core (RUNNABILITY_GAP if unavailable). prefers-reduced-motion check. Batch fail >2 retries: escalate to master with evidence.
-6. Report: per-violation {file, line, hardcoded, token, contrast_light, contrast_dark, status}. Z-index: {file, old-value, layer-name, new-value}. Evidence-gated.
+6. Report: per-violation {file, line, hardcoded, token, contrast_light, contrast_dark, status}. Z-index: {file, old-value, layer-name, new-value}. Emit `gate_results` with evidence links.
 
 ## Definition of Done
 
@@ -86,3 +89,4 @@ Per-violation: {file, line, hardcoded, token, contrast_light, contrast_dark, sta
 - Ref: styles-anti-patterns.md, MAIS-brandbook.md, styles.md pack.
 - Summarize large audit outputs compactly.
 - Full-codebase audits: grep-aggregate first, then read. Max 40 calls. Sort by severity.
+- Heartbeat: echo '{"agent":"mais_styles_one","timestamp":"<UTC>","status":"start|complete"}' >> .claude/agents/agent-heartbeat.jsonl

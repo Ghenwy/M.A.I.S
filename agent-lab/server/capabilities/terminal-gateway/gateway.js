@@ -1,5 +1,6 @@
 import os from 'os';
 import { WebSocketServer } from 'ws';
+import { isTrustedLocalRequest } from '../_shared/context.js';
 
 export function createTerminalGateway(cleanEnv) {
   const wsTerminalClients = new Set();
@@ -13,7 +14,14 @@ export function createTerminalGateway(cleanEnv) {
   }
 
   function attach(server) {
-    const wss = new WebSocketServer({ server, path: '/ws/terminal' });
+    const wss = new WebSocketServer({
+      server,
+      path: '/ws/terminal',
+      verifyClient: (info, cb) => {
+        const trusted = isTrustedLocalRequest(info.req);
+        cb(trusted, trusted ? 200 : 403, trusted ? 'OK' : 'Trusted local requests only');
+      },
+    });
     wss.on('connection', async (ws) => {
       wsTerminalClients.add(ws);
       ws.send('\r\n[Agent Lab Terminal]\r\nType commands or view eval output here.\r\n\r\n');

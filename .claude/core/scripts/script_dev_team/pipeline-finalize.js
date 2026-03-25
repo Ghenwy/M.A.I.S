@@ -17,6 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson, writeJson, ensureDir } = require('../shared/file-utils');
+const logger = require('../../utils/logger');
 
 /**
  * Parse CLI arguments
@@ -299,9 +300,9 @@ function main() {
       console.log(JSON.stringify(output));
     } else {
       if (output.success === false) {
-        console.error(`[ERROR] ${output.error}: ${output.message || ''}`);
+        logger.error(`[ERROR] ${output.error}: ${output.message || ''}`);
       } else {
-        console.log(`[OK] ${JSON.stringify(output)}`);
+        logger.info(`[OK] ${JSON.stringify(output)}`);
       }
     }
 
@@ -312,7 +313,7 @@ function main() {
       error: 'EXECUTION-ERROR',
       message: error.message
     };
-    console.error(JSON.stringify(output));
+    logger.error(JSON.stringify(output));
     process.exit(1);
   }
 }

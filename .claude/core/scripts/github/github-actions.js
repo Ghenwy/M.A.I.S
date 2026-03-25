@@ -92,6 +92,7 @@ const { reviewPR } = require('./pr-reviewer');
 
 // Phase 2+ CLI handlers (extracted module -- LOC gate compliance)
 const { buildPhase2Handlers } = require('./github-phase2-handlers');
+const logger = require('../../utils/logger');
 
 // ============================================
 // CLI UTILITIES
@@ -253,7 +254,7 @@ async function ghCmdPR(args, owner, repo) {
 function ghCmdToken() {
   const token = getToken();
   if (token) {
-    console.log('[OK] Token found.');
+    logger.info('[OK] Token found.');
   } else {
     console.log('[FAIL] No token. Set github_token in settings.local.json or GITHUB_TOKEN env var.');
   }
@@ -565,7 +566,7 @@ module.exports = {
 // Run CLI if called directly
 if (require.main === module) {
   cli().catch(err => {
-    console.error('[ERROR]', err.message);
+    logger.error('[ERROR]', err.message);
     process.exit(1);
   });
 }

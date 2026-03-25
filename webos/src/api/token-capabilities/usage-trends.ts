@@ -1,5 +1,6 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { getErrorMessage, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
 
 const usageTrendsSchema = z.object({
   period: z.enum(['7d', '30d', '90d']).optional().default('7d'),
@@ -50,9 +51,10 @@ function aggregateTrendRows(rows: RawTrendRow[]): TrendPoint[] {
   return [...daily.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-export async function handleUsageTrends(req: any, res: any): Promise<void> {
+export async function handleUsageTrends(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    const url = new URL(req.url, `http://${req.headers.host}`);
+    const host = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host;
+    const url = new URL(req.url ?? '/', `http://${host ?? 'localhost'}`);
     const period = url.searchParams.get('period') || '7d';
     const validated = usageTrendsSchema.safeParse({ period });
     if (!validated.success) {
@@ -90,8 +92,8 @@ export async function handleUsageTrends(req: any, res: any): Promise<void> {
         },
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('[TokenRoutes] Usage trends error:', error);
-    sendJSON(res, { ok: false, error: error.message || 'Failed to fetch trends' }, 500);
+    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to fetch trends') }, 500);
   }
 }

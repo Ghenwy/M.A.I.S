@@ -8,7 +8,6 @@
 import type {
   AuditScope,
   AuditOptions,
-  AuditProgress,
   AuditReport,
   ScheduleConfig,
   Finding,
@@ -20,7 +19,6 @@ import type {
   CleanCodeProfilesResponse,
   CleanCodeTrendResponse,
   SchedulerStatusResponse,
-  WSMessage,
   QualityData,
   SecurityScanResult
 } from './types';
@@ -182,49 +180,6 @@ export interface StoragePort {
 }
 
 // ============================================================================
-// WEBSOCKET PORT (real-time updates)
-// ============================================================================
-
-export interface WebSocketPort {
-  /**
-   * Connect to audit WebSocket
-   */
-  connect(): Promise<void>;
-
-  /**
-   * Disconnect from WebSocket
-   */
-  disconnect(): void;
-
-  /**
-   * Subscribe to audit progress
-   */
-  subscribe(runId: string, callback: (progress: AuditProgress) => void): () => void;
-
-  /**
-   * Send message to WebSocket
-   */
-  send(message: WSMessage): void;
-
-  /**
-   * Check connection status
-   */
-  isConnected(): boolean;
-}
-
-// ============================================================================
-// SKILL PORT (invoke MAIS+ skills)
-// ============================================================================
-
-export interface SkillPort {
-  /**
-   * Invoke a skill tool
-   * Skills: mais-quality-tools, mais-code-analysis, mais-cleancode-enforcement
-   */
-  invoke(skill: string, tool: string, params: Record<string, unknown>): Promise<unknown>;
-}
-
-// ============================================================================
 // QUALITY PORT (runs real test tools to gather coverage/pyramid data)
 // ============================================================================
 
@@ -245,6 +200,12 @@ export interface QualityPort {
    * Derive quality findings from coverage data
    */
   getFindings(): Promise<Finding[]>;
+
+  /**
+   * Run a quality tool by name (e.g. flaky-detection, mutation-testing)
+   * Routes to real shell commands via /api/shell/exec
+   */
+  runQualityTool(tool: string): Promise<{ ok: boolean; output: string }>;
 }
 
 // ============================================================================

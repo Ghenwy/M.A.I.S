@@ -93,9 +93,12 @@ describe('PopoverManager — WCAG 2.1.2 Focus Trap (A11Y-01)', () => {
     );
     const pop = manager.getActivePopover();
     expect(pop).not.toBeNull();
+    if (!pop) {
+      throw new Error('Expected active popover to exist');
+    }
 
     // Assert — popover must be focusable so a Tab interceptor can work
-    const tabIndex = pop!.getAttribute('tabindex');
+    const tabIndex = pop.getAttribute('tabindex');
     // tabIndex must be set (any value) to allow focus management
     expect(tabIndex).not.toBeNull();
   });

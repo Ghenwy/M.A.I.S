@@ -3,6 +3,10 @@ import { describe, it, expect, vi } from 'vitest';
 import { BUILT_IN_APPS, ICON_SVG, mountDock } from '../Dock';
 import type { EventBus } from '../../ipc/types';
 
+type DockPositionHandler = (data: { position: string }) => void;
+type WindowLifecycleHandler = (data: { appId: string }) => void;
+type EventHandler = DockPositionHandler | WindowLifecycleHandler;
+
 function makeEventBus(): EventBus {
   return {
     emit: vi.fn(),
@@ -146,7 +150,10 @@ describe('mountDock', () => {
     expect(container?.style.flexDirection).toBe('column');
 
     // Simulate position change to bottom
-    (positionHandler as any)?.({ position: 'bottom' });
+    expect(positionHandler).not.toBeNull();
+    if (!positionHandler) throw new Error('dock:position:change handler not registered');
+    const onPositionChange = positionHandler as DockPositionHandler;
+    onPositionChange({ position: 'bottom' });
     expect(container?.style.flexDirection).toBe('row');
 
     dock.destroy();
@@ -237,7 +244,7 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
 
       let openHandler: ((data: { appId: string }) => void) | null = null;
       let closeHandler: ((data: { appId: string }) => void) | null = null;
-      (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: any) => {
+      (bus.on as unknown as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: WindowLifecycleHandler) => {
         if (event === 'window:open') openHandler = cb;
         if (event === 'window:close') closeHandler = cb;
         return () => {};
@@ -245,13 +252,19 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
 
       // Act
       const dock = mountDock(parent, bus);
-      (openHandler as any)?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
 
       const dots = parent.querySelectorAll('.dock-dot-terminal');
       // Assert: indicator dot exists
       expect(dots.length).toBeGreaterThan(0);
 
-      (closeHandler as any)?.({ appId: 'terminal' });
+      expect(closeHandler).not.toBeNull();
+      if (!closeHandler) throw new Error('window:close handler not registered');
+      const onClose = closeHandler as WindowLifecycleHandler;
+      onClose({ appId: 'terminal' });
 
       dock.destroy();
       document.body.removeChild(parent);
@@ -328,7 +341,10 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      (openHandler as any)?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
 
       // Assert: dot should be visible (opacity 1)
       expect(terminalDot?.style.opacity).toBe('1');
@@ -357,10 +373,16 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const terminalDot = parent.querySelector<HTMLElement>('.dock-dot-terminal');
 
       // Act
-      (openHandler as any)?.({ appId: 'terminal' });
+      expect(openHandler).not.toBeNull();
+      if (!openHandler) throw new Error('window:open handler not registered');
+      const onOpen = openHandler as WindowLifecycleHandler;
+      onOpen({ appId: 'terminal' });
       expect(terminalDot?.style.opacity).toBe('1');
 
-      (closeHandler as any)?.({ appId: 'terminal' });
+      expect(closeHandler).not.toBeNull();
+      if (!closeHandler) throw new Error('window:close handler not registered');
+      const onClose = closeHandler as WindowLifecycleHandler;
+      onClose({ appId: 'terminal' });
 
       // Assert
       expect(terminalDot?.style.opacity).toBe('0');
@@ -486,7 +508,9 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
   });
 
   describe('Cleanup', () => {
-    it('should clear timeout on destroy', (done: any) => {
+    it('should clear timeout on destroy', () => {
+      vi.useFakeTimers();
+
       // Arrange
       const parent = document.createElement('div');
       document.body.appendChild(parent);
@@ -499,11 +523,10 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       dock.destroy();
 
       // Assert: timeout should have been cleared before firing
-      (setTimeout as any)(() => {
-        expect(parent.querySelector('#os-dock-container')).toBeNull();
-        document.body.removeChild(parent);
-        (done as any)();
-      }, 1100);
+      vi.advanceTimersByTime(1100);
+      expect(parent.querySelector('#os-dock-container')).toBeNull();
+      document.body.removeChild(parent);
+      vi.useRealTimers();
     });
 
     it('should unsubscribe from bus events on destroy', () => {
@@ -513,8 +536,8 @@ describe('ShellDock — Additional coverage (icon rendering, autohide, keyboard,
       const bus = makeEventBus();
 
       const unsubMocks = [vi.fn(), vi.fn(), vi.fn()];
-      const onCalls: Array<[string, any]> = [];
-      (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: any) => {
+      const onCalls: Array<[string, EventHandler]> = [];
+      (bus.on as ReturnType<typeof vi.fn>).mockImplementation((event: string, cb: EventHandler) => {
         onCalls.push([event, cb]);
         return unsubMocks[onCalls.length - 1];
       });

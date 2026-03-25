@@ -35,7 +35,7 @@
     !healthScore
       ? 'var(--mais-text-mute)'
       : healthScore.grade === 'A' ? 'var(--os-success)'
-      : healthScore.grade === 'B' ? '#84cc16' /* TODO: token needed — no lime/chartreuse token exists */
+      : healthScore.grade === 'B' ? 'var(--mais-lime)'
       : healthScore.grade === 'C' ? 'var(--mais-warning)'
       : healthScore.grade === 'D' ? 'var(--mais-orange)'
       : 'var(--os-error)'
@@ -51,6 +51,12 @@
 </script>
 
 <div class="overview-panel">
+  {#if runState.status === 'running' || runState.status === 'pending'}
+    <div class="loading-banner" role="status" aria-live="polite">
+      Running audit... Health score will update when complete.
+    </div>
+  {/if}
+
   {#if !healthScore}
     <div class="empty-state">
       <div class="empty-icon">
@@ -63,8 +69,8 @@
     </div>
   {:else}
     <!-- Overall Score Ring -->
-    <div class="score-section">
-      <div class="score-ring" style="--grade-color: {gradeColor}">
+    <div class="score-section" aria-label="Overall health score: {healthScore.overall} out of 100, grade {healthScore.grade}">
+      <div class="score-ring" style="--grade-color: {gradeColor}" role="img" aria-hidden="true">
         <svg viewBox="0 0 120 120" class="ring-svg">
           <circle cx="60" cy="60" r="54" class="ring-bg" />
           <circle
@@ -132,7 +138,7 @@
     <!-- Findings Summary -->
     <div class="findings-section">
       <h3>Findings Summary</h3>
-      <div class="findings-grid">
+      <div class="findings-grid" aria-live="polite" role="group" aria-label="Findings by severity">
         <div class="finding-card critical">
           <span class="finding-count">{severityCounts.critical}</span>
           <span class="finding-label">Critical</span>
@@ -160,6 +166,16 @@
     flex-direction: column;
     gap: 24px;
     padding: 8px;
+  }
+
+  .loading-banner {
+    padding: 12px 16px;
+    background: var(--os-wash-accent);
+    border: 1px solid var(--os-border-subtle);
+    border-radius: 8px;
+    color: var(--os-text-secondary);
+    font-size: 0.875rem;
+    text-align: center;
   }
 
   .empty-state {

@@ -83,11 +83,23 @@ export interface RsiHistoryEntry {
 }
 
 /** Server-sent event */
-export interface SseEvent {
-  type: 'progress' | 'result' | 'error' | 'done';
-  data: unknown;
-  timestamp: string;
-}
+export type SseEvent =
+  | { type: 'connected'; data?: unknown; timestamp: string }
+  | { type: 'progress'; data: unknown; timestamp: string }
+  | { type: 'result'; data: unknown; timestamp: string }
+  | { type: 'error'; data: unknown; timestamp: string }
+  | { type: 'done'; data: unknown; timestamp: string }
+  | { type: 'iter:start'; data: { iteration: number }; timestamp: string }
+  | { type: 'iter:done'; data: { iteration: number; status: 'done' | 'error' }; timestamp: string }
+  | { type: 'pipeline:start'; data: { agent: string }; timestamp: string }
+  | { type: 'pipeline:step'; data: { step: number; name: string; loop: number }; timestamp: string }
+  | { type: 'pipeline:analyze'; data: { agent: string; result: unknown }; timestamp: string }
+  | { type: 'pipeline:diagnose'; data: { agent: string; diagnosis: unknown }; timestamp: string }
+  | { type: 'pipeline:reeval'; data: { agent: string; result: unknown }; timestamp: string }
+  | { type: 'pipeline:gate'; data: { agent: string; scoreBefore: number; scoreAfter: number; delta: number; newAnti: number; passed: boolean; loop: number }; timestamp: string }
+  | { type: 'pipeline:done'; data: { agent: string; baselineScore: number | null; finalScore: number; delta: number; loops: number; status: 'IMPROVED' | 'NO_IMPROVEMENT' }; timestamp: string }
+  | { type: 'task:start'; data: { agent: string }; timestamp: string }
+  | { type: 'task:done'; data: { agent: string; task_score: number }; timestamp: string };
 
 // UC-10: Historical trend types
 

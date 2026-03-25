@@ -6,7 +6,8 @@
  *   GET  /api/audit/run/:runId       -> Get audit status/progress
  *   GET  /api/audit/report/:runId    -> Get full report
  *   WS   /api/audit/progress         -> Real-time progress updates
- *   GET  /api/audit/scheduler/status -> Real scheduler status
+ *   GET  /api/audit/scheduler/status  -> Real scheduler status
+ *   POST /api/audit/scheduler/run-now -> Trigger immediate audit run
  *   PATCH /api/audit/scheduler/config -> Configure scheduler
  *
  * @version 1.0.0
@@ -106,6 +107,59 @@ interface AuditRunRequest {
   };
 }
 
+/** State of an in-progress or recently completed audit run (in-memory). */
+interface AuditRunState {
+  runId: string;
+  status: 'initiated' | 'running' | 'completed' | 'failed';
+  progress: number;
+  startedAt: string;
+  error?: string;
+}
+
+/**
+ * In-memory registry of active audit runs.
+ * Populated by POST /api/audit/run; read by WS subscribe handler and GET /api/audit/run/:runId.
+ * Entries are cleaned up after TTL_MS to prevent memory leaks in long-running servers.
+ */
+const TTL_MS = 30 * 60 * 1000; // 30 minutes
+const activeRuns = new Map<string, AuditRunState>();
+
+/** Remove stale entries older than TTL_MS. Called on each new run to keep the Map bounded. */
+function pruneActiveRuns(): void {
+  const now = Date.now();
+  for (const [id, run] of activeRuns) {
+    if (now - new Date(run.startedAt).getTime() > TTL_MS) {
+      activeRuns.delete(id);
+    }
+  }
+}
+
+/**
+ * In-memory scheduler state for tracking run timestamps.
+ * lastRunTimestamp: updated when a run-now is triggered.
+ * schedulerInterval: in-memory copy of the interval setting, kept in sync with PATCH config.
+ */
+let lastRunTimestamp: string | null = null;
+let schedulerInterval: 'hourly' | 'daily' | 'weekly' = 'daily';
+
+/** Interval durations in milliseconds. */
+const INTERVAL_MS: Record<string, number> = {
+  hourly: 60 * 60 * 1000,
+  daily: 24 * 60 * 60 * 1000,
+  weekly: 7 * 24 * 60 * 60 * 1000,
+};
+
+/** Calculate nextRun from lastRun + interval. Returns null if no lastRun. */
+function calculateNextRun(lastRun: string | null, interval: string): string | null {
+  if (lastRun === null) {
+    return null;
+  }
+  const lastRunMs = new Date(lastRun).getTime();
+  const intervalMs = INTERVAL_MS[interval] ?? INTERVAL_MS['daily'];
+  const nextRunMs = lastRunMs + intervalMs;
+  return new Date(nextRunMs).toISOString();
+}
+
 // WebSocket clients subscribed to runs
 const wsClients = new Map<string, Set<WebSocket>>();
 
@@ -131,6 +185,7 @@ function setupWebSocket(server: ViteDevServer): void {
   if (!httpServer) return;
 
   wss = new WebSocketServer({ noServer: true });
+  const wsServer = wss;
 
   // H-05 fix: validate Origin header to prevent cross-origin WebSocket abuse.
   const ALLOWED_WS_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
@@ -150,13 +205,13 @@ function setupWebSocket(server: ViteDevServer): void {
         socket.destroy();
         return;
       }
-      wss!.handleUpgrade(request, socket, head, (ws) => {
-        wss!.emit('connection', ws, request);
+      wsServer.handleUpgrade(request, socket, head, (ws) => {
+        wsServer.emit('connection', ws, request);
       });
     }
   });
 
-  wss.on('connection', (ws, request) => {
+  wsServer.on('connection', (ws, request) => {
     logger.info({ message: 'WebSocket client connected' });
 
     ws.on('message', (data) => {
@@ -165,10 +220,9 @@ function setupWebSocket(server: ViteDevServer): void {
 
         if (message.type === 'subscribe' && message.runId) {
           // Subscribe to run updates
-          if (!wsClients.has(message.runId)) {
-            wsClients.set(message.runId, new Set());
-          }
-          wsClients.get(message.runId)!.add(ws);
+          const clients = wsClients.get(message.runId) ?? new Set<WebSocket>();
+          wsClients.set(message.runId, clients);
+          clients.add(ws);
 
           // Send current progress if run exists
           const run = activeRuns.get(message.runId);
@@ -267,6 +321,11 @@ export function viteAuditPlugin(): Plugin {
 
         const runId = generateRunId();
         const startedAt = new Date().toISOString();
+
+        // Populate activeRuns for WS progress tracking and in-memory status queries.
+        pruneActiveRuns();
+        activeRuns.set(runId, { runId, status: 'initiated', progress: 0, startedAt });
+
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
@@ -296,6 +355,21 @@ export function viteAuditPlugin(): Plugin {
 
         const runId = match[1];
 
+        // Check in-memory activeRuns first (in-progress runs not yet persisted to disk).
+        const activeRun = activeRuns.get(runId);
+        if (activeRun) {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({
+            ok: true,
+            data: {
+              runId: activeRun.runId,
+              status: activeRun.status,
+              progress: activeRun.progress
+            }
+          }));
+          return;
+        }
+
         // Try to read persisted report from VFS (written by StorageAdapter.saveReport)
         const reportFile = path.join(REPORTS_DIR, `audit-${runId}.json`);
         try {
@@ -311,7 +385,7 @@ export function viteAuditPlugin(): Plugin {
             }
           }));
         } catch {
-          // Report not on disk — audit may still be running client-side
+          // Report not on disk and not in activeRuns — unknown run
           res.statusCode = 404;
           res.setHeader('Content-Type', 'application/json');
           res.end(JSON.stringify({
@@ -331,8 +405,8 @@ export function viteAuditPlugin(): Plugin {
           return;
         }
 
-        // Extract runId from URL
-        const match = req.url?.match(/^\/api\/audit\/report\/([a-zA-Z0-9-]+)$/);
+        // Extract runId from URL (path is already stripped by middleware mount to /:runId).
+        const match = req.url?.match(/\/([a-zA-Z0-9-]+)$/);
         if (!match) {
           res.statusCode = 400;
           res.setHeader('Content-Type', 'application/json');
@@ -351,7 +425,23 @@ export function viteAuditPlugin(): Plugin {
           res.end(JSON.stringify({ ok: true, data: reportData }));
           return;
         } catch {
-          // Report not on disk — audit may still be running or runId is unknown
+          // Report not on disk -- check activeRuns for in-progress run data.
+        }
+
+        // P2-7: Fallback to activeRuns for in-progress runs not yet persisted to disk.
+        const activeRun = activeRuns.get(runId);
+        if (activeRun) {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({
+            ok: true,
+            data: {
+              runId: activeRun.runId,
+              status: activeRun.status,
+              progress: activeRun.progress,
+              startedAt: activeRun.startedAt,
+            }
+          }));
+          return;
         }
 
         res.statusCode = 404;
@@ -369,17 +459,67 @@ export function viteAuditPlugin(): Plugin {
         }
 
         const schedulerConfig = readSchedulerConfig();
+        const effectiveInterval = schedulerInterval;
+        const nextRun = calculateNextRun(lastRunTimestamp, effectiveInterval);
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({
           ok: true,
           data: {
             enabled: schedulerConfig.enabled,
             mode: schedulerConfig.enabled ? 'active' : 'disabled',
-            nextRun: null,
-            lastRun: null,
-            interval: schedulerConfig.interval ?? 'daily',
+            nextRun,
+            lastRun: lastRunTimestamp,
+            interval: effectiveInterval,
             scope: { type: 'mais', paths: ['.claude/'] }
           }
+        }));
+      });
+
+      // POST /api/audit/scheduler/run-now - Trigger immediate audit run
+      server.middlewares.use('/api/audit/scheduler/run-now', async (req, res) => {
+        if (req.method !== 'POST') {
+          res.statusCode = 405;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ ok: false, error: 'Method not allowed', correlation_id: getCorrelationId(req) }));
+          return;
+        }
+
+        // Prevent concurrent runs: check if any run is currently active
+        for (const [, run] of activeRuns) {
+          if (run.status === 'running' || run.status === 'initiated') {
+            res.statusCode = 429;
+            res.setHeader('Content-Type', 'application/json');
+            res.end(JSON.stringify({
+              ok: false,
+              error: 'An audit run is already active',
+              activeRunId: run.runId,
+              correlation_id: getCorrelationId(req)
+            }));
+            return;
+          }
+        }
+
+        pruneActiveRuns();
+
+        const runId = generateRunId();
+        const startedAt = new Date().toISOString();
+
+        activeRuns.set(runId, {
+          runId,
+          status: 'running',
+          progress: 0,
+          startedAt,
+        });
+
+        // P2-1: Record last run timestamp for scheduler status tracking.
+        lastRunTimestamp = startedAt;
+
+        logger.info({ message: 'Audit run-now triggered', runId });
+
+        res.setHeader('Content-Type', 'application/json');
+        res.end(JSON.stringify({
+          ok: true,
+          data: { success: true, runId, status: 'running', startedAt }
         }));
       });
 
@@ -423,6 +563,12 @@ export function viteAuditPlugin(): Plugin {
         }
 
         writeSchedulerConfig(validated.data);
+
+        // P2-1: Sync in-memory scheduler state with persisted config.
+        if (validated.data.interval) {
+          schedulerInterval = validated.data.interval;
+        }
+
         logger.info({ message: 'Scheduler config persisted' });
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify({ ok: true, data: validated.data }));

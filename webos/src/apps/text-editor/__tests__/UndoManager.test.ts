@@ -1,5 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { UndoManager } from '../UndoManager';
+import type { UndoEntry } from '../UndoManager';
+
+function expectUndoEntry(entry: UndoEntry | null): UndoEntry {
+  expect(entry).not.toBeNull();
+  return entry as UndoEntry;
+}
 
 describe('UndoManager', () => {
   let manager: UndoManager;
@@ -46,10 +52,9 @@ describe('UndoManager', () => {
       // We verify indirectly: redo returns entry with numeric timestamp
       manager.push('t', 0);
       manager.push('tx', 1);
-      const e = manager.undo();
-      expect(e).not.toBeNull();
-      expect(typeof e!.timestamp).toBe('number');
-      expect(e!.timestamp).toBeGreaterThanOrEqual(before);
+      const entry = expectUndoEntry(manager.undo());
+      expect(typeof entry.timestamp).toBe('number');
+      expect(entry.timestamp).toBeGreaterThanOrEqual(before);
     });
   });
 
@@ -66,20 +71,19 @@ describe('UndoManager', () => {
     it('should return the previous entry on undo', () => {
       manager.push('state0', 0);
       manager.push('state1', 1);
-      const entry = manager.undo();
-      expect(entry).not.toBeNull();
-      expect(entry!.text).toBe('state0');
-      expect(entry!.cursorPos).toBe(0);
+      const entry = expectUndoEntry(manager.undo());
+      expect(entry.text).toBe('state0');
+      expect(entry.cursorPos).toBe(0);
     });
 
     it('should decrement index on each undo', () => {
       manager.push('s0', 0);
       manager.push('s1', 1);
       manager.push('s2', 2);
-      const e1 = manager.undo();
-      const e2 = manager.undo();
-      expect(e1!.text).toBe('s1');
-      expect(e2!.text).toBe('s0');
+      const firstEntry = expectUndoEntry(manager.undo());
+      const secondEntry = expectUndoEntry(manager.undo());
+      expect(firstEntry.text).toBe('s1');
+      expect(secondEntry.text).toBe('s0');
       expect(manager.undo()).toBeNull(); // at bottom
     });
   });
@@ -98,10 +102,9 @@ describe('UndoManager', () => {
       manager.push('s0', 0);
       manager.push('s1', 1);
       manager.undo();
-      const entry = manager.redo();
-      expect(entry).not.toBeNull();
-      expect(entry!.text).toBe('s1');
-      expect(entry!.cursorPos).toBe(1);
+      const entry = expectUndoEntry(manager.redo());
+      expect(entry.text).toBe('s1');
+      expect(entry.cursorPos).toBe(1);
     });
 
     it('should allow undo/redo/undo cycle correctly', () => {
@@ -109,11 +112,11 @@ describe('UndoManager', () => {
       manager.push('ab', 2);
       manager.push('abc', 3);
 
-      expect(manager.undo()!.text).toBe('ab');  // index -> 1
-      expect(manager.undo()!.text).toBe('a');   // index -> 0
-      expect(manager.redo()!.text).toBe('ab');  // index -> 1
-      expect(manager.redo()!.text).toBe('abc'); // index -> 2
-      expect(manager.redo()).toBeNull();          // at top
+      expect(expectUndoEntry(manager.undo()).text).toBe('ab');  // index -> 1
+      expect(expectUndoEntry(manager.undo()).text).toBe('a');   // index -> 0
+      expect(expectUndoEntry(manager.redo()).text).toBe('ab');  // index -> 1
+      expect(expectUndoEntry(manager.redo()).text).toBe('abc'); // index -> 2
+      expect(manager.redo()).toBeNull(); // at top
     });
   });
 
@@ -126,8 +129,8 @@ describe('UndoManager', () => {
       manager.undo(); // index=0
       manager.push('branch', 99);
       expect(manager.canRedo()).toBe(false);
-      const entry = manager.undo();
-      expect(entry!.text).toBe('v0');
+      const entry = expectUndoEntry(manager.undo());
+      expect(entry.text).toBe('v0');
     });
 
     it('should not be able to redo v2 after branching from v1', () => {
@@ -200,7 +203,8 @@ describe('UndoManager', () => {
         bottom = manager.undo();
         count++;
       }
-      expect(bottom!.text).toBe('state1');
+      const bottomEntry = expectUndoEntry(bottom);
+      expect(bottomEntry.text).toBe('state1');
     });
 
     it('should keep currentIndex stable relative to stack after eviction', () => {

@@ -25,8 +25,9 @@
 
 <div>
   <div class="violations-header">
-    <h3>Violations ({violations.length})</h3>
-    <select bind:value={localFilter} class="filter-select">
+    <h3 id="violations-heading">Violations ({violations.length})</h3>
+    <label for="filter-violation-severity" class="sr-only">Filter by severity</label>
+    <select id="filter-violation-severity" bind:value={localFilter} class="filter-select" aria-labelledby="violations-heading">
       <option value="all">All severities</option>
       <option value="critical">Critical</option>
       <option value="high">High</option>

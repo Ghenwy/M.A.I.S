@@ -184,8 +184,8 @@ export function syncSessionOnMessageDone(
   const nextSessions = sessions.map((s, i) =>
     i === idx ? { ...s, claudeSessionId: event.sessionId, permissionMode } : s,
   );
-  if (tab && !tab.forkPending) {
-    tab.claudeSessionId = event.sessionId!;
+  if (tab && !tab.forkPending && event.sessionId) {
+    tab.claudeSessionId = event.sessionId;
   }
   return { sessions: nextSessions, tabs: nextTabs };
 }

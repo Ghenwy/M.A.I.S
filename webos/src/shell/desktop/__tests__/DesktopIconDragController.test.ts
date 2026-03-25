@@ -4,6 +4,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { DesktopIconDragController } from '../DesktopIconDragController';
+import type { DesktopConfigService } from '../DesktopConfigService';
 
 vi.mock('../DesktopConfigService', () => ({
   desktopConfigService: {
@@ -14,10 +15,16 @@ vi.mock('../DesktopConfigService', () => ({
 }));
 
 describe('DesktopIconDragController', () => {
+  type MockDesktopConfigService = {
+    isSnapToGrid: (() => boolean) & ReturnType<typeof vi.fn>;
+    getGridSize: (() => number) & ReturnType<typeof vi.fn>;
+    setIconPosition: ((appId: string, x: number, y: number) => Promise<unknown>) & ReturnType<typeof vi.fn>;
+  };
+
   let controller: DesktopIconDragController;
   let containerEl: HTMLElement;
   let iconEl: HTMLElement;
-  let mockConfigService: any;
+  let mockConfigService: MockDesktopConfigService;
 
   beforeEach(async () => {
     // Arrange: setup DOM
@@ -35,8 +42,8 @@ describe('DesktopIconDragController', () => {
     iconEl.style.top = '100px';
     containerEl.appendChild(iconEl);
 
-    mockConfigService = (await vi.importMock('../DesktopConfigService')).desktopConfigService;
-    controller = new DesktopIconDragController(containerEl, mockConfigService);
+    mockConfigService = (await vi.importMock('../DesktopConfigService')).desktopConfigService as MockDesktopConfigService;
+    controller = new DesktopIconDragController(containerEl, mockConfigService as unknown as DesktopConfigService);
   });
 
   afterEach(() => {
@@ -53,7 +60,7 @@ describe('DesktopIconDragController', () => {
 
     it('should store container reference', () => {
       // Arrange
-      const newController = new DesktopIconDragController(containerEl, mockConfigService);
+      const newController = new DesktopIconDragController(containerEl, mockConfigService as unknown as DesktopConfigService);
 
       // Assert
       expect(newController).toBeDefined();

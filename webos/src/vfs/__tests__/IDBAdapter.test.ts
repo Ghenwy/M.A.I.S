@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import { IDBAdapter } from '../IDBAdapter';
+import type { FSResult, FSEntry } from '../types';
 
 function textToBytes(s: string): Uint8Array {
   return new TextEncoder().encode(s);
@@ -14,6 +15,24 @@ function textToBytes(s: string): Uint8Array {
 function bytesToText(b: Uint8Array): string {
   return new TextDecoder().decode(b);
 }
+
+function expectSuccessData<T>(result: FSResult<T>): T {
+  expect(result.ok).toBe(true);
+  expect(result.data).toBeDefined();
+  return result.data as T;
+}
+
+type InitializableAdapter = IDBAdapter & {
+  initialize(): Promise<void>;
+};
+
+type WritableIdbAdapter = {
+  idbPut(item: { path: string }): Promise<void>;
+};
+
+type ListableIdbAdapter = {
+  idbGetAll<T>(): Promise<T[]>;
+};
 
 describe('IDBAdapter', () => {
   let adapter: IDBAdapter;
@@ -37,8 +56,7 @@ describe('IDBAdapter', () => {
       expect(writeResult.ok).toBe(true);
 
       const readResult = await adapter.read('/idb-test.txt');
-      expect(readResult.ok).toBe(true);
-      expect(bytesToText(readResult.data!)).toBe('Hello, IDB!');
+      expect(bytesToText(expectSuccessData(readResult))).toBe('Hello, IDB!');
     });
 
     it('should return NOT_FOUND for missing path', async () => {
@@ -52,8 +70,7 @@ describe('IDBAdapter', () => {
       await adapter.write('/binary.dat', data);
 
       const result = await adapter.read('/binary.dat');
-      expect(result.ok).toBe(true);
-      expect(Array.from(result.data!)).toEqual([10, 20, 30, 200, 255]);
+      expect(Array.from(expectSuccessData(result))).toEqual([10, 20, 30, 200, 255]);
     });
 
     it('should overwrite existing entry on second write', async () => {
@@ -61,8 +78,7 @@ describe('IDBAdapter', () => {
       await adapter.write('/multi-write.txt', textToBytes('second'));
 
       const result = await adapter.read('/multi-write.txt');
-      expect(result.ok).toBe(true);
-      expect(bytesToText(result.data!)).toBe('second');
+      expect(bytesToText(expectSuccessData(result))).toBe('second');
     });
   });
 
@@ -93,8 +109,7 @@ describe('IDBAdapter', () => {
       await adapter.write('/idb-other/z.txt', textToBytes('z'));
 
       const result = await adapter.list('/idb-docs');
-      expect(result.ok).toBe(true);
-      const names = result.data!.map(e => e.name).sort();
+      const names = expectSuccessData<FSEntry[]>(result).map((entry) => entry.name).sort();
       expect(names).toEqual(['x.txt', 'y.txt']);
     });
 
@@ -138,7 +153,9 @@ describe('IDBAdapter', () => {
   describe('error handling', () => {
     it('should report ok:false when initialize throws', async () => {
       const freshAdapter = new IDBAdapter();
-      vi.spyOn(freshAdapter as any, 'initialize').mockRejectedValue(new Error('IDB open failed'));
+      vi.spyOn(freshAdapter as InitializableAdapter, 'initialize').mockRejectedValue(
+        new Error('IDB open failed')
+      );
 
       const result = await freshAdapter.read('/test.txt');
       expect(result.ok).toBe(false);
@@ -146,7 +163,10 @@ describe('IDBAdapter', () => {
     });
 
     it('should handle write failure gracefully', async () => {
-      vi.spyOn(adapter as any, 'idbPut').mockRejectedValue(new Error('disk full'));
+      const writableAdapter = adapter as unknown as WritableIdbAdapter;
+      writableAdapter.idbPut = vi.fn(async () => {
+        throw new Error('disk full');
+      });
 
       const result = await adapter.write('/fail.txt', textToBytes('data'));
       expect(result.ok).toBe(false);
@@ -154,7 +174,10 @@ describe('IDBAdapter', () => {
     });
 
     it('should handle list failure gracefully', async () => {
-      vi.spyOn(adapter as any, 'idbGetAll').mockRejectedValue(new Error('IDB corrupted'));
+      const listableAdapter = adapter as unknown as ListableIdbAdapter;
+      listableAdapter.idbGetAll = vi.fn(async () => {
+        throw new Error('IDB corrupted');
+      });
 
       const result = await adapter.list('/');
       expect(result.ok).toBe(false);

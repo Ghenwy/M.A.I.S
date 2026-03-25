@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { revealDock } from './helpers/dock';
 
 /**
  * E2E Screen Reader Compatibility Tests (WEBOS-HARD-603)
@@ -9,13 +10,6 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = '/';
 const BOOT_WAIT = 2000;
-
-// Helper: Reveal dock by moving mouse to bottom edge
-async function revealDock(page: Page) {
-  const viewport = page.viewportSize()!;
-  await page.mouse.move(viewport.width / 2, viewport.height - 2);
-  await page.waitForTimeout(500);
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto(BASE_URL);
@@ -80,24 +74,20 @@ test.describe('Screen Reader - Dock Buttons', () => {
   test('Dock button announces app name', async ({ page }) => {
     await revealDock(page);
 
-    const dockButton = page.locator('button:has-text("Launch Terminal")').first();
+    const dockButton = page.locator('#os-dock-container [data-app-id="terminal"]').first();
     await expect(dockButton).toBeVisible();
 
-    // Check that button text is visible and used as accessible name
-    const buttonText = await dockButton.textContent();
-    expect(buttonText).toBeTruthy();
-    expect(buttonText?.length).toBeGreaterThan(0);
-    expect(buttonText).toContain('Terminal');
+    const ariaLabel = await dockButton.getAttribute('aria-label');
+    expect(ariaLabel).toBe('Launch Terminal');
   });
 
   test('Dock button has button role', async ({ page }) => {
     await revealDock(page);
 
-    const dockButton = page.locator('button:has-text("Launch Terminal")').first();
+    const dockButton = page.locator('#os-dock-container [data-app-id="terminal"]').first();
 
-    // Verify it's a button
-    const tagName = await dockButton.evaluate(el => el.tagName);
-    expect(tagName.toLowerCase()).toBe('button');
+    const role = await dockButton.getAttribute('role');
+    expect(role).toBe('button');
   });
 });
 
@@ -220,8 +210,8 @@ test.describe('Screen Reader - Semantic HTML', () => {
   test('Navigation landmarks are present', async ({ page }) => {
     await revealDock(page);
 
-    // Dock functions as navigation - check for buttons
-    const navButtons = page.locator('button:has-text("Launch")');
+    // Dock functions as navigation - check for button-role launchers.
+    const navButtons = page.locator('#os-dock-container [role="button"][aria-label^="Launch "]');
     const count = await navButtons.count();
     expect(count).toBeGreaterThan(0);
   });

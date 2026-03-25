@@ -141,7 +141,7 @@ describe('Auth Matrix — route classification', () => {
   it('should flag /api/system/mais-root as protected (C-08 — no server path exposure)', () => {
     const route = AUTH_MATRIX.find(r => r.endpoint === '/api/system/mais-root');
     expect(route).toBeDefined();
-    expect(route!.auth).toBe(true);
+    expect(route?.auth).toBe(true);
   });
 });
 

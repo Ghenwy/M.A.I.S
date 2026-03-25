@@ -1,5 +1,7 @@
 <script lang="ts">
+  import type { EventBus } from '../../../ipc/types';
   import type { PanelId } from '../domain/dashboard/types';
+  import type { SvelteComponentModule } from '../domain/dashboard/types';
   import { getPanelLayoutClass } from '../domain/dashboard';
   import TabContent from './TabContent.svelte';
   import TierDonut from '../widgets/TierDonut.svelte';
@@ -9,8 +11,8 @@
 
   interface Props {
     activePanel: PanelId;
-    panelPromises: Record<string, Promise<any>>;
-    bus: any;
+    panelPromises: Record<string, Promise<SvelteComponentModule>>;
+    bus: EventBus;
     windowId?: string;
   }
 
