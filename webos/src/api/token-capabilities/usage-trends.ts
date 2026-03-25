@@ -53,7 +53,8 @@ function aggregateTrendRows(rows: RawTrendRow[]): TrendPoint[] {
 
 export async function handleUsageTrends(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    const url = new URL(req.url, `http://${req.headers.host}`);
+    const host = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host;
+    const url = new URL(req.url ?? '/', `http://${host ?? 'localhost'}`);
     const period = url.searchParams.get('period') || '7d';
     const validated = usageTrendsSchema.safeParse({ period });
     if (!validated.success) {

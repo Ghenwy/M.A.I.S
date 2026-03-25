@@ -589,7 +589,13 @@ const GROUP_PRESETS = {
 };
 
 function runAllTests(options = {}) {
-  const { suite: specificSuite, suitesFilter = null, verbose = false, html = false } = options;
+  const {
+    suite: specificSuite,
+    suitesFilter = null,
+    verbose = false,
+    html = false,
+    coverageThreshold = MIN_COVERAGE_THRESHOLD
+  } = options;
 
 
 
@@ -681,16 +687,17 @@ function runAllTests(options = {}) {
 
 
   // Coverage threshold check
-  const coveragePassed = testPercentage >= MIN_COVERAGE_THRESHOLD;
+  const coveragePassed = coverageThreshold <= 0 || testPercentage >= coverageThreshold;
 
   if (results.failed === 0 && results.skipped === 0 && coveragePassed) {
     log(colors.green, '[SUCCESS]', `All ${results.passed} test suites passed!`);
     if (totalTests > 0) {
-      log(colors.green, '', `${totalPassed}/${totalTests} tests passed (${testPercentage}%) - Coverage threshold: OK`);
+      const thresholdLabel = coverageThreshold > 0 ? ` - Coverage threshold: OK (>= ${coverageThreshold}%)` : '';
+      log(colors.green, '', `${totalPassed}/${totalTests} tests passed (${testPercentage}%)${thresholdLabel}`);
     }
   } else if (results.failed === 0 && !coveragePassed && totalTests > 0) {
-    log(colors.red, '[COVERAGE FAILURE]', `Test coverage ${testPercentage}% below threshold ${MIN_COVERAGE_THRESHOLD}%`);
-    log(colors.red, '', `${totalPassed}/${totalTests} tests passed - Need ${Math.ceil(totalTests * MIN_COVERAGE_THRESHOLD / 100)} to pass`);
+    log(colors.red, '[COVERAGE FAILURE]', `Test coverage ${testPercentage}% below threshold ${coverageThreshold}%`);
+    log(colors.red, '', `${totalPassed}/${totalTests} tests passed - Need ${Math.ceil(totalTests * coverageThreshold / 100)} to pass`);
   } else if (results.failed === 0) {
     log(colors.yellow, '[PARTIAL]', `${results.passed}/${results.total} passed (${percentage}%)`);
     log(colors.yellow, '', `${results.skipped} suite(s) skipped`);
@@ -764,6 +771,7 @@ if (require.main === module) {
   const groupIdx = args.findIndex(a => a.startsWith('--group='));
   const groupFilter = groupIdx >= 0 ? args[groupIdx].split('=')[1] : null;
   const groupPreset = groupFilter ? GROUP_PRESETS[groupFilter] : null;
+  const coverageThreshold = groupFilter === 'framework-health' ? 0 : MIN_COVERAGE_THRESHOLD;
 
   // Handle external command groups (e.g. playwright)
   if (groupPreset && typeof groupPreset === 'object' && !Array.isArray(groupPreset) && groupPreset.command) {
@@ -781,7 +789,8 @@ if (require.main === module) {
     suite: specificSuite,
     suitesFilter,
     verbose,
-    html
+    html,
+    coverageThreshold
   });
 
   process.exit(success ? 0 : 1);

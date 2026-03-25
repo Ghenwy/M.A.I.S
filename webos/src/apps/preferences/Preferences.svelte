@@ -69,7 +69,11 @@
 
   function onFontSizeInput(value: number) {
     if (fontSizeDebounce) clearTimeout(fontSizeDebounce);
-    fontSizeDebounce = setTimeout(() => SettingsService.set('fontSize', value).catch(() => {}), 300);
+    fontSizeDebounce = setTimeout(() => {
+      SettingsService.set('fontSize', value).catch((error: unknown) => {
+        console.warn('[Preferences] Failed to persist font size', error);
+      });
+    }, 300);
   }
 
   async function toggleSound() {
@@ -78,7 +82,11 @@
 
   function onSoundVolumeInput(value: number) {
     if (soundVolumeDebounce) clearTimeout(soundVolumeDebounce);
-    soundVolumeDebounce = setTimeout(() => SettingsService.set('soundVolume', value).catch(() => {}), 300);
+    soundVolumeDebounce = setTimeout(() => {
+      SettingsService.set('soundVolume', value).catch((error: unknown) => {
+        console.warn('[Preferences] Failed to persist sound volume', error);
+      });
+    }, 300);
   }
 
   async function setDockPosition(pos: 'bottom' | 'left' | 'right') {

@@ -1,6 +1,6 @@
 import * as os from 'node:os';
 import type { RequestContext } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
+import { capabilityError, type CapabilityError } from '../_shared/errors';
 import { parseBody } from '../_shared/http';
 import { ensurePathAllowed } from '../filesystem-read/policy';
 import { shellExecSchema } from './schema';
@@ -21,7 +21,18 @@ export function normalizeShellArgs(args?: string | string[]): string[] {
   return args.split('\x00').filter(Boolean);
 }
 
-export async function validateShellRequest(ctx: RequestContext) {
+export interface ValidShellRequest {
+  cmd: string;
+  args: string[];
+  cwd: string;
+  sessionId?: string;
+}
+
+export type ShellValidationResult =
+  | { data: ValidShellRequest }
+  | { error: CapabilityError };
+
+export async function validateShellRequest(ctx: RequestContext): Promise<ShellValidationResult> {
   const body = await parseBody(ctx.req);
   const parsed = shellExecSchema.safeParse(body);
   if (!parsed.success) {

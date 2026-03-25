@@ -12,5 +12,6 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "src/server/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts", "src/shared/**/*.ts"]
+  "include": ["vite.config.ts", "src/server/**/*.ts", "src/api/**/*.ts", "src/lib/persistence/**/*.ts", "src/shared/**/*.ts"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.spec.ts", "src/**/__tests__/**"]
 }

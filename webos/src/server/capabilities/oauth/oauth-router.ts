@@ -134,7 +134,10 @@ export function createOAuthRouter(config: OAuthServerConfig): Router {
   const router = Router();
   router.use((req: OAuthRequest, _res: Response, next: NextFunction) => {
     // Attach correlation ID for all OAuth requests
-    req.correlationId = req.headers['x-correlation-id'] || crypto.randomUUID();
+    const correlationHeader = req.headers['x-correlation-id'];
+    req.correlationId = typeof correlationHeader === 'string'
+      ? correlationHeader
+      : correlationHeader?.[0] ?? crypto.randomUUID();
     next();
   });
 

@@ -16,7 +16,8 @@ type FileAgeRecord = {
 
 export async function handleFileAges(req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {
-    const url = new URL(req.url, `http://${req.headers.host}`);
+    const host = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host;
+    const url = new URL(req.url ?? '/', `http://${host ?? 'localhost'}`);
     const directory = url.searchParams.get('directory') || '.claude/';
     const validated = fileAgesSchema.safeParse({ directory });
     if (!validated.success) {

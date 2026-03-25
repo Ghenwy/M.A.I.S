@@ -44,13 +44,21 @@ export async function getSystemMetrics(): Promise<Result<SystemMetrics>> {
   let diskUsed = 0;
   let diskTotal = 0;
   try {
-    const { execSync } = await import('node:child_process');
-    const dfOutput = execSync('df -B1 / 2>/dev/null', { encoding: 'utf-8' });
+    const { execFile } = await import('node:child_process');
+    const dfOutput = await new Promise<string>((resolve, reject) => {
+      execFile('df', ['-B1', '/'], { encoding: 'utf-8', timeout: 5_000 }, (error, stdout) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(stdout);
+      });
+    });
     const lines = dfOutput.trim().split('\n');
     if (lines.length >= 2) {
       const parts = lines[1].split(/\s+/);
-      diskTotal = parseInt(parts[1], 10) || 0;
-      diskUsed = parseInt(parts[2], 10) || 0;
+      diskTotal = parseInt(parts[1] ?? '0', 10) || 0;
+      diskUsed = parseInt(parts[2] ?? '0', 10) || 0;
     }
   } catch {
     // ignore disk info failures

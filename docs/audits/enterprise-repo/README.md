@@ -12,15 +12,11 @@ Execution roadmap: [remediation-10-sprints.md](/home/eco-user/projects/M.A.I.S/d
 
 ## Executive Verdict
 
-Current state is improved but not yet enterprise sign-off ready.
+Current state must be read from the regenerated census, not from hardcoded numbers in this README.
 
-- `webos` is materially safer than baseline: privileged routes now require JWT or trusted-local access, GitHub POSTs share the same CSRF contract as the rest of the control plane, the generic `bash` escape hatch is removed from `/api/shell/exec`, and `svelte-check` is now `0 errors / 81 warnings`.
-- `agent-lab` is materially safer than baseline: `/ws/terminal` and privileged mutations now default-deny for non-loopback requests, the client migrated to `/api/v2`, SSE types are explicit, pipeline execution no longer shells out through interpolated strings, and `npm run check` plus `npm test` are green.
-- The repository is still blocked on enterprise sign-off by four hard items:
-  - `agent-lab` still has `1 high + 1 moderate` dependency vulnerability in `npm audit`.
-  - `agent-lab` Playwright/E2E smoke is not green after the `/api/v2` migration.
-  - `webos` lint remains far from gateable: `390 errors / 344 warnings` in the fresh JSON baseline.
-  - `.claude` remains a mixed runtime/doc/artifact surface with truth drift risk unless regenerated from CI.
+- `webos`, `agent-lab`, and `.claude` have gone through multiple hardening and remediation waves.
+- Point-in-time counts, warning totals, and gate status are intentionally delegated to the live SOT and fresh evidence.
+- Use [product-degradation-census.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/product-degradation-census.md) for the current repository truth.
 
 ## Truth Hierarchy
 
@@ -39,17 +35,9 @@ Operational rule:
 
 | Gate | Status | Evidence |
 |---|---|---|
-| `webos npm run check` | PASS | `0 errors / 81 warnings` |
-| `webos lint baseline` | FAIL | `390 errors / 344 warnings` |
-| `webos shell policy tests` | PASS | `25/25 tests` |
-| `webos StorageAdapter regression` | PASS | `34/34 tests` |
-| `webos npm audit --audit-level=high` | PASS | `0 vulnerabilities` |
-| `agent-lab npm run check` | PASS | `0 errors / 0 warnings` |
-| `agent-lab npm test` | PASS | `18 files / 256 tests` |
-| `agent-lab npm audit --audit-level=high` | FAIL | `1 high / 1 moderate` |
-| `agent-lab Playwright E2E` | FAILING BASELINE | post-migration expectation drift |
-
-See [evidence/2026-03-23-baseline.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/evidence/2026-03-23-baseline.md).
+| Live source of truth | LIVE | [product-degradation-census.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/product-degradation-census.md) |
+| Fresh evidence manifest | LIVE | `docs/audits/enterprise-repo/evidence/product-census-runs/<timestamp>/manifest.json` |
+| Historical baseline snapshot | ARCHIVAL | [evidence/2026-03-23-baseline.md](/home/eco-user/projects/M.A.I.S/docs/audits/enterprise-repo/evidence/2026-03-23-baseline.md) |
 
 ## Closed In This Iteration
 
@@ -66,32 +54,10 @@ See [evidence/2026-03-23-baseline.md](/home/eco-user/projects/M.A.I.S/docs/audit
 
 ## Remaining Blockers
 
-### P0
+See the current P0/P1/P2/P3 list in the live census.
 
-- `validated-live` `agent-lab` supply-chain vulnerability remains open.
-  - Evidence: `npm audit --audit-level=high --json`
-  - Packages: `undici` high, `devalue` moderate
-  - Consequence: security workflow should stay red until remediated
-
-- `validated-live` `agent-lab` E2E suite is not stable after the v2 migration and terminal hardening.
-  - Current drift: row counts, ordering assumptions, duplicated terminal banner, visibility/click assertions
-  - Consequence: enterprise gate cannot claim release readiness
-
-### P1
-
-- `validated-live` `webos` lint is still not gateable.
-  - Parser support for `.svelte` was corrected in `eslint.config.js`
-  - Remaining debt is real code/test debt, not just config noise
-
-- `validated-static` `webos` still runs privileged control-plane concerns inside Vite plugins.
-  - This is acceptable only as a transitional local adapter
-  - Enterprise target remains a dedicated backend service
-
-- `validated-static` `mais-audit` still lacks the fully explicit "Full Project" scope descriptor promised by the master plan.
-  - Existing default scope logic remains narrower than the final target model
-
-- `validated-static` `.claude` mixes runtime code, generated evidence, research, templates, inventories, and historical reports in one tree.
-  - This invites stale claims and accidental SOT confusion
+- This README is intentionally stable and narrative-only.
+- Severity, counts, open findings, and gate status belong to the generated SOT.
 
 ## Delivery Map
 

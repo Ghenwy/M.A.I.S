@@ -52,7 +52,9 @@ export function contextMenuDelete(entry: FSEntry, deps: ContextMenuDeps): void {
 
 export function contextMenuCopyPath(entry: FSEntry, bus: EventBus): string {
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(entry.path).catch(() => {});
+    navigator.clipboard.writeText(entry.path).catch((error) => {
+      console.warn('[ContextMenuActions] Failed to copy path to clipboard', error);
+    });
   }
   bus.emit('notification:show', { id: `copy-${Date.now()}`, title: 'Path copied', message: entry.path, type: 'info' });
   return entry.path;
