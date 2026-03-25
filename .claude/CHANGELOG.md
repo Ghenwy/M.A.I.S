@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-25 09:53 UTC                                                                   Total Commits: 695  
+|  Generated: 2026-03-25 14:23 UTC                                                                   Total Commits: 701  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 695 commits | 230 features | 204 fixes | Last: 25 mar 2026
+[R] 701 commits | 232 features | 205 fixes | Last: 25 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    60 commits  (8.6/day)
-|     Last 30d:  648 commits  (21.6/day)
-|     Last 90d:  695 commits  (7.7/day)
+|     Last 7d:    66 commits  (9.4/day)
+|     Last 30d:  654 commits  (21.8/day)
+|     Last 90d:  701 commits  (7.8/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (13)
+|   [*] NEW (15)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -41,8 +41,10 @@
 |   [283395fe] 24/03 - feat(maistack/permissions): persist permissionMode to disk + E2E test suite
 |   [93863135] 24/03 - feat(maistack): update GLM model catalog to GLM-5-Turbo
 |   [f9bffbde] 24/03 - feat(setup): add pnpm workspace scaffolding to mais-start
+|   [68c96277] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
+|   [4f8e1c93] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
 |
-|   [!] FIX (20)
+|   [!] FIX (21)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -64,6 +66,7 @@
 |   [a5bc5f8a] 24/03 - fix(webos): reduce sprint 7 idb adapter lint debt
 |   [f40f9ec0] 25/03 - fix(webos): finish sprint 8 and 9 quality cleanup
 |   [accfa6d6] 25/03 - fix(webos): add terminal fallback when node-pty is unavailable
+|   [89f09440] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -97,15 +100,18 @@
 |   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
 |   [24f44fe1] 25/03 - test(webos): stabilize remaining e2e session and terminal specs
 |
-|   [~] CHORE (3)
+|   [~] CHORE (5)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
 |   [852694e5] 25/03 - chore(claude): resync policy portfolio contracts
+|   [fb2eccd9] 25/03 - chore(repo): close final census findings
+|   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
 |
-|   [=] OTHER (1)
+|   [=] OTHER (2)
 |   ------------------------------------------------------------------------
 |   [251d36e8] 23/03 - fix
+|   [b55e6e70] 25/03 - Merge pull request #132 from Ghenwy/feature/fixes_y_mejoras
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
@@ -201,7 +207,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 208/1000
+|                                   Auto-generated from git log | Lines: 214/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

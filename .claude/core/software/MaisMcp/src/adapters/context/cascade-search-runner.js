@@ -40,7 +40,22 @@ function main() {
     return;
   }
 
-  const rawResults = cascadeSearch.searchModules(query);
+  // Try full phrase first; if no results, fall back to per-token union search
+  let rawResults = cascadeSearch.searchModules(query);
+
+  if (rawResults.length === 0) {
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(t => t.length > 2);
+    const seen = new Set();
+    for (const token of tokens) {
+      const tokenResults = cascadeSearch.searchModules(token);
+      for (const r of tokenResults) {
+        if (!seen.has(r.module)) {
+          seen.add(r.module);
+          rawResults.push(r);
+        }
+      }
+    }
+  }
 
   const slicedResults = rawResults.slice(0, limit);
 
