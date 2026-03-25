@@ -53,16 +53,63 @@ function buildArgs(options) {
  * @param {object} parsed - Raw JSON from framework-health.js
  * @returns {{ score: number, grade: string, findings: object[] }}
  */
-function mapHealthResult(parsed) {
-  const score = parsed.score || parsed.health_score || 0;
-  const grade = parsed.grade || 'UNKNOWN';
-  const findings = parsed.findings || parsed.checks || [];
+function deriveScore(gateStatus, byPriority) {
+  if (gateStatus !== 'PASS') {
+    const p0deduct = (byPriority.P0 || 0) * 20;
+    const p1deduct = (byPriority.P1 || 0) * 10;
+    return Math.max(0, 40 - p0deduct - p1deduct);
+  }
+  const p2deduct = (byPriority.P2 || 0) * 5;
+  const p3deduct = (byPriority.P3 || 0) * 2;
+  return Math.max(60, 100 - p2deduct - p3deduct);
+}
 
-  return {
-    score: typeof score === 'number' ? score : 0,
-    grade: typeof grade === 'string' ? grade : 'UNKNOWN',
-    findings: Array.isArray(findings) ? findings : []
-  };
+function deriveGrade(score) {
+  if (score >= 90) return 'A';
+  if (score >= 80) return 'B';
+  if (score >= 70) return 'C';
+  if (score >= 60) return 'D';
+  return 'F';
+}
+
+function extractFindings(results) {
+  const findings = [];
+  if (!results || typeof results !== 'object') return findings;
+
+  for (const checkName of Object.keys(results)) {
+    const checkResult = results[checkName];
+    const issues = checkResult.issues || [];
+
+    for (const issue of issues) {
+      findings.push(Object.assign({ source: checkName }, issue));
+    }
+
+    const orphanCount = checkResult.summary && checkResult.summary.orphan_count;
+    if (orphanCount > 0) {
+      findings.push({
+        source: checkName,
+        code: 'SCRIPTS-ORPHAN-DETECTED',
+        severity: 'MEDIUM',
+        priority: 'P2',
+        message: `${orphanCount} orphan scripts detected`,
+        details: { orphan_count: orphanCount }
+      });
+    }
+  }
+
+  return findings;
+}
+
+function mapHealthResult(parsed) {
+  // framework-health.js outputs: { gate: { status, reason }, summary: { by_priority }, results: {...} }
+  const gateStatus = (parsed.gate && parsed.gate.status) || 'UNKNOWN';
+  const byPriority = (parsed.summary && parsed.summary.by_priority) || {};
+
+  const score = deriveScore(gateStatus, byPriority);
+  const grade = deriveGrade(score);
+  const findings = extractFindings(parsed.results);
+
+  return { score, grade, findings };
 }
 
 class HealthAdapter {
