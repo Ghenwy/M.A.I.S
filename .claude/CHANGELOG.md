@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-25 22:16 UTC                                                                   Total Commits: 631  
+|  Generated: 2026-03-26 01:01 UTC                                                                   Total Commits: 632  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 631 commits | 211 features | 178 fixes | Last: 25 mar 2026
+[R] 632 commits | 211 features | 178 fixes | Last: 25 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    72 commits  (10.3/day)
-|     Last 30d:  584 commits  (19.5/day)
-|     Last 90d:  631 commits  (7.0/day)
+|     Last 7d:    73 commits  (10.4/day)
+|     Last 30d:  585 commits  (19.5/day)
+|     Last 90d:  632 commits  (7.0/day)
 |
 +======================================================================================================================
 
@@ -105,7 +105,7 @@
 |   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
 |   [24f44fe1] 25/03 - test(webos): stabilize remaining e2e session and terminal specs
 |
-|   [~] CHORE (6)
+|   [~] CHORE (7)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
@@ -113,6 +113,7 @@
 |   [fb2eccd9] 25/03 - chore(repo): close final census findings
 |   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
 |   [28d09216] 25/03 - chore(changelog): update CHANGELOG + skills index post mcpEvolution fixes
+|   [945c5ec7] 25/03 - chore(maisrag): update CHANGELOG, skills index + add PRD spec artifact
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -212,7 +213,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 219/1000
+|                                   Auto-generated from git log | Lines: 220/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
