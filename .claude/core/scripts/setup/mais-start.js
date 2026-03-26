@@ -14,8 +14,10 @@
  *   node mais-start.js --wizard             # Interactive first-run wizard
  *
  * Extracted modules (LOC gate compliance AP-TECH-002):
- *   mais-installer.js  -- npm/dirs/memory/settings/self-heal methods
- *   mais-validator.js  -- preflight checks, health scoring, validation tests
+ *   mais-installer.js         -- npm/dirs/memory/settings/self-heal methods
+ *   mais-validator.js         -- preflight checks, health scoring, validation tests
+ *   mais-maisrag-checker.js   -- MaisRag detection, validation, install survey
+ *   mais-maisrag-installer.js -- MaisRag survey UI and asset installation
  */
 
 const fs = require('fs');
@@ -123,10 +125,11 @@ class MaisInitializer {
       files: { created: [], existing: [], failed: [] },
       checks: { passed: [], warnings: [], errors: [] }
     };
-    // Mix in installer, validator, and cascade checker methods
+    // Mix in installer, validator, cascade checker, and MaisRag checker methods
     require('./mais-installer').applyTo(this, MIXIN_DEPS);
     require('./mais-validator').applyTo(this, MIXIN_DEPS);
     require('./mais-cascade-checker').applyTo(this, MIXIN_DEPS);
+    require('./mais-maisrag-checker').applyTo(this, MIXIN_DEPS);
   }
 
   get errors() { return this.results.checks.errors; }
@@ -322,6 +325,7 @@ class MaisInitializer {
     this.checkCascadeIntegrity();
     this.checkSettingsHooksDrift();
     this.checkSubprojectCLAUDEFiles();
+    await this.checkMaisRag();
     if (mode === 'full' || mode === 'fix') {
       this.reconcileHooks();
       this.regenerateCascadeArtifacts();
@@ -365,6 +369,7 @@ Usage:
   node mais-start.js --fix                Fix missing items + validation
   node mais-start.js --repair <component> Repair: npm|dirs|memory|settings|webos|all
   node mais-start.js --wizard             Interactive first-run wizard
+  node mais-start.js --rag               MaisRag check/install only
 
 Run after cloning or updating MAIS+ Framework.
 `);
@@ -383,6 +388,14 @@ Run after cloning or updating MAIS+ Framework.
   if (args.includes('--wizard')) {
     const code = await initializer.runWizard();
     process.exit(code);
+  }
+
+  if (args.includes('--rag')) {
+    await initializer.checkMaisRag({ forceInteractive: true });
+    const ragScore = initializer._maisragScore !== undefined ? initializer._maisragScore : 100;
+    const ragLabel = ragScore >= 100 ? 'HEALTHY' : ragScore >= 70 ? 'PARTIAL' : 'NOT INSTALLED';
+    console.log(`\n  MaisRag: ${ragLabel} (${ragScore}/100)\n`);
+    process.exit(ragScore >= 70 ? 0 : 1);
   }
 
   // Auto-detect first run (TTY only)

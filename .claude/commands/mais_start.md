@@ -49,6 +49,7 @@ a human-friendly error with download link and exits. All other dependencies
 | `--fix` | flag | - | Fix missing items + validation tests |
 | `--repair <component>` | flag+arg | all | Repair: npm / dirs / memory / settings / webos / cascade / hooks / all |
 | `--wizard` | flag | - | Interactive first-run wizard |
+| `--rag` | flag | - | MaisRag check/install only (interactive survey if maisrag/ present) |
 
 ### Outputs
 
@@ -145,6 +146,21 @@ Checks all 8 sub-CLAUDE.md files in the Claude Cascade:
 - Missing event type in local = warning (START-HOOKS-001). Hook script not found on disk = error.
 - In `full`/`fix` mode: auto-reconciles missing hooks from template (atomic write with backup).
 - In `full`/`fix` mode: regenerates `context_tree.json` and invalidates `cascade-cache.json`.
+
+### PASO 3.8: MaisRag Detection and Installation
+
+Conditional -- runs when `maisrag/` subproject exists in the project root:
+
+- **Absent** (`maisrag/` not found): score 100% (N/A). No action.
+- **Installed** (agents + skills in `.claude/`): validates all 5 agents, 3 skill dirs, SKILL.md files, yaml-io.js path, and `mais_rag` section in settings.local.json.
+- **Not installed** (maisrag/ present but agents/skills missing):
+  - In TTY mode: launches interactive survey with 4 options (Install / Skip / File List / Custom Config).
+  - In non-TTY mode: logs warning, sets score 30.
+  - On install: copies 5 agents + 3 skills (11 scripts + SKILL.md each), fixes yaml-io.js schema path, creates ESM package.json per scripts dir, creates node_modules symlink to maisrag/node_modules, and updates settings.
+
+**Flag `--rag`**: runs ONLY this PASO with `forceInteractive=true`, prints MaisRag health, exits.
+
+**Health contribution**: 5 points in the health score (new component, replaces -1 from npm/memory/preflight/webos/cascade).
 
 ### PASO 4: Preflight Checks
 
