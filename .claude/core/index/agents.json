@@ -1,11 +1,11 @@
 {
-  "generated": "2026-03-16T07:39:46.990Z",
+  "generated": "2026-03-26T01:10:58.146Z",
   "version": "3.0.0",
-  "totalAgents": 35,
+  "totalAgents": 40,
   "summary": {
     "orchestrators": 8,
     "legion": 0,
-    "specialists": 27,
+    "specialists": 32,
     "byTier": {
       "challenger": 1,
       "master": 7,
@@ -25,7 +25,7 @@
     },
     "byPrimaryScope": {
       "backend": 5,
-      "orchestration": 1,
+      "orchestration": 6,
       "frontend": 9,
       "sre": 3,
       "qa": 8,
@@ -628,7 +628,7 @@
     },
     {
       "name": "mais_ops_docs_worker_one",
-      "description": "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits vali...",
+      "description": "Ops/docs emerald for one scoped runbook section, incident writeup, changelog entry, or STEP-NNN SLO note. CAPABILITIES: bounded docs work only. MUST BE USED for single-section docs tasks. Do NOT use f...",
       "tier": "emerald",
       "codename": "opd_w_1",
       "domain": "ops_docs",
@@ -643,7 +643,7 @@
       "scope": {
         "primary": {
           "domain": "sre",
-          "score": 8
+          "score": 3
         },
         "secondary": {
           "domain": "architecture",
@@ -822,6 +822,131 @@
           "domain": "orchestration",
           "score": 2
         }
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_rag_analyst",
+      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when mais-rag-gen Phase 1 dispatches analysts (up to 7 parallel) to read source files and produce summaries, importance ratings, section b...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_rag_analyst, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 2
+        },
+        "secondary": null
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_rag_explorer",
+      "description": "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when mais-rag-use Phase 1-2 dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and deci...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_rag_explorer, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 1
+        },
+        "secondary": null
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_rag_updater",
+      "description": "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when mais-rag-health Layer 2 dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file mod...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_rag_updater, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 2
+        },
+        "secondary": null
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_rag_validator",
+      "description": "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when mais-rag-use Phase 3 dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritiz...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_rag_validator, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 2
+        },
+        "secondary": null
+      },
+      "useCases": [],
+      "isLegion": false,
+      "isOrchestrator": false
+    },
+    {
+      "name": "mais_rag_verifier",
+      "description": "Specialist for MaisRag verification (rag_verifier). MUST BE USED when mais-rag-gen Phase 3 dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; o...",
+      "tier": null,
+      "codename": null,
+      "domain": null,
+      "parent": null,
+      "children": [],
+      "loc_budget": null,
+      "invocation": {
+        "tool": "Task",
+        "syntax": "Task(mais_rag_verifier, \"\"\"<task description>\"\"\")",
+        "parallel": false
+      },
+      "scope": {
+        "primary": {
+          "domain": "orchestration",
+          "score": 1
+        },
+        "secondary": null
       },
       "useCases": [],
       "isLegion": false,
@@ -1028,7 +1153,7 @@
     },
     {
       "name": "mais_tech_one",
-      "description": "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured reporting with Decision Gate prot...",
+      "description": "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured finding report with P0-P3 severit...",
       "tier": "diamond",
       "codename": "tec_1",
       "domain": "tech_excell",

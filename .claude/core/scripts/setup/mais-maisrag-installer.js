@@ -149,16 +149,20 @@ async function runMaisRagSurvey(ragSrcDir, claudeDir, projectRoot) {
     return { action: 'skip' };
   }
 
-  // Options [1] and [4]: collect configuration
-  const projectName = path.basename(projectRoot);
-  const defaultRagPath = `MaisRag_${projectName}`;
-
+  // Options [1] and [4]: collect configuration -- ragOutputPath is mandatory, no default
   console.log('');
-  const ragInput = (await askQuestion(
-    rl,
-    `  RAG output directory (where YAML docs will be generated)\n  [default: ${defaultRagPath}]: `
-  )).trim();
-  const ragOutputPath = ragInput || defaultRagPath;
+  let ragOutputPath = '';
+  while (!ragOutputPath) {
+    const ragInput = (await askQuestion(
+      rl,
+      '  RAG output directory (where YAML docs will be generated)\n  (required, no default): '
+    )).trim();
+    if (!ragInput) {
+      console.log(`  ${C.yellow}Output path is required. Please provide a directory name.${C.reset}`);
+      continue;
+    }
+    ragOutputPath = ragInput;
+  }
 
   console.log('');
   const sourceInput = (await askQuestion(

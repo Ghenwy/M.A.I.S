@@ -67,12 +67,22 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
       this.log('warn', `MaisRag: partial install (${installedAgents.length}/${RAG_AGENTS.length} agents, ${installedSkills.length}/${RAG_SKILLS.length} skills)`);
     }
 
+    // CLI args provided -- skip survey, install directly (non-TTY safe)
+    if (options.outputPath) {
+      return this._runMaisRagInstaller({
+        outputPath: options.outputPath,
+        sourcePaths: options.sourcePaths || ['.']
+      });
+    }
+
     // Decide whether to launch interactive survey
     const isInteractive = options.forceInteractive || process.stdin.isTTY;
 
     if (!isInteractive) {
-      this.log('warn', 'MaisRag: maisrag/ found but not installed. Run: node mais-start.js --rag');
-      this.warnings.push('MaisRag: available but not installed (run mais-start.js --rag)');
+      this.log('warn', 'MaisRag: maisrag/ found but not installed.');
+      this.log('warn', 'Non-TTY: provide --output flag. Usage:');
+      this.log('warn', '  node mais-start.js --rag --output <path> [--source <p1,p2>]');
+      this.warnings.push('MaisRag: available but not installed (non-TTY, use --output flag)');
       this._maisragScore = 30;
       return 1;
     }
@@ -83,20 +93,32 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
   /**
    * Separated from checkMaisRag to keep CCN below threshold.
-   * Runs the interactive survey and installation flow.
+   * Runs the installation flow -- via CLI args (non-TTY) or interactive survey (TTY).
+   * @param {object} [cliArgs] - If provided, bypasses survey: { outputPath, sourcePaths }
    */
-  instance._runMaisRagInstaller = async function _runMaisRagInstaller() {
+  instance._runMaisRagInstaller = async function _runMaisRagInstaller(cliArgs) {
     const installer = require('./mais-maisrag-installer');
     const ragSrcDir = path.join(PROJECT_ROOT, 'maisrag', '.claude');
 
     let decision;
-    try {
-      decision = await installer.runMaisRagSurvey(ragSrcDir, CLAUDE_DIR, PROJECT_ROOT);
-    } catch (e) {
-      this.errors.push(`MaisRag survey failed: ${e.message}`);
-      this.log('error', `MaisRag survey error: ${e.message}`);
-      this._maisragScore = 0;
-      return 1;
+
+    if (cliArgs && cliArgs.outputPath) {
+      // Non-TTY path: user provided --output flag, skip survey
+      decision = {
+        action: 'install',
+        ragOutputPath: cliArgs.outputPath,
+        sourcePaths: cliArgs.sourcePaths || ['.']
+      };
+    } else {
+      // Interactive survey path (TTY)
+      try {
+        decision = await installer.runMaisRagSurvey(ragSrcDir, CLAUDE_DIR, PROJECT_ROOT);
+      } catch (e) {
+        this.errors.push(`MaisRag survey failed: ${e.message}`);
+        this.log('error', `MaisRag survey error: ${e.message}`);
+        this._maisragScore = 0;
+        return 1;
+      }
     }
 
     if (decision.action === 'skip') {

@@ -1,16 +1,16 @@
 {
-  "generated": "2026-03-26T01:01:44.382Z",
+  "generated": "2026-03-26T01:10:58.249Z",
   "version": "1.0.0",
-  "totalSkills": 32,
+  "totalSkills": 35,
   "summary": {
     "byCategory": {
       "frontend": 2,
       "backend": 1,
-      "languages": 3,
+      "languages": 4,
       "architecture": 3,
       "ops": 2,
       "research": 3,
-      "automation": 18
+      "automation": 20
     }
   },
   "categories": [
@@ -75,7 +75,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 3
+      "count": 4
     },
     {
       "id": "architecture",
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 18
+      "count": 20
     },
     {
       "id": "other",
@@ -251,6 +251,20 @@
         "cli": "/mais-docs",
         "tool": "Skill",
         "args": "skill: \"mais-docs\""
+      }
+    },
+    {
+      "name": "mais-rag-health",
+      "category": "languages",
+      "secondaryCategory": null,
+      "description": "Three-layer self-healing health check for hierarchical YAML RAG indexes. Detects ORPHAN/STALE/LINE_DRIFT, heals via agents, and reports with exit codes.",
+      "purpose": "Three-layer self-healing health check for hierarchical YAML RAG indexes",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-rag-health",
+        "tool": "Skill",
+        "args": "skill: \"mais-rag-health\""
       }
     },
     {
@@ -664,6 +678,34 @@
         "cli": "/mais-quality-tools",
         "tool": "Skill",
         "args": "skill: \"mais-quality-tools\""
+      }
+    },
+    {
+      "name": "mais-rag-gen",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Generates a hierarchical YAML RAG index from source code directories. Dispatches mais_rag_analyst agents (up to 7 parallel) to produce summaries and metadata, builds the YAML hierarchy bottom-up (L2->L0), dispatches mais_rag_verifier agents to confirm filesystem validity, writes the YAML files, and registers the RAG in settings.local.json. Supports --dry-run (Phase 0 only, no writes) and --add-dom...",
+      "purpose": "Generates a hierarchical YAML RAG index from source code directories",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-rag-gen",
+        "tool": "Skill",
+        "args": "skill: \"mais-rag-gen\""
+      }
+    },
+    {
+      "name": "mais-rag-use",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Agentic chain navigation retrieval over hierarchical YAML RAG indexes. Staleness-aware, semantically routed, zero-fabrication.",
+      "purpose": "Agentic chain navigation retrieval over hierarchical YAML RAG indexes",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-rag-use",
+        "tool": "Skill",
+        "args": "skill: \"mais-rag-use\""
       }
     },
     {

@@ -340,5 +340,10 @@
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
       "shared_utilities": "v10.3.2 - 35 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
+  },
+  "mais_rag": {
+    "registrations": [],
+    "ragOutputPath": "__RAG_OUTPUT_PATH__",
+    "sourcePaths": []
   }
 }
