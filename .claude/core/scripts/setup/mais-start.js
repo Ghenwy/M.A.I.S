@@ -369,7 +369,9 @@ Usage:
   node mais-start.js --fix                Fix missing items + validation
   node mais-start.js --repair <component> Repair: npm|dirs|memory|settings|webos|all
   node mais-start.js --wizard             Interactive first-run wizard
-  node mais-start.js --rag               MaisRag check/install only
+  node mais-start.js --rag                              MaisRag check/install (interactive, TTY)
+  node mais-start.js --rag --output <path>              MaisRag install with output path (non-TTY safe)
+  node mais-start.js --rag --output <path> --source <p1,p2>  With custom source paths
 
 Run after cloning or updating MAIS+ Framework.
 `);
@@ -391,7 +393,21 @@ Run after cloning or updating MAIS+ Framework.
   }
 
   if (args.includes('--rag')) {
-    await initializer.checkMaisRag({ forceInteractive: true });
+    const { parseCliArgs } = require(path.join(__dirname, '..', 'shared', 'arg-parser'));
+    const ragParsed = parseCliArgs([
+      { flag: '--output', type: 'string', default: '' },
+      { flag: '--source', type: 'string', default: '' },
+    ], args);
+
+    const ragOptions = { forceInteractive: true };
+    if (ragParsed.output) {
+      ragOptions.outputPath = ragParsed.output;
+    }
+    if (ragParsed.source) {
+      ragOptions.sourcePaths = ragParsed.source.split(',').map(p => p.trim()).filter(Boolean);
+    }
+
+    await initializer.checkMaisRag(ragOptions);
     const ragScore = initializer._maisragScore !== undefined ? initializer._maisragScore : 100;
     const ragLabel = ragScore >= 100 ? 'HEALTHY' : ragScore >= 70 ? 'PARTIAL' : 'NOT INSTALLED';
     console.log(`\n  MaisRag: ${ragLabel} (${ragScore}/100)\n`);
