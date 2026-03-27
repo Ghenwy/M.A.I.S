@@ -6,7 +6,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createRequire } from 'module';
-import { mkdtemp, rm, writeFile } from 'fs/promises';
+import { mkdtemp, mkdir, rm, writeFile } from 'fs/promises';
 import { join } from 'path';
 import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
@@ -31,26 +31,40 @@ let tempDir: string;
 let emptySettingsPath: string;
 let populatedSettingsPath: string;
 
-const FIXTURE_RAG_ENTRY = {
-  name: 'TestRAG',
-  path: '/tmp/TestRAG',
-  index: '/tmp/TestRAG/_index.yaml',
-  registered_at: '2026-03-25T00:00:00.000Z',
-  active: true,
-};
-
 // ── Setup ───────────────────────────────────────────────────────────────────
 
 beforeAll(async () => {
   tempDir = await mkdtemp(join(tmpdir(), 'mais-mcp-at-'));
 
+  // Create TestRAG fixture: directory + minimal valid _index.yaml
+  const ragFixturePath = join(tempDir, 'TestRAG');
+  const ragFixtureIndexPath = join(ragFixturePath, '_index.yaml');
+  await mkdir(ragFixturePath, { recursive: true });
+
+  const minimalIndexYaml = [
+    'domains:',
+    '  - name: boot',
+    '    summary: Boot sequence and initialization',
+    "    last_verified: '2026-03-25'",
+    '    path: boot',
+  ].join('\n');
+  await writeFile(ragFixtureIndexPath, minimalIndexYaml);
+
   emptySettingsPath = join(tempDir, 'empty-settings.json');
   await writeFile(emptySettingsPath, JSON.stringify({}));
+
+  const ragEntry = {
+    name: 'TestRAG',
+    path: ragFixturePath,
+    index: ragFixtureIndexPath,
+    registered_at: '2026-03-25T00:00:00.000Z',
+    active: true,
+  };
 
   populatedSettingsPath = join(tempDir, 'populated-settings.json');
   await writeFile(populatedSettingsPath, JSON.stringify({
     mais_rag: {
-      registrations: [FIXTURE_RAG_ENTRY],
+      registrations: [ragEntry],
     },
   }));
 });

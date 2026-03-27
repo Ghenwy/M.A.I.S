@@ -21,6 +21,17 @@ const RAG_SKILLS = ['mais-rag-gen', 'mais-rag-use', 'mais-rag-health'];
 // Schema path that indicates the broken (pre-install) state
 const YAML_IO_BROKEN_PATH = "../../../../src/domain/schemas/index.js";
 
+// Required scripts per skill that must be present after installation
+const REQUIRED_SCRIPTS = {
+  'mais-rag-use': ['intent-router.js', 'staleness.js', 'validate-findings.js'],
+};
+
+// Marker strings that identify the minimum OPT version of each SKILL.md.
+// If the installed SKILL.md does not contain the marker, it is stale and will be replaced.
+const SKILL_OPT_MARKERS = {
+  'mais-rag-use': 'validate-findings.js',
+};
+
 function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
   /**
@@ -180,6 +191,8 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
       if (!fs.existsSync(path.join(skillDir, 'scripts'))) {
         this.warnings.push(`MaisRag: scripts/ directory missing in ${skill}`);
         issues++;
+      } else {
+        issues += this._verifyAndRepairSkillAssets(skill, skillDir);
       }
     }
 
@@ -221,6 +234,59 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
     this._maisragScore = Math.max(40, 100 - (issues * 10));
     this.log('warn', `MaisRag: ${issues} issue(s) found (score: ${this._maisragScore})`);
+  };
+
+  /**
+   * Verifies required scripts exist and SKILL.md is the OPT version for a skill.
+   * Auto-repairs from maisrag/ source when possible. Returns count of unfixable issues.
+   * Extracted from validateMaisRagInstallation to keep CCN under threshold.
+   * @param {string} skill - Skill name (e.g., 'mais-rag-use')
+   * @param {string} skillDir - Absolute path to .claude/skills/<skill>/
+   * @returns {number} count of issues that could not be auto-repaired
+   */
+  instance._verifyAndRepairSkillAssets = function _verifyAndRepairSkillAssets(skill, skillDir) {
+    let issues = 0;
+    const srcBase = path.join(PROJECT_ROOT, 'maisrag', '.claude', 'skills', skill);
+    const srcPresent = fs.existsSync(srcBase);
+
+    // Verify + auto-repair required scripts
+    const requiredScripts = REQUIRED_SCRIPTS[skill];
+    if (requiredScripts) {
+      const scriptsDir = path.join(skillDir, 'scripts');
+      for (const script of requiredScripts) {
+        const dst = path.join(scriptsDir, script);
+        if (fs.existsSync(dst)) continue;
+        const src = path.join(srcBase, 'scripts', script);
+        if (srcPresent && fs.existsSync(src)) {
+          fs.copyFileSync(src, dst);
+          this.log('ok', `MaisRag: auto-repaired missing script: ${skill}/scripts/${script}`);
+        } else {
+          this.warnings.push(`MaisRag: required script missing (no source): ${skill}/scripts/${script}`);
+          issues++;
+        }
+      }
+    }
+
+    // Verify + auto-repair stale SKILL.md (marker absent = pre-OPT version)
+    const marker = SKILL_OPT_MARKERS[skill];
+    if (marker) {
+      const skillMdPath = path.join(skillDir, 'SKILL.md');
+      if (fs.existsSync(skillMdPath)) {
+        const content = fs.readFileSync(skillMdPath, 'utf8');
+        if (!content.includes(marker)) {
+          const srcMd = path.join(srcBase, 'SKILL.md');
+          if (srcPresent && fs.existsSync(srcMd)) {
+            fs.copyFileSync(srcMd, skillMdPath);
+            this.log('ok', `MaisRag: auto-updated stale SKILL.md: ${skill}`);
+          } else {
+            this.warnings.push(`MaisRag: SKILL.md outdated in ${skill} (no source to repair)`);
+            issues++;
+          }
+        }
+      }
+    }
+
+    return issues;
   };
 }
 

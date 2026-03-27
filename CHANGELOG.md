@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 15:58 UTC                                                                   Total Commits: 641  
+|  Generated: 2026-03-27 16:39 UTC                                                                   Total Commits: 643  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 641 commits | 215 features | 180 fixes | Last: 27 mar 2026
+[R] 643 commits | 216 features | 180 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    82 commits  (11.7/day)
-|     Last 30d:  594 commits  (19.8/day)
-|     Last 90d:  641 commits  (7.1/day)
+|     Last 7d:    84 commits  (12.0/day)
+|     Last 30d:  596 commits  (19.9/day)
+|     Last 90d:  643 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (23)
+|   [*] NEW (24)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -51,6 +51,7 @@
 |   [4ef61163] 27/03 - feat(maisrag): Sprint 4 CP-009 -- MCP fast YAML lookup path for mais_rag_query
 |   [21b0e86a] 27/03 - feat(maistack): P0/P1 remediation — WCAG contrast, Anthropic proxy, CCN refactors
 |   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
+|   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |
 |   [!] FIX (24)
 |   ------------------------------------------------------------------------
@@ -117,7 +118,7 @@
 |   ------------------------------------------------------------------------
 |   [0d60c5b6] 27/03 - perf(maisrag): CP-010 -- LRU cache + improved domain summaries
 |
-|   [~] CHORE (7)
+|   [~] CHORE (8)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
@@ -126,6 +127,7 @@
 |   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
 |   [28d09216] 25/03 - chore(changelog): update CHANGELOG + skills index post mcpEvolution fixes
 |   [945c5ec7] 25/03 - chore(maisrag): update CHANGELOG, skills index + add PRD spec artifact
+|   [97ac3648] 27/03 - chore(maisrag): sync OPT-1..6 from installed to maisrag package source
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -225,7 +227,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 232/1000
+|                                   Auto-generated from git log | Lines: 234/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

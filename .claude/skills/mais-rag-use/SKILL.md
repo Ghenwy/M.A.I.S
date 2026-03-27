@@ -62,7 +62,7 @@ Log discarded count in output metadata.
 ### F3: Validation + Semantic Ranking (HYBRID — OPT-6)
 No agent dispatch. Two steps executed inline:
 
-**Step 1 — Mechanical I/O** (`validate-findings.js` subprocess):
+**Step 1 — Mechanical I/O** (`<<REMOVED>>` subprocess):
 ```
 node .claude/skills/mais-rag-use/scripts/validate-findings.js
 ```
