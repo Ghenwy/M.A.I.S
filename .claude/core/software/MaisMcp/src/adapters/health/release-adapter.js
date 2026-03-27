@@ -27,17 +27,31 @@ const RELEASE_TIMEOUT_MS = 120000;
 /**
  * Map parsed release-gate output to ReleaseGatePort result shape.
  *
+ * release-gate.js outputs: { metadata, gate: { profile, status, findings, prerequisites }, certification_path }
+ * The 'gate' field may be a nested object OR a plain string (future-compat).
+ *
  * @param {object} parsed - Raw JSON from release-gate.js
  * @param {string} profile - Profile that was requested
  * @returns {{ gate: string, profile: string, evidence: object[] }}
  */
 function mapReleaseResult(parsed, profile) {
-  const gate = parsed.gate || parsed.status || 'UNKNOWN';
-  const resolvedProfile = parsed.profile || profile;
-  const evidence = parsed.findings || parsed.evidence || [];
+  const gateField = parsed.gate;
+  let gateStatus;
+  let resolvedProfile;
+  let evidence;
+
+  if (typeof gateField === 'object' && gateField !== null) {
+    gateStatus = gateField.status || 'UNKNOWN';
+    resolvedProfile = gateField.profile || parsed.profile || profile;
+    evidence = gateField.findings || parsed.evidence || [];
+  } else {
+    gateStatus = typeof gateField === 'string' ? gateField : (parsed.status || 'UNKNOWN');
+    resolvedProfile = parsed.profile || profile;
+    evidence = parsed.findings || parsed.evidence || [];
+  }
 
   return {
-    gate: typeof gate === 'string' ? gate : 'UNKNOWN',
+    gate: typeof gateStatus === 'string' ? gateStatus : 'UNKNOWN',
     profile: typeof resolvedProfile === 'string' ? resolvedProfile : profile,
     evidence: Array.isArray(evidence) ? evidence : []
   };

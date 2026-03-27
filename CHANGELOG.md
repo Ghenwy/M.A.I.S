@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 16:39 UTC                                                                   Total Commits: 643  
+|  Generated: 2026-03-27 17:08 UTC                                                                   Total Commits: 645  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 643 commits | 216 features | 180 fixes | Last: 27 mar 2026
+[R] 645 commits | 216 features | 182 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    84 commits  (12.0/day)
-|     Last 30d:  596 commits  (19.9/day)
-|     Last 90d:  643 commits  (7.1/day)
+|     Last 7d:    86 commits  (12.3/day)
+|     Last 30d:  598 commits  (19.9/day)
+|     Last 90d:  645 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -53,7 +53,7 @@
 |   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |
-|   [!] FIX (24)
+|   [!] FIX (26)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -79,6 +79,8 @@
 |   [0d69a9a6] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001 + cascade enhancements
 |   [d8b1e195] 26/03 - fix(maisrag): revert bad settings + refactor installer for non-TTY compatibility
 |   [1f855159] 27/03 - fix(maisrag): add restart required banner after agent installation
+|   [9eb5ff1f] 27/03 - fix(maisrag): auto-repair stale installs + fix AT-MCP-002 acceptance tests
+|   [e0283527] 27/03 - fix(maisrag): sync SKILL.md installed from source -- replace <<REMOVED>> with validate-fi...
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -227,7 +229,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 234/1000
+|                                   Auto-generated from git log | Lines: 236/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
