@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 17:45 UTC                                                                   Total Commits: 646  
+|  Generated: 2026-03-27 18:21 UTC                                                                   Total Commits: 647  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 646 commits | 216 features | 183 fixes | Last: 27 mar 2026
+[R] 647 commits | 216 features | 184 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    87 commits  (12.4/day)
-|     Last 30d:  599 commits  (20.0/day)
-|     Last 90d:  646 commits  (7.2/day)
+|     Last 7d:    88 commits  (12.6/day)
+|     Last 30d:  600 commits  (20.0/day)
+|     Last 90d:  647 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -53,7 +53,7 @@
 |   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |
-|   [!] FIX (27)
+|   [!] FIX (28)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -82,6 +82,7 @@
 |   [9eb5ff1f] 27/03 - fix(maisrag): auto-repair stale installs + fix AT-MCP-002 acceptance tests
 |   [e0283527] 27/03 - fix(maisrag): sync SKILL.md installed from source -- replace <<REMOVED>> with validate-fi...
 |   [3fe75074] 27/03 - fix(maisrag): correct release-gate adapter nested object parsing + E2E field name
+|   [3eef1dfc] 27/03 - fix(maisrag): Run-6 real benchmarks + BEN-001 rule + mapFinding path->file bug
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -230,7 +231,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 237/1000
+|                                   Auto-generated from git log | Lines: 238/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
