@@ -59,6 +59,8 @@ const SUBPROCESS_TIMEOUT_MS = 30000;
 const MAX_DOMAINS = 3;
 const MAX_FINDINGS = 5;
 const IMPORTANCE_WEIGHT = { critical: 4, high: 3, medium: 2, low: 1 };
+const CACHE_MAX_SIZE = 50;
+const CACHE_TTL_MS = 300000; // 5 minutes
 
 // ─── lazy loaders ─────────────────────────────────────────────────────────────
 
@@ -267,6 +269,40 @@ class RagAdapter {
    */
   constructor(options) {
     this._settingsPath = (options && options.settingsPath) || null;
+    this._indexCache = new Map();
+  }
+
+  /**
+   * Return cached domain index if present and not expired.
+   *
+   * @param {string} absolutePath
+   * @returns {object|null}
+   */
+  _getCachedIndex(absolutePath) {
+    const entry = this._indexCache.get(absolutePath);
+    if (!entry) {
+      return null;
+    }
+    const elapsed = Date.now() - entry.timestamp;
+    if (elapsed > CACHE_TTL_MS) {
+      this._indexCache.delete(absolutePath);
+      return null;
+    }
+    return entry.data;
+  }
+
+  /**
+   * Store domain index in cache. Evicts oldest entry when at capacity.
+   *
+   * @param {string} absolutePath
+   * @param {object} data
+   */
+  _setCachedIndex(absolutePath, data) {
+    if (this._indexCache.size >= CACHE_MAX_SIZE) {
+      const firstKey = this._indexCache.keys().next().value;
+      this._indexCache.delete(firstKey);
+    }
+    this._indexCache.set(absolutePath, { data: data, timestamp: Date.now() });
   }
 
   /**
@@ -373,7 +409,13 @@ class RagAdapter {
       const domain = scoredDomains[i];
       const domainIndexRelative = domain.index || (domain.path + '/_index.yaml');
       const domainIndexPath = path.join(targetRag.path, domainIndexRelative);
-      const domainIndex = yamlLoader.loadYaml(domainIndexPath);
+      let domainIndex = this._getCachedIndex(domainIndexPath);
+      if (!domainIndex) {
+        domainIndex = yamlLoader.loadYaml(domainIndexPath);
+        if (domainIndex) {
+          this._setCachedIndex(domainIndexPath, domainIndex);
+        }
+      }
 
       if (!domainIndex || !Array.isArray(domainIndex.entries)) {
         continue;
@@ -421,5 +463,7 @@ module.exports = {
   scoreEntries,
   mapFinding,
   MAX_DOMAINS,
-  MAX_FINDINGS
+  MAX_FINDINGS,
+  CACHE_MAX_SIZE,
+  CACHE_TTL_MS
 };
