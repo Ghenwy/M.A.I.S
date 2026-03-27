@@ -168,4 +168,37 @@ describe('RagAdapter (integration)', function () {
     // Assert
     assert.equal(result.status, 'RAG_NOT_CONFIGURED');
   }, { timeout: 10000 });
+
+  it('domain index cache is populated after first query', async function () {
+    // Use same adapter instance so _indexCache persists between calls
+    const adapter = new RagAdapter();
+
+    // First query -- cold cache
+    const result1 = await adapter.query('dock autohide');
+
+    // Skip if RAG not configured in this environment
+    if (result1.status === 'RAG_NOT_CONFIGURED') {
+      return;
+    }
+
+    // Cache must be populated with at least one domain index entry
+    assert.ok(
+      adapter._indexCache.size > 0,
+      `Expected cache to be populated after first query. cache size: ${adapter._indexCache.size}`
+    );
+
+    // Second query -- domain indexes served from cache; results must be identical
+    const result2 = await adapter.query('dock autohide');
+    assert.equal(result2.status, result1.status);
+    assert.equal(result2.findings.length, result1.findings.length);
+
+    // Cache should not grow on repeated identical query
+    const cacheSizeAfterFirst = adapter._indexCache.size;
+    await adapter.query('dock autohide');
+    assert.equal(
+      adapter._indexCache.size,
+      cacheSizeAfterFirst,
+      'Cache size should be stable on repeated identical queries'
+    );
+  }, { timeout: 90000 });
 });

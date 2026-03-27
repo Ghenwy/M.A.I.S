@@ -18,7 +18,9 @@ const {
   scoreEntries,
   mapFinding,
   MAX_DOMAINS,
-  MAX_FINDINGS
+  MAX_FINDINGS,
+  CACHE_MAX_SIZE,
+  CACHE_TTL_MS
 } = require('../../src/adapters/rag/rag-adapter');
 
 // ─── buildIndexData ───────────────────────────────────────────────────────────
@@ -271,5 +273,58 @@ describe('RagAdapter settings resolution', function () {
 
     assert.equal(result.status, 'RAG_NOT_FOUND');
     assert.equal(result.ragName, 'nonexistent-rag');
+  });
+});
+
+describe('RagAdapter LRU cache', function () {
+  it('_getCachedIndex returns null for missing key', function () {
+    const adapter = new RagAdapter();
+    const result = adapter._getCachedIndex('/some/path/_index.yaml');
+    assert.equal(result, null);
+  });
+
+  it('_setCachedIndex and _getCachedIndex round-trip', function () {
+    const adapter = new RagAdapter();
+    const fakePath = '/fake/domain/_index.yaml';
+    const fakeData = { entries: [{ path: '/fake/file.ts', importance: 'high' }] };
+    adapter._setCachedIndex(fakePath, fakeData);
+    const retrieved = adapter._getCachedIndex(fakePath);
+    assert.deepEqual(retrieved, fakeData);
+  });
+
+  it('_getCachedIndex returns null after TTL expiry', function () {
+    const adapter = new RagAdapter();
+    const fakePath = '/fake/expired/_index.yaml';
+    const fakeData = { entries: [] };
+    adapter._setCachedIndex(fakePath, fakeData);
+    // Backdate the timestamp past TTL
+    const entry = adapter._indexCache.get(fakePath);
+    entry.timestamp = Date.now() - CACHE_TTL_MS - 1;
+    const result = adapter._getCachedIndex(fakePath);
+    assert.equal(result, null);
+    // Entry should also be removed from cache after expiry
+    assert.equal(adapter._indexCache.has(fakePath), false);
+  });
+
+  it('_setCachedIndex evicts oldest entry at CACHE_MAX_SIZE', function () {
+    const adapter = new RagAdapter();
+    // Fill cache to max
+    for (let i = 0; i < CACHE_MAX_SIZE; i++) {
+      adapter._setCachedIndex('/fake/domain' + i + '/_index.yaml', { entries: [] });
+    }
+    const firstKey = '/fake/domain0/_index.yaml';
+    assert.equal(adapter._indexCache.has(firstKey), true);
+    // Insert one more to trigger eviction
+    adapter._setCachedIndex('/fake/domain_overflow/_index.yaml', { entries: [] });
+    // Oldest (domain0) should have been evicted
+    assert.equal(adapter._indexCache.has(firstKey), false);
+    assert.equal(adapter._indexCache.size, CACHE_MAX_SIZE);
+  });
+
+  it('CACHE_MAX_SIZE and CACHE_TTL_MS are exported', function () {
+    assert.equal(typeof CACHE_MAX_SIZE, 'number');
+    assert.equal(typeof CACHE_TTL_MS, 'number');
+    assert.ok(CACHE_MAX_SIZE > 0);
+    assert.ok(CACHE_TTL_MS > 0);
   });
 });
