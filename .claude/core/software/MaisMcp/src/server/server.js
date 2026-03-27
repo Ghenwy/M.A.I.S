@@ -40,6 +40,7 @@ const {
   VERSION,
   REQUEST_TIMEOUT_MS,
   RELEASE_GATE_TIMEOUT_MS,
+  RAG_QUERY_TIMEOUT_MS,
   MAX_PAYLOAD_REQUEST_KB,
   MAX_PAYLOAD_RESPONSE_KB
 } = require('../shared/constants');
@@ -479,7 +480,11 @@ async function handleToolsCall(message, router, traceId) {
       return router.dispatch(toolName, toolArgs, context);
     };
 
-    const toolTimeout = toolName === 'mais_release_gate' ? RELEASE_GATE_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+    const toolTimeout = toolName === 'mais_release_gate'
+      ? RELEASE_GATE_TIMEOUT_MS
+      : toolName === 'mais_rag_query'
+        ? RAG_QUERY_TIMEOUT_MS
+        : REQUEST_TIMEOUT_MS;
     const data = await withTimeout(callFn, toolTimeout);
     toolResult = buildToolSuccessResult(data);
   } catch (err) {
