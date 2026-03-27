@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 18:21 UTC                                                                   Total Commits: 647  
+|  Generated: 2026-03-27 22:51 UTC                                                                   Total Commits: 648  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 647 commits | 216 features | 184 fixes | Last: 27 mar 2026
+[R] 648 commits | 217 features | 184 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    88 commits  (12.6/day)
-|     Last 30d:  600 commits  (20.0/day)
-|     Last 90d:  647 commits  (7.2/day)
+|     Last 7d:    89 commits  (12.7/day)
+|     Last 30d:  601 commits  (20.0/day)
+|     Last 90d:  648 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (24)
+|   [*] NEW (25)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -52,6 +52,7 @@
 |   [21b0e86a] 27/03 - feat(maistack): P0/P1 remediation — WCAG contrast, Anthropic proxy, CCN refactors
 |   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
+|   [e37c7793] 27/03 - feat(maisrag): add RAG-FIRST implicit trigger protocol
 |
 |   [!] FIX (28)
 |   ------------------------------------------------------------------------
@@ -231,7 +232,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 238/1000
+|                                   Auto-generated from git log | Lines: 239/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
