@@ -170,6 +170,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
 12. **Vertical Code (One Action Per Line)** - NEVER pack multiple logical steps or nested executions into a single line. Assign outputs to explicitly named intermediate variables.
+13. **RAG-First** - When RAG registered: `mais_rag_query` BEFORE Glob/Grep for any project-specific knowledge query. See `mcp-rules.md` RAG-FIRST Protocol.
 
 ---
 

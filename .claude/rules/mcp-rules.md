@@ -67,6 +67,19 @@ adicional -- browser_install si es primera vez en el entorno.
 | Agentes con `memory: project` (Challenger/Masters/Diamonds) | Write / Edit | frontmatter inyecta contexto automatico — MCP NO interviene, Write/Edit para guardado |
 | Lectura directa de archivo concreto | Read | Clasico — search MCP es semantico, no lookup |
 
+## Implicit RAG Trigger (RAG-FIRST Protocol)
+
+```
+IF mais_rag.registrations.length > 0
+AND user query requires project-specific knowledge
+   (source code | config | component behaviour | file location | architecture)
+THEN:
+  STEP 1: mcp__mais__mais_rag_query(query)  -- BEFORE Glob/Grep or memory
+  STEP 2: findings > 0  -> use findings to answer
+  STEP 3: findings = 0  -> invoke /mais-rag-use (agentic fallback)
+NEVER answer from memory alone when RAG is registered and query is project-specific.
+```
+
 ## RAG Query -- Dual Path
 
 | Path | Tool | Latency | Token Cost | Precision |
