@@ -320,67 +320,84 @@ export class ChatEngine {
     }
   }
 
+  private resolveToolFields(
+    chunk: StreamChunk & { type: 'tool_use' | 'tool_result' },
+    existing: ToolUse | undefined,
+  ): {
+    input: unknown;
+    rawName: string;
+    kind: ToolKind;
+    displayName: string;
+    groupKey: string;
+    summary: string | undefined;
+    chunkStartedAt: number | undefined;
+  } {
+    if (chunk.type === 'tool_use') {
+      const input = chunk.toolInput ?? existing?.input ?? {};
+      const rawName = chunk.toolName;
+      const kind = chunk.toolKind;
+      const displayName = chunk.toolDisplayName;
+      const groupKey = chunk.groupKey;
+      const summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
+      const chunkStartedAt = chunk.startedAt ?? chunk.dispatchedAt;
+      return { input, rawName, kind, displayName, groupKey, summary, chunkStartedAt };
+    }
+
+    const input = existing?.input ?? {};
+    const rawName = chunk.toolName ?? existing?.rawName ?? existing?.name ?? 'tool';
+    const kind = chunk.toolKind ?? existing?.kind ?? inferToolKind(rawName, input);
+    const displayName = chunk.toolDisplayName ?? existing?.displayName ?? deriveToolDisplayName(kind, rawName, input, chunk.toolId);
+    const groupKey = chunk.groupKey ?? existing?.groupKey ?? normalizeGroupKey(rawName);
+    const summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
+    const chunkStartedAt = undefined;
+    return { input, rawName, kind, displayName, groupKey, summary, chunkStartedAt };
+  }
+
+  private resolveStartedAt(
+    existing: ToolUse | undefined,
+    chunkStartedAt: number | undefined,
+    chunk: StreamChunk & { type: 'tool_use' | 'tool_result' },
+  ): number {
+    if (existing?.startedAt !== undefined && chunkStartedAt !== undefined) {
+      return Math.min(existing.startedAt, chunkStartedAt);
+    }
+    if (existing?.startedAt !== undefined) {
+      return existing.startedAt;
+    }
+    if (chunkStartedAt !== undefined) {
+      return chunkStartedAt;
+    }
+    const fallbackFromResult = chunk.type === 'tool_result' ? chunk.completedAt : undefined;
+    return fallbackFromResult ?? Date.now();
+  }
+
   private upsertTool(message: Message, chunk: StreamChunk): void {
     if (chunk.type !== 'tool_use' && chunk.type !== 'tool_result') return;
 
     const toolId = chunk.toolId;
     const tools = message.toolUses ?? [];
     const existing = tools.find((tool) => tool.id === toolId);
+    const typedChunk = chunk as StreamChunk & { type: 'tool_use' | 'tool_result' };
 
-    let input: unknown;
-    let rawName: string;
-    let kind: ToolKind;
-    let displayName: string;
-    let groupKey: string;
-    let summary: string | undefined;
-    let chunkStartedAt: number | undefined;
-
-    if (chunk.type === 'tool_use') {
-      // All fields required in the discriminated union — use directly
-      input = chunk.toolInput ?? existing?.input ?? {};
-      rawName = chunk.toolName;
-      kind = chunk.toolKind;
-      displayName = chunk.toolDisplayName;
-      groupKey = chunk.groupKey;
-      summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
-      chunkStartedAt = chunk.startedAt ?? chunk.dispatchedAt;
-    } else {
-      // tool_result type
-      input = existing?.input ?? {};
-      rawName = chunk.toolName ?? existing?.rawName ?? existing?.name ?? 'tool';
-      kind = chunk.toolKind ?? existing?.kind ?? inferToolKind(rawName, input);
-      displayName = chunk.toolDisplayName ?? existing?.displayName ?? deriveToolDisplayName(kind, rawName, input, toolId);
-      groupKey = chunk.groupKey ?? existing?.groupKey ?? normalizeGroupKey(rawName);
-      summary = chunk.toolSummary ?? existing?.summary ?? deriveToolSummary(input);
-      chunkStartedAt = undefined;
-    }
-
-    const startedAt =
-      existing?.startedAt !== undefined
-        ? chunkStartedAt !== undefined
-          ? Math.min(existing.startedAt, chunkStartedAt)
-          : existing.startedAt
-        : chunkStartedAt ?? (chunk.type === 'tool_result' ? chunk.completedAt : undefined) ?? Date.now();
+    const fields = this.resolveToolFields(typedChunk, existing);
+    const startedAt = this.resolveStartedAt(existing, fields.chunkStartedAt, typedChunk);
     const nextStatus = this.resolveToolStatus(existing, chunk);
-    const completedAt =
-      chunk.type === 'tool_result'
-        ? chunk.completedAt
-        : existing?.completedAt;
+    const completedAt = chunk.type === 'tool_result' ? chunk.completedAt : existing?.completedAt;
 
     const baseTool: ToolUse = {
       id: toolId,
-      name: rawName,
-      rawName,
-      displayName,
-      kind,
+      name: fields.rawName,
+      rawName: fields.rawName,
+      displayName: fields.displayName,
+      kind: fields.kind,
       status: nextStatus,
-      input,
+      input: fields.input,
       result: chunk.type === 'tool_result' ? chunk.toolResult : existing?.result,
       startedAt,
       completedAt,
-      groupKey,
+      groupKey: fields.groupKey,
       dispatchId: existing?.dispatchId,
-      summary,
+      summary: fields.summary,
     };
 
     if (!baseTool.dispatchId) {

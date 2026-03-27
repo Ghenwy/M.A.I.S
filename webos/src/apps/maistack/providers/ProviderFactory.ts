@@ -35,8 +35,13 @@ export function createProvider(config: ProviderConfig): ProviderAdapter {
       // Config-alias maintained for backward compatibility with saved settings.
       return new ClaudeCLIAdapter();
 
-    case 'anthropic':
-      return new AnthropicAdapter();
+    case 'anthropic': {
+      const s = config.providers['anthropic'];
+      return new AnthropicAdapter({
+        apiKey: s.apiKey ?? '',
+        model: s.model ?? 'claude-sonnet-4-20250514',
+      });
+    }
 
     case 'openai-compat': {
       const s = config.providers['openai-compat'];

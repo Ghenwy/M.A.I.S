@@ -133,7 +133,7 @@
 
   .agent-roster-cell--index {
     font-variant-numeric: tabular-nums;
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
   }
 
   .agent-roster-cell--agent {

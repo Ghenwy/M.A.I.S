@@ -166,7 +166,7 @@
 }
 
 .sb-fav-dot {
-  color: var(--ms-accent-warm, #F26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -245,7 +245,7 @@
 
 .sb-action-btn--star:hover,
 .sb-action-btn--star.sb-action-btn--on {
-  color: var(--ms-accent-warm, #F26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
 }
 
 .sb-action-btn--delete:hover { color: var(--ms-error, var(--os-error, #ef4444)); }

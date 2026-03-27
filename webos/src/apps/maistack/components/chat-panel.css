@@ -79,7 +79,7 @@
 
   .chat-panel-empty-chip:hover {
     border-color: rgba(242, 101, 34, 0.22);
-    color: var(--ms-accent-warm, #f26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
     box-shadow: var(--ms-shadow-2);
   }
 
@@ -110,7 +110,7 @@
 
   .compact-notice-icon {
     font-size: 14px;
-    color: var(--ms-accent-warm, #f26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
     flex-shrink: 0;
   }
 
