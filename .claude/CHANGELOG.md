@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 16:17 UTC                                                                   Total Commits: 642  
+|  Generated: 2026-03-27 16:39 UTC                                                                   Total Commits: 643  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 642 commits | 216 features | 180 fixes | Last: 27 mar 2026
+[R] 643 commits | 216 features | 180 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    83 commits  (11.9/day)
-|     Last 30d:  595 commits  (19.8/day)
-|     Last 90d:  642 commits  (7.1/day)
+|     Last 7d:    84 commits  (12.0/day)
+|     Last 30d:  596 commits  (19.9/day)
+|     Last 90d:  643 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -118,7 +118,7 @@
 |   ------------------------------------------------------------------------
 |   [0d60c5b6] 27/03 - perf(maisrag): CP-010 -- LRU cache + improved domain summaries
 |
-|   [~] CHORE (7)
+|   [~] CHORE (8)
 |   ------------------------------------------------------------------------
 |   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
 |   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
@@ -127,6 +127,7 @@
 |   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
 |   [28d09216] 25/03 - chore(changelog): update CHANGELOG + skills index post mcpEvolution fixes
 |   [945c5ec7] 25/03 - chore(maisrag): update CHANGELOG, skills index + add PRD spec artifact
+|   [97ac3648] 27/03 - chore(maisrag): sync OPT-1..6 from installed to maisrag package source
 |
 |   [=] OTHER (2)
 |   ------------------------------------------------------------------------
@@ -226,7 +227,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 233/1000
+|                                   Auto-generated from git log | Lines: 234/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
