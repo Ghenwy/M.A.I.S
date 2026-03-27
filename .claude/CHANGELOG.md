@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 23:04 UTC                                                                   Total Commits: 649  
+|  Generated: 2026-03-27 23:11 UTC                                                                   Total Commits: 650  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 649 commits | 217 features | 185 fixes | Last: 27 mar 2026
+[R] 650 commits | 217 features | 186 fixes | Last: 28 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    90 commits  (12.9/day)
-|     Last 30d:  602 commits  (20.1/day)
-|     Last 90d:  649 commits  (7.2/day)
+|     Last 7d:    91 commits  (13.0/day)
+|     Last 30d:  603 commits  (20.1/day)
+|     Last 90d:  650 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -54,7 +54,7 @@
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |   [e37c7793] 27/03 - feat(maisrag): add RAG-FIRST implicit trigger protocol
 |
-|   [!] FIX (29)
+|   [!] FIX (30)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -85,6 +85,7 @@
 |   [3fe75074] 27/03 - fix(maisrag): correct release-gate adapter nested object parsing + E2E field name
 |   [3eef1dfc] 27/03 - fix(maisrag): Run-6 real benchmarks + BEN-001 rule + mapFinding path->file bug
 |   [b374fa9f] 27/03 - fix(mcp): install global wrapper at ~/.mais/mcp/server.js
+|   [fdee0291] 28/03 - fix(mcp): mcp-setup.js installs global wrapper instead of project path
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -233,7 +234,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 240/1000
+|                                   Auto-generated from git log | Lines: 241/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
