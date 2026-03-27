@@ -15,3 +15,11 @@ Pattern store functions for UC-08 belong in rsi-loop.js, NOT rsi-domain.js.
 ## Test Group: rsi-scripts
 Runs 6 suites (65 tests total). Command: node .claude/core/test/runner.js --group=rsi-scripts --verbose
 All tests pure unit/integration -- no external network calls needed.
+
+## MaisRag Sprint 1 (CP-001) -- delivered 2026-03-25
+- [Sprint 1 completion state](project_maisrag_sprint1.md) -- 53 tests passing, tsc clean, coverage 82%/87%
+- Key fix: @types/node required + types:["node","vitest/globals"] in tsconfig for Node built-ins in tests
+
+## MaisRag Sprint 2 (CP-002) -- delivered 2026-03-25
+- [Sprint 2 completion state](project_maisrag_sprint2.md) -- 109 tests passing, tsc clean, coverage 84%/91%
+- 11 ESM scripts + 11 unit suites + 7 acceptance tests. Scripts: zero console.log, parameterized Zod inputs

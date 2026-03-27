@@ -369,9 +369,9 @@ Usage:
   node mais-start.js --fix                Fix missing items + validation
   node mais-start.js --repair <component> Repair: npm|dirs|memory|settings|webos|all
   node mais-start.js --wizard             Interactive first-run wizard
-  node mais-start.js --rag                              MaisRag check/install (interactive, TTY)
-  node mais-start.js --rag --output <path>              MaisRag install with output path (non-TTY safe)
-  node mais-start.js --rag --output <path> --source <p1,p2>  With custom source paths
+  node mais-start.js --rag                                        MaisRag check/install (interactive, TTY)
+  node mais-start.js --rag --rag-output <dir> --source <p1,p2>   MaisRag install non-TTY (dir = output directory for YAML)
+  node mais-start.js --rag --output <dir>                        (deprecated alias for --rag-output)
 
 Run after cloning or updating MAIS+ Framework.
 `);
@@ -395,13 +395,27 @@ Run after cloning or updating MAIS+ Framework.
   if (args.includes('--rag')) {
     const { parseCliArgs } = require(path.join(__dirname, '..', 'shared', 'arg-parser'));
     const ragParsed = parseCliArgs([
-      { flag: '--output', type: 'string', default: '' },
-      { flag: '--source', type: 'string', default: '' },
+      { flag: '--rag-output', type: 'string', default: '' },
+      { flag: '--output',     type: 'string', default: '' },   // deprecated alias
+      { flag: '--source',     type: 'string', default: '' },
     ], args);
 
+    // --rag-output takes precedence; --output is a deprecated alias with warning
+    const rawOutputPath = ragParsed['rag-output'] || ragParsed.output || '';
+    if (!ragParsed['rag-output'] && ragParsed.output) {
+      console.log('  \x1b[33m[WARN]\x1b[0m --output is deprecated for --rag. Use --rag-output <directory> instead.');
+    }
+
+    // Validate: must be a directory path, not a file (e.g. .json is forbidden)
+    if (rawOutputPath && path.extname(rawOutputPath)) {
+      console.error(`  \x1b[31m[ERROR]\x1b[0m --rag-output must be a directory, not a file: "${rawOutputPath}"`);
+      console.error('  Example: node mais-start.js --rag --rag-output MaisRag --source .claude,webos/src');
+      process.exit(2);
+    }
+
     const ragOptions = { forceInteractive: true };
-    if (ragParsed.output) {
-      ragOptions.outputPath = ragParsed.output;
+    if (rawOutputPath) {
+      ragOptions.outputPath = rawOutputPath;
     }
     if (ragParsed.source) {
       ragOptions.sourcePaths = ragParsed.source.split(',').map(p => p.trim()).filter(Boolean);
