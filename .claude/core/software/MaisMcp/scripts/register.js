@@ -46,7 +46,8 @@ function discoverMaisRoot() {
 }
 
 const maisRoot = discoverMaisRoot();
-require(path.join(maisRoot, '.claude', 'core', 'software', 'MaisMcp', 'src', 'server', 'server.js'));
+const server = require(path.join(maisRoot, '.claude', 'core', 'software', 'MaisMcp', 'src', 'server', 'server.js'));
+server.start();
 `;
 
 function installWrapper() {
