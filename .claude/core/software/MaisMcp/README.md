@@ -1,6 +1,6 @@
 # MaisMcp -- MAIS+ Framework MCP Server
 
-MCP server nativo Claude Code para MAIS+ v10.3.2. 8 tools, arquitectura hexagonal, ATDD.
+MCP server nativo Claude Code para MAIS+ v10.3.2. 9 tools, arquitectura hexagonal, ATDD.
 
 ## Quick Start
 
@@ -24,6 +24,7 @@ Reiniciar Claude Code. Las tools estaran disponibles como mcp__mais__*.
 | mais_state_sync | Lee/escribe estado de ejecucion |
 | mais_settings | Configuracion del framework (secrets redactados) |
 | mais_agent_lookup | Consulta agentes y escalation paths |
+| mais_rag_query | Fast YAML lookup en RAG indexes registrados |
 
 ## Benchmark
 

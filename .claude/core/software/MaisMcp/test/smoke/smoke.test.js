@@ -3,7 +3,7 @@
  * Smoke test -- MaisMcp server (Sprint 5 final)
  * Sequence:
  *   1. Boot: initialize response in < 5s
- *   2. tools/list: >= 8 tools, all required names present
+ *   2. tools/list: >= 9 tools, all required names present
  *   3. mais_settings call: succeeds with settings object
  *   4. mais_agent_lookup query: succeeds with agents array
  *   5. SIGTERM shutdown: clean exit within 3s
@@ -17,7 +17,7 @@ const path = require('path');
 const SERVER_PATH = path.join(__dirname, '..', '..', 'src', 'server', 'server.js');
 const SMOKE_TIMEOUT_MS = 15000;
 const SHUTDOWN_TIMEOUT_MS = 4500;
-const REQUIRED_TOOL_COUNT = 8;
+const REQUIRED_TOOL_COUNT = 9;
 const REQUIRED_TOOLS = [
   'mais_memory_search',
   'mais_memory_write',
@@ -26,7 +26,8 @@ const REQUIRED_TOOLS = [
   'mais_context_search',
   'mais_state_sync',
   'mais_settings',
-  'mais_agent_lookup'
+  'mais_agent_lookup',
+  'mais_rag_query'
 ];
 
 function fail(reason) {
@@ -157,7 +158,7 @@ async function runSmoke() {
 
     console.log('[OK] Boot: ' + bootElapsed + 'ms');
 
-    // Step 2: tools/list -- check 8 tools
+    // Step 2: tools/list -- check 9 tools
     const listMsg = {
       jsonrpc: '2.0',
       id: 2,

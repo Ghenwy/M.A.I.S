@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-26 01:01 UTC                                                                   Total Commits: 632  
+|  Generated: 2026-03-27 10:57 UTC                                                                   Total Commits: 635  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 632 commits | 211 features | 178 fixes | Last: 25 mar 2026
+[R] 635 commits | 212 features | 180 fixes | Last: 27 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    73 commits  (10.4/day)
-|     Last 30d:  585 commits  (19.5/day)
-|     Last 90d:  632 commits  (7.0/day)
+|     Last 7d:    76 commits  (10.9/day)
+|     Last 30d:  588 commits  (19.6/day)
+|     Last 90d:  635 commits  (7.1/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (19)
+|   [*] NEW (20)
 |   ------------------------------------------------------------------------
 |   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
@@ -47,8 +47,9 @@
 |   [a9aad16e] 25/03 - feat(maisrag): Sprint 2 CP-002 — 11 mechanical scripts + fixtures + 109 tests green
 |   [dac2448b] 25/03 - feat(maisrag): Sprint 3-5 CP-003..CP-007 -- agents, services, MCP integration
 |   [d914a6da] 25/03 - feat(maisrag): Sprint 6 CP-008 -- WebOS E2E smoke test green
+|   [f5dff269] 26/03 - feat(mais_start): add MaisRag detection and installation as official checker
 |
-|   [!] FIX (22)
+|   [!] FIX (24)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -72,6 +73,8 @@
 |   [accfa6d6] 25/03 - fix(webos): add terminal fallback when node-pty is unavailable
 |   [89f09440] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001
 |   [0d69a9a6] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001 + cascade enhancements
+|   [d8b1e195] 26/03 - fix(maisrag): revert bad settings + refactor installer for non-TTY compatibility
+|   [1f855159] 27/03 - fix(maisrag): add restart required banner after agent installation
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -213,7 +216,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 220/1000
+|                                   Auto-generated from git log | Lines: 223/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
