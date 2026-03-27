@@ -199,7 +199,7 @@ describe('mapFinding', function () {
     const finding = mapFinding(entry);
 
     // Assert: all public fields present
-    assert.equal(finding.path, entry.path);
+    assert.equal(finding.file, entry.path);
     assert.deepEqual(finding.lines, { start: 1, end: 300 });
     assert.equal(finding.summary, 'Main dock');
     assert.equal(finding.importance, 'critical');
@@ -222,7 +222,7 @@ describe('mapFinding', function () {
 
   it('should use safe defaults for missing fields', function () {
     const finding = mapFinding({});
-    assert.equal(finding.path, '');
+    assert.equal(finding.file, '');
     assert.deepEqual(finding.lines, { start: 1, end: 1 });
     assert.equal(finding.summary, '');
     assert.equal(finding.importance, 'low');

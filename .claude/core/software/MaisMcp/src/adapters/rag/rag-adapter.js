@@ -246,11 +246,11 @@ function scoreEntries(entries, queryTerms, domainName) {
  * Map a scored internal entry to the public finding shape.
  *
  * @param {object} entry - Scored entry with _domain, _score
- * @returns {{ path, lines, summary, importance, domain, see_also, score }}
+ * @returns {{ file, lines, summary, importance, domain, see_also, score }}
  */
 function mapFinding(entry) {
   return {
-    path: entry.path || '',
+    file: entry.path || '',
     lines: entry.lines || { start: 1, end: 1 },
     summary: entry.summary || '',
     importance: entry.importance || 'low',
