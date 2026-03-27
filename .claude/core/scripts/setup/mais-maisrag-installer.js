@@ -52,6 +52,32 @@ function printBox(lines) {
   console.log('  ' + border);
 }
 
+// ─── restart banner ──────────────────────────────────────────────────────────
+
+function printRestartBanner() {
+  const width = 64;
+  const heavyBorder = '+' + '='.repeat(width) + '+';
+  const emptyRow = '|' + ' '.repeat(width) + '|';
+  const padLine = (raw) => {
+    const visible = raw.replace(/\x1b\[[0-9;]*m/g, '');
+    const padding = Math.max(0, width - 2 - visible.length);
+    return '|  ' + raw + ' '.repeat(padding) + '|';
+  };
+  console.log('');
+  console.log('  ' + C.yellow + heavyBorder + C.reset);
+  console.log('  ' + C.yellow + emptyRow + C.reset);
+  console.log('  ' + padLine(`${C.yellow}${C.bold}[!] RESTART REQUIRED${C.reset} -- agents inactive until relaunch`));
+  console.log('  ' + C.yellow + emptyRow + C.reset);
+  console.log('  ' + padLine('5 agents written to .claude/agents/ but Claude Code'));
+  console.log('  ' + padLine('will NOT load them until this session is restarted.'));
+  console.log('  ' + C.yellow + emptyRow + C.reset);
+  console.log('  ' + padLine(`  ${C.bold}->${C.reset} Quit Claude Code and reopen to activate agents.`));
+  console.log('  ' + padLine(`  ${C.bold}->${C.reset} Then: ${C.cyan}/mais-rag-gen${C.reset} to index your codebase.`));
+  console.log('  ' + C.yellow + emptyRow + C.reset);
+  console.log('  ' + C.yellow + heavyBorder + C.reset);
+  console.log('');
+}
+
 // ─── file manifest ───────────────────────────────────────────────────────────
 
 function buildFileManifest(ragSrcDir, claudeDir) {
@@ -354,8 +380,7 @@ async function installMaisRag(config, claudeDir, projectRoot, log) {
   console.log(`  ${C.green}[OK]${C.reset} MaisRag installed: ${copiedCount} files`);
   console.log(`  RAG output path : ${C.cyan}${ragOutputPath}${C.reset}`);
   console.log(`  Source paths    : ${C.cyan}${sourcePaths.join(', ')}${C.reset}`);
-  console.log(`  Next step       : Run ${C.bold}/mais-rag-gen${C.reset} to generate your first RAG.`);
-  console.log('');
+  printRestartBanner();
 }
 
 // ─── exports ─────────────────────────────────────────────────────────────────
