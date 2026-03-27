@@ -146,7 +146,7 @@
   }
 
   .ms-tab--active {
-    color: var(--ms-accent, #F26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
     border-bottom-color: var(--ms-accent, #F26522);
     font-weight: 500;
   }
@@ -179,7 +179,7 @@
 
   .ms-tab--add-solo:hover:not(:disabled) {
     border-color: var(--ms-accent, #F26522);
-    color: var(--ms-accent, #F26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
   }
 
   .ms-tab__label {

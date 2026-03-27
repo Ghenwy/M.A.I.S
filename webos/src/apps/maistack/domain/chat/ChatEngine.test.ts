@@ -453,4 +453,76 @@ describe('ChatEngine', () => {
       expect(history[3].content).toBe('from-B');
     });
   });
+
+  describe('upsertTool() edge cases', () => {
+    it('should finalize orphan tool_use as error when stream ends without tool_result', async () => {
+      // Arrange — provider yields a tool_use with no matching tool_result before done
+      const provider = makeMockProvider([
+        {
+          type: 'tool_use',
+          toolId: 'orphan-1',
+          toolName: 'Read',
+          toolKind: 'tool' as const,
+          toolDisplayName: 'Read',
+          groupKey: 'read',
+          startedAt: 1_000,
+          toolInput: { file_path: '/test' },
+        },
+        { type: 'text', text: 'reading file...' },
+        { type: 'done' },
+      ]);
+      const engine = new ChatEngine(provider);
+
+      // Act
+      const finalMessage = await engine.sendMessage('read file', CONV_ID);
+
+      // Assert — engine finalizes orphan tools with status 'error' and assigns completedAt
+      expect(finalMessage.toolUses).toHaveLength(1);
+      expect(finalMessage.toolUses?.[0]).toMatchObject({
+        id: 'orphan-1',
+        rawName: 'Read',
+        status: 'error',
+      });
+      expect(finalMessage.toolUses?.[0]?.completedAt).toBeGreaterThan(0);
+      expect(finalMessage.renderBlocks?.some((block) => block.type === 'dispatch')).toBe(true);
+    });
+
+    it('should handle tool_use with undefined toolSummary without crash', async () => {
+      // Arrange
+      const provider = makeMockProvider([
+        {
+          type: 'tool_use',
+          toolId: 'no-summary-1',
+          toolName: 'Agent',
+          toolKind: 'agent' as const,
+          toolDisplayName: 'Agent',
+          toolSummary: undefined,
+          groupKey: 'agent',
+          startedAt: 1_000,
+          toolInput: {},
+        },
+        {
+          type: 'tool_result',
+          toolId: 'no-summary-1',
+          toolName: 'Agent',
+          toolKind: 'agent' as const,
+          toolResult: 'done',
+          toolStatus: 'done' as const,
+          completedAt: 2_000,
+        },
+        { type: 'done' },
+      ]);
+      const engine = new ChatEngine(provider);
+
+      // Act
+      const finalMessage = await engine.sendMessage('run agent', CONV_ID);
+
+      // Assert
+      expect(finalMessage.toolUses).toHaveLength(1);
+      const tool = finalMessage.toolUses?.[0];
+      expect(tool).toBeDefined();
+      expect(tool?.displayName ?? tool?.rawName).toBeTruthy();
+      expect(tool?.status).toBe('done');
+    });
+  });
 });

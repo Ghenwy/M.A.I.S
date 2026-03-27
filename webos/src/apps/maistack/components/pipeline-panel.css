@@ -48,7 +48,7 @@
 
 .pipeline-template-desc {
   font-size: 0.72rem;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
 }
 
 .pipeline-step-list {
@@ -79,7 +79,7 @@
 }
 
 .step-status--pending {
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   border: 1.5px solid currentColor;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .step-status--cancelled {
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   border: 1.5px solid currentColor;
 }
 
@@ -128,7 +128,7 @@
 .step-command {
   font-size: 0.68rem;
   font-family: monospace;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   background: var(--ms-code-bg, #eef3f8);
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
@@ -160,7 +160,7 @@
 }
 
 .pipeline-run-btn:hover {
-  background: var(--ms-accent-warm-deep, #c95114);
+  background: var(--ms-accent-warm-deep, #c0440c);
 }
 
 .pipeline-cancel-btn {

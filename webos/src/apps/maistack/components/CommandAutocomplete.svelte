@@ -291,7 +291,7 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     /* Light mode */
-    color: #C2410C;
+    color: var(--ms-accent-warm-deep, #c0440c);
     padding: 2px 6px;
     background: rgba(242, 101, 34, 0.14);
     border-radius: 3px;
@@ -301,7 +301,7 @@
 
   :global(.dark) .autocomplete-type,
   :global([data-theme="dark"]) .autocomplete-type{
-    color: #F26522;
+    color: var(--ms-accent-warm-deep, #c0440c);
     background: rgba(242, 101, 34, 0.22);
   }
 

@@ -6,7 +6,7 @@
   import { onMount, onDestroy } from 'svelte';
   import type { EventBus } from '../../ipc/types';
   import { SettingsService } from '../../services/SettingsService';
-  import { ChatEngine } from './domain/chat/ChatEngine';
+  import { ChatEngine, type ChatEvent } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import { forkConversation } from './domain/chat/MessageEditor';
   import { TabManager } from './domain/tabs/TabManager';
@@ -68,6 +68,99 @@
   }
 
   const { bus, windowId }: Props = $props();
+
+  // ── Helper functions for $effect decomposition ──────────────────────────────
+  // Pure functions (no Svelte runes, receive state as args, return new state)
+
+  interface TokenSpeedState {
+    streamStartTime: number;
+    tokenSpeed: number | null;
+    compactPending: boolean;
+    realTokenCount: number | null;
+  }
+
+  interface TokenSpeedResult extends TokenSpeedState {
+    extraMessages?: Message[];
+    shouldProcessNextQueued: boolean;
+  }
+
+  function handleTokenSpeedSideEffects(
+    event: ChatEvent,
+    state: TokenSpeedState,
+    messages: Message[],
+    tokensBefore: number,
+    activeSessionId: string | null,
+    tab: ConversationTab | undefined,
+  ): TokenSpeedResult {
+    const result: TokenSpeedResult = { ...state, shouldProcessNextQueued: false };
+
+    if (event.type === 'message:error') {
+      result.compactPending = false;
+    } else if (event.type === 'message:start') {
+      result.streamStartTime = Date.now();
+      result.tokenSpeed = null;
+    } else if (event.type === 'message:chunk' && event.chunk?.type === 'text' && state.streamStartTime > 0) {
+      const speed = computeTokenSpeed(messages, event.chunk.text?.length ?? 0, state.streamStartTime);
+      if (speed !== null) result.tokenSpeed = speed;
+    } else if (event.type === 'message:done') {
+      result.tokenSpeed = null;
+      if (state.compactPending) {
+        result.compactPending = false;
+        result.extraMessages = [buildCompactNotice(tokensBefore, messages, state.realTokenCount ?? 0, activeSessionId ?? null)];
+      }
+      result.shouldProcessNextQueued = true;
+    } else if (event.type === 'message:usage' && event.usage) {
+      result.realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
+      if (tab) {
+        tab.state.realTokenCount = result.realTokenCount;
+      }
+    }
+
+    return result;
+  }
+
+  interface SessionSyncResult {
+    sessions: SessionMeta[];
+    tabs: ConversationTab[];
+    chatError: string | null;
+  }
+
+  function handleSessionSync(
+    event: ChatEvent,
+    tab: ConversationTab | undefined,
+    tabs: ConversationTab[],
+    sessions: SessionMeta[],
+    activeSessionId: string | null,
+    permissionMode: PermissionModeId,
+  ): SessionSyncResult | null {
+    if (event.type !== 'message:done') return null;
+
+    if (event.sessionId && activeSessionId) {
+      const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
+      return { sessions: synced.sessions, tabs: synced.tabs, chatError: null };
+    }
+
+    if (!event.sessionId && activeSessionId) {
+      const recoveredId = recoverSessionId({
+        tabClaudeSessionId: tab?.claudeSessionId ?? undefined,
+        sessionMeta: sessions.find((s) => s.id === activeSessionId),
+      });
+      if (recoveredId) {
+        const recoveredEvent = { ...event, sessionId: recoveredId };
+        const synced = syncSessionOnMessageDone(recoveredEvent, tab, tabs, sessions, activeSessionId, permissionMode);
+        console.debug('[MaiStack] P0-2: recovered claudeSessionId from fallback:', recoveredId, 'convId:', event.conversationId);
+        return { sessions: synced.sessions, tabs: synced.tabs, chatError: null };
+      }
+      console.warn('[MaiStack] P0-2: could not recover claudeSessionId — next send will start fresh. convId:', event.conversationId);
+      return {
+        sessions,
+        tabs,
+        chatError: 'Session context lost — the next message may start a fresh conversation. Please check server status.',
+      };
+    }
+
+    return null;
+  }
 
   // ── Theme sync ──────────────────────────────────────────────────────────────
   let theme = $state<ThemeMode>((SettingsService.getSync('theme') as ThemeMode | null) ?? 'light');
@@ -195,7 +288,6 @@
 
   // ── Chat engine event handling (via EngineEventProcessor) ─────────────────
   $effect(() => {
-    // Capture tab context for this subscription lifetime.
     const tabId = activeTabId;
     const currentEngine = engine;
     const currentEventProcessor = eventProcessor;
@@ -213,7 +305,6 @@
       streamingMessageId = newState.streamingMessageId;
       chatError = newState.chatError;
 
-      // Persist state to tab for restoration on tab switch.
       const tab = tabs.find((t) => t.id === tabId);
       if (tab) {
         tab.state.messages = newState.messages;
@@ -221,52 +312,33 @@
         tab.state.chatError = newState.chatError;
       }
 
-      // Reset compact state on error
-      if (event.type === 'message:error') {
-        compactPending = false;
+      // Handle token speed tracking and compact message generation
+      const speedResult = handleTokenSpeedSideEffects(
+        event,
+        { streamStartTime, tokenSpeed, compactPending, realTokenCount },
+        messages,
+        tokensBefore,
+        activeSessionId,
+        tab,
+      );
+      streamStartTime = speedResult.streamStartTime;
+      tokenSpeed = speedResult.tokenSpeed;
+      compactPending = speedResult.compactPending;
+      realTokenCount = speedResult.realTokenCount;
+      if (speedResult.extraMessages) {
+        messages = [...messages, ...speedResult.extraMessages];
       }
-
-      // Track token speed during streaming
-      if (event.type === 'message:start') {
-        streamStartTime = Date.now();
-        tokenSpeed = null;
-      } else if (event.type === 'message:chunk' && event.chunk?.type === 'text' && streamStartTime > 0) {
-        const speed = computeTokenSpeed(messages, event.chunk.text?.length ?? 0, streamStartTime);
-        if (speed !== null) tokenSpeed = speed;
-      } else if (event.type === 'message:done') {
-        tokenSpeed = null;
-        if (compactPending) {
-          compactPending = false;
-          messages = [...messages, buildCompactNotice(tokensBefore, messages, realTokenCount, activeSessionId)];
-        }
+      if (speedResult.shouldProcessNextQueued) {
         processNextQueued();
-      } else if (event.type === 'message:usage' && event.usage) {
-        realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
-        if (tab) tab.state.realTokenCount = realTokenCount;
       }
 
-      // Sync session state for ClaudeSessionId persistence + permissionMode tracking
-      if (event.type === 'message:done') {
-        if (event.sessionId && activeSessionId) {
-          const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
-          sessions = synced.sessions;
-          tabs = synced.tabs;
-        } else if (!event.sessionId) {
-          // P0-2: Attempt recovery of claudeSessionId from fallback sources before surfacing error.
-          const recoveredId = recoverSessionId({
-            tabClaudeSessionId: tab?.claudeSessionId,
-            sessionMeta: sessions.find((s) => s.id === activeSessionId),
-          });
-          if (recoveredId && activeSessionId) {
-            const recoveredEvent = { ...event, sessionId: recoveredId };
-            const synced = syncSessionOnMessageDone(recoveredEvent, tab, tabs, sessions, activeSessionId, permissionMode);
-            sessions = synced.sessions;
-            tabs = synced.tabs;
-            console.debug('[MaiStack] P0-2: recovered claudeSessionId from fallback:', recoveredId, 'convId:', event.conversationId);
-          } else {
-            chatError = 'Session context lost \u2014 the next message may start a fresh conversation. Please check server status.';
-            console.warn('[MaiStack] P0-2: could not recover claudeSessionId \u2014 next send will start fresh. convId:', event.conversationId);
-          }
+      // Handle session sync and recovery
+      const syncResult = handleSessionSync(event, tab, tabs, sessions, activeSessionId, permissionMode);
+      if (syncResult) {
+        sessions = syncResult.sessions;
+        tabs = syncResult.tabs;
+        if (syncResult.chatError) {
+          chatError = syncResult.chatError;
         }
       }
     });

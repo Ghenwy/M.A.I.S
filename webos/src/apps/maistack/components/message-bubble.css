@@ -37,7 +37,7 @@
 }
 
 .msg-avatar--ai {
-  background: var(--ms-orange-gradient, linear-gradient(135deg, #f37a3d, #c95114));
+  background: var(--ms-orange-gradient, linear-gradient(135deg, #f37a3d, #c0440c));
   box-shadow:
     var(--ms-accent-shadow-sm, 0 10px 20px rgba(242, 101, 34, 0.20)),
     inset 0 1px 0 rgba(255, 255, 255, 0.22);
@@ -192,7 +192,7 @@
 }
 
 .tool-chip--running {
-  color: var(--ms-accent-warm, #f26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
   border-color: rgba(242, 101, 34, 0.24);
   background: var(--ms-accent-surface-soft, rgba(242, 101, 34, 0.08));
 }
@@ -253,7 +253,7 @@
   display: inline-block;
   font-size: 11px;
   line-height: 1;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   letter-spacing: 0.01em;
 }
 

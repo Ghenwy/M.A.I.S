@@ -25,7 +25,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
 }
 
 .file-tree-refresh {
@@ -33,7 +33,7 @@
   border: 1px solid var(--ms-border, rgba(78, 89, 108, 0.13));
   border-radius: 4px;
   background: transparent;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   cursor: pointer;
   font-size: 14px;
   line-height: 1;
@@ -58,7 +58,7 @@
 .file-tree-empty {
   padding: 16px 12px;
   font-size: 12px;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   text-align: center;
 }
 
