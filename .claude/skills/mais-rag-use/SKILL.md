@@ -28,16 +28,31 @@ description: Agentic chain navigation retrieval over hierarchical YAML RAG index
 ### F0: Staleness Check
 Reads root _index.yaml via registry. Calls `staleness.js` against domain entries. If any domain stale, dispatches `mais_rag_updater` before proceeding.
 
-### F1: Semantic Intent Router
-Calls `intent-router.js` to extract domain summaries and query terms. Dispatches one `mais_rag_explorer` to decide `route_type: fast|skip2|full` with rationale.
+### F1: Semantic Intent Router (OPTIMIZED)
+Reads root `_index.yaml`. If `keyword_index` is present:
+- Extract query terms (split on whitespace/punctuation, filter stopwords, length > 3)
+- Lookup each term in `keyword_index` → collect matched domain names as `candidate_domains`
+- If `candidate_domains.length >= 1`: set `route_type: fast`, skip explorer dispatch
+- If `candidate_domains.length === 0`: fall back to legacy path — call `intent-router.js` + dispatch 1 `mais_rag_explorer`
 
-### F2: Chain Navigation
-Dispatches 3 parallel `mais_rag_explorer` agents:
-- A: primary route (top-ranked domain match)
-- B: alternative routes (secondary domain candidates)
-- C: keyword scan of level-1 summaries
+If `keyword_index` absent: call `intent-router.js` + dispatch 1 `mais_rag_explorer` (original behavior).
 
-Merges and deduplicates findings across all three.
+### F2: Chain Navigation (OPTIMIZED)
+If `keyword_index` resolved AND `candidate_domains.length <= 3`:
+- Dispatch 1 `mais_rag_explorer` for the candidate domain set (fast path)
+
+Else (broad query, no keyword_index, or candidate_domains > 3):
+- Dispatch 3 parallel `mais_rag_explorer` agents (original behavior):
+  - A: primary route (top-ranked domain match)
+  - B: alternative routes (secondary domain candidates)
+  - C: keyword scan of level-1 summaries
+
+Merges and deduplicates findings across all explorers.
+
+### POST-F2 CONFIDENCE FILTER
+Discard findings where `confidence < 0.80`.
+If 0 findings remain after filter: return `RAG-USE-004`.
+Log discarded count in output metadata.
 
 ### F3: Validation
 Dispatches 1 `mais_rag_validator` to:

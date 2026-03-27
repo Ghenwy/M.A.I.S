@@ -69,6 +69,14 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
     // CLI args provided -- skip survey, install directly (non-TTY safe)
     if (options.outputPath) {
+      // Guard: outputPath must be a directory path, not a file
+      const ext = path.extname(options.outputPath);
+      if (ext) {
+        this.errors.push(`MaisRag: --rag-output must be a directory, not a file ("${options.outputPath}"). Example: MaisRag`);
+        this.log('error', `--rag-output must be a directory, not a file: "${options.outputPath}"`);
+        this._maisragScore = 0;
+        return 1;
+      }
       return this._runMaisRagInstaller({
         outputPath: options.outputPath,
         sourcePaths: options.sourcePaths || ['.']
