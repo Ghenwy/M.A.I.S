@@ -1,5 +1,5 @@
 {
-  "generated": "2026-03-27T16:52:08.933Z",
+  "generated": "2026-03-27T17:38:23.133Z",
   "summary": {
     "scenarios": 5,
     "total_tool_calls_without": 13,
@@ -20,14 +20,14 @@
       },
       "with_mcp": {
         "tool_calls": 1,
-        "latency_ms": 44,
+        "latency_ms": 48,
         "data_points": 0,
         "success": true
       },
       "delta": {
         "tool_calls_saved": 2,
         "tool_calls_reduction_pct": 67,
-        "latency_delta_ms": 44,
+        "latency_delta_ms": 48,
         "regression": false
       }
     },
@@ -41,14 +41,14 @@
       },
       "with_mcp": {
         "tool_calls": 1,
-        "latency_ms": 303,
+        "latency_ms": 285,
         "data_points": 1,
         "success": true
       },
       "delta": {
         "tool_calls_saved": 1,
         "tool_calls_reduction_pct": 50,
-        "latency_delta_ms": 303,
+        "latency_delta_ms": 285,
         "regression": false
       }
     },
@@ -62,14 +62,14 @@
       },
       "with_mcp": {
         "tool_calls": 1,
-        "latency_ms": 57,
+        "latency_ms": 54,
         "data_points": 5,
         "success": true
       },
       "delta": {
         "tool_calls_saved": 2,
         "tool_calls_reduction_pct": 67,
-        "latency_delta_ms": 57,
+        "latency_delta_ms": 54,
         "regression": false
       }
     },
@@ -84,7 +84,7 @@
       "with_mcp": {
         "tool_calls": 1,
         "latency_ms": 3,
-        "data_points": 2,
+        "data_points": 7,
         "success": true
       },
       "delta": {
@@ -104,14 +104,14 @@
       },
       "with_mcp": {
         "tool_calls": 1,
-        "latency_ms": 2,
+        "latency_ms": 3,
         "data_points": 6,
         "success": true
       },
       "delta": {
         "tool_calls_saved": 2,
         "tool_calls_reduction_pct": 67,
-        "latency_delta_ms": 2,
+        "latency_delta_ms": 3,
         "regression": false
       }
     }

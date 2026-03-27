@@ -95,7 +95,7 @@ describe('RagAdapter (integration)', function () {
     // Assert: every finding has the required shape
     for (let i = 0; i < result.findings.length; i++) {
       const finding = result.findings[i];
-      assert.ok(typeof finding.path === 'string', `finding[${i}].path must be string`);
+      assert.ok(typeof finding.file === 'string', `finding[${i}].file must be string`);
       assert.ok(typeof finding.lines === 'object', `finding[${i}].lines must be object`);
       assert.ok(typeof finding.lines.start === 'number', `finding[${i}].lines.start must be number`);
       assert.ok(typeof finding.lines.end === 'number', `finding[${i}].lines.end must be number`);
@@ -128,8 +128,8 @@ describe('RagAdapter (integration)', function () {
     for (let i = 0; i < result.findings.length; i++) {
       const finding = result.findings[i];
       assert.ok(
-        fs.existsSync(finding.path),
-        `Finding path does not exist on disk: ${finding.path}`
+        fs.existsSync(finding.file),
+        `Finding file does not exist on disk: ${finding.file}`
       );
     }
   }, { timeout: 90000 });
