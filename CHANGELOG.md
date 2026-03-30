@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-30 07:29 UTC                                                                   Total Commits: 653  
+|  Generated: 2026-03-30 10:25 UTC                                                                   Total Commits: 655  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 653 commits | 217 features | 188 fixes | Last: 30 mar 2026
+[R] 655 commits | 219 features | 188 fixes | Last: 30 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    93 commits  (13.3/day)
-|     Last 30d:  574 commits  (19.1/day)
-|     Last 90d:  653 commits  (7.3/day)
+|     Last 7d:    95 commits  (13.6/day)
+|     Last 30d:  575 commits  (19.2/day)
+|     Last 90d:  655 commits  (7.3/day)
 |
 +======================================================================================================================
 
@@ -26,7 +26,7 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (24)
+|   [*] NEW (26)
 |   ------------------------------------------------------------------------
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
@@ -52,6 +52,8 @@
 |   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |   [e37c7793] 27/03 - feat(maisrag): add RAG-FIRST implicit trigger protocol
+|   [b99c228b] 30/03 - feat(maisstart): add post-init NOTICES block with restart reminder and RAG/MCP tips
+|   [d26d2282] 30/03 - feat(maisRag): complete MaisMcp audit remediation -- 5 sprints, 61 findings
 |
 |   [!] FIX (32)
 |   ------------------------------------------------------------------------
@@ -221,7 +223,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 79 commits
+|   [CAL] February 2026: 80 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -231,7 +233,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 238/1000
+|                                   Auto-generated from git log | Lines: 240/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
