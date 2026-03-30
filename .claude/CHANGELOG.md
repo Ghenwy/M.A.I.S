@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-30 07:24 UTC                                                                   Total Commits: 652  
+|  Generated: 2026-03-30 07:29 UTC                                                                   Total Commits: 653  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 652 commits | 217 features | 188 fixes | Last: 28 mar 2026
+[R] 653 commits | 217 features | 188 fixes | Last: 30 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    92 commits  (13.1/day)
-|     Last 30d:  573 commits  (19.1/day)
-|     Last 90d:  652 commits  (7.2/day)
+|     Last 7d:    93 commits  (13.3/day)
+|     Last 30d:  574 commits  (19.1/day)
+|     Last 90d:  653 commits  (7.3/day)
 |
 +======================================================================================================================
 
@@ -92,12 +92,13 @@
 |   ------------------------------------------------------------------------
 |   [97ebfca3] 23/03 - refactor(webos-audit): P2 dead code removal + CSRF + LLM errors + memory leak
 |
-|   [#] DOCS (4)
+|   [#] DOCS (5)
 |   ------------------------------------------------------------------------
 |   [552ba420] 24/03 - docs(readme): full rewrite v10.3.2 — accurate counts, gamechanger systems
 |   [15330832] 24/03 - docs(readme): document cascade network, treegraph, and inventario systems
 |   [105418ed] 27/03 - docs(maisrag): add post-optimization real benchmark results to traceability doc
 |   [576c81b9] 27/03 - docs(maisrag): update test suite counts in benchmark (55u+16i+smoke PASS)
+|   [898279da] 30/03 - docs(maisrag): update MaisMcp README with global install, onboarding and discovery logic
 |
 |   [+] TEST (20)
 |   ------------------------------------------------------------------------
@@ -230,7 +231,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 237/1000
+|                                   Auto-generated from git log | Lines: 238/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |
