@@ -10,7 +10,7 @@
  * - Node >=18.0.0
  *
  * Usage:
- * npm test -- test/routes/users.integration.testcontainers.template.js
+ * npm test -- docs/testing/templates/users.integration.testcontainers.template.js
  *
  * Infra: REAL (PostgreSQL:15 via testcontainers)
  * Isolation: Transaction BEGIN/ROLLBACK (AP-QA-INT-001)
@@ -363,7 +363,7 @@ describe.skip('POST /users - Integration Tests (PostgreSQL Testcontainers)', () 
    *    describe('POST /users - Integration Tests (PostgreSQL Testcontainers)', () => {
    *
    * 5. Run tests:
-   *    npm test -- test/routes/users.integration.testcontainers.template.js
+   *    npm test -- docs/testing/templates/users.integration.testcontainers.template.js
    *
    * Benefits of REAL infra (PostgreSQL):
    * - Full end-to-end integration with real database

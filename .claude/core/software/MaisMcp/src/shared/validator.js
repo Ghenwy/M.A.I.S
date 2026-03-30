@@ -98,15 +98,22 @@ function checkType(value, expectedType, fieldPath, errors) {
   return checker(value, fieldPath, errors);
 }
 
+function formatFieldPath(basePath, fieldName) {
+  if (!basePath) {
+    return fieldName;
+  }
+  return basePath + '.' + fieldName;
+}
+
 // S2-01: 4 extracted helpers from validateAgainstSchema.
 
 // S4-08: null is a valid value -- only undefined counts as absent.
-function validateRequiredFields(schema, data, errors) {
+function validateRequiredFields(schema, data, errors, basePath) {
   const requiredFields = schema.required || [];
   for (let i = 0; i < requiredFields.length; i++) {
     const field = requiredFields[i];
     if (data[field] === undefined) {
-      errors.push('Missing required field: ' + field);
+      errors.push('Missing required field: ' + formatFieldPath(basePath, field));
     }
   }
 }
@@ -132,7 +139,7 @@ function validateNumericConstraints(propName, propSchema, value, errors) {
   }
 }
 
-function validateAdditionalProperties(schema, data, properties, errors) {
+function validateAdditionalProperties(schema, data, properties, errors, basePath) {
   if (schema.additionalProperties !== false) {
     return;
   }
@@ -140,17 +147,54 @@ function validateAdditionalProperties(schema, data, properties, errors) {
   for (let i = 0; i < dataKeys.length; i++) {
     const key = dataKeys[i];
     if (!properties[key]) {
-      errors.push('Additional property not allowed: ' + key);
+      errors.push('Additional property not allowed: ' + formatFieldPath(basePath, key));
     }
   }
 }
 
-function validateAgainstSchema(schema, data, errors) {
+function validateArrayItems(fieldPath, schema, value, errors) {
+  if (!schema.items) {
+    return;
+  }
+
+  for (let i = 0; i < value.length; i++) {
+    validateValueAgainstSchema(schema.items, value[i], fieldPath + '[' + i + ']', errors);
+  }
+}
+
+function validateValueAgainstSchema(schema, value, fieldPath, errors) {
   if (!schema || typeof schema !== 'object') {
     return;
   }
 
-  validateRequiredFields(schema, data, errors);
+  const typeOk = checkType(value, schema.type, fieldPath, errors);
+  if (!typeOk) {
+    return;
+  }
+
+  if (schema.type === 'string') {
+    validateStringConstraints(fieldPath, schema, value, errors);
+  }
+
+  if (schema.type === 'integer' || schema.type === 'number') {
+    validateNumericConstraints(fieldPath, schema, value, errors);
+  }
+
+  if (schema.type === 'array') {
+    validateArrayItems(fieldPath, schema, value, errors);
+  }
+
+  if (schema.type === 'object') {
+    validateAgainstSchema(schema, value, errors, fieldPath);
+  }
+}
+
+function validateAgainstSchema(schema, data, errors, basePath) {
+  if (!schema || typeof schema !== 'object') {
+    return;
+  }
+
+  validateRequiredFields(schema, data, errors, basePath);
 
   const properties = schema.properties || {};
   const propertyNames = Object.keys(properties);
@@ -164,25 +208,10 @@ function validateAgainstSchema(schema, data, errors) {
       continue;
     }
 
-    const typeOk = checkType(value, propSchema.type, propName, errors);
-    if (!typeOk) {
-      continue;
-    }
-
-    if (propSchema.type === 'string') {
-      validateStringConstraints(propName, propSchema, value, errors);
-    }
-
-    if (propSchema.type === 'integer' || propSchema.type === 'number') {
-      validateNumericConstraints(propName, propSchema, value, errors);
-    }
-
-    if (propSchema.type === 'object' && propSchema.properties) {
-      validateAgainstSchema(propSchema, value, errors);
-    }
+    validateValueAgainstSchema(propSchema, value, formatFieldPath(basePath, propName), errors);
   }
 
-  validateAdditionalProperties(schema, data, properties, errors);
+  validateAdditionalProperties(schema, data, properties, errors, basePath);
 }
 
 /**

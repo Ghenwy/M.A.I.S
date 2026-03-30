@@ -1,6 +1,9 @@
 {
   "scripts": {
     "build:webos": "cd webos && npm ci && npm run build",
+    "test:core:auth-service": "vitest run --globals .claude/core/test/integration/auth-service.integration.test.js",
+    "test:hygiene": "node scripts/framework-test-hygiene.mjs",
+    "smoke:enterprise": "bash scripts/enterprise-final-smoke.sh",
     "test": "cd webos && npm test",
     "census:product:run": "node scripts/run-product-census.mjs",
     "census:product:normalize": "node scripts/normalize-findings.mjs",

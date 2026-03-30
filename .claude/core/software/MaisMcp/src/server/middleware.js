@@ -21,6 +21,18 @@ const {
 const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes: abandon eviction window
 const SESSION_MAP_SWEEP_THRESHOLD = 100; // sweep when Map exceeds this size
 const sessionCallCounts = new Map();
+const PATH_LIKE_FIELDS = new Set([
+  'path',
+  'file',
+  'cwd',
+  'target',
+  'index',
+  'outputpath',
+  'sourcepath',
+  'sourcepaths',
+  'yamlpath',
+  'filepath'
+]);
 
 /**
  * Enforce rate limit for a session.
@@ -279,30 +291,55 @@ function checkPayloadSize(data, maxKb) {
 }
 
 /**
- * Recursively collect all string values from an args object.
+ * Determine whether a field name should be treated as a filesystem path.
+ *
+ * @param {string} key
+ * @returns {boolean}
+ */
+function isPathLikeField(key) {
+  if (typeof key !== 'string') {
+    return false;
+  }
+  return PATH_LIKE_FIELDS.has(key.toLowerCase());
+}
+
+/**
+ * Recursively collect string values that live under path-like fields only.
  *
  * @param {any} obj
  * @param {number} depth
+ * @param {string} currentKey
  * @returns {string[]}
  */
-function collectStringValues(obj, depth) {
+function collectPathLikeValues(obj, depth, currentKey) {
   if (depth > 5 || obj === null || obj === undefined) {
     return [];
   }
 
   if (typeof obj === 'string') {
-    return [obj];
+    return isPathLikeField(currentKey) ? [obj] : [];
   }
 
   if (typeof obj !== 'object') {
     return [];
   }
 
+  if (Array.isArray(obj)) {
+    const nestedValues = [];
+    for (let i = 0; i < obj.length; i++) {
+      const nested = collectPathLikeValues(obj[i], depth + 1, currentKey);
+      for (const value of nested) {
+        nestedValues.push(value);
+      }
+    }
+    return nestedValues;
+  }
+
   const values = [];
   const keys = Object.keys(obj);
 
   for (const key of keys) {
-    const nested = collectStringValues(obj[key], depth + 1);
+    const nested = collectPathLikeValues(obj[key], depth + 1, key);
     for (const v of nested) {
       values.push(v);
     }
@@ -322,7 +359,7 @@ function collectStringValues(obj, depth) {
  * @throws {McpError} MCP_ERR_005 on violation
  */
 function checkDenyRead(toolName, args) {
-  const stringValues = collectStringValues(args, 0);
+  const stringValues = collectPathLikeValues(args, 0, '');
 
   for (const value of stringValues) {
     for (const pattern of DENY_READ_PATTERNS) {
@@ -342,6 +379,7 @@ module.exports = {
   checkPayloadSize,
   isRetryable,
   checkDenyRead,
+  isPathLikeField,
   enforceRateLimit,
   resetRateLimit
 };

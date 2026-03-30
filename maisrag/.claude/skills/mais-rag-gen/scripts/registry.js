@@ -25,6 +25,7 @@ const UnregisterInputSchema = z.object({
 export async function register(ragPath, ragName, settingsPath) {
   const resolvedPath = settingsPath ?? DEFAULT_SETTINGS_PATH;
   const settings = await readSettings(resolvedPath);
+  const indexPath = path.join(ragPath, '_index.yaml');
 
   if (!settings.mais_rag) {
     settings.mais_rag = { registrations: [] };
@@ -33,19 +34,24 @@ export async function register(ragPath, ragName, settingsPath) {
     settings.mais_rag.registrations = [];
   }
 
-  const existing = settings.mais_rag.registrations.find(r => r.name === ragName);
+  const registrations = settings.mais_rag.registrations.map(normalizeEntry);
+  const existing = registrations.find(r => r.name === ragName);
   if (existing) {
     existing.path = ragPath;
-    existing.updated = new Date().toISOString();
+    existing.index = indexPath;
+    existing.active = true;
+    existing.registered_at = existing.registered_at || new Date().toISOString();
   } else {
-    settings.mais_rag.registrations.push({
+    registrations.push({
       name: ragName,
       path: ragPath,
+      index: indexPath,
       active: true,
-      registered: new Date().toISOString(),
+      registered_at: new Date().toISOString(),
     });
   }
 
+  settings.mais_rag.registrations = registrations;
   await writeSettings(resolvedPath, settings);
   const entry = settings.mais_rag.registrations.find(r => r.name === ragName);
   return { success: true, entry };
@@ -76,12 +82,14 @@ export async function unregister(ragName, settingsPath) {
 /**
  * Lists all active RAG registrations.
  * @param {string} [settingsPath]
- * @returns {Promise<Array<{name, path, active, registered}>>}
+ * @returns {Promise<Array<{name, path, index, active, registered_at}>>}
  */
 export async function list(settingsPath) {
   const resolvedPath = settingsPath ?? DEFAULT_SETTINGS_PATH;
   const settings = await readSettings(resolvedPath);
-  return settings.mais_rag?.registrations ?? [];
+  return Array.isArray(settings.mais_rag?.registrations)
+    ? settings.mais_rag.registrations.map(normalizeEntry)
+    : [];
 }
 
 /**
@@ -102,6 +110,16 @@ async function readSettings(settingsPath) {
   } catch {
     return {};
   }
+}
+
+function normalizeEntry(entry) {
+  return {
+    name: entry.name,
+    path: entry.path,
+    index: entry.index ?? path.join(entry.path ?? '', '_index.yaml'),
+    active: entry.active !== false,
+    registered_at: entry.registered_at ?? entry.registered ?? new Date(0).toISOString(),
+  };
 }
 
 async function writeSettings(settingsPath, data) {

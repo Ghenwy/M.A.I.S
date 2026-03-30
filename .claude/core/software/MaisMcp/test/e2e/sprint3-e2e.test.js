@@ -269,7 +269,7 @@ describe('MCP stdio E2E -- Sprint 3', function () {
     );
   });
 
-  it('should reject request with deny_read path in arguments (ACC-015)', async function () {
+  it('should reject request with deny_read path-like arguments (ACC-015)', async function () {
     // Arrange
     child = spawnServer();
 
@@ -279,18 +279,22 @@ describe('MCP stdio E2E -- Sprint 3', function () {
       method: 'initialize',
       params: { protocolVersion: '2024-11-05', capabilities: {} }
     };
-    // Use name:".env" which matches DENY_READ_PATTERNS /\.env$/
+    // Use a nested target field which is explicitly path-like and matches /\.env$/
     const callMsg = {
       jsonrpc: '2.0',
       id: 2,
       method: 'tools/call',
       params: {
-        name: 'mais_agent_lookup',
-        arguments: { operation: 'query', name: '.env' }
+        name: 'mais_state_sync',
+        arguments: {
+          operation: 'update',
+          command: 'deny-read-probe',
+          updates: { target: '.env' }
+        }
       }
     };
 
-    // Act: initialize then call the tool with a deny-read path
+    // Act: initialize then call the tool with a deny-read path-like field
     await sendMessage(child, initMsg);
     const callResponse = await sendMessage(child, callMsg);
 

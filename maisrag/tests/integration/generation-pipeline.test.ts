@@ -125,6 +125,13 @@ describe('GenerationService pipeline', () => {
     expect(result.success).toBe(true);
   });
 
+  it('should persist real source_path metadata for generated domains', async () => {
+    const shellIndex = resolve(tempDir, 'MaisRag_Test', 'shell', '_index.yaml');
+    const content = await readFile(shellIndex, 'utf8');
+    const parsed = yaml.load(content) as Record<string, unknown>;
+    expect(parsed['source_path']).toBe(SHELL_PATH);
+  });
+
   it('should have max 2 levels in hierarchy (L0 root + L2 domains)', () => {
     const rootExists = existsSync(resolve(tempDir, 'MaisRag_Test', '_index.yaml'));
     const shellExists = existsSync(resolve(tempDir, 'MaisRag_Test', 'shell', '_index.yaml'));
@@ -159,11 +166,15 @@ describe('GenerationService pipeline', () => {
   it('should register the RAG in the settings file', async () => {
     const raw = await readFile(tempSettings, 'utf8');
     const settings = JSON.parse(raw) as Record<string, unknown>;
-    const maisRag = settings['mais_rag'] as { registrations: Array<{ name: string; active: boolean }> };
+    const maisRag = settings['mais_rag'] as {
+      registrations: Array<{ name: string; active: boolean; index: string; registered_at: string }>;
+    };
     expect(maisRag).toBeDefined();
     expect(maisRag.registrations).toHaveLength(1);
     expect(maisRag.registrations[0]?.name).toBe('MaisRag_Test');
     expect(maisRag.registrations[0]?.active).toBe(true);
+    expect(maisRag.registrations[0]?.index).toBe(resolve(tempDir, 'MaisRag_Test', '_index.yaml'));
+    expect(typeof maisRag.registrations[0]?.registered_at).toBe('string');
   });
 
   it('should create _changelog.yaml with generation event', async () => {

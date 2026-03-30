@@ -78,7 +78,11 @@ function buildHealDispatch(): AgentDispatchPort {
 let tempDir: string;
 let ragOutputDir: string;
 let orphanResult: HealthCheckOutput;
+let staleResult: HealthCheckOutput;
 let lineDriftResult: HealthCheckOutput;
+let invalidYamlResult: HealthCheckOutput;
+let healedLineEnd = 0;
+let healedStaleLastVerified = '';
 
 beforeAll(async () => {
   tempDir = await mkdtemp(join(tmpdir(), 'mais-rag-hlt-at-'));
@@ -135,6 +139,35 @@ beforeAll(async () => {
     await writeFile(shellIndex, yaml.dump(doc1));
   }
 
+  // ── AT-HLT-002: STALE ─────────────────────────────────────────────────
+  const rawStale = await readFile(shellIndex, 'utf8');
+  const docStale = yaml.load(rawStale) as Record<string, unknown>;
+  const chStale = (docStale['children'] ?? []) as Array<Record<string, unknown>>;
+  const originalChildLastVerified = typeof chStale[0]?.last_verified === 'string'
+    ? String(chStale[0].last_verified)
+    : undefined;
+
+  if (chStale.length > 0) {
+    chStale[0] = { ...chStale[0], last_verified: '2000-01-01T00:00:00.000Z' };
+    docStale['children'] = chStale;
+    await writeFile(shellIndex, yaml.dump(docStale));
+  }
+
+  staleResult = await healthService.check({});
+  const healedStaleDoc = yaml.load(await readFile(shellIndex, 'utf8')) as Record<string, unknown>;
+  const healedStaleChildren = (healedStaleDoc['children'] ?? []) as Array<{ last_verified?: string }>;
+  healedStaleLastVerified = healedStaleChildren[0]?.last_verified ?? '';
+
+  if (chStale.length > 0) {
+    if (originalChildLastVerified) {
+      chStale[0] = { ...chStale[0], last_verified: originalChildLastVerified };
+    } else {
+      delete chStale[0].last_verified;
+    }
+    docStale['children'] = chStale;
+    await writeFile(shellIndex, yaml.dump(docStale));
+  }
+
   // ── AT-HLT-003: LINE_DRIFT ────────────────────────────────────────────
   const raw2 = await readFile(shellIndex, 'utf8');
   const doc2 = yaml.load(raw2) as Record<string, unknown>;
@@ -148,6 +181,9 @@ beforeAll(async () => {
   }
 
   lineDriftResult = await healthService.check({});
+  const healedLineDoc = yaml.load(await readFile(shellIndex, 'utf8')) as Record<string, unknown>;
+  const healedLineChildren = (healedLineDoc['children'] ?? []) as Array<{ lines?: { end?: number } }>;
+  healedLineEnd = healedLineChildren[0]?.lines?.end ?? 0;
 
   // Restore
   if (ch2.length > 0 && originalEnd !== undefined && ch2[0].lines) {
@@ -155,6 +191,12 @@ beforeAll(async () => {
     doc2['children'] = ch2;
     await writeFile(shellIndex, yaml.dump(doc2));
   }
+
+  // ── AT-HLT-004: INVALID_YAML ──────────────────────────────────────────
+  const validShellYaml = await readFile(shellIndex, 'utf8');
+  await writeFile(shellIndex, 'rag_meta: [broken\ndomain: shell\nchildren: [\n', 'utf8');
+  invalidYamlResult = await healthService.check({});
+  await writeFile(shellIndex, validShellYaml, 'utf8');
 }, 30_000);
 
 afterAll(async () => {
@@ -178,9 +220,18 @@ describe('AT-HLT-001: YAML entry pointing to deleted file → orphan:true in rep
 // ── AT-HLT-002 ─────────────────────────────────────────────────────────────
 
 describe('AT-HLT-002: Stale domain triggers updater agent', () => {
+  it('Given stale child last_verified, When health check runs, Then STALE issue is detected', () => {
+    const staleIssue = staleResult.issues.find((i) => i.type === 'STALE');
+    expect(staleIssue).toBeDefined();
+  });
+
   it('Given STALE issue type exists, When updater heals it, Then healed count reflects it', () => {
-    // LINE_DRIFT uses updater — proxy for STALE healing path
-    expect(lineDriftResult.healed).toBeGreaterThanOrEqual(1);
+    expect(staleResult.healed).toBeGreaterThanOrEqual(1);
+  });
+
+  it('Given STALE issue healed, Then child last_verified is rewritten on disk', () => {
+    expect(healedStaleLastVerified).not.toBe('2000-01-01T00:00:00.000Z');
+    expect(healedStaleLastVerified.length).toBeGreaterThan(0);
   });
 });
 
@@ -196,17 +247,26 @@ describe('AT-HLT-003: LINE_DRIFT detected and recalculated', () => {
     const drift = lineDriftResult.issues.find((i) => i.type === 'LINE_DRIFT');
     expect(drift?.evidence).toContain('99999');
   });
+
+  it('Given LINE_DRIFT issue healed, Then YAML entry is recalculated on disk', () => {
+    expect(healedLineEnd).toBeGreaterThan(0);
+    expect(healedLineEnd).toBeLessThan(99999);
+  });
 });
 
 // ── AT-HLT-004 ─────────────────────────────────────────────────────────────
 
-describe('AT-HLT-004: Exit codes — 0 for healed, 1 for orphans', () => {
+describe('AT-HLT-004: Exit codes — 0 for healed, 1 for orphans, 2 for structural failures', () => {
   it('Given LINE_DRIFT healed successfully, Then exitCode is 0', () => {
     expect(lineDriftResult.exitCode).toBe(0);
   });
 
   it('Given ORPHAN not resolvable, Then exitCode is 1', () => {
     expect(orphanResult.exitCode).toBe(1);
+  });
+
+  it('Given INVALID_YAML detected, Then exitCode is 2', () => {
+    expect(invalidYamlResult.exitCode).toBe(2);
   });
 });
 
@@ -226,5 +286,9 @@ describe('AT-HLT-005: Report is ASCII table with domain | checks | healed | orph
 
   it('Given line drift healed, Then report contains HEALED status text', () => {
     expect(lineDriftResult.report).toContain('HEALED');
+  });
+
+  it('Given invalid YAML result, Then report contains STRUCTURAL status text', () => {
+    expect(invalidYamlResult.report).toContain('STRUCTURAL');
   });
 });

@@ -256,6 +256,13 @@ describe('TYPE_CHECKERS -- array', function () {
     const hasMsg = result.errors.some(function (e) { return e.includes('must be an array'); });
     assert.ok(hasMsg);
   });
+
+  it('should reject invalid array item types using the item schema', function () {
+    const result = validate('mais_health_check', 'request', { checks: [123, 'hooks'] });
+    assert.equal(result.valid, false);
+    const hasMsg = result.errors.some(function (e) { return e.includes('checks[0] must be a string'); });
+    assert.ok(hasMsg);
+  });
 });
 
 // ---- TYPE_CHECKERS -- object valid pass (mais_state_sync.updates field) ----
@@ -376,6 +383,22 @@ describe('validateAgainstSchema integration', function () {
     const result = validate('mais_rag_query', 'request', ['a', 'b']);
     assert.equal(result.valid, false);
     assert.ok(result.errors[0].includes('JSON object'));
+  });
+
+  it('should validate nested array-object items recursively', function () {
+    const result = validate('mais_rag_query', 'response', {
+      status: 'OK',
+      findings: [{
+        path: 'shell/_index.yaml',
+        lines: { start: '1', end: 5 },
+        summary: 'bad nested type',
+        importance: 'high',
+        domain: 'shell'
+      }]
+    });
+    assert.equal(result.valid, false);
+    const hasMsg = result.errors.some(function (e) { return e.includes('findings[0].lines.start must be a number'); });
+    assert.ok(hasMsg);
   });
 });
 

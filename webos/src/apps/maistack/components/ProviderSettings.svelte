@@ -26,10 +26,13 @@
 
   // Local mutable copy of config — only committed on Save.
   let localConfig = $state<ProviderConfig>(defaultProviderConfig());
+  let saveError = $state<string | null>(null);
+  let saving = $state(false);
 
   // Re-sync local config when initialConfig prop changes (e.g., external load).
   $effect(() => {
     localConfig = cloneProviderConfig(initialConfig);
+    saveError = null;
   });
 
   // Focus trap refs.
@@ -87,8 +90,19 @@
   }
 
   async function handleSave(): Promise<void> {
-    await onSave(cloneProviderConfig(localConfig));
-    onClose();
+    if (saving) return;
+
+    saveError = null;
+    saving = true;
+
+    try {
+      await onSave(cloneProviderConfig(localConfig));
+      onClose();
+    } catch (err) {
+      saveError = err instanceof Error ? err.message : 'Failed to save provider settings';
+    } finally {
+      saving = false;
+    }
   }
 
   function updateProvider<K extends keyof ProviderConfig['providers']>(
@@ -159,8 +173,13 @@
 
     <!-- Footer -->
     <div class="ps-footer">
-      <button class="ps-btn ps-btn--cancel" onclick={onClose} aria-label="Cancel provider settings">Cancel</button>
-      <button class="ps-btn ps-btn--save" onclick={handleSave} aria-label="Save provider settings">Save</button>
+      {#if saveError}
+        <div class="ps-save-error" role="alert" data-testid="provider-settings-error">{saveError}</div>
+      {/if}
+      <button class="ps-btn ps-btn--cancel" onclick={onClose} aria-label="Cancel provider settings" disabled={saving}>Cancel</button>
+      <button class="ps-btn ps-btn--save" onclick={handleSave} aria-label="Save provider settings" disabled={saving}>
+        {saving ? 'Saving...' : 'Save'}
+      </button>
     </div>
   </div>
 {/if}

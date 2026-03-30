@@ -32,11 +32,13 @@ interface AnalystFileResult {
 
 interface AnalystResult {
   domain: string;
+  sourcePath: string;
   files: AnalystFileResult[];
 }
 
 interface DomainDraft {
   domainName: string;
+  domainOutputPath: string;
   sourcePath: string;
   yaml: Level2;
 }
@@ -112,16 +114,17 @@ export class GenerationService implements GenerateRagPort {
     for (const batch of batches) {
       const inputs: AgentInput[] = batch.map(sp => ({ role: 'analyst' as const, context: { sourcePath: sp } }));
       const outputs = await this.deps.agentDispatch.dispatchParallel(inputs);
-      for (const output of outputs) {
+      for (let i = 0; i < outputs.length; i++) {
+        const output = outputs[i];
         if (!output.success) continue;
-        const parsed = this.parseAnalystOutput(output.result);
+        const parsed = this.parseAnalystOutput(output.result, batch[i] ?? '');
         if (parsed !== null) results.push(parsed);
       }
     }
     return results;
   }
 
-  private parseAnalystOutput(result: Record<string, unknown>): AnalystResult | null {
+  private parseAnalystOutput(result: Record<string, unknown>, sourcePath: string): AnalystResult | null {
     const domain = result['domain'];
     const files = result['files'];
     if (typeof domain !== 'string' || !Array.isArray(files)) return null;
@@ -145,7 +148,7 @@ export class GenerationService implements GenerateRagPort {
       return acc;
     }, []);
 
-    return { domain, files: filtered };
+    return { domain, sourcePath, files: filtered };
   }
 
   private buildYamlPhase(input: GenerateRagInput, results: AnalystResult[]): DomainDraft[] {
@@ -154,8 +157,8 @@ export class GenerationService implements GenerateRagPort {
   }
 
   private buildDomainDraft(input: GenerateRagInput, result: AnalystResult, now: string): DomainDraft {
-    const domainPath = nodePath.join(input.outputPath, result.domain);
-    const children: ChildRefL2[] = result.files.map(f => this.buildChildRef(f));
+    const domainOutputPath = nodePath.join(input.outputPath, result.domain);
+    const children: ChildRefL2[] = result.files.map(f => this.buildChildRef(f, now));
     const summary = `${result.domain} domain with ${result.files.length} indexed source files`;
 
     const level2: Level2 = {
@@ -166,15 +169,20 @@ export class GenerationService implements GenerateRagPort {
         last_verified: now,
       },
       domain: result.domain,
-      source_path: result.domain,
+      source_path: result.sourcePath,
       summary,
       children,
     };
 
-    return { domainName: result.domain, sourcePath: domainPath, yaml: level2 };
+    return {
+      domainName: result.domain,
+      domainOutputPath,
+      sourcePath: result.sourcePath,
+      yaml: level2,
+    };
   }
 
-  private buildChildRef(file: AnalystFileResult): ChildRefL2 {
+  private buildChildRef(file: AnalystFileResult, now: string): ChildRefL2 {
     const sections = buildSectionRefs(file.sections);
     const base: ChildRefL2 = {
       name: nodePath.basename(file.path),
@@ -182,10 +190,13 @@ export class GenerationService implements GenerateRagPort {
       lines: { start: file.startLine, end: file.endLine },
       importance: file.importance,
       summary: file.summary,
+      last_verified: now,
     };
-    if (sections.length > 0) return { ...base, sections };
-    if (file.see_also.length > 0) return { ...base, see_also: file.see_also };
-    return base;
+    return {
+      ...base,
+      ...(sections.length > 0 ? { sections } : {}),
+      ...(file.see_also.length > 0 ? { see_also: file.see_also } : {}),
+    };
   }
 
   private async verifyPhase(drafts: DomainDraft[]): Promise<DomainDraft[]> {
@@ -240,16 +251,16 @@ export class GenerationService implements GenerateRagPort {
     const domainRefs: DomainRef[] = [];
 
     for (const draft of drafts) {
-      await this.deps.fileSystem.mkdir(draft.sourcePath, { recursive: true });
-      const domainIndexPath = nodePath.join(draft.sourcePath, '_index.yaml');
+      await this.deps.fileSystem.mkdir(draft.domainOutputPath, { recursive: true });
+      const domainIndexPath = nodePath.join(draft.domainOutputPath, '_index.yaml');
       await this.deps.yamlWriter.writeAndValidate(domainIndexPath, draft.yaml, 2);
       totalFiles += draft.yaml.children?.length ?? 0;
 
       domainRefs.push({
         name: draft.domainName,
-        path: draft.sourcePath,
+        path: draft.domainOutputPath,
         index: domainIndexPath,
-        source_path: draft.domainName,
+        source_path: draft.sourcePath,
         summary: draft.yaml.summary,
         last_verified: now,
       });

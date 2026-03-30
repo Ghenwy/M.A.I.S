@@ -343,7 +343,7 @@ No unexpected errors or timeouts.
    - CORS, method validation, response schema
    - OPTIONS pre-flight handling
 
-3. **webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md** (this file)
+3. **webos/docs/testing/token-api-integration-report.md** (this file)
    - Complete coverage documentation
    - Compliance verification
    - Known gaps and recommendations

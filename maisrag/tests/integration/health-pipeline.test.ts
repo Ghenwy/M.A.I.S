@@ -85,7 +85,9 @@ let tempSettings: string;
 let ragOutputDir: string;
 let cleanResult: HealthCheckOutput;
 let orphanResult: HealthCheckOutput;
+let staleResult: HealthCheckOutput;
 let lineDriftResult: HealthCheckOutput;
+let invalidYamlResult: HealthCheckOutput;
 
 // ── Setup ─────────────────────────────────────────────────────────────────
 
@@ -146,7 +148,32 @@ beforeAll(async () => {
     orphanResult = { issues: [], healed: 0, orphans: 0, exitCode: 0, report: 'no children' };
   }
 
-  // ── Test 3: LINE_DRIFT — artificially set lines.end beyond file length ─
+  // ── Test 3: STALE — backdate child last_verified far into the past ─────
+  const shellYamlRawStale = await readFile(shellIndex, 'utf8');
+  const shellDocStale = yaml.load(shellYamlRawStale) as Record<string, unknown>;
+  const childrenStale = (shellDocStale['children'] ?? []) as Array<Record<string, unknown>>;
+  if (childrenStale.length > 0) {
+    const originalLastVerified = typeof childrenStale[0].last_verified === 'string'
+      ? String(childrenStale[0].last_verified)
+      : undefined;
+    childrenStale[0] = { ...childrenStale[0], last_verified: '2000-01-01T00:00:00.000Z' };
+    shellDocStale['children'] = childrenStale;
+    await writeFile(shellIndex, yaml.dump(shellDocStale));
+
+    staleResult = await healthService.check({});
+
+    if (originalLastVerified) {
+      childrenStale[0] = { ...childrenStale[0], last_verified: originalLastVerified };
+    } else {
+      delete childrenStale[0].last_verified;
+    }
+    shellDocStale['children'] = childrenStale;
+    await writeFile(shellIndex, yaml.dump(shellDocStale));
+  } else {
+    staleResult = { issues: [], healed: 0, orphans: 0, exitCode: 0, report: 'no children' };
+  }
+
+  // ── Test 4: LINE_DRIFT — artificially set lines.end beyond file length ─
   const shellYamlRaw2 = await readFile(shellIndex, 'utf8');
   const shellDoc2 = yaml.load(shellYamlRaw2) as Record<string, unknown>;
   const children2 = (shellDoc2['children'] ?? []) as Array<{ lines?: { start: number; end: number } }>;
@@ -165,6 +192,12 @@ beforeAll(async () => {
   } else {
     lineDriftResult = { issues: [], healed: 0, orphans: 0, exitCode: 0, report: 'no children' };
   }
+
+  // ── Test 5: INVALID_YAML — corrupt domain index ───────────────────────
+  const validShellYaml = await readFile(shellIndex, 'utf8');
+  await writeFile(shellIndex, 'rag_meta: [broken\ndomain: shell\nchildren: [\n', 'utf8');
+  invalidYamlResult = await healthService.check({});
+  await writeFile(shellIndex, validShellYaml, 'utf8');
 }, 30_000);
 
 afterAll(async () => {
@@ -206,6 +239,21 @@ describe('HealthService: AT-HLT-003 — LINE_DRIFT detection and healing', () =>
 
   it('Given LINE_DRIFT, When updater heals, Then healed count > 0', () => {
     expect(lineDriftResult.healed).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('HealthService: STALE and INVALID_YAML handling', () => {
+  it('Given stale last_verified, When health runs, Then STALE issue detected', () => {
+    const staleIssue = staleResult.issues.find((i) => i.type === 'STALE');
+    expect(staleIssue).toBeDefined();
+  });
+
+  it('Given stale issue, When updater heals, Then healed count > 0', () => {
+    expect(staleResult.healed).toBeGreaterThanOrEqual(1);
+  });
+
+  it('Given invalid YAML, When health runs, Then exitCode is 2', () => {
+    expect(invalidYamlResult.exitCode).toBe(2);
   });
 });
 

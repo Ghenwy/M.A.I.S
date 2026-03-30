@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-30 10:33 UTC                                                                   Total Commits: 657  
+|  Generated: 2026-03-30 15:39 UTC                                                                   Total Commits: 658  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 657 commits | 219 features | 188 fixes | Last: 30 mar 2026
+[R] 658 commits | 219 features | 189 fixes | Last: 30 mar 2026
 
 +======================================================================================================================
 |
@@ -16,9 +16,9 @@
 |
 |  [CHART] COMMITS BY PERIOD
 |
-|     Last 7d:    97 commits  (13.9/day)
-|     Last 30d:  577 commits  (19.2/day)
-|     Last 90d:  657 commits  (7.3/day)
+|     Last 7d:    98 commits  (14.0/day)
+|     Last 30d:  555 commits  (18.5/day)
+|     Last 90d:  658 commits  (7.3/day)
 |
 +======================================================================================================================
 
@@ -55,7 +55,7 @@
 |   [b99c228b] 30/03 - feat(maisstart): add post-init NOTICES block with restart reminder and RAG/MCP tips
 |   [d26d2282] 30/03 - feat(maisRag): complete MaisMcp audit remediation -- 5 sprints, 61 findings
 |
-|   [!] FIX (32)
+|   [!] FIX (33)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -89,6 +89,7 @@
 |   [fdee0291] 28/03 - fix(mcp): mcp-setup.js installs global wrapper instead of project path
 |   [e598dc04] 28/03 - fix(mcp): wrapper must call server.start() — require.main guard
 |   [662d473f] 28/03 - fix(maisrag): add mais_rag_query to CLAUDE.md tools list + gitignore MaisMcp cache
+|   [2cfe3384] 30/03 - fix(maisRag): apply missing validator.js audit fixes S1-11/S2-01/S2-04/S4-08
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -225,7 +226,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 80 commits
+|   [CAL] February 2026: 103 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -235,7 +236,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 242/1000
+|                                   Auto-generated from git log | Lines: 243/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

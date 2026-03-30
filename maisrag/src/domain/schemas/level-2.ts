@@ -20,6 +20,7 @@ export const ChildRefL2Schema = z.object({
   lines: z.object({ start: z.number().int().min(1), end: z.number().int().min(1) }),
   importance: z.enum(['critical', 'high', 'medium', 'low']),
   summary: z.string().min(1),
+  last_verified: z.string().optional(),
   sections: z.array(SectionRefSchema).optional(),
   see_also: z.array(z.string()).optional(),
 });

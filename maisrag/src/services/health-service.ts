@@ -5,6 +5,7 @@ import type { YamlReaderPort } from '../ports/outbound/YamlReaderPort.js';
 import type { YamlWriterPort } from '../ports/outbound/YamlWriterPort.js';
 import type { AgentDispatchPort } from '../ports/outbound/AgentDispatchPort.js';
 import type { RegistryPort } from '../ports/outbound/RegistryPort.js';
+import type { ChildRefL2, Level2, SectionRef } from '../domain/schemas/level-2.js';
 
 // ── Domain types ───────────────────────────────────────────────────────────
 
@@ -13,6 +14,8 @@ interface DomainStats {
   checks: number;
   healed: number;
   orphans: number;
+  failures: number;
+  structural: number;
 }
 
 interface HealResult {
@@ -106,26 +109,43 @@ export class HealthService implements HealthCheckPort {
   private async checkSingleYaml(yamlPath: string): Promise<HealthIssue[]> {
     const issues: HealthIssue[] = [];
 
-    let doc: Record<string, unknown>;
+    let raw: string;
     try {
-      const raw = await this.deps.fileSystem.readFile(yamlPath, 'utf8');
-      doc = yaml.load(raw) as Record<string, unknown>;
-    } catch {
+      raw = await this.deps.fileSystem.readFile(yamlPath, 'utf8');
+    } catch (err) {
+      issues.push(this.createInvalidYamlIssue(yamlPath, `Unable to read YAML: ${this.getErrorMessage(err)}`));
       return issues;
     }
 
-    const ragMeta = doc['rag_meta'] as { level?: number } | undefined;
+    let loaded: unknown;
+    try {
+      loaded = yaml.load(raw);
+    } catch (err) {
+      issues.push(this.createInvalidYamlIssue(yamlPath, `YAML parse failed: ${this.getErrorMessage(err)}`));
+      return issues;
+    }
+
+    if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) {
+      issues.push(this.createInvalidYamlIssue(yamlPath, 'YAML root must be an object'));
+      return issues;
+    }
+
+    const doc = loaded as Record<string, unknown>;
+
+    const ragMeta = doc['rag_meta'] as { level?: number; last_verified?: string } | undefined;
     const level = ragMeta?.level ?? 0;
 
     if (level < 2) {
       return issues;
     }
 
-    const children = (doc['children'] ?? []) as Array<{
-      location?: string;
-      lines?: { start?: number; end?: number };
-      last_verified?: string;
-    }>;
+    const children = Array.isArray(doc['children'])
+      ? doc['children'] as Array<{
+          location?: string;
+          lines?: { start?: number; end?: number };
+          last_verified?: string;
+        }>
+      : [];
 
     for (let i = 0; i < children.length; i++) {
       const child = children[i];
@@ -147,6 +167,17 @@ export class HealthService implements HealthCheckPort {
         continue;
       }
 
+      const lastVerified = child.last_verified ?? ragMeta?.last_verified;
+      if (lastVerified && await this.isStale(location, lastVerified)) {
+        issues.push({
+          type: 'STALE',
+          yamlPath,
+          entryKey,
+          location,
+          evidence: `file mtime exceeds last_verified=${lastVerified}`,
+        });
+      }
+
       const linesEnd = child.lines?.end;
       if (linesEnd !== undefined) {
         const lineCount = await this.countLines(location);
@@ -163,6 +194,30 @@ export class HealthService implements HealthCheckPort {
     }
 
     return issues;
+  }
+
+  private createInvalidYamlIssue(yamlPath: string, evidence: string): HealthIssue {
+    return {
+      type: 'INVALID_YAML',
+      yamlPath,
+      entryKey: 'document',
+      location: yamlPath,
+      evidence,
+    };
+  }
+
+  private async isStale(filePath: string, lastVerified: string): Promise<boolean> {
+    const lastVerifiedMs = new Date(lastVerified).getTime();
+    if (!Number.isFinite(lastVerifiedMs)) {
+      return false;
+    }
+
+    try {
+      const stat = await this.deps.fileSystem.stat(filePath);
+      return stat.mtimeMs > lastVerifiedMs;
+    } catch {
+      return false;
+    }
   }
 
   private async countLines(filePath: string): Promise<number> {
@@ -191,6 +246,10 @@ export class HealthService implements HealthCheckPort {
   }
 
   private async healSingleIssue(issue: HealthIssue, ragRoot: string): Promise<HealResult> {
+    if (issue.type === 'INVALID_YAML') {
+      return { issue, healed: false, stillOrphan: false };
+    }
+
     const agentRole = issue.type === 'ORPHAN' ? 'verifier' : 'updater';
 
     const agentResult = await this.deps.agentDispatch.dispatch({
@@ -209,12 +268,10 @@ export class HealthService implements HealthCheckPort {
       timeoutMs: 60_000,
     });
 
-    const stillOrphan = issue.type === 'ORPHAN' && !agentResult.success;
-    const healed = agentResult.success;
-
-    if (healed) {
-      await this.writeHealedEntry(issue, agentResult.result, ragRoot);
-    }
+    const healed = agentResult.success
+      ? await this.writeHealedEntry(issue, agentResult.result, ragRoot)
+      : false;
+    const stillOrphan = issue.type === 'ORPHAN' && !healed;
 
     return { issue, healed, stillOrphan };
   }
@@ -223,9 +280,199 @@ export class HealthService implements HealthCheckPort {
     issue: HealthIssue,
     updatedEntry: Record<string, unknown>,
     ragRoot: string,
+  ): Promise<boolean> {
+    try {
+      const doc = await this.deps.yamlReader.readAndValidate(issue.yamlPath, 2) as Level2;
+      const childIndex = this.extractChildIndex(issue.entryKey);
+      const children = [...(doc.children ?? [])];
+      if (childIndex === null || childIndex < 0 || childIndex >= children.length) {
+        return false;
+      }
+
+      const currentChild = children[childIndex] as ChildRefL2;
+      const nextChild = await this.buildHealedChild(issue, currentChild, updatedEntry);
+      if (!nextChild) {
+        return false;
+      }
+
+      children[childIndex] = nextChild;
+      const now = new Date().toISOString();
+      const nextDoc: Level2 = {
+        ...doc,
+        rag_meta: {
+          ...doc.rag_meta,
+          last_verified: now,
+        },
+        children,
+      };
+
+      await this.deps.yamlWriter.writeAndValidate(issue.yamlPath, nextDoc, 2);
+      await this.deps.yamlReader.readAndValidate(issue.yamlPath, 2);
+      await this.appendHealingChangelog(issue, ragRoot);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private extractChildIndex(entryKey: string): number | null {
+    const match = entryKey.match(/^children\[(\d+)\]$/);
+    if (!match) return null;
+    return Number.parseInt(match[1] ?? '', 10);
+  }
+
+  private async buildHealedChild(
+    issue: HealthIssue,
+    currentChild: ChildRefL2,
+    result: Record<string, unknown>,
+  ): Promise<ChildRefL2 | null> {
+    const payload = this.unwrapUpdatedEntry(result);
+    const now = new Date().toISOString();
+    const nextChild: ChildRefL2 = {
+      ...currentChild,
+      last_verified: now,
+    };
+
+    if (issue.type === 'ORPHAN') {
+      const replacementLocation = this.readStringField(payload, ['location', 'replacement_location', 'resolved_path', 'path']);
+      if (!replacementLocation || !this.deps.fileSystem.existsSync(replacementLocation)) {
+        return null;
+      }
+      nextChild.location = replacementLocation;
+      const lineCount = await this.countLines(replacementLocation);
+      if (lineCount > 0) {
+        nextChild.lines = { start: currentChild.lines.start, end: lineCount };
+      }
+    }
+
+    if (issue.type === 'LINE_DRIFT') {
+      const lineCount = await this.countLines(nextChild.location);
+      if (lineCount <= 0) {
+        return null;
+      }
+      nextChild.lines = { start: currentChild.lines.start, end: lineCount };
+    }
+
+    if (issue.type === 'STALE') {
+      const actualLineCount = await this.countLines(nextChild.location);
+      if (actualLineCount > 0 && currentChild.lines.end > actualLineCount) {
+        nextChild.lines = { start: currentChild.lines.start, end: actualLineCount };
+      }
+    }
+
+    const summary = this.readStringField(payload, ['summary']);
+    if (summary) {
+      nextChild.summary = summary;
+    }
+
+    const lines = this.extractLines(payload['lines']);
+    if (lines) {
+      nextChild.lines = lines;
+    }
+
+    const sectionRefs = this.extractSectionRefs(payload['sections']);
+    if (sectionRefs) {
+      if (sectionRefs.length > 0) {
+        nextChild.sections = sectionRefs;
+      } else {
+        delete nextChild.sections;
+      }
+    }
+
+    const seeAlso = this.extractStringArray(payload['see_also']);
+    if (seeAlso) {
+      if (seeAlso.length > 0) {
+        nextChild.see_also = seeAlso;
+      } else {
+        delete nextChild.see_also;
+      }
+    }
+
+    return nextChild;
+  }
+
+  private unwrapUpdatedEntry(result: Record<string, unknown>): Record<string, unknown> {
+    const entry = result['entry'];
+    if (entry && typeof entry === 'object' && !Array.isArray(entry)) {
+      return entry as Record<string, unknown>;
+    }
+
+    const updatedEntry = result['updated_entry'];
+    if (updatedEntry && typeof updatedEntry === 'object' && !Array.isArray(updatedEntry)) {
+      return updatedEntry as Record<string, unknown>;
+    }
+
+    return result;
+  }
+
+  private readStringField(
+    payload: Record<string, unknown>,
+    keys: readonly string[],
+  ): string | undefined {
+    for (const key of keys) {
+      const value = payload[key];
+      if (typeof value === 'string' && value.length > 0) {
+        return value;
+      }
+    }
+    return undefined;
+  }
+
+  private extractLines(value: unknown): { start: number; end: number } | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      return null;
+    }
+
+    const start = Number((value as { start?: unknown }).start);
+    const end = Number((value as { end?: unknown }).end);
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < 1) {
+      return null;
+    }
+
+    return { start, end };
+  }
+
+  private extractSectionRefs(value: unknown): SectionRef[] | null {
+    if (!Array.isArray(value)) {
+      return null;
+    }
+
+    const refs: SectionRef[] = [];
+    for (const section of value) {
+      if (typeof section === 'string' && section.length > 0) {
+        refs.push({ name: section, lines: { start: 1, end: 1 }, summary: section });
+        continue;
+      }
+
+      if (!section || typeof section !== 'object' || Array.isArray(section)) {
+        continue;
+      }
+
+      const name = typeof section.name === 'string' ? section.name : undefined;
+      const summary = typeof section.summary === 'string' ? section.summary : name;
+      const lines = this.extractLines(section.lines);
+      if (!name || !summary || !lines) {
+        continue;
+      }
+      refs.push({ name, summary, lines });
+    }
+
+    return refs;
+  }
+
+  private extractStringArray(value: unknown): string[] | null {
+    if (!Array.isArray(value)) {
+      return null;
+    }
+
+    return value.filter((item): item is string => typeof item === 'string' && item.length > 0);
+  }
+
+  private async appendHealingChangelog(
+    issue: HealthIssue,
+    ragRoot: string,
   ): Promise<void> {
     try {
-      if (!updatedEntry || Object.keys(updatedEntry).length === 0) return;
 
       const changelogPath = `${ragRoot}/_changelog.yaml`;
       const entry = {
@@ -269,24 +516,31 @@ export class HealthService implements HealthCheckPort {
     for (const issue of issues) {
       const domain = this.extractDomain(issue.yamlPath);
       if (!statsMap.has(domain)) {
-        statsMap.set(domain, { domain, checks: 0, healed: 0, orphans: 0 });
+        statsMap.set(domain, { domain, checks: 0, healed: 0, orphans: 0, failures: 0, structural: 0 });
       }
       const s = statsMap.get(domain)!;
-      statsMap.set(domain, { ...s, checks: s.checks + 1 });
+      statsMap.set(domain, {
+        ...s,
+        checks: s.checks + 1,
+        structural: s.structural + (issue.type === 'INVALID_YAML' ? 1 : 0),
+      });
     }
 
     for (const result of healResults) {
       const domain = this.extractDomain(result.issue.yamlPath);
       if (!statsMap.has(domain)) {
-        statsMap.set(domain, { domain, checks: 0, healed: 0, orphans: 0 });
+        statsMap.set(domain, { domain, checks: 0, healed: 0, orphans: 0, failures: 0, structural: 0 });
       }
       const s = statsMap.get(domain)!;
       if (result.healed) {
         statsMap.set(domain, { ...s, healed: s.healed + 1 });
+        continue;
       }
       if (result.stillOrphan) {
         statsMap.set(domain, { ...s, orphans: s.orphans + 1 });
+        continue;
       }
+      statsMap.set(domain, { ...s, failures: s.failures + 1 });
     }
 
     return Array.from(statsMap.values());
@@ -307,7 +561,15 @@ export class HealthService implements HealthCheckPort {
     const header = 'Domain           | Checks | Healed | Orphans | Status';
     const divider = '-----------------|--------|--------|---------|-------';
     const rows = stats.map((s) => {
-      const status = s.orphans > 0 ? 'ORPHANS' : s.healed > 0 ? 'HEALED' : 'OK';
+      const status = s.structural > 0
+        ? 'STRUCTURAL'
+        : s.orphans > 0
+          ? 'ORPHANS'
+          : s.failures > 0
+            ? 'ISSUES'
+            : s.healed > 0
+              ? 'HEALED'
+              : 'OK';
       const dom = s.domain.padEnd(16);
       return `${dom} | ${String(s.checks).padStart(6)} | ${String(s.healed).padStart(6)} | ${String(s.orphans).padStart(7)} | ${status}`;
     });
@@ -317,6 +579,7 @@ export class HealthService implements HealthCheckPort {
 
   private computeExitCode(orphans: number, issues: readonly HealthIssue[]): 0 | 1 | 2 {
     if (issues.length === 0) return 0;
+    if (issues.some((issue) => issue.type === 'INVALID_YAML')) return 2;
     if (orphans > 0) return 1;
     return 0;
   }
@@ -341,5 +604,12 @@ export class HealthService implements HealthCheckPort {
       });
     }
     return { path: defaultEntry.path, index: defaultEntry.index };
+  }
+
+  private getErrorMessage(err: unknown): string {
+    if (err instanceof Error && err.message) {
+      return err.message;
+    }
+    return 'unknown error';
   }
 }

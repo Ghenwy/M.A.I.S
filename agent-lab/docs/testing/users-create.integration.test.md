@@ -240,7 +240,7 @@ npm run test:watch -- test/users-create.integration.test.js
    - Placeholder functions for mocking in tests
    - JSDoc type definitions
 
-3. **test/users-create.integration.test.md** (this file)
+3. **docs/testing/users-create.integration.test.md** (this file)
    - Documentation of test coverage and structure
 
 ---
