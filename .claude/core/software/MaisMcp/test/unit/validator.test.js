@@ -54,11 +54,11 @@ describe('validateRequiredFields', function () {
     assert.ok(hasMsg);
   });
 
-  it('should report null required field as missing', function () {
+  it('should NOT report null required field as missing (null is a valid value per S4-08)', function () {
+    // S4-08: only undefined counts as absent; null is a valid value.
     const result = validate('mais_memory_search', 'request', { query: null });
-    assert.equal(result.valid, false);
-    const hasMsg = result.errors.some(function (e) { return e.includes('Missing required field: query'); });
-    assert.ok(hasMsg);
+    const hasMissingMsg = result.errors.some(function (e) { return e.includes('Missing required field: query'); });
+    assert.equal(hasMissingMsg, false, 'null should not trigger Missing required field');
   });
 });
 
