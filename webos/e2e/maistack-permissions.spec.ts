@@ -13,38 +13,12 @@
  */
 import { test, expect } from '@playwright/test';
 import type { Page, Locator } from '@playwright/test';
+import { openMaiStack } from './helpers/maistack';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
 const BOOT_WAIT = 2000;
 const SCREENSHOTS_DIR = 'e2e/screenshots';
-
-/**
- * Open MaiStack using JS evaluate to bypass viewport restriction.
- * The dock auto-hides via CSS transform; the item exists in the DOM
- * but may be off-screen. Dispatching a synthetic click works reliably.
- */
-async function openMaiStack(page: Page): Promise<void> {
-  const launched = await page.evaluate(() => {
-    const dockBtn = document.querySelector(
-      '#os-dock-container [data-app-id="maistack"]'
-    ) as HTMLElement | null;
-    if (dockBtn) {
-      dockBtn.click();
-      return true;
-    }
-    const icon = document.querySelector('[data-app-id="maistack"]') as HTMLElement | null;
-    if (icon) {
-      icon.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
-      return true;
-    }
-    return false;
-  });
-  if (!launched) {
-    throw new Error('MaiStack launcher not found in DOM');
-  }
-  await page.waitForTimeout(1500);
-}
 
 async function getPermButton(page: Page): Promise<Locator> {
   return page.locator('button.perm-toggle');

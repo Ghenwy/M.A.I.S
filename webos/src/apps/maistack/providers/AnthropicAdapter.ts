@@ -1,6 +1,6 @@
 // AnthropicAdapter: PORT-001 adapter for Anthropic REST API with streaming.
-// API key is read from the WebOS server settings endpoint (never hardcoded).
-// Uses fetch with SSE streaming against the Anthropic messages API.
+// API key and model are injected at construction time via AnthropicSettings.
+// Uses fetch with SSE streaming against the WebOS server proxy endpoint.
 
 import type {
   ProviderAdapter,
@@ -13,24 +13,34 @@ import {
   parseAnthropicSseEvent,
 } from '../domain/providers/parseAnthropicSseEvent';
 
-// WebOS server proxy endpoint — keeps the API key server-side (not in browser).
+// WebOS server proxy endpoint -- keeps the API key server-side (not in browser).
 const ANTHROPIC_PROXY_ENDPOINT = '/api/anthropic/messages';
 const ANTHROPIC_HEALTH_ENDPOINT = '/api/anthropic/health';
 
-// Default model - overridable via SendOptions.model.
+// Default model - overridable via SendOptions.model or constructor config.
 const DEFAULT_MODEL = 'claude-3-5-sonnet-20241022';
 
 // Timeouts (ms)
 const CONNECT_TIMEOUT_MS = 5_000;
 const READ_TIMEOUT_MS = 90_000;
 
+export interface AnthropicSettings {
+  apiKey?: string;
+  model?: string;
+}
+
 // Anthropic SSE event shapes (subset needed for streaming).
 export class AnthropicAdapter implements ProviderAdapter {
   readonly id = 'anthropic-api';
   readonly name = 'Anthropic API';
 
+  private settings: AnthropicSettings;
   private abortControllers: Map<string, AbortController> = new Map();
   private toolIdsByIndex: Map<number, string> = new Map();
+
+  constructor(config?: AnthropicSettings) {
+    this.settings = config ?? {};
+  }
 
   async *send(
     message: string,
@@ -49,24 +59,29 @@ export class AnthropicAdapter implements ProviderAdapter {
         content: m.content,
       }));
 
-      const body: Record<string, unknown> = {
-        model: opts?.model ?? DEFAULT_MODEL,
+      const payload: Record<string, unknown> = {
+        model: opts?.model ?? this.settings.model ?? DEFAULT_MODEL,
         max_tokens: 8096,
         stream: true,
         messages: [...historyMessages, { role: 'user', content: message }],
       };
 
       if (opts?.systemPrompt) {
-        body['system'] = opts.systemPrompt;
+        payload['system'] = opts.systemPrompt;
       }
       if (opts?.temperature !== undefined) {
-        body['temperature'] = opts.temperature;
+        payload['temperature'] = opts.temperature;
       }
+
+      const proxyBody: Record<string, unknown> = {
+        apiKey: this.settings.apiKey ?? '',
+        ...payload,
+      };
 
       const res = await fetch(ANTHROPIC_PROXY_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ conversationId, payload: body }),
+        body: JSON.stringify(proxyBody),
         signal: abortController.signal,
       });
 
@@ -142,7 +157,9 @@ export class AnthropicAdapter implements ProviderAdapter {
       const timeoutId = setTimeout(() => controller.abort(), CONNECT_TIMEOUT_MS);
 
       const res = await fetch(ANTHROPIC_HEALTH_ENDPOINT, {
-        method: 'GET',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apiKey: this.settings.apiKey ?? '' }),
         signal: controller.signal,
       });
 

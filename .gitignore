@@ -112,6 +112,9 @@ debug_*
 # Test cascade cache (regenerable by cascade runner)
 .claude/core/test/cascade/.claude/
 
+# MaisMcp runtime cache (tfidf index, regenerable per session)
+.claude/core/software/MaisMcp/.claude/
+
 # Agent Studio eval workspace (iteration artifacts - auto-generated during skill development)
 .claude/skills/mais-agent-studio-workspace/iteration-*/
 .claude/skills/mais-agent-studio-workspace/skill-snapshot/

@@ -124,7 +124,7 @@
     font-weight: 600;
     padding: 1px 8px;
     background: var(--ms-orange-dim);
-    color: var(--ms-orange);
+    color: var(--ms-accent-warm-deep, #c0440c);
     border: 1px solid var(--ms-orange-border);
     border-radius: 12px;
     flex-shrink: 0;
@@ -216,7 +216,7 @@
   .git-file-action:hover {
     background: var(--ms-orange-dim);
     border-color: var(--ms-orange-border);
-    color: var(--ms-orange);
+    color: var(--ms-accent-warm-deep, #c0440c);
   }
 
   .git-file-action:disabled { opacity: 0.4; cursor: not-allowed; }

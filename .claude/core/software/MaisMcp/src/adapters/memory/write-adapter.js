@@ -72,13 +72,13 @@ function writeToFramework(content, options) {
  * Defaults to 'positive' pattern type.
  *
  * @param {string} content
- * @param {{ description?: string }} options
+ * @param {{ description?: string, patternType?: string }} options
  * @returns {{ success: boolean, entry_id: string }}
  */
 function writeToMais(content, options) {
   const writers = getWriterModule();
   const root = FRAMEWORK_ROOT_PATH;
-  const patternType = 'positive';
+  const patternType = (options && options.patternType) || 'positive';
   const trigger = options.description || 'mcp-write';
   const decisionRule = '';
   const evidence = null;

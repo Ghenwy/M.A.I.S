@@ -46,6 +46,7 @@ import {
 } from './capabilities/system-info/router';
 import { handleCreateUser } from './capabilities/users/router';
 import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
+import { handleAnthropicMessages, handleAnthropicHealth } from './capabilities/anthropic-proxy/router.js';
 // C-01: JWT auth middleware — active when JWT_SECRET env var is set.
 // In dev without JWT_SECRET, privileged routes fall back to trusted-local enforcement.
 // In production JWT_SECRET MUST be set; absence is fatal.
@@ -240,6 +241,8 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/zai/messages', handleZaiMessages],
   ['/api/zai/health', handleZaiHealth],
   ['/api/zai/patch-cli-settings', handleZaiPatchCliSettings],
+  ['/api/anthropic/messages', handleAnthropicMessages],
+  ['/api/anthropic/health', handleAnthropicHealth],
 ]);
 
 let agentEvalSummaryHandler: ReturnType<typeof handleAgentEvalSummary> | null = null;

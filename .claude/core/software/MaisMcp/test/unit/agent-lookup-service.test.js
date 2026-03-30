@@ -16,18 +16,15 @@ describe('AgentLookupService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port per test -- no shared mutable state (AP-QA-003)
     mockPort = {
-      _lastQueryFilters: null,
-      _lastEscalationFrom: null,
-      _lastEscalationTo: null,
+      _calls: [],
       _stubbedQueryResult: { agents: [], total: 0 },
       _stubbedEscalationResult: null,
       async queryAgents(filters) {
-        this._lastQueryFilters = filters;
+        this._calls.push({ method: 'queryAgents', filters });
         return this._stubbedQueryResult;
       },
       async getEscalation(from, to) {
-        this._lastEscalationFrom = from;
-        this._lastEscalationTo = to;
+        this._calls.push({ method: 'getEscalation', from, to });
         return this._stubbedEscalationResult;
       }
     };
@@ -51,16 +48,16 @@ describe('AgentLookupService', function () {
 
     // Assert: port received the exact filters object
     assert.ok(
-      mockPort._lastQueryFilters !== null,
+      mockPort._calls.length > 0,
       'agentLookupPort.queryAgents must have been called'
     );
     assert.equal(
-      mockPort._lastQueryFilters.domain,
+      mockPort._calls[0].filters.domain,
       'back',
       'filter.domain must be passed through to the port'
     );
     assert.equal(
-      mockPort._lastQueryFilters.tier,
+      mockPort._calls[0].filters.tier,
       'diamond',
       'filter.tier must be passed through to the port'
     );
@@ -85,13 +82,19 @@ describe('AgentLookupService', function () {
     const result = await service.getEscalation(fromAgent, toAgent);
 
     // Assert: port received the exact from and to values
+    assert.ok(
+      mockPort._calls.length > 0,
+      'agentLookupPort.getEscalation must have been called'
+    );
+    const escalationCall = mockPort._calls.find(c => c.method === 'getEscalation');
+    assert.ok(escalationCall, 'getEscalation call must exist in mock calls');
     assert.equal(
-      mockPort._lastEscalationFrom,
+      escalationCall.from,
       fromAgent,
       'agentLookupPort.getEscalation must be called with from agent name'
     );
     assert.equal(
-      mockPort._lastEscalationTo,
+      escalationCall.to,
       toAgent,
       'agentLookupPort.getEscalation must be called with to agent name'
     );

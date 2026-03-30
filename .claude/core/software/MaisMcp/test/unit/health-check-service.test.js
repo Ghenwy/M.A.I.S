@@ -17,7 +17,7 @@ describe('HealthCheckService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port for each test -- no shared mutable state
     mockPort = {
-      _lastOptions: null,
+      _calls: [],
       _stubbedResult: {
         score: 85,
         grade: 'B',
@@ -26,7 +26,7 @@ describe('HealthCheckService', function () {
       _shouldThrow: false,
       _throwError: null,
       async check(options) {
-        this._lastOptions = options;
+        this._calls.push({ options });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -54,9 +54,9 @@ describe('HealthCheckService', function () {
     const result = await service.check(options);
 
     // Assert: port received the normalized options
-    assert.ok(mockPort._lastOptions !== null, 'port.check must have been called');
-    assert.deepEqual(mockPort._lastOptions.checks, ['hooks', 'scripts', 'agents']);
-    assert.equal(mockPort._lastOptions.strict, true);
+    assert.ok(mockPort._calls.length > 0, 'port.check must have been called');
+    assert.deepEqual(mockPort._calls[0].options.checks, ['hooks', 'scripts', 'agents']);
+    assert.equal(mockPort._calls[0].options.strict, true);
 
     // Assert: result shape fields are correctly projected
     assert.equal(typeof result.score, 'number');

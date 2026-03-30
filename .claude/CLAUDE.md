@@ -32,10 +32,10 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 playwright:        UI testing + Browser automation
 Setup: node .claude/core/scripts/setup/mcp-setup.js --install
 
-mais:              Memory search, health, context, state, settings, agents
+mais:              Memory search, health, context, state, settings, agents, RAG
 Setup: node .claude/core/software/MaisMcp/scripts/register.js (or restart Claude Code)
 Tools: mais_memory_search, mais_memory_write, mais_health_check, mais_release_gate,
-       mais_context_search, mais_state_sync, mais_settings, mais_agent_lookup
+       mais_context_search, mais_state_sync, mais_settings, mais_agent_lookup, mais_rag_query
 Triggering rules: .claude/rules/mcp-rules.md
 ```
 
@@ -170,6 +170,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
 12. **Vertical Code (One Action Per Line)** - NEVER pack multiple logical steps or nested executions into a single line. Assign outputs to explicitly named intermediate variables.
+13. **RAG-First** - When RAG registered: `mais_rag_query` BEFORE Glob/Grep for any project-specific knowledge query. See `mcp-rules.md` RAG-FIRST Protocol.
 
 ---
 

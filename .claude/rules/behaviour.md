@@ -24,6 +24,14 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - NEVER mark a task OK/READY without executable evidence.
 - NEVER include real secrets, credentials, or personal IDs in specs or outputs.
 
+## No Inferred Data (ABSOLUTE -- BEN-001)
+- NEVER publish inferred, estimated, or extrapolated numeric values in benchmark files, evidence files, or performance reports.
+- Every numeric claim (timing, count, percentage, rate) MUST have: exact command executed + cwd + captured terminal output.
+- "Copied from prior run", "based on similar measurement", "estimated from trend" are ALL forbidden.
+- If a measurement cannot be taken in the current environment: declare RUNNABILITY_GAP explicitly and leave the cell blank or marked [NOT MEASURED].
+- Applies equally to: latency tables, component cost breakdowns, test counts, cache gains, fast-path rates.
+- Violation label: BEN-001 (Benchmark Evidence Not Real). Report immediately, do not leave uncorrected.
+
 ## Subagent Dispatch (Mandatory)
 - Tasks non-trivial (+3 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans): ALWAYS dispatch via Agent tool to specialist subagent.
 - Trivial tasks (single file edit, rename, simple query): lead agent resolves directly.

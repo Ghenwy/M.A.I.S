@@ -160,7 +160,7 @@
   }
 
   .edit-diff-group-header--running {
-    color: var(--ms-accent-warm, #f26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
   }
 
   .edit-diff-group-header--done {
@@ -196,7 +196,7 @@
     font-size: 11px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     white-space: nowrap;
   }
 
@@ -234,7 +234,7 @@
     display: inline-block;
     flex-shrink: 0;
     font-size: 10px;
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     transition: transform var(--ms-dur-fast, 140ms) var(--ms-ease-standard, ease);
   }
 

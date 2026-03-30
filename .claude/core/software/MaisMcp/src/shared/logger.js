@@ -15,11 +15,11 @@ function ensureLogDir() {
   if (_dirEnsured) {
     return;
   }
+  _dirEnsured = true;
   try {
     if (!fs.existsSync(LOG_DIR)) {
       fs.mkdirSync(LOG_DIR, { recursive: true });
     }
-    _dirEnsured = true;
   } catch (_err) {
     // Fallback: cannot create dir -- logs will be silently dropped
   }

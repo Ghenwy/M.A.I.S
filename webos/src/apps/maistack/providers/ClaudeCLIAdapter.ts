@@ -176,6 +176,65 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   }
 
   /**
+   * Helper: Process a parsed NDJSON object from stdout.
+   * Filters hook events (which carry hook context, not session ID) and yields non-done chunks.
+   * Updates meta.sessionId if a session ID is found and not already set (prefer result events).
+   */
+  private *processStdoutParsedEvent(
+    parsed: Record<string, unknown>,
+    parser: CliStreamParser,
+    meta: { sessionId?: string; endedAt?: number; exitCode?: number; stderrLines: string[] },
+  ): Generator<StreamChunk> {
+    // Skip hook system events: their session_id is the hook execution context,
+    // NOT the conversation session ID needed for --resume.
+    // Hook subtypes: hook_started, hook_response, hook_completed, hook_aborted.
+    const evtSubtype = parsed['subtype'] as string | undefined;
+    const isHookEvent =
+      parsed['type'] === 'system' &&
+      typeof evtSubtype === 'string' &&
+      evtSubtype.startsWith('hook_');
+
+    if (!isHookEvent) {
+      const sessionId = parser.extractSessionId(parsed);
+      // Prefer result event (definitive) over earlier ones.
+      if (sessionId && (!meta.sessionId || parsed['type'] === 'result')) {
+        meta.sessionId = sessionId;
+      }
+    }
+
+    for (const chunk of parser.parseChunks(parsed)) {
+      if (chunk.type === 'done') continue;
+      yield chunk;
+    }
+  }
+
+  /**
+   * Helper: Classify and handle read errors from the SSE stream.
+   * Returns error + done chunks for timeout/network errors (safe to yield).
+   * Re-throws AbortError so the outer try/catch can handle cancellation.
+   */
+  private handleReadError(readErr: unknown): StreamChunk[] {
+    const msg = readErr instanceof Error ? readErr.message : String(readErr);
+
+    if (msg === 'SSE_STALL_TIMEOUT') {
+      return [
+        { type: 'error', error: `${CONNECTION_LOST_PREFIX} No data received for ${SSE_STALL_TIMEOUT_MS / 1000} s — server may be unreachable.` },
+        { type: 'done' },
+      ];
+    }
+
+    // Non-abort network error: surface as connection-lost so UI shows Retry button.
+    if ((readErr as { name?: string }).name !== 'AbortError') {
+      return [
+        { type: 'error', error: `${CONNECTION_LOST_PREFIX} Network error during streaming.` },
+        { type: 'done' },
+      ];
+    }
+
+    throw readErr;
+  }
+
+  /**
    * Parse the SSE ReadableStream from the shell/stream endpoint.
    * Yields StreamChunks and writes sessionId + endedAt into the meta holder.
    * Returns early with error+done chunks on stream-level errors.
@@ -219,19 +278,11 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
           done = result.done;
           value = result.value;
         } catch (readErr: unknown) {
-          const msg = readErr instanceof Error ? readErr.message : String(readErr);
-          if (msg === 'SSE_STALL_TIMEOUT') {
-            yield { type: 'error', error: `${CONNECTION_LOST_PREFIX} No data received for ${SSE_STALL_TIMEOUT_MS / 1000} s \u2014 server may be unreachable.` };
-            yield { type: 'done' };
-            return;
+          const errorChunks = this.handleReadError(readErr);
+          for (const chunk of errorChunks) {
+            yield chunk;
           }
-          // Non-abort network error: surface as connection-lost so UI shows Retry button.
-          if ((readErr as { name?: string }).name !== 'AbortError') {
-            yield { type: 'error', error: `${CONNECTION_LOST_PREFIX} Network error during streaming.` };
-            yield { type: 'done' };
-            return;
-          }
-          throw readErr;
+          return;
         }
         if (done) break;
 
@@ -256,25 +307,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
         if (sseEvent.type === 'stdout' && sseEvent.data) {
           for (const parsed of parser.consumeStdoutObjects(sseEvent.data)) {
-            // Skip hook system events: their session_id is the hook execution context,
-            // NOT the conversation session ID needed for --resume.
-            // Hook subtypes: hook_started, hook_response, hook_completed, hook_aborted.
-            const evtSubtype = parsed['subtype'] as string | undefined;
-            const isHookEvent =
-              parsed['type'] === 'system' &&
-              typeof evtSubtype === 'string' &&
-              evtSubtype.startsWith('hook_');
-            if (!isHookEvent) {
-              const sessionId = parser.extractSessionId(parsed);
-              // Prefer result event (definitive) over earlier ones.
-              if (sessionId && (!meta.sessionId || parsed['type'] === 'result')) {
-                meta.sessionId = sessionId;
-              }
-            }
-            for (const chunk of parser.parseChunks(parsed)) {
-              if (chunk.type === 'done') continue;
-              yield chunk;
-            }
+            yield* this.processStdoutParsedEvent(parsed, parser, meta);
           }
         } else if (sseEvent.type === 'exit') {
           meta.endedAt = Date.now();
@@ -297,23 +330,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
     // Flush remaining buffered objects after stream ends
     for (const parsed of parser.flushStdoutObjects()) {
-      // Apply same hook filter as main loop: hook_ subtype events carry the hook execution
-      // context UUID, not the conversation session ID needed for --resume.
-      const flushSubtype = parsed['subtype'] as string | undefined;
-      const isFlushHookEvent =
-        parsed['type'] === 'system' &&
-        typeof flushSubtype === 'string' &&
-        flushSubtype.startsWith('hook_');
-      if (!isFlushHookEvent) {
-        const sessionId = parser.extractSessionId(parsed);
-        if (sessionId && (!meta.sessionId || parsed['type'] === 'result')) {
-          meta.sessionId = sessionId;
-        }
-      }
-      for (const chunk of parser.parseChunks(parsed)) {
-        if (chunk.type === 'done') continue;
-        yield chunk;
-      }
+      yield* this.processStdoutParsedEvent(parsed, parser, meta);
     }
     } finally {
       // Always clear stall timer — prevents timer firing after stream ends normally.

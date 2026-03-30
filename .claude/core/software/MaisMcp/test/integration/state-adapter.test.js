@@ -96,3 +96,74 @@ describe('StateAdapter', function () {
     );
   });
 });
+
+describe('StateAdapter error paths', function () {
+  const testCommands = [];
+
+  afterEach(async function cleanupErrorTestState() {
+    // Clean up test commands written during error path tests
+    const path = require('path');
+    const stateSyncPath = path.resolve(
+      __dirname, '..', '..', '..', '..', 'scripts', 'shared', 'state-sync'
+    );
+    let stateSync;
+    try {
+      stateSync = require(stateSyncPath);
+    } catch (_loadErr) {
+      testCommands.length = 0;
+      return;
+    }
+    for (const cmd of testCommands) {
+      try {
+        stateSync.deleteState(cmd);
+      } catch (_e) {
+        // Ignore -- best effort
+      }
+    }
+    testCommands.length = 0;
+  });
+
+  it('should return null when getting nonexistent command state', async function () {
+    // Arrange
+    const adapter = new StateAdapter();
+    const nonexistentCommand = TEST_PREFIX + 'nonexistent-' + Date.now();
+
+    // Act
+    const result = await adapter.get(nonexistentCommand);
+
+    // Assert
+    assert.equal(result, null, 'get must return null for nonexistent command');
+  });
+
+  it('should list commands and return count consistent with array length', async function () {
+    // Arrange
+    const adapter = new StateAdapter();
+
+    // Act
+    const result = await adapter.list();
+
+    // Assert: shape contract
+    assert.ok(typeof result === 'object' && result !== null, 'result must be a non-null object');
+    assert.ok(Array.isArray(result.commands), 'result.commands must be an array');
+    assert.ok(typeof result.count === 'number', 'result.count must be a number');
+    assert.equal(result.count, result.commands.length, 'count must equal commands.length');
+  });
+
+  it('should handle graceful state update for new command', async function () {
+    // Arrange
+    const adapter = new StateAdapter();
+    const newCommand = TEST_PREFIX + 'graceful-' + Date.now();
+    testCommands.push(newCommand);
+    const updateData = { phase: 'init', progress: 0 };
+
+    // Act
+    const result = await adapter.update(newCommand, updateData);
+
+    // Assert: result shape contract
+    assert.ok(typeof result === 'object' && result !== null, 'result must be a non-null object');
+    assert.equal(result.command, newCommand, 'result.command must match');
+    assert.ok(typeof result.state === 'object' && result.state !== null, 'result.state must be an object');
+    assert.equal(result.state.phase, 'init', 'state.phase must be "init"');
+    assert.equal(result.state.progress, 0, 'state.progress must be 0');
+  });
+});

@@ -15,6 +15,8 @@ const { ContextAdapter } = require('../adapters/context/context-adapter');
 const { StateAdapter } = require('../adapters/state/state-adapter');
 const { SettingsAdapter } = require('../adapters/settings/settings-adapter');
 const { AgentAdapter } = require('../adapters/agents/agent-adapter');
+const { RagAdapter } = require('../adapters/rag/rag-adapter');
+const { RagQueryService } = require('../domain/services/rag-query-service');
 const { MemorySearchService } = require('../domain/services/memory-search-service');
 const { MemoryWriteService } = require('../domain/services/memory-write-service');
 const { HealthCheckService } = require('../domain/services/health-check-service');
@@ -25,6 +27,7 @@ const { SettingsService } = require('../domain/services/settings-service');
 const { AgentLookupService } = require('../domain/services/agent-lookup-service');
 const { McpError, createInternalError } = require('../domain/errors');
 const logger = require('../shared/logger');
+const { loadInputSchema } = require('../shared/input-schemas');
 const {
   addTraceId,
   redactPii,
@@ -38,8 +41,10 @@ const {
   VERSION,
   REQUEST_TIMEOUT_MS,
   RELEASE_GATE_TIMEOUT_MS,
+  RAG_QUERY_TIMEOUT_MS,
   MAX_PAYLOAD_REQUEST_KB,
-  MAX_PAYLOAD_RESPONSE_KB
+  MAX_PAYLOAD_RESPONSE_KB,
+  SHUTDOWN_TIMEOUT_MS
 } = require('../shared/constants');
 
 // ============================================================================
@@ -48,101 +53,14 @@ const {
 
 let isShuttingDown = false;
 
-// Session ID assigned on each initialize -- used for rate limiting
-let currentSessionId = 'default';
+// In-flight tool call counter -- used by gracefulShutdown drain
+let activeRequests = 0;
 
-// ============================================================================
-// Tool input schemas (inline for tools/list -- mirrors schemas/ files)
-// ============================================================================
-
-const SEARCH_INPUT_SCHEMA = {
-  type: 'object',
-  required: ['query'],
-  properties: {
-    query: { type: 'string', minLength: 1, maxLength: 200 },
-    limit: { type: 'integer', minimum: 1, maximum: 20, default: 5 },
-    type: { type: 'string', enum: ['agent', 'framework', 'mais', 'all'], default: 'all' }
-  },
-  additionalProperties: false
-};
-
-const WRITE_INPUT_SCHEMA = {
-  type: 'object',
-  required: ['tier', 'content'],
-  properties: {
-    tier: { type: 'string', enum: ['agent', 'framework', 'mais'] },
-    content: { type: 'string', minLength: 10, maxLength: 500 },
-    id_prefix: { type: 'string', enum: ['K', 'P', 'N', 'MB'] },
-    description: { type: 'string', maxLength: 200 }
-  },
-  additionalProperties: false
-};
-
-const HEALTH_CHECK_INPUT_SCHEMA = {
-  type: 'object',
-  properties: {
-    checks: {
-      type: 'array',
-      items: { type: 'string' },
-      default: ['hooks', 'scripts']
-    },
-    strict: { type: 'boolean', default: false }
-  },
-  additionalProperties: false
-};
-
-const RELEASE_GATE_INPUT_SCHEMA = {
-  type: 'object',
-  properties: {
-    profile: {
-      type: 'string',
-      enum: ['local', 'ci', 'production'],
-      default: 'local'
-    }
-  },
-  additionalProperties: false
-};
-
-const CONTEXT_SEARCH_INPUT_SCHEMA = {
-  type: 'object',
-  required: ['query'],
-  properties: {
-    query: { type: 'string', minLength: 1, maxLength: 200 },
-    limit: { type: 'integer', minimum: 1, maximum: 20, default: 10 }
-  },
-  additionalProperties: false
-};
-
-const STATE_SYNC_INPUT_SCHEMA = {
-  type: 'object',
-  required: ['operation'],
-  properties: {
-    operation: { type: 'string', enum: ['get', 'update', 'list'] },
-    command: { type: 'string', minLength: 1, maxLength: 200 },
-    updates: { type: 'object' }
-  },
-  additionalProperties: false
-};
-
-const SETTINGS_INPUT_SCHEMA = {
-  type: 'object',
-  properties: {
-    refresh: { type: 'boolean', default: false }
-  },
-  additionalProperties: false
-};
-
-const AGENT_LOOKUP_INPUT_SCHEMA = {
-  type: 'object',
-  properties: {
-    operation: { type: 'string', enum: ['query', 'escalation'], default: 'query' },
-    name: { type: 'string', maxLength: 200 },
-    domain: { type: 'string', maxLength: 100 },
-    tier: { type: 'string', maxLength: 100 },
-    from: { type: 'string', maxLength: 200 },
-    to: { type: 'string', maxLength: 200 }
-  },
-  additionalProperties: false
+// Session state encapsulation -- used for rate limiting
+const session = {
+  _id: 'default',
+  getId: function getId() { return session._id; },
+  reset: function reset() { session._id = 'session-' + Date.now().toString(36); }
 };
 
 // ============================================================================
@@ -158,6 +76,7 @@ function buildServices() {
   const stateAdapter = new StateAdapter();
   const settingsAdapter = new SettingsAdapter();
   const agentAdapter = new AgentAdapter();
+  const ragAdapter = new RagAdapter();
 
   const searchService = new MemorySearchService(searchAdapter);
   const writeService = new MemoryWriteService(writeAdapter);
@@ -167,6 +86,7 @@ function buildServices() {
   const stateSyncService = new StateSyncService(stateAdapter);
   const settingsService = new SettingsService(settingsAdapter);
   const agentLookupService = new AgentLookupService(agentAdapter);
+  const ragQueryService = new RagQueryService(ragAdapter);
 
   return {
     searchService,
@@ -176,17 +96,28 @@ function buildServices() {
     contextSearchService,
     stateSyncService,
     settingsService,
-    agentLookupService
+    agentLookupService,
+    ragQueryService
   };
 }
 
-function buildRouter(searchService, writeService, healthCheckService, releaseGateService, contextSearchService, stateSyncService, settingsService, agentLookupService) {
+function buildRouter(services) {
+  const searchService = services.searchService;
+  const writeService = services.writeService;
+  const healthCheckService = services.healthCheckService;
+  const releaseGateService = services.releaseGateService;
+  const contextSearchService = services.contextSearchService;
+  const stateSyncService = services.stateSyncService;
+  const settingsService = services.settingsService;
+  const agentLookupService = services.agentLookupService;
+  const ragQueryService = services.ragQueryService;
+
   const router = new Router();
 
   router.registerTool(
     'mais_memory_search',
     'Search MAIS+ memory entries using TF-IDF across agent, framework, and mais tiers.',
-    SEARCH_INPUT_SCHEMA,
+    loadInputSchema('mais_memory_search'),
     async function handleSearch(args, context) {
       const result = await searchService.search(args.query, {
         limit: args.limit,
@@ -200,7 +131,7 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_memory_write',
     'Write a new entry to the specified MAIS+ memory tier (agent, framework, or mais).',
-    WRITE_INPUT_SCHEMA,
+    loadInputSchema('mais_memory_write'),
     async function handleWrite(args, context) {
       const result = await writeService.write(args.tier, args.content, {
         id_prefix: args.id_prefix,
@@ -214,7 +145,7 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_health_check',
     'Run framework health checks, returns score 0-100 and findings.',
-    HEALTH_CHECK_INPUT_SCHEMA,
+    loadInputSchema('mais_health_check'),
     async function handleHealthCheck(args, context) {
       const result = await healthCheckService.check({
         checks: args.checks,
@@ -228,7 +159,7 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_release_gate',
     'Evaluate release gate PASS/BLOCK for a deployment profile.',
-    RELEASE_GATE_INPUT_SCHEMA,
+    loadInputSchema('mais_release_gate'),
     async function handleReleaseGate(args, context) {
       const result = await releaseGateService.evaluate({
         profile: args.profile,
@@ -241,7 +172,7 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_context_search',
     'Search cascade context modules by keyword.',
-    CONTEXT_SEARCH_INPUT_SCHEMA,
+    loadInputSchema('mais_context_search'),
     async function handleContextSearch(args, context) {
       const result = await contextSearchService.search(args.query, {
         limit: args.limit,
@@ -254,8 +185,8 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_state_sync',
     'Get, update, or list MAIS+ command execution state.',
-    STATE_SYNC_INPUT_SCHEMA,
-    async function handleStateSync(args, _context) {
+    loadInputSchema('mais_state_sync'),
+    async function handleStateSync(args, context) {
       const operation = args.operation;
 
       if (operation === 'get') {
@@ -281,7 +212,7 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_settings',
     'Get framework settings (secrets always redacted).',
-    SETTINGS_INPUT_SCHEMA,
+    loadInputSchema('mais_settings'),
     async function handleSettings(args, _context) {
       const result = await settingsService.get(args.refresh);
       return result;
@@ -291,8 +222,8 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
   router.registerTool(
     'mais_agent_lookup',
     'Query agents by filter or look up escalation path.',
-    AGENT_LOOKUP_INPUT_SCHEMA,
-    async function handleAgentLookup(args, _context) {
+    loadInputSchema('mais_agent_lookup'),
+    async function handleAgentLookup(args, context) {
       const operation = args.operation || 'query';
 
       if (operation === 'query') {
@@ -312,6 +243,19 @@ function buildRouter(searchService, writeService, healthCheckService, releaseGat
 
       const { createValidationError } = require('../domain/errors');
       throw createValidationError(`Unknown operation: ${operation}`);
+    }
+  );
+
+  router.registerTool(
+    'mais_rag_query',
+    'Query a registered MaisRag via chain navigation. Requires mais_rag.registrations in settings. Returns RAG_NOT_CONFIGURED when no RAGs registered.',
+    loadInputSchema('mais_rag_query'),
+    async function handleRagQuery(args, context) {
+      const result = await ragQueryService.query(
+        { query: args.query, rag_name: args.rag_name },
+        { trace_id: context && context.trace_id }
+      );
+      return result;
     }
   );
 
@@ -355,19 +299,26 @@ function buildToolSuccessResult(data) {
 
 /**
  * Truncate a tool result to comply with MCP-LIMIT-001.
- * Reduces content text and adds truncation metadata.
+ * Extracts up to 4KB of original content and adds truncation metadata.
  *
  * @param {object} toolResult
- * @returns {object} Truncated tool result with _truncated flag
+ * @returns {object} Truncated tool result with _truncated flag and partial data
  */
 function truncateToolResult(toolResult) {
+  const MAX_TRUNCATED_BYTES = 4096;
   const truncationMeta = {
     _truncated: true,
     _warning: 'Response truncated to comply with MCP-LIMIT-001'
   };
 
+  const originalContent = toolResult && toolResult.content;
+  const originalText = originalContent && typeof originalContent === 'string'
+    ? originalContent
+    : (originalContent ? JSON.stringify(originalContent) : '');
+  const partialContent = originalText.slice(0, MAX_TRUNCATED_BYTES);
+
   const truncated = {
-    content: buildToolResultContent(truncationMeta),
+    content: buildToolResultContent(Object.assign({}, truncationMeta, { partial: partialContent })),
     isError: false
   };
 
@@ -375,9 +326,10 @@ function truncateToolResult(toolResult) {
 }
 
 function buildToolErrorResult(err) {
+  const safeErrMsg = err instanceof McpError ? null : redactPii(err.message.slice(0, 200));
   const errorData = err instanceof McpError
     ? { error: err.toJSON() }
-    : { error: { code: 'MCP_ERR_010', message: err.message, type: 'InternalError' } };
+    : { error: { code: 'MCP_ERR_010', message: safeErrMsg, type: 'InternalError' } };
 
   return {
     content: buildToolResultContent(errorData),
@@ -391,8 +343,8 @@ function buildToolErrorResult(err) {
 
 function handleInitialize(message) {
   // Assign a fresh session ID and reset rate limit on every initialize
-  currentSessionId = 'session-' + Date.now().toString(36);
-  resetRateLimit(currentSessionId);
+  session.reset();
+  resetRateLimit(session.getId());
 
   const result = {
     protocolVersion: '2024-11-05',
@@ -417,15 +369,18 @@ async function handleToolsCall(message, router, traceId) {
 
   const params = message.params || {};
   const toolName = params.name;
+  if (typeof toolName !== 'string' || toolName.length === 0) {
+    return buildErrorResponse(message.id, -32602, 'Invalid params: name is required');
+  }
   const toolArgs = params.arguments || {};
 
   const context = { trace_id: traceId };
 
   // Enforce rate limit (MCP-SEQ-001)
   try {
-    enforceRateLimit(currentSessionId);
+    enforceRateLimit(session.getId());
   } catch (rateLimitErr) {
-    logger.warn('Rate limit exceeded', { trace_id: traceId, tool: toolName, session: currentSessionId });
+    logger.warn('Rate limit exceeded', { trace_id: traceId, tool: toolName, session: session.getId() });
     const rateLimitResult = buildToolErrorResult(rateLimitErr);
     return buildSuccessResponse(message.id, rateLimitResult);
   }
@@ -446,17 +401,24 @@ async function handleToolsCall(message, router, traceId) {
 
   let toolResult;
 
+  activeRequests += 1;
   try {
     const callFn = function executeCall() {
       return router.dispatch(toolName, toolArgs, context);
     };
 
-    const toolTimeout = toolName === 'mais_release_gate' ? RELEASE_GATE_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+    const TOOL_TIMEOUTS = {
+      mais_release_gate: RELEASE_GATE_TIMEOUT_MS,
+      mais_rag_query: RAG_QUERY_TIMEOUT_MS
+    };
+    const toolTimeout = TOOL_TIMEOUTS[toolName] || REQUEST_TIMEOUT_MS;
     const data = await withTimeout(callFn, toolTimeout);
     toolResult = buildToolSuccessResult(data);
   } catch (err) {
     logger.warn('Tool call failed', { trace_id: traceId, tool: toolName, error: err.message });
     toolResult = buildToolErrorResult(err);
+  } finally {
+    activeRequests -= 1;
   }
 
   // Enforce response payload limit (MCP-LIMIT-001): truncate instead of error
@@ -492,7 +454,7 @@ async function processMessage(rawMessage, router) {
     return;
   }
 
-  const reqObj = addTraceId({ trace_id: null });
+  const reqObj = addTraceId({});
   const traceId = reqObj.trace_id;
 
   logger.debug('Request received', {
@@ -533,7 +495,8 @@ async function processMessage(rawMessage, router) {
   }
 
   // Unknown method
-  const unknownResp = buildErrorResponse(message.id, -32601, `Method not found: ${method}`);
+  const safeMethod = typeof method === 'string' ? method.slice(0, 64) : 'unknown';
+  const unknownResp = buildErrorResponse(message.id, -32601, `Method not found: ${safeMethod}`);
   writeResponse(unknownResp);
 }
 
@@ -548,11 +511,24 @@ function gracefulShutdown(signal) {
   isShuttingDown = true;
   logger.info(signal + ' received -- shutting down gracefully');
 
-  // Force exit after 3s if not already done
+  // Drain in-flight requests before exiting
+  if (activeRequests === 0) {
+    process.exit(0);
+    return;
+  }
+  const drainInterval = setInterval(function checkDrain() {
+    if (activeRequests === 0) {
+      clearInterval(drainInterval);
+      process.exit(0);
+    }
+  }, 100);
+
+  // Force exit after timeout if drain stalls
   const timer = setTimeout(function forceExit() {
     logger.info('Graceful shutdown timeout -- forcing exit');
+    clearInterval(drainInterval);
     process.exit(0);
-  }, 3000);
+  }, SHUTDOWN_TIMEOUT_MS);
 
   // Allow the timer to not block process exit if nothing else holds it
   if (timer.unref) {
@@ -597,16 +573,7 @@ function start() {
     process.exit(1);
   }
 
-  const router = buildRouter(
-    services.searchService,
-    services.writeService,
-    services.healthCheckService,
-    services.releaseGateService,
-    services.contextSearchService,
-    services.stateSyncService,
-    services.settingsService,
-    services.agentLookupService
-  );
+  const router = buildRouter(services);
 
   setupGracefulShutdown();
   setupUncaughtHandlers(router);
@@ -622,7 +589,13 @@ function start() {
     if (!trimmed) {
       return;
     }
-    await processMessage(trimmed, router);
+    try {
+      await processMessage(trimmed, router);
+    } catch (err) {
+      logger.error('Failed to process message', { error: err.message });
+      const errResp = buildErrorResponse(null, -32603, 'Internal error');
+      writeResponse(errResp);
+    }
   });
 
   rl.on('close', function onClose() {
@@ -641,4 +614,4 @@ if (require.main === module) {
   start();
 }
 
-module.exports = { start, buildServices, buildRouter };
+module.exports = { start };

@@ -17,8 +17,7 @@ describe('MemorySearchService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port for each test -- no shared mutable state
     mockPort = {
-      _lastQuery: null,
-      _lastOptions: null,
+      _calls: [],
       _stubbedResult: {
         results: [],
         total: 0,
@@ -27,8 +26,7 @@ describe('MemorySearchService', function () {
       _shouldThrow: false,
       _throwError: null,
       async search(query, options) {
-        this._lastQuery = query;
-        this._lastOptions = options;
+        this._calls.push({ query, options });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -53,9 +51,11 @@ describe('MemorySearchService', function () {
     const result = await service.search(query, options);
 
     // Assert: port received the correct normalized params
-    assert.equal(mockPort._lastQuery, 'agent memory patterns');
-    assert.equal(mockPort._lastOptions.limit, 3);
-    assert.equal(mockPort._lastOptions.type, 'framework');
+    assert.equal(mockPort._calls.length, 1, 'port.search must be called exactly once');
+    const call = mockPort._calls[0];
+    assert.equal(call.query, 'agent memory patterns');
+    assert.equal(call.options.limit, 3);
+    assert.equal(call.options.type, 'framework');
 
     // Assert: result shape is correct (not passthrough -- service maps the output)
     assert.ok(Array.isArray(result.results));

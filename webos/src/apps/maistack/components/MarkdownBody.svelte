@@ -155,7 +155,7 @@
 
   .md-body :global(del),
   .md-body :global(s) {
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     text-decoration: line-through;
   }
 
@@ -165,7 +165,7 @@
     border-radius: 6px;
     background: var(--ms-code-bg, #f0ebe4);
     border: 1px solid var(--ms-code-border, rgba(90, 72, 58, 0.18));
-    color: var(--ms-accent-warm-deep, #c95114);
+    color: var(--ms-accent-warm-deep, #c0440c);
     font-size: 12.5px;
     line-height: 1.4;
   }
@@ -305,7 +305,7 @@
   }
 
   .md-body :global(a) {
-    color: var(--ms-accent-warm, #f26522);
+    color: var(--ms-accent-warm-deep, #c0440c);
     font-weight: 600;
     text-decoration: none;
   }

@@ -103,7 +103,7 @@ Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Archit
 ### F6 — INTEGRATION TESTS `[MVP+ / Prod / Entpr]`
 - **Agentes**: `mais_qa_one` → `qa_worker_three`
 - **Distribucion**: 20-30% del total. Infra real o testcontainers — NO mocks de DB.
-- **Tools**: `test-full-pipeline.js` | `test-prd-to-plan.js`
+- **Tools**: `.claude/core/manual-tests/legacy/test-full-pipeline.js` | `.claude/core/manual-tests/legacy/test-prd-to-plan.js`
 - **Cubre**: API boundaries, DB integration, service borders, external service mocking.
 - **AC**: contratos de API verificados, no unbounded result sets, queries parametrizadas.
 

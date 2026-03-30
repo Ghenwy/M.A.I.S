@@ -183,7 +183,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
   };
 
   instance.calculateHealthScore = function calculateHealthScore() {
-    const weights = { npm: 12, dirs: 8, memory: 15, settings: 10, preflight: 10, webos: 8, claudeCli: 5, mcp: 7, cascade: 10, claudeMd: 8, hooks: 7 };
+    const weights = { npm: 11, dirs: 8, memory: 14, settings: 10, preflight: 9, webos: 7, claudeCli: 5, mcp: 7, cascade: 9, claudeMd: 8, hooks: 7, maisrag: 5 };
     const scores = {};
     const os = require('os');
 
@@ -255,6 +255,9 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
 
     // hooks: uses _hooksScore stored by checkSettingsHooksDrift()
     scores.hooks = this._hooksScore !== undefined ? this._hooksScore : 50;
+
+    // maisrag: uses _maisragScore stored by checkMaisRag() (100 if N/A -- maisrag/ absent)
+    scores.maisrag = this._maisragScore !== undefined ? this._maisragScore : 100;
 
     let total = 0;
     for (const [k, w] of Object.entries(weights)) total += (scores[k] / 100) * w;

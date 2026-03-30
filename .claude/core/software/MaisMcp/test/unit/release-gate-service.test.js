@@ -17,7 +17,7 @@ describe('ReleaseGateService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port for each test -- no shared mutable state
     mockPort = {
-      _lastOptions: null,
+      _calls: [],
       _stubbedResult: {
         gate: 'PASS',
         profile: 'local',
@@ -26,7 +26,7 @@ describe('ReleaseGateService', function () {
       _shouldThrow: false,
       _throwError: null,
       async evaluate(options) {
-        this._lastOptions = options;
+        this._calls.push({ options });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -53,8 +53,8 @@ describe('ReleaseGateService', function () {
     const result = await service.evaluate(options);
 
     // Assert: port received profile
-    assert.ok(mockPort._lastOptions !== null, 'port.evaluate must have been called');
-    assert.equal(mockPort._lastOptions.profile, 'production');
+    assert.ok(mockPort._calls.length > 0, 'port.evaluate must have been called');
+    assert.equal(mockPort._calls[0].options.profile, 'production');
 
     // Assert: result shape fields are correctly projected
     assert.equal(typeof result.gate, 'string');

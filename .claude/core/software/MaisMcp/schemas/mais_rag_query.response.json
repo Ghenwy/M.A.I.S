@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["status"],
+  "properties": {
+    "status": { "type": "string", "enum": ["OK", "RAG_NOT_CONFIGURED", "RAG_NOT_FOUND"] },
+    "ragName": { "type": "string" },
+    "ragPath": { "type": "string" },
+    "query": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "lines", "summary", "importance", "domain"],
+        "properties": {
+          "path": { "type": "string" },
+          "lines": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "number" },
+              "end": { "type": "number" }
+            }
+          },
+          "summary": { "type": "string" },
+          "importance": { "type": "string" },
+          "domain": { "type": "string" },
+          "see_also": { "type": "array", "items": { "type": "string" } },
+          "score": { "type": "number" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "domainsScanned": { "type": "number" },
+        "totalEntriesEvaluated": { "type": "number" },
+        "staleDomains": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "additionalProperties": false
+}

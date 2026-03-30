@@ -18,6 +18,7 @@ If unavailable: fall back to classic Bash/Read equivalents without error.
 | Leer/escribir estado de comandos | `mcp__mais__mais_state_sync` | `Read/Write(state-sync.js output)` |
 | Leer settings (con secrets redactados) | `mcp__mais__mais_settings` | `Read(settings.local.json)` |
 | Buscar agentes o escalation paths | `mcp__mais__mais_agent_lookup` | `Read(agents.json) + Read(escalation-matrix.json)` |
+| Consultar RAG registrado via YAML traversal | `mcp__mais__mais_rag_query` | `/mais-rag-use skill (agentic F0-F4 when MCP findings empty)` — condicion: `mais_rag.registrations.length > 0` |
 
 ---
 
@@ -66,9 +67,32 @@ adicional -- browser_install si es primera vez en el entorno.
 | Agentes con `memory: project` (Challenger/Masters/Diamonds) | Write / Edit | frontmatter inyecta contexto automatico — MCP NO interviene, Write/Edit para guardado |
 | Lectura directa de archivo concreto | Read | Clasico — search MCP es semantico, no lookup |
 
+## Implicit RAG Trigger (RAG-FIRST Protocol)
+
+```
+IF mais_rag.registrations.length > 0
+AND user query requires project-specific knowledge
+   (source code | config | component behaviour | file location | architecture)
+THEN:
+  STEP 1: mcp__mais__mais_rag_query(query)  -- BEFORE Glob/Grep or memory
+  STEP 2: findings > 0  -> use findings to answer
+  STEP 3: findings = 0  -> invoke /mais-rag-use (agentic fallback)
+NEVER answer from memory alone when RAG is registered and query is project-specific.
+```
+
+## RAG Query -- Dual Path
+
+| Path | Tool | Latency | Token Cost | Precision |
+|---|---|---|---|---|
+| Fast lookup | `mcp__mais__mais_rag_query` | ~200-500ms | 0 (no agents) | Medium (YAML summaries) |
+| Agentic deep | `/mais-rag-use` skill | ~30-60s | High (3-5 agents) | High (source-validated) |
+
+Fallback rule: `findings.length === 0` from MCP -> agent invokes `/mais-rag-use`.
+MCP returns `staleDomains` in meta -> agent may invoke `/mais-rag-health` if needed.
+
 ## Benchmark Evidence
 Verified 2026-03-25: 13 classic tool calls -> 5 MCP calls for 5 standard scenarios.
 62% reduction. Grade S. Report: `.claude/core/software/MaisMcp/benchmark/reports/`
 
 ---
-*MAIS+ Framework v10.3.2 | MCP Rules | Verified: 2026-03-25*
+*MAIS+ Framework v10.3.2 | MCP Rules | Verified: 2026-03-27*

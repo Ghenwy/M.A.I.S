@@ -43,33 +43,56 @@ export const PERMISSION_MODES: PermissionMode[] = [
   },
 ];
 
+const VALID_PERMISSION_MODES = new Set<PermissionModeId>([
+  'bypass',
+  'acceptEdits',
+  'plan',
+  'default',
+]);
+
+/**
+ * Normalize persisted/legacy permission modes into the supported safe set.
+ * Unknown values degrade to the standard ask/default mode instead of bypass.
+ */
+export function normalizePermissionMode(modeId: string | undefined | null): PermissionModeId {
+  if (!modeId) {
+    return getDefaultMode();
+  }
+
+  if (modeId === 'ask' || modeId === 'deny') {
+    return 'default';
+  }
+
+  if (VALID_PERMISSION_MODES.has(modeId as PermissionModeId)) {
+    return modeId as PermissionModeId;
+  }
+
+  return 'default';
+}
+
 /**
  * Returns the CLI flags for the given permission mode.
- * Plan mode uses bypass at CLI level — native EnterPlanMode tool handles plan semantics.
- * Unknown/legacy modes fall back to bypass (safe default for MAIS+).
+ * Plan mode stays in safe ask/default mode and relies on EnterPlanMode/ExitPlanMode
+ * prompts for the higher-level planning workflow.
  */
 export function getCliFlags(modeId: PermissionModeId | string): string[] {
-  switch (modeId) {
+  switch (normalizePermissionMode(modeId)) {
     case 'bypass':
       return ['--dangerously-skip-permissions'];
     case 'acceptEdits':
       return ['--permission-mode', 'acceptEdits'];
     case 'plan':
-      // bypass at CLI level so EnterPlanMode/ExitPlanMode tools remain accessible
-      return ['--dangerously-skip-permissions'];
+      return ['--permission-mode', 'default'];
     case 'default':
       return ['--permission-mode', 'default'];
-    default:
-      return ['--dangerously-skip-permissions'];  // safe fallback = bypass
   }
 }
 
 /**
  * Returns the default permission mode.
- * Must remain 'bypass' for backward compatibility with existing sessions.
  */
 export function getDefaultMode(): PermissionModeId {
-  return 'bypass';
+  return 'default';
 }
 
 /**

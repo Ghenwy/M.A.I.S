@@ -83,7 +83,7 @@
 
   .file-tree-node-arrow {
     font-size: 9px;
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     flex-shrink: 0;
     width: 10px;
     display: inline-block;
@@ -95,7 +95,7 @@
 
   .file-tree-node-icon {
     font-size: 10px;
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     flex-shrink: 0;
     font-family: monospace;
   }

@@ -19,14 +19,14 @@
 - **Dynamic port allocation** (no hardcoded ports)
 - **100% pass rate** with zero flakiness
 
-### 2. Test Report: `/agent-lab/test/routes/users.integration.report.md`
+### 2. Test Report: `/agent-lab/docs/testing/users.integration.report.md`
 - Detailed test execution evidence and output
 - Contract coverage matrix (all request/response fields + side effects)
 - Isolation and teardown compliance checklist (5 checks PASS)
 - Quality metrics and known limitations
 - Recommendations for production deployment
 
-### 3. Production Template: `/agent-lab/test/routes/users.integration.testcontainers.template.js`
+### 3. Production Template: `/agent-lab/docs/testing/templates/users.integration.testcontainers.template.js`
 - Full template for PostgreSQL 15 via testcontainers (REAL infra)
 - Ready to activate when Docker daemon available
 - Demonstrates transaction BEGIN/ROLLBACK pattern
@@ -273,14 +273,14 @@ stdout | Test server closed
 │   └── routes/
 │       ├── users.integration.test.js                    [MAIN TEST FILE]
 │       ├── users.integration.report.md                  [TEST REPORT]
-│       └── users.integration.testcontainers.template.js [PRODUCTION TEMPLATE]
+│       └── templates/users.integration.testcontainers.template.js [PRODUCTION TEMPLATE]
 └── package.json (supertest added to devDependencies)
 ```
 
 ### File Sizes
 - `users.integration.test.js`: ~600 LOC (9 test cases + helpers)
-- `users.integration.report.md`: ~400 LOC (full report)
-- `users.integration.testcontainers.template.js`: ~350 LOC (production template)
+- `docs/testing/users.integration.report.md`: ~400 LOC (full report)
+- `docs/testing/templates/users.integration.testcontainers.template.js`: ~350 LOC (production template)
 
 ---
 
@@ -302,7 +302,7 @@ stdout | Test server closed
 
 To activate REAL mode:
 1. Install: `npm install --save-dev testcontainers pg`
-2. Uncomment sections in `users.integration.testcontainers.template.js`
+2. Uncomment sections in `docs/testing/templates/users.integration.testcontainers.template.js`
 3. Change `describe.skip` to `describe`
 4. Run test
 
@@ -357,9 +357,9 @@ Add to `.github/workflows/test.yml`:
 ```
 
 ### Step 3: Production Validation (Optional)
-Activate `users.integration.testcontainers.template.js` for full integration testing:
+Activate `docs/testing/templates/users.integration.testcontainers.template.js` for full integration testing:
 ```bash
-npm test -- test/routes/users.integration.testcontainers.template.js
+npm test -- docs/testing/templates/users.integration.testcontainers.template.js
 ```
 
 ### Step 4: Monitoring
