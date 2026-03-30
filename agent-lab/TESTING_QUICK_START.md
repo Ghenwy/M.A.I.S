@@ -5,8 +5,8 @@ Comprehensive integration tests for POST /users endpoint with 10 test cases, 100
 
 ## Files
 - **Test Code**: `test/routes/users.integration.test.js` (18KB, 600 LOC)
-- **Test Report**: `test/routes/users.integration.report.md` (16KB, detailed analysis)
-- **Production Template**: `test/routes/users.integration.testcontainers.template.js` (11KB)
+- **Test Report**: `docs/testing/users.integration.report.md` (16KB, detailed analysis)
+- **Production Template**: `docs/testing/templates/users.integration.testcontainers.template.js` (11KB)
 - **Implementation Guide**: `INTEGRATION_TEST_IMPLEMENTATION.md` (15KB, full spec)
 
 ## Quick Run
@@ -169,7 +169,7 @@ Add to `.github/workflows/test.yml`:
 ### Step 3: Production Validation (Optional)
 Uncomment and activate PostgreSQL testcontainers template:
 ```bash
-npm test -- test/routes/users.integration.testcontainers.template.js
+npm test -- docs/testing/templates/users.integration.testcontainers.template.js
 ```
 
 ## Troubleshooting
@@ -211,9 +211,9 @@ npm test -- test/routes/users.integration.testcontainers.template.js
 
 ## Links
 
-- **Full Report**: `test/routes/users.integration.report.md`
+- **Full Report**: `docs/testing/users.integration.report.md`
 - **Implementation Spec**: `INTEGRATION_TEST_IMPLEMENTATION.md`
-- **Production Template**: `test/routes/users.integration.testcontainers.template.js`
+- **Production Template**: `docs/testing/templates/users.integration.testcontainers.template.js`
 
 ## Support
 

@@ -30,8 +30,8 @@ test('getProjectRoot returns valid path', () => {
 test('getProjectRoot contains Mais+Framework', () => {
   const root = getProjectRoot();
   assert.ok(
-    root.includes('Mais+Framework') || root.includes('mais-framework'),
-    `Project root should contain Mais+Framework, got: ${root}`
+    root.includes('M.A.I.S') || root.includes('Mais+Framework') || root.includes('mais-framework'),
+    `Project root should contain M.A.I.S or Mais+Framework marker, got: ${root}`
   );
 });
 
@@ -65,7 +65,9 @@ test('isInsideRepo returns true for valid paths', () => {
 
 test('isInsideRepo returns false for paths outside repo', () => {
   clearCache();
-  const outsidePath = 'C:\\Proyectos\\other-project\\file.json';
+  const outsidePath = process.platform === 'win32'
+    ? 'C:\\Proyectos\\other-project\\file.json'
+    : '/tmp/outside-repo/file.json';
   assert.ok(
     !isInsideRepo(outsidePath),
     `Path outside repo should return false: ${outsidePath}`
@@ -92,8 +94,11 @@ test('safeJoin blocks path traversal attempts', () => {
 
 test('safeJoin blocks absolute paths outside repo', () => {
   clearCache();
+  const outsidePath = process.platform === 'win32'
+    ? 'C:\\Windows\\System32'
+    : '/etc/passwd';
   assert.throws(
-    () => safeJoin('C:\\Windows\\System32'),
+    () => safeJoin(outsidePath),
     /PATH_ESCAPE_ATTEMPT/,
     'safeJoin should block absolute paths outside repo'
   );

@@ -198,8 +198,8 @@ Complementar con: `/mais-quality-tools --tool=analyzePyramid` (distribucion test
 **F6 INTEGRATION** (MVP+/Prod) | Agente: `mais_qa_one` -> `qa_worker_three`
 
 ```bash
-node .claude/core/test/integration/test-full-pipeline.js
-node .claude/core/test/integration/test-prd-to-plan.js
+node .claude/core/manual-tests/legacy/test-full-pipeline.js
+node .claude/core/manual-tests/legacy/test-prd-to-plan.js
 ```
 
 Gates: API boundaries verificados, no mocks de DB, queries parametrizadas.

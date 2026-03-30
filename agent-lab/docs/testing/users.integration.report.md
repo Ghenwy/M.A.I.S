@@ -485,7 +485,7 @@ afterEach(async () => {
 ## Test File Locations
 
 - **Test Code**: `/home/eco-user/projects/M.A.I.S/agent-lab/test/routes/users.integration.test.js`
-- **Report**: `/home/eco-user/projects/M.A.I.S/agent-lab/test/routes/users.integration.report.md`
+- **Report**: `/home/eco-user/projects/M.A.I.S/agent-lab/docs/testing/users.integration.report.md`
 
 ---
 

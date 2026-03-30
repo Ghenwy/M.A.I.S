@@ -203,6 +203,20 @@ describe('AT-GEN-005: All YAML data passes Zod validation per level', () => {
     const result = Level2Schema.safeParse(yaml.load(content));
     expect(result.success).toBe(true);
   });
+
+  it('Given shell/_index.yaml, Then source_path matches the real source directory', async () => {
+    const content = await readFile(resolve(ragRoot, 'shell', '_index.yaml'), 'utf8');
+    const parsed = yaml.load(content) as Record<string, unknown>;
+    expect(parsed['source_path']).toBe(SHELL_PATH);
+  });
+
+  it('Given shell/_index.yaml, Then child entries persist last_verified timestamps', async () => {
+    const content = await readFile(resolve(ragRoot, 'shell', '_index.yaml'), 'utf8');
+    const parsed = yaml.load(content) as Record<string, unknown>;
+    const children = (parsed['children'] ?? []) as Array<{ last_verified?: string }>;
+    expect(children.length).toBeGreaterThan(0);
+    expect(typeof children[0]?.last_verified).toBe('string');
+  });
 });
 
 // ── AT-GEN-006 ─────────────────────────────────────────────────────────────
@@ -211,8 +225,13 @@ describe('AT-GEN-006: RAG registered in settings mais_rag.registrations', () => 
   it('Given generated RAG, Then entry in settings.local.json mais_rag.registrations', async () => {
     const raw = await readFile(tempSettings, 'utf8');
     const settings = JSON.parse(raw) as Record<string, unknown>;
-    const maisRag = settings['mais_rag'] as { registrations: Array<{ name: string; active: boolean }> };
-    expect(maisRag.registrations.some(r => r.name === 'MaisRag_TestFixture' && r.active)).toBe(true);
+    const maisRag = settings['mais_rag'] as {
+      registrations: Array<{ name: string; active: boolean; index: string; registered_at: string }>;
+    };
+    const entry = maisRag.registrations.find((r) => r.name === 'MaisRag_TestFixture');
+    expect(entry?.active).toBe(true);
+    expect(entry?.index).toBe(resolve(ragRoot, '_index.yaml'));
+    expect(typeof entry?.registered_at).toBe('string');
   });
 });
 

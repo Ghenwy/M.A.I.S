@@ -25,6 +25,8 @@ describe('registry', () => {
     expect(entries.length).toBe(1);
     expect(entries[0].name).toBe('TestRag');
     expect(entries[0].path).toBe('/tmp/test-rag');
+    expect(entries[0].index).toBe('/tmp/test-rag/_index.yaml');
+    expect(typeof entries[0].registered_at).toBe('string');
   });
 
   it('register multiple entries accumulates them', async () => {
@@ -54,6 +56,7 @@ describe('registry', () => {
     const entry = await getDefault(tmpSettings);
     expect(entry).not.toBeNull();
     expect(entry.name).toBe('DefaultRag');
+    expect(entry.index).toBe('/tmp/rag-default/_index.yaml');
   });
 
   it('list returns empty array when settings file missing', async () => {

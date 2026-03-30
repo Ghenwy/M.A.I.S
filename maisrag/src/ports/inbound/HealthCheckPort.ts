@@ -1,4 +1,4 @@
-export type IssueType = 'ORPHAN' | 'STALE' | 'LINE_DRIFT';
+export type IssueType = 'ORPHAN' | 'STALE' | 'LINE_DRIFT' | 'INVALID_YAML';
 
 export interface HealthIssue {
   readonly type: IssueType;

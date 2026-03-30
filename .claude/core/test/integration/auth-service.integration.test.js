@@ -15,9 +15,8 @@
  * - Teardown: rollback in afterEach, SELECT COUNT=0 confirmation
  */
 
-const { describe, it, beforeAll, afterAll, beforeEach, afterEach, expect } = require('vitest');
-const http = require('http');
 const assert = require('assert');
+const { describe, it, beforeAll, afterAll, beforeEach, afterEach, expect } = globalThis;
 
 // Minimal auth service implementation (inline for test clarity)
 const crypto = require('crypto');
@@ -25,10 +24,8 @@ const crypto = require('crypto');
 // Mock bcrypt comparison (in production: use real bcrypt)
 const bcrypt = {
   async compare(password, hash) {
-    return crypto.timingSafeEqual(
-      Buffer.from(password),
-      Buffer.from(hash)
-    ).then(() => true).catch(() => false);
+    const candidate = crypto.createHash('sha256').update(password).digest('hex');
+    return crypto.timingSafeEqual(Buffer.from(candidate), Buffer.from(hash));
   },
   async hash(password) {
     return crypto.createHash('sha256').update(password).digest('hex');
@@ -144,7 +141,7 @@ async function login(email, password, db, secret) {
 
   const matches = await bcrypt.compare(password, user.hash);
   if (!matches) {
-    throw new AuthError('wrong', 'Invalid password');
+    throw new AuthError('wrong', 'Invalid credentials');
   }
 
   const token = jwt.sign({ id: user.id, email: user.email }, secret);

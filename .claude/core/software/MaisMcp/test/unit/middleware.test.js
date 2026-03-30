@@ -678,4 +678,26 @@ describe('checkDenyRead', function () {
       }
     );
   });
+
+  it('should inspect path-like arrays such as sourcePaths', function () {
+    const args = { sourcePaths: ['/project/src/index.js', '/project/.env'] };
+    assert.throws(
+      function () { checkDenyRead('some_tool', args); },
+      function (err) {
+        assert.ok(err instanceof McpError);
+        assert.strictEqual(err.code, 'MCP_ERR_005');
+        return true;
+      }
+    );
+  });
+
+  it('should not inspect free-text query fields', function () {
+    const args = { query: 'how to rotate token safely' };
+    assert.doesNotThrow(function () { checkDenyRead('mais_memory_search', args); });
+  });
+
+  it('should not inspect non-path string arrays such as checks', function () {
+    const args = { checks: ['token'] };
+    assert.doesNotThrow(function () { checkDenyRead('mais_health_check', args); });
+  });
 });

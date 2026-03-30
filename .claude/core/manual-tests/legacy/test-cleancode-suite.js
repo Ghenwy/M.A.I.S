@@ -2,7 +2,7 @@
  * @owner mais_tech_excell
  * CleanCode Roadmap Test Suite - Validates FASE 0-3 implementations
  *
- * Run: node .claude/core/test/cleancode/test-cleancode-suite.js
+ * Run: node .claude/core/manual-tests/legacy/test-cleancode-suite.js
  */
 
 const fs = require('fs');
