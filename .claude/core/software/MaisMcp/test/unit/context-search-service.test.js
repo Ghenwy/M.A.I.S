@@ -17,8 +17,7 @@ describe('ContextSearchService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port for each test -- no shared mutable state
     mockPort = {
-      _lastQuery: null,
-      _lastOptions: null,
+      _calls: [],
       _stubbedResult: {
         modules: [],
         total: 0,
@@ -27,8 +26,7 @@ describe('ContextSearchService', function () {
       _shouldThrow: false,
       _throwError: null,
       async search(query, options) {
-        this._lastQuery = query;
-        this._lastOptions = options;
+        this._calls.push({ query, options });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -55,9 +53,11 @@ describe('ContextSearchService', function () {
     const result = await service.search(query, options);
 
     // Assert: port received the correct query and limit
-    assert.equal(mockPort._lastQuery, 'memory');
-    assert.ok(mockPort._lastOptions !== null, 'port.search must have been called with options');
-    assert.equal(mockPort._lastOptions.limit, 5);
+    assert.equal(mockPort._calls.length, 1, 'port.search must be called exactly once');
+    const call = mockPort._calls[0];
+    assert.equal(call.query, 'memory');
+    assert.ok(call.options !== null, 'port.search must have been called with options');
+    assert.equal(call.options.limit, 5);
 
     // Assert: result shape
     assert.ok(Array.isArray(result.modules));

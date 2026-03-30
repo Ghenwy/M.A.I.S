@@ -12,6 +12,8 @@ const { createAdapterError } = require('../../domain/errors');
 // __dirname = .../MaisMcp/src/adapters/agents/
 const FRAMEWORK_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 
+const AGENTS_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
 const AGENTS_JSON_PATH = path.join(
   FRAMEWORK_ROOT,
   '.claude',
@@ -39,6 +41,7 @@ const FILE_UTILS_PATH = path.join(
 let _fileUtils = null;
 let _agents = null;
 let _escalation = null;
+let _agentsCachedAt = null;
 
 /**
  * Lazy-load file-utils to defer require-time errors.
@@ -62,11 +65,15 @@ function loadFileUtils() {
 /**
  * Load and cache the agents array from agents.json.
  * Normalizes both array-root and {agents:[...]} shapes.
+ * Cache invalidates after AGENTS_CACHE_TTL_MS.
  *
  * @returns {object[]}
  */
 function loadAgents() {
-  if (_agents !== null) {
+  const now = Date.now();
+  const isCacheStale = !_agentsCachedAt || (now - _agentsCachedAt) > AGENTS_CACHE_TTL_MS;
+
+  if (_agents !== null && !isCacheStale) {
     return _agents;
   }
 
@@ -87,16 +94,22 @@ function loadAgents() {
     _agents = [];
   }
 
+  _agentsCachedAt = Date.now();
+
   return _agents;
 }
 
 /**
  * Load and cache the escalation matrix from escalation-matrix.json.
+ * Cache invalidates after AGENTS_CACHE_TTL_MS (shared with loadAgents).
  *
  * @returns {object}
  */
 function loadEscalation() {
-  if (_escalation !== null) {
+  const now = Date.now();
+  const isCacheStale = !_agentsCachedAt || (now - _agentsCachedAt) > AGENTS_CACHE_TTL_MS;
+
+  if (_escalation !== null && !isCacheStale) {
     return _escalation;
   }
 
@@ -107,6 +120,8 @@ function loadEscalation() {
   } catch (err) {
     throw createAdapterError(`Failed to read escalation-matrix.json: ${err.message}`);
   }
+
+  _agentsCachedAt = Date.now();
 
   return _escalation;
 }
@@ -119,12 +134,7 @@ class AgentAdapter {
    * @returns {Promise<{agents: object[], total: number}>}
    */
   async queryAgents(filters) {
-    let agents;
-    try {
-      agents = loadAgents();
-    } catch (err) {
-      throw err;
-    }
+    const agents = loadAgents();
 
     const safeFilters = filters || {};
     let filtered = agents;
@@ -161,12 +171,7 @@ class AgentAdapter {
    * @returns {Promise<{channel: string, via: string, msg_type: string}|null>}
    */
   async getEscalation(from, to) {
-    let matrix;
-    try {
-      matrix = loadEscalation();
-    } catch (err) {
-      throw err;
-    }
+    const matrix = loadEscalation();
 
     const key = `${from}->${to}`;
     const entry = matrix[key];

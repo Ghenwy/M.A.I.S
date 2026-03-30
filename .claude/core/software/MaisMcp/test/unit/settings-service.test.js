@@ -16,12 +16,12 @@ describe('SettingsService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port per test -- no shared mutable state (AP-QA-003)
     mockPort = {
-      _lastRefreshArg: undefined,
+      _calls: [],
       _stubbedResult: { settings: {} },
       _shouldThrow: false,
       _throwError: null,
       async get(refresh) {
-        this._lastRefreshArg = refresh;
+        this._calls.push({ refresh });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -45,8 +45,12 @@ describe('SettingsService', function () {
     const result = await service.get(false);
 
     // Assert: port was called with false (refresh=false passes through as forceRefresh=false)
+    assert.ok(
+      mockPort._calls.length > 0,
+      'settingsPort.get must have been called'
+    );
     assert.equal(
-      mockPort._lastRefreshArg,
+      mockPort._calls[0].refresh,
       false,
       'settingsPort.get must be called with false when refresh is false'
     );

@@ -7,6 +7,7 @@ import {
   getPlanModePrompt,
   getExitPlanModePrompt,
   needsPlanModeTransition,
+  normalizePermissionMode,
   type PermissionModeId,
 } from '../PermissionMode';
 
@@ -45,41 +46,61 @@ describe('getCliFlags', () => {
     expect(getCliFlags('acceptEdits')).toEqual(['--permission-mode', 'acceptEdits']);
   });
 
-  it('returns --dangerously-skip-permissions for plan mode (not --permission-mode plan)', () => {
-    // plan uses bypass at CLI level so EnterPlanMode/ExitPlanMode tools remain accessible
-    expect(getCliFlags('plan')).toEqual(['--dangerously-skip-permissions']);
+  it('returns --permission-mode default for plan mode', () => {
+    expect(getCliFlags('plan')).toEqual(['--permission-mode', 'default']);
   });
 
   it('returns --permission-mode default for default (ask) mode', () => {
     expect(getCliFlags('default')).toEqual(['--permission-mode', 'default']);
   });
 
-  it('returns safe fallback (bypass flags) for unknown mode', () => {
-    expect(getCliFlags('unknown-mode')).toEqual(['--dangerously-skip-permissions']);
+  it('returns safe fallback (default flags) for unknown mode', () => {
+    expect(getCliFlags('unknown-mode')).toEqual(['--permission-mode', 'default']);
   });
 
-  it('returns safe fallback (bypass flags) for legacy ask mode', () => {
-    expect(getCliFlags('ask')).toEqual(['--dangerously-skip-permissions']);
+  it('returns safe fallback (default flags) for legacy ask mode', () => {
+    expect(getCliFlags('ask')).toEqual(['--permission-mode', 'default']);
   });
 
-  it('returns safe fallback (bypass flags) for legacy deny mode', () => {
-    expect(getCliFlags('deny')).toEqual(['--dangerously-skip-permissions']);
+  it('returns safe fallback (default flags) for legacy deny mode', () => {
+    expect(getCliFlags('deny')).toEqual(['--permission-mode', 'default']);
   });
 
-  it('returns safe fallback (bypass flags) for empty string', () => {
-    expect(getCliFlags('')).toEqual(['--dangerously-skip-permissions']);
+  it('returns safe fallback (default flags) for empty string', () => {
+    expect(getCliFlags('')).toEqual(['--permission-mode', 'default']);
   });
 });
 
 describe('getDefaultMode', () => {
-  it('returns bypass for backward compatibility', () => {
+  it('returns default for safe startup', () => {
     const defaultMode: PermissionModeId = getDefaultMode();
-    expect(defaultMode).toBe('bypass');
+    expect(defaultMode).toBe('default');
   });
 
-  it('default mode produces --dangerously-skip-permissions flag', () => {
+  it('default mode produces the standard permission-mode default flag', () => {
     const flags = getCliFlags(getDefaultMode());
-    expect(flags).toContain('--dangerously-skip-permissions');
+    expect(flags).toEqual(['--permission-mode', 'default']);
+  });
+});
+
+describe('normalizePermissionMode', () => {
+  it('keeps supported modes unchanged', () => {
+    expect(normalizePermissionMode('bypass')).toBe('bypass');
+    expect(normalizePermissionMode('acceptEdits')).toBe('acceptEdits');
+    expect(normalizePermissionMode('plan')).toBe('plan');
+    expect(normalizePermissionMode('default')).toBe('default');
+  });
+
+  it('maps legacy ask and deny values to default', () => {
+    expect(normalizePermissionMode('ask')).toBe('default');
+    expect(normalizePermissionMode('deny')).toBe('default');
+  });
+
+  it('maps unknown and empty values to default', () => {
+    expect(normalizePermissionMode('unknown-mode')).toBe('default');
+    expect(normalizePermissionMode('')).toBe('default');
+    expect(normalizePermissionMode(undefined)).toBe('default');
+    expect(normalizePermissionMode(null)).toBe('default');
   });
 });
 

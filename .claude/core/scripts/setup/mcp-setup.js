@@ -114,10 +114,9 @@ function listInstalledMCPs() {
 }
 
 function getMCPCommand(mcpName, platform) {
-  const maisMcpServerPath = path.join(
-    path.resolve(__dirname, '../../../..'),
-    '.claude/core/software/MaisMcp/src/server/server.js'
-  );
+  // mais MCP uses the global wrapper (installed by register.js).
+  // Path is always ~/.mais/mcp/server.js regardless of clone location.
+  const globalWrapperPath = path.join(os.homedir(), '.mais', 'mcp', 'server.js');
   const mcpConfigs = {
     playwright: {
       windows: {
@@ -142,11 +141,11 @@ function getMCPCommand(mcpName, platform) {
     mais: {
       windows: {
         command: 'node',
-        args: [maisMcpServerPath]
+        args: [globalWrapperPath]
       },
       unix: {
         command: 'node',
-        args: [maisMcpServerPath]
+        args: [globalWrapperPath]
       }
     }
   };
@@ -322,9 +321,16 @@ function installMCPs() {
   log('\n[2/3] Desktop Commander MCP (terminal/files)', 'cyan');
   addMCPViaCLI('desktopCommander', platform);
 
-  // Install MAIS MCP (native framework server)
+  // Install MAIS MCP — install global wrapper first, then register
   log('\n[3/3] MAIS MCP (framework memory/health/context/state)', 'cyan');
-  addMCPViaCLI('mais', platform);
+  const registerScript = path.join(__dirname, '../../software/MaisMcp/scripts/register.js');
+  try {
+    require(registerScript);
+  } catch (e) {
+    log('  [WARN] register.js failed: ' + e.message, 'yellow');
+    log('  Falling back to direct registration...', 'yellow');
+    addMCPViaCLI('mais', platform);
+  }
 
   // Final status
   log('\n[Verification]', 'yellow');

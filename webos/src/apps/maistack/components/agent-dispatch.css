@@ -47,7 +47,7 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 48%),
     rgba(242, 101, 34, 0.06);
-  color: var(--ms-accent-warm, #f26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
   overflow: hidden;
   transition:
     background var(--ms-dur-slow, 380ms) var(--ms-ease-standard, ease),
@@ -116,7 +116,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: color-mix(in srgb, currentColor 72%, var(--ms-text-meta, #8c8896));
+  color: color-mix(in srgb, currentColor 72%, var(--ms-text-meta, #6e6979));
 }
 
 .dispatch-title {
@@ -201,7 +201,7 @@
   align-items: center;
   justify-content: center;
   margin-top: 3px;
-  color: var(--ms-accent-warm, #f26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
 }
 
 .dispatch-card--done .dispatch-card-icon {
@@ -287,7 +287,7 @@
 .dispatch-card-elapsed {
   font-size: 11px;
   font-weight: 700;
-  color: var(--ms-text-meta, #8c8896);
+  color: var(--ms-text-meta, #6e6979);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -371,7 +371,7 @@
 .dispatch-tool-chip--running {
   border-color: rgba(242, 101, 34, 0.24);
   background: rgba(242, 101, 34, 0.08);
-  color: var(--ms-accent-warm, #f26522);
+  color: var(--ms-accent-warm-deep, #c0440c);
 }
 
 .dispatch-tool-chip--done {

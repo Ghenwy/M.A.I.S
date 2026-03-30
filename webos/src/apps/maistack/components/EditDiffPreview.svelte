@@ -175,7 +175,7 @@
   }
 
   .edit-diff-path {
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     font-family: var(--ms-font-mono, ui-monospace, monospace);
     font-size: 11px;
     white-space: nowrap;
@@ -224,7 +224,7 @@
   }
 
   .edit-diff-columns span {
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -343,7 +343,7 @@
   }
 
   .edit-diff-note {
-    color: var(--ms-text-meta, #8c8896);
+    color: var(--ms-text-meta, #6e6979);
     font-size: 11px;
   }
 

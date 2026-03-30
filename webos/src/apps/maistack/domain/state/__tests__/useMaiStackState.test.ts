@@ -126,6 +126,14 @@ describe('useMaiStackState', () => {
       expect(opts).toBeUndefined();
     });
 
+    it('should normalize unknown permission modes to default', () => {
+      const sessions = [
+        { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 1 },
+      ];
+      const opts = buildSendOptions(sessions, 's1', 'unknown-mode');
+      expect(opts).toEqual({ permissionMode: 'default' });
+    });
+
     it('should NOT set forkSession when mode changes (bypass -> plan)', () => {
       const sessions = [
         { id: 's1', title: 'Test', providerId: 'claude-cli', createdAt: 0, updatedAt: 0, messageCount: 2, claudeSessionId: 'cls-123', permissionMode: 'bypass' },
@@ -282,6 +290,58 @@ describe('useMaiStackState', () => {
       };
       await patchZaiCliSettings('claude-cli', 'anthropic', config);
       expect(fetchWithCsrf).not.toHaveBeenCalled();
+    });
+
+    it('should throw when patch endpoint rejects', async () => {
+      vi.mocked(fetchWithCsrf).mockRejectedValue(new Error('network down'));
+      const config = {
+        activeProvider: 'zai-claude-cli' as const,
+        providers: {
+          'claude-cli': { enabled: true },
+          anthropic: { enabled: false, apiKey: '', model: '' },
+          'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
+          glm: { enabled: false, apiKey: '', model: '' },
+          openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5-Turbo' },
+        },
+      };
+      await expect(patchZaiCliSettings('claude-cli', 'zai-claude-cli', config)).rejects.toThrow('network down');
+    });
+
+    it('should throw when patch endpoint returns a non-ok response', async () => {
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('nope', { status: 500 }));
+      const config = {
+        activeProvider: 'zai-claude-cli' as const,
+        providers: {
+          'claude-cli': { enabled: true },
+          anthropic: { enabled: false, apiKey: '', model: '' },
+          'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
+          glm: { enabled: false, apiKey: '', model: '' },
+          openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': { enabled: true, apiKey: 'zai-key', model: 'GLM-5-Turbo' },
+        },
+      };
+      await expect(patchZaiCliSettings('claude-cli', 'zai-claude-cli', config)).rejects.toThrow(
+        'Failed to patch Z.AI CLI settings (500)',
+      );
+    });
+
+    it('should throw when restore endpoint returns a non-ok response', async () => {
+      vi.mocked(fetchWithCsrf).mockResolvedValue(new Response('nope', { status: 503 }));
+      const config = {
+        activeProvider: 'claude-cli' as const,
+        providers: {
+          'claude-cli': { enabled: true },
+          anthropic: { enabled: false, apiKey: '', model: '' },
+          'openai-compat': { enabled: false, baseUrl: '', apiKey: '', model: '' },
+          glm: { enabled: false, apiKey: '', model: '' },
+          openrouter: { enabled: false, apiKey: '', model: '' },
+          'zai-claude-cli': { enabled: false, apiKey: '', model: '' },
+        },
+      };
+      await expect(patchZaiCliSettings('zai-claude-cli', 'claude-cli', config)).rejects.toThrow(
+        'Failed to restore Claude CLI settings (503)',
+      );
     });
   });
 });

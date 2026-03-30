@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openMaiStack } from './helpers/maistack';
 
 // E2E suite for Conversation Fork Tabs (Issue #110).
 // Requires dev server running on :5173.
@@ -6,14 +7,6 @@ import { test, expect, type Page } from '@playwright/test';
 // BUG-002 regression: fork tab must NOT render with dashed border (pending style only on forkPending class).
 
 // ── Shared helpers ───────────────────────────────────────────────────────────
-
-async function openMaiStack(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const el = document.querySelector<HTMLElement>('[data-app-id="maistack"]');
-    if (el) el.click();
-  });
-  await page.waitForSelector('[role="application"][aria-label="MaiStack IDE"]', { timeout: 15_000 });
-}
 
 async function resetMaiStackToFreshChat(page: Page): Promise<void> {
   const closeButtons = page.locator('.ms-tab__close');

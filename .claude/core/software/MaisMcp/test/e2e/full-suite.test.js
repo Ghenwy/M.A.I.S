@@ -449,13 +449,13 @@ describe('mais_release_gate', function () {
 
     if (response.result.isError === false) {
       assert.ok(
-        typeof parsed.verdict === 'string',
-        'parsed.verdict must be a string when isError is false. Got: ' + JSON.stringify(parsed)
+        typeof parsed.gate === 'string',
+        'parsed.gate must be a string when isError is false. Got: ' + JSON.stringify(parsed)
       );
-      const validVerdicts = ['PASS', 'BLOCK'];
+      const validGates = ['PASS', 'BLOCK'];
       assert.ok(
-        validVerdicts.includes(parsed.verdict),
-        'parsed.verdict must be PASS or BLOCK. Got: ' + parsed.verdict
+        validGates.includes(parsed.gate),
+        'parsed.gate must be PASS or BLOCK. Got: ' + parsed.gate
       );
     } else {
       // Release gate script may be unavailable in this env

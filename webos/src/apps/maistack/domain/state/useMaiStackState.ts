@@ -6,7 +6,12 @@ import type { Message } from '../chat/Message';
 import type { SessionMeta } from '../sessions/SessionManager';
 import type { SendOptions } from '../providers/ProviderAdapter';
 import type { ProviderConfig } from '../../providers/ProviderFactory';
-import { needsPlanModeTransition, getPlanModePrompt, getExitPlanModePrompt } from '../permissions/PermissionMode';
+import {
+  needsPlanModeTransition,
+  getPlanModePrompt,
+  getExitPlanModePrompt,
+  normalizePermissionMode,
+} from '../permissions/PermissionMode';
 import { defaultProviderConfig } from '../../providers/ProviderFactory';
 import { fetchWithCsrf } from '../../../../services/CsrfService';
 import { SettingsService } from '../../../../services/SettingsService';
@@ -55,13 +60,14 @@ export function buildSendOptions(
   const activeMeta = sessions.find((s) => s.id === conversationId);
   if (!activeMeta) return undefined;
 
-  const opts: SendOptions = { permissionMode: currentPermissionMode };
+  const normalizedMode = normalizePermissionMode(currentPermissionMode);
+  const opts: SendOptions = { permissionMode: normalizedMode };
 
   if (activeMeta.claudeSessionId) {
     opts.resumeId = activeMeta.claudeSessionId;
     // No fork on mode change — --permission-mode is per-invocation in --print mode.
     // Plan mode transitions use native EnterPlanMode/ExitPlanMode via --append-system-prompt.
-    const transition = needsPlanModeTransition(activeMeta.permissionMode, currentPermissionMode);
+    const transition = needsPlanModeTransition(activeMeta.permissionMode, normalizedMode);
     if (transition === 'enter') {
       opts.appendSystemPrompt = getPlanModePrompt();
     } else if (transition === 'exit') {
@@ -90,23 +96,25 @@ export async function patchZaiCliSettings(
   newConfig: ProviderConfig,
 ): Promise<void> {
   if (next === 'zai-claude-cli' && prev !== 'zai-claude-cli') {
-    await fetchWithCsrf('/api/zai/patch-cli-settings', {
+    const response = await fetchWithCsrf('/api/zai/patch-cli-settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         mode: 'glm',
         apiKey: newConfig.providers['zai-claude-cli'].apiKey,
       }),
-    }).catch((e: unknown) => {
-      console.warn('[ZaiCLI] patch failed:', e);
     });
+    if (!response.ok) {
+      throw new Error(`Failed to patch Z.AI CLI settings (${response.status})`);
+    }
   } else if (prev === 'zai-claude-cli' && next !== 'zai-claude-cli') {
-    await fetchWithCsrf('/api/zai/patch-cli-settings', {
+    const response = await fetchWithCsrf('/api/zai/patch-cli-settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'restore' }),
-    }).catch((e: unknown) => {
-      console.warn('[ZaiCLI] restore failed:', e);
     });
+    if (!response.ok) {
+      throw new Error(`Failed to restore Claude CLI settings (${response.status})`);
+    }
   }
 }

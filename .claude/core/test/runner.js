@@ -182,6 +182,11 @@ const TEST_SUITES = {
     path: 'integration/integration.test.js',
     critical: true
   },
+  projectRootSafety: {
+    name: 'Project Root Safety',
+    path: 'suites/project-root-safety.js',
+    critical: true
+  },
   scope: {
     name: 'Scope Matrix v2.0',
     path: 'scope/scope.test.js',

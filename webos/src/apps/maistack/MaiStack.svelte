@@ -35,14 +35,13 @@
     getContextLimit,
     preferRealTokens,
   } from './domain/state/useContextMetrics';
-  import ChatPanel from './components/ChatPanel.svelte';
-  import InputBar from './components/InputBar.svelte';
   import Sidebar from './components/Sidebar.svelte';
-  import RunPanel from './components/RunPanel.svelte';
   import SessionBrowser from './components/SessionBrowser.svelte';
   import ProviderSettings from './components/ProviderSettings.svelte';
   import MaiStackHeader from './components/MaiStackHeader.svelte';
+  import MaiStackWorkspace from './components/MaiStackWorkspace.svelte';
   import './maistack.css';
+  import './maistack-layout.css';
   import {
     getSyntaxThemeId,
     type SyntaxThemeId,
@@ -51,16 +50,22 @@
     subscribeThemeBus,
     applyContainerSyntaxTheme,
     exportSession,
-    computeTokenSpeed,
-    buildCompactNotice,
     fetchGitBranch,
-    syncSessionOnMessageDone,
   } from './domain/useMaiStackEffects';
-  import { getDefaultMode, type PermissionModeId } from './domain/permissions/PermissionMode';
+  import {
+    normalizePermissionMode,
+    type PermissionModeId,
+  } from './domain/permissions/PermissionMode';
   import { enqueue, dequeue, canEnqueue } from './domain/queue/MessageQueue';
   import { persistQueue, loadQueue, clearPersistedQueue } from './domain/queue/QueuePersistence';
-  import { recoverSessionId } from './domain/sessions/SessionIdRecovery';
   import { collectGarbage, DEFAULT_GC_POLICY } from './domain/sessions/SessionGarbageCollector';
+  import { handleSessionSync, handleTokenSpeedSideEffects } from './domain/chat/MaiStackEventState';
+  import {
+    activateTabTransition,
+    closeTabTransition,
+    createForkTransition,
+    type MaiStackTabTransition,
+  } from './domain/tabs/MaiStackTabRuntime';
 
   interface Props {
     bus: EventBus;
@@ -144,14 +149,15 @@
   // Provider settings + theme
   let providerSettingsOpen = $state(false);
 
-  // Permission mode — persisted via SettingsService, default = bypass (backward compat)
+  // Permission mode — persisted via SettingsService, normalized to a safe runtime value.
   let permissionMode = $state<PermissionModeId>(
-    (SettingsService.getSync('maistack.permissionMode') as PermissionModeId) ?? getDefaultMode(),
+    normalizePermissionMode(SettingsService.getSync('maistack.permissionMode') as string | null),
   );
 
   function handlePermissionModeChange(mode: PermissionModeId): void {
-    permissionMode = mode;
-    SettingsService.set('maistack.permissionMode', mode);
+    const normalizedMode = normalizePermissionMode(mode);
+    permissionMode = normalizedMode;
+    SettingsService.set('maistack.permissionMode', normalizedMode);
   }
 
   let providerCheckStatus = $state<CheckStatus>('idle');
@@ -195,7 +201,6 @@
 
   // ── Chat engine event handling (via EngineEventProcessor) ─────────────────
   $effect(() => {
-    // Capture tab context for this subscription lifetime.
     const tabId = activeTabId;
     const currentEngine = engine;
     const currentEventProcessor = eventProcessor;
@@ -213,7 +218,6 @@
       streamingMessageId = newState.streamingMessageId;
       chatError = newState.chatError;
 
-      // Persist state to tab for restoration on tab switch.
       const tab = tabs.find((t) => t.id === tabId);
       if (tab) {
         tab.state.messages = newState.messages;
@@ -221,52 +225,33 @@
         tab.state.chatError = newState.chatError;
       }
 
-      // Reset compact state on error
-      if (event.type === 'message:error') {
-        compactPending = false;
+      // Handle token speed tracking and compact message generation
+      const speedResult = handleTokenSpeedSideEffects(
+        event,
+        { streamStartTime, tokenSpeed, compactPending, realTokenCount },
+        messages,
+        tokensBefore,
+        activeSessionId,
+        tab,
+      );
+      streamStartTime = speedResult.streamStartTime;
+      tokenSpeed = speedResult.tokenSpeed;
+      compactPending = speedResult.compactPending;
+      realTokenCount = speedResult.realTokenCount;
+      if (speedResult.extraMessages) {
+        messages = [...messages, ...speedResult.extraMessages];
       }
-
-      // Track token speed during streaming
-      if (event.type === 'message:start') {
-        streamStartTime = Date.now();
-        tokenSpeed = null;
-      } else if (event.type === 'message:chunk' && event.chunk?.type === 'text' && streamStartTime > 0) {
-        const speed = computeTokenSpeed(messages, event.chunk.text?.length ?? 0, streamStartTime);
-        if (speed !== null) tokenSpeed = speed;
-      } else if (event.type === 'message:done') {
-        tokenSpeed = null;
-        if (compactPending) {
-          compactPending = false;
-          messages = [...messages, buildCompactNotice(tokensBefore, messages, realTokenCount, activeSessionId)];
-        }
+      if (speedResult.shouldProcessNextQueued) {
         processNextQueued();
-      } else if (event.type === 'message:usage' && event.usage) {
-        realTokenCount = event.usage.inputTokens + event.usage.outputTokens;
-        if (tab) tab.state.realTokenCount = realTokenCount;
       }
 
-      // Sync session state for ClaudeSessionId persistence + permissionMode tracking
-      if (event.type === 'message:done') {
-        if (event.sessionId && activeSessionId) {
-          const synced = syncSessionOnMessageDone(event, tab, tabs, sessions, activeSessionId, permissionMode);
-          sessions = synced.sessions;
-          tabs = synced.tabs;
-        } else if (!event.sessionId) {
-          // P0-2: Attempt recovery of claudeSessionId from fallback sources before surfacing error.
-          const recoveredId = recoverSessionId({
-            tabClaudeSessionId: tab?.claudeSessionId,
-            sessionMeta: sessions.find((s) => s.id === activeSessionId),
-          });
-          if (recoveredId && activeSessionId) {
-            const recoveredEvent = { ...event, sessionId: recoveredId };
-            const synced = syncSessionOnMessageDone(recoveredEvent, tab, tabs, sessions, activeSessionId, permissionMode);
-            sessions = synced.sessions;
-            tabs = synced.tabs;
-            console.debug('[MaiStack] P0-2: recovered claudeSessionId from fallback:', recoveredId, 'convId:', event.conversationId);
-          } else {
-            chatError = 'Session context lost \u2014 the next message may start a fresh conversation. Please check server status.';
-            console.warn('[MaiStack] P0-2: could not recover claudeSessionId \u2014 next send will start fresh. convId:', event.conversationId);
-          }
+      // Handle session sync and recovery
+      const syncResult = handleSessionSync(event, tab, tabs, sessions, activeSessionId, permissionMode);
+      if (syncResult) {
+        sessions = syncResult.sessions;
+        tabs = syncResult.tabs;
+        if (syncResult.chatError) {
+          chatError = syncResult.chatError;
         }
       }
     });
@@ -434,24 +419,18 @@
   // ── Tab handlers ──────────────────────────────────────────────────────────────
   function handleCreateFork(): void {
     try {
-      const { tab, warning } = tabManager.createForkTab();
-      // Snapshot current $state into root tab before switching
-      const prevTab = tabs.find((t) => t.id === activeTabId);
-      if (prevTab) {
-        prevTab.state.messages = messages;
-        prevTab.state.streamingMessageId = streamingMessageId;
-        prevTab.state.chatError = chatError;
-        prevTab.state.realTokenCount = realTokenCount;
-        prevTab.state.queuedMessages = [...messageQueue];
-      }
-      tabs = [...tabManager.tabs];
-      activeTabId = tab.id;
-      messages = [...tab.state.messages];
-      streamingMessageId = null;
-      chatError = null;
-      realTokenCount = null;
-      messageQueue = [];
-      activeSessionId = null; // Fork tab has no session until first message
+      const { transition, warning } = createForkTransition({
+        tabManager,
+        tabs,
+        activeTabId,
+        messages,
+        streamingMessageId,
+        chatError,
+        realTokenCount,
+        messageQueue,
+        activeSessionId,
+      });
+      applyTabTransition(transition);
       if (warning) console.info('[MaiStack fork]', warning);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -463,39 +442,22 @@
   }
 
   function handleCloseTab(tabId: string): void {
-    tabManager.closeTab(tabId);
-    tabs = [...tabManager.tabs];
-    const newActive = tabManager.getActiveTab();
-    if (!newActive) return;
-    activeTabId = newActive.id;
-    messages = [...newActive.state.messages];
-    streamingMessageId = newActive.state.streamingMessageId;
-    chatError = newActive.state.chatError;
-    realTokenCount = newActive.state.realTokenCount;
-    messageQueue = [...newActive.state.queuedMessages];
-    activeSessionId = newActive.sessionId;
+    const transition = closeTabTransition(tabManager, tabId);
+    if (!transition) return;
+    applyTabTransition(transition);
   }
 
   function handleActivateTab(tabId: string): void {
-    // Save current $state to the departing tab
-    const prev = tabs.find((t) => t.id === activeTabId);
-    if (prev) {
-      prev.state.messages = messages;
-      prev.state.streamingMessageId = streamingMessageId;
-      prev.state.chatError = chatError;
-      prev.state.realTokenCount = realTokenCount;
-      prev.state.queuedMessages = [...messageQueue];
-    }
-    tabManager.setActiveTab(tabId);
-    activeTabId = tabId;
-    const newTab = tabs.find((t) => t.id === tabId);
-    if (!newTab) return;
-    messages = [...newTab.state.messages];
-    streamingMessageId = newTab.state.streamingMessageId;
-    chatError = newTab.state.chatError;
-    realTokenCount = newTab.state.realTokenCount;
-    messageQueue = [...newTab.state.queuedMessages];
-    activeSessionId = newTab.sessionId;
+    const transition = activateTabTransition(tabManager, tabs, activeTabId, tabId, {
+      messages,
+      streamingMessageId,
+      chatError,
+      realTokenCount,
+      messageQueue,
+      activeSessionId,
+    });
+    if (!transition) return;
+    applyTabTransition(transition);
   }
 
   // ── Send message ──────────────────────────────────────────────────────────────
@@ -570,6 +532,17 @@
   // ── Context metrics ───────────────────────────────────────────────────────────
   let contextTokens = $derived(preferRealTokens(realTokenCount, estimateConversationTokens(messages)));
   let contextLimit = $derived(getContextLimit(providerConfig.activeProvider));
+
+  function applyTabTransition(transition: MaiStackTabTransition): void {
+    tabs = transition.tabs;
+    activeTabId = transition.activeTabId;
+    messages = transition.messages;
+    streamingMessageId = transition.streamingMessageId;
+    chatError = transition.chatError;
+    realTokenCount = transition.realTokenCount;
+    messageQueue = transition.messageQueue;
+    activeSessionId = transition.activeSessionId;
+  }
 
   // ── Theme toggle ──────────────────────────────────────────────────────────────
   function handleThemeToggle(): void {
@@ -767,59 +740,35 @@
       />
     </div>
 
-    <div class="maistack-body">
-      {#if persistenceWarning}
-        <div class="persistence-warning" role="alert">
-          <span>{persistenceWarning}</span>
-          <button onclick={() => (persistenceWarning = null)} aria-label="Dismiss warning">✕</button>
-        </div>
-      {/if}
-      {#if isConnectionLostError && lastSentText && !isStreaming}
-        <div class="persistence-warning" role="alert">
-          <span>Connection lost — last message may not have been received by the server.</span>
-          <button onclick={retryLastMessage}>Retry</button>
-          <button onclick={() => (chatError = null)} aria-label="Dismiss">✕</button>
-        </div>
-      {/if}
-      {#if sessionTruncated}
-        <div class="truncation-banner">
-          Mostrando los ultimos 100 mensajes.
-          <button onclick={loadFullSession}>Cargar todo</button>
-        </div>
-      {/if}
-      {#key activeTabId}
-        <ChatPanel
-          {messages}
-          {streamingMessageId}
-          error={chatError}
-          onEditMessage={handleEditMessage}
-        />
-      {/key}
-      <InputBar
-        onSend={handleSend}
-        onStop={handleStop}
-        onQueue={handleQueue}
-        queueSize={messageQueue.length}
-        disabled={loadingSession}
-        streaming={isStreaming}
-        {gitBranch}
-        {tokenSpeed}
-        messageCount={messages.length}
-        {contextTokens}
-        {contextLimit}
-      />
-    </div>
-
-    <!-- Collapsible Run panel -->
-    {#if runPanelVisible}
-      <div class="maistack-run-panel">
-        <RunPanel
-          processes={runProcesses}
-          onKill={handleKillProcess}
-          onClearCompleted={handleClearCompleted}
-        />
-      </div>
-    {/if}
+    <MaiStackWorkspace
+      {persistenceWarning}
+      onDismissPersistenceWarning={() => (persistenceWarning = null)}
+      {isConnectionLostError}
+      {lastSentText}
+      {isStreaming}
+      onRetryLastMessage={retryLastMessage}
+      onDismissChatError={() => (chatError = null)}
+      {sessionTruncated}
+      onLoadFullSession={loadFullSession}
+      {activeTabId}
+      {messages}
+      {streamingMessageId}
+      {chatError}
+      onEditMessage={handleEditMessage}
+      onSend={handleSend}
+      onStop={handleStop}
+      onQueue={handleQueue}
+      queueSize={messageQueue.length}
+      {loadingSession}
+      {gitBranch}
+      {tokenSpeed}
+      {contextTokens}
+      {contextLimit}
+      {runPanelVisible}
+      runProcesses={runProcesses}
+      onKillProcess={handleKillProcess}
+      onClearCompleted={handleClearCompleted}
+    />
   </div>
 
   <!-- Session browser modal -->
@@ -845,26 +794,3 @@
     onSave={handleSaveProviderConfig}
   />
 </div>
-
-<style>
-  @import './maistack-layout.css';
-
-  .truncation-banner {
-    padding: 6px 12px;
-    background: var(--os-surface-alt, #f5f5f5);
-    border-bottom: 1px solid var(--os-border, #e0e0e0);
-    font-size: 0.8rem;
-    color: var(--os-text-secondary, #666);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .truncation-banner button {
-    font-size: 0.8rem;
-    color: var(--os-accent, #2563eb);
-    background: none;
-    border: none;
-    cursor: pointer;
-    text-decoration: underline;
-  }
-</style>

@@ -218,6 +218,15 @@ describe('ShellGitAdapter', () => {
       // Act & Assert
       await expect(adapter.status()).rejects.toThrow('Git command timed out');
     });
+
+    it('should rethrow network failures from fetchWithCsrf', async () => {
+      // Arrange
+      const mockFetchWithCsrf = fetchWithCsrf as ReturnType<typeof vi.fn>;
+      mockFetchWithCsrf.mockRejectedValueOnce(new Error('Network failure'));
+
+      // Act & Assert
+      await expect(adapter.status()).rejects.toThrow('Network failure');
+    });
   });
 
   // ───────────────────────────────────────────────────────────────────────────

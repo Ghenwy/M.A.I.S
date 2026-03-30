@@ -14,8 +14,10 @@
  *   node mais-start.js --wizard             # Interactive first-run wizard
  *
  * Extracted modules (LOC gate compliance AP-TECH-002):
- *   mais-installer.js  -- npm/dirs/memory/settings/self-heal methods
- *   mais-validator.js  -- preflight checks, health scoring, validation tests
+ *   mais-installer.js         -- npm/dirs/memory/settings/self-heal methods
+ *   mais-validator.js         -- preflight checks, health scoring, validation tests
+ *   mais-maisrag-checker.js   -- MaisRag detection, validation, install survey
+ *   mais-maisrag-installer.js -- MaisRag survey UI and asset installation
  */
 
 const fs = require('fs');
@@ -123,10 +125,11 @@ class MaisInitializer {
       files: { created: [], existing: [], failed: [] },
       checks: { passed: [], warnings: [], errors: [] }
     };
-    // Mix in installer, validator, and cascade checker methods
+    // Mix in installer, validator, cascade checker, and MaisRag checker methods
     require('./mais-installer').applyTo(this, MIXIN_DEPS);
     require('./mais-validator').applyTo(this, MIXIN_DEPS);
     require('./mais-cascade-checker').applyTo(this, MIXIN_DEPS);
+    require('./mais-maisrag-checker').applyTo(this, MIXIN_DEPS);
   }
 
   get errors() { return this.results.checks.errors; }
@@ -322,6 +325,7 @@ class MaisInitializer {
     this.checkCascadeIntegrity();
     this.checkSettingsHooksDrift();
     this.checkSubprojectCLAUDEFiles();
+    await this.checkMaisRag();
     if (mode === 'full' || mode === 'fix') {
       this.reconcileHooks();
       this.regenerateCascadeArtifacts();
@@ -337,8 +341,57 @@ class MaisInitializer {
     const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
     this.log('info', `Startup completed in ${elapsed}s`);
 
+    this._printPostInitNotices();
     await this._notifyTelegram(health);
     return exitCode;
+  }
+
+  _printPostInitNotices() {
+    const c = MaisInitializer.COLORS;
+    const passed = this.results.checks.passed || [];
+    const mcpAutoInstalled = passed.some(p => p.includes('auto-installed'));
+
+    const ragRegistered = this._checkRagRegistered();
+    const hasNotices = mcpAutoInstalled || ragRegistered;
+
+    if (!hasNotices) { return; }
+
+    console.log(`${c.bold}==================================================${c.reset}`);
+    console.log(`  NOTICES -- Read before continuing`);
+    console.log(`${c.bold}==================================================${c.reset}`);
+
+    if (mcpAutoInstalled) {
+      console.log(`  ${c.yellow}[RESTART REQUIRED]${c.reset} MCP server installed.`);
+      console.log(`    Restart Claude Code to activate mcp__mais__* tools.`);
+      console.log(`    Without restart: mais_rag_query and other tools will NOT appear.`);
+    }
+
+    if (ragRegistered) {
+      console.log(`  ${c.cyan}[RAG]${c.reset} RAG index registered (mais-rag-docs).`);
+      console.log(`    After restart: mcp__mais__mais_rag_query fires automatically`);
+      console.log(`    for project-specific queries (RAG-FIRST protocol active).`);
+    }
+
+    if (mcpAutoInstalled) {
+      console.log(`  ${c.cyan}[MCP DISCOVERY]${c.reset} Wrapper installed at ~/.mais/mcp/server.js`);
+      console.log(`    Works from any project if repo is under ~/projects/.`);
+      console.log(`    Outside ~/projects/: set MAIS_PROJECT_ROOT=/path before install.`);
+      console.log(`    Docs: .claude/core/software/MaisMcp/README.md`);
+    }
+
+    console.log(`${c.bold}==================================================${c.reset}\n`);
+  }
+
+  _checkRagRegistered() {
+    try {
+      const settingsPath = path.join(PROJECT_ROOT, 'settings.local.json');
+      const fallbackPath = path.join(PROJECT_ROOT, '.claude', 'settings.local.json');
+      const targetPath = fs.existsSync(settingsPath) ? settingsPath : fallbackPath;
+      const raw = fs.readFileSync(targetPath, 'utf8');
+      const settings = JSON.parse(raw);
+      const regs = settings.mais_rag && settings.mais_rag.registrations;
+      return Array.isArray(regs) && regs.length > 0;
+    } catch { return false; }
   }
 }
 
@@ -365,6 +418,9 @@ Usage:
   node mais-start.js --fix                Fix missing items + validation
   node mais-start.js --repair <component> Repair: npm|dirs|memory|settings|webos|all
   node mais-start.js --wizard             Interactive first-run wizard
+  node mais-start.js --rag                                        MaisRag check/install (interactive, TTY)
+  node mais-start.js --rag --rag-output <dir> --source <p1,p2>   MaisRag install non-TTY (dir = output directory for YAML)
+  node mais-start.js --rag --output <dir>                        (deprecated alias for --rag-output)
 
 Run after cloning or updating MAIS+ Framework.
 `);
@@ -383,6 +439,42 @@ Run after cloning or updating MAIS+ Framework.
   if (args.includes('--wizard')) {
     const code = await initializer.runWizard();
     process.exit(code);
+  }
+
+  if (args.includes('--rag')) {
+    const { parseCliArgs } = require(path.join(__dirname, '..', 'shared', 'arg-parser'));
+    const ragParsed = parseCliArgs([
+      { flag: '--rag-output', type: 'string', default: '' },
+      { flag: '--output',     type: 'string', default: '' },   // deprecated alias
+      { flag: '--source',     type: 'string', default: '' },
+    ], args);
+
+    // --rag-output takes precedence; --output is a deprecated alias with warning
+    const rawOutputPath = ragParsed['rag-output'] || ragParsed.output || '';
+    if (!ragParsed['rag-output'] && ragParsed.output) {
+      console.log('  \x1b[33m[WARN]\x1b[0m --output is deprecated for --rag. Use --rag-output <directory> instead.');
+    }
+
+    // Validate: must be a directory path, not a file (e.g. .json is forbidden)
+    if (rawOutputPath && path.extname(rawOutputPath)) {
+      console.error(`  \x1b[31m[ERROR]\x1b[0m --rag-output must be a directory, not a file: "${rawOutputPath}"`);
+      console.error('  Example: node mais-start.js --rag --rag-output MaisRag --source .claude,webos/src');
+      process.exit(2);
+    }
+
+    const ragOptions = { forceInteractive: true };
+    if (rawOutputPath) {
+      ragOptions.outputPath = rawOutputPath;
+    }
+    if (ragParsed.source) {
+      ragOptions.sourcePaths = ragParsed.source.split(',').map(p => p.trim()).filter(Boolean);
+    }
+
+    await initializer.checkMaisRag(ragOptions);
+    const ragScore = initializer._maisragScore !== undefined ? initializer._maisragScore : 100;
+    const ragLabel = ragScore >= 100 ? 'HEALTHY' : ragScore >= 70 ? 'PARTIAL' : 'NOT INSTALLED';
+    console.log(`\n  MaisRag: ${ragLabel} (${ragScore}/100)\n`);
+    process.exit(ragScore >= 70 ? 0 : 1);
   }
 
   // Auto-detect first run (TTY only)
