@@ -2,11 +2,11 @@
 |                                                                                                                      
 |                                              CHANGELOG - MAIS+ FRAMEWORK                                               
 |                                                                                                                      
-|  Generated: 2026-03-27 23:15 UTC                                                                   Total Commits: 651  
+|  Generated: 2026-03-30 07:24 UTC                                                                   Total Commits: 652  
 |                                                                                                                      
 +----------------------------------------------------------------------------------------------------------------------
 
-[R] 651 commits | 217 features | 187 fixes | Last: 28 mar 2026
+[R] 652 commits | 217 features | 188 fixes | Last: 28 mar 2026
 
 +======================================================================================================================
 |
@@ -17,8 +17,8 @@
 |  [CHART] COMMITS BY PERIOD
 |
 |     Last 7d:    92 commits  (13.1/day)
-|     Last 30d:  604 commits  (20.1/day)
-|     Last 90d:  651 commits  (7.2/day)
+|     Last 30d:  573 commits  (19.1/day)
+|     Last 90d:  652 commits  (7.2/day)
 |
 +======================================================================================================================
 
@@ -26,9 +26,8 @@
 |   [CAL] LATEST CHANGES - Last 7 Days
 +----------------------------------------------------------------------------------------------------------------------
 |
-|   [*] NEW (25)
+|   [*] NEW (24)
 |   ------------------------------------------------------------------------
-|   [72111878] 22/03 - feat(webos): MaiStack AI IDE + 353 TypeScript strict fixes (#124)
 |   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
 |   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
 |   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
@@ -54,7 +53,7 @@
 |   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
 |   [e37c7793] 27/03 - feat(maisrag): add RAG-FIRST implicit trigger protocol
 |
-|   [!] FIX (31)
+|   [!] FIX (32)
 |   ------------------------------------------------------------------------
 |   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
 |   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
@@ -87,6 +86,7 @@
 |   [b374fa9f] 27/03 - fix(mcp): install global wrapper at ~/.mais/mcp/server.js
 |   [fdee0291] 28/03 - fix(mcp): mcp-setup.js installs global wrapper instead of project path
 |   [e598dc04] 28/03 - fix(mcp): wrapper must call server.start() — require.main guard
+|   [662d473f] 28/03 - fix(maisrag): add mais_rag_query to CLAUDE.md tools list + gitignore MaisMcp cache
 |
 |   [?] REFACTOR (1)
 |   ------------------------------------------------------------------------
@@ -146,6 +146,9 @@
 +----------------------------------------------------------------------------------------------------------------------
 |   [GRAPH] RECENT HISTORY - Last 30 Days
 +----------------------------------------------------------------------------------------------------------------------
+|   [CAL] Sun, Mar 22 - 1 commit(s)
+|       [*] NEW: 1
+|
 |   [CAL] Fri, Mar 13 - 21 commit(s)
 |       [*] NEW: 7
 |       [~] CHORE: 3
@@ -212,20 +215,12 @@
 |       [=] OTHER: 1
 |       [#] DOCS: 4
 |
-|   [CAL] Tue, Mar 3 - 35 commit(s)
-|       [=] OTHER: 4
-|       [~] CHORE: 7
-|       [!] FIX: 6
-|       [*] NEW: 13
-|       [?] REFACTOR: 4
-|       [#] DOCS: 1
-|
 +----------------------------------------------------------------------------------------------------------------------
 
 +----------------------------------------------------------------------------------------------------------------------
 |   [ARCHIVE] HISTORICAL ARCHIVE
 +----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 47 commits
+|   [CAL] February 2026: 79 commits
 |       - Initial commit: Add Claude Code configuration
 |       - Rename skills with mais+ prefix
 |       - Clean duplicate content and fix frontmatter
@@ -235,7 +230,7 @@
 +----------------------------------------------------------------------------------------------------------------------
 +----------------------------------------------------------------------------------------------------------------------
 |
-|                                   Auto-generated from git log | Lines: 242/1000
+|                                   Auto-generated from git log | Lines: 237/1000
 |
 |                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
 |

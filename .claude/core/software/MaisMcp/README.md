@@ -2,15 +2,58 @@
 
 MCP server nativo Claude Code para MAIS+ v10.3.2. 9 tools, arquitectura hexagonal, ATDD.
 
-## Quick Start
+---
 
-Instalar:
+## Instalacion (primera vez o tras clonar)
 
+```bash
+node .claude/core/scripts/setup/mcp-setup.js --install
 ```
-node scripts/register.js
+
+Reiniciar Claude Code. Las tools estaran disponibles como `mcp__mais__*` en todas las sesiones.
+
+### Que hace el instalador
+
+1. Genera `~/.mais/mcp/server.js` — wrapper global de auto-discovery.
+2. Registra la entry `mais` en `~/.claude.json` apuntando a ese wrapper.
+3. El wrapper se carga en CADA sesion de Claude Code, independientemente del `cwd`.
+
+---
+
+## Onboarding para nuevos miembros del equipo
+
+```bash
+# 1. Clonar el repo (bajo ~/projects/ para auto-discovery)
+git clone <repo-url> ~/projects/M.A.I.S
+
+# 2. Instalar el wrapper global (una sola vez)
+cd ~/projects/M.A.I.S
+node .claude/core/scripts/setup/mcp-setup.js --install
+
+# 3. Reiniciar Claude Code
+# -> mcp__mais__* disponibles en cualquier proyecto
 ```
 
-Reiniciar Claude Code. Las tools estaran disponibles como mcp__mais__*.
+---
+
+## Donde clonar el repo
+
+El wrapper descubre M.A.I.S automaticamente en este orden:
+
+| Prioridad | Mecanismo | Ejemplo |
+|-----------|-----------|---------|
+| 1 | `MAIS_PROJECT_ROOT` env var | `export MAIS_PROJECT_ROOT=/ruta/custom` |
+| 2 | Ruta estandar `~/projects/M.A.I.S` | Clone directo aqui |
+| 3 | Scan de `~/projects/*/` | Cualquier nombre bajo `~/projects/` |
+
+**Fuera de `~/projects/`** (e.g. `~/trabajo/`, `/opt/code/`): establecer la env var antes de instalar:
+
+```bash
+export MAIS_PROJECT_ROOT=/ruta/donde/clonaste
+node .claude/core/scripts/setup/mcp-setup.js --install
+```
+
+---
 
 ## Tools
 
@@ -26,40 +69,56 @@ Reiniciar Claude Code. Las tools estaran disponibles como mcp__mais__*.
 | mais_agent_lookup | Consulta agentes y escalation paths |
 | mais_rag_query | Fast YAML lookup en RAG indexes registrados |
 
+---
+
 ## Benchmark
 
-```
+```bash
 node benchmark/report.js
 ```
 
 Resultado: 62% reduccion de tool calls vs file I/O directo. Grade S.
 
+---
+
 ## Eval Loop
 
-```
+```bash
 node eval/eval-runner.js --mode=quick
 ```
 
+---
+
 ## Tests
 
-```
+```bash
 node --test test/unit/*.test.js
 node --test test/integration/*.test.js
 node test/smoke/smoke.test.js
 ```
 
+---
+
 ## Rate Limiting (MCP-SEQ-001)
 
-Max 25 tool calls per session. Counter resets on each `initialize` message.
+Max 25 tool calls per session. Counter resets on cada `initialize`.
 Exceeded calls return MCP_ERR_011 RateLimitError.
 
 ## Payload Limits (MCP-LIMIT-001)
 
 Requests > 256 KB rejected (MCP_ERR_008).
-Responses > 2048 KB truncated with `_truncated: true` field.
+Responses > 2048 KB truncated con `_truncated: true`.
 
 ## Graceful Shutdown
 
-SIGTERM or SIGINT sets `isShuttingDown = true`.
-New tool calls during shutdown return an error immediately.
-Process exits within 3 seconds.
+SIGTERM o SIGINT sets `isShuttingDown = true`.
+New tool calls during shutdown return error inmediatamente.
+Process exits en 3 segundos.
+
+## Troubleshooting
+
+| Error | Causa | Solucion |
+|-------|-------|----------|
+| `MAIS_NOT_FOUND` al iniciar Claude Code | Repo no esta bajo `~/projects/` | Establecer `MAIS_PROJECT_ROOT` y re-instalar |
+| `mcp__mais__*` no aparece en deferred tools | Wrapper no instalado o Claude Code no reiniciado | Ejecutar install + reiniciar |
+| Tool calls retornan `RAG_NOT_CONFIGURED` | Ningun RAG registrado en `settings.local.json` | Ejecutar `/mais-rag-gen` para generar el indice |
