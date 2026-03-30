@@ -140,6 +140,10 @@ function validateAgainstSchema(schema, data, errors) {
         errors.push(`${propName} must be <= ${propSchema.maximum}`);
       }
     }
+
+    if (propSchema.type === 'object' && propSchema.properties) {
+      validateAgainstSchema(propSchema, value, errors);
+    }
   }
 
   // Check additionalProperties: false

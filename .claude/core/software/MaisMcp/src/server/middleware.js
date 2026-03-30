@@ -11,18 +11,16 @@ const {
   RETRY_MAX,
   BACKOFF_MIN_MS,
   BACKOFF_MAX_MS,
+  RATE_LIMIT_MAX_CALLS,
+  PII_FIELD_PATTERN,
+  PII_VALUE_PREFIXES,
   DENY_READ_PATTERNS
 } = require('../shared/constants');
 
 // Rate limiting: max 25 tool calls per task session (MCP-SEQ-001)
-const RATE_LIMIT_MAX_CALLS = 25;
+const SESSION_TTL_MS = 30 * 60 * 1000; // 30 minutes: abandon eviction window
+const SESSION_MAP_SWEEP_THRESHOLD = 100; // sweep when Map exceeds this size
 const sessionCallCounts = new Map();
-
-// PII field name patterns
-const PII_FIELD_PATTERN = /token|password|secret|key|credential|auth/i;
-
-// PII value prefix patterns (partial match)
-const PII_VALUE_PREFIXES = ['ghp_', 'ghc_', 'sk-', 'Bearer ', 'apikey'];
 
 /**
  * Enforce rate limit for a session.
@@ -32,11 +30,27 @@ const PII_VALUE_PREFIXES = ['ghp_', 'ghc_', 'sk-', 'Bearer ', 'apikey'];
  * @throws {McpError} MCP_ERR_011 when limit exceeded
  */
 function enforceRateLimit(sessionId) {
-  const count = sessionCallCounts.get(sessionId) || 0;
+  const now = Date.now();
+
+  // Lazy eviction: sweep abandoned sessions when Map grows too large
+  if (sessionCallCounts.size > SESSION_MAP_SWEEP_THRESHOLD) {
+    for (const [key, entry] of sessionCallCounts.entries()) {
+      const elapsed = now - entry.ts;
+      if (elapsed > SESSION_TTL_MS) {
+        sessionCallCounts.delete(key);
+      }
+    }
+  }
+
+  const existing = sessionCallCounts.get(sessionId);
+  const sessionExpired = !existing || (now - existing.ts) > SESSION_TTL_MS;
+  const count = sessionExpired ? 0 : existing.count;
+
   if (count >= RATE_LIMIT_MAX_CALLS) {
     throw createRateLimitError();
   }
-  sessionCallCounts.set(sessionId, count + 1);
+
+  sessionCallCounts.set(sessionId, { count: count + 1, ts: now });
 }
 
 /**
@@ -108,7 +122,12 @@ function isPiiValue(value) {
  * @param {any} obj
  * @returns {any}
  */
-function redactPii(obj) {
+function redactPii(obj, _depth) {
+  const depth = _depth || 0;
+  if (depth > 10) {
+    return '[DEPTH_LIMIT]';
+  }
+
   if (obj === null || obj === undefined) {
     return obj;
   }
@@ -122,7 +141,7 @@ function redactPii(obj) {
 
   if (Array.isArray(obj)) {
     return obj.map(function redactItem(item) {
-      return redactPii(item);
+      return redactPii(item, depth + 1);
     });
   }
 
@@ -134,7 +153,7 @@ function redactPii(obj) {
     if (PII_FIELD_PATTERN.test(key)) {
       result[key] = '[REDACTED]';
     } else {
-      result[key] = redactPii(value);
+      result[key] = redactPii(value, depth + 1);
     }
   }
 
@@ -151,9 +170,10 @@ function redactPii(obj) {
  */
 function withTimeout(fn, ms) {
   const timeoutMs = ms || REQUEST_TIMEOUT_MS;
+  let timer;
 
   const timeoutPromise = new Promise(function rejectOnTimeout(_resolve, reject) {
-    const timer = setTimeout(function fireTimeout() {
+    timer = setTimeout(function fireTimeout() {
       reject(createTimeoutError());
     }, timeoutMs);
 
@@ -163,11 +183,23 @@ function withTimeout(fn, ms) {
     }
   });
 
-  return Promise.race([fn(), timeoutPromise]);
+  const fnPromise = Promise.resolve()
+    .then(fn)
+    .then(function clearOnSuccess(result) {
+      clearTimeout(timer);
+      return result;
+    })
+    .catch(function clearOnError(err) {
+      clearTimeout(timer);
+      throw err;
+    });
+
+  return Promise.race([fnPromise, timeoutPromise]);
 }
 
 /**
- * Calculate exponential backoff delay with jitter.
+ * Calculate exponential backoff delay with full jitter (AWS pattern).
+ * Returns a random value between 0 and the exponential backoff cap.
  *
  * @param {number} attempt - Attempt number (1-based)
  * @returns {number} Delay in milliseconds
@@ -175,8 +207,7 @@ function withTimeout(fn, ms) {
 function calcBackoff(attempt) {
   const base = BACKOFF_MIN_MS * Math.pow(2, attempt - 1);
   const capped = Math.min(base, BACKOFF_MAX_MS);
-  const jitter = Math.random() * capped * 0.25;
-  return Math.floor(capped + jitter);
+  return Math.floor(Math.random() * capped);
 }
 
 /**
@@ -226,7 +257,7 @@ async function withRetry(fn, maxRetries) {
     }
   }
 
-  throw createRetryExhaustedError();
+  throw createRetryExhaustedError('Max retries exceeded', lastErr);
 }
 
 /**
@@ -237,7 +268,12 @@ async function withRetry(fn, maxRetries) {
  * @returns {boolean} True if within limit
  */
 function checkPayloadSize(data, maxKb) {
-  const serialized = JSON.stringify(data);
+  let serialized;
+  try {
+    serialized = JSON.stringify(data);
+  } catch (_err) {
+    return false;
+  }
   const sizeKb = Buffer.byteLength(serialized, 'utf8') / 1024;
   return sizeKb <= maxKb;
 }
@@ -294,14 +330,6 @@ function checkDenyRead(toolName, args) {
         throw createDenyReadError(value);
       }
     }
-
-    // Additional path patterns not already in DENY_READ_PATTERNS
-    if (/\.ssh[/\\]/i.test(value) ||
-        /\.aws[/\\]/i.test(value) ||
-        /\.azure[/\\]/i.test(value) ||
-        /\.gcp[/\\]/i.test(value)) {
-      throw createDenyReadError(value);
-    }
   }
 }
 
@@ -311,7 +339,6 @@ module.exports = {
   addTraceId,
   redactPii,
   withTimeout,
-  withRetry,
   checkPayloadSize,
   isRetryable,
   checkDenyRead,

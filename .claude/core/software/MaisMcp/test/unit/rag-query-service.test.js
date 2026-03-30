@@ -17,8 +17,7 @@ describe('RagQueryService', function () {
   beforeEach(function () {
     // Arrange: fresh mock adapter for each test -- no shared mutable state
     mockAdapter = {
-      _lastQueryText: null,
-      _lastRagName: null,
+      _calls: [],
       _stubbedResult: {
         status: 'OK',
         ragName: 'test-rag',
@@ -28,8 +27,7 @@ describe('RagQueryService', function () {
       _shouldThrow: false,
       _throwError: null,
       async query(queryText, ragName) {
-        this._lastQueryText = queryText;
-        this._lastRagName = ragName;
+        this._calls.push({ queryText, ragName });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -81,7 +79,8 @@ describe('RagQueryService', function () {
     await service.query(args);
 
     // Assert: adapter received trimmed string
-    assert.equal(mockAdapter._lastQueryText, 'dock autohide');
+    assert.ok(mockAdapter._calls.length > 0, 'adapter.query must have been called');
+    assert.equal(mockAdapter._calls[0].queryText, 'dock autohide');
   });
 
   it('should pass rag_name to adapter when provided', async function () {
@@ -92,7 +91,8 @@ describe('RagQueryService', function () {
     await service.query(args);
 
     // Assert
-    assert.equal(mockAdapter._lastRagName, 'mais-rag-docs');
+    assert.ok(mockAdapter._calls.length > 0, 'adapter.query must have been called');
+    assert.equal(mockAdapter._calls[0].ragName, 'mais-rag-docs');
   });
 
   it('should pass undefined ragName when rag_name is absent', async function () {
@@ -103,7 +103,8 @@ describe('RagQueryService', function () {
     await service.query(args);
 
     // Assert
-    assert.equal(mockAdapter._lastRagName, undefined);
+    assert.ok(mockAdapter._calls.length > 0, 'adapter.query must have been called');
+    assert.equal(mockAdapter._calls[0].ragName, undefined);
   });
 
   it('should propagate RAG_NOT_CONFIGURED status from adapter', async function () {

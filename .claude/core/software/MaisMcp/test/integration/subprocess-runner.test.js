@@ -15,7 +15,7 @@ describe('spawnWithTimeout', function () {
     // Arrange: spawn a node process that sleeps for 10 seconds
     const command = 'node';
     const args = ['-e', 'setTimeout(function(){},10000)'];
-    const options = { timeout: 500 };
+    const options = { timeout: 2000 };
 
     // Act + Assert: must reject with McpError representing timeout (MCP_ERR_006 / RequestTimeout)
     // subprocess-runner passes ERROR_CODES.MCP_ERR_006 ('RequestTimeout') as the code argument

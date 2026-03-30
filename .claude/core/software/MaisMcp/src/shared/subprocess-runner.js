@@ -7,6 +7,7 @@
 
 const { spawn } = require('child_process');
 const { McpError, ERROR_CODES } = require('../domain/errors');
+const { REQUEST_TIMEOUT_MS, SUBPROCESS_MAX_STDOUT_BYTES } = require('./constants');
 
 /**
  * Extract the last valid JSON object from mixed stdout (logs + JSON).
@@ -14,19 +15,18 @@ const { McpError, ERROR_CODES } = require('../domain/errors');
  * @param {string} stdout - Raw subprocess output
  * @returns {object|null}
  */
-function extractLastJson(stdout) {
-  const matches = stdout.match(/\{[\s\S]*\}/g);
+function extractLastJson(output) {
+  const lines = output.split('\n');
 
-  if (!matches) {
-    return null;
-  }
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = lines[i].trim();
 
-  for (let i = matches.length - 1; i >= 0; i--) {
-    try {
-      const parsed = JSON.parse(matches[i]);
-      return parsed;
-    } catch (_parseErr) {
-      // Continue to previous match
+    if (line.startsWith('{')) {
+      try {
+        return JSON.parse(line);
+      } catch (_err) {
+        // not valid JSON, continue scanning
+      }
     }
   }
 
@@ -48,7 +48,7 @@ function extractLastJson(stdout) {
  */
 function spawnWithTimeout(command, args, options) {
   const cwd = options.cwd || process.cwd();
-  const timeout = options.timeout || 60000;
+  const timeout = options.timeout || REQUEST_TIMEOUT_MS;
   const parseJson = options.parseJson || false;
   const env = options.env || process.env;
 
@@ -76,6 +76,16 @@ function spawnWithTimeout(command, args, options) {
 
     child.stdout.on('data', function onData(chunk) {
       stdout += chunk.toString();
+      const byteLength = Buffer.byteLength(stdout, 'utf8');
+      if (byteLength > SUBPROCESS_MAX_STDOUT_BYTES) {
+        killed = true;
+        child.kill('SIGTERM');
+        reject(new McpError(
+          ERROR_CODES.MCP_ERR_003,
+          'Subprocess stdout exceeded 10MB limit (MCP_ERR_003)',
+          'AdapterError'
+        ));
+      }
     });
 
     child.stderr.on('data', function onStderrData(chunk) {

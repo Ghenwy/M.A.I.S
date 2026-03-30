@@ -1,0 +1,1621 @@
+TAP version 13
+# Subtest: AgentAdapter
+    # Subtest: should return backend agents when domain filter is back
+    ok 1 - should return backend agents when domain filter is back
+      ---
+      duration_ms: 24.91694
+      ...
+    1..1
+ok 1 - AgentAdapter
+  ---
+  duration_ms: 27.37871
+  type: 'suite'
+  ...
+# Subtest: AgentAdapter error paths
+    # Subtest: should return empty agents when no name matches
+    ok 1 - should return empty agents when no name matches
+      ---
+      duration_ms: 3.3694
+      ...
+    # Subtest: should return null for nonexistent escalation path
+    ok 2 - should return null for nonexistent escalation path
+      ---
+      duration_ms: 0.743002
+      ...
+    1..2
+ok 2 - AgentAdapter error paths
+  ---
+  duration_ms: 4.47376
+  type: 'suite'
+  ...
+# Subtest: ContextAdapter
+    # Subtest: should return modules array from cascade-search with query "memory"
+    ok 1 - should return modules array from cascade-search with query "memory"
+      ---
+      duration_ms: 86.753603
+      ...
+    1..1
+ok 3 - ContextAdapter
+  ---
+  duration_ms: 89.398742
+  type: 'suite'
+  ...
+# Subtest: ContextAdapter error paths
+    # Subtest: should handle minimal query without throwing
+    ok 1 - should handle minimal query without throwing
+      ---
+      duration_ms: 91.171915
+      ...
+    # Subtest: should return empty modules array for query with no matches
+    ok 2 - should return empty modules array for query with no matches
+      ---
+      duration_ms: 79.719126
+      ...
+    # Subtest: should respect limit option in search
+    ok 3 - should respect limit option in search
+      ---
+      duration_ms: 70.038619
+      ...
+    1..3
+ok 4 - ContextAdapter error paths
+  ---
+  duration_ms: 241.491307
+  type: 'suite'
+  ...
+# Subtest: HealthAdapter
+    # Subtest: should return score and grade from framework-health subprocess
+    ok 1 - should return score and grade from framework-health subprocess
+      ---
+      duration_ms: 532.001452
+      ...
+    1..1
+ok 5 - HealthAdapter
+  ---
+  duration_ms: 534.786597
+  type: 'suite'
+  ...
+# Subtest: HealthAdapter error paths
+    # Subtest: should return an object with status field when check runs
+    ok 1 - should return an object with status field when check runs
+      ---
+      duration_ms: 451.785593
+      ...
+    1..1
+ok 6 - HealthAdapter error paths
+  ---
+  duration_ms: 452.38468
+  type: 'suite'
+  ...
+# Subtest: RagAdapter (integration)
+ok 7 - RagAdapter (integration) # SKIP
+  ---
+  duration_ms: 2.812558
+  type: 'suite'
+  ...
+# Subtest: ReleaseAdapter
+    # Subtest: should have ReleaseAdapter as a constructor with evaluate method
+    ok 1 - should have ReleaseAdapter as a constructor with evaluate method
+      ---
+      duration_ms: 2.402272
+      ...
+    # Subtest: should return result with correct shape on happy path (development profile)
+    ok 2 - should return result with correct shape on happy path (development profile)
+      ---
+      duration_ms: 126.315262
+      ...
+    # Subtest: should handle nonexistent profile gracefully
+    ok 3 - should handle nonexistent profile gracefully
+      ---
+      duration_ms: 111.742832
+      ...
+    1..3
+ok 8 - ReleaseAdapter
+  ---
+  duration_ms: 245.556647
+  type: 'suite'
+  ...
+# Subtest: SearchAdapter
+    # Subtest: should return results array (may be empty) from tfidf-search without throwing
+    ok 1 - should return results array (may be empty) from tfidf-search without throwing
+      ---
+      duration_ms: 67.445953
+      ...
+    # Subtest: should return results with id, type, score, content fields when memory files exist
+    ok 2 - should return results with id, type, score, content fields when memory files exist
+      ---
+      duration_ms: 0.604426
+      ...
+    1..2
+ok 9 - SearchAdapter
+  ---
+  duration_ms: 70.706464
+  type: 'suite'
+  ...
+# Subtest: SettingsAdapter
+    # Subtest: should return settings with secrets redacted
+    ok 1 - should return settings with secrets redacted
+      ---
+      duration_ms: 21.630135
+      ...
+    1..1
+ok 10 - SettingsAdapter
+  ---
+  duration_ms: 24.084258
+  type: 'suite'
+  ...
+# Subtest: SettingsAdapter error paths
+    # Subtest: should return a non-null object from getSettings
+    ok 1 - should return a non-null object from getSettings
+      ---
+      duration_ms: 0.518315
+      ...
+    # Subtest: should return empty object for settings when getSettings returns null
+    ok 2 - should return empty object for settings when getSettings returns null
+      ---
+      duration_ms: 2.926557
+      ...
+    1..2
+ok 11 - SettingsAdapter error paths
+  ---
+  duration_ms: 3.700051
+  type: 'suite'
+  ...
+# Subtest: StateAdapter
+    # Subtest: should register, update and get command state successfully
+    ok 1 - should register, update and get command state successfully
+      ---
+      duration_ms: 27.706985
+      ...
+    1..1
+ok 12 - StateAdapter
+  ---
+  duration_ms: 30.281167
+  type: 'suite'
+  ...
+# Subtest: StateAdapter error paths
+    # Subtest: should return null when getting nonexistent command state
+    ok 1 - should return null when getting nonexistent command state
+      ---
+      duration_ms: 0.84201
+      ...
+    # Subtest: should list commands and return count consistent with array length
+    ok 2 - should list commands and return count consistent with array length
+      ---
+      duration_ms: 0.69564
+      ...
+    # Subtest: should handle graceful state update for new command
+    ok 3 - should handle graceful state update for new command
+      ---
+      duration_ms: 2.597167
+      ...
+    1..3
+ok 13 - StateAdapter error paths
+  ---
+  duration_ms: 4.44373
+  type: 'suite'
+  ...
+# Subtest: spawnWithTimeout
+    # Subtest: should timeout and reject when process exceeds timeout
+    ok 1 - should timeout and reject when process exceeds timeout
+      ---
+      duration_ms: 2013.693304
+      ...
+    1..1
+ok 14 - spawnWithTimeout
+  ---
+  duration_ms: 2016.448172
+  type: 'suite'
+  ...
+# Subtest: WriteAdapter
+    # Subtest: should successfully write framework memory entry and return entry_id
+    ok 1 - should successfully write framework memory entry and return entry_id
+      ---
+      duration_ms: 97.405274
+      ...
+    # Subtest: should return success:false or throw McpError for invalid tier
+    ok 2 - should return success:false or throw McpError for invalid tier
+      ---
+      duration_ms: 1.452222
+      ...
+    1..2
+ok 15 - WriteAdapter
+  ---
+  duration_ms: 101.958013
+  type: 'suite'
+  ...
+# Subtest: WriteAdapter error paths
+    # Subtest: should accept patternType "positive" for mais memory writes
+    ok 1 - should accept patternType "positive" for mais memory writes
+      ---
+      duration_ms: 22.538349
+      ...
+    # Subtest: should accept patternType "negative" for mais memory writes
+    ok 2 - should accept patternType "negative" for mais memory writes
+      ---
+      duration_ms: 19.877546
+      ...
+    # Subtest: should successfully write even with minimal content
+    ok 3 - should successfully write even with minimal content
+      ---
+      duration_ms: 0.60115
+      ...
+    1..3
+ok 16 - WriteAdapter error paths
+  ---
+  duration_ms: 43.474909
+  type: 'suite'
+  ...
+# Subtest: AgentLookupService
+    # Subtest: should call agentLookupPort.queryAgents with filters
+    ok 1 - should call agentLookupPort.queryAgents with filters
+      ---
+      duration_ms: 2.870068
+      ...
+    # Subtest: should call agentLookupPort.getEscalation with from and to
+    ok 2 - should call agentLookupPort.getEscalation with from and to
+      ---
+      duration_ms: 0.723168
+      ...
+    1..2
+ok 17 - AgentLookupService
+  ---
+  duration_ms: 8.182518
+  type: 'suite'
+  ...
+# Subtest: ContextSearchService
+    # Subtest: should call contextSearchPort.search with query and options
+    ok 1 - should call contextSearchPort.search with query and options
+      ---
+      duration_ms: 2.905032
+      ...
+    # Subtest: should return modules array from port
+    ok 2 - should return modules array from port
+      ---
+      duration_ms: 0.606423
+      ...
+    1..2
+ok 18 - ContextSearchService
+  ---
+  duration_ms: 6.070446
+  type: 'suite'
+  ...
+# Subtest: McpError
+    # Subtest: should create ValidationError with correct code, type, and message via factory
+    ok 1 - should create ValidationError with correct code, type, and message via factory
+      ---
+      duration_ms: 2.106678
+      ...
+    # Subtest: should create TimeoutError with MCP_ERR_006 code and RequestTimeout type
+    ok 2 - should create TimeoutError with MCP_ERR_006 code and RequestTimeout type
+      ---
+      duration_ms: 0.344047
+      ...
+    1..2
+ok 19 - McpError
+  ---
+  duration_ms: 4.959309
+  type: 'suite'
+  ...
+# Subtest: HealthCheckService
+    # Subtest: should call healthCheckPort.check with correct options
+    ok 1 - should call healthCheckPort.check with correct options
+      ---
+      duration_ms: 4.198069
+      ...
+    # Subtest: should propagate McpError from port
+    ok 2 - should propagate McpError from port
+      ---
+      duration_ms: 1.686125
+      ...
+    1..2
+ok 20 - HealthCheckService
+  ---
+  duration_ms: 8.528349
+  type: 'suite'
+  ...
+# Subtest: MemorySearchService
+    # Subtest: should call searchPort.search with correct params when valid query and options provided
+    ok 1 - should call searchPort.search with correct params when valid query and options provided
+      ---
+      duration_ms: 2.816356
+      ...
+    # Subtest: should return empty results when searchPort returns empty array
+    ok 2 - should return empty results when searchPort returns empty array
+      ---
+      duration_ms: 1.885762
+      ...
+    # Subtest: should propagate McpError from port without wrapping it
+    ok 3 - should propagate McpError from port without wrapping it
+      ---
+      duration_ms: 1.537984
+      ...
+    1..3
+ok 21 - MemorySearchService
+  ---
+  duration_ms: 8.784835
+  type: 'suite'
+  ...
+# Subtest: MemoryWriteService
+    # Subtest: should call writePort.write with correct tier and content when valid inputs provided
+    ok 1 - should call writePort.write with correct tier and content when valid inputs provided
+      ---
+      duration_ms: 3.016979
+      ...
+    # Subtest: should return entry_id from port response mapped into service result
+    ok 2 - should return entry_id from port response mapped into service result
+      ---
+      duration_ms: 4.085646
+      ...
+    # Subtest: should propagate McpError from port without wrapping it
+    ok 3 - should propagate McpError from port without wrapping it
+      ---
+      duration_ms: 1.567914
+      ...
+    1..3
+ok 22 - MemoryWriteService
+  ---
+  duration_ms: 11.253323
+  type: 'suite'
+  ...
+# Subtest: generateTraceId
+    # Subtest: should return a non-empty string
+    ok 1 - should return a non-empty string
+      ---
+      duration_ms: 2.049766
+      ...
+    # Subtest: should return different values on two consecutive calls
+    ok 2 - should return different values on two consecutive calls
+      ---
+      duration_ms: 0.328623
+      ...
+    1..2
+ok 23 - generateTraceId
+  ---
+  duration_ms: 4.899275
+  type: 'suite'
+  ...
+# Subtest: addTraceId
+    # Subtest: should return an object that contains a trace_id field
+    ok 1 - should return an object that contains a trace_id field
+      ---
+      duration_ms: 0.712441
+      ...
+    # Subtest: should set trace_id to a non-empty string when not already present
+    ok 2 - should set trace_id to a non-empty string when not already present
+      ---
+      duration_ms: 0.281062
+      ...
+    # Subtest: should preserve an existing trace_id and not overwrite it
+    ok 3 - should preserve an existing trace_id and not overwrite it
+      ---
+      duration_ms: 0.309031
+      ...
+    # Subtest: should mutate and return the same object reference
+    ok 4 - should mutate and return the same object reference
+      ---
+      duration_ms: 0.202121
+      ...
+    1..4
+ok 24 - addTraceId
+  ---
+  duration_ms: 3.403963
+  type: 'suite'
+  ...
+# Subtest: redactPii
+    # Subtest: should redact a field named "token"
+    ok 1 - should redact a field named "token"
+      ---
+      duration_ms: 0.746758
+      ...
+    # Subtest: should redact a field named "password"
+    ok 2 - should redact a field named "password"
+      ---
+      duration_ms: 0.30824
+      ...
+    # Subtest: should redact a field named "secret"
+    ok 3 - should redact a field named "secret"
+      ---
+      duration_ms: 0.211395
+      ...
+    # Subtest: should redact a field named "key"
+    ok 4 - should redact a field named "key"
+      ---
+      duration_ms: 0.240233
+      ...
+    # Subtest: should redact a field named "credential"
+    ok 5 - should redact a field named "credential"
+      ---
+      duration_ms: 0.286175
+      ...
+    # Subtest: should redact a string value starting with "ghp_"
+    ok 6 - should redact a string value starting with "ghp_"
+      ---
+      duration_ms: 0.284391
+      ...
+    # Subtest: should redact a string value starting with "Bearer "
+    ok 7 - should redact a string value starting with "Bearer "
+      ---
+      duration_ms: 0.387353
+      ...
+    # Subtest: should redact a string value starting with "sk-"
+    ok 8 - should redact a string value starting with "sk-"
+      ---
+      duration_ms: 0.274844
+      ...
+    # Subtest: should preserve safe fields that are not PII
+    ok 9 - should preserve safe fields that are not PII
+      ---
+      duration_ms: 0.261402
+      ...
+    # Subtest: should redact sensitive fields in a nested object
+    ok 10 - should redact sensitive fields in a nested object
+      ---
+      duration_ms: 0.23818
+      ...
+    # Subtest: should redact sensitive values inside an array
+    ok 11 - should redact sensitive values inside an array
+      ---
+      duration_ms: 0.306282
+      ...
+    # Subtest: should return null as-is
+    ok 12 - should return null as-is
+      ---
+      duration_ms: 0.181664
+      ...
+    # Subtest: should return undefined as-is
+    ok 13 - should return undefined as-is
+      ---
+      duration_ms: 0.208278
+      ...
+    # Subtest: should return a plain number as-is
+    ok 14 - should return a plain number as-is
+      ---
+      duration_ms: 0.188033
+      ...
+    # Subtest: should return "[DEPTH_LIMIT]" when nesting depth exceeds 10
+    ok 15 - should return "[DEPTH_LIMIT]" when nesting depth exceeds 10
+      ---
+      duration_ms: 0.284793
+      ...
+    1..15
+ok 25 - redactPii
+  ---
+  duration_ms: 5.237099
+  type: 'suite'
+  ...
+# Subtest: withTimeout
+    # Subtest: should resolve with the value returned by fn when fn completes before the timeout
+    ok 1 - should resolve with the value returned by fn when fn completes before the timeout
+      ---
+      duration_ms: 2.104421
+      ...
+    # Subtest: should reject with a McpError (MCP_ERR_006) when fn exceeds the timeout
+    ok 2 - should reject with a McpError (MCP_ERR_006) when fn exceeds the timeout
+      ---
+      duration_ms: 52.828911
+      ...
+    # Subtest: should propagate the error thrown by fn and not wrap it in a timeout error
+    ok 3 - should propagate the error thrown by fn and not wrap it in a timeout error
+      ---
+      duration_ms: 0.884553
+      ...
+    1..3
+ok 26 - withTimeout
+  ---
+  duration_ms: 56.145422
+  type: 'suite'
+  ...
+# Subtest: checkPayloadSize
+    # Subtest: should return true when data size is within the limit
+    ok 1 - should return true when data size is within the limit
+      ---
+      duration_ms: 0.417697
+      ...
+    # Subtest: should return false when data size exceeds the limit
+    ok 2 - should return false when data size exceeds the limit
+      ---
+      duration_ms: 0.214865
+      ...
+    # Subtest: should return true for an empty object against a small limit
+    ok 3 - should return true for an empty object against a small limit
+      ---
+      duration_ms: 0.213106
+      ...
+    # Subtest: should return false when data is larger than maxKb
+    ok 4 - should return false when data is larger than maxKb
+      ---
+      duration_ms: 0.217898
+      ...
+    1..4
+ok 27 - checkPayloadSize
+  ---
+  duration_ms: 1.347338
+  type: 'suite'
+  ...
+# Subtest: isRetryable
+    # Subtest: should return false for ValidationError (MCP_ERR_004)
+    ok 1 - should return false for ValidationError (MCP_ERR_004)
+      ---
+      duration_ms: 0.346172
+      ...
+    # Subtest: should return false for ToolNotFound (MCP_ERR_002)
+    ok 2 - should return false for ToolNotFound (MCP_ERR_002)
+      ---
+      duration_ms: 0.201634
+      ...
+    # Subtest: should return false for DenyReadViolation (MCP_ERR_005)
+    ok 3 - should return false for DenyReadViolation (MCP_ERR_005)
+      ---
+      duration_ms: 0.313378
+      ...
+    # Subtest: should return false for PiiDetected (MCP_ERR_009)
+    ok 4 - should return false for PiiDetected (MCP_ERR_009)
+      ---
+      duration_ms: 0.191682
+      ...
+    # Subtest: should return true for RequestTimeout (MCP_ERR_006)
+    ok 5 - should return true for RequestTimeout (MCP_ERR_006)
+      ---
+      duration_ms: 0.176508
+      ...
+    # Subtest: should return true for AdapterError (MCP_ERR_003)
+    ok 6 - should return true for AdapterError (MCP_ERR_003)
+      ---
+      duration_ms: 0.214469
+      ...
+    # Subtest: should return true for a plain non-McpError (network-style error)
+    ok 7 - should return true for a plain non-McpError (network-style error)
+      ---
+      duration_ms: 0.17019
+      ...
+    1..7
+ok 28 - isRetryable
+  ---
+  duration_ms: 2.124364
+  type: 'suite'
+  ...
+# Subtest: enforceRateLimit
+    # Subtest: should allow a single call without throwing
+    ok 1 - should allow a single call without throwing
+      ---
+      duration_ms: 0.700891
+      ...
+    # Subtest: should allow exactly 25 calls for the same session
+    ok 2 - should allow exactly 25 calls for the same session
+      ---
+      duration_ms: 0.44094
+      ...
+    # Subtest: should throw McpError MCP_ERR_011 on the 26th call for the same session
+    ok 3 - should throw McpError MCP_ERR_011 on the 26th call for the same session
+      ---
+      duration_ms: 0.543097
+      ...
+    # Subtest: should track limits independently for different session ids
+    ok 4 - should track limits independently for different session ids
+      ---
+      duration_ms: 0.261364
+      ...
+    1..4
+ok 29 - enforceRateLimit
+  ---
+  duration_ms: 2.349177
+  type: 'suite'
+  ...
+# Subtest: resetRateLimit
+    # Subtest: should reset an exhausted session so that calls are allowed again
+    ok 1 - should reset an exhausted session so that calls are allowed again
+      ---
+      duration_ms: 0.402794
+      ...
+    # Subtest: should be a no-op for a session that was never used
+    ok 2 - should be a no-op for a session that was never used
+      ---
+      duration_ms: 0.197214
+      ...
+    1..2
+ok 30 - resetRateLimit
+  ---
+  duration_ms: 0.847334
+  type: 'suite'
+  ...
+# Subtest: checkDenyRead
+    # Subtest: should throw McpError MCP_ERR_005 for a path matching ".env"
+    ok 1 - should throw McpError MCP_ERR_005 for a path matching ".env"
+      ---
+      duration_ms: 0.76692
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing "secrets/"
+    ok 2 - should throw McpError MCP_ERR_005 for a path containing "secrets/"
+      ---
+      duration_ms: 0.374044
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing the word "token" (case-insensitive)
+    ok 3 - should throw McpError MCP_ERR_005 for a path containing the word "token" (case-insensitive)
+      ---
+      duration_ms: 0.343622
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a ".pem" file
+    ok 4 - should throw McpError MCP_ERR_005 for a ".pem" file
+      ---
+      duration_ms: 1.628556
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a ".key" file
+    ok 5 - should throw McpError MCP_ERR_005 for a ".key" file
+      ---
+      duration_ms: 0.319331
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for "settings.local.json"
+    ok 6 - should throw McpError MCP_ERR_005 for "settings.local.json"
+      ---
+      duration_ms: 0.367119
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing ".ssh/"
+    ok 7 - should throw McpError MCP_ERR_005 for a path containing ".ssh/"
+      ---
+      duration_ms: 0.335423
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing ".aws/"
+    ok 8 - should throw McpError MCP_ERR_005 for a path containing ".aws/"
+      ---
+      duration_ms: 0.333248
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing ".azure/"
+    ok 9 - should throw McpError MCP_ERR_005 for a path containing ".azure/"
+      ---
+      duration_ms: 0.418654
+      ...
+    # Subtest: should throw McpError MCP_ERR_005 for a path containing ".gcp/"
+    ok 10 - should throw McpError MCP_ERR_005 for a path containing ".gcp/"
+      ---
+      duration_ms: 0.335651
+      ...
+    # Subtest: should not throw for a safe regular .js file path
+    ok 11 - should not throw for a safe regular .js file path
+      ---
+      duration_ms: 0.26769
+      ...
+    # Subtest: should not throw for a safe README.md path
+    ok 12 - should not throw for a safe README.md path
+      ---
+      duration_ms: 0.211578
+      ...
+    # Subtest: should not throw when args contains no string values at all
+    ok 13 - should not throw when args contains no string values at all
+      ---
+      duration_ms: 0.232666
+      ...
+    # Subtest: should inspect string values in nested args objects
+    ok 14 - should inspect string values in nested args objects
+      ---
+      duration_ms: 0.263753
+      ...
+    1..14
+ok 31 - checkDenyRead
+  ---
+  duration_ms: 7.096339
+  type: 'suite'
+  ...
+# Subtest: buildIndexData
+    # Subtest: should extract domains array with name, summary, last_verified
+    ok 1 - should extract domains array with name, summary, last_verified
+      ---
+      duration_ms: 2.047017
+      ...
+    # Subtest: should handle empty domains array
+    ok 2 - should handle empty domains array
+      ---
+      duration_ms: 1.338489
+      ...
+    # Subtest: should use empty string for missing optional fields
+    ok 3 - should use empty string for missing optional fields
+      ---
+      duration_ms: 0.309832
+      ...
+    1..3
+ok 32 - buildIndexData
+  ---
+  duration_ms: 6.295101
+  type: 'suite'
+  ...
+# Subtest: scoreDomains
+    # Subtest: should rank domain by keyAreas bonus (+10)
+    ok 1 - should rank domain by keyAreas bonus (+10)
+      ---
+      duration_ms: 0.671659
+      ...
+    # Subtest: should score domain with term in name
+    ok 2 - should score domain with term in name
+      ---
+      duration_ms: 0.373194
+      ...
+    # Subtest: should score domain with term in summary
+    ok 3 - should score domain with term in summary
+      ---
+      duration_ms: 0.297529
+      ...
+    # Subtest: should filter out zero-score domains
+    ok 4 - should filter out zero-score domains
+      ---
+      duration_ms: 0.295184
+      ...
+    # Subtest: should return at most MAX_DOMAINS entries
+    ok 5 - should return at most MAX_DOMAINS entries
+      ---
+      duration_ms: 2.450152
+      ...
+    # Subtest: should return empty array when no terms match
+    ok 6 - should return empty array when no terms match
+      ---
+      duration_ms: 0.272259
+      ...
+    1..6
+ok 33 - scoreDomains
+  ---
+  duration_ms: 4.846456
+  type: 'suite'
+  ...
+# Subtest: scoreEntries
+    # Subtest: should score entry by term in summary
+    ok 1 - should score entry by term in summary
+      ---
+      duration_ms: 0.593658
+      ...
+    # Subtest: should score entry by term in file basename
+    ok 2 - should score entry by term in file basename
+      ---
+      duration_ms: 0.265652
+      ...
+    # Subtest: should filter out zero-score entries
+    ok 3 - should filter out zero-score entries
+      ---
+      duration_ms: 0.246373
+      ...
+    # Subtest: should attach domain name to each entry
+    ok 4 - should attach domain name to each entry
+      ---
+      duration_ms: 0.2169
+      ...
+    # Subtest: should tiebreak by importance weight (critical > high > medium > low)
+    ok 5 - should tiebreak by importance weight (critical > high > medium > low)
+      ---
+      duration_ms: 0.252498
+      ...
+    # Subtest: should return empty array when no terms match
+    ok 6 - should return empty array when no terms match
+      ---
+      duration_ms: 0.206401
+      ...
+    1..6
+ok 34 - scoreEntries
+  ---
+  duration_ms: 2.165658
+  type: 'suite'
+  ...
+# Subtest: mapFinding
+    # Subtest: should return all required finding fields
+    ok 1 - should return all required finding fields
+      ---
+      duration_ms: 0.546802
+      ...
+    # Subtest: should not expose internal _score, _domain, _importanceWeight fields
+    ok 2 - should not expose internal _score, _domain, _importanceWeight fields
+      ---
+      duration_ms: 0.24314
+      ...
+    # Subtest: should use safe defaults for missing fields
+    ok 3 - should use safe defaults for missing fields
+      ---
+      duration_ms: 0.45013
+      ...
+    1..3
+ok 35 - mapFinding
+  ---
+  duration_ms: 1.506251
+  type: 'suite'
+  ...
+# Subtest: RagAdapter settings resolution
+    # Subtest: should return RAG_NOT_CONFIGURED with empty settings file
+    ok 1 - should return RAG_NOT_CONFIGURED with empty settings file
+      ---
+      duration_ms: 1.886475
+      ...
+    # Subtest: should return RAG_NOT_FOUND when name does not match registrations
+    ok 2 - should return RAG_NOT_FOUND when name does not match registrations
+      ---
+      duration_ms: 0.753328
+      ...
+    1..2
+ok 36 - RagAdapter settings resolution
+  ---
+  duration_ms: 2.84836
+  type: 'suite'
+  ...
+# Subtest: RagAdapter LRU cache
+    # Subtest: _getCachedIndex returns null for missing key
+    ok 1 - _getCachedIndex returns null for missing key
+      ---
+      duration_ms: 0.35618
+      ...
+    # Subtest: _setCachedIndex and _getCachedIndex round-trip
+    ok 2 - _setCachedIndex and _getCachedIndex round-trip
+      ---
+      duration_ms: 0.315957
+      ...
+    # Subtest: _getCachedIndex returns null after TTL expiry
+    ok 3 - _getCachedIndex returns null after TTL expiry
+      ---
+      duration_ms: 0.266892
+      ...
+    # Subtest: _setCachedIndex evicts oldest entry at CACHE_MAX_SIZE
+    ok 4 - _setCachedIndex evicts oldest entry at CACHE_MAX_SIZE
+      ---
+      duration_ms: 0.326524
+      ...
+    # Subtest: CACHE_MAX_SIZE and CACHE_TTL_MS are exported
+    ok 5 - CACHE_MAX_SIZE and CACHE_TTL_MS are exported
+      ---
+      duration_ms: 0.315588
+      ...
+    1..5
+ok 37 - RagAdapter LRU cache
+  ---
+  duration_ms: 1.936413
+  type: 'suite'
+  ...
+# Subtest: RagQueryService
+    # Subtest: should throw MCP_ERR_004 when query is null
+    ok 1 - should throw MCP_ERR_004 when query is null
+      ---
+      duration_ms: 5.574037
+      ...
+    # Subtest: should throw MCP_ERR_004 when query is missing from args
+    ok 2 - should throw MCP_ERR_004 when query is missing from args
+      ---
+      duration_ms: 0.614246
+      ...
+    # Subtest: should throw MCP_ERR_004 for whitespace-only query
+    ok 3 - should throw MCP_ERR_004 for whitespace-only query
+      ---
+      duration_ms: 0.628637
+      ...
+    # Subtest: should pass trimmed query text to adapter
+    ok 4 - should pass trimmed query text to adapter
+      ---
+      duration_ms: 0.502001
+      ...
+    # Subtest: should pass rag_name to adapter when provided
+    ok 5 - should pass rag_name to adapter when provided
+      ---
+      duration_ms: 0.439662
+      ...
+    # Subtest: should pass undefined ragName when rag_name is absent
+    ok 6 - should pass undefined ragName when rag_name is absent
+      ---
+      duration_ms: 0.409179
+      ...
+    # Subtest: should propagate RAG_NOT_CONFIGURED status from adapter
+    ok 7 - should propagate RAG_NOT_CONFIGURED status from adapter
+      ---
+      duration_ms: 0.404172
+      ...
+    # Subtest: should propagate RAG_NOT_FOUND status from adapter
+    ok 8 - should propagate RAG_NOT_FOUND status from adapter
+      ---
+      duration_ms: 0.412341
+      ...
+    # Subtest: should return OK result with findings from adapter
+    ok 9 - should return OK result with findings from adapter
+      ---
+      duration_ms: 0.468795
+      ...
+    # Subtest: should propagate McpError thrown by adapter
+    ok 10 - should propagate McpError thrown by adapter
+      ---
+      duration_ms: 0.585563
+      ...
+    1..10
+ok 38 - RagQueryService
+  ---
+  duration_ms: 13.774868
+  type: 'suite'
+  ...
+# Subtest: ReleaseGateService
+    # Subtest: should call releaseGatePort.evaluate with profile option
+    ok 1 - should call releaseGatePort.evaluate with profile option
+      ---
+      duration_ms: 2.978252
+      ...
+    # Subtest: should return gate PASS or BLOCK from port response
+    ok 2 - should return gate PASS or BLOCK from port response
+      ---
+      duration_ms: 0.613588
+      ...
+    1..2
+ok 39 - ReleaseGateService
+  ---
+  duration_ms: 6.158791
+  type: 'suite'
+  ...
+# Subtest: Router
+    # Subtest: constructor
+        # Subtest: should create a new Router with no tools
+        ok 1 - should create a new Router with no tools
+          ---
+          duration_ms: 2.743669
+          ...
+        # Subtest: should initialize with empty internal tool map
+        ok 2 - should initialize with empty internal tool map
+          ---
+          duration_ms: 0.555974
+          ...
+        1..2
+    ok 1 - constructor
+      ---
+      duration_ms: 4.675854
+      type: 'suite'
+      ...
+    # Subtest: registerTool
+        # Subtest: should register a single tool and make it available
+        ok 1 - should register a single tool and make it available
+          ---
+          duration_ms: 1.652173
+          ...
+        # Subtest: should register multiple tools independently
+        ok 2 - should register multiple tools independently
+          ---
+          duration_ms: 0.94456
+          ...
+        # Subtest: should overwrite a tool with the same name
+        ok 3 - should overwrite a tool with the same name
+          ---
+          duration_ms: 0.405632
+          ...
+        1..3
+    ok 2 - registerTool
+      ---
+      duration_ms: 3.310844
+      type: 'suite'
+      ...
+    # Subtest: listTools
+        # Subtest: should return empty array when no tools registered
+        ok 1 - should return empty array when no tools registered
+          ---
+          duration_ms: 1.933808
+          ...
+        # Subtest: should return correct tool shape for each registered tool
+        ok 2 - should return correct tool shape for each registered tool
+          ---
+          duration_ms: 0.395609
+          ...
+        # Subtest: should not include handler in listTools output
+        ok 3 - should not include handler in listTools output
+          ---
+          duration_ms: 0.353193
+          ...
+        # Subtest: should return all registered tools in order
+        ok 4 - should return all registered tools in order
+          ---
+          duration_ms: 0.437105
+          ...
+        1..4
+    ok 3 - listTools
+      ---
+      duration_ms: 3.497345
+      type: 'suite'
+      ...
+    # Subtest: dispatch
+        # Subtest: should reject with McpError when tool does not exist
+        ok 1 - should reject with McpError when tool does not exist
+          ---
+          duration_ms: 1.113795
+          ...
+        # Subtest: should call handler with correct arguments for registered tool
+        ok 2 - should call handler with correct arguments for registered tool
+          ---
+          duration_ms: 0.770594
+          ...
+        # Subtest: should return handler result from dispatch
+        ok 3 - should return handler result from dispatch
+          ---
+          duration_ms: 0.481094
+          ...
+        # Subtest: should handle null args by converting to empty object
+        ok 4 - should handle null args by converting to empty object
+          ---
+          duration_ms: 0.467373
+          ...
+        # Subtest: should handle undefined args by converting to empty object
+        ok 5 - should handle undefined args by converting to empty object
+          ---
+          duration_ms: 0.522182
+          ...
+        # Subtest: should reject with McpError when validation fails
+        ok 6 - should reject with McpError when validation fails
+          ---
+          duration_ms: 0.497906
+          ...
+        # Subtest: should propagate McpError thrown by handler
+        ok 7 - should propagate McpError thrown by handler
+          ---
+          duration_ms: 0.841849
+          ...
+        # Subtest: should propagate non-McpError thrown by handler
+        ok 8 - should propagate non-McpError thrown by handler
+          ---
+          duration_ms: 0.532359
+          ...
+        # Subtest: should dispatch different tools to their respective handlers
+        ok 9 - should dispatch different tools to their respective handlers
+          ---
+          duration_ms: 0.686145
+          ...
+        # Subtest: should pass context with trace_id to handler
+        ok 10 - should pass context with trace_id to handler
+          ---
+          duration_ms: 0.493918
+          ...
+        # Subtest: should handle handler that returns Promise
+        ok 11 - should handle handler that returns Promise
+          ---
+          duration_ms: 1.315406
+          ...
+        # Subtest: should reject when handler rejects
+        ok 12 - should reject when handler rejects
+          ---
+          duration_ms: 0.784178
+          ...
+        1..12
+    ok 4 - dispatch
+      ---
+      duration_ms: 9.339804
+      type: 'suite'
+      ...
+    1..4
+ok 40 - Router
+  ---
+  duration_ms: 22.743585
+  type: 'suite'
+  ...
+# Subtest: SettingsService
+    # Subtest: should call settingsPort.get and return settings
+    ok 1 - should call settingsPort.get and return settings
+      ---
+      duration_ms: 2.720592
+      ...
+    # Subtest: should propagate error from settingsPort
+    ok 2 - should propagate error from settingsPort
+      ---
+      duration_ms: 1.612206
+      ...
+    1..2
+ok 41 - SettingsService
+  ---
+  duration_ms: 6.839159
+  type: 'suite'
+  ...
+# Subtest: StateSyncService
+    # Subtest: should call stateSyncPort.get with command name
+    ok 1 - should call stateSyncPort.get with command name
+      ---
+      duration_ms: 2.767026
+      ...
+    # Subtest: should call stateSyncPort.update with command and updates object
+    ok 2 - should call stateSyncPort.update with command and updates object
+      ---
+      duration_ms: 1.387668
+      ...
+    1..2
+ok 42 - StateSyncService
+  ---
+  duration_ms: 7.745843
+  type: 'suite'
+  ...
+# Subtest: validate() -- SCHEMA_MISSING
+    # Subtest: should return valid:true when schema file does not exist
+    ok 1 - should return valid:true when schema file does not exist
+      ---
+      duration_ms: 3.756168
+      ...
+    1..1
+ok 43 - validate() -- SCHEMA_MISSING
+  ---
+  duration_ms: 6.568208
+  type: 'suite'
+  ...
+# Subtest: validate() -- non-object data guard
+    # Subtest: should return valid:false for a string payload against a real schema
+    ok 1 - should return valid:false for a string payload against a real schema
+      ---
+      duration_ms: 0.681278
+      ...
+    # Subtest: should return valid:false for null payload
+    ok 2 - should return valid:false for null payload
+      ---
+      duration_ms: 0.258885
+      ...
+    # Subtest: should return valid:false for array payload
+    ok 3 - should return valid:false for array payload
+      ---
+      duration_ms: 0.232467
+      ...
+    1..3
+ok 44 - validate() -- non-object data guard
+  ---
+  duration_ms: 1.558144
+  type: 'suite'
+  ...
+# Subtest: validateRequiredFields
+    # Subtest: should report missing required field
+    ok 1 - should report missing required field
+      ---
+      duration_ms: 0.717736
+      ...
+    # Subtest: should report null required field as missing
+    ok 2 - should report null required field as missing
+      ---
+      duration_ms: 0.276311
+      ...
+    1..2
+ok 45 - validateRequiredFields
+  ---
+  duration_ms: 1.200007
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- string
+    # Subtest: should reject non-string value for a string field
+    ok 1 - should reject non-string value for a string field
+      ---
+      duration_ms: 0.312319
+      ...
+    1..1
+ok 46 - TYPE_CHECKERS -- string
+  ---
+  duration_ms: 0.485404
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- integer
+    # Subtest: should reject a float for an integer field
+    ok 1 - should reject a float for an integer field
+      ---
+      duration_ms: 0.330718
+      ...
+    # Subtest: should reject a string for an integer field
+    ok 2 - should reject a string for an integer field
+      ---
+      duration_ms: 0.282867
+      ...
+    1..2
+ok 47 - TYPE_CHECKERS -- integer
+  ---
+  duration_ms: 0.807982
+  type: 'suite'
+  ...
+# Subtest: validateStringConstraints
+    # Subtest: should report minLength violation
+    ok 1 - should report minLength violation
+      ---
+      duration_ms: 0.347004
+      ...
+    # Subtest: should report maxLength violation
+    ok 2 - should report maxLength violation
+      ---
+      duration_ms: 0.291665
+      ...
+    # Subtest: should report enum violation
+    ok 3 - should report enum violation
+      ---
+      duration_ms: 0.294302
+      ...
+    1..3
+ok 48 - validateStringConstraints
+  ---
+  duration_ms: 1.246122
+  type: 'suite'
+  ...
+# Subtest: validateNumericConstraints
+    # Subtest: should report minimum violation
+    ok 1 - should report minimum violation
+      ---
+      duration_ms: 0.881652
+      ...
+    # Subtest: should report maximum violation
+    ok 2 - should report maximum violation
+      ---
+      duration_ms: 0.277961
+      ...
+    1..2
+ok 49 - validateNumericConstraints
+  ---
+  duration_ms: 1.358385
+  type: 'suite'
+  ...
+# Subtest: validateAdditionalProperties
+    # Subtest: should reject extra fields when additionalProperties:false
+    ok 1 - should reject extra fields when additionalProperties:false
+      ---
+      duration_ms: 0.318629
+      ...
+    1..1
+ok 50 - validateAdditionalProperties
+  ---
+  duration_ms: 0.462727
+  type: 'suite'
+  ...
+# Subtest: validate() -- happy path
+    # Subtest: should return valid:true for a fully correct request
+    ok 1 - should return valid:true for a fully correct request
+      ---
+      duration_ms: 0.277769
+      ...
+    # Subtest: should return valid:true when optional fields are absent
+    ok 2 - should return valid:true when optional fields are absent
+      ---
+      duration_ms: 0.208229
+      ...
+    1..2
+ok 51 - validate() -- happy path
+  ---
+  duration_ms: 0.789626
+  type: 'suite'
+  ...
+# Subtest: loadSchema -- schema cache hit
+    # Subtest: should return same result on second call without reloading (cache hit path)
+    ok 1 - should return same result on second call without reloading (cache hit path)
+      ---
+      duration_ms: 0.426956
+      ...
+    1..1
+ok 52 - loadSchema -- schema cache hit
+  ---
+  duration_ms: 0.595671
+  type: 'suite'
+  ...
+# Subtest: validate() -- mais_rag_query happy path
+    # Subtest: should return valid:true for a valid mais_rag_query request
+    ok 1 - should return valid:true for a valid mais_rag_query request
+      ---
+      duration_ms: 0.271672
+      ...
+    1..1
+ok 53 - validate() -- mais_rag_query happy path
+  ---
+  duration_ms: 0.434659
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- string valid pass
+    # Subtest: should accept a valid string value for a string field
+    ok 1 - should accept a valid string value for a string field
+      ---
+      duration_ms: 0.249812
+      ...
+    1..1
+ok 54 - TYPE_CHECKERS -- string valid pass
+  ---
+  duration_ms: 0.388278
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- integer valid pass
+    # Subtest: should accept a valid integer value for an integer field
+    ok 1 - should accept a valid integer value for an integer field
+      ---
+      duration_ms: 0.464695
+      ...
+    1..1
+ok 55 - TYPE_CHECKERS -- integer valid pass
+  ---
+  duration_ms: 0.614956
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- boolean
+    # Subtest: should accept a valid boolean for a boolean field
+    ok 1 - should accept a valid boolean for a boolean field
+      ---
+      duration_ms: 1.9817
+      ...
+    # Subtest: should reject a non-boolean value for a boolean field
+    ok 2 - should reject a non-boolean value for a boolean field
+      ---
+      duration_ms: 0.277259
+      ...
+    1..2
+ok 56 - TYPE_CHECKERS -- boolean
+  ---
+  duration_ms: 2.490136
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- array
+    # Subtest: should accept a valid array for an array field
+    ok 1 - should accept a valid array for an array field
+      ---
+      duration_ms: 0.293812
+      ...
+    # Subtest: should reject a non-array value for an array field
+    ok 2 - should reject a non-array value for an array field
+      ---
+      duration_ms: 0.843955
+      ...
+    1..2
+ok 57 - TYPE_CHECKERS -- array
+  ---
+  duration_ms: 1.345435
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- object
+    # Subtest: should accept a valid object for an object field
+    ok 1 - should accept a valid object for an object field
+      ---
+      duration_ms: 0.440828
+      ...
+    # Subtest: should reject an array as an object for an object field
+    ok 2 - should reject an array as an object for an object field
+      ---
+      duration_ms: 0.263432
+      ...
+    1..2
+ok 58 - TYPE_CHECKERS -- object
+  ---
+  duration_ms: 0.905791
+  type: 'suite'
+  ...
+# Subtest: TYPE_CHECKERS -- unknown type passthrough
+    # Subtest: should not produce a type error for a field whose schema type is unknown
+    ok 1 - should not produce a type error for a field whose schema type is unknown
+      ---
+      duration_ms: 0.239027
+      ...
+    1..1
+ok 59 - TYPE_CHECKERS -- unknown type passthrough
+  ---
+  duration_ms: 0.379027
+  type: 'suite'
+  ...
+# Subtest: validateRequiredFields -- present field no error
+    # Subtest: should not report an error when required field is present
+    ok 1 - should not report an error when required field is present
+      ---
+      duration_ms: 0.595894
+      ...
+    1..1
+ok 60 - validateRequiredFields -- present field no error
+  ---
+  duration_ms: 0.740999
+  type: 'suite'
+  ...
+# Subtest: validateStringConstraints -- enum valid value no error
+    # Subtest: should not report an error when value is a valid enum member
+    ok 1 - should not report an error when value is a valid enum member
+      ---
+      duration_ms: 0.485104
+      ...
+    1..1
+ok 61 - validateStringConstraints -- enum valid value no error
+  ---
+  duration_ms: 0.63195
+  type: 'suite'
+  ...
+# Subtest: validateNumericConstraints -- within range
+    # Subtest: should not report an error when value is within minimum and maximum
+    ok 1 - should not report an error when value is within minimum and maximum
+      ---
+      duration_ms: 0.255516
+      ...
+    1..1
+ok 62 - validateNumericConstraints -- within range
+  ---
+  duration_ms: 0.403546
+  type: 'suite'
+  ...
+# Subtest: validateAdditionalProperties -- no restriction
+    # Subtest: should not report error for extra field when additionalProperties is not false
+    ok 1 - should not report error for extra field when additionalProperties is not false
+      ---
+      duration_ms: 0.310747
+      ...
+    1..1
+ok 63 - validateAdditionalProperties -- no restriction
+  ---
+  duration_ms: 0.455746
+  type: 'suite'
+  ...
+# Subtest: validateAgainstSchema integration
+    # Subtest: should return valid:true and empty errors for a valid complete object
+    ok 1 - should return valid:true and empty errors for a valid complete object
+      ---
+      duration_ms: 0.430424
+      ...
+    # Subtest: should collect multiple errors when object has multiple violations
+    ok 2 - should collect multiple errors when object has multiple violations
+      ---
+      duration_ms: 0.252647
+      ...
+    # Subtest: should return valid:false for a string payload (non-object guard)
+    ok 3 - should return valid:false for a string payload (non-object guard)
+      ---
+      duration_ms: 0.221218
+      ...
+    # Subtest: should return valid:false for null data (non-object guard)
+    ok 4 - should return valid:false for null data (non-object guard)
+      ---
+      duration_ms: 0.200562
+      ...
+    # Subtest: should return valid:false for array data (non-object guard)
+    ok 5 - should return valid:false for array data (non-object guard)
+      ---
+      duration_ms: 0.215314
+      ...
+    1..5
+ok 64 - validateAgainstSchema integration
+  ---
+  duration_ms: 1.722952
+  type: 'suite'
+  ...
+# Subtest: S3-04 -- edge cases
+    # Subtest: should return valid:true for a tool with no schema file (SCHEMA_MISSING path)
+    ok 1 - should return valid:true for a tool with no schema file (SCHEMA_MISSING path)
+      ---
+      duration_ms: 0.418104
+      ...
+    # Subtest: should not crash and return no errors when schema has no properties field
+    ok 2 - should not crash and return no errors when schema has no properties field
+      ---
+      duration_ms: 0.203661
+      ...
+    # Subtest: should not crash and return no errors when required fields are absent from schema
+    ok 3 - should not crash and return no errors when required fields are absent from schema
+      ---
+      duration_ms: 0.336193
+      ...
+    # Subtest: should accept integer value 0 when 0 is within the allowed range
+    ok 4 - should accept integer value 0 when 0 is within the allowed range
+      ---
+      duration_ms: 0.423086
+      ...
+    # Subtest: should fail minLength 1 when an empty string is provided
+    ok 5 - should fail minLength 1 when an empty string is provided
+      ---
+      duration_ms: 0.243807
+      ...
+    # Subtest: should accept a non-empty string that satisfies minLength 1
+    ok 6 - should accept a non-empty string that satisfies minLength 1
+      ---
+      duration_ms: 0.233367
+      ...
+    1..6
+ok 65 - S3-04 -- edge cases
+  ---
+  duration_ms: 2.226645
+  type: 'suite'
+  ...
+# Subtest: S4-09 -- Recursive nested object validation
+    # Subtest: should validate nested object fields when object property has properties schema
+    ok 1 - should validate nested object fields when object property has properties schema
+      ---
+      duration_ms: 0.480665
+      ...
+    # Subtest: should report type error for invalid nested object field
+    ok 2 - should report type error for invalid nested object field
+      ---
+      duration_ms: 0.471993
+      ...
+    # Subtest: should validate deeply nested object structures (lines inside findings)
+    ok 3 - should validate deeply nested object structures (lines inside findings)
+      ---
+      duration_ms: 0.243181
+      ...
+    # Subtest: should skip nested object validation when object has no properties schema
+    ok 4 - should skip nested object validation when object has no properties schema
+      ---
+      duration_ms: 0.237739
+      ...
+    # Subtest: should handle null or undefined nested objects gracefully
+    ok 5 - should handle null or undefined nested objects gracefully
+      ---
+      duration_ms: 0.193443
+      ...
+    1..5
+ok 66 - S4-09 -- Recursive nested object validation
+  ---
+  duration_ms: 1.938895
+  type: 'suite'
+  ...
+1..66
+# tests 206
+# suites 70
+# pass 206
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3032.27165
+# start of coverage report
+# -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# file                                                     | line % | branch % | funcs % | uncovered lines
+# -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# ../../context/cascade-config.js                          | 100.00 |   100.00 |  100.00 | 
+# ../../context/cascade-search.js                          |  34.19 |    71.43 |   14.29 | 63-91 96-136 141-147 151-227
+# ../../scripts/context/tfidf-search.js                    |  37.05 |    50.00 |   27.27 | 67-81 87-105 111-119 125-130 136-142 148-154 160-182 188-234 240-296 304-305 310-311 322-325 336-344 356-357 375-383 396-429 435-456 462-480 486-535 538-544
+# ../../scripts/hardening/framework-health.js              |  41.07 |    51.72 |   57.89 | 42-56 81-87 89-93 95-128 130-152 154-172 174-235 237-274 282-290 294-298 301-305 309-310 337-341 351-353 386-390 393-407 413-414
+# ../../scripts/hardening/hardening-health-checks.js       |  63.66 |    60.00 |   42.59 | 22-24 26-32 34-36 38-40 47-55 69-83 85-96 98-120 122-134 136-149 151-165 227-228 270-271 290-291 294 313
+# ../../scripts/hardening/hardening-health-core.js         |  44.41 |    36.00 |   54.55 | 19-24 29-38 44-49 57-62 75-106 108-117 146-198 208-218 226-231 235-244 249-256 259-264
+# ../../scripts/hardening/hardening-utils.js               |  78.62 |    58.62 |   77.78 | 46 101-119 121-134
+# ../../scripts/hardening/hook-health.js                   |  62.20 |    41.67 |   88.89 | 25-38 71-77 89-97 104-112 116-123 126-134 145-150 154-159 169-170 201-203 207-213 218-228 235-236
+# ../../scripts/hardening/policy-certifications.js         |  18.63 |   100.00 |    0.00 | 22-24 26-28 30-32 34-40 42-63 65-82 84-95 97-148 150-182 184-206 208-211 213-222 224-234 236-248
+# ../../scripts/hardening/policy-engine-config.js          | 100.00 |   100.00 |  100.00 | 
+# ../../scripts/hardening/policy-engine.js                 |  26.88 |    50.00 |    0.00 | 60-74 76-95 97-99 101-103 105-115 117-124 126-132 134-141 143-145 147-149 151-154 156-158 160-266 268-304 307-308
+# ../../scripts/hardening/policy-evaluators.js             |  12.55 |   100.00 |    0.00 | 11-13 15-30 32-51 53-73 75-96 98-127 129-148 150-173 175-197 199-222 224-250
+# ../../scripts/hardening/policy-portfolio.js              |  15.11 |   100.00 |    0.00 | 24-26 28-30 32-37 39-47 49-56 58-81 83-107 109-134 136-147 149-163 165-182 184-205 207-212 214-226 228-237 239-244 246-273 275-299 301-322
+# ../../scripts/hardening/release-gate.js                  |  23.91 |    50.00 |   18.75 | 31-45 61-62 72-74 76-86 88-101 103-112 114-120 122-129 131-139 141-172 174-188 190-208 210-251 253-301 306-308 317 323-355 357-358 364-368
+# ../../scripts/hardening/script-usage-audit.js            |  90.45 |    80.23 |   84.21 | 35-47 130 152-153 184-185 248-249 322-324 330-338 344-345
+# ../../scripts/operativa/memory-bank-writer.js            |  53.80 |    50.00 |    0.00 | 64-92 94-136 165-171
+# ../../scripts/operativa/memory-compaction.js             |  18.60 |   100.00 |    0.00 | 31-62 68-117 125-211 218-275 286-312 320-402
+# ../../scripts/operativa/memory-utils.js                  |  74.29 |    57.14 |   52.17 | 96-99 105-108 114-117 136-152 158-174 180-183 189-205 211-216 230-232 245-247 251-253 263-264 268-269 271-272 276-280 291-292 295 297 333-334 339-340 347-349 395-396 424-425 486-487 494-507 513-532
+# ../../scripts/operativa/memory-writers.js                |  41.00 |    27.66 |   63.64 | 48-144 150-161 163-166 182-183 190-232 234-253 273-274 276-277 281-282 284-285 289-290 292-293 297-298 306-308 316-319 322-330 335-336 343-345 358-359 363-366 374-375 407-409 427-510
+# ../../scripts/shared/file-utils.js                       |  78.72 |    50.00 |   42.86 | 43-44 48-54 64 76-77 88-90 101-105 114-116 125-131
+# ../../scripts/shared/gate-emitter.js                     |  13.74 |   100.00 |    0.00 | 7-43 45-73 75-88 90-122
+# ../../scripts/shared/memory-normalizers.js               |  24.05 |    21.43 |   10.00 | 5-11 13-15 17-72 74-101 103-128 132-133 155-156 158-159 171-203 205-207 209-211 213-227
+# ../../scripts/shared/project-root.js                     |  75.34 |    77.78 |   28.57 | 53-57 79-84 91-93 99-102 110-114 124-136
+# ../../scripts/shared/settings-loader.js                  |  92.68 |    83.33 |   50.00 | 37-39
+# ../../scripts/shared/state-sync.js                       |  53.33 |    66.67 |   31.58 | 30-31 36-37 82-98 123-124 152-179 188-220 228-230 239-252 261-262 268-269 275-276 282-283 289-290 296-297 303-305 312-375 378-379
+# ../../scripts/shared/versioned-persistence-config.js     | 100.00 |   100.00 |  100.00 | 
+# ../../scripts/shared/versioned-persistence-core.js       |  90.84 |    77.14 |   81.82 | 75-76 91-93 111-117
+# ../../scripts/shared/versioned-persistence-io.js         |  24.15 |    52.38 |   33.33 | 42-43 46-50 58-59 63-67 73-74 80-81 98-100 108-114 116-126 128-157 159-179 181-241 243-264 266-303 305-323 325-351 353-388 390-448 450-452
+# ../../scripts/shared/versioned-persistence-migrations.js |  23.77 |    66.67 |   11.11 | 11-13 15-46 48-58 60-83 85-111 113-138 140-149 151-187
+# ../../scripts/shared/versioned-persistence-validators.js |  39.11 |    47.62 |   40.00 | 13-15 21-23 29-31 33-35 41-43 47-68 70-78 84-85 90-99 101-116 118-124 126-135 137-147 149-158 160-168 170-185 190-191 195-196 226-227 229-234 239-259 261-275 277-287 289-297 299-319 321-333 365-366 368-369 371-372 374-375 389-391 394-395 397-398 400-401 405-406 411-412
+# ../../scripts/shared/versioned-persistence.js            | 100.00 |   100.00 |  100.00 | 
+# ../../scripts/toon/toon-manager.js                       |  50.65 |    71.43 |   30.77 | 39-53 56-66 75-87 90-99 109-129 139-144 153-164 173-189 194-198 216-217 219-220
+# src/adapters/agents/agent-adapter.js                     |  90.58 |    61.29 |   87.50 | 59-60 86-87 90 94-95 113-114 121-122 157-161 182-183
+# src/adapters/context/cascade-search-runner.js            |  87.80 |    64.71 |  100.00 | 37-41 52-56
+# src/adapters/context/context-adapter.js                  |  95.00 |    30.77 |  100.00 | 71-74
+# src/adapters/health/health-adapter.js                    |  82.64 |    45.45 |  100.00 | 44-45 59-62 70-73 85-86 90-98 135-138
+# src/adapters/health/release-adapter.js                   |  63.57 |    33.33 |   25.00 | 36-60 70-82 94-104 135-136
+# src/adapters/memory/search-adapter.js                    |  82.35 |    42.86 |   80.00 | 38 49-54 74-77 84-85 87-90 103-106
+# src/adapters/memory/write-adapter.js                     |  85.11 |    64.71 |   80.00 | 39-50 118-121 124-128
+# src/adapters/rag/rag-adapter.js                          |  74.13 |    63.08 |   75.00 | 87-88 94-95 99-101 287-292 306-336 350-389 404-405 415-419 421-427 432-460
+# src/adapters/settings/settings-adapter.js                |  94.59 |    84.00 |  100.00 | 42-43 58-59 102-103
+# src/adapters/state/state-adapter.js                      |  90.16 |    56.25 |  100.00 | 39-40 59-60 85-86 88-89 95-96 113-114
+# src/domain/errors.js                                     |  85.32 |    80.00 |   69.23 | 67-73 75-77 79-81 87-89
+# src/domain/services/agent-lookup-service.js              |  84.38 |    36.36 |  100.00 | 28-29 32-33 36-37 52-53 56-57
+# src/domain/services/context-search-service.js            |  96.15 |    57.14 |  100.00 | 34-35
+# src/domain/services/health-check-service.js              |  93.33 |    60.00 |  100.00 | 36-37 41-42
+# src/domain/services/memory-search-service.js             |  89.06 |    66.67 |  100.00 | 34-35 42-46
+# src/domain/services/memory-write-service.js              |  77.63 |    50.00 |  100.00 | 38-42 45-46 49-53 56-60
+# src/domain/services/rag-query-service.js                 |  95.83 |    78.57 |  100.00 | 39-40
+# src/domain/services/release-gate-service.js              |  90.20 |    57.14 |  100.00 | 35-39
+# src/domain/services/settings-service.js                  | 100.00 |   100.00 |  100.00 | 
+# src/domain/services/state-sync-service.js                |  85.94 |    57.14 |   75.00 | 26-27 42-43 46-47 59-61
+# src/server/middleware.js                                 |  87.90 |    93.65 |   89.47 | 37-43 207-211 236-261 275-276 290-291
+# src/server/router.js                                     |  94.87 |    90.00 |  100.00 | 69-72
+# src/shared/constants.js                                  | 100.00 |   100.00 |  100.00 | 
+# src/shared/lazy-loader.js                                |  68.29 |   100.00 |   50.00 | 25-37
+# src/shared/logger.js                                     |  33.33 |   100.00 |    0.00 | 14-26 35-63 65-67 69-71 73-75 77-79
+# src/shared/subprocess-runner.js                          |  82.19 |    64.29 |   75.00 | 28-29 32-33 81-88 92 118-124 136-141
+# src/shared/validator.js                                  |  96.30 |    94.29 |  100.00 | 35-37 88-89 94-95
+# test/integration/agent-adapter.test.js                   | 100.00 |   100.00 |  100.00 | 
+# test/integration/context-adapter.test.js                 | 100.00 |   100.00 |  100.00 | 
+# test/integration/health-adapter.test.js                  |  84.72 |    55.56 |  100.00 | 29-30 33-37 59-60 69-70
+# test/integration/rag-adapter.test.js                     |  15.60 |    25.00 |    0.00 | 22-30 38-40 42-43 48-217
+# test/integration/release-adapter.test.js                 |  72.17 |    50.00 |   80.00 | 27-32 65-85 109-113
+# test/integration/search-adapter.test.js                  |  84.21 |    80.00 |  100.00 | 44-52
+# test/integration/settings-adapter.test.js                |  86.18 |    87.50 |  100.00 | 26-27 80-94
+# test/integration/state-adapter.test.js                   |  93.49 |    71.43 |  100.00 | 30-33 38-39 113-115 120-121
+# test/integration/subprocess-runner.test.js               | 100.00 |    83.33 |  100.00 | 
+# test/integration/write-adapter.test.js                   | 100.00 |    90.91 |  100.00 | 
+# test/unit/agent-lookup-service.test.js                   | 100.00 |   100.00 |  100.00 | 
+# test/unit/context-search-service.test.js                 |  97.92 |    85.71 |  100.00 | 31-32
+# test/unit/errors.test.js                                 | 100.00 |   100.00 |  100.00 | 
+# test/unit/health-check-service.test.js                   | 100.00 |    90.00 |  100.00 | 
+# test/unit/memory-search-service.test.js                  | 100.00 |    91.67 |  100.00 | 
+# test/unit/memory-write-service.test.js                   | 100.00 |    91.67 |  100.00 | 
+# test/unit/middleware.test.js                             |  99.71 |    99.16 |  100.00 | 234-235
+# test/unit/rag-adapter.test.js                            | 100.00 |   100.00 |  100.00 | 
+# test/unit/rag-query-service.test.js                      | 100.00 |    85.71 |  100.00 | 
+# test/unit/release-gate-service.test.js                   |  97.96 |    85.71 |  100.00 | 31-32
+# test/unit/router.test.js                                 |  98.03 |    89.80 |   84.00 | 179 283-286 301 320 401
+# test/unit/settings-service.test.js                       | 100.00 |   100.00 |  100.00 | 
+# test/unit/state-sync-service.test.js                     |  98.00 |   100.00 |   85.71 | 32-33
+# test/unit/validator.test.js                              | 100.00 |   100.00 |   98.90 | 
+# ../../utils/logger.js                                    |  95.45 |    50.00 |  100.00 | 16-17
+# -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# all files                                                |  65.51 |    72.70 |   69.36 |
+# -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+# end of coverage report

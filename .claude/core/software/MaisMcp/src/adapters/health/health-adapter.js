@@ -50,8 +50,9 @@ function buildArgs(options) {
 /**
  * Map parsed health script output to HealthCheckPort result shape.
  *
- * @param {object} parsed - Raw JSON from framework-health.js
- * @returns {{ score: number, grade: string, findings: object[] }}
+ * @param {string} gateStatus - Gate status string from parsed health output (e.g. 'PASS')
+ * @param {object} byPriority - Finding counts by priority key (P0/P1/P2/P3)
+ * @returns {number} Computed numeric score (0-100)
  */
 function deriveScore(gateStatus, byPriority) {
   if (gateStatus !== 'PASS') {

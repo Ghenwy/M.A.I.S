@@ -12,15 +12,6 @@ const path = require('path');
 
 const SERVER_PATH = path.join(__dirname, '..', '..', 'src', 'server', 'server.js');
 
-let child = null;
-
-afterEach(function cleanupChild() {
-  if (child && !child.killed) {
-    child.kill('SIGTERM');
-  }
-  child = null;
-});
-
 /**
  * Spawn the MCP server.
  *
@@ -112,6 +103,15 @@ function buildToolCall(id, toolName, args) {
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('mais_rag_query E2E', function () {
+  let child = null;
+
+  afterEach(function cleanupChild() {
+    if (child && !child.killed) {
+      child.kill('SIGTERM');
+    }
+    child = null;
+  });
+
   it('should return OK status and findings array for a known query', async function () {
     // Arrange
     child = spawnServer();

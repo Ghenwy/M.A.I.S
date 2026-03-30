@@ -44,3 +44,29 @@ describe('HealthAdapter', function () {
     }
   }, { timeout: 90000 });
 });
+
+describe('HealthAdapter error paths', function () {
+  it('should return an object with status field when check runs', async function () {
+    // Arrange
+    const adapter = new HealthAdapter();
+
+    // Act: call check with empty options
+    let result;
+    let thrownError;
+    try {
+      result = await adapter.check({});
+    } catch (err) {
+      thrownError = err;
+    }
+
+    // Assert: result shape contract is consistent
+    if (!thrownError) {
+      assert.ok(typeof result === 'object' && result !== null, 'result must be a non-null object');
+      assert.ok(typeof result.score === 'number', 'result.score must be a number');
+      assert.ok(typeof result.grade === 'string', 'result.grade must be a string');
+      assert.ok(Array.isArray(result.findings), 'result.findings must be an array');
+    } else {
+      assert.ok(thrownError instanceof McpError, `Expected McpError, got ${thrownError.constructor.name}`);
+    }
+  }, { timeout: 90000 });
+});

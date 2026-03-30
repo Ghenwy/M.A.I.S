@@ -50,12 +50,7 @@ class StateAdapter {
    * @returns {Promise<{command: string, state: object}|null>}
    */
   async get(command) {
-    let stateSync;
-    try {
-      stateSync = loadStateSyncModule();
-    } catch (err) {
-      throw err;
-    }
+    const stateSync = loadStateSyncModule();
 
     let state;
     try {
@@ -80,12 +75,7 @@ class StateAdapter {
    * @returns {Promise<{command: string, state: object}>}
    */
   async update(command, updates) {
-    let stateSync;
-    try {
-      stateSync = loadStateSyncModule();
-    } catch (err) {
-      throw err;
-    }
+    const stateSync = loadStateSyncModule();
 
     try {
       const existing = stateSync.getState(command);
@@ -114,12 +104,7 @@ class StateAdapter {
    * @returns {Promise<{commands: string[], count: number}>}
    */
   async list() {
-    let stateSync;
-    try {
-      stateSync = loadStateSyncModule();
-    } catch (err) {
-      throw err;
-    }
+    const stateSync = loadStateSyncModule();
 
     let commands;
     try {

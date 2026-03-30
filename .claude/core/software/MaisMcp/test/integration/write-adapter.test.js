@@ -53,3 +53,53 @@ describe('WriteAdapter', function () {
     );
   });
 });
+
+describe('WriteAdapter error paths', function () {
+  it('should accept patternType "positive" for mais memory writes', async function () {
+    // Arrange
+    const adapter = new WriteAdapter();
+    const tier = 'mais';
+    const content = 'Integration test: mais tier write with positive pattern type - ' + new Date().toISOString();
+    const options = { description: 'integration-test-pattern', patternType: 'positive' };
+
+    // Act
+    const result = await adapter.write(tier, content, options);
+
+    // Assert: result shape contract
+    assert.equal(result.success, true, 'write must succeed with positive patternType');
+    assert.ok(typeof result.entry_id === 'string', 'entry_id must be a string');
+    assert.ok(result.entry_id.length > 0, 'entry_id must not be empty');
+  });
+
+  it('should accept patternType "negative" for mais memory writes', async function () {
+    // Arrange
+    const adapter = new WriteAdapter();
+    const tier = 'mais';
+    const content = 'Integration test: mais tier write with negative pattern type - ' + new Date().toISOString();
+    const options = { description: 'integration-test-pattern', patternType: 'negative' };
+
+    // Act
+    const result = await adapter.write(tier, content, options);
+
+    // Assert: result shape contract
+    assert.equal(result.success, true, 'write must succeed with negative patternType');
+    assert.ok(typeof result.entry_id === 'string', 'entry_id must be a string');
+    assert.ok(result.entry_id.length > 0, 'entry_id must not be empty');
+  });
+
+  it('should successfully write even with minimal content', async function () {
+    // Arrange
+    const adapter = new WriteAdapter();
+    const tier = 'framework';
+    const content = 'x';
+    const options = { description: 'minimal-content-test' };
+
+    // Act
+    const result = await adapter.write(tier, content, options);
+
+    // Assert: adapter accepts minimal content
+    assert.equal(result.success, true, 'write must succeed with minimal content');
+    assert.ok(typeof result.entry_id === 'string', 'entry_id must be a string');
+    assert.ok(result.entry_id.length > 0, 'entry_id must not be empty');
+  });
+});
