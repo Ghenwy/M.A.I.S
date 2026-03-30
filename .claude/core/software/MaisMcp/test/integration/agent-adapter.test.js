@@ -57,3 +57,24 @@ describe('AgentAdapter', function () {
     }
   });
 });
+
+describe('AgentAdapter error paths', function () {
+  it('should return empty agents when no name matches', async function () {
+    // Arrange
+    const adapter = new AgentAdapter();
+    // Act
+    const result = await adapter.queryAgents({ name: 'zzz_nonexistent_agent_xyz_000' });
+    // Assert
+    assert.equal(result.total, 0, 'total must be 0 for nonexistent agent');
+    assert.deepEqual(result.agents, [], 'agents must be empty array');
+  });
+
+  it('should return null for nonexistent escalation path', async function () {
+    // Arrange
+    const adapter = new AgentAdapter();
+    // Act
+    const result = await adapter.getEscalation('nonexistent_from', 'nonexistent_to');
+    // Assert
+    assert.equal(result, null, 'getEscalation must return null when path not found');
+  });
+});

@@ -35,6 +35,9 @@ class RagQueryService {
     if (trimmed.length === 0) {
       throw createValidationError('query must not be empty', traceId);
     }
+    if (trimmed.length > 500) {
+      throw createValidationError('query must not exceed 500 characters', traceId);
+    }
 
     const ragName = safeArgs.rag_name || undefined;
     const result = await this._ragAdapter.query(trimmed, ragName);

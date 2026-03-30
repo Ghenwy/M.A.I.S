@@ -64,8 +64,12 @@ function createDenyReadError(resourcePath, traceId) {
   return new McpError('MCP_ERR_005', msg, traceId);
 }
 
-function createRetryExhaustedError(traceId) {
-  return new McpError('MCP_ERR_007', 'Retry limit exhausted', traceId);
+function createRetryExhaustedError(message, cause, traceId) {
+  const err = new McpError('MCP_ERR_007', message || 'Retry limit exhausted', traceId);
+  if (cause) {
+    err.cause = cause;
+  }
+  return err;
 }
 
 function createPayloadTooLargeError(traceId) {

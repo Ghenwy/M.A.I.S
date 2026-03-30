@@ -8,14 +8,13 @@
 const path = require('path');
 const { spawnWithTimeout } = require('../../shared/subprocess-runner');
 const { createAdapterError } = require('../../domain/errors');
+const { SUBPROCESS_TIMEOUT_MS } = require('../../shared/constants');
 
 // Resolve project root: 7 levels up from this file
 // __dirname = .../MaisMcp/src/adapters/context/
 const FRAMEWORK_ROOT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '..');
 
 const RUNNER_SCRIPT = path.join(__dirname, 'cascade-search-runner.js');
-
-const CONTEXT_TIMEOUT_MS = 30000;
 
 /**
  * Map runner output to ContextSearchPort result shape.
@@ -65,7 +64,7 @@ class ContextAdapter {
     try {
       result = await spawnWithTimeout('node', args, {
         cwd: FRAMEWORK_ROOT,
-        timeout: CONTEXT_TIMEOUT_MS,
+        timeout: SUBPROCESS_TIMEOUT_MS,
         parseJson: true
       });
     } catch (err) {

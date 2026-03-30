@@ -16,19 +16,16 @@ describe('StateSyncService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port per test -- no shared mutable state (AP-QA-003)
     mockPort = {
-      _lastGetCommand: null,
-      _lastUpdateCommand: null,
-      _lastUpdates: null,
+      _calls: [],
       _stubbedGetResult: null,
       _stubbedUpdateResult: null,
       _stubbedListResult: { commands: [], count: 0 },
       async get(command) {
-        this._lastGetCommand = command;
+        this._calls.push({ method: 'get', command });
         return this._stubbedGetResult;
       },
       async update(command, updates) {
-        this._lastUpdateCommand = command;
-        this._lastUpdates = updates;
+        this._calls.push({ method: 'update', command, updates });
         return this._stubbedUpdateResult;
       },
       async list() {
@@ -48,8 +45,11 @@ describe('StateSyncService', function () {
     const result = await service.get(commandName);
 
     // Assert: port received the exact command string
+    assert.equal(mockPort._calls.length, 1, 'port.get must be called exactly once');
+    const call = mockPort._calls[0];
+    assert.equal(call.method, 'get', 'first call must be to get method');
     assert.equal(
-      mockPort._lastGetCommand,
+      call.command,
       commandName,
       'stateSyncPort.get must be called with the command name'
     );
@@ -77,13 +77,16 @@ describe('StateSyncService', function () {
     const result = await service.update(commandName, updates);
 
     // Assert: port received the exact command and updates
+    assert.equal(mockPort._calls.length, 1, 'port.update must be called exactly once');
+    const call = mockPort._calls[0];
+    assert.equal(call.method, 'update', 'first call must be to update method');
     assert.equal(
-      mockPort._lastUpdateCommand,
+      call.command,
       commandName,
       'stateSyncPort.update must be called with the command name'
     );
     assert.deepEqual(
-      mockPort._lastUpdates,
+      call.updates,
       updates,
       'stateSyncPort.update must be called with the updates object'
     );

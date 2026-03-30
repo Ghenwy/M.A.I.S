@@ -17,9 +17,7 @@ describe('MemoryWriteService', function () {
   beforeEach(function () {
     // Arrange: fresh mock port for each test -- no shared mutable state
     mockPort = {
-      _lastTier: null,
-      _lastContent: null,
-      _lastOptions: null,
+      _calls: [],
       _stubbedResult: {
         success: true,
         entry_id: 'K-000001',
@@ -28,9 +26,7 @@ describe('MemoryWriteService', function () {
       _shouldThrow: false,
       _throwError: null,
       async write(tier, content, options) {
-        this._lastTier = tier;
-        this._lastContent = content;
-        this._lastOptions = options;
+        this._calls.push({ tier, content, options });
         if (this._shouldThrow) {
           throw this._throwError;
         }
@@ -51,11 +47,13 @@ describe('MemoryWriteService', function () {
     await service.write(tier, content, options);
 
     // Assert: port received the exact tier and content passed by caller
-    assert.equal(mockPort._lastTier, 'framework');
-    assert.equal(mockPort._lastContent, content);
+    assert.equal(mockPort._calls.length, 1, 'port.write must be called exactly once');
+    const call = mockPort._calls[0];
+    assert.equal(call.tier, 'framework');
+    assert.equal(call.content, content);
 
     // Assert: id_prefix and description are forwarded; trace_id is NOT forwarded to port
-    assert.equal(mockPort._lastOptions.description, 'unit test finding');
+    assert.equal(call.options.description, 'unit test finding');
   });
 
   it('should return entry_id from port response mapped into service result', async function () {

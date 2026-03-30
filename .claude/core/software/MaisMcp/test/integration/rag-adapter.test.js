@@ -30,7 +30,21 @@ afterEach(function cleanupTempFiles() {
   }
 });
 
-describe('RagAdapter (integration)', function () {
+// Check if RAG is configured before running suite
+let isRagConfigured = false;
+try {
+  const settingsPath = process.env.MAIS_SETTINGS || path.join(process.cwd(), 'settings.local.json');
+  if (fs.existsSync(settingsPath)) {
+    const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    isRagConfigured = !!(settings.mais_rag && settings.mais_rag.registrations && settings.mais_rag.registrations.length > 0);
+  }
+} catch (_e) {
+  // If we can't read settings, let individual tests handle it gracefully
+}
+
+const describeRag = isRagConfigured ? describe : describe.skip;
+
+describeRag('RagAdapter (integration)', function () {
   it('should return findings for a known query using real RAG data', async function () {
     // Arrange: real adapter reads from settings.local.json registration
     const adapter = new RagAdapter();

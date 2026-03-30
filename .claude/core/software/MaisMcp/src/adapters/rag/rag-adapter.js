@@ -14,6 +14,9 @@ const path = require('path');
 const fs = require('fs');
 const { spawnWithTimeout } = require('../../shared/subprocess-runner');
 const { createAdapterError } = require('../../domain/errors');
+const { SUBPROCESS_TIMEOUT_MS } = require('../../shared/constants');
+const { makeLazyLoader } = require('../../shared/lazy-loader');
+const logger = require('../../shared/logger');
 
 // Resolve project root: 7 levels up from this file
 // __dirname = .../MaisMcp/src/adapters/rag/
@@ -55,7 +58,6 @@ const STALENESS_SCRIPT = path.join(
   'staleness.js'
 );
 
-const SUBPROCESS_TIMEOUT_MS = 30000;
 const MAX_DOMAINS = 3;
 const MAX_FINDINGS = 5;
 const IMPORTANCE_WEIGHT = { critical: 4, high: 3, medium: 2, low: 1 };
@@ -64,47 +66,9 @@ const CACHE_TTL_MS = 300000; // 5 minutes
 
 // ─── lazy loaders ─────────────────────────────────────────────────────────────
 
-let _settingsLoaderModule = null;
+const loadSettingsModule = makeLazyLoader(SETTINGS_LOADER_PATH, 'settings-loader');
 
-/**
- * Lazy-load settings-loader to defer require-time errors.
- *
- * @returns {{ getSettings: Function }}
- */
-function loadSettingsModule() {
-  if (_settingsLoaderModule) {
-    return _settingsLoaderModule;
-  }
-
-  try {
-    _settingsLoaderModule = require(SETTINGS_LOADER_PATH);
-  } catch (err) {
-    throw createAdapterError(`Failed to load settings-loader: ${err.message}`);
-  }
-
-  return _settingsLoaderModule;
-}
-
-let _yamlLoaderModule = null;
-
-/**
- * Lazy-load yaml-loader to defer require-time errors.
- *
- * @returns {{ loadYaml: Function }}
- */
-function loadYamlModule() {
-  if (_yamlLoaderModule) {
-    return _yamlLoaderModule;
-  }
-
-  try {
-    _yamlLoaderModule = require(YAML_LOADER_PATH);
-  } catch (err) {
-    throw createAdapterError(`Failed to load yaml-loader: ${err.message}`);
-  }
-
-  return _yamlLoaderModule;
-}
+const loadYamlModule = makeLazyLoader(YAML_LOADER_PATH, 'yaml-loader');
 
 // ─── settings reader ──────────────────────────────────────────────────────────
 
@@ -306,114 +270,109 @@ class RagAdapter {
   }
 
   /**
-   * Query RAG via fast YAML traversal. Zero agents, zero grep/glob.
-   * Returns findings: [] when no terms match -- agent should fallback to /mais-rag-use.
+   * Select which RAG registration to use based on optional ragName.
    *
-   * @param {string} queryText - User query
-   * @param {string|undefined} ragName - Optional RAG name to target
-   * @returns {Promise<{status: string, ragName?: string, ragPath?: string, query?: string, findings?: object[], meta?: object}>}
+   * @param {Array<object>} registrations - Full registrations list
+   * @param {string|undefined} ragName - Optional explicit target name
+   * @returns {{ targetRag?: object, status?: string, ragName?: string }}
    */
-  async query(queryText, ragName) {
-    let registrations;
-    try {
-      registrations = readRegistrations(this._settingsPath);
-    } catch (err) {
-      throw createAdapterError(`Failed to read RAG registrations: ${err.message}`);
-    }
-
-    if (!registrations || registrations.length === 0) {
-      return { status: 'RAG_NOT_CONFIGURED' };
-    }
-
-    let targetRag;
+  _resolveTargetRag(registrations, ragName) {
     if (ragName) {
-      targetRag = registrations.find(function matchName(r) {
+      const found = registrations.find(function matchName(r) {
         return r.name === ragName;
       });
-      if (!targetRag) {
-        return { status: 'RAG_NOT_FOUND', ragName };
+      if (!found) {
+        return { status: 'RAG_NOT_FOUND', ragName: ragName };
       }
-    } else {
-      const activeRag = registrations.find(function matchActive(r) {
-        return r.active;
-      });
-      targetRag = activeRag || registrations[0];
+      return { targetRag: found };
     }
 
-    // ── Step 1: Read root _index.yaml ──────────────────────────────────────
-    const yamlLoader = loadYamlModule();
-    const rootIndex = yamlLoader.loadYaml(targetRag.index);
+    const activeRag = registrations.find(function matchActive(r) {
+      return r.active;
+    });
+    const targetRag = activeRag || registrations[0];
+    return { targetRag: targetRag };
+  }
 
-    if (!rootIndex || !Array.isArray(rootIndex.domains)) {
-      throw createAdapterError(`RAG root index unreadable or missing domains: ${targetRag.index}`);
-    }
-
-    // ── Step 2: Build indexData JSON for subprocess args ───────────────────
+  /**
+   * Spawn intent-router.js and staleness.js in PARALLEL using Promise.allSettled.
+   * Intent failure is fatal; staleness failure is non-blocking (returns empty domains).
+   *
+   * @param {object} rootIndex - Parsed L0 _index.yaml
+   * @param {string} queryText - User query
+   * @returns {Promise<{ intentResult: object|undefined, stalenessResult: object }>}
+   */
+  async _spawnIntentAndStaleness(rootIndex, queryText) {
     const indexData = buildIndexData(rootIndex);
     const indexDataJson = JSON.stringify(indexData);
 
-    // ── Step 3: Spawn staleness.js (non-blocking metadata) ─────────────────
-    let stalenessResult = { domains: [] };
-    try {
-      const stalenessRaw = await spawnWithTimeout(
-        'node',
-        [STALENESS_SCRIPT, indexDataJson],
-        { cwd: FRAMEWORK_ROOT, timeout: SUBPROCESS_TIMEOUT_MS, parseJson: true }
-      );
-      stalenessResult = stalenessRaw.parsed || { domains: [] };
-    } catch (_stalenessErr) {
-      // Staleness failure is non-blocking -- findings are still returned
-    }
-
-    // ── Step 4: Spawn intent-router.js ─────────────────────────────────────
-    let intentResult;
-    try {
-      const intentRaw = await spawnWithTimeout(
+    const [intentSettled, stalenessSettled] = await Promise.allSettled([
+      spawnWithTimeout(
         'node',
         [INTENT_ROUTER_SCRIPT, queryText, indexDataJson],
         { cwd: FRAMEWORK_ROOT, timeout: SUBPROCESS_TIMEOUT_MS, parseJson: true }
-      );
-      intentResult = intentRaw.parsed;
-    } catch (err) {
-      throw createAdapterError(`Intent router subprocess failed: ${err.message}`);
+      ),
+      spawnWithTimeout(
+        'node',
+        [STALENESS_SCRIPT, indexDataJson],
+        { cwd: FRAMEWORK_ROOT, timeout: SUBPROCESS_TIMEOUT_MS, parseJson: true }
+      )
+    ]);
+
+    if (intentSettled.status === 'rejected') {
+      throw createAdapterError('Intent router subprocess failed: ' + intentSettled.reason.message);
     }
 
-    const queryTerms = (intentResult && intentResult.queryTerms) || [];
-    const keyAreas = (intentResult && intentResult.keyAreas) || [];
-
-    // Early exit when no meaningful terms extracted
-    if (queryTerms.length === 0) {
-      return {
-        status: 'OK',
-        ragName: targetRag.name,
-        ragPath: targetRag.path,
-        query: queryText,
-        findings: [],
-        meta: { domainsScanned: 0, totalEntriesEvaluated: 0, staleDomains: [] }
-      };
+    const intentResult = intentSettled.value && intentSettled.value.parsed;
+    let stalenessResult;
+    if (stalenessSettled.status === 'fulfilled') {
+      stalenessResult = (stalenessSettled.value && stalenessSettled.value.parsed) || { domains: [] };
+    } else {
+      logger.warn('Staleness check failed (non-blocking)', { error: stalenessSettled.reason.message });
+      stalenessResult = { domains: [] };
     }
 
-    // ── Step 5: Score domains, take top MAX_DOMAINS ────────────────────────
-    // Fallback: when domain names/summaries are too generic to match,
-    // scan all domains so entry-level scoring can still find results.
-    let scoredDomains = scoreDomains(rootIndex.domains, queryTerms, keyAreas);
-    if (scoredDomains.length === 0) {
-      scoredDomains = rootIndex.domains;
-    }
+    return { intentResult: intentResult, stalenessResult: stalenessResult };
+  }
 
-    // ── Step 6: Read domain indexes, score entries ─────────────────────────
+  /**
+   * Load each domain index and score its entries against query terms.
+   * Includes path traversal guard: skips any domain whose resolved index
+   * path falls outside ragPath.
+   *
+   * @param {Array<object>} domains - rootIndex.domains (pre-scored or full list)
+   * @param {string[]} queryTerms - Cleaned terms from intent-router
+   * @param {string[]} keyAreas - Domain names that are primary candidates
+   * @param {string} ragPath - Absolute RAG root path (traversal boundary)
+   * @returns {{ allScoredEntries: Array<object>, totalEntriesEvaluated: number }}
+   */
+  _scoreDomainEntries(domains, queryTerms, keyAreas, ragPath) {
+    const yamlLoader = loadYamlModule();
     let allScoredEntries = [];
     let totalEntriesEvaluated = 0;
 
+    let scoredDomains = scoreDomains(domains, queryTerms, keyAreas);
+    if (scoredDomains.length === 0) {
+      scoredDomains = domains;
+    }
+
     for (let i = 0; i < scoredDomains.length; i++) {
       const domain = scoredDomains[i];
-      const domainIndexRelative = domain.index || (domain.path + '/_index.yaml');
-      const domainIndexPath = path.join(targetRag.path, domainIndexRelative);
-      let domainIndex = this._getCachedIndex(domainIndexPath);
+      const domainIndexRelative = domain.index || path.join(domain.path, '_index.yaml');
+      const domainIndexPath = path.join(ragPath, domainIndexRelative);
+
+      const ragRootNormalized = path.resolve(ragPath);
+      const resolvedPath = path.resolve(domainIndexPath);
+      const pathSeparator = path.sep;
+      if (!resolvedPath.startsWith(ragRootNormalized + pathSeparator)) {
+        continue;
+      }
+
+      let domainIndex = this._getCachedIndex(resolvedPath);
       if (!domainIndex) {
-        domainIndex = yamlLoader.loadYaml(domainIndexPath);
+        domainIndex = yamlLoader.loadYaml(resolvedPath);
         if (domainIndex) {
-          this._setCachedIndex(domainIndexPath, domainIndex);
+          this._setCachedIndex(resolvedPath, domainIndex);
         }
       }
 
@@ -426,7 +385,70 @@ class RagAdapter {
       allScoredEntries = allScoredEntries.concat(scored);
     }
 
-    // ── Step 7: Sort and return top MAX_FINDINGS ───────────────────────────
+    return { allScoredEntries: allScoredEntries, totalEntriesEvaluated: totalEntriesEvaluated };
+  }
+
+  /**
+   * Query RAG via fast YAML traversal. Zero agents, zero grep/glob.
+   * Returns findings: [] when no terms match -- agent should fallback to /mais-rag-use.
+   *
+   * @param {string} queryText - User query
+   * @param {string|undefined} ragName - Optional RAG name to target
+   * @returns {Promise<{status: string, ragName?: string, ragPath?: string, query?: string, findings?: object[], meta?: object}>}
+   */
+  async query(queryText, ragName) {
+    let registrations;
+    try {
+      registrations = readRegistrations(this._settingsPath);
+    } catch (err) {
+      throw createAdapterError('Failed to read RAG registrations: ' + err.message);
+    }
+
+    if (!registrations || registrations.length === 0) {
+      return { status: 'RAG_NOT_CONFIGURED' };
+    }
+
+    const ragResolution = this._resolveTargetRag(registrations, ragName);
+    if (ragResolution.status) {
+      return ragResolution;
+    }
+    const targetRag = ragResolution.targetRag;
+
+    const yamlLoader = loadYamlModule();
+    const rootIndex = yamlLoader.loadYaml(targetRag.index);
+
+    if (!rootIndex || !Array.isArray(rootIndex.domains)) {
+      throw createAdapterError('RAG root index unreadable or missing domains: ' + targetRag.index);
+    }
+
+    const spawnResults = await this._spawnIntentAndStaleness(rootIndex, queryText);
+    const intentResult = spawnResults.intentResult;
+    const stalenessResult = spawnResults.stalenessResult;
+
+    const queryTerms = (intentResult && intentResult.queryTerms) || [];
+    const keyAreas = (intentResult && intentResult.keyAreas) || [];
+
+    if (queryTerms.length === 0) {
+      return {
+        status: 'OK',
+        ragName: targetRag.name,
+        ragPath: targetRag.path,
+        query: queryText,
+        findings: [],
+        meta: { domainsScanned: 0, totalEntriesEvaluated: 0, staleDomains: [] }
+      };
+    }
+
+    const scoringResults = this._scoreDomainEntries(
+      rootIndex.domains,
+      queryTerms,
+      keyAreas,
+      targetRag.path
+    );
+
+    const allScoredEntries = scoringResults.allScoredEntries;
+    const totalEntriesEvaluated = scoringResults.totalEntriesEvaluated;
+
     allScoredEntries.sort(function sortFindings(a, b) {
       if (b._score !== a._score) {
         return b._score - a._score;
@@ -447,7 +469,7 @@ class RagAdapter {
       query: queryText,
       findings: topFindings,
       meta: {
-        domainsScanned: scoredDomains.length,
+        domainsScanned: allScoredEntries.length > 0 ? rootIndex.domains.length : 0,
         totalEntriesEvaluated: totalEntriesEvaluated,
         staleDomains: staleDomains
       }

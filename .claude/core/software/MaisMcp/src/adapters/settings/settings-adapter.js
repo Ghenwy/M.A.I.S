@@ -93,12 +93,7 @@ class SettingsAdapter {
    * @returns {Promise<{settings: object}>}
    */
   async get(refresh) {
-    let settingsLoader;
-    try {
-      settingsLoader = loadSettingsModule();
-    } catch (err) {
-      throw err;
-    }
+    const settingsLoader = loadSettingsModule();
 
     let raw;
     try {

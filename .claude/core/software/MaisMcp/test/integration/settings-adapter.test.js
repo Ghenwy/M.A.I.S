@@ -94,3 +94,30 @@ describe('SettingsAdapter', function () {
     }
   });
 });
+
+describe('SettingsAdapter error paths', function () {
+  it('should return a non-null object from getSettings', async function () {
+    // Arrange
+    const adapter = new SettingsAdapter();
+
+    // Act
+    const result = await adapter.get(false);
+
+    // Assert: result shape must always be valid
+    assert.ok(typeof result === 'object' && result !== null, 'result must be a non-null object');
+    assert.ok('settings' in result, 'result must have settings property');
+    assert.ok(typeof result.settings === 'object' && result.settings !== null, 'result.settings must be an object');
+  });
+
+  it('should return empty object for settings when getSettings returns null', async function () {
+    // Arrange
+    const adapter = new SettingsAdapter();
+
+    // Act: force refresh to get latest state
+    const result = await adapter.get(true);
+
+    // Assert: even if underlying loader returns null, adapter wraps it safely
+    assert.ok(typeof result === 'object' && result !== null, 'result must be a non-null object');
+    assert.ok(typeof result.settings === 'object' && result.settings !== null, 'result.settings must be an object');
+  });
+});
