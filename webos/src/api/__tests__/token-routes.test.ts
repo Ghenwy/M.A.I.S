@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { resolveTokenProjectModule } from '../token-capabilities/shared';
 
 function makeReq(method: string, url: string, headers: Record<string, string> = {}): IncomingMessage {
-  return { method, url, headers } as unknown as IncomingMessage;
+  return { method, url, headers, socket: { remoteAddress: '127.0.0.1', localPort: 5173 } } as unknown as IncomingMessage;
 }
 
 type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;

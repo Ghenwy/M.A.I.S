@@ -15,7 +15,7 @@ import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown'
 import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
-import { isTrustedLocalRequest } from './capabilities/_shared/trust';
+import { evaluateLocalTrust, hasForbiddenOrigin } from './capabilities/_shared/trust';
 import {
   createCsrfProtection,
   createRateLimiter,
@@ -291,6 +291,16 @@ export function viteFilesystemPlugin(): Plugin {
           return;
         }
 
+        // W.1.0a (N1, R4.2): un Origin presente que no sea exactamente el del
+        // propio servidor se rechaza siempre, también con JWT y en OPTIONS.
+        if (hasForbiddenOrigin(req)) {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'origin_not_allowed', message: 'Origin not allowed' },
+          }, 403);
+          return;
+        }
+
         setupCors(ctx);
         if (handleOptions(ctx)) {
           return;
@@ -301,15 +311,23 @@ export function viteFilesystemPlugin(): Plugin {
             let authPassed = false;
             await jwtMiddleware(req, res, () => { authPassed = true; });
             if (!authPassed) return;
-          } else if (!isTrustedLocalRequest(req)) {
-            sendJSON(res, {
-              ok: false,
-              error: {
-                code: 'AUTH_REQUIRED',
-                message: 'Privileged WebOS routes require JWT auth or a trusted local request',
-              },
-            }, 401);
-            return;
+          } else {
+            // W.1.0a (N1): Origin exacto, o sin Origin el token local
+            // (X-API-Key = WEBOS_API_KEY), o GET/HEAD del mismo origen
+            // (Sec-Fetch-Site: same-origin). Sin Origin no hay confianza local.
+            const trust = evaluateLocalTrust(req, { allowSameOriginRead: true });
+            if (!trust.ok) {
+              sendJSON(res, {
+                ok: false,
+                error: trust.status === 401
+                  ? {
+                      code: 'AUTH_REQUIRED',
+                      message: 'Privileged WebOS routes require JWT auth, the local API key or a same-origin request',
+                    }
+                  : { code: trust.code, message: 'Request not allowed' },
+              }, trust.status);
+              return;
+            }
           }
         }
 
