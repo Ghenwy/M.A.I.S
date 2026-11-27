@@ -12,6 +12,15 @@
  *   raw string data from PTY stdout
  *
  * AP-SEC-010: Input validation via Zod schemas on WebSocket messages.
+ *
+ * Flags de entorno (se leen en configureServer, al arrancar Vite):
+ *   MAIS_DISABLE_PTY=1
+ *     Desactiva el plugin por completo: no registra el WebSocket ni comprueba
+ *     node-pty. Tiene prioridad sobre MAIS_ALLOW_PTY_FALLBACK.
+ *   MAIS_ALLOW_PTY_FALLBACK=1
+ *     Si node-pty no carga, el plugin NO falla al arrancar. Emite un aviso y
+ *     deja el WebSocket listo para usar el fallback de bash al conectar.
+ *     Sin este flag, si node-pty no carga, configureServer lanza y Vite no arranca.
  */
 import type { Plugin } from 'vite';
 import * as childProcess from 'node:child_process';
@@ -163,7 +172,18 @@ export function vitePtyPlugin(): Plugin {
         return;
       }
 
-      await assertNodePtyAvailable();
+      if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
+        try {
+          await assertNodePtyAvailable();
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          console.warn(
+            `[PTY] node-pty no carga; se continúa con el fallback de bash (MAIS_ALLOW_PTY_FALLBACK=1). ${reason}`,
+          );
+        }
+      } else {
+        await assertNodePtyAvailable();
+      }
 
       const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 

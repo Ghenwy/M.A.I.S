@@ -11,6 +11,7 @@
     "plan:remediation:sprints": "node scripts/render-remediation-sprints.mjs",
     "census:product": "pnpm run census:product:run && pnpm run census:product:normalize && pnpm run census:product:render && pnpm run plan:remediation:sprints && node docs/audits/enterprise-repo/scripts/generate-index.mjs",
     "check:node-pty": "node scripts/check-node-pty.mjs",
+    "check:better-sqlite3": "node scripts/check-better-sqlite3.mjs",
     "check:maisrag-skills": "node scripts/check-maisrag-skills.mjs",
     "test:sdk-smoke": "node scripts/run-sdk-smoke.mjs"
   },
@@ -19,7 +20,7 @@
     "@grammyjs/auto-retry": "2.0.2",
     "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
-    "better-sqlite3": "^12.6.2",
+    "better-sqlite3": "12.11.1",
     "glob": "^13.0.6",
     "grammy": "^1.41.1",
     "node-cron": "^4.2.1",

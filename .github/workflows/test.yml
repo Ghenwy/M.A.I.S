@@ -43,6 +43,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
 
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
@@ -117,6 +121,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
 
       - name: Run webos lint
         run: pnpm run lint
@@ -190,6 +198,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
 
       - name: Secret history scan
         uses: gitleaks/gitleaks-action@v2
@@ -261,6 +273,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
 
       - name: Build WebOS
         run: pnpm run build:webos
