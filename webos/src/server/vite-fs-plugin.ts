@@ -16,6 +16,7 @@ import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
 import { evaluateLocalTrust, hasForbiddenOrigin } from './capabilities/_shared/trust';
+import { classifyApiPath, NON_CANONICAL_API_STATUS } from './capabilities/_shared/api-path';
 import {
   createCsrfProtection,
   createRateLimiter,
@@ -281,9 +282,31 @@ export function viteFilesystemPlugin(): Plugin {
       // Security headers must be applied before rate limiting (WEBOS-FIND-003)
       server.middlewares.use(securityMiddleware);
       server.middlewares.use(async (req, res, next) => {
-        const url = new URL(req.url || '/', `http://${req.headers.host}`);
-        if (!url.pathname.startsWith('/api/')) {
+        // W.1.0a (M1): la decisión «es /api» se toma igual que el connect de
+        // Vite (URL cruda, sin distinguir mayúsculas). Toda ruta candidata a
+        // /api que no sea canónica (/API/…, /../, //, %2e, %2f, \\…) se
+        // rechaza aquí con 400 y nunca llega a next().
+        const apiPath = classifyApiPath(req.url);
+        if (apiPath.kind === 'not-api') {
           return next();
+        }
+        if (apiPath.kind === 'non-canonical') {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'non_canonical_path', message: 'Non-canonical API path' },
+          }, NON_CANONICAL_API_STATUS);
+          return;
+        }
+
+        let url: URL;
+        try {
+          url = new URL(req.url || '/', `http://${req.headers.host}`);
+        } catch {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'bad_request', message: 'Invalid request target' },
+          }, 400);
+          return;
         }
 
         const ctx = createRequestContext(req, res, url, maisRoot);

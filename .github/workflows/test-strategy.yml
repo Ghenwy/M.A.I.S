@@ -102,6 +102,9 @@ jobs:
         working-directory: webos
         env:
           NODE_ENV: test
+          # W.1.0a: el webServer de Playwright (vite dev) arranca sin el plugin PTY.
+          # WEBOS_API_KEY lo genera playwright.config.ts en cada ejecución.
+          MAIS_DISABLE_PTY: '1'
 
       - name: Upload Playwright report
         if: always()
