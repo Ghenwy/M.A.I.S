@@ -7,7 +7,15 @@
  *    prebuild oficial versionado en scripts/better-sqlite3-12.11.1.sha256
  *    para esta plataforma y ABI. Otras plataformas/ABI fallan cerrado.
  * 3. Falla si detecta que se compiló desde fuente (artefactos de node-gyp).
- * 4. Carga el módulo y ejecuta una consulta trivial en memoria.
+ * 4. C1 (Seguridad): falla cerrado si dentro del paquete resuelto hay
+ *    cualquier `.node` distinto de build/Release/better_sqlite3.node, o
+ *    cualquier enlace simbólico (no se siguen). `bindings`, que usa
+ *    better-sqlite3 cuando no recibe `nativeBinding`, prueba build/,
+ *    build/Debug/, out/, Release/, compiled/, addon-build/ y lib/binding/
+ *    antes o además de build/Release: un addon ahí se cargaría sin verificar.
+ * 5. Comprueba el sha256 ANTES de cargar nada y carga exactamente ese fichero
+ *    con `new Database(':memory:', { nativeBinding })`, nunca dejando que
+ *    `bindings` elija el binario. Ejecuta una consulta trivial en memoria.
  *
  * No arranca webos ni Vite. No abre ninguna PTY.
  */
@@ -68,10 +76,40 @@ function detectSourceBuild(pkgRoot) {
   return SOURCE_BUILD_MARKERS.filter((rel) => fs.existsSync(path.join(pkgRoot, rel)));
 }
 
-function loadAndQuery(pkgRoot) {
+/**
+ * Recorre el paquete (sin seguir enlaces y sin entrar en su node_modules de
+ * primer nivel, que solo trae .bin) y devuelve los `.node` y los enlaces
+ * simbólicos que encuentre. Rutas relativas al paquete, con `/`.
+ */
+function scanPackage(pkgRoot) {
+  const nodeFiles = [];
+  const symlinks = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      const rel = path.relative(pkgRoot, full).split(path.sep).join('/');
+      if (e.isSymbolicLink()) {
+        symlinks.push(rel);
+        continue;
+      }
+      if (e.isDirectory()) {
+        if (rel === 'node_modules') continue;
+        walk(full);
+      } else if (e.name.endsWith('.node')) {
+        nodeFiles.push(rel);
+      }
+    }
+  };
+  walk(pkgRoot);
+  return { nodeFiles, symlinks };
+}
+
+function loadAndQuery(pkgRoot, nodePath) {
   const req = createRequire(path.join(pkgRoot, 'package.json'));
+  // lib/index.js no carga el addon; el addon se carga en el constructor.
   const Database = req('better-sqlite3');
-  const db = new Database(':memory:');
+  // Carga EXACTAMENTE el fichero cuyo hash se acaba de comprobar.
+  const db = new Database(':memory:', { nativeBinding: nodePath });
   try {
     const row = db.prepare('SELECT 1 AS ok').get();
     if (!row || row.ok !== 1) {
@@ -118,6 +156,23 @@ for (const entry of manifests) {
     throw new Error(`${entry.name}: no está ${pinned.relPath}`);
   }
 
+  // C1: ningún otro .node ni enlace simbólico en el paquete. Va antes del
+  // hash y de cualquier carga.
+  const { nodeFiles, symlinks } = scanPackage(pkgRoot);
+  if (symlinks.length > 0) {
+    throw new Error(
+      `${entry.name}: enlace simbólico dentro de better-sqlite3 (${pkgRoot}), ` +
+        `no se sigue y no se admite: ${symlinks.join(', ')}`,
+    );
+  }
+  const extra = nodeFiles.filter((rel) => rel !== pinned.relPath);
+  if (extra.length > 0) {
+    throw new Error(
+      `${entry.name}: binarios .node no verificados en better-sqlite3 (${pkgRoot}): ` +
+        `${extra.join(', ')}. Solo se admite ${pinned.relPath}.`,
+    );
+  }
+
   const actual = sha256File(nodePath);
   if (actual !== pinned.sha256) {
     throw new Error(
@@ -126,7 +181,7 @@ for (const entry of manifests) {
     );
   }
 
-  loadAndQuery(pkgRoot);
+  loadAndQuery(pkgRoot, nodePath);
   lastPkgRoot = pkgRoot;
   report.push({
     package: entry.name,

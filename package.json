@@ -12,6 +12,7 @@
     "census:product": "pnpm run census:product:run && pnpm run census:product:normalize && pnpm run census:product:render && pnpm run plan:remediation:sprints && node docs/audits/enterprise-repo/scripts/generate-index.mjs",
     "check:node-pty": "node scripts/check-node-pty.mjs",
     "check:better-sqlite3": "node scripts/check-better-sqlite3.mjs",
+    "test:check-better-sqlite3": "node --test scripts/__tests__/check-better-sqlite3.test.mjs",
     "check:maisrag-skills": "node scripts/check-maisrag-skills.mjs",
     "test:sdk-smoke": "node scripts/run-sdk-smoke.mjs"
   },
