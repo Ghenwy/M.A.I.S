@@ -200,6 +200,13 @@ jobs:
           corepack enable
           corepack prepare pnpm@12.23.0 --activate
 
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
         working-directory: agent-lab
