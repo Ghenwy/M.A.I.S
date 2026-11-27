@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/api-request';
 
 // ============================================================
 // MaiStack API E2E — CSRF and Shell endpoints (T-01 to T-05)

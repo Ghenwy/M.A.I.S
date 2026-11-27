@@ -1,4 +1,5 @@
-import { test, expect, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { test, expect } from './helpers/api-request';
 import path from 'path';
 import fs from 'fs';
 import { openDockApp, revealDock } from './helpers/dock';
@@ -101,15 +102,15 @@ test.describe('Shell', () => {
 // ─── API ───────────────────────────────────────────────────────────
 
 test.describe('API endpoints', () => {
-  test('GET /api/system/health → 200', async ({ page }) => {
+  test('GET /api/system/health → 200', async ({ page, request }) => {
     await page.goto('/');
-    const res = await page.request.get('/api/system/health');
+    const res = await request.get('/api/system/health');
     expect(res.status()).toBe(200);
   });
 
-  test('GET /api/system/metrics → cpu + memory fields', async ({ page }) => {
+  test('GET /api/system/metrics → cpu + memory fields', async ({ page, request }) => {
     await page.goto('/');
-    const res = await page.request.get('http://localhost:5173/api/system/metrics');
+    const res = await request.get('http://localhost:5173/api/system/metrics');
     expect(res.status()).toBe(200);
     const body = await res.json();
     // Response shape: { ok: true, data: { cpu, memoryTotal, ... } }
@@ -118,9 +119,9 @@ test.describe('API endpoints', () => {
     expect(typeof metrics.memoryTotal).toBe('number');
   });
 
-  test('POST /api/fs/write without CSRF → 403', async ({ page }) => {
+  test('POST /api/fs/write without CSRF → 403', async ({ page, request }) => {
     await page.goto('/');
-    const res = await page.request.post('/api/fs/write', {
+    const res = await request.post('/api/fs/write', {
       headers: { 'Content-Type': 'application/json' },
       data: { path: '/tmp/audit-csrf-test.txt', content: 'test' },
     });

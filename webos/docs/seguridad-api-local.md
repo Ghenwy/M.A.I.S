@@ -39,7 +39,13 @@ Las rutas públicas (`/api/csrf-token`, `/api/system/health`,
   Expórtala **en la misma shell** en la que arrancas `vite dev` y en la del
   cliente. No la escribas en ficheros versionados, en `.env` del repositorio,
   en logs ni en capturas. No la pases en la URL. Los procesos hijo de la
-  terminal (PTY) no la heredan.
+  terminal (PTY) no la heredan, pero **otros procesos hijo del servidor sí**:
+  `shell-exec` (`src/server/capabilities/shell-exec/service.ts`),
+  `shell-stream` (`src/server/capabilities/shell-stream/service.ts`), el daemon
+  que lanza `system-info` (`src/server/capabilities/system-info/router.ts`) y el
+  `git` de `plans` (`src/server/capabilities/plans/service.ts`) pasan
+  `process.env` (como mucho sin `CLAUDECODE`), `WEBOS_API_KEY` incluido.
+  Quitarla de todos los hijos está pendiente (R1 de Seguridad, antes de W.1.2).
 - **Arranque recomendado en local** (sin PTY y solo en loopback):
 
   ```sh
@@ -56,7 +62,7 @@ Sin `Origin` y sin token reciben **401**. Estado de cada cliente:
 |---|---|
 | `curl` manual contra `/api/*` | Añadir `-H "X-API-Key: $WEBOS_API_KEY"`. |
 | `src/api/verify-token-api.sh` | **Adaptado:** lee `$WEBOS_API_KEY` y manda la cabecera; si falta, sale con error sin imprimir nada del valor. |
-| Playwright (`playwright.config.ts`): specs con la fixture `request`/`page.request` (`e2e/github-api.spec.ts`, `e2e/maistack-api.spec.ts`, `e2e/server-backend.spec.ts`, `e2e/audit-full.spec.ts`, `e2e/maistack-git.spec.ts`) | **Adaptado:** la configuración genera un token aleatorio en cada ejecución (`crypto.randomBytes(32)` en hex), lo pasa al `webServer` como `WEBOS_API_KEY` y lo manda en `use.extraHTTPHeaders` como `X-API-Key`. Si ya hay un `WEBOS_API_KEY` válido en el entorno (para `reuseExistingServer` en local), usa ese. No se escribe en ningún fichero ni log. |
+| Playwright (`playwright.config.ts`): specs con la fixture `request` (`e2e/github-api.spec.ts`, `e2e/maistack-api.spec.ts`, `e2e/server-backend.spec.ts`, `e2e/audit-full.spec.ts`, `e2e/maistack-git.spec.ts`) | **Adaptado (M2-b):** la configuración genera un token aleatorio en cada ejecución (`crypto.randomBytes(32)` en hex) y lo pasa al `webServer` como `WEBOS_API_KEY`. Si ya hay un `WEBOS_API_KEY` válido en el entorno (por ejemplo, el de un `vite dev` local con `reuseExistingServer`), usa ese. `X-API-Key` **solo** lo manda el `APIRequestContext` de la fixture `request` de `e2e/helpers/api-request.ts`; **no** va en `use.extraHTTPHeaders`, así que el navegador no lo envía a ningún origen (tampoco a Google Fonts). Los specs no usan `page.request`. El token no se escribe en ficheros versionados ni en logs, **pero sí puede quedar en la traza (`trace.zip`) y en el informe HTML de un test que falla**, porque `trace: 'retain-on-failure'` guarda las cabeceras de la fixture `request`. En CI el token es efímero (cambia en cada ejecución). En local, si reutilizas tu `WEBOS_API_KEY`, no compartas esas carpetas. |
 | CI, job `e2e-tests` (`.github/workflows/test-strategy.yml`) | **Adaptado:** usa la configuración de Playwright anterior y arranca con `MAIS_DISABLE_PTY=1`. |
 | `verify-deep.cjs`, `test-dashboard.js`, `dashboard-audit*.cjs` | Sin cambios: van por el navegador y no llaman a `/api/` directamente. |
 | La UI de webos en el navegador | Sin cambios: manda `Origin` exacto o `Sec-Fetch-Site: same-origin`. |

@@ -3,15 +3,19 @@ import { defineConfig } from '@playwright/test';
 
 /**
  * W.1.0a (AM-54): sin Origin, la API exige el token local en `X-API-Key`.
- * La fixture `request`/`page.request` no manda Origin, así que se genera un
- * token aleatorio en cada ejecución, se pasa al webServer como WEBOS_API_KEY
- * y se manda en todas las peticiones con `extraHTTPHeaders`.
+ * La fixture `request` no manda Origin, así que se genera un token aleatorio
+ * en cada ejecución y se pasa al webServer como WEBOS_API_KEY.
+ *
+ * M2-b: el token NO va en `use.extraHTTPHeaders` (lo mandaría el navegador en
+ * todas sus peticiones, también a terceros como Google Fonts). Solo lo lleva
+ * el APIRequestContext de la fixture `request` de e2e/helpers/api-request.ts.
  *
  * Se guarda en process.env para que los workers de Playwright (que vuelven a
  * cargar esta configuración y heredan el entorno del proceso principal) usen
  * el mismo valor que el webServer. Si ya hay un WEBOS_API_KEY válido (por
- * ejemplo, para reutilizar un `vite dev` local), se usa ese. Nunca se escribe
- * en un fichero ni en un log. Ver docs/seguridad-api-local.md.
+ * ejemplo, para reutilizar un `vite dev` local), se usa ese. No se escribe en
+ * un fichero ni en un log, pero la traza de un test fallido guarda las
+ * cabeceras de la fixture `request`. Ver docs/seguridad-api-local.md.
  */
 const existingKey = process.env.WEBOS_API_KEY;
 const webosApiKey = existingKey && existingKey.length >= 32
@@ -28,9 +32,6 @@ export default defineConfig({
     headless: true,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    extraHTTPHeaders: {
-      'X-API-Key': webosApiKey,
-    },
   },
   projects: [
     {
