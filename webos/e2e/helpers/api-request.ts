@@ -13,7 +13,9 @@ import { test as base, expect, type APIRequestContext, type PlaywrightWorkerArgs
  * es corto, la fixture falla sin mostrarlo.
  *
  * Ojo: con `trace: 'retain-on-failure'`, la traza de un test que falla guarda
- * las cabeceras de este contexto (ver docs/seguridad-api-local.md).
+ * las cabeceras de este contexto. La CI escanea test-results/ y
+ * playwright-report/ (incluido trace.zip) antes de subirlos, con
+ * scripts/scan-token-artifacts.sh (ver docs/seguridad-api-local.md).
  *
  * Los specs que usan `request` importan `test` y `expect` de aquí, no de
  * '@playwright/test'. No usar `page.request` ni `context.request`.
