@@ -17,6 +17,7 @@
 
 import { Router } from 'express';
 import { z } from 'zod';
+import { requireLocalTrust } from '../server/capabilities/_shared/trust.js';
 
 // ---------------------------------------------------------------------------
 // Typed error hierarchy
@@ -223,7 +224,9 @@ router.get('/users', async (req, res) => {
  * Request body: { name, email, age, permissions? }
  * Response 201: { data: UserV2, correlation_id }
  */
-router.post('/users', async (req, res) => {
+// HF-SEC-2b-01b (H1): guardia dentro del router; cubre `//users`, `/users/` y
+// cualquier variante que Express enrute aquí (server.js la repite como 1.ª capa).
+router.post('/users', requireLocalTrust, async (req, res) => {
   const correlationId =
     typeof req.headers['x-correlation-id'] === 'string'
       ? req.headers['x-correlation-id']
@@ -309,7 +312,7 @@ router.post('/users', async (req, res) => {
  * Request body: { users: Array<{ name, email, permissions? }> }  (max 50 users)
  * Response 201: { data: { inserted_count, inserted_ids } }
  */
-router.post('/users/bulk', async (req, res) => {
+router.post('/users/bulk', requireLocalTrust, async (req, res) => {
   const correlationId =
     typeof req.headers['x-correlation-id'] === 'string'
       ? req.headers['x-correlation-id']
