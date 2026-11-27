@@ -1,6 +1,7 @@
 import os from 'os';
 import { WebSocketServer } from 'ws';
-import { verifyWebSocketClient, withoutLocalToken } from '../_shared/trust.js';
+import { verifyWebSocketClient } from '../_shared/trust.js';
+import { buildTerminalEnv } from './terminal-env.js';
 
 export function createTerminalGateway(cleanEnv) {
   const wsTerminalClients = new Set();
@@ -33,11 +34,9 @@ export function createTerminalGateway(cleanEnv) {
           cols: 80,
           rows: 24,
           cwd: os.homedir(),
-          env: {
-            ...withoutLocalToken(cleanEnv),
-            TERM: 'xterm-256color',
-            COLORTERM: 'truecolor',
-          },
+          // HF-SEC-2b-01b: lista blanca mínima y lista negra; ni el token local
+          // ni ANTHROPIC_API_KEY ni ningún otro secreto llegan a bash.
+          env: buildTerminalEnv(cleanEnv),
         });
 
         pty.onData((data) => {

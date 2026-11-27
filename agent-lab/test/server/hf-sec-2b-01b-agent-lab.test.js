@@ -89,6 +89,31 @@ vi.mock('../../server/capabilities/benchmark-api/service.js', spyService('benchm
 
 const TOKEN_ENV = 'AGENT_LAB_API_KEY';
 const saved = { token: process.env[TOKEN_ENV], extra: process.env.AGENT_LAB_ALLOWED_ORIGINS };
+// Valores FALSOS en el proceso de test para comprobar que no llegan a la shell
+// (HF-SEC-2b-01b, punto 1 de Cris: misma lista blanca/negra que MaisModules).
+const FAKE_SENSITIVE = {
+  ANTHROPIC_API_KEY: 'fake-anthropic-hf-sec-2b-01b',
+  ANTHROPIC_AUTH_TOKEN: 'fake-anthropic-auth-hf-sec-2b-01b',
+  GITHUB_TOKEN_MAIS: 'fake-github-mais-hf-sec-2b-01b',
+  GITHUB_TOKEN: 'fake-github-hf-sec-2b-01b',
+  GH_TOKEN: 'fake-gh-hf-sec-2b-01b',
+  CLAUDE_CODE_OAUTH_TOKEN: 'fake-oauth-hf-sec-2b-01b',
+  JWT_SECRET: 'fake-jwt-hf-sec-2b-01b',
+  ZAI_API_KEY: 'fake-zai-hf-sec-2b-01b',
+  Z_AI_API_KEY: 'fake-zai2-hf-sec-2b-01b',
+  SSH_AUTH_SOCK: '/tmp/fake-ssh-agent.sock',
+  NODE_OPTIONS: '--require /tmp/fake-preload.js',
+  LD_PRELOAD: '/tmp/fake-preload.so',
+  LD_LIBRARY_PATH: '/tmp/fake-lib',
+  AWS_SECRET_ACCESS_KEY: 'fake-aws-hf-sec-2b-01b',
+  OAUTH_PRIVATE_KEY_PEM_FAKE: 'fake-pem-hf-sec-2b-01b',
+  DB_PASSWORD: 'fake-db-hf-sec-2b-01b',
+};
+const savedSensitive = Object.fromEntries(Object.keys(FAKE_SENSITIVE).map((k) => [k, process.env[k]]));
+const ENV_WHITELIST = new Set([
+  'PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LANGUAGE', 'LC_ALL', 'LC_CTYPE',
+  'LC_MESSAGES', 'TZ', 'TMPDIR', 'TERM', 'COLORTERM',
+]);
 const localToken = randomBytes(32).toString('hex');
 
 let server;
@@ -204,6 +229,7 @@ function fakeRemoteUpgrade(headers) {
 beforeAll(async () => {
   process.env[TOKEN_ENV] = localToken;
   delete process.env.AGENT_LAB_ALLOWED_ORIGINS;
+  Object.assign(process.env, FAKE_SENSITIVE);
   const mod = await import('../../server.js');
   if (typeof mod.startAgentLab === 'function') mod.startAgentLab();
   server = h.servers[0];
@@ -225,6 +251,10 @@ afterAll(async () => {
   else process.env[TOKEN_ENV] = saved.token;
   if (saved.extra === undefined) delete process.env.AGENT_LAB_ALLOWED_ORIGINS;
   else process.env.AGENT_LAB_ALLOWED_ORIGINS = saved.extra;
+  for (const [key, value] of Object.entries(savedSensitive)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
   for (const socket of openSockets) socket.destroy();
   for (const srv of h.servers) {
     if (srv.listening) await new Promise((resolve) => srv.close(() => resolve()));
@@ -315,6 +345,29 @@ describe('HF-SEC-2b-01b · 2. terminal WS sin Origin', () => {
     expect(call[2].env).not.toHaveProperty(TOKEN_ENV);
     expect(Object.values(call[2].env)).not.toContain(localToken);
     await closeWs(result.ws);
+  });
+});
+
+describe('HF-SEC-2b-01b · 2b. entorno de bash (lista blanca y lista negra)', () => {
+  it('bash solo recibe variables de la lista blanca: ni ANTHROPIC_API_KEY ni ningún secreto', async () => {
+    const before = ptyCalls();
+    const result = await handshake('/ws/terminal', { Origin: `http://localhost:${port}` });
+    expect(result.status).toBe(101);
+    await vi.waitFor(() => expect(ptyCalls() - before).toBe(1));
+    const env = h.ptySpawn.mock.calls.at(-1)[2].env;
+    for (const key of Object.keys(env)) expect(ENV_WHITELIST.has(key), `variable fuera de la lista blanca: ${key}`).toBe(true);
+    for (const key of [TOKEN_ENV, ...Object.keys(FAKE_SENSITIVE)]) expect(env).not.toHaveProperty(key);
+    for (const value of [localToken, ...Object.values(FAKE_SENSITIVE)]) expect(Object.values(env)).not.toContain(value);
+    expect(env.TERM).toBe('xterm-256color');
+    await closeWs(result.ws);
+  });
+
+  it('la lista negra gana aunque una variable sensible entre en la lista blanca', async () => {
+    const { buildTerminalEnv, isDeniedTerminalVar } = await import('../../server/capabilities/terminal-gateway/terminal-env.js');
+    for (const key of Object.keys(FAKE_SENSITIVE)) expect(isDeniedTerminalVar(key), key).toBe(true);
+    expect(isDeniedTerminalVar(TOKEN_ENV)).toBe(true);
+    const env = buildTerminalEnv({ PATH: '/usr/bin', HOME: '/home/x', ...FAKE_SENSITIVE });
+    expect(Object.keys(env).sort()).toEqual(['COLORTERM', 'HOME', 'PATH', 'TERM']);
   });
 });
 
