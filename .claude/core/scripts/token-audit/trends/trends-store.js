@@ -20,6 +20,7 @@
  *   2 - Invalid input
  */
 
+const fs = require('fs');
 const path = require('path');
 const { getProjectRoot } = require('../../shared/project-root');
 const { ensureDir } = require('../../shared/file-utils');
@@ -34,22 +35,60 @@ let Database = null;
 let memoryStore = [];
 
 /**
+ * Ruta exacta del addon que verifica scripts/check-better-sqlite3.mjs.
+ * No se deja que `bindings` elija otro .node.
+ */
+const BETTER_SQLITE3_BINDING = 'build/Release/better_sqlite3.node';
+
+function resolveBetterSqlite3Binding() {
+  const pkgRoot = path.dirname(require.resolve('better-sqlite3/package.json'));
+  const nodePath = path.join(pkgRoot, BETTER_SQLITE3_BINDING);
+  if (!fs.existsSync(nodePath)) {
+    throw new Error(
+      `better-sqlite3: no está ${BETTER_SQLITE3_BINDING} en el paquete resuelto (${pkgRoot})`
+    );
+  }
+  return nodePath;
+}
+
+function withNativeBinding(BetterSqlite, nodePath) {
+  return function DatabaseWithNativeBinding(filename, options) {
+    const opts = Object.assign({}, options, { nativeBinding: nodePath });
+    return new BetterSqlite(filename, opts);
+  };
+}
+
+function fallbackDriver() {
+  try {
+    return require('sqlite3');
+  } catch (e2) {
+    return MEMORY_SENTINEL;
+  }
+}
+
+/**
  * Load better-sqlite3 if available, otherwise sqlite3
  */
 function loadDatabase() {
   if (Database) return Database;
 
+  let BetterSqlite;
   try {
-    const BetterSqlite = require('better-sqlite3');
-    const probe = new BetterSqlite(':memory:');
-    probe.close();
-    Database = BetterSqlite;
+    BetterSqlite = require('better-sqlite3');
   } catch (e) {
-    try {
-      Database = require('sqlite3');
-    } catch (e2) {
-      Database = MEMORY_SENTINEL;
-    }
+    Database = fallbackDriver();
+    return Database;
+  }
+
+  // Si el fichero no existe, se falla con un error claro: no se cae al
+  // fallback de sqlite3/memoria ni se deja que bindings resuelva otro addon.
+  const Bound = withNativeBinding(BetterSqlite, resolveBetterSqlite3Binding());
+  try {
+    const probe = new Bound(':memory:');
+    probe.close();
+    Database = Bound;
+  } catch (e) {
+    Database = fallbackDriver();
   }
 
   return Database;
