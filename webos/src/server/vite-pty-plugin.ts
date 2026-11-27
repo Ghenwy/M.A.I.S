@@ -128,16 +128,43 @@ async function createTerminalBridge(cwd: string): Promise<TerminalBridge> {
       },
     };
   } catch (error) {
-    console.warn('[PTY] node-pty unavailable, using spawned bash fallback');
-    void error;
-    return createSpawnFallbackBridge(cwd, env);
+    if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
+      console.warn('[PTY] node-pty unavailable, using spawned bash fallback');
+      void error;
+      return createSpawnFallbackBridge(cwd, env);
+    }
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `[PTY] node-pty no está disponible; la terminal no arranca en modo degradado. ${reason}`,
+    );
+  }
+}
+
+async function assertNodePtyAvailable(): Promise<void> {
+  try {
+    const nodePty = await import('node-pty');
+    if (typeof nodePty.spawn !== 'function') {
+      throw new Error('el módulo node-pty no exporta spawn');
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `[PTY] comprobación de arranque fallida: node-pty no carga. ${reason}`,
+    );
   }
 }
 
 export function vitePtyPlugin(): Plugin {
   return {
     name: 'mais-webos-pty',
-    configureServer(server) {
+    async configureServer(server) {
+      if (process.env.MAIS_DISABLE_PTY === '1') {
+        console.warn('[PTY] plugin desactivado (MAIS_DISABLE_PTY=1)');
+        return;
+      }
+
+      await assertNodePtyAvailable();
+
       const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 
       // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)

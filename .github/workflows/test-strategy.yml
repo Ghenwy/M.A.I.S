@@ -11,8 +11,8 @@ permissions:
   security-events: write
 
 env:
-  # Node 22 aligns with test.yml and health.yml.
-  NODE_VERSION: '22'
+  # Node 24 LTS aligns with test.yml, health.yml and packageManager.
+  NODE_VERSION: '24'
   TEST_TIMEOUT_UNIT: 10000
 
 jobs:
@@ -33,23 +33,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Run unit tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
         run: |
-          npx vitest run \
+          pnpm exec vitest run \
             --reporter=verbose \
             --pool=forks \
             --shard=${{ matrix.shard }}/${{ matrix.shard-total }} \
@@ -79,26 +74,21 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: webos
 
       - name: Run E2E tests
-        run: npx playwright test
+        run: pnpm exec playwright test
         working-directory: webos
         env:
           NODE_ENV: test
@@ -132,26 +122,21 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Run webos svelte-check
-        run: npm run check
+        run: pnpm run check
         working-directory: webos
 
       - name: Run webos lint
-        run: npm run lint
+        run: pnpm run lint
         working-directory: webos
 
   agent-lab-quality:
@@ -165,26 +150,21 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install agent-lab dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Run agent-lab check
-        run: npm run check
+        run: pnpm run check
         working-directory: agent-lab
 
       - name: Run agent-lab tests
-        run: npm test
+        run: pnpm test
         working-directory: agent-lab
 
   agent-lab-e2e:
@@ -198,23 +178,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
-
-      - name: Install agent-lab dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: agent-lab
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: agent-lab
 
       - name: Run agent-lab E2E tests
-        run: npx playwright test
+        run: pnpm exec playwright test
         working-directory: agent-lab
         env:
           NODE_ENV: test

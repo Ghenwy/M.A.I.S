@@ -12,7 +12,7 @@ const PORTS_ROOT = resolve(SRC_ROOT, 'ports');
 describe('AT-FND-001: TypeScript compilation', () => {
   it('Given maisrag/, When tsc --noEmit runs, Then exit 0', { timeout: 30_000 }, () => {
     expect(() => {
-      execSync('npx tsc --noEmit', { cwd: MAISRAG_ROOT, stdio: 'pipe' });
+      execSync('pnpm exec tsc --noEmit', { cwd: MAISRAG_ROOT, stdio: 'pipe' });
     }).not.toThrow();
   });
 });

@@ -550,6 +550,7 @@ async function sendResultToTelegram(bot, chatId, result, meta) {
 
 module.exports = {
   executeQuery,
+  buildQueryOptions,
   sanitizeInput,
   loadGatewaySession,
   saveGatewaySession,

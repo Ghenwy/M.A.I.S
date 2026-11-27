@@ -58,7 +58,7 @@ if curl -s "http://localhost:5173" > /dev/null 2>&1; then
 else
     echo -e "${RED}NO${NC}"
     echo -e "${YELLOW}Please start the dev server first:${NC}"
-    echo "  cd webos && npm run dev"
+    echo "  cd webos && MAIS_DISABLE_PTY=1 pnpm exec vite dev --host 127.0.0.1 --strictPort"
     exit 1
 fi
 echo ""
