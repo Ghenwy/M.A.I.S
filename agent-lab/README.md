@@ -71,7 +71,12 @@ to child processes.
 
 Using the Vite dev server on 4174 (proxy to 4175) needs its origin to be allowed
 explicitly, for example `AGENT_LAB_ALLOWED_ORIGINS=http://localhost:4174`
-(comma-separated exact origins; `*` and `null` are ignored).
+(comma-separated exact origins). Only loopback origins with an explicit port
+are accepted: `http(s)://127.0.0.1:<port>`, `http(s)://localhost:<port>` and
+`http(s)://[::1]:<port>`. Any other value (`*`, `null`, a hostname, a LAN IP,
+`localhost.`, `0.0.0.0`, an origin without port, a path…) makes the server
+refuse to start with a clear error, before opening the port; and the guard
+ignores it anyway if it is reached without going through startup.
 
 ## API Endpoints
 

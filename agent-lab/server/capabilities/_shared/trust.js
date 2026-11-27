@@ -12,7 +12,9 @@ import { createHash, timingSafeEqual } from 'node:crypto';
  *   socket por el que llegó la petición: `http://127.0.0.1:<puerto>`,
  *   `http://localhost:<puerto>` y `http://[::1]:<puerto>` (https si el socket
  *   es TLS). Solo se amplía de forma explícita con `AGENT_LAB_ALLOWED_ORIGINS`
- *   (orígenes exactos separados por comas; `*`, `null` y rutas se ignoran).
+ *   (orígenes exactos separados por comas), y solo con orígenes de loopback
+ *   con puerto explícito (R1): cualquier otro valor impide arrancar y, si se
+ *   llega a la guardia sin pasar por el arranque, se descarta.
  * - `Host` exacto: tiene que ser el host de uno de esos orígenes (DNS rebinding).
  * - `Origin` exacto (esquema + host + puerto). Un `Origin` ajeno da 403 aunque
  *   venga con un token válido.
@@ -56,16 +58,48 @@ function formatOrigin(scheme, host, port) {
   return isDefaultPort ? `${scheme}://${host}` : `${scheme}://${host}:${port}`;
 }
 
-/** Un origen de configuración tiene que ser exactamente `esquema://host[:puerto]`. */
+/**
+ * R1 (HF-SEC-2b-01b): un origen de configuración tiene que ser exactamente
+ * `http(s)://127.0.0.1:<puerto>`, `http(s)://localhost:<puerto>` o
+ * `http(s)://[::1]:<puerto>`, con el puerto escrito. Nada de `*`, `null`,
+ * nombres de máquina, IP de la LAN, `localhost.`, `0.0.0.0`, rutas, usuario o
+ * puerto implícito: con cualquiera de ellos se reabriría el DNS rebinding.
+ */
 export function isValidConfiguredOrigin(value) {
-  if (!value || value === '*' || value === 'null') return false;
+  if (typeof value !== 'string' || !value || value === '*' || value === 'null') return false;
   try {
     const url = new URL(value);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+    if (!DEFAULT_ORIGIN_HOSTS.includes(url.hostname)) return false;
+    if (url.port === '') return false;
     return url.origin === value;
   } catch {
     return false;
   }
+}
+
+function splitConfiguredOrigins(raw) {
+  return (raw ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+}
+
+/** Entradas de `AGENT_LAB_ALLOWED_ORIGINS` que no son un origen de loopback válido. */
+export function invalidConfiguredOrigins(raw = process.env[EXTRA_ORIGINS_ENV]) {
+  return splitConfiguredOrigins(raw).filter((entry) => !isValidConfiguredOrigin(entry));
+}
+
+/**
+ * R1: se llama al arrancar, antes de `listen`. Con cualquier entrada no válida
+ * lanza un error claro y el puerto no llega a abrirse.
+ */
+export function assertAllowedOriginsConfig(raw = process.env[EXTRA_ORIGINS_ENV]) {
+  const invalid = invalidConfiguredOrigins(raw);
+  if (invalid.length === 0) return;
+  throw new Error(
+    `${EXTRA_ORIGINS_ENV}: solo se admiten orígenes de loopback con puerto explícito ` +
+      '(http(s)://127.0.0.1:<puerto>, http(s)://localhost:<puerto>, http(s)://[::1]:<puerto>). ' +
+      `Valores rechazados: ${invalid.map((entry) => JSON.stringify(entry)).join(', ')}. ` +
+      'agent-lab no arranca.'
+  );
 }
 
 let cachedExtraRaw;
@@ -76,11 +110,12 @@ function configuredExtraOrigins() {
   if (raw === cachedExtraRaw) return cachedExtra;
   cachedExtraRaw = raw;
   const valid = [];
-  for (const entry of (raw ?? '').split(',').map((item) => item.trim()).filter(Boolean)) {
+  // R1: aunque no se haya pasado por el arranque, lo que no sea loopback se descarta.
+  for (const entry of splitConfiguredOrigins(raw)) {
     if (isValidConfiguredOrigin(entry)) {
       valid.push(entry);
     } else {
-      console.warn(`[agent-lab-trust] ${EXTRA_ORIGINS_ENV}: origen no válido ignorado`);
+      console.warn(`[agent-lab-trust] ${EXTRA_ORIGINS_ENV}: origen no válido ignorado (solo loopback con puerto)`);
     }
   }
   cachedExtra = valid;

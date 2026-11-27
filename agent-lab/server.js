@@ -39,6 +39,7 @@ import { deprecationMiddleware } from './server/middleware/deprecation.js';
 import { createOAuthApiRouter } from './server/capabilities/oauth-api/router.js';
 import {
   LISTEN_HOST,
+  assertAllowedOriginsConfig,
   exactHostMiddleware,
   requireLocalTrust,
   trustedCorsMiddleware,
@@ -89,6 +90,8 @@ mountStaticApp(app, resolve(RUNTIME.appRoot, 'dist'));
  * Importar este módulo no abre el puerto; lo abre `node server.js`.
  */
 export function startAgentLab(port = RUNTIME.port) {
+  // R1: AGENT_LAB_ALLOWED_ORIGINS solo loopback; si no, error y sin abrir el puerto.
+  assertAllowedOriginsConfig();
   return server.listen(port, LISTEN_HOST, () => {
     console.log(`[Agent Lab] Server running on http://${LISTEN_HOST}:${port}`);
   });
