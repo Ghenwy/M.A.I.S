@@ -35,6 +35,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Framework Health (strict)
         run: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict

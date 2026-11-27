@@ -51,10 +51,35 @@ function resolveBetterSqlite3Binding() {
   return nodePath;
 }
 
+function isMissingBetterSqlite3(err) {
+  return Boolean(
+    err &&
+      err.code === 'MODULE_NOT_FOUND' &&
+      /Cannot find module 'better-sqlite3'/.test(String(err.message || '')),
+  );
+}
+
+function wrapLoadError(nodePath, err) {
+  const prefix = `better-sqlite3: no se pudo cargar ${nodePath}: `;
+  if (err && typeof err.message === 'string' && err.message.startsWith(prefix)) {
+    return err;
+  }
+  const code = err && err.code ? String(err.code) : '';
+  const reason = err && err.message ? String(err.message) : String(err);
+  const detail = code && !reason.includes(code) ? `${code}: ${reason}` : reason;
+  const wrapped = new Error(prefix + detail);
+  if (code) wrapped.code = code;
+  return wrapped;
+}
+
 function withNativeBinding(BetterSqlite, nodePath) {
   return function DatabaseWithNativeBinding(filename, options) {
     const opts = Object.assign({}, options, { nativeBinding: nodePath });
-    return new BetterSqlite(filename, opts);
+    try {
+      return new BetterSqlite(filename, opts);
+    } catch (e) {
+      throw wrapLoadError(nodePath, e);
+    }
   };
 }
 
@@ -76,21 +101,21 @@ function loadDatabase() {
   try {
     BetterSqlite = require('better-sqlite3');
   } catch (e) {
+    // Fallback solo si el paquete better-sqlite3 no está instalado.
+    // Si el .node existe y no carga, se falla en cerrado: sin sqlite3,
+    // sin memoria, sin modo degradado ni aviso.
+    if (!isMissingBetterSqlite3(e)) throw e;
     Database = fallbackDriver();
     return Database;
   }
 
-  // Si el fichero no existe, se falla con un error claro: no se cae al
-  // fallback de sqlite3/memoria ni se deja que bindings resuelva otro addon.
+  // Si el fichero no existe, resolveBetterSqlite3Binding ya falla cerrado.
+  // Si existe y la sonda o la carga fallan, withNativeBinding relanza
+  // con la ruta y el motivo (mensaje o código de dlopen), sin el contenido.
   const Bound = withNativeBinding(BetterSqlite, resolveBetterSqlite3Binding());
-  try {
-    const probe = new Bound(':memory:');
-    probe.close();
-    Database = Bound;
-  } catch (e) {
-    Database = fallbackDriver();
-  }
-
+  const probe = new Bound(':memory:');
+  probe.close();
+  Database = Bound;
   return Database;
 }
 
