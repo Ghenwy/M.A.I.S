@@ -4,12 +4,13 @@
  * local de Playwright (X-API-Key) no va en `use.extraHTTPHeaders`, porque esa
  * opción lo manda en TODAS las peticiones del navegador (también a
  * fonts.googleapis.com / fonts.gstatic.com) y queda en las trazas. Solo lo
- * lleva el APIRequestContext de la fixture `request` (e2e/helpers/api-request.ts).
+ * lleva el cliente de la fixture `request` (e2e/helpers/api-request.ts), que
+ * no es un APIRequestContext de Playwright para que no se trace (ver
+ * w1-0a-traza-api-sin-token.test.ts).
  *
  * No se lanza Playwright ni ningún navegador ni `vite dev`: se importa la
- * configuración, se ejecuta la fixture con un APIRequestContext real de
- * Playwright contra un eco propio en 127.0.0.1:0 y se revisan los specs y el
- * documento. El token es aleatorio y nunca se imprime.
+ * configuración, se ejecuta la fixture contra un eco propio en 127.0.0.1:0 y
+ * se revisan los specs y el documento. El token es aleatorio y nunca se imprime.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import * as fs from 'node:fs';
@@ -63,7 +64,7 @@ describe('M2-b: playwright.config.ts', () => {
   });
 });
 
-describe('M2-b: fixture request (APIRequestContext) con X-API-Key', () => {
+describe('M2-b: fixture request con X-API-Key', () => {
   let echo: http.Server;
   let port = 0;
   const seen: Array<{ url: string; key: string | undefined }> = [];
@@ -91,13 +92,12 @@ describe('M2-b: fixture request (APIRequestContext) con X-API-Key', () => {
     expect(typeof mod.apiRequestFixture).toBe('function');
   });
 
-  it('la fixture crea un APIRequestContext real que manda X-API-Key = WEBOS_API_KEY', async () => {
+  it('la fixture crea un cliente que manda X-API-Key = WEBOS_API_KEY', async () => {
     process.env.WEBOS_API_KEY = fakeKey;
     const { apiRequestFixture } = await import('../../../e2e/helpers/api-request');
-    const { request } = await import('@playwright/test');
     seen.length = 0;
     let status = 0;
-    await apiRequestFixture({ playwright: { request } as never, baseURL: `http://127.0.0.1:${port}` }, async (ctx: any) => {
+    await apiRequestFixture({ baseURL: `http://127.0.0.1:${port}` }, async (ctx: any) => {
       const r = await ctx.get('/api/system/health');
       status = r.status();
     });
@@ -107,17 +107,17 @@ describe('M2-b: fixture request (APIRequestContext) con X-API-Key', () => {
     expect(seen[0].key === fakeKey).toBe(true);
   });
 
-  it('la fixture falla en cerrado si WEBOS_API_KEY falta o es corta (sin imprimir el valor)', async () => {
+  it('la fixture falla en cerrado si WEBOS_API_KEY falta o es corta (sin imprimir el valor ni hacer peticiones)', async () => {
     const { apiRequestFixture } = await import('../../../e2e/helpers/api-request');
-    const fake = { request: { newContext: vi.fn() } };
+    const use = vi.fn(async () => {});
     delete process.env.WEBOS_API_KEY;
-    await expect(apiRequestFixture({ playwright: fake as never, baseURL: 'http://127.0.0.1:1' }, async () => {})).rejects.toThrow(/WEBOS_API_KEY/);
+    await expect(apiRequestFixture({ baseURL: 'http://127.0.0.1:1' }, use)).rejects.toThrow(/WEBOS_API_KEY/);
     const short = 'abc123';
     process.env.WEBOS_API_KEY = short;
-    const err = await apiRequestFixture({ playwright: fake as never, baseURL: 'http://127.0.0.1:1' }, async () => {}).catch((e: Error) => e);
+    const err = await apiRequestFixture({ baseURL: 'http://127.0.0.1:1' }, use).catch((e: Error) => e);
     expect(String((err as Error).message)).toMatch(/WEBOS_API_KEY/);
     expect(String((err as Error).message)).not.toContain(short);
-    expect(fake.request.newContext).not.toHaveBeenCalled();
+    expect(use).not.toHaveBeenCalled();
   });
 });
 

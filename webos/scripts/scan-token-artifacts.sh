@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # W.1.0a (M2-b): busca el token local (WEBOS_API_KEY) en los artefactos de
-# Playwright antes de subirlos. Con `trace: 'retain-on-failure'`, la traza de un
-# test que falla guarda las cabeceras de la fixture `request` (X-API-Key) dentro
-# de trace.zip, comprimidas: un grep sobre el .zip no las ve. Por eso se abren
+# Playwright antes de subirlos: todo test-results/ y playwright-report/
+# (informe HTML, adjuntos, vídeos, junit, error-context, HAR, trace.zip) y los
+# ficheros con el stdout/stderr de la ejecución. Un APIRequestContext de
+# Playwright trazado guarda sus cabeceras (X-API-Key) dentro de trace.zip
+# (0-trace.trace, 0-trace.network), comprimidas: un grep sobre el .zip no las
+# ve; la fixture `request` ya no usa uno, y esto lo vigila. Por eso se abren
 # los zip (detectados por la firma PK, tengan o no extensión .zip), también los
 # anidados, y se busca en cada fichero, sin distinguir mayúsculas.
 #

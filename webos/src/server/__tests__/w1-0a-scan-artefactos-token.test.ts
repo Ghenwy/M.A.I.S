@@ -157,6 +157,36 @@ describe('scan-token-artifacts.sh', () => {
   });
 });
 
+describe('scan-token-artifacts.sh: cobertura de todos los artefactos de Playwright', () => {
+  // Cris: informe HTML, adjuntos, vídeos, junit, error-context, HAR y zip, y el
+  // stdout/stderr de la ejecución. Uno sembrado por tipo: todos deben salir.
+  const sembrados: Array<[string, Buffer | string]> = [
+    ['c9/playwright-report/index.html', `<html><script>window.x="${key}"</script></html>`],
+    ['c9/playwright-report/data/0123abcd.md', `# Page snapshot\n${key}`],
+    ['c9/playwright-report/data/4567ef.zip', makeZip([{ name: '0-trace.trace', data: networkWith(key) }])],
+    ['c9/playwright-report/trace/index.html', `<html>${key}</html>`],
+    ['c9/test-results/t/attachments/adjunto-1.txt', `adjunto ${key}`],
+    ['c9/test-results/t/video.webm', Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.from(key), randomBytes(16)])],
+    ['c9/test-results/junit.xml', `<testsuite><system-out>${key}</system-out></testsuite>`],
+    ['c9/test-results/t/error-context.md', `X-API-Key: ${key}`],
+    ['c9/test-results/t/network.har', JSON.stringify({ log: { entries: [{ request: { headers: [{ name: 'X-API-Key', value: key }] } }] } })],
+    ['c9/test-results/t/trace.zip', makeZip([{ name: 'test.trace', data: 'x' }, { name: '0-trace.network', data: networkWith(key) }])],
+    ['c9/test-results/t/test-failed-1.png', Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.from(key)])],
+    ['c9/e2e-stdout.log', `Running 1 test\n${key}\n`],
+    ['c9/e2e-stderr.log', `Error: ${key.toUpperCase()}\n`],
+  ];
+
+  it('cada tipo con el token sembrado aparece en la salida (exit 1) y el valor no se muestra', () => {
+    for (const [rel, data] of sembrados) mk(rel, data);
+    const r = scan(['c9/test-results', 'c9/playwright-report', 'c9/e2e-stdout.log', 'c9/e2e-stderr.log']);
+    expect(r.code).toBe(1);
+    for (const [rel] of sembrados) expect(r.out).toContain(path.basename(rel));
+    expect(r.out).toContain('trace.zip!/0-trace.network');
+    expect(r.out).toContain('4567ef.zip!/0-trace.trace');
+    expect(r.out.toLowerCase().includes(key)).toBe(false);
+  });
+});
+
 describe('CI: job e2e-tests de test-strategy.yml', () => {
   const yml = fs.readFileSync(WORKFLOW, 'utf8');
   const job = (yml.match(/\n {2}e2e-tests:\n([\s\S]*?)(?=\n {2}[a-z][\w-]*:\n)/) || [])[1] ?? '';
@@ -176,13 +206,22 @@ describe('CI: job e2e-tests de test-strategy.yml', () => {
   });
 
   it('escanea test-results y playwright-report aunque fallen los tests, y solo entonces marca token_scan=ok', () => {
-    expect(run).toMatch(/pnpm exec playwright test \|\| e2e_rc=\$\?/);
+    expect(run).toMatch(/pnpm exec playwright test [^\n]*\|\| e2e_rc=\$\?/);
     const scanAt = run.indexOf('scripts/scan-token-artifacts.sh test-results playwright-report');
     const okAt = run.indexOf('token_scan=ok');
     expect(scanAt).toBeGreaterThan(run.indexOf('pnpm exec playwright test'));
     expect(okAt).toBeGreaterThan(scanAt);
     expect(run).toMatch(/token_scan=ok" >> "\$GITHUB_OUTPUT"/);
     expect(run).toMatch(/exit "\$e2e_rc"/);
+  });
+
+  it('guarda el stdout y el stderr de Playwright en ficheros y los escanea con los artefactos antes de mostrarlos', () => {
+    expect(run).toMatch(/pnpm exec playwright test >"\$RUNNER_TEMP\/e2e-stdout\.log" 2>"\$RUNNER_TEMP\/e2e-stderr\.log" \|\| e2e_rc=\$\?/);
+    const scanLine = (run.match(/bash scripts\/scan-token-artifacts\.sh[^\n]*/) || [''])[0];
+    expect(scanLine).toContain('test-results playwright-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"');
+    const scanAt = run.indexOf(scanLine);
+    expect(run.indexOf('cat "$RUNNER_TEMP/e2e-stdout.log"')).toBeGreaterThan(scanAt);
+    expect(run.indexOf('cat "$RUNNER_TEMP/e2e-stderr.log" >&2')).toBeGreaterThan(scanAt);
   });
 
   it('los artefactos solo se suben si el escaneo pasó', () => {

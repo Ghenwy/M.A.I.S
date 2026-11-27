@@ -101,18 +101,23 @@ jobs:
         id: e2e
         # W.1.0a (M2-b): el token local se genera aquí, enmascarado y solo en el
         # entorno de este paso (playwright.config.ts reutiliza un WEBOS_API_KEY
-        # válido), para poder buscarlo después en los artefactos. Las trazas de
-        # los tests que fallan guardan X-API-Key dentro de trace.zip. El escaneo
-        # va aunque fallen los tests; si encuentra el token o un zip ilegible,
-        # el paso falla, token_scan no se marca y no se sube ningún artefacto.
+        # válido), para poder buscarlo después en los artefactos. La fixture
+        # `request` no usa un APIRequestContext de Playwright, así que su
+        # X-API-Key no entra en las trazas; aun así se escanea todo
+        # test-results/ y playwright-report/ (trace.zip incluido) y el stdout y
+        # el stderr de Playwright, que se muestran solo después del escaneo. El
+        # escaneo va aunque fallen los tests; si encuentra el token o un zip
+        # ilegible, el paso falla, token_scan no se marca y no se sube nada.
         run: |
           set +x
           WEBOS_API_KEY="$(openssl rand -hex 32)"
           echo "::add-mask::${WEBOS_API_KEY}"
           export WEBOS_API_KEY
           e2e_rc=0
-          pnpm exec playwright test || e2e_rc=$?
-          bash scripts/scan-token-artifacts.sh test-results playwright-report
+          pnpm exec playwright test >"$RUNNER_TEMP/e2e-stdout.log" 2>"$RUNNER_TEMP/e2e-stderr.log" || e2e_rc=$?
+          bash scripts/scan-token-artifacts.sh test-results playwright-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"
+          cat "$RUNNER_TEMP/e2e-stdout.log"
+          cat "$RUNNER_TEMP/e2e-stderr.log" >&2
           echo "token_scan=ok" >> "$GITHUB_OUTPUT"
           exit "$e2e_rc"
         working-directory: webos
