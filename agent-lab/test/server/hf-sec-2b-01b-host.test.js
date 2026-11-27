@@ -282,3 +282,113 @@ describe('HF-SEC-2b-01b · POST /api/v2/users detrás de la guardia', () => {
     expect(await userExists('hf-ok@example.com')).toBe(true);
   });
 });
+
+/**
+ * H1 (revisión de Seguridad): la guardia por ruta de server.js no cubre las
+ * variantes que el router acepta (`//users`, mayúsculas, barra final…). La
+ * guardia va también dentro de routes/users-v2.js. Se detecta si el manejador
+ * corrió por su log estructurado (`POST /api/v2/users…:start` en stdout).
+ */
+describe('HF-SEC-2b-01b · H1: variantes de ruta de POST /api/v2/users no saltan la guardia', () => {
+  let handlerLogs = [];
+  let writeSpy;
+  beforeAll(() => {
+    const original = process.stdout.write.bind(process.stdout);
+    writeSpy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk, ...rest) => {
+      const text = String(chunk);
+      if (text.includes('"operation":"POST /api/v2/users')) handlerLogs.push(text);
+      return original(chunk, ...rest);
+    });
+  });
+  afterAll(() => writeSpy.mockRestore());
+
+  async function userCount(email) {
+    const res = await request('GET', '/api/v2/users?limit=100', { Host: exactHost() });
+    return JSON.parse(res.body).data.filter((u) => u.email === email).length;
+  }
+
+  const VARIANTS = [
+    '/api/v2//users',
+    '/api/v2///users',
+    '/api/v2//users/bulk',
+    '/api/v2///users/bulk',
+    '/API/v2/users',
+    '/API/V2/USERS',
+    '/API/v2/users/bulk',
+    '/api/v2/users/',
+    '/api/v2/users/bulk/',
+    '/api/v2//users/',
+    '/api/v2/Users',
+    '/api/v2/Users/Bulk',
+    '/api/v2/users;x',
+    '/api/v2/users/bulk;x',
+    '/api/v2//users;x',
+  ];
+
+  it.each(VARIANTS)('POST %s con Origin ajeno y sin token → no 2xx y el manejador no corre', async (route) => {
+    const tag = `h1-${route.replace(/[^a-z0-9]/gi, '_')}`.toLowerCase();
+    const email = `${tag}@example.com`;
+    const user = { name: `Prueba ${tag}`, email, age: 30, permissions: ['read'] };
+    const body = /bulk/i.test(route) ? { users: [user] } : user;
+    handlerLogs = [];
+    const res = await request('POST', route, { Host: exactHost(), Origin: 'http://evil.example' }, body);
+    expect(res.status === 403 || res.status === 404).toBe(true);
+    expect(handlerLogs).toEqual([]);
+    expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    expect(await userCount(email)).toBe(0);
+  });
+
+  it.each(VARIANTS)('POST %s sin Origin ni token → no 2xx y el manejador no corre', async (route) => {
+    const tag = `h1anon-${route.replace(/[^a-z0-9]/gi, '_')}`.toLowerCase();
+    const email = `${tag}@example.com`;
+    const user = { name: `Prueba ${tag}`, email, age: 30, permissions: ['read'] };
+    const body = /bulk/i.test(route) ? { users: [user] } : user;
+    handlerLogs = [];
+    const res = await request('POST', route, { Host: exactHost() }, body);
+    expect([401, 404]).toContain(res.status);
+    expect(handlerLogs).toEqual([]);
+    expect(await userCount(email)).toBe(0);
+  });
+
+  it('control: //users con Origin exacto llega al manejador y crea el usuario (la guardia no rompe al cliente legítimo)', async () => {
+    handlerLogs = [];
+    const email = 'h1-control@example.com';
+    const res = await request('POST', '/api/v2//users', { Host: exactHost(), Origin: `http://${exactHost()}` }, { name: 'Control', email, age: 30, permissions: ['read'] });
+    expect(res.status).toBe(201);
+    expect(handlerLogs.length).toBeGreaterThan(0);
+    expect(await userCount(email)).toBe(1);
+  });
+});
+
+/**
+ * H1, revisión del resto de montajes (eval, rsi, pipeline, benchmark): su
+ * guardia ya está dentro del manejador (requireTrustedLocal), así que las
+ * mismas variantes de ruta tampoco la saltan. Test de regresión (ya pasaba).
+ */
+describe('HF-SEC-2b-01b · H1: variantes de ruta en eval/rsi/pipeline/benchmark', () => {
+  const RUNS = [
+    ['/run', 'eval', 'startEvalRun'],
+    ['/run', 'rsi', 'startRsiRun'],
+    ['/patch/review', 'rsi', 'reviewPatch'],
+    ['/run', 'pipeline', 'runPipeline'],
+    ['/real', 'benchmark', 'startRealBenchmark'],
+  ];
+  const CASES = [];
+  for (const [tail, base, service] of RUNS) {
+    for (const prefix of ['/api/v2', '/api']) {
+      for (const route of [
+        `${prefix}/${base}/${tail.slice(1)}`.replace(`/${base}/`, `/${base}//`),
+        `${prefix}//${base}${tail}`,
+        `${prefix}/${base}${tail}/`,
+        `${prefix}/${base.toUpperCase()}${tail.toUpperCase()}`,
+        `${prefix}/${base}${tail};x`,
+      ]) CASES.push([route, service]);
+    }
+  }
+  it.each(CASES)('POST %s con Origin ajeno y sin token → no 2xx y %s no corre', async (route, service) => {
+    const before = h.services[service].mock.calls.length;
+    const res = await request('POST', route, { Host: exactHost(), Origin: 'http://evil.example' }, { agent: 'x' });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(h.services[service].mock.calls.length - before).toBe(0);
+  });
+});

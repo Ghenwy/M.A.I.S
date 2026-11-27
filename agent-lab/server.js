@@ -59,6 +59,7 @@ const eventsGateway = createEventsGateway(terminalGateway.broadcastTerminal);
 // ---------------------------------------------------------------------------
 app.use('/api/v2/oauth', createOAuthApiRouter());
 // HF-SEC-2b-01b: crear usuarios pasa por la guardia local (Origin exacto o token).
+// Primera capa; la que cuenta está dentro de routes/users-v2.js (H1: `//users`).
 app.post(['/api/v2/users', '/api/v2/users/bulk'], requireLocalTrust);
 app.use('/api/v2', usersV2Router);
 app.use('/api/v2/eval', createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
