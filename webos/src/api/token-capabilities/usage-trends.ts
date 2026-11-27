@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { getErrorMessage, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
 
 const usageTrendsSchema = z.object({
   period: z.enum(['7d', '30d', '90d']).optional().default('7d'),
@@ -94,6 +94,6 @@ export async function handleUsageTrends(req: IncomingMessage, res: ServerRespons
     });
   } catch (error: unknown) {
     console.error('[TokenRoutes] Usage trends error:', error);
-    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to fetch trends') }, 500);
+    sendJSON(res, { ok: false, error: 'almacén de tendencias no disponible', code: 'TRENDS_STORE_UNAVAILABLE' }, 500);
   }
 }

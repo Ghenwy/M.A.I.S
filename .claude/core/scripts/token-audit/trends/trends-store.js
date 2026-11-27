@@ -32,44 +32,16 @@ const DB_PATH = path.join(DB_DIR, 'token-trends.db');
 // El driver se carga de forma perezosa en la primera operación, no al importar.
 let Database = null;
 
+const {
+  resolvePinnedPackage,
+} = require(path.join(__dirname, '..', '..', '..', '..', '..', 'scripts', 'better-sqlite3-integrity.js'));
+
 /**
- * Ruta exacta del addon que verifica scripts/check-better-sqlite3.mjs.
- * No se deja que `bindings` elija otro .node.
+ * C16/C13/C12: ruta fija bajo getProjectRoot(), integridad del paquete y
+ * de lib/*.js y del .node ANTES de cualquier require.
  */
-const BETTER_SQLITE3_BINDING = 'build/Release/better_sqlite3.node';
-
-const EXPECTED_MAIN = 'lib/index.js';
-
-function normalizePackageMain(main) {
-  return String(main || '').replace(/^\.\//, '').split(path.sep).join('/');
-}
-
 function resolveBetterSqlite3Package() {
-  let pkgJsonPath;
-  try {
-    pkgJsonPath = require.resolve('better-sqlite3/package.json');
-  } catch (e) {
-    throw wrapMissingModuleError(e);
-  }
-  const pkgRoot = path.dirname(pkgJsonPath);
-  const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
-  const main = normalizePackageMain(pkg.main);
-  if (main !== EXPECTED_MAIN) {
-    throw new Error(
-      `better-sqlite3: package.json "main" no es ${EXPECTED_MAIN} (se encontró '${pkg.main}'). Se rechaza el paquete.`
-    );
-  }
-  const nodePath = path.join(pkgRoot, BETTER_SQLITE3_BINDING);
-  if (!fs.existsSync(nodePath)) {
-    throw new Error(
-      `better-sqlite3: no está ${BETTER_SQLITE3_BINDING} en el paquete resuelto (${pkgRoot})`
-    );
-  }
-  return { pkgRoot, entry: path.join(pkgRoot, EXPECTED_MAIN), nodePath };
-}
-
-function resolveBetterSqlite3Binding() {
-  return resolveBetterSqlite3Package().nodePath;
+  return resolvePinnedPackage(getProjectRoot());
 }
 
 function missingModuleName(err) {

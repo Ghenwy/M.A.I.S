@@ -25,6 +25,15 @@
 const { init, saveSnapshot, getTrends, getLatest, getStatsByCategory, cleanup } = require('./trends-store');
 const { aggregate, calculateTrends, categorizeUsage, generateSummary, detectAnomalies } = require('./trends-aggregator');
 
+function sendStoreUnavailable(res, error) {
+  console.error('[trends-api]', error);
+  res.status(500).json({
+    ok: false,
+    error: 'almacén de tendencias no disponible',
+    code: 'TRENDS_STORE_UNAVAILABLE',
+  });
+}
+
 /**
  * Initialize database on startup
  */
@@ -86,11 +95,7 @@ async function createRouter(options = {}) {
         data: snapshots
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -114,11 +119,7 @@ async function createRouter(options = {}) {
         stats
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -143,11 +144,7 @@ async function createRouter(options = {}) {
         data: withSeverity
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -170,12 +167,7 @@ async function createRouter(options = {}) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        status: 'unhealthy',
-        error: error.message,
-        code: 'TRENDS_HEALTH_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -215,11 +207,7 @@ async function createRouter(options = {}) {
         message: 'Snapshot saved successfully'
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -263,11 +251,7 @@ async function createRouter(options = {}) {
         trends: trendAnalysis
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 
@@ -299,11 +283,7 @@ async function createRouter(options = {}) {
         message: `Deleted ${deleted} snapshots older than ${days} days`
       });
     } catch (error) {
-      res.status(500).json({
-        success: false,
-        error: error.message,
-        code: 'TRENDS_API_ERROR'
-      });
+      sendStoreUnavailable(res, error);
     }
   });
 

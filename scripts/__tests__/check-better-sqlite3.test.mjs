@@ -69,23 +69,47 @@ after(() => {
   if (work) fs.rmSync(work, { recursive: true, force: true });
 });
 
-/** Raíz falsa con el check, los hashes y una copia mínima del paquete. */
+/** Raíz falsa con el layout pnpm anclado (C16), el módulo de integridad, ambos manifiestos y una copia del paquete. */
 function makeRoot() {
   const root = path.join(work, `raiz-${++counter}`);
   fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
   fs.copyFileSync(checkScript, path.join(root, 'scripts', 'check-better-sqlite3.mjs'));
+  fs.copyFileSync(
+    path.join(repoRoot, 'scripts', 'better-sqlite3-integrity.js'),
+    path.join(root, 'scripts', 'better-sqlite3-integrity.js'),
+  );
   fs.copyFileSync(path.join(repoRoot, 'scripts', hashFileName), path.join(root, 'scripts', hashFileName));
+  fs.copyFileSync(
+    path.join(repoRoot, 'scripts', 'better-sqlite3-12.11.1.lib.sha256'),
+    path.join(root, 'scripts', 'better-sqlite3-12.11.1.lib.sha256'),
+  );
   fs.writeFileSync(path.join(root, 'package.json'), '{"name":"raiz-test","private":true}\n');
-  fs.mkdirSync(path.join(root, '.claude', 'core'), { recursive: true });
+  fs.mkdirSync(path.join(root, '.claude', 'core', 'node_modules'), { recursive: true });
   fs.writeFileSync(path.join(root, '.claude', 'core', 'package.json'), '{"name":"core-test","private":true}\n');
 
-  const pkg = path.join(root, 'node_modules', 'better-sqlite3');
+  const pkg = path.join(
+    root,
+    'node_modules',
+    '.pnpm',
+    'better-sqlite3@12.11.1',
+    'node_modules',
+    'better-sqlite3',
+  );
   fs.mkdirSync(path.join(pkg, 'build', 'Release'), { recursive: true });
   fs.copyFileSync(path.join(realPkg, 'package.json'), path.join(pkg, 'package.json'));
   fs.cpSync(path.join(realPkg, 'lib'), path.join(pkg, 'lib'), { recursive: true, dereference: true });
   fs.copyFileSync(
     path.join(realPkg, 'build', 'Release', 'better_sqlite3.node'),
     path.join(pkg, 'build', 'Release', 'better_sqlite3.node'),
+  );
+  const coreLink = path.join(root, '.claude', 'core', 'node_modules', 'better-sqlite3');
+  fs.symlinkSync(
+    path.join('..', '..', '..', 'node_modules', '.pnpm', 'better-sqlite3@12.11.1', 'node_modules', 'better-sqlite3'),
+    coreLink,
+  );
+  fs.symlinkSync(
+    path.join('.pnpm', 'better-sqlite3@12.11.1', 'node_modules', 'better-sqlite3'),
+    path.join(root, 'node_modules', 'better-sqlite3'),
   );
   fs.cpSync(realBindings, path.join(root, 'node_modules', 'bindings'), { recursive: true, dereference: true });
   fs.cpSync(realFileUri, path.join(root, 'node_modules', 'file-uri-to-path'), { recursive: true, dereference: true });
@@ -131,7 +155,7 @@ test('instalación buena: sale con 0 y verifica build/Release', () => {
 test('C1: .node trampa en build/Debug/ falla sin cargarlo y dice la ruta', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'build/Debug/better_sqlite3.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /build\/Debug\/better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados|EBADPKG|build\/Debug/);
 });
 
 test('C1: addon válido modificado (otro sha256) en build/Debug/ falla', () => {
@@ -142,37 +166,37 @@ test('C1: addon válido modificado (otro sha256) en build/Debug/ falla', () => {
   fs.appendFileSync(dest, 'MODIFICADO');
   const res = runCheck(ctx);
   assert.notEqual(res.code, 0, `el check debía fallar; stdout=${res.out}`);
-  assert.match(res.err, /build\/Debug\/better_sqlite3\.node/);
+  assert.match(res.err, /binarios \.node inesperados|EBADPKG|build\/Debug/);
 });
 
 test('C1: .node trampa suelto en build/ falla sin cargarlo', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'build/better_sqlite3.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /build\/better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados/);
 });
 
 test('C1: .node trampa en la raíz del paquete falla sin cargarlo', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'better_sqlite3.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados|better_sqlite3\.node/);
 });
 
 test('C1: .node en prebuilds/ falla sin cargarlo', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'prebuilds/linux-x64/better_sqlite3.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /prebuilds\/linux-x64\/better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados/);
 });
 
 test('C1: .node en lib/binding/ falla sin cargarlo', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'lib/binding/node-v137-linux-x64/better_sqlite3.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /lib\/binding\/node-v137-linux-x64\/better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados/);
 });
 
 test('C1: .node con otro nombre en build/Release/ falla', () => {
   const ctx = makeRoot();
   placeTrap(ctx.pkg, 'build/Release/test_extension.node');
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /build\/Release\/test_extension\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados/);
 });
 
 test('C1: enlace simbólico a un directorio con .node falla sin seguirlo ni cargarlo', () => {
@@ -181,7 +205,7 @@ test('C1: enlace simbólico a un directorio con .node falla sin seguirlo ni carg
   fs.mkdirSync(outside, { recursive: true });
   fs.copyFileSync(trapNode, path.join(outside, 'better_sqlite3.node'));
   fs.symlinkSync(outside, path.join(ctx.pkg, 'build', 'Debug'));
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /enlace simbólico.*build\/Debug/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /symlink dentro del paquete/);
 });
 
 test('ya existente: ABI o plataforma sin hash fijado falla cerrado', () => {
@@ -194,17 +218,35 @@ test('ya existente: ABI o plataforma sin hash fijado falla cerrado', () => {
 test('ya existente: falta build/Release/better_sqlite3.node', () => {
   const ctx = makeRoot();
   fs.rmSync(path.join(ctx.pkg, 'build', 'Release', 'better_sqlite3.node'));
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /no está build\/Release\/better_sqlite3\.node/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /binarios \.node inesperados/);
 });
 
 test('ya existente: hash distinto en build/Release falla sin cargarlo', () => {
   const ctx = makeRoot();
   fs.copyFileSync(trapNode, path.join(ctx.pkg, 'build', 'Release', 'better_sqlite3.node'));
-  assertFailsWithoutLoading(ctx, runCheck(ctx), /sha256 de build\/Release\/better_sqlite3\.node no coincide/);
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /sha256 del binario no coincide/);
 });
 
 test('ya existente: artefactos de node-gyp (compilado desde fuente) fallan', () => {
   const ctx = makeRoot();
   fs.writeFileSync(path.join(ctx.pkg, 'build', 'Makefile'), '# node-gyp\n');
   assertFailsWithoutLoading(ctx, runCheck(ctx), /compilado desde fuente/);
+});
+
+test('C12: lib/index.js modificado falla en cerrado sin cargar el addon', () => {
+  const ctx = makeRoot();
+  fs.appendFileSync(path.join(ctx.pkg, 'lib', 'index.js'), '\n/* modificado */\n');
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /lib\/index\.js|EBADLIB|lib\/\*\.js/);
+});
+
+test('C12: fichero añadido en lib/ falla en cerrado sin cargar el addon', () => {
+  const ctx = makeRoot();
+  fs.writeFileSync(path.join(ctx.pkg, 'lib', 'evil-extra.js'), 'module.exports = {};\n');
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /añadidos: lib\/evil-extra\.js|EBADLIB/);
+});
+
+test('C12: fichero quitado de lib/ falla en cerrado sin cargar el addon', () => {
+  const ctx = makeRoot();
+  fs.rmSync(path.join(ctx.pkg, 'lib', 'util.js'));
+  assertFailsWithoutLoading(ctx, runCheck(ctx), /faltantes: lib\/util\.js|EBADLIB/);
 });
