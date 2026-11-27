@@ -88,7 +88,12 @@ function listLibJs(pkgRoot) {
       }
       if (ent.isDirectory()) {
         walk(full);
-      } else if (ent.isFile() && ent.name.endsWith('.js')) {
+      } else {
+        // C19: TODO fichero de lib/ (sin extensión, .json, .cjs, FIFO...)
+        // cuenta; require('./database') carga antes 'lib/database' que 'database.js'.
+        if (!ent.isFile()) {
+          throw integrityError('EBADLIB', 'better-sqlite3: entrada no regular en lib/. Se rechaza.');
+        }
         files.push(path.relative(pkgRoot, full).split(path.sep).join('/'));
       }
     }

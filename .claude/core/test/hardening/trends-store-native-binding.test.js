@@ -170,7 +170,8 @@ test('si el .node existe pero está corrupto, falla en cerrado sin fallback', as
     await assert.rejects(() => store.getLatest(), (err) => {
       const msg = String((err && err.message) || '');
       const stack = String((err && err.stack) || '');
-      assert.match(msg, /sha256 del binario no coincide|EBADBINARY|dlopen|invalid|ELF/i);
+      assert.equal(err.code, 'EBADBINARY');
+      assert.match(msg, /sha256 del binario no coincide/);
       assert.doesNotMatch(`${msg}\n${stack}`, new RegExp(marker));
       return true;
     });
@@ -462,6 +463,145 @@ test('C12: fichero quitado de lib/ falla en cerrado antes del require', async ()
     await assert.rejects(() => store.getLatest(), (err) => {
       assert.equal(err.code, 'EBADLIB');
       assertOurMessage(err, /faltantes: lib\/util\.js/);
+      return true;
+    });
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(fx.work, { recursive: true, force: true });
+  }
+});
+
+
+function plantLibSentinel(pkgRoot, rel, sentinel, label) {
+  const dest = path.join(pkgRoot, rel);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(
+    dest,
+    `'use strict';\nrequire('fs').writeFileSync(${JSON.stringify(sentinel)}, ${JSON.stringify(`${label}\n`)});\n` +
+      'module.exports = {};\n',
+  );
+}
+
+test('C19: lib/database sin extensión falla en cerrado con EBADLIB y no crea centinela', async () => {
+  const fx = makePinnedRepo();
+  const sentinel = path.join(fx.work, 'CENTINELA_C19_DATABASE');
+  plantLibSentinel(fx.pkgRoot, 'lib/database', sentinel, 'lib-sin-ext');
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'EBADLIB');
+      assertOurMessage(err, /lib\/database|lib\/\*\.js/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'lib/database sin extensión llegó a ejecutarse (centinela creado)');
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(fx.work, { recursive: true, force: true });
+  }
+});
+
+test('C19: lib/methods/wrappers sin extensión falla en cerrado con EBADLIB y no crea centinela', async () => {
+  const fx = makePinnedRepo();
+  const sentinel = path.join(fx.work, 'CENTINELA_C19_WRAPPERS');
+  plantLibSentinel(fx.pkgRoot, 'lib/methods/wrappers', sentinel, 'lib-sin-ext-methods');
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'EBADLIB');
+      assertOurMessage(err, /lib\/methods\/wrappers|lib\/\*\.js/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'lib/methods/wrappers sin extensión llegó a ejecutarse (centinela creado)');
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(fx.work, { recursive: true, force: true });
+  }
+});
+
+test('C19: lib/util.json y lib/util.cjs nuevos (caso 44) fallan en cerrado con EBADLIB y no crean centinela', async () => {
+  const fx = makePinnedRepo();
+  const sentinel = path.join(fx.work, 'CENTINELA_C19_CJS');
+  fs.writeFileSync(path.join(fx.pkgRoot, 'lib', 'util.json'), '{"x":1}\n');
+  plantLibSentinel(fx.pkgRoot, 'lib/util.cjs', sentinel, 'lib-cjs');
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'EBADLIB');
+      assertOurMessage(err, /lib\/util\.cjs|lib\/util\.json|lib\/\*\.js/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'lib/util.cjs llegó a ejecutarse (centinela creado)');
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(fx.work, { recursive: true, force: true });
+  }
+});
+
+
+test('C16: un better-sqlite3 falso fuera del repo no se carga y el store falla en cerrado', async () => {
+  const parentDir = fs.mkdtempSync(path.join(os.tmpdir(), 'trends-c16-wrap-'));
+  const fx = makePinnedRepo({ omitLink: true, omitStore: true, baseDir: parentDir });
+  const sentinel = path.join(fx.work, 'CENTINELA_C16_FALSO');
+  const fakePkg = path.join(parentDir, 'node_modules', 'better-sqlite3');
+  fs.mkdirSync(path.join(fakePkg, 'lib'), { recursive: true });
+  fs.mkdirSync(path.join(fakePkg, 'build', 'Release'), { recursive: true });
+  fs.writeFileSync(
+    path.join(fakePkg, 'package.json'),
+    JSON.stringify({ name: 'better-sqlite3', version: '12.11.1', main: 'lib/index.js' }),
+  );
+  fs.writeFileSync(
+    path.join(fakePkg, 'lib', 'index.js'),
+    `'use strict';\nrequire('fs').writeFileSync(${JSON.stringify(sentinel)}, 'falso fuera del repo\\n');\n` +
+      'module.exports = function Fake() { throw new Error("falso"); };\n',
+  );
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'MODULE_NOT_FOUND');
+      assertOurMessage(err, /no está el módulo 'better-sqlite3'/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'el better-sqlite3 falso fuera del repo llegó a ejecutarse (centinela creado)');
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(parentDir, { recursive: true, force: true });
+  }
+});
+
+test('C13/C21: un symlink dentro del paquete se rechaza en ejecución sin cargar el addon', async () => {
+  const fx = makePinnedRepo({
+    mutate({ pkgRoot }) {
+      const outside = path.join(pkgRoot, '..', 'fuera-debug');
+      fs.mkdirSync(outside, { recursive: true });
+      fs.writeFileSync(path.join(outside, 'better_sqlite3.node'), Buffer.from('x'));
+      fs.symlinkSync(outside, path.join(pkgRoot, 'build', 'Debug'));
+    },
+  });
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'EBADPKG');
+      assertOurMessage(err, /symlink dentro del paquete/);
+      return true;
+    });
+  } finally {
+    delete require.cache[fx.storePath];
+    fs.rmSync(fx.work, { recursive: true, force: true });
+  }
+});
+
+test('C13/C21: un .node extra en el paquete se rechaza en ejecución', async () => {
+  const fx = makePinnedRepo({
+    mutate({ pkgRoot }) {
+      fs.mkdirSync(path.join(pkgRoot, 'build', 'Debug'), { recursive: true });
+      fs.writeFileSync(path.join(pkgRoot, 'build', 'Debug', 'better_sqlite3.node'), Buffer.from('x'));
+    },
+  });
+  try {
+    const store = loadFrom(fx.storePath);
+    await assert.rejects(() => store.getLatest(), (err) => {
+      assert.equal(err.code, 'EBADPKG');
+      assertOurMessage(err, /binarios \.node inesperados/);
       return true;
     });
   } finally {

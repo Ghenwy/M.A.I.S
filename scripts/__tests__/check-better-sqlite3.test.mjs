@@ -250,3 +250,41 @@ test('C12: fichero quitado de lib/ falla en cerrado sin cargar el addon', () => 
   fs.rmSync(path.join(ctx.pkg, 'lib', 'util.js'));
   assertFailsWithoutLoading(ctx, runCheck(ctx), /faltantes: lib\/util\.js|EBADLIB/);
 });
+
+function plantLibSentinel(pkg, rel, sentinel, label) {
+  const dest = path.join(pkg, rel);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.writeFileSync(
+    dest,
+    `'use strict';\nrequire('fs').writeFileSync(${JSON.stringify(sentinel)}, ${JSON.stringify(label + '\n')});\n` +
+      'module.exports = {};\n',
+  );
+}
+
+test('C19: lib/database sin extensión falla en cerrado con EBADLIB y no crea centinela', () => {
+  const ctx = makeRoot();
+  const sentinel = path.join(ctx.root, 'CENTINELA_C19_DATABASE');
+  plantLibSentinel(ctx.pkg, 'lib/database', sentinel, 'lib-sin-ext');
+  const res = runCheck({ ...ctx, sentinel });
+  assertFailsWithoutLoading({ ...ctx, sentinel }, res, /EBADLIB|lib\/database/);
+  assert.equal(fs.existsSync(sentinel), false);
+});
+
+test('C19: lib/methods/wrappers sin extensión falla en cerrado con EBADLIB y no crea centinela', () => {
+  const ctx = makeRoot();
+  const sentinel = path.join(ctx.root, 'CENTINELA_C19_WRAPPERS');
+  plantLibSentinel(ctx.pkg, 'lib/methods/wrappers', sentinel, 'lib-sin-ext-methods');
+  const res = runCheck({ ...ctx, sentinel });
+  assertFailsWithoutLoading({ ...ctx, sentinel }, res, /EBADLIB|lib\/methods\/wrappers/);
+  assert.equal(fs.existsSync(sentinel), false);
+});
+
+test('C19: lib/util.json y lib/util.cjs nuevos (caso 44) fallan en cerrado con EBADLIB y no crean centinela', () => {
+  const ctx = makeRoot();
+  const sentinel = path.join(ctx.root, 'CENTINELA_C19_CJS');
+  fs.writeFileSync(path.join(ctx.pkg, 'lib', 'util.json'), '{"x":1}\n');
+  plantLibSentinel(ctx.pkg, 'lib/util.cjs', sentinel, 'lib-cjs');
+  const res = runCheck({ ...ctx, sentinel });
+  assertFailsWithoutLoading({ ...ctx, sentinel }, res, /EBADLIB|lib\/util\.cjs|lib\/util\.json/);
+  assert.equal(fs.existsSync(sentinel), false);
+});
