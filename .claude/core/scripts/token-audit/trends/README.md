@@ -103,7 +103,7 @@ const { createRouter } = require('./trends-api');
 
 const app = express();
 app.use(express.json());
-app.use('/api/token', createRouter({ autoInit: true }));
+app.use('/api/token', await createRouter({ autoInit: true }));
 
 app.listen(3334);
 ```
@@ -111,7 +111,7 @@ app.listen(3334);
 **Standalone Server:**
 ```javascript
 const { createServer } = require('./trends-api');
-const server = createServer({ port: 3334 });
+const server = await createServer({ port: 3334 });
 server.start();
 ```
 
@@ -228,7 +228,7 @@ The trends API can be integrated into WebOS for real-time monitoring:
 ```javascript
 // In WebOS server
 const { createRouter } = require('./trends-api');
-app.use('/api/token', createRouter());
+app.use('/api/token', await createRouter());
 
 // Frontend can fetch trends
 fetch('/api/token/trends?period=7d')

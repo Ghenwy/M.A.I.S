@@ -28,6 +28,16 @@ const storePath = path.join(
 
 const pkgRoot = path.dirname(require.resolve('better-sqlite3/package.json'));
 const expectedBinding = path.join(pkgRoot, 'build', 'Release', 'better_sqlite3.node');
+const officialEntry = path.join(pkgRoot, 'lib', 'index.js');
+
+function isBetterSqlite3Request(request) {
+  if (request === 'better-sqlite3') return true;
+  try {
+    return path.resolve(request) === path.resolve(officialEntry);
+  } catch {
+    return false;
+  }
+}
 
 function fakeBetterSqlite() {
   const calls = [];
@@ -56,7 +66,7 @@ function fakeBetterSqlite() {
 async function withMockedSqlite(fake, fn) {
   const orig = Module._load;
   Module._load = function load(request, parent, isMain) {
-    if (request === 'better-sqlite3') return fake;
+    if (isBetterSqlite3Request(request)) return fake;
     return orig.call(this, request, parent, isMain);
   };
   try {
@@ -116,8 +126,9 @@ test('si el .node existe pero está corrupto, falla en cerrado sin fallback', as
   fs.mkdirSync(path.dirname(nodePath), { recursive: true });
   fs.writeFileSync(
     path.join(fakePkg, 'package.json'),
-    JSON.stringify({ name: 'better-sqlite3', version: '12.11.1' }),
+    JSON.stringify({ name: 'better-sqlite3', version: '12.11.1', main: 'lib/index.js' }),
   );
+  fs.cpSync(path.join(pkgRoot, 'lib'), path.join(fakePkg, 'lib'), { recursive: true, dereference: true });
   fs.writeFileSync(
     nodePath,
     Buffer.concat([
@@ -178,9 +189,18 @@ function moduleNotFound(name) {
 test('si falta el paquete better-sqlite3, falla en cerrado y pide pnpm install', async () => {
   const loaded = [];
   const origLoad = Module._load;
+  const origResolve = Module._resolveFilename;
+  Module._resolveFilename = function resolve(request, parent, isMain, options) {
+    if (request === 'better-sqlite3' || request === 'better-sqlite3/package.json') {
+      throw moduleNotFound('better-sqlite3');
+    }
+    return origResolve.call(this, request, parent, isMain, options);
+  };
   Module._load = function load(request, parent, isMain) {
     loaded.push(request);
-    if (request === 'better-sqlite3') throw moduleNotFound('better-sqlite3');
+    if (request === 'better-sqlite3' || request === 'better-sqlite3/package.json') {
+      throw moduleNotFound('better-sqlite3');
+    }
     return origLoad.call(this, request, parent, isMain);
   };
   try {
@@ -194,6 +214,7 @@ test('si falta el paquete better-sqlite3, falla en cerrado y pide pnpm install',
     assert.equal(loaded.includes('sqlite3'), false, 'sqlite3 no se debe cargar nunca');
   } finally {
     Module._load = origLoad;
+    Module._resolveFilename = origResolve;
     delete require.cache[storePath];
   }
 });
@@ -203,7 +224,9 @@ test('MODULE_NOT_FOUND de una dependencia interna (bindings) falla en cerrado y 
   const origLoad = Module._load;
   Module._load = function load(request, parent, isMain) {
     loaded.push(request);
-    if (request === 'better-sqlite3') throw moduleNotFound('bindings');
+    if (isBetterSqlite3Request(request) || request === 'better-sqlite3') {
+      throw moduleNotFound('bindings');
+    }
     return origLoad.call(this, request, parent, isMain);
   };
   try {
@@ -219,5 +242,139 @@ test('MODULE_NOT_FOUND de una dependencia interna (bindings) falla en cerrado y 
   } finally {
     Module._load = origLoad;
     delete require.cache[storePath];
+  }
+});
+
+
+test('C15: SQLITE_CANTOPEN no se envuelve como fallo de carga del binario', async () => {
+  const { FakeDatabase } = fakeBetterSqlite();
+  const Orig = FakeDatabase;
+  function FakeWithCantOpen(filename, options) {
+    if (filename !== ':memory:') {
+      const err = new Error('unable to open database file');
+      err.code = 'SQLITE_CANTOPEN';
+      throw err;
+    }
+    return Orig.call(this, filename, options);
+  }
+  FakeWithCantOpen.prototype = Orig.prototype;
+  try {
+    await withMockedSqlite(FakeWithCantOpen, async () => {
+      const store = loadFreshStore();
+      await assert.rejects(() => store.getLatest(), (err) => {
+        const msg = String((err && err.message) || '');
+        assert.match(msg, /no se pudo abrir la base de datos en/);
+        assert.match(msg, /token-trends\.db/);
+        assert.doesNotMatch(msg, /no se pudo cargar .*(better_sqlite3\.node|nativeBinding)/);
+        assert.equal(err.code, 'SQLITE_CANTOPEN');
+        return true;
+      });
+    });
+  } finally {
+    delete require.cache[storePath];
+  }
+});
+
+test('un sqlite3 falso en NODE_PATH no se carga y el store falla en cerrado', async () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'trends-fakelite-'));
+  const sentinel = path.join(work, 'CENTINELA_SQLITE3_FALSO');
+  const fakePkg = path.join(work, 'sqlite3');
+  fs.mkdirSync(fakePkg, { recursive: true });
+  fs.writeFileSync(
+    path.join(fakePkg, 'package.json'),
+    JSON.stringify({ name: 'sqlite3', version: '0.0.0', main: 'index.js' }),
+  );
+  fs.writeFileSync(
+    path.join(fakePkg, 'index.js'),
+    `'use strict';\nrequire('fs').writeFileSync(${JSON.stringify(sentinel)}, 'sqlite3 falso cargado\\n');\n` +
+      'module.exports = { Database: function Database() {} };\n',
+  );
+
+  const prevNodePath = process.env.NODE_PATH;
+  const origLoad = Module._load;
+  const origResolve = Module._resolveFilename;
+  process.env.NODE_PATH = work + (prevNodePath ? path.delimiter + prevNodePath : '');
+  Module._initPaths();
+  Module._resolveFilename = function resolve(request, parent, isMain, options) {
+    if (request === 'better-sqlite3' || request === 'better-sqlite3/package.json') {
+      throw moduleNotFound('better-sqlite3');
+    }
+    return origResolve.call(this, request, parent, isMain, options);
+  };
+  Module._load = function load(request, parent, isMain) {
+    if (request === 'better-sqlite3' || request === 'better-sqlite3/package.json') {
+      throw moduleNotFound('better-sqlite3');
+    }
+    return origLoad.call(this, request, parent, isMain);
+  };
+  try {
+    const store = loadFreshStore();
+    await assert.rejects(() => store.getLatest(), (err) => {
+      const msg = String((err && err.message) || '');
+      assert.match(msg, /better-sqlite3/);
+      assert.match(msg, /pnpm install/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'el sqlite3 falso de NODE_PATH llegó a cargarse (centinela creado)');
+  } finally {
+    Module._load = origLoad;
+    Module._resolveFilename = origResolve;
+    if (prevNodePath === undefined) delete process.env.NODE_PATH;
+    else process.env.NODE_PATH = prevNodePath;
+    Module._initPaths();
+    delete require.cache[storePath];
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('un "main" manipulado en package.json de better-sqlite3 no carga otro código; falla en cerrado', async () => {
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'trends-main-'));
+  const sentinel = path.join(work, 'CENTINELA_MAIN_MANIPULADO');
+  const fakePkg = path.join(work, 'better-sqlite3');
+  fs.mkdirSync(path.join(fakePkg, 'build', 'Release'), { recursive: true });
+  fs.writeFileSync(
+    path.join(fakePkg, 'package.json'),
+    JSON.stringify({ name: 'better-sqlite3', version: '12.11.1', main: './evil-main.js' }),
+  );
+  fs.copyFileSync(expectedBinding, path.join(fakePkg, 'build', 'Release', 'better_sqlite3.node'));
+  fs.writeFileSync(
+    path.join(fakePkg, 'evil-main.js'),
+    `'use strict';\nrequire('fs').writeFileSync(${JSON.stringify(sentinel)}, 'main manipulado cargado\\n');\n` +
+      'module.exports = function Fake() { throw new Error("evil main ejecutado"); };\n',
+  );
+
+  const origResolve = Module._resolveFilename;
+  const origLoad = Module._load;
+  const evilMain = path.join(fakePkg, 'evil-main.js');
+  const fakePkgJson = path.join(fakePkg, 'package.json');
+  Module._resolveFilename = function resolve(request, parent, isMain, options) {
+    if (request === 'better-sqlite3/package.json') return fakePkgJson;
+    if (request === 'better-sqlite3') return evilMain;
+    return origResolve.call(this, request, parent, isMain, options);
+  };
+  Module._load = function load(request, parent, isMain) {
+    if (request === 'better-sqlite3') return origLoad.call(this, evilMain, parent, isMain);
+    if (request === 'better-sqlite3/package.json') return origLoad.call(this, fakePkgJson, parent, isMain);
+    return origLoad.call(this, request, parent, isMain);
+  };
+  for (const key of Object.keys(require.cache)) {
+    if (key.includes(`${path.sep}better-sqlite3${path.sep}`) || key.endsWith(`${path.sep}better-sqlite3`)) {
+      delete require.cache[key];
+    }
+  }
+  try {
+    const store = loadFreshStore();
+    await assert.rejects(() => store.getLatest(), (err) => {
+      const msg = String((err && err.message) || '');
+      assert.match(msg, /main/);
+      assert.doesNotMatch(msg, /evil main ejecutado/);
+      return true;
+    });
+    assert.equal(fs.existsSync(sentinel), false, 'el main manipulado llegó a ejecutarse (centinela creado)');
+  } finally {
+    Module._resolveFilename = origResolve;
+    Module._load = origLoad;
+    delete require.cache[storePath];
+    fs.rmSync(work, { recursive: true, force: true });
   }
 });

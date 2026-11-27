@@ -83,7 +83,12 @@ function makeTempPkg(withNode: 'missing' | 'corrupt') {
   const pkgRoot = path.join(work, 'better-sqlite3');
   const nodePath = path.join(pkgRoot, 'build', 'Release', 'better_sqlite3.node');
   fs.mkdirSync(path.dirname(nodePath), { recursive: true });
-  fs.writeFileSync(path.join(pkgRoot, 'package.json'), JSON.stringify({ name: 'better-sqlite3', version: '12.11.1' }));
+  fs.writeFileSync(
+    path.join(pkgRoot, 'package.json'),
+    JSON.stringify({ name: 'better-sqlite3', version: '12.11.1', main: 'lib/index.js' }),
+  );
+  const officialPkg = path.dirname(require.resolve('better-sqlite3/package.json'));
+  fs.cpSync(path.join(officialPkg, 'lib'), path.join(pkgRoot, 'lib'), { recursive: true, dereference: true });
   if (withNode === 'corrupt') {
     fs.writeFileSync(
       nodePath,

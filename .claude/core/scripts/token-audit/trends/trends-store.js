@@ -38,15 +38,38 @@ let Database = null;
  */
 const BETTER_SQLITE3_BINDING = 'build/Release/better_sqlite3.node';
 
-function resolveBetterSqlite3Binding() {
-  const pkgRoot = path.dirname(require.resolve('better-sqlite3/package.json'));
+const EXPECTED_MAIN = 'lib/index.js';
+
+function normalizePackageMain(main) {
+  return String(main || '').replace(/^\.\//, '').split(path.sep).join('/');
+}
+
+function resolveBetterSqlite3Package() {
+  let pkgJsonPath;
+  try {
+    pkgJsonPath = require.resolve('better-sqlite3/package.json');
+  } catch (e) {
+    throw wrapMissingModuleError(e);
+  }
+  const pkgRoot = path.dirname(pkgJsonPath);
+  const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, 'utf8'));
+  const main = normalizePackageMain(pkg.main);
+  if (main !== EXPECTED_MAIN) {
+    throw new Error(
+      `better-sqlite3: package.json "main" no es ${EXPECTED_MAIN} (se encontró '${pkg.main}'). Se rechaza el paquete.`
+    );
+  }
   const nodePath = path.join(pkgRoot, BETTER_SQLITE3_BINDING);
   if (!fs.existsSync(nodePath)) {
     throw new Error(
       `better-sqlite3: no está ${BETTER_SQLITE3_BINDING} en el paquete resuelto (${pkgRoot})`
     );
   }
-  return nodePath;
+  return { pkgRoot, entry: path.join(pkgRoot, EXPECTED_MAIN), nodePath };
+}
+
+function resolveBetterSqlite3Binding() {
+  return resolveBetterSqlite3Package().nodePath;
 }
 
 function missingModuleName(err) {
@@ -57,7 +80,7 @@ function missingModuleName(err) {
 
 function wrapMissingModuleError(err) {
   const missing = missingModuleName(err);
-  if (missing === 'better-sqlite3') {
+  if (missing === 'better-sqlite3' || missing === 'better-sqlite3/package.json') {
     const wrapped = new Error(
       "better-sqlite3: no está el módulo 'better-sqlite3'. Ejecuta pnpm install."
     );
@@ -74,13 +97,46 @@ function wrapMissingModuleError(err) {
   return err;
 }
 
+function errorCode(err) {
+  return err && err.code != null ? String(err.code) : '';
+}
+
+function errorReason(err) {
+  return err && err.message ? String(err.message) : String(err);
+}
+
+function isDatabaseOpenError(err) {
+  const code = errorCode(err);
+  const msg = errorReason(err);
+  // Solo en el constructor: un fallo de abrir la BD, no un dlopen del addon.
+  if (/^SQLITE_(CANTOPEN|NOTADB|IOERR)/.test(code)) return true;
+  if (/unable to open database/i.test(msg)) return true;
+  return false;
+}
+
+function wrapOpenError(dbPath, err) {
+  const prefix = `better-sqlite3: no se pudo abrir la base de datos en ${dbPath}: `;
+  if (err && typeof err.message === 'string' && err.message.startsWith(prefix)) {
+    return err;
+  }
+  const code = errorCode(err);
+  const reason = errorReason(err);
+  const detail = code && !reason.includes(code) ? `${code}: ${reason}` : reason;
+  const wrapped = new Error(prefix + detail);
+  if (code) wrapped.code = code;
+  return wrapped;
+}
+
 function wrapLoadError(nodePath, err) {
+  if (isDatabaseOpenError(err)) {
+    return err;
+  }
   const prefix = `better-sqlite3: no se pudo cargar ${nodePath}: `;
   if (err && typeof err.message === 'string' && err.message.startsWith(prefix)) {
     return err;
   }
-  const code = err && err.code ? String(err.code) : '';
-  const reason = err && err.message ? String(err.message) : String(err);
+  const code = errorCode(err);
+  const reason = errorReason(err);
   const detail = code && !reason.includes(code) ? `${code}: ${reason}` : reason;
   const wrapped = new Error(prefix + detail);
   if (code) wrapped.code = code;
@@ -93,6 +149,9 @@ function withNativeBinding(BetterSqlite, nodePath) {
     try {
       return new BetterSqlite(filename, opts);
     } catch (e) {
+      if (isDatabaseOpenError(e)) {
+        throw wrapOpenError(filename, e);
+      }
       throw wrapLoadError(nodePath, e);
     }
   };
@@ -106,17 +165,19 @@ function withNativeBinding(BetterSqlite, nodePath) {
 function loadDatabase() {
   if (Database) return Database;
 
+  const resolved = resolveBetterSqlite3Package();
   let BetterSqlite;
   try {
-    BetterSqlite = require('better-sqlite3');
+    // Se carga la entrada oficial (lib/index.js), nunca un "main" distinto.
+    BetterSqlite = require(resolved.entry);
   } catch (e) {
     throw wrapMissingModuleError(e);
   }
 
-  // Si el fichero no existe, resolveBetterSqlite3Binding ya falla cerrado.
+  // Si el fichero no existe, resolveBetterSqlite3Package ya falla cerrado.
   // Si existe y la sonda o la carga fallan, withNativeBinding relanza
   // con la ruta y el motivo (mensaje o código de dlopen), sin el contenido.
-  const Bound = withNativeBinding(BetterSqlite, resolveBetterSqlite3Binding());
+  const Bound = withNativeBinding(BetterSqlite, resolved.nodePath);
   const probe = new Bound(':memory:');
   probe.close();
   Database = Bound;

@@ -10,7 +10,7 @@
  *   const express = require('express');
  *   const { createRouter } = require('./trends-api');
  *   const app = express();
- *   app.use('/api/token', createRouter());
+ *   app.use('/api/token', await createRouter());
  *
  * Endpoints:
  *   GET  /api/token/trends?period=7d&category=cascade
@@ -29,12 +29,8 @@ const { aggregate, calculateTrends, categorizeUsage, generateSummary, detectAnom
  * Initialize database on startup
  */
 async function initialize() {
-  try {
-    await init();
-    return { status: 'ok', message: 'Database initialized' };
-  } catch (error) {
-    return { status: 'error', message: error.message };
-  }
+  await init();
+  return { status: 'ok', message: 'Database initialized' };
 }
 
 /**
@@ -42,10 +38,16 @@ async function initialize() {
  *
  * @param {Object} [options] - Configuration options
  * @param {boolean} [options.autoInit=true] - Auto-initialize database
- * @returns {Object} Express router
+ * @returns {Promise<Object>} Express router
  */
-function createRouter(options = {}) {
+async function createRouter(options = {}) {
   const { autoInit = true } = options;
+
+  // Si autoInit está activo, init() debe resolverse ANTES de montar el router.
+  // Un fallo se relanza: no se devuelve un router a medias.
+  if (autoInit) {
+    await initialize();
+  }
 
   // Lazy load Express
   let express, router;
@@ -56,13 +58,6 @@ function createRouter(options = {}) {
     throw new Error(
       'TRENDS-NO-EXPRESS: Express not found. Install: npm install express'
     );
-  }
-
-  // Auto-initialize if enabled
-  if (autoInit) {
-    initialize().catch(err => {
-      console.error('[trends-api] Failed to initialize:', err.message);
-    });
   }
 
   /**
@@ -320,9 +315,9 @@ function createRouter(options = {}) {
  *
  * @param {Object} [options] - Server options
  * @param {number} [options.port=3334] - Port to listen on
- * @returns {Object} Server instance
+ * @returns {Promise<Object>} Server instance
  */
-function createServer(options = {}) {
+async function createServer(options = {}) {
   const { port = 3334 } = options;
 
   let express, http;
@@ -343,8 +338,9 @@ function createServer(options = {}) {
     res.json({ status: 'ok', service: 'token-trends-api', version: '1.0.0' });
   });
 
-  // Mount trends router
-  app.use('/api/token', createRouter({ autoInit: true }));
+  // Mount trends router (createRouter relanza si init() falla; no se monta a medias)
+  const router = await createRouter({ autoInit: true });
+  app.use('/api/token', router);
 
   const server = http.createServer(app);
 
