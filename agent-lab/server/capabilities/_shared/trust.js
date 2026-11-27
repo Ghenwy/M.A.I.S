@@ -61,9 +61,10 @@ function formatOrigin(scheme, host, port) {
 /**
  * R1 (HF-SEC-2b-01b): un origen de configuración tiene que ser exactamente
  * `http(s)://127.0.0.1:<puerto>`, `http(s)://localhost:<puerto>` o
- * `http(s)://[::1]:<puerto>`, con el puerto escrito. Nada de `*`, `null`,
- * nombres de máquina, IP de la LAN, `localhost.`, `0.0.0.0`, rutas, usuario o
- * puerto implícito: con cualquiera de ellos se reabriría el DNS rebinding.
+ * `http(s)://[::1]:<puerto>`, con un puerto entero en decimal entre 1 y 65535. Nada de `*`, `null`,
+ * nombres de máquina, IP de la LAN, `localhost.`, `0.0.0.0`, rutas, usuario,
+ * puerto implícito, puerto 0 o entradas vacías: con cualquiera de ellos se
+ * reabriría el DNS rebinding o se ocultaría un valor inválido.
  */
 export function isValidConfiguredOrigin(value) {
   if (typeof value !== 'string' || !value || value === '*' || value === 'null') return false;
@@ -71,7 +72,10 @@ export function isValidConfiguredOrigin(value) {
     const url = new URL(value);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
     if (!DEFAULT_ORIGIN_HOSTS.includes(url.hostname)) return false;
-    if (url.port === '') return false;
+    // H3: puerto entero en decimal entre 1 y 65535, sin ceros a la izquierda ni signos.
+    if (!/^[1-9][0-9]{0,4}$/.test(url.port)) return false;
+    const port = Number(url.port);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return false;
     return url.origin === value;
   } catch {
     return false;
@@ -79,25 +83,36 @@ export function isValidConfiguredOrigin(value) {
 }
 
 function splitConfiguredOrigins(raw) {
-  return (raw ?? '').split(',').map((item) => item.trim()).filter(Boolean);
+  // H4: si la variable no está definida no hay entradas; si lo está, las
+  // entradas vacías (a,, "a, ,b", ",a" o la cadena vacía) cuentan y son inválidas.
+  if (raw == null) return [];
+  return String(raw).split(',').map((item) => item.trim());
 }
 
 /** Entradas de `AGENT_LAB_ALLOWED_ORIGINS` que no son un origen de loopback válido. */
 export function invalidConfiguredOrigins(raw = process.env[EXTRA_ORIGINS_ENV]) {
+  if (raw == null) return [];
   return splitConfiguredOrigins(raw).filter((entry) => !isValidConfiguredOrigin(entry));
 }
 
 /**
- * R1: se llama al arrancar, antes de `listen`. Con cualquier entrada no válida
- * lanza un error claro y el puerto no llega a abrirse.
+ * R1/R1b: se llama al arrancar, antes de `listen`. Con cualquier entrada no
+ * válida (incluido puerto 0 o una entrada vacía) lanza un error claro y el
+ * puerto no llega a abrirse. H5: el mensaje solo indica cuántos valores se
+ * han rechazado y en qué posiciones (desde 1); nunca incluye el valor.
  */
 export function assertAllowedOriginsConfig(raw = process.env[EXTRA_ORIGINS_ENV]) {
-  const invalid = invalidConfiguredOrigins(raw);
-  if (invalid.length === 0) return;
+  if (raw == null) return;
+  const entries = splitConfiguredOrigins(raw);
+  const invalidPositions = [];
+  for (let i = 0; i < entries.length; i++) {
+    if (!isValidConfiguredOrigin(entries[i])) invalidPositions.push(i + 1);
+  }
+  if (invalidPositions.length === 0) return;
   throw new Error(
     `${EXTRA_ORIGINS_ENV}: solo se admiten orígenes de loopback con puerto explícito ` +
       '(http(s)://127.0.0.1:<puerto>, http(s)://localhost:<puerto>, http(s)://[::1]:<puerto>). ' +
-      `Valores rechazados: ${invalid.map((entry) => JSON.stringify(entry)).join(', ')}. ` +
+      `Se han rechazado ${invalidPositions.length} valor(es) en la(s) posición(es) ${invalidPositions.join(', ')}. ` +
       'agent-lab no arranca.'
   );
 }

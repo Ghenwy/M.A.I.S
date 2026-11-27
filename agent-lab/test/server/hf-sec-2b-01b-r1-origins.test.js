@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * HF-SEC-2b-01b (R1, decisión de Cris): AGENT_LAB_ALLOWED_ORIGINS solo admite
+ * HF-SEC-2b-01b (R1 y R1b H3/H4/H5, decisión de Cris): AGENT_LAB_ALLOWED_ORIGINS solo admite
  * orígenes de loopback con puerto explícito: http(s)://127.0.0.1:<p>,
  * http(s)://localhost:<p> y http(s)://[::1]:<p>.
  * - Cualquier otro valor hace que startAgentLab() lance un error claro SIN
@@ -199,6 +199,175 @@ describe('HF-SEC-2b-01b · R1: AGENT_LAB_ALLOWED_ORIGINS solo loopback con puert
       expect(() => trust.assertAllowedOriginsConfig()).not.toThrow();
     } finally {
       delete process.env[ENV];
+    }
+  });
+});
+
+describe('HF-SEC-2b-01b · R1b: H3 puerto 1-65535, H4 entradas vacías, H5 sin valores en el error', () => {
+  const H3_INVALID = [
+    'http://localhost:0',
+    'http://127.0.0.1:0',
+    'http://[::1]:0',
+    'https://localhost:0',
+    'http://localhost:65536',
+    'http://localhost:+4174',
+    'http://localhost:-1',
+    'http://localhost:080',
+    'http://localhost:00',
+    'http://localhost:01',
+  ];
+  const H4_EMPTY = [
+    'a,',
+    'a, ,b',
+    ',a',
+    '',
+    'http://localhost:4174,',
+    'http://localhost:4174, ,http://127.0.0.1:4174',
+    ',http://localhost:4174',
+  ];
+
+  async function closeIfListening() {
+    if (server?.listening) {
+      server.closeAllConnections?.();
+      await new Promise((r) => server.close(() => r(undefined)));
+    }
+  }
+
+  it.each(H3_INVALID)('H3: rechaza %s', (origin) => {
+    expect(trust.isValidConfiguredOrigin(origin)).toBe(false);
+  });
+
+  it('H3: rechaza http://localhost:0 (puerto 0)', () => {
+    expect(trust.isValidConfiguredOrigin('http://localhost:0')).toBe(false);
+  });
+
+  it('H3: startAgentLab() con http://localhost:0 lanza un error claro y no abre el puerto', async () => {
+    process.env[ENV] = 'http://localhost:0';
+    const before = h.listenCalls.length;
+    try {
+      expect(() => mod.startAgentLab(0)).toThrow(/AGENT_LAB_ALLOWED_ORIGINS/);
+      expect(h.listenCalls.length).toBe(before);
+    } finally {
+      delete process.env[ENV];
+      await closeIfListening();
+    }
+  });
+
+  it('H3: se siguen aceptando localhost y https con puerto explícito en 1-65535', () => {
+    expect(trust.isValidConfiguredOrigin('http://localhost:1')).toBe(true);
+    expect(trust.isValidConfiguredOrigin('http://localhost:65535')).toBe(true);
+    expect(trust.isValidConfiguredOrigin('https://localhost:8443')).toBe(true);
+    expect(trust.isValidConfiguredOrigin('https://127.0.0.1:8443')).toBe(true);
+    expect(trust.isValidConfiguredOrigin('http://[::1]:4174')).toBe(true);
+  });
+
+  it.each(H4_EMPTY)('H4: startAgentLab() con %j lanza un error claro y no abre el puerto', async (value) => {
+    process.env[ENV] = value;
+    const before = h.listenCalls.length;
+    try {
+      expect(() => mod.startAgentLab(0)).toThrow(/AGENT_LAB_ALLOWED_ORIGINS/);
+      expect(h.listenCalls.length).toBe(before);
+    } finally {
+      delete process.env[ENV];
+      await closeIfListening();
+    }
+  });
+
+  it('H4: tests dedicados para "a," y "a, ,b"', () => {
+    process.env[ENV] = 'a,';
+    try {
+      expect(() => trust.assertAllowedOriginsConfig()).toThrow(/AGENT_LAB_ALLOWED_ORIGINS/);
+    } finally {
+      delete process.env[ENV];
+    }
+    process.env[ENV] = 'a, ,b';
+    try {
+      expect(() => trust.assertAllowedOriginsConfig()).toThrow(/AGENT_LAB_ALLOWED_ORIGINS/);
+    } finally {
+      delete process.env[ENV];
+    }
+  });
+
+  it('H4: assertAllowedOriginsConfig() no lanza si la variable no está definida', () => {
+    delete process.env[ENV];
+    expect(() => trust.assertAllowedOriginsConfig()).not.toThrow();
+  });
+
+  it('H4/H5: las posiciones empiezan en 1 y el mensaje no incluye los valores', () => {
+    const casos = [
+      { raw: 'http://localhost:4174,', count: 1, positions: '2' },
+      { raw: 'http://localhost:4174, ,http://127.0.0.1:4174', count: 1, positions: '2' },
+      { raw: ',http://localhost:4174', count: 1, positions: '1' },
+      { raw: 'a, ,b', count: 3, positions: '1, 2, 3' },
+      { raw: '', count: 1, positions: '1' },
+    ];
+    for (const { raw, count, positions } of casos) {
+      process.env[ENV] = raw;
+      try {
+        let thrown;
+        try { trust.assertAllowedOriginsConfig(); } catch (e) { thrown = e; }
+        expect(thrown, `tenía que lanzar con ${JSON.stringify(raw)}`).toBeInstanceOf(Error);
+        const msg = String(thrown.message);
+        expect(msg).toMatch(/AGENT_LAB_ALLOWED_ORIGINS/);
+        expect(msg).toMatch(/rechazado/);
+        expect(msg).toMatch(/posición/);
+        expect(msg).toMatch(new RegExp(String.raw`\b${count}\b`));
+        expect(msg).toMatch(new RegExp(positions.replace(/, /g, String.raw`,\s*`)));
+        if (raw) {
+          expect(msg).not.toContain(raw);
+          for (const parte of raw.split(',').map((s) => s.trim()).filter(Boolean)) {
+            // Letras sueltas como "a" o "b" pueden aparecer en el texto fijo del error.
+            if (parte.length > 2) expect(msg).not.toContain(parte);
+          }
+        }
+      } finally {
+        delete process.env[ENV];
+      }
+    }
+  });
+
+  it('H5: el error de arranque no incluye un valor con pinta de secreto ni parte reconocible, ni en el mensaje ni en stdout/stderr', async () => {
+    const secreto = 'http://ghp_EjemploFalso0123456789abcdefABCDEF@localhost:1';
+    const trozos = [
+      secreto,
+      'ghp_EjemploFalso0123456789abcdefABCDEF',
+      'ghp_EjemploFalso',
+      'EjemploFalso',
+      '0123456789abcdefABCDEF',
+    ];
+    process.env[ENV] = secreto;
+    const capturado = [];
+    const recoger = (...args) => { capturado.push(args.map((a) => (typeof a === 'string' ? a : String(a))).join(' ')); };
+    const spies = ['log', 'error', 'warn', 'info'].map((n) => vi.spyOn(console, n).mockImplementation(recoger));
+    const origOut = process.stdout.write.bind(process.stdout);
+    const origErr = process.stderr.write.bind(process.stderr);
+    process.stdout.write = (chunk) => { capturado.push(String(chunk)); return true; };
+    process.stderr.write = (chunk) => { capturado.push(String(chunk)); return true; };
+    const before = h.listenCalls.length;
+    let thrown;
+    try {
+      try { mod.startAgentLab(0); } catch (e) { thrown = e; }
+      expect(thrown, 'tenía que lanzar').toBeInstanceOf(Error);
+      expect(h.listenCalls.length).toBe(before);
+      const mensaje = String(thrown.message ?? '');
+      const pila = String(thrown.stack ?? '');
+      const todo = [mensaje, pila, ...capturado].join('\n');
+      expect(mensaje).toMatch(/AGENT_LAB_ALLOWED_ORIGINS/);
+      expect(mensaje).toMatch(/rechazado/);
+      expect(mensaje).toMatch(/posición/);
+      expect(mensaje).toMatch(/\b1\b/);
+      for (const trozo of trozos) {
+        expect(mensaje, `el mensaje no debe contener ${trozo}`).not.toContain(trozo);
+        expect(pila, `la pila no debe contener ${trozo}`).not.toContain(trozo);
+        expect(todo, `stdout/stderr no deben contener ${trozo}`).not.toContain(trozo);
+      }
+    } finally {
+      process.stdout.write = origOut;
+      process.stderr.write = origErr;
+      for (const s of spies) s.mockRestore();
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      delete process.env[ENV];
+      await closeIfListening();
     }
   });
 });
