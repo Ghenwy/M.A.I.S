@@ -7,9 +7,12 @@
  * `bindings` y `file-uri-to-path`. Después ejecuta el check con Node y mira
  * el código de salida y la salida de error.
  *
- * Los binarios «trampa» son librerías compartidas con un constructor que, si
- * llegaran a cargarse con dlopen, escribirían un fichero centinela. Así se
- * demuestra que el check falla SIN cargar el binario no verificado.
+ * Los binarios «trampa» son librerías compartidas (cc -shared -fPIC) con un
+ * constructor que, si llegaran a cargarse con dlopen, escribirían un fichero
+ * centinela. Así se demuestra que el check falla SIN cargar el binario no
+ * verificado. En CI no hace falta apt: ubuntu-latest (imagen oficial de
+ * GitHub) trae gcc/g++/make y `cc` apunta a gcc. Si `cc` no está, el
+ * before() falla con un mensaje claro; no se saltan casos.
  *
  * No arranca webos, agent-lab ni Vite. Ejecutar con: node --test scripts/__tests__/
  */
@@ -49,7 +52,17 @@ before(() => {
       '}\n',
   );
   trapNode = path.join(work, 'trampa.node');
-  execFileSync('cc', ['-shared', '-fPIC', '-o', trapNode, src]);
+  try {
+    execFileSync('cc', ['-shared', '-fPIC', '-o', trapNode, src]);
+  } catch (err) {
+    const detail = err.stderr || err.message || err;
+    throw new Error(
+      'test:check-better-sqlite3 necesita cc/gcc para compilar los .so trampa. ' +
+        'En ubuntu-latest (imagen oficial de GitHub) vienen gcc, g++ y make; ' +
+        'cc apunta a gcc y no hace falta instalar paquetes. ' +
+        `No se encontró o falló: ${detail}`,
+    );
+  }
 });
 
 after(() => {

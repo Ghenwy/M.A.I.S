@@ -45,6 +45,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run unit tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
         run: |
@@ -90,6 +91,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
@@ -142,6 +144,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run webos svelte-check
         run: pnpm run check
@@ -174,6 +177,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run agent-lab check
         run: pnpm run check
@@ -206,6 +210,7 @@ jobs:
         run: |
           pnpm run check:node-pty
           pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps chromium
