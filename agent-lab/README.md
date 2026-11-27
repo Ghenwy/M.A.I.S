@@ -47,9 +47,14 @@ agent-lab/
 
 ## Local trust (HF-SEC-2b-01b)
 
-The Express server listens **only on `127.0.0.1`**. The WebSocket terminal
-(`/ws/terminal`) and the privileged POST routes (`eval/run`, `rsi/run`,
-`rsi/patch/review`, `pipeline/run`, `benchmark/real`, `oauth/*`) accept a request
+The Express server listens **only on `127.0.0.1`**. Every route (API, SSE
+`/api/events`, reports, history, users, health and the static UI in `dist/`)
+requires an exact `Host` of this server (`127.0.0.1:<port>`, `localhost:<port>`
+or `[::1]:<port>`, plus the hosts of `AGENT_LAB_ALLOWED_ORIGINS`); any other
+`Host` gets 403. The WebSocket terminal (`/ws/terminal`) and the privileged POST
+routes (`eval/run`, `rsi/run`, `rsi/patch/review`, `pipeline/run`,
+`benchmark/real`, `oauth/*`, `POST /api/v2/users` and `/api/v2/users/bulk`)
+accept a request
 only when it arrives over loopback and either:
 
 - carries the **exact** `Origin` of this server (scheme + host + real listening

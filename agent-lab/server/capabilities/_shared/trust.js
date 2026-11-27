@@ -132,6 +132,13 @@ export function hasValidLocalToken(req) {
   return timingSafeEqual(sha256(received), sha256(expected));
 }
 
+/** `true` si el `Host` es exactamente el de uno de los orígenes de confianza. */
+export function hasExactHost(req) {
+  const host = singleHeader(req, 'host');
+  if (!host || typeof host !== 'string') return false;
+  return trustedHosts(getTrustedOrigins(req)).has(host.toLowerCase());
+}
+
 /**
  * @returns {{ ok: true, via: 'origin' | 'local-token' } | { ok: false, status: 401 | 403, code: string }}
  */
@@ -140,11 +147,10 @@ export function evaluateLocalTrust(req) {
     return { ok: false, status: 403, code: 'remote_not_allowed' };
   }
 
-  const origins = getTrustedOrigins(req);
-  const host = singleHeader(req, 'host');
-  if (!host || typeof host !== 'string' || !trustedHosts(origins).has(host.toLowerCase())) {
+  if (!hasExactHost(req)) {
     return { ok: false, status: 403, code: 'host_not_allowed' };
   }
+  const origins = getTrustedOrigins(req);
 
   const origin = singleHeader(req, 'origin');
   if (origin !== undefined) {
@@ -168,6 +174,35 @@ export function getAllowedCorsOrigin(req) {
   const decision = evaluateLocalTrust(req);
   if (!decision.ok || decision.via !== 'origin') return null;
   return singleHeader(req, 'origin');
+}
+
+/**
+ * Middleware global (HF-SEC-2b-01b, punto 2): Host exacto en TODAS las rutas
+ * (API, SSE, estáticos). Con un Host ajeno, 403 y no se ejecuta nada más
+ * (protege también los GET de solo lectura frente a DNS rebinding).
+ */
+export function exactHostMiddleware(req, res, next) {
+  if (hasExactHost(req)) {
+    next();
+    return;
+  }
+  res.status(403).json({
+    ok: false,
+    error: { code: 'HOST_NOT_ALLOWED', reason: 'host_not_allowed', message: 'Host not allowed' },
+  });
+}
+
+/** Middleware de Express para rutas que cambian estado: 401/403 sin ejecutar el manejador. */
+export function requireLocalTrust(req, res, next) {
+  const decision = evaluateLocalTrust(req);
+  if (decision.ok) {
+    next();
+    return;
+  }
+  res.status(decision.status).json({
+    ok: false,
+    error: { code: 'POLICY_DENIED', reason: decision.code, message: 'Privileged endpoint restricted to trusted local requests' },
+  });
 }
 
 /** Middleware CORS: ACAO (= el Origin recibido, con `Vary: Origin`) solo para un Origin exacto. */

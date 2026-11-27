@@ -37,9 +37,16 @@ import { mountStaticApp } from './server/capabilities/static-app/router.js';
 import { createTerminalGateway } from './server/capabilities/terminal-gateway/gateway.js';
 import { deprecationMiddleware } from './server/middleware/deprecation.js';
 import { createOAuthApiRouter } from './server/capabilities/oauth-api/router.js';
-import { LISTEN_HOST, trustedCorsMiddleware } from './server/capabilities/_shared/trust.js';
+import {
+  LISTEN_HOST,
+  exactHostMiddleware,
+  requireLocalTrust,
+  trustedCorsMiddleware,
+} from './server/capabilities/_shared/trust.js';
 
 const app = express();
+// HF-SEC-2b-01b: Host exacto en todas las rutas (API, SSE y estáticos).
+app.use(exactHostMiddleware);
 // HF-SEC-2b-01b: ACAO solo para el Origin exacto del propio servidor.
 app.use(trustedCorsMiddleware);
 app.use(express.json());
@@ -51,6 +58,8 @@ const eventsGateway = createEventsGateway(terminalGateway.broadcastTerminal);
 // v2 routes — current stable surface (no deprecation headers)
 // ---------------------------------------------------------------------------
 app.use('/api/v2/oauth', createOAuthApiRouter());
+// HF-SEC-2b-01b: crear usuarios pasa por la guardia local (Origin exacto o token).
+app.post(['/api/v2/users', '/api/v2/users/bulk'], requireLocalTrust);
 app.use('/api/v2', usersV2Router);
 app.use('/api/v2/eval', createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
 app.use('/api/v2/rsi', createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
