@@ -1,6 +1,6 @@
 import os from 'os';
 import { WebSocketServer } from 'ws';
-import { isTrustedLocalRequest } from '../_shared/context.js';
+import { verifyWebSocketClient, withoutLocalToken } from '../_shared/trust.js';
 
 export function createTerminalGateway(cleanEnv) {
   const wsTerminalClients = new Set();
@@ -17,10 +17,9 @@ export function createTerminalGateway(cleanEnv) {
     const wss = new WebSocketServer({
       server,
       path: '/ws/terminal',
-      verifyClient: (info, cb) => {
-        const trusted = isTrustedLocalRequest(info.req);
-        cb(trusted, trusted ? 200 : 403, trusted ? 'OK' : 'Trusted local requests only');
-      },
+      // HF-SEC-2b-01b: Origin exacto o, sin Origin, token local; si no, 403
+      // antes de crear nada.
+      verifyClient: verifyWebSocketClient,
     });
     wss.on('connection', async (ws) => {
       wsTerminalClients.add(ws);
@@ -35,7 +34,7 @@ export function createTerminalGateway(cleanEnv) {
           rows: 24,
           cwd: os.homedir(),
           env: {
-            ...cleanEnv,
+            ...withoutLocalToken(cleanEnv),
             TERM: 'xterm-256color',
             COLORTERM: 'truecolor',
           },

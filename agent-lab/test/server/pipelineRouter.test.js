@@ -6,7 +6,9 @@ import { createPipelineRouter } from '../../server/capabilities/pipeline-api/rou
 
 async function requestJson(server, path, options = {}) {
   const address = server.address();
-  const res = await fetch(`http://127.0.0.1:${address.port}${path}`, options);
+  // HF-SEC-2b-01b: Origin exacto del propio servidor.
+  const headers = { Origin: `http://127.0.0.1:${address.port}`, ...(options.headers || {}) };
+  const res = await fetch(`http://127.0.0.1:${address.port}${path}`, { ...options, headers });
   return { status: res.status, body: await res.json() };
 }
 

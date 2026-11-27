@@ -48,7 +48,10 @@ async function startServer(app) {
 
 async function request(server, path, options = {}) {
   const { port } = server.address();
-  const res = await fetch(`http://127.0.0.1:${port}${path}`, options);
+  // HF-SEC-2b-01b: las rutas privilegiadas exigen el Origin exacto del propio
+  // servidor (lo que envía el navegador desde la UI servida en ese puerto).
+  const headers = { Origin: `http://127.0.0.1:${port}`, ...(options.headers || {}) };
+  const res = await fetch(`http://127.0.0.1:${port}${path}`, { ...options, headers });
   const body = await res.json();
   return { status: res.status, body };
 }

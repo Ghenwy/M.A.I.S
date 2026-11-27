@@ -45,6 +45,29 @@ agent-lab/
 | 4174 | Vite dev server (Svelte UI) | HTTP |
 | 4175 | Express API server | HTTP + SSE + WebSocket |
 
+## Local trust (HF-SEC-2b-01b)
+
+The Express server listens **only on `127.0.0.1`**. The WebSocket terminal
+(`/ws/terminal`) and the privileged POST routes (`eval/run`, `rsi/run`,
+`rsi/patch/review`, `pipeline/run`, `benchmark/real`, `oauth/*`) accept a request
+only when it arrives over loopback and either:
+
+- carries the **exact** `Origin` of this server (scheme + host + real listening
+  port, e.g. `http://127.0.0.1:4175` or `http://localhost:4175`) and a matching
+  `Host`, or
+- carries **no** `Origin` and the local token in `X-API-Key`, equal to
+  `AGENT_LAB_API_KEY` (at least 32 characters). If `AGENT_LAB_API_KEY` is not
+  set, nothing gets in without an `Origin`.
+
+A foreign `Origin` is rejected with 403 even with a valid token.
+`X-Forwarded-For` is ignored. `Access-Control-Allow-Origin` is only sent back
+for an exact trusted `Origin`. The local token is never passed to the shell or
+to child processes.
+
+Using the Vite dev server on 4174 (proxy to 4175) needs its origin to be allowed
+explicitly, for example `AGENT_LAB_ALLOWED_ORIGINS=http://localhost:4174`
+(comma-separated exact origins; `*` and `null` are ignored).
+
 ## API Endpoints
 
 | Method | Path | Purpose |
