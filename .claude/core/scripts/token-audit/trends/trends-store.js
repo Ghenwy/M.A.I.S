@@ -28,11 +28,9 @@ const { ensureDir } = require('../../shared/file-utils');
 // Database path
 const DB_DIR = path.join(getProjectRoot(), '.claude', 'Framework', 'data');
 const DB_PATH = path.join(DB_DIR, 'token-trends.db');
-const MEMORY_SENTINEL = 'memory-fallback';
 
-// SQLite will be loaded lazily
+// El driver se carga de forma perezosa en la primera operación, no al importar.
 let Database = null;
-let memoryStore = [];
 
 /**
  * Ruta exacta del addon que verifica scripts/check-better-sqlite3.mjs.
@@ -51,12 +49,29 @@ function resolveBetterSqlite3Binding() {
   return nodePath;
 }
 
-function isMissingBetterSqlite3(err) {
-  return Boolean(
-    err &&
-      err.code === 'MODULE_NOT_FOUND' &&
-      /Cannot find module 'better-sqlite3'/.test(String(err.message || '')),
-  );
+function missingModuleName(err) {
+  const msg = String((err && err.message) || '');
+  const match = msg.match(/Cannot find module '([^']+)'/);
+  return match ? match[1] : null;
+}
+
+function wrapMissingModuleError(err) {
+  const missing = missingModuleName(err);
+  if (missing === 'better-sqlite3') {
+    const wrapped = new Error(
+      "better-sqlite3: no está el módulo 'better-sqlite3'. Ejecuta pnpm install."
+    );
+    wrapped.code = 'MODULE_NOT_FOUND';
+    return wrapped;
+  }
+  if (missing) {
+    const wrapped = new Error(
+      `better-sqlite3: falta la dependencia interna '${missing}'. Ejecuta pnpm install.`
+    );
+    wrapped.code = 'MODULE_NOT_FOUND';
+    return wrapped;
+  }
+  return err;
 }
 
 function wrapLoadError(nodePath, err) {
@@ -83,16 +98,10 @@ function withNativeBinding(BetterSqlite, nodePath) {
   };
 }
 
-function fallbackDriver() {
-  try {
-    return require('sqlite3');
-  } catch (e2) {
-    return MEMORY_SENTINEL;
-  }
-}
-
 /**
- * Load better-sqlite3 if available, otherwise sqlite3
+ * Carga better-sqlite3 en la primera operación (init, saveSnapshot,
+ * getTrends, getLatest, getStatsByCategory, cleanup). Importar el
+ * módulo no carga el driver. Sin fallback a sqlite3 ni a memoria.
  */
 function loadDatabase() {
   if (Database) return Database;
@@ -101,12 +110,7 @@ function loadDatabase() {
   try {
     BetterSqlite = require('better-sqlite3');
   } catch (e) {
-    // Fallback solo si el paquete better-sqlite3 no está instalado.
-    // Si el .node existe y no carga, se falla en cerrado: sin sqlite3,
-    // sin memoria, sin modo degradado ni aviso.
-    if (!isMissingBetterSqlite3(e)) throw e;
-    Database = fallbackDriver();
-    return Database;
+    throw wrapMissingModuleError(e);
   }
 
   // Si el fichero no existe, resolveBetterSqlite3Binding ya falla cerrado.
@@ -119,21 +123,6 @@ function loadDatabase() {
   return Database;
 }
 
-function isMemoryDriver(Driver) {
-  return Driver === MEMORY_SENTINEL;
-}
-
-function normalizeSnapshot(snapshot, id = memoryStore.length + 1) {
-  return {
-    id,
-    timestamp: snapshot.timestamp || new Date().toISOString(),
-    category: snapshot.category,
-    tokens: snapshot.tokens,
-    files_count: snapshot.files_count ?? null,
-    metadata: snapshot.metadata ?? null
-  };
-}
-
 /**
  * Initialize database and create schema if not exists
  *
@@ -143,70 +132,29 @@ async function init() {
   ensureDir(DB_DIR);
 
   const Driver = loadDatabase();
-  if (isMemoryDriver(Driver)) {
-    memoryStore = [];
-    return;
-  }
+  const connection = new Driver(DB_PATH);
 
-  // Detect driver type: better-sqlite3 has default export, sqlite3 does not
-  const isBetterSqlite = typeof Driver === 'function';
+  connection.pragma('journal_mode = WAL');
+  connection.pragma('synchronous = NORMAL');
 
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH);
+  connection.exec(`
+    CREATE TABLE IF NOT EXISTS token_usage (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+      category TEXT NOT NULL,
+      tokens INTEGER NOT NULL,
+      files_count INTEGER,
+      metadata JSON
+    );
 
-    connection.pragma('journal_mode = WAL');
-    connection.pragma('synchronous = NORMAL');
+    CREATE INDEX IF NOT EXISTS idx_token_usage_timestamp
+      ON token_usage(timestamp);
 
-    connection.exec(`
-      CREATE TABLE IF NOT EXISTS token_usage (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-        category TEXT NOT NULL,
-        tokens INTEGER NOT NULL,
-        files_count INTEGER,
-        metadata JSON
-      );
+    CREATE INDEX IF NOT EXISTS idx_token_usage_category
+      ON token_usage(category);
+  `);
 
-      CREATE INDEX IF NOT EXISTS idx_token_usage_timestamp
-        ON token_usage(timestamp);
-
-      CREATE INDEX IF NOT EXISTS idx_token_usage_category
-        ON token_usage(category);
-    `);
-
-    connection.close();
-  } else {
-    // sqlite3 (async API)
-    await new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH, (err) => {
-        if (err) return reject(err);
-
-        connection.run('PRAGMA journal_mode = WAL');
-        connection.run('PRAGMA synchronous = NORMAL');
-
-        connection.exec(`
-          CREATE TABLE IF NOT EXISTS token_usage (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
-            category TEXT NOT NULL,
-            tokens INTEGER NOT NULL,
-            files_count INTEGER,
-            metadata JSON
-          );
-
-          CREATE INDEX IF NOT EXISTS idx_token_usage_timestamp
-            ON token_usage(timestamp);
-
-          CREATE INDEX IF NOT EXISTS idx_token_usage_category
-            ON token_usage(category);
-        `, (err) => {
-          if (err) return reject(err);
-          connection.close(resolve);
-        });
-      });
-    });
-  }
+  connection.close();
 }
 
 /**
@@ -228,42 +176,15 @@ async function saveSnapshot(data) {
 
   const Driver = loadDatabase();
   const metadataJson = metadata ? JSON.stringify(metadata) : null;
-  if (isMemoryDriver(Driver)) {
-    const row = normalizeSnapshot({ category, tokens, files_count, metadata });
-    memoryStore.push(row);
-    return row.id;
-  }
+  const connection = new Driver(DB_PATH);
+  const stmt = connection.prepare(`
+    INSERT INTO token_usage (category, tokens, files_count, metadata)
+    VALUES (?, ?, ?, ?)
+  `);
 
-  // Detect driver type
-  const isBetterSqlite = typeof Driver === 'function';
-
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH);
-    const stmt = connection.prepare(`
-      INSERT INTO token_usage (category, tokens, files_count, metadata)
-      VALUES (?, ?, ?, ?)
-    `);
-
-    const result = stmt.run(category, tokens, files_count, metadataJson);
-    connection.close();
-    return result.lastInsertRowid;
-  } else {
-    // sqlite3 (async API)
-    return new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH);
-
-      connection.run(
-        `INSERT INTO token_usage (category, tokens, files_count, metadata)
-         VALUES (?, ?, ?, ?)`,
-        [category, tokens, files_count, metadataJson],
-        function(err) {
-          if (err) return reject(err);
-          connection.close(() => resolve(this.lastID));
-        }
-      );
-    });
-  }
+  const result = stmt.run(category, tokens, files_count, metadataJson);
+  connection.close();
+  return result.lastInsertRowid;
 }
 
 /**
@@ -275,14 +196,6 @@ async function saveSnapshot(data) {
  */
 async function getTrends(period, category) {
   const Driver = loadDatabase();
-  if (isMemoryDriver(Driver)) {
-    const periodMap = { '7d': 7, '30d': 30, '90d': 90, all: 0 };
-    const days = periodMap[period] ?? 7;
-    const minTimestamp = days > 0 ? Date.now() - (days * 24 * 60 * 60 * 1000) : 0;
-    return memoryStore
-      .filter((row) => (!category || row.category === category) && new Date(row.timestamp).getTime() > minTimestamp)
-      .sort((a, b) => a.timestamp.localeCompare(b.timestamp));
-  }
 
   const periodMap = {
     '7d': 7,
@@ -295,9 +208,6 @@ async function getTrends(period, category) {
   const timestampFilter = days > 0
     ? `datetime('now', '-${days} days')`
     : 'datetime(0)';
-
-  const categoryFilter = category ? 'WHERE category = ?' : '';
-  const params = category ? [category] : [];
 
   const query = `
     SELECT
@@ -313,25 +223,11 @@ async function getTrends(period, category) {
     ORDER BY timestamp ASC
   `;
 
-  const isBetterSqlite = typeof Driver === 'function';
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH, { readonly: true });
-    const stmt = connection.prepare(query);
-    const rows = category ? stmt.all(category) : stmt.all();
-    connection.close();
-    return rows;
-  } else {
-    // sqlite3 (async API)
-    return new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH, { readonly: true });
-
-      connection.all(query, params, (err, rows) => {
-        if (err) return reject(err);
-        connection.close(() => resolve(rows));
-      });
-    });
-  }
+  const connection = new Driver(DB_PATH, { readonly: true });
+  const stmt = connection.prepare(query);
+  const rows = category ? stmt.all(category) : stmt.all();
+  connection.close();
+  return rows;
 }
 
 /**
@@ -341,16 +237,6 @@ async function getTrends(period, category) {
  */
 async function getLatest() {
   const Driver = loadDatabase();
-  if (isMemoryDriver(Driver)) {
-    const latestByCategory = new Map();
-    for (const row of memoryStore) {
-      const current = latestByCategory.get(row.category);
-      if (!current || row.id > current.id) {
-        latestByCategory.set(row.category, row);
-      }
-    }
-    return [...latestByCategory.values()].sort((a, b) => a.category.localeCompare(b.category));
-  }
 
   const query = `
     SELECT
@@ -369,25 +255,11 @@ async function getLatest() {
     ORDER BY t1.category ASC
   `;
 
-  const isBetterSqlite = typeof Driver === 'function';
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH, { readonly: true });
-    const stmt = connection.prepare(query);
-    const rows = stmt.all();
-    connection.close();
-    return rows;
-  } else {
-    // sqlite3 (async API)
-    return new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH, { readonly: true });
-
-      connection.all(query, [], (err, rows) => {
-        if (err) return reject(err);
-        connection.close(() => resolve(rows));
-      });
-    });
-  }
+  const connection = new Driver(DB_PATH, { readonly: true });
+  const stmt = connection.prepare(query);
+  const rows = stmt.all();
+  connection.close();
+  return rows;
 }
 
 /**
@@ -398,41 +270,6 @@ async function getLatest() {
  */
 async function getStatsByCategory(period) {
   const Driver = loadDatabase();
-  if (isMemoryDriver(Driver)) {
-    const trends = await getTrends(period);
-    const grouped = new Map();
-    for (const row of trends) {
-      const current = grouped.get(row.category) ?? {
-        category: row.category,
-        snapshots: 0,
-        total_tokens: 0,
-        min_tokens: row.tokens,
-        max_tokens: row.tokens,
-        total_files_count: 0,
-        files_count_entries: 0
-      };
-      current.snapshots += 1;
-      current.total_tokens += row.tokens;
-      current.min_tokens = Math.min(current.min_tokens, row.tokens);
-      current.max_tokens = Math.max(current.max_tokens, row.tokens);
-      if (typeof row.files_count === 'number') {
-        current.total_files_count += row.files_count;
-        current.files_count_entries += 1;
-      }
-      grouped.set(row.category, current);
-    }
-    return [...grouped.values()]
-      .map((row) => ({
-        category: row.category,
-        snapshots: row.snapshots,
-        total_tokens: row.total_tokens,
-        avg_tokens: row.snapshots > 0 ? row.total_tokens / row.snapshots : 0,
-        min_tokens: row.min_tokens,
-        max_tokens: row.max_tokens,
-        avg_files_count: row.files_count_entries > 0 ? row.total_files_count / row.files_count_entries : null
-      }))
-      .sort((a, b) => a.category.localeCompare(b.category));
-  }
 
   const periodMap = {
     '7d': 7,
@@ -461,25 +298,11 @@ async function getStatsByCategory(period) {
     ORDER BY category ASC
   `;
 
-  const isBetterSqlite = typeof Driver === 'function';
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH, { readonly: true });
-    const stmt = connection.prepare(query);
-    const rows = stmt.all();
-    connection.close();
-    return rows;
-  } else {
-    // sqlite3 (async API)
-    return new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH, { readonly: true });
-
-      connection.all(query, [], (err, rows) => {
-        if (err) return reject(err);
-        connection.close(() => resolve(rows));
-      });
-    });
-  }
+  const connection = new Driver(DB_PATH, { readonly: true });
+  const stmt = connection.prepare(query);
+  const rows = stmt.all();
+  connection.close();
+  return rows;
 }
 
 /**
@@ -490,37 +313,17 @@ async function getStatsByCategory(period) {
  */
 async function cleanup(days = 90) {
   const Driver = loadDatabase();
-  if (isMemoryDriver(Driver)) {
-    const threshold = Date.now() - (days * 24 * 60 * 60 * 1000);
-    const before = memoryStore.length;
-    memoryStore = memoryStore.filter((row) => new Date(row.timestamp).getTime() >= threshold);
-    return before - memoryStore.length;
-  }
 
   const query = `
     DELETE FROM token_usage
     WHERE timestamp < datetime('now', '-${days} days')
   `;
 
-  const isBetterSqlite = typeof Driver === 'function';
-  if (isBetterSqlite) {
-    // better-sqlite3
-    const connection = new Driver(DB_PATH);
-    const stmt = connection.prepare(query);
-    const result = stmt.run();
-    connection.close();
-    return result.changes;
-  } else {
-    // sqlite3 (async API)
-    return new Promise((resolve, reject) => {
-      const connection = new Driver.Database(DB_PATH);
-
-      connection.run(query, [], function(err) {
-        if (err) return reject(err);
-        connection.close(() => resolve(this.changes));
-      });
-    });
-  }
+  const connection = new Driver(DB_PATH);
+  const stmt = connection.prepare(query);
+  const result = stmt.run();
+  connection.close();
+  return result.changes;
 }
 
 module.exports = {

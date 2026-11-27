@@ -168,3 +168,56 @@ test('si el .node existe pero está corrupto, falla en cerrado sin fallback', as
     fs.rmSync(work, { recursive: true, force: true });
   }
 });
+
+function moduleNotFound(name) {
+  const err = new Error(`Cannot find module '${name}'`);
+  err.code = 'MODULE_NOT_FOUND';
+  return err;
+}
+
+test('si falta el paquete better-sqlite3, falla en cerrado y pide pnpm install', async () => {
+  const loaded = [];
+  const origLoad = Module._load;
+  Module._load = function load(request, parent, isMain) {
+    loaded.push(request);
+    if (request === 'better-sqlite3') throw moduleNotFound('better-sqlite3');
+    return origLoad.call(this, request, parent, isMain);
+  };
+  try {
+    const store = loadFreshStore();
+    await assert.rejects(() => store.getLatest(), (err) => {
+      const msg = String((err && err.message) || '');
+      assert.match(msg, /better-sqlite3/);
+      assert.match(msg, /pnpm install/);
+      return true;
+    });
+    assert.equal(loaded.includes('sqlite3'), false, 'sqlite3 no se debe cargar nunca');
+  } finally {
+    Module._load = origLoad;
+    delete require.cache[storePath];
+  }
+});
+
+test('MODULE_NOT_FOUND de una dependencia interna (bindings) falla en cerrado y no se confunde con el paquete', async () => {
+  const loaded = [];
+  const origLoad = Module._load;
+  Module._load = function load(request, parent, isMain) {
+    loaded.push(request);
+    if (request === 'better-sqlite3') throw moduleNotFound('bindings');
+    return origLoad.call(this, request, parent, isMain);
+  };
+  try {
+    const store = loadFreshStore();
+    await assert.rejects(() => store.getLatest(), (err) => {
+      const msg = String((err && err.message) || '');
+      assert.match(msg, /bindings/);
+      assert.match(msg, /dependencia interna/);
+      assert.doesNotMatch(msg, /no está el módulo 'better-sqlite3'/);
+      return true;
+    });
+    assert.equal(loaded.includes('sqlite3'), false, 'sqlite3 no se debe cargar nunca');
+  } finally {
+    Module._load = origLoad;
+    delete require.cache[storePath];
+  }
+});
