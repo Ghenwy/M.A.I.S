@@ -15,8 +15,11 @@ NC='\033[0m' # No Color
 
 # W.1.0a (AM-54): sin Origin, la API exige el token local en X-API-Key.
 # Debe ser el mismo WEBOS_API_KEY con el que se arrancó `vite dev`
-# (>= 32 caracteres; ver webos/docs/seguridad-api-local.md). Nunca se imprime.
-if [ -z "${WEBOS_API_KEY:-}" ]; then
+# (>= 32 caracteres; ver webos/docs/seguridad-api-local.md). Nunca se imprime,
+# tampoco con `bash -x` o `set -x` heredado (QA-W10a-01): ningún comando que se
+# pueda trazar expande el valor. Aquí solo se expande "x" o la longitud, y
+# api_key_header apaga xtrace antes de usarlo.
+if [ -z "${WEBOS_API_KEY:+x}" ]; then
     echo -e "${RED}ERROR${NC}: falta la variable WEBOS_API_KEY." >&2
     echo "  Exporta el mismo token con el que arrancaste vite dev, por ejemplo:" >&2
     echo '    export WEBOS_API_KEY="$(openssl rand -hex 32)"   # antes de arrancar vite dev' >&2
@@ -29,8 +32,11 @@ if [ "${#WEBOS_API_KEY}" -lt 32 ]; then
 fi
 
 # La cabecera se pasa a curl por un descriptor (printf es interno de bash), así
-# el token no aparece en la línea de órdenes visible en `ps`.
+# el token no aparece en la línea de órdenes visible en `ps`. xtrace se apaga
+# solo dentro de la función (`local -` restaura las opciones al salir) y sin
+# trazar el propio `set +x`, para que el printf no muestre el valor.
 api_key_header() {
+    { local -; set +x; } 2>/dev/null
     printf 'X-API-Key: %s\n' "$WEBOS_API_KEY"
 }
 
