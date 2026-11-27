@@ -9,7 +9,7 @@
  * Usage:
  *   node .claude/core/test/runner.js --suite=trends-store --verbose
  *
- * Dependencies: better-sqlite3 or sqlite3
+ * Dependencies: better-sqlite3
  */
 
 const fs = require('fs');
@@ -36,8 +36,7 @@ function cleanupTestDb() {
 describe('trends-store - SQLite Operations', async (t) => {
   before(async () => {
     cleanupTestDb();
-    // init() configures WAL mode synchronously (better-sqlite3) or via promise
-    // (sqlite3). Either way, awaiting it is sufficient — no sleep needed.
+    // init() configures WAL mode de forma síncrona con better-sqlite3.
     await init();
   });
 

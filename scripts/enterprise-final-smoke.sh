@@ -18,7 +18,7 @@ run_step() {
 }
 
 WEBOS_TARGETED_VITEST=(
-  npm run test:run --
+  pnpm run test:run --
   src/apps/maistack/domain/chat/__tests__/MaiStackEventState.test.ts
   src/apps/maistack/domain/tabs/__tests__/MaiStackTabRuntime.test.ts
   src/apps/maistack/domain/state/__tests__/useMaiStackState.test.ts
@@ -27,26 +27,26 @@ WEBOS_TARGETED_VITEST=(
 
 log_section "Enterprise final smoke started"
 
-run_step "$ROOT_DIR/maisrag" npm run typecheck
-run_step "$ROOT_DIR/maisrag" npm run lint
-run_step "$ROOT_DIR/maisrag" npm run build
-run_step "$ROOT_DIR/maisrag" npm run test:run
-run_step "$ROOT_DIR/maisrag" npm audit --audit-level=high
+run_step "$ROOT_DIR/maisrag" pnpm run typecheck
+run_step "$ROOT_DIR/maisrag" pnpm run lint
+run_step "$ROOT_DIR/maisrag" pnpm run build
+run_step "$ROOT_DIR/maisrag" pnpm run test:run
+run_step "$ROOT_DIR" pnpm audit --audit-level=high
 
-run_step "$ROOT_DIR/.claude/core/software/MaisMcp" npm run lint
-run_step "$ROOT_DIR/.claude/core/software/MaisMcp" npm run build
-run_step "$ROOT_DIR/.claude/core/software/MaisMcp" npm test
-run_step "$ROOT_DIR/.claude/core/software/MaisMcp" npm run test:e2e
-run_step "$ROOT_DIR/.claude/core/software/MaisMcp" npm run test:smoke
+run_step "$ROOT_DIR/.claude/core/software/MaisMcp" pnpm run lint
+run_step "$ROOT_DIR/.claude/core/software/MaisMcp" pnpm run build
+run_step "$ROOT_DIR/.claude/core/software/MaisMcp" pnpm test
+run_step "$ROOT_DIR/.claude/core/software/MaisMcp" pnpm run test:e2e
+run_step "$ROOT_DIR/.claude/core/software/MaisMcp" pnpm run test:smoke
 
-run_step "$ROOT_DIR/webos" npm run quality:sweep
-run_step "$ROOT_DIR/webos" npm run check
-run_step "$ROOT_DIR/webos" npm run lint
-run_step "$ROOT_DIR/webos" npm run build
+run_step "$ROOT_DIR/webos" pnpm run quality:sweep
+run_step "$ROOT_DIR/webos" pnpm run check
+run_step "$ROOT_DIR/webos" pnpm run lint
+run_step "$ROOT_DIR/webos" pnpm run build
 run_step "$ROOT_DIR/webos" "${WEBOS_TARGETED_VITEST[@]}"
-run_step "$ROOT_DIR/webos" npx playwright test e2e/maistack.spec.ts --reporter=line
-run_step "$ROOT_DIR/webos" npx playwright test e2e/maistack-permissions.spec.ts -g "should render button.perm-toggle visible in the MaiStack toolbar" --reporter=line
-run_step "$ROOT_DIR/webos" npx playwright test e2e/fork-tabs.spec.ts -g "should hide tabbar when only root tab exists" --reporter=line
-run_step "$ROOT_DIR/webos" npm audit --audit-level=high
+run_step "$ROOT_DIR/webos" pnpm exec playwright test e2e/maistack.spec.ts --reporter=line
+run_step "$ROOT_DIR/webos" pnpm exec playwright test e2e/maistack-permissions.spec.ts -g "should render button.perm-toggle visible in the MaiStack toolbar" --reporter=line
+run_step "$ROOT_DIR/webos" pnpm exec playwright test e2e/fork-tabs.spec.ts -g "should hide tabbar when only root tab exists" --reporter=line
+run_step "$ROOT_DIR" pnpm audit --audit-level=high
 
 log_section "Enterprise final smoke completed successfully"

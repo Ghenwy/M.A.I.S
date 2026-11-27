@@ -118,7 +118,7 @@ const SPRINTS = [
     title: 'Convergencia enterprise y sign-off',
     objective: 'Consumir cualquier residual del SOT y converger a `0` findings abiertos / `0` waivers activos.',
     exitCriteria: [
-      '`npm run census:product` produce `0` findings abiertos.',
+      '`pnpm run census:product` produce `0` findings abiertos.',
       'Todos los gates principales quedan en `PASS` sin timeouts ni quarantines ocultas.',
     ],
   },
@@ -228,7 +228,7 @@ function renderSprintSection(sprint, assignments) {
 async function main() {
   const census = await readJson(LATEST_FINDINGS_PATH);
   if (!census?.findings) {
-    throw new Error('No latest findings found. Run `npm run census:product` first.');
+    throw new Error('No latest findings found. Run `pnpm run census:product` first.');
   }
 
   const openFindings = census.findings.filter((finding) => finding.status !== 'accepted-risk');
@@ -281,7 +281,7 @@ async function main() {
     '',
     '## Reglas de gobierno',
     '',
-    '- Todo cierre se valida regenerando `npm run census:product`; no se marca nada como resuelto por criterio manual.',
+    '- Todo cierre se valida regenerando `pnpm run census:product`; no se marca nada como resuelto por criterio manual.',
     '- Ninguna sprint puede dar entrada a feature work nuevo si no cierra findings del SOT.',
     '- El orden de las sprints se rige por severidad, dependencia y honestidad de gates.',
     '- Los fixes rápidos desbloquean gates; los fixes correctos dejan el sistema listo para no-regresión.',
