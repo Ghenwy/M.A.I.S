@@ -13,14 +13,14 @@
  * abre ninguna shell. Las peticiones van por socket crudo para que la URL
  * llegue tal cual (sin que el cliente la normalice).
  *
- * Plantilla: borradores/seguridad/poc-W1.0a/zz-sec-review.test.ts.
+ * Plantilla: la PoC de Seguridad de W.1.0a (zz-sec-review).
  *
  * QA-W10a-03 (QA de b885f7a): mismo orden de plugins que vite.config.ts
  * (health → guardia → token → audit/cleancode) y, al final, un centinela
  * CATCH-ALL que registra cualquier next() que salga de la guardia. Las rutas
  * candidatas a /api no canónicas deben dar exactamente 400 non_canonical_path,
  * sin next() y sin ACAO en ningún caso. Al final, los 47 casos de QA
- * (borradores/qa/evidencia-w1.0a-b885f7a/qa-w1-0a-m1-extra.test.ts): rutas
+ * (qa-w1-0a-m1-extra, de la evidencia de QA sobre b885f7a): rutas
  * límite, forma absoluta, %2F, %00, /api/./, OPTIONS, rate limiter y sin PTY.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';

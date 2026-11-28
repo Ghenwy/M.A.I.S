@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # W.1.0a (M2-b): busca el token local (WEBOS_API_KEY) en los artefactos de
-# Playwright antes de subirlos: todo test-results/ y playwright-report/
+# Playwright antes de subirlos: todo test-results/, playwright-report/ y
+# blob-report/
 # (informe HTML, adjuntos, vídeos, junit, error-context, HAR, trace.zip) y los
 # ficheros con el stdout/stderr de la ejecución. Un APIRequestContext de
 # Playwright trazado guarda sus cabeceras (X-API-Key) dentro de trace.zip
