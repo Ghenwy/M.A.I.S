@@ -263,4 +263,85 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
     const r = await c.get('/redir');
     expect(r.status()).toBe(302);
   });
+
+  async function clienteMutado(mutar: (src: string) => string): Promise<(base: string, k: string) => any> {
+    const dir = fs.mkdtempSync(path.join(root || os.tmpdir(), 'h2-mut-'));
+    fs.symlinkSync(path.join(WEBOS, 'node_modules'), path.join(dir, 'node_modules'));
+    const dest = path.join(dir, 'api-request.ts');
+    fs.writeFileSync(dest, mutar(fs.readFileSync(HELPER, 'utf8')));
+    return (await import(dest)).createApiClient;
+  }
+
+  it('H2: 0.0.0.0, [::ffff:7f00:1] y localhost. no llegan al servidor; el mensaje es el de la guardia, sin el token', async () => {
+    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const c = createApiClient(`http://127.0.0.1:${sport}`, key);
+    for (const host of ['0.0.0.0', '[::ffff:7f00:1]', 'localhost.']) {
+      hits.length = 0;
+      const err = await c.get(`http://${host}:${sport}/no-debe-llegar`).catch((e: Error) => e);
+      const msg = String((err as Error).message);
+      expect({ host, llegaron: hits.length, guarda: /solo habla con/.test(msg), token: msg.includes(key) })
+        .toEqual({ host, llegaron: 0, guarda: true, token: false });
+    }
+  });
+
+  it('H2: localhost.evil, nip.io, localhost%2eevil.com y 127.0.0.1@evil.com dan el mensaje exacto de la guardia', async () => {
+    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const c = createApiClient(`http://127.0.0.1:${sport}`, key);
+    const urls = [
+      'http://localhost.evil/',
+      'http://127.0.0.1.nip.io/',
+      'http://localhost%2eevil.com/',
+      'http://127.0.0.1@evil.com/',
+    ];
+    for (const url of urls) {
+      hits.length = 0;
+      const err = await c.get(url).catch((e: Error) => e);
+      const msg = String((err as Error).message);
+      expect({
+        url,
+        llegaron: hits.length,
+        guarda: /El cliente de la API solo habla con 127\.0\.0\.1, localhost o \[::1\]/.test(msg),
+        token: msg.includes(key),
+      }).toEqual({ url, llegaron: 0, guarda: true, token: false });
+    }
+  });
+
+  it('H2: http://localhost y http://[::1] están permitidos (no son la guardia)', async () => {
+    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const c = createApiClient(`http://127.0.0.1:${sport}`, key);
+    hits.length = 0;
+    const r = await c.get(`http://localhost:${sport}/via-localhost`);
+    expect(r.status()).toBe(200);
+    expect(hits.some((h) => h.url === '/via-localhost')).toBe(true);
+    const errOrRes = await c.get(`http://[::1]:${sport}/via-v6`).then((res: any) => res, (e: Error) => e);
+    if (errOrRes instanceof Error) {
+      expect(/solo habla con/.test(errOrRes.message)).toBe(false);
+      expect(errOrRes.message.includes(key)).toBe(false);
+    } else {
+      expect(errOrRes.status()).toBe(200);
+    }
+  });
+
+  it('H2 mutación M2 (quitar la guardia de host): 0.0.0.0 y [::ffff:7f00:1] llegan, también sin red', async () => {
+    const createApiClient = await clienteMutado((src) => src.replace(
+      /if \(!LOOPBACK\.has\(target\.hostname\) \|\| !\/\^https\?:\$\/\.test\(target\.protocol\)\) \{[\s\S]*?\n    \}/,
+      'if (!/^https?:$/.test(target.protocol)) { throw new Error(`protocolo no http (pedido: ${target.protocol}//${target.hostname})`); }',
+    ));
+    const c = createApiClient(`http://127.0.0.1:${sport}`, key);
+    for (const host of ['0.0.0.0', '[::ffff:7f00:1]']) {
+      hits.length = 0;
+      await c.get(`http://${host}:${sport}/m2`).catch(() => {});
+      expect({ host, llegaron: hits.length }).toEqual({ host, llegaron: 1 });
+    }
+  });
+
+  it('H2 mutación M4 (aceptar hosts que empiecen por localhost): localhost.evil no da el mensaje de la guardia', async () => {
+    const createApiClient = await clienteMutado((src) => src.replace(
+      'LOOPBACK.has(target.hostname)',
+      "(LOOPBACK.has(target.hostname) || target.hostname.toLowerCase().startsWith('localhost'))",
+    ));
+    const c = createApiClient(`http://127.0.0.1:${sport}`, key);
+    const err = await c.get('http://localhost.evil/x').catch((e: Error) => e);
+    expect(/solo habla con/.test(String((err as Error).message))).toBe(false);
+  });
 });

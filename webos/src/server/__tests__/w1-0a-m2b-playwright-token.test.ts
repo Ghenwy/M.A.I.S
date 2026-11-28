@@ -48,19 +48,21 @@ describe('M2-b: playwright.config.ts', () => {
     }
   });
 
-  it('el webServer recibe el mismo WEBOS_API_KEY que process.env (reutiliza uno válido)', async () => {
+  it('webServer.env solo tiene MAIS_DISABLE_PTY; el token queda en process.env (reutiliza uno válido)', async () => {
     process.env.WEBOS_API_KEY = fakeKey;
     const cfg = await loadConfig();
-    expect(cfg.webServer.env.WEBOS_API_KEY).toBe(fakeKey);
+    expect(Object.keys(cfg.webServer.env)).toEqual(['MAIS_DISABLE_PTY']);
     expect(cfg.webServer.env.MAIS_DISABLE_PTY).toBe('1');
     expect(process.env.WEBOS_API_KEY).toBe(fakeKey);
+    expect(JSON.stringify(cfg).includes(fakeKey)).toBe(false);
   });
 
-  it('sin clave previa genera una de 64 hex y la comparte con el webServer', async () => {
+  it('sin clave previa genera una de 64 hex en process.env, no en webServer.env', async () => {
     delete process.env.WEBOS_API_KEY;
     const cfg = await loadConfig();
-    expect(cfg.webServer.env.WEBOS_API_KEY).toMatch(/^[0-9a-f]{64}$/);
-    expect(process.env.WEBOS_API_KEY).toBe(cfg.webServer.env.WEBOS_API_KEY);
+    expect(process.env.WEBOS_API_KEY).toMatch(/^[0-9a-f]{64}$/);
+    expect(Object.keys(cfg.webServer.env)).toEqual(['MAIS_DISABLE_PTY']);
+    expect(JSON.stringify(cfg).includes(process.env.WEBOS_API_KEY!)).toBe(false);
   });
 });
 

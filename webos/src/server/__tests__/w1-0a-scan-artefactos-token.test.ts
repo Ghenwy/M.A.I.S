@@ -207,7 +207,7 @@ describe('CI: job e2e-tests de test-strategy.yml', () => {
 
   it('escanea test-results y playwright-report aunque fallen los tests, y solo entonces marca token_scan=ok', () => {
     expect(run).toMatch(/pnpm exec playwright test [^\n]*\|\| e2e_rc=\$\?/);
-    const scanAt = run.indexOf('scripts/scan-token-artifacts.sh test-results playwright-report');
+    const scanAt = run.indexOf('scripts/scan-token-artifacts.sh test-results playwright-report blob-report');
     const okAt = run.indexOf('token_scan=ok');
     expect(scanAt).toBeGreaterThan(run.indexOf('pnpm exec playwright test'));
     expect(okAt).toBeGreaterThan(scanAt);
@@ -218,7 +218,7 @@ describe('CI: job e2e-tests de test-strategy.yml', () => {
   it('guarda el stdout y el stderr de Playwright en ficheros y los escanea con los artefactos antes de mostrarlos', () => {
     expect(run).toMatch(/pnpm exec playwright test >"\$RUNNER_TEMP\/e2e-stdout\.log" 2>"\$RUNNER_TEMP\/e2e-stderr\.log" \|\| e2e_rc=\$\?/);
     const scanLine = (run.match(/bash scripts\/scan-token-artifacts\.sh[^\n]*/) || [''])[0];
-    expect(scanLine).toContain('test-results playwright-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"');
+    expect(scanLine).toContain('test-results playwright-report blob-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"');
     const scanAt = run.indexOf(scanLine);
     expect(run.indexOf('cat "$RUNNER_TEMP/e2e-stdout.log"')).toBeGreaterThan(scanAt);
     expect(run.indexOf('cat "$RUNNER_TEMP/e2e-stderr.log" >&2')).toBeGreaterThan(scanAt);
