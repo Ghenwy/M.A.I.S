@@ -72,6 +72,8 @@ SettingsService.set('theme', mode)                               // 3. Persist
 
 Capabilities in `src/server/capabilities/<domain>/` (12 modules, no cross-domain coupling).
 
+**Local API access (W.1.0a):** without `JWT_SECRET`, privileged `/api/*` routes need an exact `Origin`, or (no `Origin`) the header `X-API-Key: $WEBOS_API_KEY` (>= 32 chars, e.g. `openssl rand -hex 32`). curl and scripts must send it. Non-canonical `/api` paths (`/API/...`, `..`, `//`, `%2e`, `%2f`) get 400. Details and client list: `docs/seguridad-api-local.md`.
+
 ---
 
 ## Svelte 5 Rules

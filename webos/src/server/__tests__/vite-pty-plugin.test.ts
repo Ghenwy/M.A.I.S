@@ -138,35 +138,5 @@ describe('vitePtyPlugin', () => {
 });
 
 // ─── Origin validation ────────────────────────────────────────────────────────
-
-describe('Origin validation', () => {
-  const allowedHosts = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
-
-  function isOriginAllowed(origin: string): boolean {
-    if (!origin) return true;
-    try {
-      const hostname = new URL(origin).hostname;
-      return allowedHosts.includes(hostname);
-    } catch { return false; }
-  }
-
-  it('should allow empty origin (same-origin requests)', () => {
-    expect(isOriginAllowed('')).toBe(true);
-  });
-
-  it('should allow localhost origin', () => {
-    expect(isOriginAllowed('http://localhost:5173')).toBe(true);
-  });
-
-  it('should allow 127.0.0.1 origin', () => {
-    expect(isOriginAllowed('http://127.0.0.1:5173')).toBe(true);
-  });
-
-  it('should reject external origin', () => {
-    expect(isOriginAllowed('http://evil.com')).toBe(false);
-  });
-
-  it('should reject origin with attacker subdomain', () => {
-    expect(isOriginAllowed('http://attacker.localhost.com')).toBe(false);
-  });
-});
+// W.1.0a: el handshake real (Origin exacto, sin Origin = token local, 0 shells)
+// se prueba contra el plugin en src/server/__tests__/w1-0a-websocket-origen.test.ts.

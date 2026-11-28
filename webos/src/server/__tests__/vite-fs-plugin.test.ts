@@ -14,11 +14,12 @@ function makeReq(
   url: string,
   headers: Record<string, string> = {}
 ): IncomingMessage {
+  // W.1.0a: petición del propio webos (Origin exacto del servidor en 127.0.0.1:5173).
   return {
     method,
     url,
-    headers,
-    socket: { remoteAddress: '127.0.0.1' },
+    headers: { host: '127.0.0.1:5173', origin: 'http://127.0.0.1:5173', ...headers },
+    socket: { remoteAddress: '127.0.0.1', localPort: 5173 },
   } as unknown as IncomingMessage;
 }
 
@@ -31,29 +32,8 @@ function getRequiredValue<T>(value: T | null | undefined, label: string): T {
 }
 
 // ─── CORS configuration ──────────────────────────────────────────────────────
-
-describe('CORS configuration', () => {
-  it('should echo back the full origin for allowed localhost variants', () => {
-    const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
-    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
-
-    expect(resolveOrigin('http://localhost:5173')).toBe('http://localhost:5173');
-    expect(resolveOrigin('http://localhost:5174')).toBe('http://localhost:5174');
-    expect(resolveOrigin('http://127.0.0.1:3000')).toBe('http://127.0.0.1:3000');
-    expect(resolveOrigin('http://[::1]:5173')).toBe('http://[::1]:5173');
-    expect(resolveOrigin('http://localhost')).toBe('http://localhost');
-  });
-
-  it('should default to localhost:5173 when no origin match', () => {
-    const allowedOrigins = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-    const isAllowed = (origin: string) => allowedOrigins.some(o => origin === o || origin.startsWith(o + ':'));
-    const resolveOrigin = (origin: string) => isAllowed(origin) ? origin : 'http://localhost:5173';
-
-    expect(resolveOrigin('http://evil.com')).toBe('http://localhost:5173');
-    expect(resolveOrigin('')).toBe('http://localhost:5173');
-  });
-});
+// W.1.0a: la política CORS real (Origin exacto, sin ACAO fijo) se prueba contra
+// el código de producción en src/server/__tests__/w1-0a-origen-exacto.test.ts.
 
 // ─── isPathAllowed logic ──────────────────────────────────────────────────────
 

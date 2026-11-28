@@ -15,7 +15,8 @@ import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown'
 import { closeRedisClient } from './redis-client';
 import { registerHttpServer, getServerRefs } from './server-registry';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
-import { isTrustedLocalRequest } from './capabilities/_shared/trust';
+import { evaluateLocalTrust, hasForbiddenOrigin } from './capabilities/_shared/trust';
+import { classifyApiPath, NON_CANONICAL_API_STATUS } from './capabilities/_shared/api-path';
 import {
   createCsrfProtection,
   createRateLimiter,
@@ -281,13 +282,45 @@ export function viteFilesystemPlugin(): Plugin {
       // Security headers must be applied before rate limiting (WEBOS-FIND-003)
       server.middlewares.use(securityMiddleware);
       server.middlewares.use(async (req, res, next) => {
-        const url = new URL(req.url || '/', `http://${req.headers.host}`);
-        if (!url.pathname.startsWith('/api/')) {
+        // W.1.0a (M1): la decisión «es /api» se toma igual que el connect de
+        // Vite (URL cruda, sin distinguir mayúsculas). Toda ruta candidata a
+        // /api que no sea canónica (/API/…, /../, //, %2e, %2f, \\…) se
+        // rechaza aquí con 400 y nunca llega a next().
+        const apiPath = classifyApiPath(req.url);
+        if (apiPath.kind === 'not-api') {
           return next();
+        }
+        if (apiPath.kind === 'non-canonical') {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'non_canonical_path', message: 'Non-canonical API path' },
+          }, NON_CANONICAL_API_STATUS);
+          return;
+        }
+
+        let url: URL;
+        try {
+          url = new URL(req.url || '/', `http://${req.headers.host}`);
+        } catch {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'bad_request', message: 'Invalid request target' },
+          }, 400);
+          return;
         }
 
         const ctx = createRequestContext(req, res, url, maisRoot);
         if (!rateLimiter(ctx)) {
+          return;
+        }
+
+        // W.1.0a (N1, R4.2): un Origin presente que no sea exactamente el del
+        // propio servidor se rechaza siempre, también con JWT y en OPTIONS.
+        if (hasForbiddenOrigin(req)) {
+          sendJSON(res, {
+            ok: false,
+            error: { code: 'origin_not_allowed', message: 'Origin not allowed' },
+          }, 403);
           return;
         }
 
@@ -301,15 +334,23 @@ export function viteFilesystemPlugin(): Plugin {
             let authPassed = false;
             await jwtMiddleware(req, res, () => { authPassed = true; });
             if (!authPassed) return;
-          } else if (!isTrustedLocalRequest(req)) {
-            sendJSON(res, {
-              ok: false,
-              error: {
-                code: 'AUTH_REQUIRED',
-                message: 'Privileged WebOS routes require JWT auth or a trusted local request',
-              },
-            }, 401);
-            return;
+          } else {
+            // W.1.0a (N1): Origin exacto, o sin Origin el token local
+            // (X-API-Key = WEBOS_API_KEY), o GET/HEAD del mismo origen
+            // (Sec-Fetch-Site: same-origin). Sin Origin no hay confianza local.
+            const trust = evaluateLocalTrust(req, { allowSameOriginRead: true });
+            if (!trust.ok) {
+              sendJSON(res, {
+                ok: false,
+                error: trust.status === 401
+                  ? {
+                      code: 'AUTH_REQUIRED',
+                      message: 'Privileged WebOS routes require JWT auth, the local API key or a same-origin request',
+                    }
+                  : { code: trust.code, message: 'Request not allowed' },
+              }, trust.status);
+              return;
+            }
           }
         }
 
