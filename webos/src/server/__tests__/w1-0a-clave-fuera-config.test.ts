@@ -12,7 +12,7 @@ import * as http from 'node:http';
 import * as net from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { vi } from 'vitest';
 
@@ -291,6 +291,8 @@ test('el eco ve la clave', async ({ request }) => {
     const run = job.split(/\n {6}- /).slice(1).find((s) => /pnpm exec playwright test/.test(s)) ?? '';
     expect(run).not.toMatch(/--reporter\b/);
     expect(run).toMatch(/scan-token-artifacts\.sh test-results playwright-report blob-report /);
+    // N2: tampoco por variable de entorno (PW_TEST_REPORTER) en ningún env: del workflow.
+    expect(yml).not.toMatch(/PW_TEST_REPORTER/);
   });
 });
 
@@ -298,13 +300,15 @@ describe('H3: ejecución real del bloque run: de la CI', () => {
   const yml = fs.readFileSync(WORKFLOW, 'utf8');
   const block = extractRunBlock(yml);
 
-  it('el bloque extraído del workflow es el que se ejecuta (y la copia del arnés de Seguridad no se ha editado en borradores)', () => {
+  it('el bloque extraído del workflow es el que se ejecuta (y el pnpm-falso es la copia sin editar del arnés de Seguridad, por sha256 fijado)', () => {
     expect(block).toMatch(/pnpm exec playwright test/);
     expect(block).toMatch(/scan-token-artifacts\.sh/);
     expect(block).toMatch(/token_scan=ok/);
-    const origen = fs.readFileSync('/workspace/projects/repos-mais/borradores/seguridad/poc-w1.0a-traza-aa6c7f19/ci-harness/pnpm-falso');
+    // sha256 del pnpm-falso del arnés de Seguridad (revisión de aa6c7f19, sección 11). Sin rutas
+    // fuera del repo: así el test pasa igual en un clon limpio y en la CI.
     const copia = fs.readFileSync(path.join(HARNESS, 'pnpm-falso'));
-    expect(Buffer.compare(origen, copia)).toBe(0);
+    expect(createHash('sha256').update(copia).digest('hex'))
+      .toBe('ee91894d8ef79b6aa4beb7f176f428c2ec773598cf29ced4fb6dc45c2bc5c7bc');
   });
 
   it('con el token en stdout: no hay token_scan=ok y stdout/stderr no salen', () => {
