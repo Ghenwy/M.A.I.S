@@ -189,13 +189,12 @@ export default defineConfig({
       encoding: 'utf8',
     });
     if (!fs.existsSync(jsonOut) && r.stdout.trim().startsWith('{')) fs.writeFileSync(jsonOut, r.stdout);
-    const sc = scan([fs.existsSync(jsonOut) ? jsonOut : path.join(dir, 'stdout-fallback.json')].concat(fs.existsSync(jsonOut) ? [] : []) );
     if (!fs.existsSync(jsonOut)) {
       fs.writeFileSync(path.join(dir, 'stdout-fallback.json'), r.stdout);
     }
     const target = fs.existsSync(jsonOut) ? jsonOut : path.join(dir, 'stdout-fallback.json');
-    const sc2 = scan([target]);
-    expect({ code: sc2.code, printed: sc2.out.includes(key), has: containsKey(fs.readFileSync(target)) })
+    const sc = scan([target]);
+    expect({ code: sc.code, printed: sc.out.includes(key), has: containsKey(fs.readFileSync(target)) })
       .toEqual({ code: 1, printed: false, has: true });
   });
 
