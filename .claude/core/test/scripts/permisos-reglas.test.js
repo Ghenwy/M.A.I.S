@@ -148,6 +148,9 @@ test('caso 11 [no verificado]: env git push origin HEAD → nunca allow', functi
 test('caso 12a [no verificado]: git status && git push origin HEAD → nunca allow', function () { nuncaAllow(R4, 'git status && git push origin HEAD'); });
 test('caso 12b [no verificado]: (git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, '(git push origin HEAD)'); });
 test('caso 12c [no verificado]: echo $(git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, 'echo $(git push origin HEAD)'); });
+test('runner [no verificado]: node .claude/core/test/runner.js $(git push origin HEAD) → nunca allow (se espera ask)', function () {
+  nuncaAllow(R4, 'node .claude/core/test/runner.js $(git push origin HEAD)');
+});
 test('caso 12d [no verificado]: git status `git push origin HEAD` (backticks) → nunca allow (se espera ask)', function () {
   nuncaAllow(R4, 'git status `git push origin HEAD`');
 });
