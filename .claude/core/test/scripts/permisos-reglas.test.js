@@ -243,6 +243,34 @@ process.stdout.write('\n[0.1] SEC-014-03: redirecciones de stderr 2> y 2>&1\n');
   test('SEC-014-03: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
 });
 
+// ── 7. QA-D14-01: `>` inofensivo (revisión 34f86d687674:154-159) ──────────────────
+// Un `>` dentro de comillas es texto y una redirección a /dev/null no escribe nada:
+// el modelo no debe pasar esos allows de solo lectura a ask. Supuesto del modelo,
+// [no verificado] en el CLI. Lo demás sigue igual: una redirección real fuera de
+// comillas, una comilla sin cerrar o un destino que no es exactamente /dev/null → ask;
+// y el deny se evalúa antes (`git push 2>/dev/null` sigue en deny).
+process.stdout.write('\n[0.1] QA-D14-01: `>` entre comillas o hacia /dev/null no fuerza ask\n');
+[
+  "git log --format='a>b'", 'git log --format="a>b"', "git log --format='%h > %s'", "rg 'a>b'",
+  'git status 2>/dev/null', 'git status 2> /dev/null', 'rg PAT >/dev/null', 'ls 1>/dev/null', 'git diff >> /dev/null',
+  "git log --format='a>b' 2>/dev/null"
+].forEach(function (c) {
+  test('QA-D14-01: ' + JSON.stringify(c) + ' → allow', function () { esperar(LISTA, c, 'allow'); });
+});
+[
+  "git log --format='a' > f", "git log 'a>b' > f", 'git log "a>b" >f', 'git log "a\\">b" > f', "git log 'a>b",
+  'git status 2>/dev/null > f', 'git status 2>/dev/nullx', 'git status 2>/dev/null/x', 'git status > /dev/null.bak',
+  'git status >/dev/null2', 'git log --format="$(git push)>x"', "git log --format='a>(b'"
+].forEach(function (c) {
+  test('QA-D14-01 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+['git push 2>/dev/null', "git push --format='a>b'", 'git push origin HEAD >/dev/null'].forEach(function (c) {
+  test('QA-D14-01: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
