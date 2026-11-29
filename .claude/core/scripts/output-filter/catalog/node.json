@@ -6,11 +6,5 @@
     "keep_lines_matching": ["PASS|FAIL|ERROR|SKIP", "Suite|Test|Coverage", "passing|failing|pending", "\\d+%"],
     "max_lines": 80,
     "on_empty": "[MAIS-FILTER: test runner complete]"
-  },
-  {
-    "name": "node_mais_script",
-    "match_command": "^node\\s+\\.claude/",
-    "strip_ansi": true,
-    "max_lines": 60
   }
 ]
