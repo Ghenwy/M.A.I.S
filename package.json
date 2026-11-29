@@ -23,8 +23,10 @@
     "pino": "10.3.1"
   },
   "overrides": {
-    "minimatch": "^10.2.1"
+    "minimatch": "^10.2.1",
+    "vite": "8.1.7"
   },
+  "//": "El override de vite (8.1.7) es un pin temporal por GHSA-p4f5-76q4-ffq7. Se retira en DEP-M-02 (F3).",
   "devDependencies": {
     "@axe-core/playwright": "^4.11.1",
     "@stryker-mutator/core": "^9.6.0",
