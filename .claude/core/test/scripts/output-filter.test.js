@@ -594,6 +594,39 @@ if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
   });
 }
 
+// ── Section 11: la guarda de entorno va al principio (SEC-013-06/11) ─────────
+// La sonda con GITHUB_TOKEN_MAIS sintético debe abortar ANTES de cualquier test de
+// integración, llamada a run.js o escritura de estadísticas: el fichero
+// .claude/Framework/temp/filter-stats.jsonl no puede aparecer ni cambiar, y no puede
+// haber ninguna línea [PASS]/[FAIL] antes del ABORTA.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] SEC-013-06/11: la guarda aborta antes de cualquier test o escritura\n');
+  runTest('SEC-013-06/11: la sonda aborta sin crear ni modificar filter-stats.jsonl y sin ejecutar tests', function () {
+    const STATS = path.join(PROJECT_ROOT, '.claude/Framework/temp/filter-stats.jsonl');
+    function huella() {
+      try { const st = fs.statSync(STATS); return 'existe:' + st.size + ':' + st.mtimeMs; } catch (_e) { return 'no-existe'; }
+    }
+    const antes = huella();
+    const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda11-home-'));
+    fs.chmodSync(homeSonda, 0o700);
+    const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+      'GITHUB_TOKEN_MAIS=sintetico-no-real', 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+      encoding: 'utf8', cwd: homeSonda, timeout: 120000
+    });
+    try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+    const salida = (r.stdout || '') + (r.stderr || '');
+    const despues = huella();
+    const errores = [];
+    if (r.status !== 2) errores.push('se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+    const corte = salida.indexOf('ABORTA (SEC-ERR06-03)');
+    const previo = corte === -1 ? salida : salida.slice(0, corte);
+    if (/\[(PASS|FAIL)\]/.test(previo)) errores.push('el hijo ejecutó tests antes de abortar');
+    if (antes !== despues) errores.push('filter-stats.jsonl cambió durante la sonda (' + antes + ' → ' + despues + ')');
+    assert(errores.length === 0, errores.join('; '));
+  });
+}
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
