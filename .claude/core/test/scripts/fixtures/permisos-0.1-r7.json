@@ -1,10 +1,12 @@
 {
   "_fuente": {
     "documento": "borradores/deuda-MAIS/0.1-lista-permisos.md",
-    "revision": "r4",
-    "sha256_12": "fecd0368a988",
+    "revision": "r7",
+    "sha256_12": "55f4f9719a10",
     "bloque": "§2",
-    "estado": "OK de QA; pendiente OK de Seguridad; NO aplicada a .claude/settings.template.json"
+    "bloque_sha256_12": "781010a73df2",
+    "sustituye_a": "r4 fecd0368a988",
+    "estado": "Decisión de Cris (29-11): aplicar r7; pendiente OK de Seguridad sobre r7; NO aplicada a .claude/settings.template.json"
   },
   "permissions": {
     "allow": [
@@ -22,6 +24,9 @@
       "Bash(git pull *)",
       "Bash(gh pr merge *)",
       "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(yarn publish *)",
+      "Bash(yarn npm publish *)",
       "Bash(claude *)",
       "Bash(git diff --output *)",
       "Bash(git diff --output=*)",
