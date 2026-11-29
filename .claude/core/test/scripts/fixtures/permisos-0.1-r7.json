@@ -1,0 +1,47 @@
+{
+  "_fuente": {
+    "documento": "borradores/deuda-MAIS/0.1-lista-permisos.md",
+    "revision": "r7",
+    "sha256_12": "55f4f9719a10",
+    "bloque": "§2",
+    "bloque_sha256_12": "781010a73df2",
+    "sustituye_a": "r4 fecd0368a988",
+    "estado": "Decisión de Cris (29-11): aplicar r7; pendiente OK de Seguridad sobre r7; NO aplicada a .claude/settings.template.json"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(rg *)",
+      "Bash(ls *)",
+      "Bash(gh issue view *)",
+      "Bash(node .claude/core/test/runner.js *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git pull *)",
+      "Bash(gh pr merge *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Bash(yarn publish *)",
+      "Bash(yarn npm publish *)",
+      "Bash(claude *)",
+      "Bash(git diff --output *)",
+      "Bash(git diff --output=*)",
+      "Bash(git log --output *)",
+      "Bash(git log --output=*)",
+      "Read(.claude/settings.local.json)",
+      "Read(~/.claude/.credentials.json)"
+    ],
+    "ask": [
+      "Bash(npx *)",
+      "Bash(curl *)",
+      "Bash(python3 *)",
+      "WebSearch",
+      "mcp__playwright__*"
+    ],
+    "defaultMode": "default"
+  }
+}

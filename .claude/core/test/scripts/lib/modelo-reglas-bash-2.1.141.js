@@ -1,0 +1,88 @@
+'use strict';
+// Modelo del matcher de reglas Bash de Claude Code 2.1.141 (paquete 0.1, solo para tests).
+//
+// Fuente: informe de QA borradores/qa/verificacion-bash-rules-2.1.141.md
+// (sha12 f820487ec1c5; análisis 4006cdedad1b), que cubre SOLO el binario npm
+// `832be26e8f15` (claude-agent-sdk-linux-x64@0.2.141). No cubre el binario del
+// wheel de Python `6c8818fa2218`. Este modelo NO ejecuta claude ni el binario.
+//
+// Lo que reproduce (según el informe):
+//   be$:  `X:*` → prefijo (legacy); `*` sin escapar → comodín; si no, exacto.
+//   Ch6 prefijo: comando === prefijo o empieza por «prefijo + espacio»,
+//                insensible a mayúsculas, sin colapsar espacios.
+//   Ak comodín: el comando se compara tras colapsar [ \t]+ en un espacio;
+//               `*` → `.*`; si hay un solo `*` y el patrón acaba en ` *`, el
+//               « .*» final es opcional (casa el comando desnudo); flags «si».
+//   Precedencia deny → ask → allow; sin coincidencia → ask (defaultMode default).
+//   Compuestos: partición por && || | ; & |& y salto de línea (QQK); deny/ask si
+//               cualquier subcomando casa; allow solo si todos son allow.
+// Supuestos conservadores [no verificado] en el CLI:
+//   - la sustitución de comandos (`…`, $( … )) y los subshells ( … ) nunca se
+//     autoaprueban: si no hay deny, la decisión es ask;
+//   - no se recortan wrappers (env, command, xargs…): el CLI real podría
+//     recortarlos y dar deny; los tests solo exigen «nunca allow» en esos casos.
+
+function contenidoBash(regla) {
+  const m = /^Bash\(([\s\S]*)\)$/.exec(regla);
+  return m ? m[1] : null;
+}
+
+function clasificar(patron) {
+  const pre = /^(.+):\*$/.exec(patron);
+  if (pre) return { tipo: 'prefijo', prefijo: pre[1] };
+  if (/(^|[^\\])\*/.test(patron)) return { tipo: 'comodin', patron: patron };
+  return { tipo: 'exacto', comando: patron };
+}
+
+function escaparRegex(t) {
+  return t.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function casaComodin(patron, comando) {
+  let w = escaparRegex(patron).replace(/\*/g, '.*');
+  const estrellas = (patron.match(/\*/g) || []).length;
+  if (estrellas === 1 && w.endsWith(' .*')) w = w.slice(0, -3) + '( .*)?';
+  const normal = comando.replace(/[ \t]+/g, ' ');
+  return new RegExp('^' + w + '$', 'si').test(normal);
+}
+
+function casaRegla(regla, comando) {
+  const patron = contenidoBash(regla);
+  if (patron === null) return false;
+  const c = clasificar(patron);
+  if (c.tipo === 'prefijo') {
+    const cmd = comando.toLowerCase();
+    const p = c.prefijo.toLowerCase();
+    return cmd === p || cmd.startsWith(p + ' ');
+  }
+  if (c.tipo === 'comodin') return casaComodin(c.patron, comando);
+  return comando === c.comando;
+}
+
+function partir(comando) {
+  return comando.split(/\|&|&&|\|\||\||;|&|\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+}
+
+function tieneSustitucion(sub) {
+  return sub.indexOf('`') !== -1 || sub.indexOf('$(') !== -1 || /^\(/.test(sub);
+}
+
+function decidirSub(permissions, sub) {
+  const casa = function (lista) { return (lista || []).some(function (r) { return casaRegla(r, sub); }); };
+  if (casa(permissions.deny)) return 'deny';
+  if (casa(permissions.ask)) return 'ask';
+  if (tieneSustitucion(sub)) return 'ask';
+  if (casa(permissions.allow)) return 'allow';
+  return 'ask';
+}
+
+function decidir(permissions, comando) {
+  const subs = partir(comando);
+  if (subs.length === 0) return 'ask';
+  const ds = subs.map(function (s) { return decidirSub(permissions, s); });
+  if (ds.indexOf('deny') !== -1) return 'deny';
+  if (ds.indexOf('ask') !== -1) return 'ask';
+  return 'allow';
+}
+
+module.exports = { casaRegla: casaRegla, decidir: decidir, partir: partir };

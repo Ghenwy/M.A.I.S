@@ -30,6 +30,7 @@
  * v2.29: Added agentStudioDashboard suite + mais-agent-studio GROUP_PRESET (71 suites)
  * v2.30: Added outputFilter suite -- 54 tests: unit, smoke, integration, functional, E2E (72 suites)
  * v2.31: Added maisCascadeChecker suite -- cascade CLAUDE.md + hooks drift + health score 11 components (73 suites)
+ * v2.32: Paquete 0.1 (deuda/0.1-0.3): suites permisosReglas y permisosPlantilla (77 suites)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -175,6 +176,18 @@ const TEST_SUITES = {
   outputFilter: {
     name: 'Output Filter Engine',
     path: 'scripts/output-filter.test.js',
+    critical: true
+  },
+  // Paquete 0.1 (deuda/0.1-0.3): contrato estático de reglas de permisos (lista r7, sin claude).
+  permisosReglas: {
+    name: 'Permisos 0.1 · contrato de reglas (lista r7)',
+    path: 'scripts/permisos-reglas.test.js',
+    critical: true
+  },
+  // Paquete 0.1: contrato de .claude/settings.template.json frente a la lista aprobada r7.
+  permisosPlantilla: {
+    name: 'Permisos 0.1 · contrato de la plantilla',
+    path: 'scripts/permisos-plantilla.test.js',
     critical: true
   },
   integration: {

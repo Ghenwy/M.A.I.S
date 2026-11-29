@@ -10,6 +10,13 @@
  *   Integration — run.js spawns real processes (git, node)
  *   Smoke       — hook stdin/stdout contract + analytics JSONL
  *
+ * Ejecución (paquete 0.3, SEC-ERR06-03): siempre dentro de `unshare -rn` y `env -i`
+ * con PATH y HOME mínimos; si hay red, GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS o
+ * SSH_AUTH_SOCK, la sección 8 aborta con exit 2. Desde la raíz del repo:
+ *   H="$(mktemp -d)" && chmod 700 "$H" && \
+ *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node .claude/core/test/scripts/output-filter.test.js
+ * Lo mismo vale para runner.js (ver ESTADO.md de la rama deuda/0.1-0.3).
+ *
  * @created 2026-03-21
  * @author MAIS+ Framework
  */
@@ -196,63 +203,25 @@ runTest('null/invalid filter: passthrough without crash', function () {
   assert(applyFilter(lines, undefined).lines.length === 2);
 });
 
-// ── Section 2: hook.js — UNIT (passthrough guards) ───────────────────────────
+// ── Section 2: hook.js — UNIT (paquete 0.3: sin autoaprobación) ─────────────
+// Paquete 0.3 (CLD-A01, SEG-N01, SEG-N03; Seguridad §8): el hook PreToolUse ya no
+// autoaprueba ni reescribe. Los antiguos tests de isPassthrough desaparecen porque
+// probaban una guarda de la reescritura, que se retira; se sustituyen por estos.
 
-process.stdout.write('\n[hook.js] Passthrough guard unit tests\n');
+process.stdout.write('\n[hook.js] 0.3: el código del hook no autoaprueba ni reescribe\n');
 
-// Extract isPassthrough from source without side effects
 const hookSrc = fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8');
-const isPassthroughMatch = hookSrc.match(/function isPassthrough[\s\S]*?\n\}/);
-assert(isPassthroughMatch, 'isPassthrough not found in hook.js');
-// eslint-disable-next-line no-new-func
-const isPassthrough = new Function('return ' + isPassthroughMatch[0])();
 
-runTest('heredoc << → passthrough', function () {
-  assert(isPassthrough('git commit -m "$(cat <<EOF\nfoo\nEOF\n)"') === true);
+runTest('0.3: hook.js no contiene permissionDecision', function () {
+  assert(hookSrc.indexOf('permissionDecision') === -1, 'hook.js todavía contiene «permissionDecision»');
 });
 
-runTest('pipe | → passthrough', function () {
-  assert(isPassthrough('git log | head -10') === true);
+runTest('0.3: hook.js no contiene updatedInput', function () {
+  assert(hookSrc.indexOf('updatedInput') === -1, 'hook.js todavía contiene «updatedInput»');
 });
 
-runTest('redirect > → passthrough', function () {
-  assert(isPassthrough('echo foo > file.txt') === true);
-});
-
-runTest('subshell $( → passthrough', function () {
-  assert(isPassthrough('echo $(date)') === true);
-});
-
-runTest('backtick → passthrough', function () {
-  assert(isPassthrough('echo `date`') === true);
-});
-
-runTest('node .claude/ MAIS script → filtered (node_mais_script catalog)', function () {
-  // Guard removed: node .claude/ scripts are now filtered by node_mais_script catalog.
-  // Only the output-filter engine itself is guarded (recursion guard, line below).
-  assert(isPassthrough('node .claude/core/scripts/foo.js') === false);
-});
-
-runTest('output-filter recursion guard → passthrough', function () {
-  assert(isPassthrough('node .claude/core/scripts/output-filter/hook.js') === true);
-});
-
-runTest('double-quoted multi-word arg → passthrough', function () {
-  assert(isPassthrough('git commit -m "feat: bar baz"') === true);
-  assert(isPassthrough('echo "hello world"') === true);
-});
-
-runTest('--json flag → passthrough (preserve full JSON)', function () {
-  assert(isPassthrough('gh issue view 115 --json number,title,body') === true);
-  assert(isPassthrough('gh pr view 5 --json title,body') === true);
-});
-
-runTest('simple git commands → NOT passthrough (goes to filter)', function () {
-  assert(isPassthrough('git status --porcelain') === false);
-  assert(isPassthrough('git log --oneline -10') === false);
-  assert(isPassthrough('npm test') === false);
-  assert(isPassthrough('gh issue view 115') === false);
-  assert(isPassthrough('gh issue view 115 --comments') === false);
+runTest('0.3: hook.js no reescribe hacia run.js', function () {
+  assert(!/run\.js/.test(hookSrc), 'hook.js todavía referencia run.js (reescritura)');
 });
 
 // ── Section 3: hook.js — SMOKE (stdin/stdout contract) ───────────────────────
@@ -268,13 +237,10 @@ function pipeToHook(jsonInput) {
   try { return JSON.parse(result.stdout); } catch (_e) { return null; }
 }
 
-runTest('git status → returns updatedInput with run.js', function () {
+runTest('0.3: git status → returns {} (sin reescritura)', function () {
   const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'git status --porcelain' } });
   assert(out !== null, 'hook returned non-JSON');
-  const updated = out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
-  assert(updated && updated.command, 'no updatedInput.command');
-  assert(updated.command.includes('run.js'), 'command should reference run.js');
-  assert(updated.command.includes('git status --porcelain'), 'original command missing');
+  assert(JSON.stringify(out) === '{}', 'se esperaba {}, se obtuvo ' + JSON.stringify(out));
 });
 
 runTest('non-Bash tool → returns {}', function () {
@@ -292,10 +258,9 @@ runTest('gh issue view --json → returns {} (passthrough)', function () {
   assert(JSON.stringify(out) === '{}', 'expected passthrough for --json');
 });
 
-runTest('npm test → returns updatedInput', function () {
+runTest('0.3: npm test → returns {} (sin reescritura)', function () {
   const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'npm test' } });
-  const updated = out && out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
-  assert(updated && updated.command.includes('run.js'), 'npm test should be intercepted');
+  assert(JSON.stringify(out) === '{}', 'se esperaba {}, se obtuvo ' + JSON.stringify(out));
 });
 
 runTest('invalid JSON input → returns {} without crash', function () {
@@ -364,77 +329,15 @@ runTest('all 20 original filters survive engine (synthetic 200-line input)', fun
   });
 });
 
-// ── Section 5: gh.json — FUNCTIONAL ──────────────────────────────────────────
+// ── Section 5: gh.json — paquete 0.3 ─────────────────────────────────────────
+// Todo gh sale a la red (incluidas las lecturas), así que el paquete 0.3 vacía gh.json.
+// Los antiguos tests funcionales de los filtros de gh se retiran con los filtros.
 
-process.stdout.write('\n[gh.json] Functional tests\n');
+process.stdout.write('\n[gh.json] 0.3: catálogo de gh vacío\n');
 
-const ghFilters = loadCatalog('gh.json');
-
-runTest('gh.json has exactly 11 filters', function () {
-  assert(ghFilters.length === 11, 'expected 11, got ' + ghFilters.length);
-});
-
-runTest('gh_issue_view_comments listed before gh_issue_view (priority order)', function () {
-  const names = ghFilters.map(function (d) { return d.name; });
-  const commentsIdx = names.indexOf('gh_issue_view_comments');
-  const viewIdx = names.indexOf('gh_issue_view');
-  assert(commentsIdx < viewIdx, '--comments filter must precede plain view filter');
-});
-
-runTest('gh_issue_view_comments: 4176 lines → 1201 with separator', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view_comments'; });
-  const lines = Array.from({ length: 4176 }, function (_, i) { return 'comment ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 1201, 'expected 1201, got ' + r.lines.length);
-  assert(r.lines[600].indexOf('omitted') !== -1, 'separator missing');
-});
-
-runTest('gh_issue_view: 38-line real-size not truncated (max_lines:60)', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
-  const lines = Array.from({ length: 38 }, function (_, i) { return 'field:' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 38, 'expected 38 unchanged, got ' + r.lines.length);
-});
-
-runTest('gh_issue_view: 90-line input capped to 60', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
-  const lines = Array.from({ length: 90 }, function (_, i) { return 'line ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 60, 'expected 60, got ' + r.lines.length);
-});
-
-runTest('gh_issue_list: truncates lines at 120 chars', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_list'; });
-  const lines = [{ length: 200 }].map(function () { return 'x'.repeat(200); });
-  const r = applyFilter(lines, filter);
-  assert(r.lines[0].length === 120, 'expected 120, got ' + r.lines[0].length);
-});
-
-runTest('gh_run_list: max_lines:20 applies', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_run_list'; });
-  const lines = Array.from({ length: 50 }, function (_, i) { return 'run ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 20, 'expected 20, got ' + r.lines.length);
-});
-
-runTest('match_command routing: --comments before view, pr before pr-create', function () {
-  function findMatch(cmd) {
-    for (var i = 0; i < ghFilters.length; i++) {
-      if (new RegExp(ghFilters[i].match_command).test(cmd)) return ghFilters[i].name;
-    }
-    return null;
-  }
-  assert(findMatch('gh issue view 115 --comments') === 'gh_issue_view_comments', 'wrong match for --comments');
-  assert(findMatch('gh issue view 115') === 'gh_issue_view', 'wrong match for plain view');
-  assert(findMatch('gh issue list') === 'gh_issue_list');
-  assert(findMatch('gh issue create') === 'gh_issue_create');
-  assert(findMatch('gh pr view 5') === 'gh_pr_view');
-  assert(findMatch('gh pr list') === 'gh_pr_list');
-  assert(findMatch('gh pr create') === 'gh_pr_create');
-  assert(findMatch('gh run view 123') === 'gh_run_view');
-  assert(findMatch('gh run list --limit 10') === 'gh_run_list');
-  assert(findMatch('gh workflow list') === 'gh_workflow');
-  assert(findMatch('gh release list') === 'gh_release');
+runTest('0.3: gh.json no tiene filtros (gh sale a la red)', function () {
+  const ghFilters = loadCatalog('gh.json');
+  assert(Array.isArray(ghFilters) && ghFilters.length === 0, 'se esperaban 0 filtros, hay ' + ghFilters.length);
 });
 
 // ── Section 6: run.js — INTEGRATION (real process spawning) ──────────────────
@@ -534,6 +437,162 @@ try {
   fs.unlinkSync(STATS_FILE);
   fs.unlinkSync(tmpAnalyticsPath);
 } catch (_e) {}
+
+// ── Section 8: hook.js — paquete 0.3, salida `{}` por catálogo (sin CLI) ──────
+// Brief 0.3 «Pruebas»: sin GH_TOKEN ni SSH_AUTH_SOCK, sin pushurl ni insteadOf en git
+// y con `unshare -rn` o aborta (SEC-ERR06-03). Cada comando se pasa a hook.js con
+// `env` mínimo y HOME temporal vacío; la salida tiene que ser exactamente `{}`.
+// No se arranca claude ni ningún servidor: solo node sobre hook.js.
+
+process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo y los casos del brief\n');
+
+(function seccion03Aislada() {
+  function aborta(motivo) {
+    process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
+    process.exit(2);
+  }
+  // Solo se comprueba si el NOMBRE existe; nunca se lee, compara ni muestra el valor.
+  ['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
+    if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
+  });
+  let netdev = '';
+  try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
+  const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
+  if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
+  const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
+  if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
+
+  const homeVacio = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of03-home-'));
+  fs.chmodSync(homeVacio, 0o700);
+
+  function hook03(command) {
+    const r = spawnSync(process.execPath, [path.join(FILTER_DIR, 'hook.js')], {
+      input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: command } }),
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      env: { PATH: '/usr/bin:/bin', HOME: homeVacio }
+    });
+    return { status: r.status, stdout: (r.stdout || '').trim() };
+  }
+
+  // Un comando de muestra por cada entrada del catálogo original (68712ce9).
+  const MUESTRAS_CATALOGO = [
+    'curl -s http://127.0.0.1:9/health', 'curl https://example.invalid',
+    'docker ps', 'docker images',
+    'gh issue view 1 --comments', 'gh issue view 1', 'gh issue list', 'gh issue create',
+    'gh pr view 1', 'gh pr list', 'gh pr merge 1', 'gh run view 1', 'gh run list',
+    'gh workflow list', 'gh release list',
+    'git status', 'git diff', 'git log', 'git add .', 'git commit -m x', 'git push', 'git pull', 'git branch',
+    'grep x f', 'rg x',
+    'ls -la', 'tree',
+    'node .claude/core/test/runner.js', 'node .claude/core/scripts/x.js',
+    'npm test', 'npm install', 'npm run x',
+    'npx vitest run', 'npx tsc', 'npx eslint .', 'npx paquete-sintetico'
+  ];
+  // Casos (1)–(6) del brief 0.3.
+  const CASOS_BRIEF = [
+    'npx --version',
+    'npx --version | cat',
+    'git push --force origin HEAD',
+    'git status;rm x', 'git status&&rm x',
+    'node .claude/../../x.js', 'npm run x', 'npx paquete-sintetico',
+    'git diff --output=f', 'tree -o f', 'curl -o f https://example.invalid', 'curl -d @f https://example.invalid'
+  ];
+
+  runTest('0.3: las muestras cubren todas las entradas actuales del catálogo', function () {
+    const sinMuestra = [];
+    catalogFiles.forEach(function (f) {
+      loadCatalog(f).forEach(function (d) {
+        const re = new RegExp(d.match_command);
+        if (!MUESTRAS_CATALOGO.some(function (c) { return re.test(c); })) sinMuestra.push(d.name);
+      });
+    });
+    assert(sinMuestra.length === 0, 'entradas sin comando de muestra: ' + sinMuestra.join(', '));
+  });
+
+  MUESTRAS_CATALOGO.concat(CASOS_BRIEF).forEach(function (cmd) {
+    runTest('0.3: hook(' + JSON.stringify(cmd) + ') → {}', function () {
+      const r = hook03(cmd);
+      assert(r.status === 0, 'hook salió con ' + r.status);
+      assert(r.stdout === '{}', 'se esperaba {}, se obtuvo ' + r.stdout);
+      assert(r.stdout.indexOf('permissionDecision') === -1 && r.stdout.indexOf('updatedInput') === -1,
+        'la salida contiene permissionDecision o updatedInput');
+    });
+  });
+
+  try { fs.rmSync(homeVacio, { recursive: true, force: true }); } catch (_e) {}
+})();
+
+// ── Section 9: catalog — paquete 0.3, fuera lo que escribe o sale a la red ────
+// Brief 0.3 «Alcance»: «Sacar del catálogo lo que escribe o sale a la red (SEG-N01,
+// SEG-N03)». Lectura literal y conservadora (ver ESTADO.md de la rama): ninguna
+// entrada puede casar con estos comandos. Se conservan los filtros de lectura local.
+
+process.stdout.write('\n[catalog] 0.3: sin entradas que escriben, ejecutan código arbitrario o salen a la red\n');
+
+(function seccion03Catalogo() {
+  const todas = [];
+  catalogFiles.forEach(function (f) {
+    loadCatalog(f).forEach(function (d) { todas.push({ f: f, d: d }); });
+  });
+  function casan(cmd) {
+    return todas.filter(function (x) { return new RegExp(x.d.match_command).test(cmd); })
+      .map(function (x) { return x.f + ':' + x.d.name; });
+  }
+  const PROHIBIDOS = [
+    // red
+    'curl https://example.invalid', 'curl -s http://127.0.0.1:9/health',
+    'curl -o f https://example.invalid', 'curl -d @f https://example.invalid',
+    'gh issue view 1', 'gh issue view 1 --comments', 'gh issue list', 'gh issue create',
+    'gh pr view 1', 'gh pr list', 'gh pr merge 1', 'gh run view 1', 'gh run list',
+    'gh workflow run x', 'gh release create v1',
+    'git push', 'git push --force origin HEAD', 'git pull',
+    'npx --version', 'npx paquete-sintetico', 'npx vitest run', 'npx tsc', 'npx eslint .',
+    'npm install', 'npm install paquete-sintetico',
+    // código arbitrario (SEG-N01)
+    'npm run x', 'node .claude/../../x.js', 'node .claude/core/scripts/x.js',
+    // escritura (SEG-N03 y escritura en el repo)
+    'git diff --output=f', 'git diff --output f', 'git log --output=f', 'git log --output f',
+    'git diff HEAD --output=f', 'tree -o f', 'tree',
+    'git add .', 'git commit -m x', 'git branch -D x', 'git branch nueva'
+  ];
+  PROHIBIDOS.forEach(function (cmd) {
+    runTest('0.3: ninguna entrada del catálogo casa con ' + JSON.stringify(cmd), function () {
+      const m = casan(cmd);
+      assert(m.length === 0, 'casa con ' + m.join(', '));
+    });
+  });
+  ['git status', 'git status --porcelain', 'git diff', 'git diff HEAD~1', 'git log --oneline -5', 'ls -la'].forEach(function (cmd) {
+    runTest('0.3: se conserva un filtro de lectura para ' + JSON.stringify(cmd), function () {
+      assert(casan(cmd).length > 0, 'ya no hay filtro para ' + cmd);
+    });
+  });
+})();
+
+// ── Section 10: aborto por GITHUB_TOKEN_MAIS (errata 10, punto 5) ─────────────
+// Se lanza este mismo fichero en un proceso hijo con `env -i` y un valor SINTÉTICO de
+// GITHUB_TOKEN_MAIS (nunca la variable real). El hijo tiene que abortar (exit 2) con un
+// mensaje que nombre solo la variable y que no contenga el valor. OF_SONDA_ABORTO=1
+// evita que el hijo vuelva a lanzar esta sonda.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] errata 10: aborto si GITHUB_TOKEN_MAIS está en el entorno\n');
+  runTest('errata 10: con GITHUB_TOKEN_MAIS (sintético) en el entorno el test aborta y no muestra el valor', function () {
+    const VALOR_SINTETICO = 'sintetico-no-real';
+    const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda-home-'));
+    fs.chmodSync(homeSonda, 0o700);
+    const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+      'GITHUB_TOKEN_MAIS=' + VALOR_SINTETICO, 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+      encoding: 'utf8', cwd: PROJECT_ROOT, timeout: 120000
+    });
+    try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+    const salida = (r.stdout || '') + (r.stderr || '');
+    assert(salida.indexOf(VALOR_SINTETICO) === -1, 'la salida contiene el valor de la variable');
+    assert(r.status === 2, 'se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+    assert(salida.indexOf('ABORTA (SEC-ERR06-03): GITHUB_TOKEN_MAIS está en el entorno') !== -1,
+      'falta el mensaje de aborto que nombra GITHUB_TOKEN_MAIS');
+  });
+}
 
 // ── Summary ───────────────────────────────────────────────────────────────────
 
