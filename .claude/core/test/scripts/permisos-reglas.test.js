@@ -334,24 +334,32 @@ process.stdout.write('\n[0.1] QA-SEG2-02: variantes vecinas de redirección\n');
 // casaba con su allow, pero para bash es un solo comando con una redirección real que
 // crea o trunca `f`. Todos deben dar ask (deny va antes). Solo se pasan al modelo.
 process.stdout.write('\n[0.1] QA-SEG2-05: separadores entre comillas alrededor de un `>` real → ask\n');
-(function () {
-  const casos = [];
-  [';', '|', '&', '&&', '\n'].forEach(function (sep) {
-    ['"', "'"].forEach(function (q) {
-      casos.push('git log ' + q + 'a' + sep + 'ls ' + q + '>f ' + q + sep + 'ls ' + q);
-    });
+// Las 12 cadenas confirmadas en ejecución por QA (confirmacion-QA-SEG2-05-c35716af.md,
+// 16f60c260f02): en bash crean o truncan `f` o `~/.bashrc`. Más dos propias con `&&` y
+// `git log`.
+[
+  ['R1', 'git log "a;ls ">f ";ls "'], ['R2', 'rg PAT "a;ls ">>~/.bashrc ";ls "'],
+  ['R3', "git log 'a|ls '>f '|ls '"], ['R4', 'git status "a&&ls ">f "&&ls "'],
+  ['R5', 'git log "a&ls ">f "&ls "'], ['R1q', "git log 'a;ls '>f ';ls '"],
+  ['R2q', "rg PAT 'a;ls '>>~/.bashrc ';ls '"], ['R3q', 'git log "a|ls ">f "|ls "'],
+  ['R4q', "git status 'a&&ls '>f '&&ls '"], ['R5q', "git log 'a&ls '>f '&ls '"],
+  ['N1', 'git log "a\nls ">f "\nls "'], ['N1q', "git log 'a\nls '>f '\nls '"],
+  ['propio', 'git log "a&&ls ">f "&&ls "'], ['propio', "git log 'a&&ls '>f '&&ls '"]
+].forEach(function (p) {
+  test('QA-SEG2-05 ' + p[0] + ' [no verificado]: ' + JSON.stringify(p[1]) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, p[1]);
+    esperar(LISTA, p[1], 'ask');
   });
-  casos.push('git status "a&&ls ">f "&&ls "');
-  casos.push('rg PAT "a;ls ">>~/.bashrc ";ls "');
-  casos.push("rg PAT 'a;ls '>>~/.bashrc ';ls '");
-  casos.push('git log ";" >f ";"');   // SEC-SEG2D-01
-  casos.forEach(function (c) {
-    test('QA-SEG2-05 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
-      nuncaAllow(LISTA, c);
-      esperar(LISTA, c, 'ask');
-    });
-  });
-})();
+});
+// NO REGRESIÓN (SEC-SEG2D-01): ya daba ask en c35716af (el trozo `" >f "` no casa allow).
+test('QA-SEG2-05 no regresión [no verificado]: ' + JSON.stringify('git log ";" >f ";"') + ' → ask', function () {
+  nuncaAllow(LISTA, 'git log ";" >f ";"');
+  esperar(LISTA, 'git log ";" >f ";"', 'ask');
+});
+// Control de QA: redirección sin comillas.
+test('QA-SEG2-05 control: ' + JSON.stringify('git log >f') + ' → ask', function () {
+  esperar(LISTA, 'git log >f', 'ask');
+});
 // deny se sigue evaluando antes que las barreras nuevas.
 test('QA-SEG2-05: ' + JSON.stringify('git push "a;ls ">f ";ls "') + ' sigue saliendo deny', function () {
   esperar(LISTA, 'git push "a;ls ">f ";ls "', 'deny');
