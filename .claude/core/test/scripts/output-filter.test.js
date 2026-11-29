@@ -561,6 +561,31 @@ process.stdout.write('\n[catalog] 0.3: sin entradas que escriben, ejecutan códi
   });
 })();
 
+// ── Section 10: aborto por GITHUB_TOKEN_MAIS (errata 10, punto 5) ─────────────
+// Se lanza este mismo fichero en un proceso hijo con `env -i` y un valor SINTÉTICO de
+// GITHUB_TOKEN_MAIS (nunca la variable real). El hijo tiene que abortar (exit 2) con un
+// mensaje que nombre solo la variable y que no contenga el valor. OF_SONDA_ABORTO=1
+// evita que el hijo vuelva a lanzar esta sonda.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] errata 10: aborto si GITHUB_TOKEN_MAIS está en el entorno\n');
+  runTest('errata 10: con GITHUB_TOKEN_MAIS (sintético) en el entorno el test aborta y no muestra el valor', function () {
+    const VALOR_SINTETICO = 'sintetico-no-real';
+    const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda-home-'));
+    fs.chmodSync(homeSonda, 0o700);
+    const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+      'GITHUB_TOKEN_MAIS=' + VALOR_SINTETICO, 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+      encoding: 'utf8', cwd: PROJECT_ROOT, timeout: 120000
+    });
+    try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+    const salida = (r.stdout || '') + (r.stderr || '');
+    assert(salida.indexOf(VALOR_SINTETICO) === -1, 'la salida contiene el valor de la variable');
+    assert(r.status === 2, 'se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+    assert(salida.indexOf('ABORTA (SEC-ERR06-03): GITHUB_TOKEN_MAIS está en el entorno') !== -1,
+      'falta el mensaje de aborto que nombra GITHUB_TOKEN_MAIS');
+  });
+}
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
