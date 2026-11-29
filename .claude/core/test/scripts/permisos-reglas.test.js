@@ -275,6 +275,31 @@ process.stdout.write('\n[0.1] QA-D14-01: `>` entre comillas o hacia /dev/null no
   test('QA-D14-01: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
 });
 
+// ── 8. QA-SEG2-01: comillas anidadas o expansiones con `>` (revisión ee11c622154f) ─
+// Dentro de "${…}" bash abre un nivel de comillas nuevo y el seguimiento de comillas
+// del modelo se desfasa: una `'` literal para bash le abre al modelo una región «entre
+// comillas» que se traga un `>` real. Regla de Seguridad (decisión de Cris): con una
+// expansión ${…}, $(…), comillas ANSI-C $'…' o comillas anidadas, cualquier `>` del
+// texto original fuerza ask. Estas cadenas solo se pasan al modelo: no se ejecutan.
+process.stdout.write('\n[0.1] QA-SEG2-01: comillas anidadas o expansiones con `>` → ask\n');
+[
+  'git log "${x:-"\'"}" >f #\'', 'git status "${x:-"\'"}" >f \\\'', 'rg PAT "${x:-"\'"}" >> ~/.bashrc #\'',
+  'git log "$(printf "\'")" >f #\'', "git log $'a\\'b' >f #'"
+].forEach(function (c) {
+  test('QA-SEG2-01 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// Control de QA: un `>` dentro de "${x:-"…"}" tampoco se autoaprueba.
+test('QA-SEG2-01 [no verificado]: ' + JSON.stringify('git log "${x:-"a>b"}"') + ' → nunca allow', function () {
+  nuncaAllow(LISTA, 'git log "${x:-"a>b"}"');
+});
+// deny se sigue evaluando antes que la regla nueva.
+test('QA-SEG2-01: ' + JSON.stringify('git push "${x:-"\'"}" >f #\'') + ' sigue saliendo deny', function () {
+  esperar(LISTA, 'git push "${x:-"\'"}" >f #\'', 'deny');
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
