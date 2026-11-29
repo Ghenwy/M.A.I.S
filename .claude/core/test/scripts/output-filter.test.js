@@ -631,6 +631,32 @@ if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
   });
 }
 
+// ── Section 12: más nombres en la lista de aborto (SEC-013-12) ────────────────
+// Cada nombre se prueba en un hijo `env -i` con un valor SINTÉTICO; el hijo debe
+// abortar (exit 2) nombrando solo la variable, sin que el valor aparezca en la salida.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] SEC-013-12: aborto por credenciales de Anthropic, Claude y npm\n');
+  ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN'].forEach(function (nombre) {
+    runTest('SEC-013-12: con ' + nombre + ' (sintético) en el entorno el test aborta y no muestra el valor', function () {
+      const valor = 'sintetico-no-real-' + nombre.toLowerCase();
+      const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda12-home-'));
+      fs.chmodSync(homeSonda, 0o700);
+      const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+        nombre + '=' + valor, 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+        encoding: 'utf8', cwd: homeSonda, timeout: 120000
+      });
+      try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+      const salida = (r.stdout || '') + (r.stderr || '');
+      const errores = [];
+      if (salida.indexOf(valor) !== -1) errores.push('la salida contiene el valor de la variable');
+      if (r.status !== 2) errores.push('se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+      if (salida.indexOf('ABORTA (SEC-ERR06-03): ' + nombre + ' está en el entorno') === -1) errores.push('falta el mensaje de aborto que nombra ' + nombre);
+      assert(errores.length === 0, errores.join('; '));
+    });
+  });
+}
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
