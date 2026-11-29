@@ -28,5 +28,9 @@
     "eslint": "^9.0.0",
     "typescript": "^5.6.0",
     "vitest": "^3.0.0"
-  }
+  },
+  "overrides": {
+    "vite": "7.3.8"
+  },
+  "//": "El override de vite (7.3.8) es un pin temporal por GHSA-p4f5-76q4-ffq7. Se retira en DEP-M-02 (F3)."
 }
