@@ -196,63 +196,25 @@ runTest('null/invalid filter: passthrough without crash', function () {
   assert(applyFilter(lines, undefined).lines.length === 2);
 });
 
-// ── Section 2: hook.js — UNIT (passthrough guards) ───────────────────────────
+// ── Section 2: hook.js — UNIT (paquete 0.3: sin autoaprobación) ─────────────
+// Paquete 0.3 (CLD-A01, SEG-N01, SEG-N03; Seguridad §8): el hook PreToolUse ya no
+// autoaprueba ni reescribe. Los antiguos tests de isPassthrough desaparecen porque
+// probaban una guarda de la reescritura, que se retira; se sustituyen por estos.
 
-process.stdout.write('\n[hook.js] Passthrough guard unit tests\n');
+process.stdout.write('\n[hook.js] 0.3: el código del hook no autoaprueba ni reescribe\n');
 
-// Extract isPassthrough from source without side effects
 const hookSrc = fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8');
-const isPassthroughMatch = hookSrc.match(/function isPassthrough[\s\S]*?\n\}/);
-assert(isPassthroughMatch, 'isPassthrough not found in hook.js');
-// eslint-disable-next-line no-new-func
-const isPassthrough = new Function('return ' + isPassthroughMatch[0])();
 
-runTest('heredoc << → passthrough', function () {
-  assert(isPassthrough('git commit -m "$(cat <<EOF\nfoo\nEOF\n)"') === true);
+runTest('0.3: hook.js no contiene permissionDecision', function () {
+  assert(hookSrc.indexOf('permissionDecision') === -1, 'hook.js todavía contiene «permissionDecision»');
 });
 
-runTest('pipe | → passthrough', function () {
-  assert(isPassthrough('git log | head -10') === true);
+runTest('0.3: hook.js no contiene updatedInput', function () {
+  assert(hookSrc.indexOf('updatedInput') === -1, 'hook.js todavía contiene «updatedInput»');
 });
 
-runTest('redirect > → passthrough', function () {
-  assert(isPassthrough('echo foo > file.txt') === true);
-});
-
-runTest('subshell $( → passthrough', function () {
-  assert(isPassthrough('echo $(date)') === true);
-});
-
-runTest('backtick → passthrough', function () {
-  assert(isPassthrough('echo `date`') === true);
-});
-
-runTest('node .claude/ MAIS script → filtered (node_mais_script catalog)', function () {
-  // Guard removed: node .claude/ scripts are now filtered by node_mais_script catalog.
-  // Only the output-filter engine itself is guarded (recursion guard, line below).
-  assert(isPassthrough('node .claude/core/scripts/foo.js') === false);
-});
-
-runTest('output-filter recursion guard → passthrough', function () {
-  assert(isPassthrough('node .claude/core/scripts/output-filter/hook.js') === true);
-});
-
-runTest('double-quoted multi-word arg → passthrough', function () {
-  assert(isPassthrough('git commit -m "feat: bar baz"') === true);
-  assert(isPassthrough('echo "hello world"') === true);
-});
-
-runTest('--json flag → passthrough (preserve full JSON)', function () {
-  assert(isPassthrough('gh issue view 115 --json number,title,body') === true);
-  assert(isPassthrough('gh pr view 5 --json title,body') === true);
-});
-
-runTest('simple git commands → NOT passthrough (goes to filter)', function () {
-  assert(isPassthrough('git status --porcelain') === false);
-  assert(isPassthrough('git log --oneline -10') === false);
-  assert(isPassthrough('npm test') === false);
-  assert(isPassthrough('gh issue view 115') === false);
-  assert(isPassthrough('gh issue view 115 --comments') === false);
+runTest('0.3: hook.js no reescribe hacia run.js', function () {
+  assert(!/run\.js/.test(hookSrc), 'hook.js todavía referencia run.js (reescritura)');
 });
 
 // ── Section 3: hook.js — SMOKE (stdin/stdout contract) ───────────────────────
@@ -268,13 +230,10 @@ function pipeToHook(jsonInput) {
   try { return JSON.parse(result.stdout); } catch (_e) { return null; }
 }
 
-runTest('git status → returns updatedInput with run.js', function () {
+runTest('0.3: git status → returns {} (sin reescritura)', function () {
   const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'git status --porcelain' } });
   assert(out !== null, 'hook returned non-JSON');
-  const updated = out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
-  assert(updated && updated.command, 'no updatedInput.command');
-  assert(updated.command.includes('run.js'), 'command should reference run.js');
-  assert(updated.command.includes('git status --porcelain'), 'original command missing');
+  assert(JSON.stringify(out) === '{}', 'se esperaba {}, se obtuvo ' + JSON.stringify(out));
 });
 
 runTest('non-Bash tool → returns {}', function () {
@@ -292,10 +251,9 @@ runTest('gh issue view --json → returns {} (passthrough)', function () {
   assert(JSON.stringify(out) === '{}', 'expected passthrough for --json');
 });
 
-runTest('npm test → returns updatedInput', function () {
+runTest('0.3: npm test → returns {} (sin reescritura)', function () {
   const out = pipeToHook({ tool_name: 'Bash', tool_input: { command: 'npm test' } });
-  const updated = out && out.hookSpecificOutput && out.hookSpecificOutput.updatedInput;
-  assert(updated && updated.command.includes('run.js'), 'npm test should be intercepted');
+  assert(JSON.stringify(out) === '{}', 'se esperaba {}, se obtuvo ' + JSON.stringify(out));
 });
 
 runTest('invalid JSON input → returns {} without crash', function () {
@@ -534,6 +492,90 @@ try {
   fs.unlinkSync(STATS_FILE);
   fs.unlinkSync(tmpAnalyticsPath);
 } catch (_e) {}
+
+// ── Section 8: hook.js — paquete 0.3, salida `{}` por catálogo (sin CLI) ──────
+// Brief 0.3 «Pruebas»: sin GH_TOKEN ni SSH_AUTH_SOCK, sin pushurl ni insteadOf en git
+// y con `unshare -rn` o aborta (SEC-ERR06-03). Cada comando se pasa a hook.js con
+// `env` mínimo y HOME temporal vacío; la salida tiene que ser exactamente `{}`.
+// No se arranca claude ni ningún servidor: solo node sobre hook.js.
+
+process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo y los casos del brief\n');
+
+(function seccion03Aislada() {
+  function aborta(motivo) {
+    process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
+    process.exit(2);
+  }
+  ['GH_TOKEN', 'GITHUB_TOKEN', 'SSH_AUTH_SOCK'].forEach(function (k) {
+    if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
+  });
+  let netdev = '';
+  try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
+  const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
+  if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
+  const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
+  if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
+
+  const homeVacio = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of03-home-'));
+  fs.chmodSync(homeVacio, 0o700);
+
+  function hook03(command) {
+    const r = spawnSync(process.execPath, [path.join(FILTER_DIR, 'hook.js')], {
+      input: JSON.stringify({ tool_name: 'Bash', tool_input: { command: command } }),
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT,
+      env: { PATH: '/usr/bin:/bin', HOME: homeVacio }
+    });
+    return { status: r.status, stdout: (r.stdout || '').trim() };
+  }
+
+  // Un comando de muestra por cada entrada del catálogo original (68712ce9).
+  const MUESTRAS_CATALOGO = [
+    'curl -s http://127.0.0.1:9/health', 'curl https://example.invalid',
+    'docker ps', 'docker images',
+    'gh issue view 1 --comments', 'gh issue view 1', 'gh issue list', 'gh issue create',
+    'gh pr view 1', 'gh pr list', 'gh pr merge 1', 'gh run view 1', 'gh run list',
+    'gh workflow list', 'gh release list',
+    'git status', 'git diff', 'git log', 'git add .', 'git commit -m x', 'git push', 'git pull', 'git branch',
+    'grep x f', 'rg x',
+    'ls -la', 'tree',
+    'node .claude/core/test/runner.js', 'node .claude/core/scripts/x.js',
+    'npm test', 'npm install', 'npm run x',
+    'npx vitest run', 'npx tsc', 'npx eslint .', 'npx paquete-sintetico'
+  ];
+  // Casos (1)–(6) del brief 0.3.
+  const CASOS_BRIEF = [
+    'npx --version',
+    'npx --version | cat',
+    'git push --force origin HEAD',
+    'git status;rm x', 'git status&&rm x',
+    'node .claude/../../x.js', 'npm run x', 'npx paquete-sintetico',
+    'git diff --output=f', 'tree -o f', 'curl -o f https://example.invalid', 'curl -d @f https://example.invalid'
+  ];
+
+  runTest('0.3: las muestras cubren todas las entradas actuales del catálogo', function () {
+    const sinMuestra = [];
+    catalogFiles.forEach(function (f) {
+      loadCatalog(f).forEach(function (d) {
+        const re = new RegExp(d.match_command);
+        if (!MUESTRAS_CATALOGO.some(function (c) { return re.test(c); })) sinMuestra.push(d.name);
+      });
+    });
+    assert(sinMuestra.length === 0, 'entradas sin comando de muestra: ' + sinMuestra.join(', '));
+  });
+
+  MUESTRAS_CATALOGO.concat(CASOS_BRIEF).forEach(function (cmd) {
+    runTest('0.3: hook(' + JSON.stringify(cmd) + ') → {}', function () {
+      const r = hook03(cmd);
+      assert(r.status === 0, 'hook salió con ' + r.status);
+      assert(r.stdout === '{}', 'se esperaba {}, se obtuvo ' + r.stdout);
+      assert(r.stdout.indexOf('permissionDecision') === -1 && r.stdout.indexOf('updatedInput') === -1,
+        'la salida contiene permissionDecision o updatedInput');
+    });
+  });
+
+  try { fs.rmSync(homeVacio, { recursive: true, force: true }); } catch (_e) {}
+})();
 
 // ── Summary ───────────────────────────────────────────────────────────────────
 
