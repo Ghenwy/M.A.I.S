@@ -155,6 +155,9 @@ test('publicación [no verificado]: npm publish y pnpm publish → nunca allow (
   nuncaAllow(R4, 'npm publish');
   nuncaAllow(R4, 'pnpm publish');
 });
+['yarn npm publish', 'yarn publish', 'pnpm -r publish', 'pnpm --filter x publish', 'npm --workspace x publish'].forEach(function (c) {
+  test('publicación [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(R4, c); });
+});
 ['git -C x push', 'git -c a=b push', '/usr/bin/git push', "sh -c 'git push'",
   'git --git-dir=x push', "bash -c 'git push'", 'command git push', 'xargs git push',
   'pnpm publish', 'gh api repos/x/y'].forEach(function (c) {
