@@ -10,12 +10,15 @@
  *   Integration — run.js spawns real processes (git, node)
  *   Smoke       — hook stdin/stdout contract + analytics JSONL
  *
- * Ejecución (paquete 0.3, SEC-ERR06-03): siempre dentro de `unshare -rn` y `env -i`
- * con PATH y HOME mínimos; si hay red, GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS o
- * SSH_AUTH_SOCK, la sección 8 aborta con exit 2. Desde la raíz del repo:
+ * Ejecución (paquete 0.3, SEC-ERR06-03; SEC-013-06/07/11/12): fichero a fichero, siempre
+ * dentro de `unshare -rn` y `env -i` con PATH y HOME mínimos. La guarda del principio
+ * del fichero (antes de cualquier test, git, run.js o escritura de estadísticas) aborta
+ * con exit 2 si hay red, pushurl/insteadOf en git o alguna de estas variables (solo se
+ * mira el nombre): GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS, SSH_AUTH_SOCK,
+ * ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, NPM_TOKEN, NODE_AUTH_TOKEN.
+ * Desde .claude/core/test/scripts:
  *   H="$(mktemp -d)" && chmod 700 "$H" && \
- *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node .claude/core/test/scripts/output-filter.test.js
- * Lo mismo vale para runner.js (ver ESTADO.md de la rama deuda/0.1-0.3).
+ *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node --require ../test-helpers.js output-filter.test.js
  *
  * @created 2026-03-21
  * @author MAIS+ Framework
@@ -30,6 +33,27 @@ const { execSync, spawnSync } = require('child_process');
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const FILTER_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/output-filter');
 const CATALOG_DIR = path.join(FILTER_DIR, 'catalog');
+
+// ── Guarda de entorno y red (SEC-ERR06-03; SEC-013-06/11) ─────────────────────
+// Va ANTES de cualquier test, llamada a git, run.js o escritura de estadísticas.
+// Solo se comprueba si el NOMBRE de cada variable existe; nunca se lee el valor.
+function aborta(motivo) {
+  process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
+  process.exit(2);
+}
+// Nombres alineados con la lista B3 del arnés v2 de BL.6 (run.sh:168, inner.sh:131) más
+// ANTHROPIC_API_KEY y NODE_AUTH_TOKEN (SEC-013-12). Los prefijos de B3 (GLM_, TELEGRAM_, AWS_,
+// *_PROXY) no se incluyen aquí.
+['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK',
+  'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN'].forEach(function (k) {
+  if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
+});
+let netdev = '';
+try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
+const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
+if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
+const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
+if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -447,20 +471,7 @@ try {
 process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo y los casos del brief\n');
 
 (function seccion03Aislada() {
-  function aborta(motivo) {
-    process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
-    process.exit(2);
-  }
-  // Solo se comprueba si el NOMBRE existe; nunca se lee, compara ni muestra el valor.
-  ['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
-    if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
-  });
-  let netdev = '';
-  try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
-  const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
-  if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
-  const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
-  if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
+  // La guarda de entorno y red está al principio del fichero (SEC-013-06/11).
 
   const homeVacio = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of03-home-'));
   fs.chmodSync(homeVacio, 0o700);
@@ -593,6 +604,121 @@ if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
       'falta el mensaje de aborto que nombra GITHUB_TOKEN_MAIS');
   });
 }
+
+// ── Section 11: la guarda de entorno va al principio (SEC-013-06/11) ─────────
+// La sonda con GITHUB_TOKEN_MAIS sintético debe abortar ANTES de cualquier test de
+// integración, llamada a run.js o escritura de estadísticas: el fichero
+// .claude/Framework/temp/filter-stats.jsonl no puede aparecer ni cambiar, y no puede
+// haber ninguna línea [PASS]/[FAIL] antes del ABORTA.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] SEC-013-06/11: la guarda aborta antes de cualquier test o escritura\n');
+  runTest('SEC-013-06/11: la sonda aborta sin crear ni modificar filter-stats.jsonl y sin ejecutar tests', function () {
+    const STATS = path.join(PROJECT_ROOT, '.claude/Framework/temp/filter-stats.jsonl');
+    function huella() {
+      try { const st = fs.statSync(STATS); return 'existe:' + st.size + ':' + st.mtimeMs; } catch (_e) { return 'no-existe'; }
+    }
+    const antes = huella();
+    const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda11-home-'));
+    fs.chmodSync(homeSonda, 0o700);
+    const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+      'GITHUB_TOKEN_MAIS=sintetico-no-real', 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+      encoding: 'utf8', cwd: homeSonda, timeout: 120000
+    });
+    try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+    const salida = (r.stdout || '') + (r.stderr || '');
+    const despues = huella();
+    const errores = [];
+    if (r.status !== 2) errores.push('se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+    const corte = salida.indexOf('ABORTA (SEC-ERR06-03)');
+    const previo = corte === -1 ? salida : salida.slice(0, corte);
+    if (/\[(PASS|FAIL)\]/.test(previo)) errores.push('el hijo ejecutó tests antes de abortar');
+    if (antes !== despues) errores.push('filter-stats.jsonl cambió durante la sonda (' + antes + ' → ' + despues + ')');
+    assert(errores.length === 0, errores.join('; '));
+  });
+}
+
+// ── Section 12: más nombres en la lista de aborto (SEC-013-12) ────────────────
+// Cada nombre se prueba en un hijo `env -i` con un valor SINTÉTICO; el hijo debe
+// abortar (exit 2) nombrando solo la variable, sin que el valor aparezca en la salida.
+
+if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
+  process.stdout.write('\n[entorno] SEC-013-12: aborto por credenciales de Anthropic, Claude y npm\n');
+  ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN'].forEach(function (nombre) {
+    runTest('SEC-013-12: con ' + nombre + ' (sintético) en el entorno el test aborta y no muestra el valor', function () {
+      const valor = 'sintetico-no-real-' + nombre.toLowerCase();
+      const homeSonda = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of-sonda12-home-'));
+      fs.chmodSync(homeSonda, 0o700);
+      const r = spawnSync('env', ['-i', 'PATH=/usr/bin:/bin', 'HOME=' + homeSonda,
+        nombre + '=' + valor, 'OF_SONDA_ABORTO=1', process.execPath, __filename], {
+        encoding: 'utf8', cwd: homeSonda, timeout: 120000
+      });
+      try { fs.rmSync(homeSonda, { recursive: true, force: true }); } catch (_e) {}
+      const salida = (r.stdout || '') + (r.stderr || '');
+      const errores = [];
+      if (salida.indexOf(valor) !== -1) errores.push('la salida contiene el valor de la variable');
+      if (r.status !== 2) errores.push('se esperaba exit 2 (aborta), se obtuvo ' + r.status);
+      if (salida.indexOf('ABORTA (SEC-ERR06-03): ' + nombre + ' está en el entorno') === -1) errores.push('falta el mensaje de aborto que nombra ' + nombre);
+      assert(errores.length === 0, errores.join('; '));
+    });
+  });
+}
+
+// ── Section 13: hook.js robusto ante EPIPE y eventos dobles (SEC-013-05) ──────
+process.stdout.write('\n[hook.js] SEC-013-05: EPIPE sale con 0 sin bloquear y `{}` se escribe una sola vez\n');
+
+runTest('SEC-013-05: con stdout cerrado (EPIPE) el hook sale con 0, sin traza y sin bloquear', function () {
+  // Proceso auxiliar: lanza hook.js con stdout en tubería, cierra el extremo de lectura
+  // antes de que el hook escriba y devuelve en JSON el código de salida y el stderr.
+  const aux = [
+    "const { spawn } = require('child_process');",
+    'const c = spawn(process.execPath, [process.argv[1]], { stdio: ["pipe", "pipe", "pipe"] });',
+    'c.stdout.destroy();',
+    'let err = ""; c.stderr.on("data", function (d) { err += d; });',
+    'const t = setTimeout(function () { c.kill("SIGKILL"); }, 10000);',
+    'c.on("exit", function (code, sig) { clearTimeout(t); process.stdout.write(JSON.stringify({ code: code, sig: sig, err: err })); });',
+    'setTimeout(function () { c.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: "git status" } })); }, 200);'
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['-e', aux, path.join(FILTER_DIR, 'hook.js')], { encoding: 'utf8', timeout: 20000 });
+  let res = null;
+  try { res = JSON.parse(r.stdout); } catch (_e) { throw new Error('el auxiliar no devolvió JSON: ' + (r.stdout || '') + (r.stderr || '')); }
+  const errores = [];
+  if (res.sig) errores.push('el hook terminó por señal ' + res.sig + ' (¿bloqueado?)');
+  if (res.code !== 0) errores.push('se esperaba exit 0, se obtuvo ' + res.code);
+  if (/EPIPE|Error/.test(res.err)) errores.push('stderr con traza: ' + res.err.split('\n')[0]);
+  assert(errores.length === 0, errores.join('; '));
+});
+
+runTest('SEC-013-05: si llegan `error` y `end` en stdin, `{}` se escribe una sola vez', function () {
+  const vm = require('vm');
+  const EventEmitter = require('events');
+  const stdin = new EventEmitter(); stdin.setEncoding = function () {};
+  const escrituras = [];
+  const stdout = new EventEmitter(); stdout.write = function (t) { escrituras.push(t); return true; };
+  const falso = { stdin: stdin, stdout: stdout, exitCode: undefined, exit: function (c) { falso.exitCode = c; } };
+  vm.runInNewContext(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8'), { process: falso, require: function () { throw new Error('require no permitido'); } });
+  stdin.emit('error', new Error('sintético'));
+  stdin.emit('end');
+  stdin.emit('end');
+  assert(escrituras.length === 1 && escrituras[0] === '{}', 'se esperaba una sola escritura «{}», hubo ' + escrituras.length + ': ' + JSON.stringify(escrituras));
+});
+
+runTest('SEC-013-05: hook.js registra un manejador de `error` en stdout que sale con 0', function () {
+  const vm = require('vm');
+  const EventEmitter = require('events');
+  const stdin = new EventEmitter(); stdin.setEncoding = function () {};
+  const stdout = new EventEmitter(); stdout.write = function () { return true; };
+  const falso = { stdin: stdin, stdout: stdout, exitCode: undefined, exit: function (c) { falso.exitCode = c; } };
+  vm.runInNewContext(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8'), { process: falso, require: function () { throw new Error('require no permitido'); } });
+  assert(stdout.listenerCount('error') > 0, 'stdout no tiene manejador de error');
+  const e = new Error('write EPIPE'); e.code = 'EPIPE';
+  stdout.emit('error', e);
+  assert(falso.exitCode === 0, 'se esperaba process.exit(0), se obtuvo ' + falso.exitCode);
+});
+
+runTest('SEC-013-05: hook.js sigue sin require()', function () {
+  assert(!/require\(/.test(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8')), 'hook.js contiene require(');
+});
 
 // ── Summary ───────────────────────────────────────────────────────────────────
 

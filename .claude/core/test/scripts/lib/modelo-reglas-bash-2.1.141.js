@@ -19,6 +19,11 @@
 // Supuestos conservadores [no verificado] en el CLI:
 //   - la sustitución de comandos (`…`, $( … )) y los subshells ( … ) nunca se
 //     autoaprueban: si no hay deny, la decisión es ask;
+//   - SEC-013 (12g, SEC-013-02, SEC-013-04): tampoco se autoaprueba un subcomando
+//     con sustitución de procesos <( ) o >( ), con cualquier redirección de salida
+//     (un `>` en el texto: >, >>, >|, &>, 1>…), con un retorno de carro \r o con
+//     comillas ANSI-C $'…'. Si no hay deny, la decisión es ask (deny se mantiene:
+//     `git push > f` sigue en deny);
 //   - no se recortan wrappers (env, command, xargs…): el CLI real podría
 //     recortarlos y dar deny; los tests solo exigen «nunca allow» en esos casos.
 
@@ -67,11 +72,20 @@ function tieneSustitucion(sub) {
   return sub.indexOf('`') !== -1 || sub.indexOf('$(') !== -1 || /^\(/.test(sub);
 }
 
+// SEC-013: construcciones que el modelo nunca autoaprueba ([no verificado] en el CLI).
+function noAutoaprobable(sub) {
+  return tieneSustitucion(sub) ||
+    /[<>]\(/.test(sub) ||          // 12g: sustitución de procesos <( ) y >( )
+    sub.indexOf('>') !== -1 ||      // SEC-013-02: redirección de salida
+    sub.indexOf('\r') !== -1 ||     // SEC-013-04: retorno de carro
+    sub.indexOf("$'") !== -1;       // SEC-013-04: comillas ANSI-C $'…'
+}
+
 function decidirSub(permissions, sub) {
   const casa = function (lista) { return (lista || []).some(function (r) { return casaRegla(r, sub); }); };
   if (casa(permissions.deny)) return 'deny';
   if (casa(permissions.ask)) return 'ask';
-  if (tieneSustitucion(sub)) return 'ask';
+  if (noAutoaprobable(sub)) return 'ask';
   if (casa(permissions.allow)) return 'allow';
   return 'ask';
 }
