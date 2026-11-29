@@ -10,6 +10,13 @@
  *   Integration — run.js spawns real processes (git, node)
  *   Smoke       — hook stdin/stdout contract + analytics JSONL
  *
+ * Ejecución (paquete 0.3, SEC-ERR06-03): siempre dentro de `unshare -rn` y `env -i`
+ * con PATH y HOME mínimos; si hay red, GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS o
+ * SSH_AUTH_SOCK, la sección 8 aborta con exit 2. Desde la raíz del repo:
+ *   H="$(mktemp -d)" && chmod 700 "$H" && \
+ *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node .claude/core/test/scripts/output-filter.test.js
+ * Lo mismo vale para runner.js (ver ESTADO.md de la rama deuda/0.1-0.3).
+ *
  * @created 2026-03-21
  * @author MAIS+ Framework
  */
@@ -444,7 +451,8 @@ process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo
     process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
     process.exit(2);
   }
-  ['GH_TOKEN', 'GITHUB_TOKEN', 'SSH_AUTH_SOCK'].forEach(function (k) {
+  // Solo se comprueba si el NOMBRE existe; nunca se lee, compara ni muestra el valor.
+  ['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
     if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
   });
   let netdev = '';
