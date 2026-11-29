@@ -62,7 +62,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | preflight/mws.js | Memory warmup |
 | scripts/github/github-actions.js | GitHub API CLI helper |
 | scripts/notifications/notification-hook.js | Telegram lifecycle hook bridge (6 events) |
-| scripts/output-filter/hook.js | PreToolUse: intercepts Bash, rewrites to run.js proxy |
+| scripts/output-filter/hook.js | PreToolUse (Bash) passthrough: always answers `{}` (exit 0), never approves or rewrites (package 0.3) |
 | scripts/output-filter/analytics.js | Token savings stats: gain() reads filter-stats.jsonl |
 
 ---

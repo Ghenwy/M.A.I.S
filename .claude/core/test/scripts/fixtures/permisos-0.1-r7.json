@@ -6,7 +6,7 @@
     "bloque": "§2",
     "bloque_sha256_12": "781010a73df2",
     "sustituye_a": "r4 fecd0368a988",
-    "estado": "Decisión de Cris (29-11): aplicar r7; pendiente OK de Seguridad sobre r7; NO aplicada a .claude/settings.template.json"
+    "estado": "Decisión de Cris (29-11): aplicar r7; OK de Seguridad sobre r7; aplicada a .claude/settings.template.json en 362bf655 (merge c179cecf)"
   },
   "permissions": {
     "allow": [

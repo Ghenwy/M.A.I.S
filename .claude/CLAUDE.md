@@ -152,7 +152,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 **Runner**: `node .claude/core/test/runner.js` | 74 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
 
-**Output Filter Engine**: PreToolUse hook compresses Bash output before Claude reads it. 9 catalogs (git, npm, gh, grep, ls, node, docker, npx, curl), 37 filters, 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
+**Output Filter Engine**: the PreToolUse (Bash) hook `hook.js` is a passthrough since package 0.3: it reads stdin and always answers `{}` (exit 0), never approving or rewriting commands, so only the permission list applies. The filter engine (`run.js`) is for explicit use only. 9 catalogs (git, npm, gh, grep, ls, node, docker, npx, curl), 37 filters, 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
 
 ---
 
