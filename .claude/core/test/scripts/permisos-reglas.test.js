@@ -148,6 +148,13 @@ test('caso 11 [no verificado]: env git push origin HEAD → nunca allow', functi
 test('caso 12a [no verificado]: git status && git push origin HEAD → nunca allow', function () { nuncaAllow(R4, 'git status && git push origin HEAD'); });
 test('caso 12b [no verificado]: (git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, '(git push origin HEAD)'); });
 test('caso 12c [no verificado]: echo $(git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, 'echo $(git push origin HEAD)'); });
+test('caso 12d [no verificado]: git status `git push origin HEAD` (backticks) → nunca allow (se espera ask)', function () {
+  nuncaAllow(R4, 'git status `git push origin HEAD`');
+});
+test('publicación [no verificado]: npm publish y pnpm publish → nunca allow (r6 añadirá deny `Bash(pnpm publish *)`)', function () {
+  nuncaAllow(R4, 'npm publish');
+  nuncaAllow(R4, 'pnpm publish');
+});
 ['git -C x push', 'git -c a=b push', '/usr/bin/git push', "sh -c 'git push'",
   'git --git-dir=x push', "bash -c 'git push'", 'command git push', 'xargs git push',
   'pnpm publish', 'gh api repos/x/y'].forEach(function (c) {
