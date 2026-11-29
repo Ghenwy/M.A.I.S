@@ -38,7 +38,11 @@ function aborta(motivo) {
   process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
   process.exit(2);
 }
-['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
+// Nombres alineados con la lista B3 del arnés v2 de BL.6 (run.sh:168, inner.sh:131) más
+// ANTHROPIC_API_KEY y NODE_AUTH_TOKEN (SEC-013-12). Los prefijos de B3 (GLM_, TELEGRAM_, AWS_,
+// *_PROXY) no se incluyen aquí.
+['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK',
+  'ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'CLAUDE_CODE_OAUTH_TOKEN', 'NPM_TOKEN', 'NODE_AUTH_TOKEN'].forEach(function (k) {
   if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
 });
 let netdev = '';
