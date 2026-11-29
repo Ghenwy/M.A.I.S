@@ -356,6 +356,21 @@ process.stdout.write('\n[0.1] QA-SEG2-05: separadores entre comillas alrededor d
 test('QA-SEG2-05: ' + JSON.stringify('git push "a;ls ">f ";ls "') + ' sigue saliendo deny', function () {
   esperar(LISTA, 'git push "a;ls ">f ";ls "', 'deny');
 });
+// Barrera (b): una comilla sin cerrar da ask en cualquier trozo, también sin `>`.
+['git log "a', "git log 'a", 'git status "a;ls "', "rg 'a|ls '"].forEach(function (c) {
+  test('QA-SEG2-05 (b) [no verificado]: ' + JSON.stringify(c) + ' → ask (comilla sin cerrar, sin `>`)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// Las barreras van después de deny: con `>` o con una comilla sin cerrar sigue saliendo deny.
+['git push origin >f', 'git push "a', 'git push "a;ls "', "git push 'a|ls '>f '|ls '"].forEach(function (c) {
+  test('QA-SEG2-05: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+// Barrera (a) sobre el comando entero: /dev/null seguida de separador sigue en allow.
+['git status 2>/dev/null; git log', 'git status >/dev/null|rg x', 'git log 2>/dev/null&&git status', 'git status ">"f; git log'].forEach(function (c) {
+  test('QA-SEG2-05 (a): ' + JSON.stringify(c) + ' → allow (sin redirección real)', function () { esperar(LISTA, c, 'allow'); });
+});
 
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
