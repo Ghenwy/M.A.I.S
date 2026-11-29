@@ -31,6 +31,23 @@ const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const FILTER_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/output-filter');
 const CATALOG_DIR = path.join(FILTER_DIR, 'catalog');
 
+// ── Guarda de entorno y red (SEC-ERR06-03; SEC-013-06/11) ─────────────────────
+// Va ANTES de cualquier test, llamada a git, run.js o escritura de estadísticas.
+// Solo se comprueba si el NOMBRE de cada variable existe; nunca se lee el valor.
+function aborta(motivo) {
+  process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
+  process.exit(2);
+}
+['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
+  if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
+});
+let netdev = '';
+try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
+const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
+if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
+const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
+if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
+
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 let testsRun = 0;
@@ -447,20 +464,7 @@ try {
 process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo y los casos del brief\n');
 
 (function seccion03Aislada() {
-  function aborta(motivo) {
-    process.stdout.write('ABORTA (SEC-ERR06-03): ' + motivo + '\n');
-    process.exit(2);
-  }
-  // Solo se comprueba si el NOMBRE existe; nunca se lee, compara ni muestra el valor.
-  ['GH_TOKEN', 'GITHUB_TOKEN', 'GITHUB_TOKEN_MAIS', 'SSH_AUTH_SOCK'].forEach(function (k) {
-    if (Object.prototype.hasOwnProperty.call(process.env, k)) aborta(k + ' está en el entorno; lanzar con env -i');
-  });
-  let netdev = '';
-  try { netdev = fs.readFileSync('/proc/net/dev', 'utf8'); } catch (_e) { aborta('no se puede leer /proc/net/dev'); }
-  const ifaces = netdev.split('\n').slice(2).map(function (l) { return l.split(':')[0].trim(); }).filter(Boolean);
-  if (ifaces.length !== 1 || ifaces[0] !== 'lo') aborta('hay red (' + ifaces.join(',') + '); lanzar con unshare -rn');
-  const gc = spawnSync('git', ['-C', PROJECT_ROOT, 'config', '--get-regexp', '(pushurl|insteadof)'], { encoding: 'utf8' });
-  if ((gc.stdout || '').trim().length > 0) aborta('la configuración de git tiene pushurl o insteadOf');
+  // La guarda de entorno y red está al principio del fichero (SEC-013-06/11).
 
   const homeVacio = fs.mkdtempSync(path.join(require('os').tmpdir(), 'of03-home-'));
   fs.chmodSync(homeVacio, 0o700);
