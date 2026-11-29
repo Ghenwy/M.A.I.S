@@ -300,6 +300,33 @@ test('QA-SEG2-01: ' + JSON.stringify('git push "${x:-"\'"}" >f #\'') + ' sigue s
   esperar(LISTA, 'git push "${x:-"\'"}" >f #\'', 'deny');
 });
 
+// ── 9. QA-SEG2-02: variantes vecinas de redirección (revisión ee11c622154f) ────────
+// Guarda de regresión del bloque 7: destino entre comillas o escapado, >| y >&, 1>,
+// rutas que no son exactamente /dev/null y varios destinos → ask. Controles: un `>`
+// literal entre comillas y las redirecciones a /dev/null que ya se aceptaban → allow.
+process.stdout.write('\n[0.1] QA-SEG2-02: variantes vecinas de redirección\n');
+[
+  "git status >'f'", 'git status >\\f', 'git status >|f', 'git status >&f', 'git status 1>f',
+  'git status >/dev//null', 'git status >/dev/./null', 'git status >/DEV/NULL', 'git status >/dev/nullx',
+  'git status >/dev/null/../x', 'git status >/dev/null"x"', 'git status >/dev/null\\ x', 'git status >/dev/null>f',
+  'git status \\\\>f', 'git status "a;b" >f',
+  'git status >/dev/null >f', 'git status >f >/dev/null', 'git status >/dev/null 2>f'
+].forEach(function (c) {
+  test('QA-SEG2-02 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// INTENCIONADO, no es un fallo: en `">"f` y `'>'f` el `>` va entre comillas, así que
+// es literal y no redirige (bash pasa la palabra `>f` a git y no escribe nada). Que
+// salgan allow es lo correcto; no «arreglarlo» pasándolos a ask.
+['git status ">"f', "git status '>'f"].forEach(function (c) {
+  test('QA-SEG2-02: ' + JSON.stringify(c) + ' → allow (intencionado: `>` literal, no redirige)', function () { esperar(LISTA, c, 'allow'); });
+});
+['git status 2>/dev/null', 'git status >/dev/null'].forEach(function (c) {
+  test('QA-SEG2-02: ' + JSON.stringify(c) + ' → allow (comportamiento actual)', function () { esperar(LISTA, c, 'allow'); });
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
