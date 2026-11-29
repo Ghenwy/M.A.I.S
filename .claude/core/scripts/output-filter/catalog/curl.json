@@ -1,17 +1,1 @@
-[
-  {
-    "name": "curl_health",
-    "match_command": "^curl\\s+.*(/health|/ready|/ping|/status)",
-    "strip_ansi": true,
-    "match_output": "ok|healthy|up|running",
-    "match_output_response": "[MAIS-FILTER: curl health OK]",
-    "max_lines": 10
-  },
-  {
-    "name": "curl_generic",
-    "match_command": "^curl\\s+",
-    "strip_ansi": true,
-    "truncate_lines_at": 200,
-    "max_lines": 50
-  }
-]
+[]
