@@ -24,9 +24,12 @@
 //     (un `>` en el texto: >, >>, >|, &>, 1>…), con un retorno de carro \r o con
 //     comillas ANSI-C $'…'. Si no hay deny, la decisión es ask (deny se mantiene:
 //     `git push > f` sigue en deny);
-//   - QA-D14-01: un `>` entre comillas simples o dobles es texto, y una
-//     redirección [12]?>, >> hacia exactamente /dev/null no escribe nada: ninguno
-//     de los dos fuerza ask. Una comilla sin cerrar se trata como redirección;
+//   - QA-D14-01: un `>` entre comillas simples o dobles es texto, y se descarta un
+//     `>` o `>>` (con 1 o 2 delante opcional) seguido de exactamente /dev/null y de
+//     espacio o fin: ninguno de los dos fuerza ask. La regex no está anclada al inicio
+//     de palabra, así que también descarta la cola de `3>/dev/null`, `9>/dev/null`,
+//     `<>/dev/null` o `\>/dev/null` (dan allow; abren /dev/null o son texto literal,
+//     no escriben; QA-SEG2-03). Una comilla sin cerrar se trata como redirección;
 //   - QA-SEG2-01 (regla de Seguridad): con una expansión ${…}, $(…) o `…`, comillas
 //     ANSI-C $'…' o comillas anidadas (' y " en el mismo subcomando), el seguimiento de
 //     comillas del modelo puede desfasarse de bash; entonces cualquier `>` del texto
