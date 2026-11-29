@@ -76,7 +76,8 @@ function tieneSustitucion(sub) {
 }
 
 // QA-D14-01: quita el texto entre comillas ('…' literal; "…" con \ de escape) y las
-// redirecciones a /dev/null. Con una comilla sin cerrar devuelve null (conservador).
+// redirecciones a /dev/null; fuera de comillas, \x es literal y no abre comillas.
+// Con una comilla sin cerrar devuelve null (conservador).
 function sinComillasNiDevNull(sub) {
   let fuera = '';
   let i = 0;
@@ -93,6 +94,9 @@ function sinComillasNiDevNull(sub) {
       if (j >= sub.length) return null;
       fuera += ' ';
       i = j + 1;
+    } else if (ch === '\\') {
+      fuera += sub.substr(i, 2);   // `\'`, `\"` o `\>` fuera de comillas: literal, no abre comillas
+      i += 2;
     } else {
       fuera += ch;
       i++;
