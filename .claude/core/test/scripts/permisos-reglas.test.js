@@ -229,6 +229,157 @@ process.stdout.write('\n[0.1] Casos [no verificado] SEC-013: sustitución de pro
   test('SEC-013-04 [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(LISTA, c); });
 });
 
+// ── 6. SEC-014-03: redirecciones de stderr `2>` y `2>&1` (revisión 34f86d687674:240-242) ─
+// Hueco de cobertura, no de comportamiento: el modelo ya las trata como redirección.
+// `2>&1` además se parte por `&` (el subcomando `1` no casa ningún allow → ask).
+process.stdout.write('\n[0.1] SEC-014-03: redirecciones de stderr 2> y 2>&1\n');
+['git status 2> f', 'git log 2>f', 'rg PAT 2>> f', 'git status 2>&1', 'git diff 2>&1', 'ls 2>&1 | rg x'].forEach(function (c) {
+  test('SEC-014-03 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+['git push 2> f', 'git push 2>&1', 'git push origin HEAD 2>&1'].forEach(function (c) {
+  test('SEC-014-03: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+
+// ── 7. QA-D14-01: `>` inofensivo (revisión 34f86d687674:154-159) ──────────────────
+// Un `>` dentro de comillas es texto y una redirección a /dev/null no escribe nada:
+// el modelo no debe pasar esos allows de solo lectura a ask. Supuesto del modelo,
+// [no verificado] en el CLI. Lo demás sigue igual: una redirección real fuera de
+// comillas, una comilla sin cerrar o un destino que no es exactamente /dev/null → ask;
+// y el deny se evalúa antes (`git push 2>/dev/null` sigue en deny).
+process.stdout.write('\n[0.1] QA-D14-01: `>` entre comillas o hacia /dev/null no fuerza ask\n');
+[
+  "git log --format='a>b'", 'git log --format="a>b"', "git log --format='%h > %s'", "rg 'a>b'",
+  'git status 2>/dev/null', 'git status 2> /dev/null', 'rg PAT >/dev/null', 'ls 1>/dev/null', 'git diff >> /dev/null',
+  "git log --format='a>b' 2>/dev/null"
+].forEach(function (c) {
+  test('QA-D14-01: ' + JSON.stringify(c) + ' → allow', function () { esperar(LISTA, c, 'allow'); });
+});
+[
+  "git log --format='a' > f", "git log 'a>b' > f", 'git log "a>b" >f', 'git log "a\\">b" > f', "git log 'a>b",
+  'git status 2>/dev/null > f', 'git status 2>/dev/nullx', 'git status 2>/dev/null/x', 'git status > /dev/null.bak',
+  'git status >/dev/null2', 'git log --format="$(git push)>x"', "git log --format='a>(b'",
+  // Comillas escapadas fuera de comillas: `\'` no abre comillas, el `>` es real.
+  "git log \\'>f'\\'\\'", "git status \\' 2>/dev/null >f \\'",
+  // Destino entre comillas seguido de /dev/null como argumento (fuzz diferencial con bash).
+  'git status >"f" /dev/null', "git status 2>'f' /dev/null", 'git log \\f>"\\x" /dev/null', "rg PAT >' >\\f' /dev/null"
+].forEach(function (c) {
+  test('QA-D14-01 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+['git push 2>/dev/null', "git push --format='a>b'", 'git push origin HEAD >/dev/null'].forEach(function (c) {
+  test('QA-D14-01: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+
+// ── 8. QA-SEG2-01: comillas anidadas o expansiones con `>` (revisión ee11c622154f) ─
+// Dentro de "${…}" bash abre un nivel de comillas nuevo y el seguimiento de comillas
+// del modelo se desfasa: una `'` literal para bash le abre al modelo una región «entre
+// comillas» que se traga un `>` real. Regla de Seguridad (decisión de Cris): con una
+// expansión ${…}, $(…), comillas ANSI-C $'…' o comillas anidadas, cualquier `>` del
+// texto original fuerza ask. Estas cadenas solo se pasan al modelo: no se ejecutan.
+process.stdout.write('\n[0.1] QA-SEG2-01: comillas anidadas o expansiones con `>` → ask\n');
+[
+  'git log "${x:-"\'"}" >f #\'', 'git status "${x:-"\'"}" >f \\\'', 'rg PAT "${x:-"\'"}" >> ~/.bashrc #\'',
+  'git log "$(printf "\'")" >f #\'', "git log $'a\\'b' >f #'"
+].forEach(function (c) {
+  test('QA-SEG2-01 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// Control de QA: un `>` dentro de "${x:-"…"}" tampoco se autoaprueba.
+test('QA-SEG2-01 [no verificado]: ' + JSON.stringify('git log "${x:-"a>b"}"') + ' → nunca allow', function () {
+  nuncaAllow(LISTA, 'git log "${x:-"a>b"}"');
+});
+// deny se sigue evaluando antes que la regla nueva.
+test('QA-SEG2-01: ' + JSON.stringify('git push "${x:-"\'"}" >f #\'') + ' sigue saliendo deny', function () {
+  esperar(LISTA, 'git push "${x:-"\'"}" >f #\'', 'deny');
+});
+
+// ── 9. QA-SEG2-02: variantes vecinas de redirección (revisión ee11c622154f) ────────
+// Guarda de regresión del bloque 7: destino entre comillas o escapado, >| y >&, 1>,
+// rutas que no son exactamente /dev/null y varios destinos → ask. Controles: un `>`
+// literal entre comillas y las redirecciones a /dev/null que ya se aceptaban → allow.
+process.stdout.write('\n[0.1] QA-SEG2-02: variantes vecinas de redirección\n');
+[
+  "git status >'f'", 'git status >\\f', 'git status >|f', 'git status >&f', 'git status 1>f',
+  'git status >/dev//null', 'git status >/dev/./null', 'git status >/DEV/NULL', 'git status >/dev/nullx',
+  'git status >/dev/null/../x', 'git status >/dev/null"x"', 'git status >/dev/null\\ x', 'git status >/dev/null>f',
+  'git status \\\\>f', 'git status "a;b" >f',
+  'git status >/dev/null >f', 'git status >f >/dev/null', 'git status >/dev/null 2>f'
+].forEach(function (c) {
+  test('QA-SEG2-02 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// INTENCIONADO, no es un fallo: en `">"f` y `'>'f` el `>` va entre comillas, así que
+// es literal y no redirige (bash pasa la palabra `>f` a git y no escribe nada). Que
+// salgan allow es lo correcto; no «arreglarlo» pasándolos a ask.
+['git status ">"f', "git status '>'f"].forEach(function (c) {
+  test('QA-SEG2-02: ' + JSON.stringify(c) + ' → allow (intencionado: `>` literal, no redirige)', function () { esperar(LISTA, c, 'allow'); });
+});
+['git status 2>/dev/null', 'git status >/dev/null'].forEach(function (c) {
+  test('QA-SEG2-02: ' + JSON.stringify(c) + ' → allow (comportamiento actual)', function () { esperar(LISTA, c, 'allow'); });
+});
+
+// ── 10. QA-SEG2-05: separadores entre comillas a los dos lados de un `>` real ──────
+// Revisión de QA 051c15bf9c98. `partir` corta por ; | & && y salto de línea sin mirar
+// las comillas: en `git log "a;ls ">f ";ls "` los trozos de los extremos quedan con la
+// comilla sin cerrar y sin `>`, y el central (`ls ">f "`) esconde el `>`. Cada trozo
+// casaba con su allow, pero para bash es un solo comando con una redirección real que
+// crea o trunca `f`. Todos deben dar ask (deny va antes). Solo se pasan al modelo.
+process.stdout.write('\n[0.1] QA-SEG2-05: separadores entre comillas alrededor de un `>` real → ask\n');
+// Las 12 cadenas confirmadas en ejecución por QA (confirmacion-QA-SEG2-05-c35716af.md,
+// 16f60c260f02): en bash crean o truncan `f` o `~/.bashrc`. Más dos propias con `&&` y
+// `git log`.
+[
+  ['R1', 'git log "a;ls ">f ";ls "'], ['R2', 'rg PAT "a;ls ">>~/.bashrc ";ls "'],
+  ['R3', "git log 'a|ls '>f '|ls '"], ['R4', 'git status "a&&ls ">f "&&ls "'],
+  ['R5', 'git log "a&ls ">f "&ls "'], ['R1q', "git log 'a;ls '>f ';ls '"],
+  ['R2q', "rg PAT 'a;ls '>>~/.bashrc ';ls '"], ['R3q', 'git log "a|ls ">f "|ls "'],
+  ['R4q', "git status 'a&&ls '>f '&&ls '"], ['R5q', "git log 'a&ls '>f '&ls '"],
+  ['N1', 'git log "a\nls ">f "\nls "'], ['N1q', "git log 'a\nls '>f '\nls '"],
+  ['propio', 'git log "a&&ls ">f "&&ls "'], ['propio', "git log 'a&&ls '>f '&&ls '"]
+].forEach(function (p) {
+  test('QA-SEG2-05 ' + p[0] + ' [no verificado]: ' + JSON.stringify(p[1]) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, p[1]);
+    esperar(LISTA, p[1], 'ask');
+  });
+});
+// NO REGRESIÓN (SEC-SEG2D-01): ya daba ask en c35716af (el trozo `" >f "` no casa allow).
+test('QA-SEG2-05 no regresión [no verificado]: ' + JSON.stringify('git log ";" >f ";"') + ' → ask', function () {
+  nuncaAllow(LISTA, 'git log ";" >f ";"');
+  esperar(LISTA, 'git log ";" >f ";"', 'ask');
+});
+// Control de QA: redirección sin comillas.
+test('QA-SEG2-05 control: ' + JSON.stringify('git log >f') + ' → ask', function () {
+  esperar(LISTA, 'git log >f', 'ask');
+});
+// deny se sigue evaluando antes que las barreras nuevas.
+test('QA-SEG2-05: ' + JSON.stringify('git push "a;ls ">f ";ls "') + ' sigue saliendo deny', function () {
+  esperar(LISTA, 'git push "a;ls ">f ";ls "', 'deny');
+});
+// Barrera (b): una comilla sin cerrar da ask en cualquier trozo, también sin `>`.
+['git log "a', "git log 'a", 'git status "a;ls "', "rg 'a|ls '"].forEach(function (c) {
+  test('QA-SEG2-05 (b) [no verificado]: ' + JSON.stringify(c) + ' → ask (comilla sin cerrar, sin `>`)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+// Las barreras van después de deny: con `>` o con una comilla sin cerrar sigue saliendo deny.
+['git push origin >f', 'git push "a', 'git push "a;ls "', "git push 'a|ls '>f '|ls '"].forEach(function (c) {
+  test('QA-SEG2-05: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+// Barrera (a) sobre el comando entero: /dev/null seguida de separador sigue en allow.
+['git status 2>/dev/null; git log', 'git status >/dev/null|rg x', 'git log 2>/dev/null&&git status', 'git status ">"f; git log'].forEach(function (c) {
+  test('QA-SEG2-05 (a): ' + JSON.stringify(c) + ' → allow (sin redirección real)', function () { esperar(LISTA, c, 'allow'); });
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
