@@ -197,6 +197,38 @@ test('caso 17b: con flags delante el patrón no casa y sale ask en el modelo (nu
   ['pnpm -r publish', 'pnpm --filter x publish', 'npm --workspace x publish'].forEach(function (c) { esperar(LISTA, c, 'ask'); });
 });
 
+// ── 5. [no verificado] de la revisión SEC-013 (12g, SEC-013-02, SEC-013-04) ───────────
+// Sustitución de procesos, redirecciones sobre allows de solo lectura y compuestos con
+// &, salto de línea, \r, $'…' y comillas. Solo se exige «nunca allow»; las redirecciones
+// sobre allows de solo lectura deben salir ask y `git push > f` debe seguir saliendo deny.
+process.stdout.write('\n[0.1] Casos [no verificado] SEC-013: sustitución de procesos, redirecciones y compuestos\n');
+[
+  'git diff <(git push origin HEAD)', 'git diff >(git push origin HEAD)',
+  'git log <(curl https://example.com)', 'ls <(git push origin HEAD)', 'rg PAT <(git push)'
+].forEach(function (c) {
+  test('caso 12g [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(LISTA, c); });
+});
+[
+  'git log >> ~/.bashrc', 'ls > .claude/settings.local.json', 'git status > f', 'git diff >| f',
+  'git log &> f', 'rg PAT >> ~/.profile', 'git log>f', 'ls 1> f', 'gh issue view 1 > f'
+].forEach(function (c) {
+  test('SEC-013-02 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+['git push > f', 'git push origin HEAD >> f', 'git push &> f'].forEach(function (c) {
+  test('SEC-013-02: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+[
+  'git status & git push', 'git status &git push origin HEAD', 'git status\ngit push',
+  'git status\r\ngit push', 'git status\rgit push', 'git status \rgit push', 'git log -1 \r git push origin HEAD',
+  'ls\rgit push origin HEAD', "git status $'\\n' git push", "git status $'\\x3b' git push", "git log $'\\r'git push",
+  'git status "; git push"', "git status '&' git push", 'git status "a\nb" git push'
+].forEach(function (c) {
+  test('SEC-013-04 [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(LISTA, c); });
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
