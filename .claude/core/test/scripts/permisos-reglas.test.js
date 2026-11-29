@@ -229,6 +229,20 @@ process.stdout.write('\n[0.1] Casos [no verificado] SEC-013: sustitución de pro
   test('SEC-013-04 [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(LISTA, c); });
 });
 
+// ── 6. SEC-014-03: redirecciones de stderr `2>` y `2>&1` (revisión 34f86d687674:240-242) ─
+// Hueco de cobertura, no de comportamiento: el modelo ya las trata como redirección.
+// `2>&1` además se parte por `&` (el subcomando `1` no casa ningún allow → ask).
+process.stdout.write('\n[0.1] SEC-014-03: redirecciones de stderr 2> y 2>&1\n');
+['git status 2> f', 'git log 2>f', 'rg PAT 2>> f', 'git status 2>&1', 'git diff 2>&1', 'ls 2>&1 | rg x'].forEach(function (c) {
+  test('SEC-014-03 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+    nuncaAllow(LISTA, c);
+    esperar(LISTA, c, 'ask');
+  });
+});
+['git push 2> f', 'git push 2>&1', 'git push origin HEAD 2>&1'].forEach(function (c) {
+  test('SEC-014-03: ' + JSON.stringify(c) + ' sigue saliendo deny', function () { esperar(LISTA, c, 'deny'); });
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
