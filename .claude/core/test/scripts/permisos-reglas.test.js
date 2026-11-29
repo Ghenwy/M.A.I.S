@@ -262,7 +262,9 @@ process.stdout.write('\n[0.1] QA-D14-01: `>` entre comillas o hacia /dev/null no
   'git status 2>/dev/null > f', 'git status 2>/dev/nullx', 'git status 2>/dev/null/x', 'git status > /dev/null.bak',
   'git status >/dev/null2', 'git log --format="$(git push)>x"', "git log --format='a>(b'",
   // Comillas escapadas fuera de comillas: `\'` no abre comillas, el `>` es real.
-  "git log \\'>f'\\'\\'", "git status \\' 2>/dev/null >f \\'"
+  "git log \\'>f'\\'\\'", "git status \\' 2>/dev/null >f \\'",
+  // Destino entre comillas seguido de /dev/null como argumento (fuzz diferencial con bash).
+  'git status >"f" /dev/null', "git status 2>'f' /dev/null", 'git log \\f>"\\x" /dev/null', "rg PAT >' >\\f' /dev/null"
 ].forEach(function (c) {
   test('QA-D14-01 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
     nuncaAllow(LISTA, c);
