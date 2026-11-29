@@ -327,6 +327,36 @@ process.stdout.write('\n[0.1] QA-SEG2-02: variantes vecinas de redirección\n');
   test('QA-SEG2-02: ' + JSON.stringify(c) + ' → allow (comportamiento actual)', function () { esperar(LISTA, c, 'allow'); });
 });
 
+// ── 10. QA-SEG2-05: separadores entre comillas a los dos lados de un `>` real ──────
+// Revisión de QA 051c15bf9c98. `partir` corta por ; | & && y salto de línea sin mirar
+// las comillas: en `git log "a;ls ">f ";ls "` los trozos de los extremos quedan con la
+// comilla sin cerrar y sin `>`, y el central (`ls ">f "`) esconde el `>`. Cada trozo
+// casaba con su allow, pero para bash es un solo comando con una redirección real que
+// crea o trunca `f`. Todos deben dar ask (deny va antes). Solo se pasan al modelo.
+process.stdout.write('\n[0.1] QA-SEG2-05: separadores entre comillas alrededor de un `>` real → ask\n');
+(function () {
+  const casos = [];
+  [';', '|', '&', '&&', '\n'].forEach(function (sep) {
+    ['"', "'"].forEach(function (q) {
+      casos.push('git log ' + q + 'a' + sep + 'ls ' + q + '>f ' + q + sep + 'ls ' + q);
+    });
+  });
+  casos.push('git status "a&&ls ">f "&&ls "');
+  casos.push('rg PAT "a;ls ">>~/.bashrc ";ls "');
+  casos.push("rg PAT 'a;ls '>>~/.bashrc ';ls '");
+  casos.push('git log ";" >f ";"');   // SEC-SEG2D-01
+  casos.forEach(function (c) {
+    test('QA-SEG2-05 [no verificado]: ' + JSON.stringify(c) + ' → ask (nunca allow)', function () {
+      nuncaAllow(LISTA, c);
+      esperar(LISTA, c, 'ask');
+    });
+  });
+})();
+// deny se sigue evaluando antes que las barreras nuevas.
+test('QA-SEG2-05: ' + JSON.stringify('git push "a;ls ">f ";ls "') + ' sigue saliendo deny', function () {
+  esperar(LISTA, 'git push "a;ls ">f ";ls "', 'deny');
+});
+
 process.stdout.write('\n');
 if (ko > 0) { process.stdout.write('[FAIL] ' + ko + ' fallos:\n'); fallos.forEach(function (f) { process.stdout.write('  - ' + f + '\n'); }); }
 process.stdout.write('Resultado: ' + ok + '/' + run + ' pasan; ' + nv + ' comprobaciones [no verificado] (solo «nunca allow»)' + (ko ? ', ' + ko + ' FALLAN' : '') + '\n');
