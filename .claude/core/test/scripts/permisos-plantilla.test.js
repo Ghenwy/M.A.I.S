@@ -7,8 +7,8 @@
  * `fixtures/permisos-0.1-r7.json` (0.1-lista-permisos.md r7, documento 55f4f9719a10, bloque §2 781010a73df2),
  * y que existan las claves `deny` y `ask`.
  *
- * Estado: queda EN ROJO hasta que Cris autorice aplicar la lista a la plantilla
- * (parche listo en la evidencia de la rama). No toca `secrets` (paquete 0.2).
+ * Estado: EN VERDE desde 362bf655 (r7 aplicada a la plantilla con OK de Seguridad;
+ * merge c179cecf). No toca `secrets` (paquete 0.2).
  */
 'use strict';
 

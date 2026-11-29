@@ -10,12 +10,15 @@
  *   Integration — run.js spawns real processes (git, node)
  *   Smoke       — hook stdin/stdout contract + analytics JSONL
  *
- * Ejecución (paquete 0.3, SEC-ERR06-03): siempre dentro de `unshare -rn` y `env -i`
- * con PATH y HOME mínimos; si hay red, GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS o
- * SSH_AUTH_SOCK, la sección 8 aborta con exit 2. Desde la raíz del repo:
+ * Ejecución (paquete 0.3, SEC-ERR06-03; SEC-013-06/07/11/12): fichero a fichero, siempre
+ * dentro de `unshare -rn` y `env -i` con PATH y HOME mínimos. La guarda del principio
+ * del fichero (antes de cualquier test, git, run.js o escritura de estadísticas) aborta
+ * con exit 2 si hay red, pushurl/insteadOf en git o alguna de estas variables (solo se
+ * mira el nombre): GH_TOKEN, GITHUB_TOKEN, GITHUB_TOKEN_MAIS, SSH_AUTH_SOCK,
+ * ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_OAUTH_TOKEN, NPM_TOKEN, NODE_AUTH_TOKEN.
+ * Desde .claude/core/test/scripts:
  *   H="$(mktemp -d)" && chmod 700 "$H" && \
- *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node .claude/core/test/scripts/output-filter.test.js
- * Lo mismo vale para runner.js (ver ESTADO.md de la rama deuda/0.1-0.3).
+ *   unshare -rn -- env -i PATH=/usr/bin:/bin HOME="$H" node --require ../test-helpers.js output-filter.test.js
  *
  * @created 2026-03-21
  * @author MAIS+ Framework
