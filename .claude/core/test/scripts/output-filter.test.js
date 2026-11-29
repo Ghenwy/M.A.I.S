@@ -661,6 +661,62 @@ if (!Object.prototype.hasOwnProperty.call(process.env, 'OF_SONDA_ABORTO')) {
   });
 }
 
+// ── Section 13: hook.js robusto ante EPIPE y eventos dobles (SEC-013-05) ──────
+process.stdout.write('\n[hook.js] SEC-013-05: EPIPE sale con 0 sin bloquear y `{}` se escribe una sola vez\n');
+
+runTest('SEC-013-05: con stdout cerrado (EPIPE) el hook sale con 0, sin traza y sin bloquear', function () {
+  // Proceso auxiliar: lanza hook.js con stdout en tubería, cierra el extremo de lectura
+  // antes de que el hook escriba y devuelve en JSON el código de salida y el stderr.
+  const aux = [
+    "const { spawn } = require('child_process');",
+    'const c = spawn(process.execPath, [process.argv[1]], { stdio: ["pipe", "pipe", "pipe"] });',
+    'c.stdout.destroy();',
+    'let err = ""; c.stderr.on("data", function (d) { err += d; });',
+    'const t = setTimeout(function () { c.kill("SIGKILL"); }, 10000);',
+    'c.on("exit", function (code, sig) { clearTimeout(t); process.stdout.write(JSON.stringify({ code: code, sig: sig, err: err })); });',
+    'setTimeout(function () { c.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: "git status" } })); }, 200);'
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['-e', aux, path.join(FILTER_DIR, 'hook.js')], { encoding: 'utf8', timeout: 20000 });
+  let res = null;
+  try { res = JSON.parse(r.stdout); } catch (_e) { throw new Error('el auxiliar no devolvió JSON: ' + (r.stdout || '') + (r.stderr || '')); }
+  const errores = [];
+  if (res.sig) errores.push('el hook terminó por señal ' + res.sig + ' (¿bloqueado?)');
+  if (res.code !== 0) errores.push('se esperaba exit 0, se obtuvo ' + res.code);
+  if (/EPIPE|Error/.test(res.err)) errores.push('stderr con traza: ' + res.err.split('\n')[0]);
+  assert(errores.length === 0, errores.join('; '));
+});
+
+runTest('SEC-013-05: si llegan `error` y `end` en stdin, `{}` se escribe una sola vez', function () {
+  const vm = require('vm');
+  const EventEmitter = require('events');
+  const stdin = new EventEmitter(); stdin.setEncoding = function () {};
+  const escrituras = [];
+  const stdout = new EventEmitter(); stdout.write = function (t) { escrituras.push(t); return true; };
+  const falso = { stdin: stdin, stdout: stdout, exitCode: undefined, exit: function (c) { falso.exitCode = c; } };
+  vm.runInNewContext(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8'), { process: falso, require: function () { throw new Error('require no permitido'); } });
+  stdin.emit('error', new Error('sintético'));
+  stdin.emit('end');
+  stdin.emit('end');
+  assert(escrituras.length === 1 && escrituras[0] === '{}', 'se esperaba una sola escritura «{}», hubo ' + escrituras.length + ': ' + JSON.stringify(escrituras));
+});
+
+runTest('SEC-013-05: hook.js registra un manejador de `error` en stdout que sale con 0', function () {
+  const vm = require('vm');
+  const EventEmitter = require('events');
+  const stdin = new EventEmitter(); stdin.setEncoding = function () {};
+  const stdout = new EventEmitter(); stdout.write = function () { return true; };
+  const falso = { stdin: stdin, stdout: stdout, exitCode: undefined, exit: function (c) { falso.exitCode = c; } };
+  vm.runInNewContext(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8'), { process: falso, require: function () { throw new Error('require no permitido'); } });
+  assert(stdout.listenerCount('error') > 0, 'stdout no tiene manejador de error');
+  const e = new Error('write EPIPE'); e.code = 'EPIPE';
+  stdout.emit('error', e);
+  assert(falso.exitCode === 0, 'se esperaba process.exit(0), se obtuvo ' + falso.exitCode);
+});
+
+runTest('SEC-013-05: hook.js sigue sin require()', function () {
+  assert(!/require\(/.test(fs.readFileSync(path.join(FILTER_DIR, 'hook.js'), 'utf8')), 'hook.js contiene require(');
+});
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 process.stdout.write('\n');
