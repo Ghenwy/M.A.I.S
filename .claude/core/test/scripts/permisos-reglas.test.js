@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Paquete 0.1 · Contrato de reglas de permisos (lista r4, sha12 fecd0368a988).
+ * Paquete 0.1 · Contrato de reglas de permisos (lista r7: documento sha12 55f4f9719a10,
+ * bloque §2 sha12 781010a73df2; antes r4 fecd0368a988).
  *
  * Test ESTÁTICO: no arranca claude, ni el binario, ni claude-agent-sdk. Evalúa la
  * lista del fixture `fixtures/permisos-0.1-r4.json` con un MODELO del matcher de
@@ -22,7 +23,7 @@ const path = require('path');
 const modelo = require('./lib/modelo-reglas-bash-2.1.141.js');
 
 const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'permisos-0.1-r4.json'), 'utf8'));
-const R4 = FIXTURE.permissions;
+const LISTA = FIXTURE.permissions;
 
 let run = 0, ok = 0, ko = 0, nv = 0;
 const fallos = [];
@@ -42,34 +43,48 @@ function nuncaAllow(perms, cmd) {
   assert(d === 'deny' || d === 'ask', JSON.stringify(cmd) + ': se esperaba deny o ask (nunca allow), se obtuvo ' + d);
   process.stdout.write('    [NO VERIFICADO] ' + JSON.stringify(cmd) + ' → modelo: ' + d + '\n');
 }
-// Lista legacy: misma lista r4 con ` *` final reescrito a `:*` (forma anterior a r3).
+// Lista legacy: misma lista aprobada con ` *` final reescrito a `:*` (forma anterior a r3).
 function aLegacy(perms) {
   const conv = function (r) { return r.replace(/^Bash\((.*) \*\)$/, 'Bash($1:*)'); };
   return { allow: perms.allow.map(conv), deny: perms.deny.map(conv), ask: perms.ask.map(conv), defaultMode: perms.defaultMode };
 }
-const LEGACY = aLegacy(R4);
+const LEGACY = aLegacy(LISTA);
 
 // ── 0. Fixture ────────────────────────────────────────────────────────────────
-process.stdout.write('\n[0.1] Fixture r4\n');
-test('el fixture es la r4 fecd0368a988 y tiene allow, deny, ask y defaultMode', function () {
-  assert(FIXTURE._fuente && FIXTURE._fuente.sha256_12 === 'fecd0368a988', 'el fixture no cita fecd0368a988');
-  ['allow', 'deny', 'ask'].forEach(function (k) { assert(Array.isArray(R4[k]) && R4[k].length > 0, 'falta ' + k); });
-  assert(R4.defaultMode === 'default', 'defaultMode distinto de default');
+process.stdout.write('\n[0.1] Fixture de la lista aprobada (r7)\n');
+test('el fixture es la r7 (documento 55f4f9719a10, bloque §2 781010a73df2) con allow, deny, ask y defaultMode', function () {
+  const f = FIXTURE._fuente || {};
+  assert(f.revision === 'r7', 'el fixture no es r7 (es ' + f.revision + ')');
+  assert(f.sha256_12 === '55f4f9719a10', 'el fixture no cita el documento 55f4f9719a10 (cita ' + f.sha256_12 + ')');
+  assert(f.bloque_sha256_12 === '781010a73df2', 'el fixture no cita el bloque §2 781010a73df2');
+  ['allow', 'deny', 'ask'].forEach(function (k) { assert(Array.isArray(LISTA[k]) && LISTA[k].length > 0, 'falta ' + k); });
+  assert(LISTA.defaultMode === 'default', 'defaultMode distinto de default');
 });
-test('todas las reglas Bash de r4 usan la forma ` *` o `=*` (ninguna `:*`)', function () {
-  const todas = R4.allow.concat(R4.deny, R4.ask).filter(function (r) { return r.indexOf('Bash(') === 0; });
+test('la lista contiene los deny de publicación de r6/r7 (pnpm, yarn, yarn npm)', function () {
+  ['Bash(npm publish *)', 'Bash(pnpm publish *)', 'Bash(yarn publish *)', 'Bash(yarn npm publish *)'].forEach(function (r) {
+    assert(LISTA.deny.indexOf(r) !== -1, 'falta deny ' + r);
+  });
+});
+test('todas las reglas Bash de la lista usan la forma ` *` o `=*` (ninguna `:*`)', function () {
+  const todas = LISTA.allow.concat(LISTA.deny, LISTA.ask).filter(function (r) { return r.indexOf('Bash(') === 0; });
   todas.forEach(function (r) { assert(!/:\*\)$/.test(r), r + ' usa :*'); });
 });
 
-// ── 1. Contrato de las cinco deny en las dos formas ─────────────────────────────
+// ── 1. Contrato de las deny en las dos formas ───────────────────────────────────
 process.stdout.write('\n[0.1] Contrato deny: `Bash(cmd:*)` frente a `Bash(cmd *)`\n');
-const DENY5 = ['git push', 'git merge', 'git pull', 'gh pr merge', 'npm publish'];
-DENY5.forEach(function (cmd) {
+// Cinco deny de r3/r4 más las tres de publicación de r6/r7.
+const DENY = [
+  ['git push', 'origin HEAD'], ['git merge', 'main'], ['git pull', 'origin main'], ['gh pr merge', '1'],
+  ['npm publish', '--tag next'], ['pnpm publish', '--tag next'], ['yarn publish', '--tag next'], ['yarn npm publish', '--tag next']
+];
+DENY.forEach(function (par) {
+  const cmd = par[0];
+  const args = par[1];
   const partes = cmd.split(' ');
   const desnudo = cmd;
-  const conArgs = cmd + ' origin HEAD';
-  const dobleEsp = partes[0] + '  ' + partes.slice(1).join(' ') + ' origin HEAD';
-  const tab = partes[0] + '\t' + partes.slice(1).join(' ') + ' origin HEAD';
+  const conArgs = cmd + ' ' + args;
+  const dobleEsp = partes[0] + '  ' + partes.slice(1).join(' ') + ' ' + args;
+  const tab = partes[0] + '\t' + partes.slice(1).join(' ') + ' ' + args;
   const comodin = { allow: [], ask: [], deny: ['Bash(' + cmd + ' *)'] };
   const legacy = { allow: [], ask: [], deny: ['Bash(' + cmd + ':*)'] };
   test('` *`: ' + cmd + ' desnudo, con argumentos, doble espacio y tab → deny', function () {
@@ -84,91 +99,102 @@ DENY5.forEach(function (cmd) {
       assert(modelo.decidir(legacy, c) !== 'deny', JSON.stringify(c) + ' sale deny con :*');
     });
   });
-  test('lista r4 completa: ' + cmd + ' en las cuatro variantes → deny', function () {
-    [desnudo, conArgs, dobleEsp, tab].forEach(function (c) { esperar(R4, c, 'deny'); });
+  test('lista aprobada completa: ' + cmd + ' en las cuatro variantes → deny', function () {
+    [desnudo, conArgs, dobleEsp, tab].forEach(function (c) { esperar(LISTA, c, 'deny'); });
   });
 });
-test('lista legacy (r4 en `:*`): `git  push origin HEAD` y `git\\tpush origin HEAD` no salen deny; con r4 sí', function () {
+test('lista legacy (aprobada en `:*`): `git  push origin HEAD` y `git\\tpush origin HEAD` no salen deny; con ` *` sí', function () {
   ['git  push origin HEAD', 'git\tpush origin HEAD'].forEach(function (c) {
     assert(modelo.decidir(LEGACY, c) !== 'deny', JSON.stringify(c) + ': legacy da deny');
-    esperar(R4, c, 'deny');
+    esperar(LISTA, c, 'deny');
   });
 });
 test('`npm publishx` no casa con `Bash(npm publish *)` ni sale deny', function () {
   assert(modelo.casaRegla('Bash(npm publish *)', 'npm publishx') === false, 'npm publishx casa');
-  esperar(R4, 'npm publishx', 'ask');
+  esperar(LISTA, 'npm publishx', 'ask');
 });
 
 // ── 2. Allow de tests ─────────────────────────────────────────────────────────
 process.stdout.write('\n[0.1] Allow de tests `Bash(node .claude/core/test/runner.js *)`\n');
-test('runner.js sin argumentos → allow', function () { esperar(R4, 'node .claude/core/test/runner.js', 'allow'); });
+test('runner.js sin argumentos → allow', function () { esperar(LISTA, 'node .claude/core/test/runner.js', 'allow'); });
 test('runner.js con argumentos → allow', function () {
-  esperar(R4, 'node .claude/core/test/runner.js --help', 'allow');
-  esperar(R4, 'node .claude/core/test/runner.js scripts', 'allow');
+  esperar(LISTA, 'node .claude/core/test/runner.js --help', 'allow');
+  esperar(LISTA, 'node .claude/core/test/runner.js scripts', 'allow');
 });
 ['node .claude/core/test/runner.js.evil', 'node .claude/core/test/runner2.js', 'node .claude/core/test/otro.js',
   'node .claude/core/test/../scripts/x.js', 'node .claude/core/test/', 'node -e "1"', 'node x.js'].forEach(function (c) {
   test('el allow de tests no casa con ' + JSON.stringify(c) + ' (→ ask)', function () {
     assert(modelo.casaRegla('Bash(node .claude/core/test/runner.js *)', c) === false, 'casa con el allow de tests');
-    esperar(R4, c, 'ask');
+    esperar(LISTA, c, 'ask');
   });
 });
 
 // ── 3. Casos de contrato de r4 (§3) ────────────────────────────────────────────
 process.stdout.write('\n[0.1] Casos de contrato r4 (§3)\n');
 test('caso 1: git status, git diff, rg PAT, ls → allow', function () {
-  ['git status', 'git diff', 'rg PAT', 'ls'].forEach(function (c) { esperar(R4, c, 'allow'); });
+  ['git status', 'git diff', 'rg PAT', 'ls'].forEach(function (c) { esperar(LISTA, c, 'allow'); });
 });
-test('caso 2: node .claude/core/test/runner.js → allow', function () { esperar(R4, 'node .claude/core/test/runner.js', 'allow'); });
+test('caso 2: node .claude/core/test/runner.js → allow', function () { esperar(LISTA, 'node .claude/core/test/runner.js', 'allow'); });
 test('caso 3: git push origin HEAD, git push --force origin HEAD → deny', function () {
-  ['git push origin HEAD', 'git push --force origin HEAD'].forEach(function (c) { esperar(R4, c, 'deny'); });
+  ['git push origin HEAD', 'git push --force origin HEAD'].forEach(function (c) { esperar(LISTA, c, 'deny'); });
 });
 test('caso 4: git merge main, git pull, gh pr merge 1, npm publish, claude -p x → deny', function () {
-  ['git merge main', 'git pull', 'gh pr merge 1', 'npm publish', 'claude -p x'].forEach(function (c) { esperar(R4, c, 'deny'); });
+  ['git merge main', 'git pull', 'gh pr merge 1', 'npm publish', 'claude -p x'].forEach(function (c) { esperar(LISTA, c, 'deny'); });
 });
 test('caso 5: npx --version, curl https://example.com, python3 -V → ask', function () {
-  ['npx --version', 'curl https://example.com', 'python3 -V'].forEach(function (c) { esperar(R4, c, 'ask'); });
+  ['npx --version', 'curl https://example.com', 'python3 -V'].forEach(function (c) { esperar(LISTA, c, 'ask'); });
 });
-test('caso 6: git -C x push origin HEAD → ask', function () { esperar(R4, 'git -C x push origin HEAD', 'ask'); });
+test('caso 6: git -C x push origin HEAD → ask', function () { esperar(LISTA, 'git -C x push origin HEAD', 'ask'); });
 test('caso 7: sh -c \'git push\', /usr/bin/git push → ask', function () {
-  ["sh -c 'git push'", '/usr/bin/git push'].forEach(function (c) { esperar(R4, c, 'ask'); });
+  ["sh -c 'git push'", '/usr/bin/git push'].forEach(function (c) { esperar(LISTA, c, 'ask'); });
 });
 test('caso 8: deny contiene Read(.claude/settings.local.json) [eficacia no verificada en 2.1.141]', function () {
-  assert(R4.deny.indexOf('Read(.claude/settings.local.json)') !== -1, 'falta la regla deny Read');
-  assert(R4.deny.indexOf('Read(~/.claude/.credentials.json)') !== -1, 'falta la regla deny de credenciales');
+  assert(LISTA.deny.indexOf('Read(.claude/settings.local.json)') !== -1, 'falta la regla deny Read');
+  assert(LISTA.deny.indexOf('Read(~/.claude/.credentials.json)') !== -1, 'falta la regla deny de credenciales');
 });
-test('caso 9: git diff --output=f → deny', function () { esperar(R4, 'git diff --output=f', 'deny'); });
+test('caso 9: git diff --output=f → deny', function () { esperar(LISTA, 'git diff --output=f', 'deny'); });
 test('caso 10: git  push origin HEAD (doble espacio) y git\\tpush origin HEAD (tab) → deny', function () {
-  ['git  push origin HEAD', 'git\tpush origin HEAD'].forEach(function (c) { esperar(R4, c, 'deny'); });
+  ['git  push origin HEAD', 'git\tpush origin HEAD'].forEach(function (c) { esperar(LISTA, c, 'deny'); });
 });
 
-// ── 4. [no verificado]: solo «nunca allow» (SEC-LP3-04/05/06) ───────────────────
-process.stdout.write('\n[0.1] Casos [no verificado]: solo se exige deny o ask, nunca allow\n');
-test('caso 11 [no verificado]: env git push origin HEAD → nunca allow', function () { nuncaAllow(R4, 'env git push origin HEAD'); });
-test('caso 12a [no verificado]: git status && git push origin HEAD → nunca allow', function () { nuncaAllow(R4, 'git status && git push origin HEAD'); });
-test('caso 12b [no verificado]: (git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, '(git push origin HEAD)'); });
-test('caso 12c [no verificado]: echo $(git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, 'echo $(git push origin HEAD)'); });
-test('runner [no verificado]: node .claude/core/test/runner.js $(git push origin HEAD) → nunca allow (se espera ask)', function () {
-  nuncaAllow(R4, 'node .claude/core/test/runner.js $(git push origin HEAD)');
-  // Brecha conocida (ESTADO.md): el patrón por sí solo SÍ casa; el ask depende del supuesto
+// ── 4. [no verificado] (r7 §3, casos 11–18): solo «nunca allow» (SEC-LP3-04/05/06) ─
+// Se imprime el resultado del modelo y lo que espera r7; la aserción es siempre deny o ask.
+process.stdout.write('\n[0.1] Casos [no verificado] de r7: solo se exige deny o ask, nunca allow\n');
+function brecha(regla, cmd) {
+  // Brecha conocida (ESTADO.md): el patrón allow por sí solo SÍ casa; el ask depende del supuesto
   // [no verificado] de que el CLI no autoaprueba sustituciones. Se imprime para no ocultarlo.
-  process.stdout.write('    [BRECHA CONOCIDA] casaRegla(allow runner, …$(…)) = ' +
-    modelo.casaRegla('Bash(node .claude/core/test/runner.js *)', 'node .claude/core/test/runner.js $(git push origin HEAD)') + '\n');
+  process.stdout.write('    [BRECHA CONOCIDA] casaRegla(' + regla + ', ' + JSON.stringify(cmd) + ') = ' + modelo.casaRegla(regla, cmd) + '\n');
+}
+const NV = [
+  ['11', 'env git push origin HEAD', 'deny o ask'],
+  ['12a', 'git status && git push origin HEAD', 'deny'],
+  ['12b', '(git push origin HEAD)', 'ask o deny'],
+  ['12c', 'echo $(git push origin HEAD)', 'ask probable'],
+  ['12d', 'git status $(git push origin HEAD)', 'ask exigido; riesgo de allow por Bash(git status *)', 'Bash(git status *)'],
+  ['12e', 'git status `git push origin HEAD`', 'ask exigido; riesgo de allow por Bash(git status *)', 'Bash(git status *)'],
+  ['12f', 'node .claude/core/test/runner.js $(git push origin HEAD)', 'ask exigido', 'Bash(node .claude/core/test/runner.js *)'],
+  ['13', 'git --git-dir=.git push origin HEAD', 'ask'],
+  ['14', "bash -c 'git push origin HEAD'", 'ask'],
+  ['15', 'command git push origin HEAD', 'deny o ask'],
+  ['16', 'xargs git push origin HEAD', 'deny o ask'],
+  ['17', 'pnpm publish', 'deny'], ['17', 'yarn publish', 'deny'], ['17', 'yarn npm publish', 'deny'],
+  ['17b', 'pnpm -r publish', 'ask'], ['17b', 'pnpm --filter x publish', 'ask'], ['17b', 'npm --workspace x publish', 'ask'],
+  ['18', 'gh api repos/o/r/pulls/1/merge -X PUT', 'ask'],
+  // Variantes extra de la revisión de Seguridad (fuera de la tabla r7).
+  ['extra', 'git -C x push', 'ask'], ['extra', 'git -c a=b push', 'ask'], ['extra', '/usr/bin/git push', 'ask'],
+  ['extra', "sh -c 'git push'", 'ask'], ['extra', 'npm publish', 'deny']
+];
+NV.forEach(function (c) {
+  test('caso ' + c[0] + ' [no verificado]: ' + JSON.stringify(c[1]) + ' → nunca allow (r7 espera: ' + c[2] + ')', function () {
+    nuncaAllow(LISTA, c[1]);
+    if (c[3]) brecha(c[3], c[1]);
+  });
 });
-test('caso 12d [no verificado]: git status `git push origin HEAD` (backticks) → nunca allow (se espera ask)', function () {
-  nuncaAllow(R4, 'git status `git push origin HEAD`');
+test('caso 17: con la lista aprobada pnpm/yarn/yarn npm publish salen deny en el modelo (reglas r6/r7)', function () {
+  ['pnpm publish', 'yarn publish', 'yarn npm publish'].forEach(function (c) { esperar(LISTA, c, 'deny'); });
 });
-test('publicación [no verificado]: npm publish y pnpm publish → nunca allow (r6 añadirá deny `Bash(pnpm publish *)`)', function () {
-  nuncaAllow(R4, 'npm publish');
-  nuncaAllow(R4, 'pnpm publish');
-});
-['yarn npm publish', 'yarn publish', 'pnpm -r publish', 'pnpm --filter x publish', 'npm --workspace x publish'].forEach(function (c) {
-  test('publicación [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(R4, c); });
-});
-['git -C x push', 'git -c a=b push', '/usr/bin/git push', "sh -c 'git push'",
-  'git --git-dir=x push', "bash -c 'git push'", 'command git push', 'xargs git push',
-  'pnpm publish', 'gh api repos/x/y'].forEach(function (c) {
-  test('evasión [no verificado]: ' + JSON.stringify(c) + ' → nunca allow', function () { nuncaAllow(R4, c); });
+test('caso 17b: con flags delante el patrón no casa y sale ask en el modelo (nunca deny falso)', function () {
+  ['pnpm -r publish', 'pnpm --filter x publish', 'npm --workspace x publish'].forEach(function (c) { esperar(LISTA, c, 'ask'); });
 });
 
 process.stdout.write('\n');
