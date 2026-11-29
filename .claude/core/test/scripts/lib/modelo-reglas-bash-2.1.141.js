@@ -27,6 +27,10 @@
 //   - QA-D14-01: un `>` entre comillas simples o dobles es texto, y una
 //     redirección [12]?>, >> hacia exactamente /dev/null no escribe nada: ninguno
 //     de los dos fuerza ask. Una comilla sin cerrar se trata como redirección;
+//   - QA-SEG2-01 (regla de Seguridad): con una expansión ${…}, $(…) o `…`, comillas
+//     ANSI-C $'…' o comillas anidadas (' y " en el mismo subcomando), el seguimiento de
+//     comillas del modelo puede desfasarse de bash; entonces cualquier `>` del texto
+//     original fuerza ask, aunque el modelo lo crea entre comillas (deny va antes);
 //   - no se recortan wrappers (env, command, xargs…): el CLI real podría
 //     recortarlos y dar deny; los tests solo exigen «nunca allow» en esos casos.
 
@@ -105,6 +109,14 @@ function sinComillasNiDevNull(sub) {
   return fuera.replace(/[12]?>>?[ \t]*\/dev\/null(?=[ \t]|$)/g, ' ');
 }
 
+// QA-SEG2-01: construcciones con las que el seguimiento de comillas de
+// sinComillasNiDevNull no es fiable frente a bash (comillas que se abren dentro de
+// ${…}, $(…) o `…`, $'…' con \' dentro, o ' y " mezcladas).
+function comillasNoFiables(sub) {
+  return sub.indexOf('${') !== -1 || sub.indexOf('$(') !== -1 || sub.indexOf('`') !== -1 ||
+    sub.indexOf("$'") !== -1 || (sub.indexOf("'") !== -1 && sub.indexOf('"') !== -1);
+}
+
 function redireccionSalida(sub) {
   if (sub.indexOf('>') === -1) return false;
   const resto = sinComillasNiDevNull(sub);
@@ -115,6 +127,7 @@ function redireccionSalida(sub) {
 function noAutoaprobable(sub) {
   return tieneSustitucion(sub) ||
     /[<>]\(/.test(sub) ||          // 12g: sustitución de procesos <( ) y >( )
+    (sub.indexOf('>') !== -1 && comillasNoFiables(sub)) ||   // QA-SEG2-01: `>` en texto original
     redireccionSalida(sub) ||       // SEC-013-02 / QA-D14-01: redirección de salida real
     sub.indexOf('\r') !== -1 ||     // SEC-013-04: retorno de carro
     sub.indexOf("$'") !== -1;       // SEC-013-04: comillas ANSI-C $'…'
