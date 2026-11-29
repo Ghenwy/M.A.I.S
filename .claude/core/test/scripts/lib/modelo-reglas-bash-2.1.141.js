@@ -86,13 +86,13 @@ function sinComillasNiDevNull(sub) {
     if (ch === "'") {
       const fin = sub.indexOf("'", i + 1);
       if (fin === -1) return null;
-      fuera += ' ';
+      fuera += 'Q';   // marcador sin espacio: `>"f" /dev/null` no se une a /dev/null
       i = fin + 1;
     } else if (ch === '"') {
       let j = i + 1;
       while (j < sub.length && sub[j] !== '"') j += (sub[j] === '\\') ? 2 : 1;
       if (j >= sub.length) return null;
-      fuera += ' ';
+      fuera += 'Q';   // marcador sin espacio: `>"f" /dev/null` no se une a /dev/null
       i = j + 1;
     } else if (ch === '\\') {
       fuera += sub.substr(i, 2);   // `\'`, `\"` o `\>` fuera de comillas: literal, no abre comillas
