@@ -34,6 +34,13 @@
 //     ANSI-C $'…' o comillas anidadas (' y " en el mismo subcomando), el seguimiento de
 //     comillas del modelo puede desfasarse de bash; entonces cualquier `>` del texto
 //     original fuerza ask, aunque el modelo lo crea entre comillas (deny va antes);
+//   - QA-SEG2-05: `partir` corta sin mirar las comillas, así que un separador entre
+//     comillas a los dos lados de un `>` real (`git log "a;ls ">f ";ls "`) dejaba
+//     cada trozo en allow. Dos barreras a la vez, después de deny y ask: (a) la
+//     comprobación de redirección de salida se aplica también al comando ENTERO antes
+//     de partirlo (una `/dev/null` seguida de ; | & o salto de línea se sigue
+//     descartando); (b) un trozo con una comilla sin cerrar nunca se autoaprueba,
+//     tenga o no `>`;
 //   - no se recortan wrappers (env, command, xargs…): el CLI real podría
 //     recortarlos y dar deny; los tests solo exigen «nunca allow» en esos casos.
 
@@ -109,7 +116,8 @@ function sinComillasNiDevNull(sub) {
       i++;
     }
   }
-  return fuera.replace(/[12]?>>?[ \t]*\/dev\/null(?=[ \t]|$)/g, ' ');
+  // QA-SEG2-05: en el comando entero, tras /dev/null puede venir un separador.
+  return fuera.replace(/[12]?>>?[ \t]*\/dev\/null(?=[ \t;|&\n]|$)/g, ' ');
 }
 
 // QA-SEG2-01: construcciones con las que el seguimiento de comillas de
@@ -118,6 +126,11 @@ function sinComillasNiDevNull(sub) {
 function comillasNoFiables(sub) {
   return sub.indexOf('${') !== -1 || sub.indexOf('$(') !== -1 || sub.indexOf('`') !== -1 ||
     sub.indexOf("$'") !== -1 || (sub.indexOf("'") !== -1 && sub.indexOf('"') !== -1);
+}
+
+// QA-SEG2-05 (b): comilla sin cerrar para el modelo (trozo cortado dentro de comillas).
+function comillaSinCerrar(sub) {
+  return (sub.indexOf("'") !== -1 || sub.indexOf('"') !== -1) && sinComillasNiDevNull(sub) === null;
 }
 
 function redireccionSalida(sub) {
@@ -132,6 +145,7 @@ function noAutoaprobable(sub) {
     /[<>]\(/.test(sub) ||          // 12g: sustitución de procesos <( ) y >( )
     (sub.indexOf('>') !== -1 && comillasNoFiables(sub)) ||   // QA-SEG2-01: `>` en texto original
     redireccionSalida(sub) ||       // SEC-013-02 / QA-D14-01: redirección de salida real
+    comillaSinCerrar(sub) ||        // QA-SEG2-05 (b): comilla sin cerrar, con o sin `>`
     sub.indexOf('\r') !== -1 ||     // SEC-013-04: retorno de carro
     sub.indexOf("$'") !== -1;       // SEC-013-04: comillas ANSI-C $'…'
 }
@@ -151,6 +165,7 @@ function decidir(permissions, comando) {
   const ds = subs.map(function (s) { return decidirSub(permissions, s); });
   if (ds.indexOf('deny') !== -1) return 'deny';
   if (ds.indexOf('ask') !== -1) return 'ask';
+  if (redireccionSalida(comando)) return 'ask';   // QA-SEG2-05 (a): comando entero, tras deny
   return 'allow';
 }
 
