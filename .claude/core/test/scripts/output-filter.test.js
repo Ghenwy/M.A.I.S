@@ -322,77 +322,15 @@ runTest('all 20 original filters survive engine (synthetic 200-line input)', fun
   });
 });
 
-// ── Section 5: gh.json — FUNCTIONAL ──────────────────────────────────────────
+// ── Section 5: gh.json — paquete 0.3 ─────────────────────────────────────────
+// Todo gh sale a la red (incluidas las lecturas), así que el paquete 0.3 vacía gh.json.
+// Los antiguos tests funcionales de los filtros de gh se retiran con los filtros.
 
-process.stdout.write('\n[gh.json] Functional tests\n');
+process.stdout.write('\n[gh.json] 0.3: catálogo de gh vacío\n');
 
-const ghFilters = loadCatalog('gh.json');
-
-runTest('gh.json has exactly 11 filters', function () {
-  assert(ghFilters.length === 11, 'expected 11, got ' + ghFilters.length);
-});
-
-runTest('gh_issue_view_comments listed before gh_issue_view (priority order)', function () {
-  const names = ghFilters.map(function (d) { return d.name; });
-  const commentsIdx = names.indexOf('gh_issue_view_comments');
-  const viewIdx = names.indexOf('gh_issue_view');
-  assert(commentsIdx < viewIdx, '--comments filter must precede plain view filter');
-});
-
-runTest('gh_issue_view_comments: 4176 lines → 1201 with separator', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view_comments'; });
-  const lines = Array.from({ length: 4176 }, function (_, i) { return 'comment ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 1201, 'expected 1201, got ' + r.lines.length);
-  assert(r.lines[600].indexOf('omitted') !== -1, 'separator missing');
-});
-
-runTest('gh_issue_view: 38-line real-size not truncated (max_lines:60)', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
-  const lines = Array.from({ length: 38 }, function (_, i) { return 'field:' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 38, 'expected 38 unchanged, got ' + r.lines.length);
-});
-
-runTest('gh_issue_view: 90-line input capped to 60', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_view'; });
-  const lines = Array.from({ length: 90 }, function (_, i) { return 'line ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 60, 'expected 60, got ' + r.lines.length);
-});
-
-runTest('gh_issue_list: truncates lines at 120 chars', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_issue_list'; });
-  const lines = [{ length: 200 }].map(function () { return 'x'.repeat(200); });
-  const r = applyFilter(lines, filter);
-  assert(r.lines[0].length === 120, 'expected 120, got ' + r.lines[0].length);
-});
-
-runTest('gh_run_list: max_lines:20 applies', function () {
-  const filter = ghFilters.find(function (d) { return d.name === 'gh_run_list'; });
-  const lines = Array.from({ length: 50 }, function (_, i) { return 'run ' + i; });
-  const r = applyFilter(lines, filter);
-  assert(r.lines.length === 20, 'expected 20, got ' + r.lines.length);
-});
-
-runTest('match_command routing: --comments before view, pr before pr-create', function () {
-  function findMatch(cmd) {
-    for (var i = 0; i < ghFilters.length; i++) {
-      if (new RegExp(ghFilters[i].match_command).test(cmd)) return ghFilters[i].name;
-    }
-    return null;
-  }
-  assert(findMatch('gh issue view 115 --comments') === 'gh_issue_view_comments', 'wrong match for --comments');
-  assert(findMatch('gh issue view 115') === 'gh_issue_view', 'wrong match for plain view');
-  assert(findMatch('gh issue list') === 'gh_issue_list');
-  assert(findMatch('gh issue create') === 'gh_issue_create');
-  assert(findMatch('gh pr view 5') === 'gh_pr_view');
-  assert(findMatch('gh pr list') === 'gh_pr_list');
-  assert(findMatch('gh pr create') === 'gh_pr_create');
-  assert(findMatch('gh run view 123') === 'gh_run_view');
-  assert(findMatch('gh run list --limit 10') === 'gh_run_list');
-  assert(findMatch('gh workflow list') === 'gh_workflow');
-  assert(findMatch('gh release list') === 'gh_release');
+runTest('0.3: gh.json no tiene filtros (gh sale a la red)', function () {
+  const ghFilters = loadCatalog('gh.json');
+  assert(Array.isArray(ghFilters) && ghFilters.length === 0, 'se esperaban 0 filtros, hay ' + ghFilters.length);
 });
 
 // ── Section 6: run.js — INTEGRATION (real process spawning) ──────────────────
@@ -575,6 +513,52 @@ process.stdout.write('\n[hook.js] 0.3: salida {} para cada entrada del catálogo
   });
 
   try { fs.rmSync(homeVacio, { recursive: true, force: true }); } catch (_e) {}
+})();
+
+// ── Section 9: catalog — paquete 0.3, fuera lo que escribe o sale a la red ────
+// Brief 0.3 «Alcance»: «Sacar del catálogo lo que escribe o sale a la red (SEG-N01,
+// SEG-N03)». Lectura literal y conservadora (ver ESTADO.md de la rama): ninguna
+// entrada puede casar con estos comandos. Se conservan los filtros de lectura local.
+
+process.stdout.write('\n[catalog] 0.3: sin entradas que escriben, ejecutan código arbitrario o salen a la red\n');
+
+(function seccion03Catalogo() {
+  const todas = [];
+  catalogFiles.forEach(function (f) {
+    loadCatalog(f).forEach(function (d) { todas.push({ f: f, d: d }); });
+  });
+  function casan(cmd) {
+    return todas.filter(function (x) { return new RegExp(x.d.match_command).test(cmd); })
+      .map(function (x) { return x.f + ':' + x.d.name; });
+  }
+  const PROHIBIDOS = [
+    // red
+    'curl https://example.invalid', 'curl -s http://127.0.0.1:9/health',
+    'curl -o f https://example.invalid', 'curl -d @f https://example.invalid',
+    'gh issue view 1', 'gh issue view 1 --comments', 'gh issue list', 'gh issue create',
+    'gh pr view 1', 'gh pr list', 'gh pr merge 1', 'gh run view 1', 'gh run list',
+    'gh workflow run x', 'gh release create v1',
+    'git push', 'git push --force origin HEAD', 'git pull',
+    'npx --version', 'npx paquete-sintetico', 'npx vitest run', 'npx tsc', 'npx eslint .',
+    'npm install', 'npm install paquete-sintetico',
+    // código arbitrario (SEG-N01)
+    'npm run x', 'node .claude/../../x.js', 'node .claude/core/scripts/x.js',
+    // escritura (SEG-N03 y escritura en el repo)
+    'git diff --output=f', 'git diff --output f', 'git log --output=f', 'git log --output f',
+    'git diff HEAD --output=f', 'tree -o f', 'tree',
+    'git add .', 'git commit -m x', 'git branch -D x', 'git branch nueva'
+  ];
+  PROHIBIDOS.forEach(function (cmd) {
+    runTest('0.3: ninguna entrada del catálogo casa con ' + JSON.stringify(cmd), function () {
+      const m = casan(cmd);
+      assert(m.length === 0, 'casa con ' + m.join(', '));
+    });
+  });
+  ['git status', 'git status --porcelain', 'git diff', 'git diff HEAD~1', 'git log --oneline -5', 'ls -la'].forEach(function (cmd) {
+    runTest('0.3: se conserva un filtro de lectura para ' + JSON.stringify(cmd), function () {
+      assert(casan(cmd).length > 0, 'ya no hay filtro para ' + cmd);
+    });
+  });
 })();
 
 // ── Summary ───────────────────────────────────────────────────────────────────
