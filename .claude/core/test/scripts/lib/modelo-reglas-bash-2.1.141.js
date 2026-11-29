@@ -24,6 +24,9 @@
 //     (un `>` en el texto: >, >>, >|, &>, 1>…), con un retorno de carro \r o con
 //     comillas ANSI-C $'…'. Si no hay deny, la decisión es ask (deny se mantiene:
 //     `git push > f` sigue en deny);
+//   - QA-D14-01: un `>` entre comillas simples o dobles es texto, y una
+//     redirección [12]?>, >> hacia exactamente /dev/null no escribe nada: ninguno
+//     de los dos fuerza ask. Una comilla sin cerrar se trata como redirección;
 //   - no se recortan wrappers (env, command, xargs…): el CLI real podría
 //     recortarlos y dar deny; los tests solo exigen «nunca allow» en esos casos.
 
@@ -72,11 +75,43 @@ function tieneSustitucion(sub) {
   return sub.indexOf('`') !== -1 || sub.indexOf('$(') !== -1 || /^\(/.test(sub);
 }
 
+// QA-D14-01: quita el texto entre comillas ('…' literal; "…" con \ de escape) y las
+// redirecciones a /dev/null. Con una comilla sin cerrar devuelve null (conservador).
+function sinComillasNiDevNull(sub) {
+  let fuera = '';
+  let i = 0;
+  while (i < sub.length) {
+    const ch = sub[i];
+    if (ch === "'") {
+      const fin = sub.indexOf("'", i + 1);
+      if (fin === -1) return null;
+      fuera += ' ';
+      i = fin + 1;
+    } else if (ch === '"') {
+      let j = i + 1;
+      while (j < sub.length && sub[j] !== '"') j += (sub[j] === '\\') ? 2 : 1;
+      if (j >= sub.length) return null;
+      fuera += ' ';
+      i = j + 1;
+    } else {
+      fuera += ch;
+      i++;
+    }
+  }
+  return fuera.replace(/[12]?>>?[ \t]*\/dev\/null(?=[ \t]|$)/g, ' ');
+}
+
+function redireccionSalida(sub) {
+  if (sub.indexOf('>') === -1) return false;
+  const resto = sinComillasNiDevNull(sub);
+  return resto === null || resto.indexOf('>') !== -1;
+}
+
 // SEC-013: construcciones que el modelo nunca autoaprueba ([no verificado] en el CLI).
 function noAutoaprobable(sub) {
   return tieneSustitucion(sub) ||
     /[<>]\(/.test(sub) ||          // 12g: sustitución de procesos <( ) y >( )
-    sub.indexOf('>') !== -1 ||      // SEC-013-02: redirección de salida
+    redireccionSalida(sub) ||       // SEC-013-02 / QA-D14-01: redirección de salida real
     sub.indexOf('\r') !== -1 ||     // SEC-013-04: retorno de carro
     sub.indexOf("$'") !== -1;       // SEC-013-04: comillas ANSI-C $'…'
 }
