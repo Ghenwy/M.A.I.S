@@ -8,15 +8,26 @@
 // siempre `{}`, de modo que el CLI aplica solo la lista de permisos.
 // El filtro de salida (script de ejecución + catalog/) sigue disponible para uso explícito.
 // Nunca falla: ante cualquier error responde `{}`.
+// SEC-013-05: si stdout está cerrado (EPIPE) sale con 0 sin bloquear, y `{}` se
+// escribe una sola vez aunque lleguen `error` y `end` en stdin.
+
+var escrito = false;
+
+function responder() {
+  if (escrito) return;
+  escrito = true;
+  process.stdout.write('{}');
+}
 
 function main() {
   try {
+    process.stdout.on('error', function () { process.exit(0); });
     process.stdin.setEncoding('utf8');
     process.stdin.on('data', function () {});
-    process.stdin.on('end', function () { process.stdout.write('{}'); });
-    process.stdin.on('error', function () { process.stdout.write('{}'); });
+    process.stdin.on('end', responder);
+    process.stdin.on('error', responder);
   } catch (_e) {
-    process.stdout.write('{}');
+    responder();
   }
 }
 
