@@ -150,6 +150,10 @@ test('caso 12b [no verificado]: (git push origin HEAD) → nunca allow', functio
 test('caso 12c [no verificado]: echo $(git push origin HEAD) → nunca allow', function () { nuncaAllow(R4, 'echo $(git push origin HEAD)'); });
 test('runner [no verificado]: node .claude/core/test/runner.js $(git push origin HEAD) → nunca allow (se espera ask)', function () {
   nuncaAllow(R4, 'node .claude/core/test/runner.js $(git push origin HEAD)');
+  // Brecha conocida (ESTADO.md): el patrón por sí solo SÍ casa; el ask depende del supuesto
+  // [no verificado] de que el CLI no autoaprueba sustituciones. Se imprime para no ocultarlo.
+  process.stdout.write('    [BRECHA CONOCIDA] casaRegla(allow runner, …$(…)) = ' +
+    modelo.casaRegla('Bash(node .claude/core/test/runner.js *)', 'node .claude/core/test/runner.js $(git push origin HEAD)') + '\n');
 });
 test('caso 12d [no verificado]: git status `git push origin HEAD` (backticks) → nunca allow (se espera ask)', function () {
   nuncaAllow(R4, 'git status `git push origin HEAD`');
