@@ -4,7 +4,7 @@
  * bloque §2 sha12 781010a73df2; antes r4 fecd0368a988).
  *
  * Test ESTÁTICO: no arranca claude, ni el binario, ni claude-agent-sdk. Evalúa la
- * lista del fixture `fixtures/permisos-0.1-r4.json` con un MODELO del matcher de
+ * lista del fixture `fixtures/permisos-0.1-r7.json` con un MODELO del matcher de
  * 2.1.141 (`lib/modelo-reglas-bash-2.1.141.js`) tomado del informe de QA
  * `borradores/qa/verificacion-bash-rules-2.1.141.md` (f820487ec1c5; 4006cdedad1b):
  *   - `:*` = prefijo legacy: comando igual al prefijo o prefijo + un espacio.
@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 const modelo = require('./lib/modelo-reglas-bash-2.1.141.js');
 
-const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'permisos-0.1-r4.json'), 'utf8'));
+const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'permisos-0.1-r7.json'), 'utf8'));
 const LISTA = FIXTURE.permissions;
 
 let run = 0, ok = 0, ko = 0, nv = 0;
@@ -129,8 +129,8 @@ test('runner.js con argumentos → allow', function () {
   });
 });
 
-// ── 3. Casos de contrato de r4 (§3) ────────────────────────────────────────────
-process.stdout.write('\n[0.1] Casos de contrato r4 (§3)\n');
+// ── 3. Casos de contrato de r7 (§3, casos 1–10) ────────────────────────────────────────────
+process.stdout.write('\n[0.1] Casos de contrato r7 (§3)\n');
 test('caso 1: git status, git diff, rg PAT, ls → allow', function () {
   ['git status', 'git diff', 'rg PAT', 'ls'].forEach(function (c) { esperar(LISTA, c, 'allow'); });
 });

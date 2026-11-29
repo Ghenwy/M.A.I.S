@@ -4,7 +4,7 @@
  *
  * Lee `.claude/settings.template.json` y exige que `.permissions` (lo que da
  * `jq '.permissions'`) coincida exactamente con la lista aprobada, guardada en
- * `fixtures/permisos-0.1-r4.json` (0.1-lista-permisos.md r4, sha12 fecd0368a988),
+ * `fixtures/permisos-0.1-r7.json` (0.1-lista-permisos.md r7, documento 55f4f9719a10, bloque §2 781010a73df2),
  * y que existan las claves `deny` y `ask`.
  *
  * Estado: queda EN ROJO hasta que Cris autorice aplicar la lista a la plantilla
@@ -17,7 +17,7 @@ const path = require('path');
 
 const RAIZ = path.resolve(__dirname, '../../../../');
 const PLANTILLA = path.join(RAIZ, '.claude/settings.template.json');
-const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'permisos-0.1-r4.json'), 'utf8'));
+const FIXTURE = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'permisos-0.1-r7.json'), 'utf8'));
 
 let run = 0, ok = 0, ko = 0;
 function test(nombre, fn) {
@@ -27,7 +27,7 @@ function test(nombre, fn) {
 }
 function assert(c, m) { if (!c) throw new Error(m || 'aserción fallida'); }
 
-process.stdout.write('\n[0.1] Contrato de .claude/settings.template.json frente a la lista r4 (fecd0368a988)\n');
+process.stdout.write('\n[0.1] Contrato de .claude/settings.template.json frente a la lista r7 (bloque §2 781010a73df2)\n');
 const plantilla = JSON.parse(fs.readFileSync(PLANTILLA, 'utf8'));
 const p = plantilla.permissions || {};
 
