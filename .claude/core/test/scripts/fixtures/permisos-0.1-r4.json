@@ -1,0 +1,42 @@
+{
+  "_fuente": {
+    "documento": "borradores/deuda-MAIS/0.1-lista-permisos.md",
+    "revision": "r4",
+    "sha256_12": "fecd0368a988",
+    "bloque": "§2",
+    "estado": "OK de QA; pendiente OK de Seguridad; NO aplicada a .claude/settings.template.json"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(rg *)",
+      "Bash(ls *)",
+      "Bash(gh issue view *)",
+      "Bash(node .claude/core/test/runner.js *)"
+    ],
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git merge *)",
+      "Bash(git pull *)",
+      "Bash(gh pr merge *)",
+      "Bash(npm publish *)",
+      "Bash(claude *)",
+      "Bash(git diff --output *)",
+      "Bash(git diff --output=*)",
+      "Bash(git log --output *)",
+      "Bash(git log --output=*)",
+      "Read(.claude/settings.local.json)",
+      "Read(~/.claude/.credentials.json)"
+    ],
+    "ask": [
+      "Bash(npx *)",
+      "Bash(curl *)",
+      "Bash(python3 *)",
+      "WebSearch",
+      "mcp__playwright__*"
+    ],
+    "defaultMode": "default"
+  }
+}
