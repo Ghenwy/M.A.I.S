@@ -122,6 +122,8 @@ section('Description Quality');
 {
   let issues = 0;
   for (const agent of agents) {
+    // Skill-scoped agents are dispatched explicitly by their skill, never auto-delegated.
+    if (lib.isSkillScopedAgent(agent.name)) continue;
     const desc = (agent.fm && agent.fm.description) || '';
     const hasCapabilities = desc.includes('CAPABILITIES') || desc.includes('DELEGATE Always') ||
                             desc.includes('DELEGATE always');
@@ -169,6 +171,8 @@ section('Domain Specialization');
 {
   let issues = 0;
   for (const agent of agents) {
+    // Skill-scoped agents have no domain in the hierarchy, so there are no keywords to score.
+    if (lib.isSkillScopedAgent(agent.name)) continue;
     const domain = agentDomainMap[agent.name] || 'cross-domain';
     const specResult = lib.scoreSpecializationDepth(agent.body, domain);
     if (specResult.score < 30) {
