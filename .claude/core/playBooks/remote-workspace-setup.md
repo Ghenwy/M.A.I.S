@@ -2,10 +2,12 @@
 
 ## Context
 
+> Host, port and username are placeholders. Real values live only in `.claude/settings.local.json` (gitignored) under `secrets.develop_2_server`.
+
 **Server**: `develop_2_server` (Ubuntu 24.04 without graphical environment)
-- **IP**: 217.13.126.156
-- **Puerto SSH**: 8122
-- **Usuario**: eco-user
+- **IP**: <SERVER_HOST_IP>
+- **Puerto SSH**: <SSH_PORT>
+- **Usuario**: <SSH_USERNAME>
 - **Access**: VPN + SSH only (SSH key configured)
 - **Privileges**: sudo su - available
 
@@ -98,9 +100,9 @@ Windows (VS Code + MAIS+ Framework + Claude CLI) --SSH--> Ubuntu (Ejecución sol
 
 ```ssh
 Host develop2
-    HostName 217.13.126.156
-    Port 8122
-    User eco-user
+    HostName <SERVER_HOST_IP>
+    Port <SSH_PORT>
+    User <SSH_USERNAME>
     IdentityFile ~/.ssh/id_ed25519
     # Keepalive to avoid timeouts
     ServerAliveInterval 60
@@ -115,7 +117,7 @@ Host develop2
 ```bash
 ssh develop2
 # o
-ssh -p 8122 eco-user@217.13.126.156
+ssh -p <SSH_PORT> <SSH_USERNAME>@<SERVER_HOST_IP>
 ```
 
 **Create directory structure**:
@@ -245,7 +247,7 @@ git pull origin main
 **In local VS Code**:
 1. Abrir Command Palette: `Ctrl+Shift+P`
 2. Ejecutar: `Remote-SSH: Connect to Host`
-3. Seleccionar: `develop2` (o escribir `eco-user@217.13.126.156:8122`)
+3. Seleccionar: `develop2` (o escribir `<SSH_USERNAME>@<SERVER_HOST_IP>:<SSH_PORT>`)
 4. Primera conexión: VS Code instalará servidor VS Code en remoto
 
 **Extensions to install remotely**:
@@ -258,7 +260,7 @@ git pull origin main
 
 **On remote server**:
 ```bash
-/home/eco-user/
+/home/<SSH_USERNAME>/
 ├── projects/              # Proyectos de desarrollo
 │   └── mais-framework/    # Clone del repo (opcional)
 ├── services/              # Servicios corriendo
@@ -270,7 +272,7 @@ git pull origin main
 **Commands to prepare server**:
 ```bash
 # Connect via SSH
-ssh -p 8122 eco-user@217.13.126.156
+ssh -p <SSH_PORT> <SSH_USERNAME>@<SERVER_HOST_IP>
 
 # Update system
 sudo apt update && sudo apt upgrade -y
@@ -312,7 +314,7 @@ ssh develop2 "cd ~/projects/MAIS+ && git pull origin feature/improvements"
 # F1 -> "Remote-SSH: Connect to Host" -> develop2
 
 # 2. REMOTE VS CODE: Open folder
-# File -> Open Folder -> /home/eco-user/projects/MAIS+
+# File -> Open Folder -> /home/<SSH_USERNAME>/projects/MAIS+
 
 # 3. REMOTE VS CODE: Edit files directly
 # Files are saved on the server
@@ -339,18 +341,18 @@ ssh develop2 "cd ~/projects/MAIS+ && ls -la"
 ```bash
 # Copy local files to remote
 rsync -avz --progress \
-  -e "ssh -p 8122" \
+  -e "ssh -p <SSH_PORT>" \
   /c/Proyectos/Mais+Framework/ \
-  eco-user@217.13.126.156:~/projects/MAIS+/
+  <SSH_USERNAME>@<SERVER_HOST_IP>:~/projects/MAIS+/
 
 # Exclude node_modules, .git, etc.
 rsync -avz --progress \
   --exclude 'node_modules' \
   --exclude '.git' \
   --exclude '.claude/Framework' \
-  -e "ssh -p 8122" \
+  -e "ssh -p <SSH_PORT>" \
   /c/Proyectos/Mais+Framework/ \
-  eco-user@217.13.126.156:~/projects/MAIS+/
+  <SSH_USERNAME>@<SERVER_HOST_IP>:~/projects/MAIS+/
 ```
 
 ---
@@ -435,9 +437,9 @@ sudo vim /etc/supervisor/conf.d/mais-service.conf
 
 ```
 [program:mais-service]
-command=/usr/bin/node /home/eco-user/projects/mais-framework/server.js
-directory=/home/eco-user/projects/mais-framework
-user=eco-user
+command=/usr/bin/node /home/<SSH_USERNAME>/projects/mais-framework/server.js
+directory=/home/<SSH_USERNAME>/projects/mais-framework
+user=<SSH_USERNAME>
 autostart=true
 autorestart=true
 stderr_logfile=/var/log/mais/err.log
@@ -466,7 +468,7 @@ ssh develop2 "tail -f ~/logs/app.log"
 ssh-keygen -t ed25519 -b 4096
 
 # Copy to server
-ssh-copy-id -i ~/.ssh/id_ed25519.pub -p 8122 eco-user@217.13.126.156
+ssh-copy-id -i ~/.ssh/id_ed25519.pub -p <SSH_PORT> <SSH_USERNAME>@<SERVER_HOST_IP>
 
 # Disable password authentication on server
 sudo vim /etc/ssh/sshd_config
@@ -482,13 +484,13 @@ sudo systemctl restart sshd
 # Before connecting SSH, verify VPN is up
 
 # Verification script (PowerShell)
-$vpnHost = "217.13.126.156"
+$vpnHost = "<SERVER_HOST_IP>"
 $test = Test-Connection $vpnHost -Count 1 -Quiet
 if (-not $test) {
     Write-Error "VPN not connected!"
     exit 1
 }
-ssh -p 8122 eco-user@$vpnHost
+ssh -p <SSH_PORT> <SSH_USERNAME>@$vpnHost
 ```
 
 ---
@@ -536,8 +538,8 @@ ssh develop2 "cd ~/projects/MAIS+ && ls -la"
 # Sync with rsync (without git)
 rsync -avz --progress \
   --exclude 'node_modules' --exclude '.git' \
-  -e "ssh -p 8122" \
-  . eco-user@217.13.126.156:~/projects/MAIS+/
+  -e "ssh -p <SSH_PORT>" \
+  . <SSH_USERNAME>@<SERVER_HOST_IP>:~/projects/MAIS+/
 
 # Execute remote command from local
 ssh develop2 "cd ~/projects/MAIS+ && npm test"
