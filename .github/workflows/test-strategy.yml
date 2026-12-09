@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
   security-events: write
 
 env:
@@ -70,7 +71,7 @@ jobs:
   # E2E TESTS (Playwright)
   e2e-tests:
     name: WebOS E2E Tests (Playwright)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -189,7 +190,7 @@ jobs:
 
   agent-lab-e2e:
     name: Agent Lab E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
 
     steps:
@@ -207,6 +208,10 @@ jobs:
 
       - name: Install agent-lab dependencies
         run: npm ci --prefer-offline --no-audit
+        working-directory: agent-lab
+
+      - name: Build agent-lab
+        run: npm run build
         working-directory: agent-lab
 
       - name: Install Playwright browsers

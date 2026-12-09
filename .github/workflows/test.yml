@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
   security-events: write
 
 concurrency:
@@ -137,7 +138,7 @@ jobs:
         working-directory: webos
 
   agent-lab-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     name: Agent Lab E2E
 
@@ -157,6 +158,10 @@ jobs:
 
       - name: Install agent-lab dependencies
         run: npm ci
+        working-directory: agent-lab
+
+      - name: Build agent-lab
+        run: npm run build
         working-directory: agent-lab
 
       - name: Install Playwright browsers
