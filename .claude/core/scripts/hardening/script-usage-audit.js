@@ -26,8 +26,9 @@ const DEPRECATIONS_PATH = '.claude/core/contracts/deprecations.json';
 const EXTERNAL_REFERENCE_SOURCES = [
   { path: '.claude/commands', extensions: ['.md'] },
   { path: '.github/workflows', extensions: ['.yml', '.yaml'] },
+  // settings.local.json is gitignored and differs per machine. Reading it made the
+  // committed registry depend on who generated it, so --check could never pass in CI.
   { path: '.claude/settings.template.json', file: true },
-  { path: '.claude/settings.local.json', file: true, optional: true },
   { path: 'package.json', file: true },
   { path: '.claude/core/test', extensions: ['.js'] }
 ];
