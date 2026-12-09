@@ -37,6 +37,17 @@ async function shellExec(
   return res.json();
 }
 
+// Ask the server which checkout it is serving. The git tests then run against
+// that repo in any environment, instead of one developer's home directory.
+async function fetchMaisRoot(request: { get: Function }): Promise<string> {
+  const rootResponse = await request.get('http://localhost:5173/api/system/mais-root');
+  const rootBody = await rootResponse.json();
+  expect(rootBody.ok).toBe(true);
+  const maisRoot = rootBody.data?.maisRoot;
+  expect(typeof maisRoot).toBe('string');
+  return maisRoot;
+}
+
 test.describe('MaiStackGit App', () => {
 
   test('T-15: MaiStackGit opens as a window when available in dock or desktop', async ({ page }) => {
@@ -64,11 +75,12 @@ test.describe('MaiStackGit App', () => {
 
   test('T-16: git status via /api/shell/exec returns exit code 0 in MAIS repo', async ({ request, page }) => {
     await page.goto('/');
+    const maisRoot = await fetchMaisRoot(request);
     const result = await shellExec(
       request,
       'git',
       ['status', '--short'],
-      '/home/eco-user/projects/M.A.I.S'
+      maisRoot
     );
 
     // Assert: git must succeed (exit 0) — confirms shell/exec reaches the fs
@@ -78,11 +90,12 @@ test.describe('MaiStackGit App', () => {
 
   test('T-17: git log via /api/shell/exec returns recent commit hashes', async ({ request, page }) => {
     await page.goto('/');
+    const maisRoot = await fetchMaisRoot(request);
     const result = await shellExec(
       request,
       'git',
       ['log', '--oneline', '-5'],
-      '/home/eco-user/projects/M.A.I.S'
+      maisRoot
     );
 
     // Assert: must succeed and stdout must contain short commit hashes (7 hex chars)
