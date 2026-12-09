@@ -35,6 +35,13 @@ export async function mockAllApis(page: Page): Promise<void> {
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(trends) })
   );
 
+  // DiagnosePanel fetches this at boot. The real endpoint answers 404 until a
+  // diagnosis report exists on disk, which made console-error assertions depend
+  // on local state. An empty diagnosis keeps the boot hermetic.
+  await page.route('/api/v2/rsi/diagnosis', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ agents: [] }) })
+  );
+
   // SSE: return connected event immediately, then hold open
   await page.route('/api/v2/events', (route) =>
     route.fulfill({
