@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { normalizeAgentMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   const CX = 54;
@@ -37,7 +38,7 @@
 
   async function loadData(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`);
+      const res = await fetch(optionalFileReadUrl(`${getMaisRoot()}/.claude/Memory/agentMemory.json`));
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         const entries = normalizeAgentMemoryEntries(parseVersionedJsonText(json.data));

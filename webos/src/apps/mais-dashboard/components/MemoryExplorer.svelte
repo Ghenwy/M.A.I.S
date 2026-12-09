@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { flattenMemoryTierEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
@@ -64,7 +65,7 @@
 
   async function readMaisFile(relativePath: string): Promise<{ ok: boolean; data: string }> {
     const absPath = relativePath.startsWith('http') ? relativePath : `${getMaisRoot()}/${relativePath}`;
-    const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
+    const res = await fetch(optionalFileReadUrl(absPath));
     return res.json() as Promise<{ ok: boolean; data: string }>;
   }
 
@@ -90,7 +91,7 @@
   async function loadAgentMarkdown(agentName: string, memPath: string): Promise<void> {
     selectedAgentMd = { agentName, content: '', loading: true };
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(memPath)}`);
+      const res = await fetch(optionalFileReadUrl(memPath));
       const json = await res.json() as { ok: boolean; data: string };
       selectedAgentMd = { agentName, content: json.ok ? json.data : '(no content)', loading: false };
     } catch {
@@ -123,7 +124,7 @@
         dataSources[idx] = { ...dataSources[idx], status: res.ok ? 'available' : 'gap' };
       } else {
         const absPath = `${getMaisRoot()}/${path}`;
-        const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
+        const res = await fetch(optionalFileReadUrl(absPath));
         const json = await res.json() as { ok: boolean };
         dataSources[idx] = { ...dataSources[idx], status: json.ok ? 'available' : 'gap' };
       }

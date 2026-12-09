@@ -15,6 +15,17 @@ export function getPathFromUrl(ctx: RequestContext): string {
   return ctx.url?.searchParams?.get('path') || '';
 }
 
+/**
+ * `optional=1` marks the read of a file that may legitimately not exist yet
+ * (first run, framework not initialised, report not generated). The handler
+ * then answers the usual FS_NOT_FOUND envelope with HTTP 200 instead of 404,
+ * so the browser does not log an expected absence as a failed request.
+ */
+export function isOptionalRead(ctx: RequestContext): boolean {
+  const optionalParam = ctx.url?.searchParams?.get('optional');
+  return optionalParam === '1';
+}
+
 export function validateFsReadInput(ctx: RequestContext): FsReadInputValidation {
   const rawPath = ctx.url?.searchParams?.get('path') || '';
   const result = fsReadSchema.safeParse({ path: rawPath });

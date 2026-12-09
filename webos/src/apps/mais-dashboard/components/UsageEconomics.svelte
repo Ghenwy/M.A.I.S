@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { normalizeAgentMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
@@ -27,7 +28,7 @@
 
   async function readMaisFile(path: string): Promise<{ ok: boolean; data?: string }> {
     const absPath = `${getMaisRoot()}/${path}`;
-    const res = await fetch(`/api/fs/read?path=${encodeURIComponent(absPath)}`);
+    const res = await fetch(optionalFileReadUrl(absPath));
     return res.json() as Promise<{ ok: boolean; data?: string }>;
   }
 

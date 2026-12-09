@@ -60,7 +60,7 @@ Layout is tab-based (8 tabs: overview / memory / agents / plans / intelligence /
 All `fetch()` calls hit the WebOS Vite dev server (same origin):
 
 ```
-GET /api/fs/read?path=<encoded>          — read any file by absolute path
+GET /api/fs/read?path=<encoded>&optional=1 — read a file by absolute path; a missing one answers 200 + ok:false, not 404 (use optionalFileReadUrl())
 GET /api/system/metrics                  — CPU/RAM metrics (3s poll)
 GET /api/github/runs|issues|prs          — GitHub CI/issues/PRs
 GET /api/cleancode/health|profiles       — CleanCode gate results
