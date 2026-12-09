@@ -24,6 +24,7 @@ import * as path from 'node:path';
 import * as zlib from 'node:zlib';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
+import type { ApiClient } from '../../../e2e/helpers/api-request';
 
 const WEBOS = path.resolve(__dirname, '../../..');
 const HELPER = path.join(WEBOS, 'e2e', 'helpers', 'api-request.ts');
@@ -264,7 +265,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
     expect(r.status()).toBe(302);
   });
 
-  async function clienteMutado(mutar: (src: string) => string): Promise<(base: string, k: string) => any> {
+  async function clienteMutado(mutar: (src: string) => string): Promise<(base: string, k: string) => ApiClient> {
     const dir = fs.mkdtempSync(path.join(root || os.tmpdir(), 'h2-mut-'));
     fs.symlinkSync(path.join(WEBOS, 'node_modules'), path.join(dir, 'node_modules'));
     const dest = path.join(dir, 'api-request.ts');
@@ -313,7 +314,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
     const r = await c.get(`http://localhost:${sport}/via-localhost`);
     expect(r.status()).toBe(200);
     expect(hits.some((h) => h.url === '/via-localhost')).toBe(true);
-    const errOrRes = await c.get(`http://[::1]:${sport}/via-v6`).then((res: any) => res, (e: Error) => e);
+    const errOrRes = await c.get(`http://[::1]:${sport}/via-v6`).then((res) => res, (e: Error) => e);
     if (errOrRes instanceof Error) {
       expect(/solo habla con/.test(errOrRes.message)).toBe(false);
       expect(errOrRes.message.includes(key)).toBe(false);

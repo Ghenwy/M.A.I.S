@@ -27,9 +27,17 @@ const DOC = path.join(WEBOS, 'docs', 'seguridad-api-local.md');
 const savedKey = process.env.WEBOS_API_KEY;
 const fakeKey = randomBytes(32).toString('hex'); // nunca se imprime
 
-async function loadConfig(): Promise<any> {
+/** Lo que estos tests leen de playwright.config.ts (webServer es un único objeto). */
+type ConfigLeida = {
+  use?: { extraHTTPHeaders?: Record<string, string> };
+  projects?: Array<{ use?: unknown }>;
+  webServer: { env: Record<string, string> };
+};
+
+async function loadConfig(): Promise<ConfigLeida> {
   vi.resetModules();
-  return (await import('../../../playwright.config')).default;
+  const modulo = await import('../../../playwright.config');
+  return modulo.default as unknown as ConfigLeida;
 }
 
 afterAll(() => {
@@ -99,7 +107,7 @@ describe('M2-b: fixture request con X-API-Key', () => {
     const { apiRequestFixture } = await import('../../../e2e/helpers/api-request');
     seen.length = 0;
     let status = 0;
-    await apiRequestFixture({ baseURL: `http://127.0.0.1:${port}` }, async (ctx: any) => {
+    await apiRequestFixture({ baseURL: `http://127.0.0.1:${port}` }, async (ctx) => {
       const r = await ctx.get('/api/system/health');
       status = r.status();
     });

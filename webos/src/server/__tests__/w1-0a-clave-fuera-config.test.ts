@@ -40,9 +40,13 @@ function scan(targets: string[]) {
   return { code: r.status ?? 1, out: `${r.stdout}${r.stderr}` };
 }
 
-async function loadConfig(): Promise<any> {
+/** Lo que estos tests leen de playwright.config.ts (webServer es un único objeto). */
+type ConfigLeida = { webServer: { env: Record<string, string> }; reporter?: unknown };
+
+async function loadConfig(): Promise<ConfigLeida> {
   vi.resetModules();
-  return (await import('../../../playwright.config')).default;
+  const modulo = await import('../../../playwright.config');
+  return modulo.default as unknown as ConfigLeida;
 }
 
 function freePort(): Promise<number> {
