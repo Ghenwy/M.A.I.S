@@ -2,20 +2,19 @@
 # Every entry was reviewed by hand: documentation examples, benchmark fixtures
 # and test doubles (public Stripe/AWS sample keys, guest:guest, test JWT secrets).
 # Do NOT add a fingerprint here without verifying the value is not a live credential.
-00c940b61b19fbb6e933947acaed7e5562c92c84:.claude/skills/mais-agent-studio-workspace/skill-snapshot/references/benchmark-tasks.md:stripe-access-token:347
-204555341ff9396998e1a970f1ef7e173bc5eca7:.claude/skills/mais-agent-studio/references/benchmark-tasks.md:stripe-access-token:304
-3f24aae677a30276ef589ba2c017935cb2b4f85c:docs/runbooks/http-500-production-enhanced.md:curl-auth-user:351
-3f24aae677a30276ef589ba2c017935cb2b4f85c:docs/runbooks/http-500-production.md:curl-auth-user:192
-721118785ac2e37f79090c062440798ee42fe2d2:webos/src/server/middleware/README.md:generic-api-key:174
-7e08c81290a50bb54e938f532045a966410ae43c:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot/references/benchmark-tasks.md:stripe-access-token:347
-7e08c81290a50bb54e938f532045a966410ae43c:.claude/skills/mais-agent-studiov2/references/benchmark-tasks.md:stripe-access-token:347
-a667cee529148c3cefbaa342f24feb1e59deef2b:.claude/agents/domains/back-anti-patterns.md:generic-api-key:44
-a76765133ae14beda6326068e3a7076a214f808d:.claude/agents/domains/back-anti-patterns.md:generic-api-key:44
-b9454ec8a7131d3ca1cec3ea20e5e93361cc279e:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot-v1-import/references/benchmark-tasks.md:stripe-access-token:347
-b9454ec8a7131d3ca1cec3ea20e5e93361cc279e:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot-v2/references/benchmark-tasks.md:stripe-access-token:347
-bad4267999fed6aef22b5313e0a8c644b81ad2be:webos/src/server/middleware/__tests__/jwt-auth.test.ts:generic-api-key:66
-d26d22821329a3d78fce1195b2db4850047c0b2f:.claude/core/software/MaisMcp/test/unit/middleware.test.js:generic-api-key:99
-de9d451733133cf379d6b00fa21fe09f44c16ee8:webos/src/server/middleware/README.md:generic-api-key:174
+0613b16a28d7b4134532a53056c66a9fd6fa8db7:webos/src/server/middleware/__tests__/jwt-auth.test.ts:generic-api-key:66
+0fbc9ea90f91835f121b907c65ad7d72ec2fe133:.claude/agents/domains/back-anti-patterns.md:generic-api-key:44
+343024bbc3635b1a7788a15090462f4a26d0d547:.claude/skills/mais-agent-studio/references/benchmark-tasks.md:stripe-access-token:304
+34d93cfda1b060a49b91af22e35952e728f5f4d5:webos/src/server/middleware/README.md:generic-api-key:174
+3ca9f0dc29e64c2d361cba06bfede66206afd6a0:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot-v1-import/references/benchmark-tasks.md:stripe-access-token:347
+3ca9f0dc29e64c2d361cba06bfede66206afd6a0:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot-v2/references/benchmark-tasks.md:stripe-access-token:347
+49821af0d131ca23d9164fb003e3ed5b6b48760a:.claude/agents/domains/back-anti-patterns.md:generic-api-key:44
+4dd8f352cdd62b4cc3082d73efc80861741e3274:.claude/skills/mais-agent-studio-workspacev2/skill-snapshot/references/benchmark-tasks.md:stripe-access-token:347
+4dd8f352cdd62b4cc3082d73efc80861741e3274:.claude/skills/mais-agent-studiov2/references/benchmark-tasks.md:stripe-access-token:347
+818d7a7c961f738e0800eb02426389d8ef60ff56:.claude/core/software/MaisMcp/test/unit/middleware.test.js:generic-api-key:99
+bdf8d1cd4ce21b8e7fc1fc93bf69b8c3260bf15f:.claude/skills/mais-agent-studio-workspace/skill-snapshot/references/benchmark-tasks.md:stripe-access-token:347
+f71a23e433a7b67a2739637671ce55e501a392c5:docs/runbooks/http-500-production-enhanced.md:curl-auth-user:351
+f71a23e433a7b67a2739637671ce55e501a392c5:docs/runbooks/http-500-production.md:curl-auth-user:192
 .claude/agents/domains/back-anti-patterns.md:generic-api-key:44
 .claude/core/software/MaisMcp/test/unit/middleware.test.js:generic-api-key:99
 .claude/skills/mais-agent-studio-workspace/skill-snapshot/references/benchmark-tasks.md:stripe-access-token:347
