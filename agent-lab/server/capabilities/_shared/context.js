@@ -8,41 +8,25 @@
  * @property {'allow' | 'deny'} policy_verdict
  */
 
-function normalizeRemoteAddress(req) {
-  const forwardedFor = typeof req.get === 'function'
-    ? req.get('x-forwarded-for')
-    : req.headers?.['x-forwarded-for'];
-  if (typeof forwardedFor === 'string' && forwardedFor.trim()) {
-    return forwardedFor.split(',')[0].trim();
-  }
+import { evaluateLocalTrust } from './trust.js';
 
-  return (
-    req.socket?.remoteAddress ||
-    req.connection?.remoteAddress ||
-    req.ip ||
-    ''
-  );
-}
-
-function isLoopbackAddress(address) {
-  if (!address) return false;
-  const normalized = String(address).trim().toLowerCase();
-  return (
-    normalized === '127.0.0.1' ||
-    normalized === '::1' ||
-    normalized === 'localhost' ||
-    normalized.startsWith('127.') ||
-    normalized.startsWith('::ffff:127.') ||
-    normalized === '::ffff:7f00:1'
-  );
+/**
+ * Decisión de confianza local (HF-SEC-2b-01b): socket loopback, Host exacto,
+ * Origin exacto del propio servidor o, sin Origin, token local. Nunca se mira
+ * `X-Forwarded-For` (lo pone el propio cliente).
+ *
+ * @param {import('express').Request | import('http').IncomingMessage} req
+ */
+export function getLocalTrustDecision(req) {
+  return evaluateLocalTrust(req);
 }
 
 /**
- * @param {import('express').Request} req
+ * @param {import('express').Request | import('http').IncomingMessage} req
  * @returns {boolean}
  */
 export function isTrustedLocalRequest(req) {
-  return isLoopbackAddress(normalizeRemoteAddress(req));
+  return evaluateLocalTrust(req).ok;
 }
 
 /**

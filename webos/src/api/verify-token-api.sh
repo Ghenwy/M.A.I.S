@@ -13,6 +13,33 @@ RED='\033[0;31m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
+# W.1.0a (AM-54): sin Origin, la API exige el token local en X-API-Key.
+# Debe ser el mismo WEBOS_API_KEY con el que se arrancó `vite dev`
+# (>= 32 caracteres; ver webos/docs/seguridad-api-local.md). Nunca se imprime,
+# tampoco con `bash -x` o `set -x` heredado (QA-W10a-01): ningún comando que se
+# pueda trazar expande el valor. Aquí solo se expande "x" o la longitud, y
+# api_key_header apaga xtrace antes de usarlo.
+if [ -z "${WEBOS_API_KEY:+x}" ]; then
+    echo -e "${RED}ERROR${NC}: falta la variable WEBOS_API_KEY." >&2
+    echo "  Exporta el mismo token con el que arrancaste vite dev, por ejemplo:" >&2
+    echo '    export WEBOS_API_KEY="$(openssl rand -hex 32)"   # antes de arrancar vite dev' >&2
+    echo "  Ver webos/docs/seguridad-api-local.md" >&2
+    exit 2
+fi
+if [ "${#WEBOS_API_KEY}" -lt 32 ]; then
+    echo -e "${RED}ERROR${NC}: WEBOS_API_KEY tiene menos de 32 caracteres; el servidor la ignora." >&2
+    exit 2
+fi
+
+# La cabecera se pasa a curl por un descriptor (printf es interno de bash), así
+# el token no aparece en la línea de órdenes visible en `ps`. xtrace se apaga
+# solo dentro de la función (`local -` restaura las opciones al salir) y sin
+# trazar el propio `set +x`, para que el printf no muestre el valor.
+api_key_header() {
+    { local -; set +x; } 2>/dev/null
+    printf 'X-API-Key: %s\n' "$WEBOS_API_KEY"
+}
+
 # Test counter
 TOTAL=0
 PASSED=0
@@ -29,9 +56,10 @@ test_endpoint() {
     echo -n "Testing $name... "
     
     if [ "$method" = "GET" ]; then
-        response=$(curl -s -w "\n%{http_code}" "$url" 2>&1)
+        response=$(curl -s -w "\n%{http_code}" -H @<(api_key_header) "$url" 2>&1)
     else
         response=$(curl -s -w "\n%{http_code}" -X POST "$url" \
+            -H @<(api_key_header) \
             -H "Content-Type: application/json" \
             -d "$data" 2>&1)
     fi
@@ -58,7 +86,7 @@ if curl -s "http://localhost:5173" > /dev/null 2>&1; then
 else
     echo -e "${RED}NO${NC}"
     echo -e "${YELLOW}Please start the dev server first:${NC}"
-    echo "  cd webos && npm run dev"
+    echo "  cd webos && MAIS_DISABLE_PTY=1 pnpm exec vite dev --host 127.0.0.1 --strictPort   # con WEBOS_API_KEY exportada"
     exit 1
 fi
 echo ""

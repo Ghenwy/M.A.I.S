@@ -5,6 +5,7 @@ import { handleFileAges } from './token-capabilities/file-ages';
 import { handleRunNow } from './token-capabilities/schedule-run-now';
 import { handleSnapshot } from './token-capabilities/snapshot';
 import { setupTokenCors, sendJSON } from './token-capabilities/shared';
+import { classifyApiPath, NON_CANONICAL_API_STATUS, rawPathOf } from '../server/capabilities/_shared/api-path';
 import { handleUsageTrends } from './token-capabilities/usage-trends';
 
 // H-09 fix: use typed IncomingMessage/ServerResponse instead of any.
@@ -23,7 +24,19 @@ export function viteTokenRoutesPlugin(): Plugin {
     name: 'vite-token-routes',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (!req.url?.startsWith('/api/token/')) {
+        // W.1.0a (M1): mismo criterio que la guardia de vite-fs-plugin. Se
+        // decide sobre la URL cruda sin distinguir mayúsculas y una ruta
+        // /api/token no canónica (/API/token, /../, %2f…) da 400.
+        const apiPath = classifyApiPath(req.url);
+        if (apiPath.kind === 'non-canonical') {
+          const lower = rawPathOf(req.url).toLowerCase();
+          if (lower.startsWith('/api/token/') || lower.startsWith('/api/token%')) {
+            sendJSON(res, { ok: false, error: 'Non-canonical API path' }, NON_CANONICAL_API_STATUS);
+            return;
+          }
+          return next();
+        }
+        if (apiPath.kind !== 'canonical' || !apiPath.pathname.startsWith('/api/token/')) {
           return next();
         }
 
@@ -34,8 +47,8 @@ export function viteTokenRoutesPlugin(): Plugin {
           return;
         }
 
-        const url = new URL(req.url, `http://${req.headers.host}`);
-        const route = routes.get(url.pathname);
+        // Ruta canónica ya validada: no depende de la cabecera Host.
+        const route = routes.get(apiPath.pathname);
         if (!route) {
           sendJSON(res, { ok: false, error: 'Not found' }, 404);
           return;

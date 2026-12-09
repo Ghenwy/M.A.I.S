@@ -1,0 +1,10 @@
+#!/bin/bash
+# pnpm falso: modo via FAKE_MODE
+mkdir -p test-results playwright-report
+case "$FAKE_MODE" in
+ leak-stdout) echo "LEAK:$WEBOS_API_KEY"; echo "ok-visible-marker";;
+ leak-artifact) echo "visible-stdout-marker"; echo x > test-results/a.txt; echo "$WEBOS_API_KEY" > test-results/b.txt;;
+ clean-fail) echo "visible-stdout-marker"; echo "visible-stderr-marker" >&2; exit 1;;
+ clean-ok) echo "visible-stdout-marker";;
+ corrupt-zip) echo "visible-stdout-marker"; printf 'PK\003\004garbage' > test-results/trace.zip;;
+esac

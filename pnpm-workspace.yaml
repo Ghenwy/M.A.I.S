@@ -1,3 +1,18 @@
 packages:
   - 'webos'
+  - 'agent-lab'
+  - 'maisrag'
   - '.claude/core'
+
+# Builds aprobados tras revisar sus scripts de instalación.
+# El plan pedía node-pty y esbuild. pnpm 12 (strictDepBuilds) también exige
+# aprobar better-sqlite3, que ya estaba en el árbol (.claude/core / raíz).
+# sharp queda en false: sus binarios vienen en @img/sharp-* con integridad
+# en el lock y no necesita el script de instalación (solo comprueba esos
+# paquetes). Cualquier entrada nueva en allowBuilds pasa por Seguridad.
+# No usar onlyBuiltDependencies ni el campo pnpm de package.json.
+allowBuilds:
+  node-pty: true
+  esbuild: true
+  better-sqlite3: true
+  sharp: false

@@ -2,11 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as crypto from 'node:crypto';
 import type { RequestContext } from './context';
 import type { CapabilityError } from './errors';
-
-const DEFAULT_ALLOWED_ORIGINS = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
-
-// CORS fallback origin for development — override via DEV_ORIGIN env var.
-const DEV_ORIGIN = process.env.DEV_ORIGIN ?? 'http://localhost:5173';
+import { getAllowedCorsOrigin } from './trust';
 
 // C-06 fix: enforce 1 MB body size limit to prevent DoS via unbounded accumulation.
 const MAX_BODY_SIZE = 1024 * 1024; // 1 MB
@@ -55,26 +51,38 @@ export function sendCapabilityError(res: ServerResponse, error: CapabilityError)
   );
 }
 
+/**
+ * W.1.0a (N2, R4.6): las cabeceras CORS solo salen con un `Origin` exacto de
+ * confianza (esquema + host + puerto del propio servidor). El ACAO es ese
+ * `Origin` con `Vary: Origin`; nunca un valor fijo ni `*`. Con un `Origin`
+ * ausente o ajeno no se emite ninguna cabecera `Access-Control-*`.
+ */
 export function setupCors(
   ctx: RequestContext,
   allowedMethods = 'GET, POST, PATCH, DELETE, OPTIONS',
   allowedHeaders = 'Content-Type, x-csrf-token, x-correlation-id'
 ): void {
-  const origin = ctx.req.headers.origin || '';
-  const isAllowed = DEFAULT_ALLOWED_ORIGINS.some(
-    (candidate) => origin === candidate || origin.startsWith(`${candidate}:`)
-  );
-  ctx.res.setHeader(
-    'Access-Control-Allow-Origin',
-    isAllowed ? origin : DEV_ORIGIN
-  );
+  const origin = getAllowedCorsOrigin(ctx.req);
+  if (!origin) {
+    return;
+  }
+  ctx.res.setHeader('Access-Control-Allow-Origin', origin);
+  ctx.res.setHeader('Vary', 'Origin');
   ctx.res.setHeader('Access-Control-Allow-Methods', allowedMethods);
   ctx.res.setHeader('Access-Control-Allow-Headers', allowedHeaders);
 }
 
+/**
+ * Preflight: solo se responde 204 a un `Origin` exacto de confianza. Sin
+ * `Origin` o con uno ajeno, 403 sin cabeceras CORS.
+ */
 export function handleOptions(ctx: RequestContext): boolean {
   if (ctx.req.method !== 'OPTIONS') {
     return false;
+  }
+  if (!getAllowedCorsOrigin(ctx.req)) {
+    sendJSON(ctx.res, { ok: false, error: { code: 'origin_not_allowed', message: 'Origin not allowed' } }, 403);
+    return true;
   }
   ctx.res.writeHead(204);
   ctx.res.end();

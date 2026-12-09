@@ -36,37 +36,33 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci
-
-      - name: Install webos dependencies
-        run: npm ci
-        working-directory: webos
-
-      - name: Install agent-lab dependencies
-        run: npm ci
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
 
       - name: Run webos svelte-check
-        run: npm run check
+        run: pnpm run check
         working-directory: webos
 
       - name: Run agent-lab check
-        run: npm run check
+        run: pnpm run check
         working-directory: agent-lab
 
       - name: Run agent-lab tests
-        run: npm test
+        run: pnpm test
         working-directory: agent-lab
 
       - name: Framework Health Check
@@ -119,22 +115,22 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci
-
-      - name: Install webos dependencies
-        run: npm ci
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run webos lint
-        run: npm run lint
+        run: pnpm run lint
         working-directory: webos
 
   agent-lab-e2e:
@@ -149,27 +145,30 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install agent-lab dependencies
-        run: npm ci
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Build agent-lab
         run: npm run build
         working-directory: agent-lab
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: agent-lab
 
       - name: Run agent-lab E2E tests
-        run: npx playwright test
+        run: pnpm exec playwright test
         working-directory: agent-lab
         env:
           NODE_ENV: test
@@ -206,39 +205,27 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci
-
-      - name: Install webos dependencies
-        run: npm ci
-        working-directory: webos
-
-      - name: Install agent-lab dependencies
-        run: npm ci
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Secret history scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run root npm audit (high severity)
-        run: npm audit --audit-level=high
-
-      - name: Run webos npm audit (high severity)
-        run: npm audit --audit-level=high
-        working-directory: webos
-
-      - name: Run agent-lab npm audit (high severity)
-        run: npm audit --audit-level=high
-        working-directory: agent-lab
+      - name: Run pnpm audit (high severity)
+        run: pnpm audit --audit-level=high
 
       - name: Run Trivy vulnerability scanner
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
@@ -294,18 +281,22 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Build WebOS
-        run: npm run build:webos
+        run: pnpm run build:webos
         continue-on-error: false
 
       - name: Check bundle size

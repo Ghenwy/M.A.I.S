@@ -151,14 +151,18 @@ describe('capabilityError()', () => {
 // ============================================================
 
 describe('createCapabilityContext()', () => {
-  function makeReq(headers = {}, remoteAddress = '127.0.0.1') {
+  function makeReq(headers = {}, remoteAddress = '127.0.0.1', localPort = 4175) {
     return {
+      headers,
       get: (name) => headers[name.toLowerCase()] ?? undefined,
-      socket: { remoteAddress },
+      socket: { remoteAddress, localPort },
       connection: { remoteAddress },
       ip: remoteAddress,
     };
   }
+
+  // HF-SEC-2b-01b: petición del propio navegador (Host y Origin exactos).
+  const SAME_ORIGIN = { host: '127.0.0.1:4175', origin: 'http://127.0.0.1:4175' };
 
   it('should use x-correlation-id header when provided', () => {
     // Arrange
@@ -264,19 +268,40 @@ describe('createCapabilityContext()', () => {
     expect(ctx.workspace_root).toBe('/projects/mais');
   });
 
-  it('should set policy_verdict to "allow" for loopback requests', () => {
+  it('should set policy_verdict to "allow" for loopback requests with the exact Origin and Host', () => {
     // Act
-    const ctx = createCapabilityContext(makeReq({}, '127.0.0.1'), '/workspace');
+    const ctx = createCapabilityContext(makeReq(SAME_ORIGIN, '127.0.0.1'), '/workspace');
 
     // Assert
     expect(ctx.policy_verdict).toBe('allow');
   });
 
+  it('should set policy_verdict to "deny" for loopback requests without Origin nor local token', () => {
+    const ctx = createCapabilityContext(makeReq({ host: '127.0.0.1:4175' }, '127.0.0.1'), '/workspace');
+    expect(ctx.policy_verdict).toBe('deny');
+  });
+
+  it('should set policy_verdict to "deny" for a localhost Origin on another port', () => {
+    const ctx = createCapabilityContext(
+      makeReq({ host: '127.0.0.1:4175', origin: 'http://localhost:9999' }, '127.0.0.1'),
+      '/workspace'
+    );
+    expect(ctx.policy_verdict).toBe('deny');
+  });
+
   it('should set policy_verdict to "deny" for non-loopback requests', () => {
     // Act
-    const ctx = createCapabilityContext(makeReq({}, '203.0.113.10'), '/workspace');
+    const ctx = createCapabilityContext(makeReq(SAME_ORIGIN, '203.0.113.10'), '/workspace');
 
     // Assert
+    expect(ctx.policy_verdict).toBe('deny');
+  });
+
+  it('should ignore X-Forwarded-For from a non-loopback socket', () => {
+    const ctx = createCapabilityContext(
+      makeReq({ ...SAME_ORIGIN, 'x-forwarded-for': '127.0.0.1' }, '203.0.113.10'),
+      '/workspace'
+    );
     expect(ctx.policy_verdict).toBe('deny');
   });
 });

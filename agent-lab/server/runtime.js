@@ -11,7 +11,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const appRoot = dirname(__dirname);
 
-const { CLAUDECODE: _CC, ...CLEAN_ENV } = process.env;
+// HF-SEC-2b-01b: el token local de agent-lab no pasa a ningún proceso hijo.
+const { CLAUDECODE: _CC, AGENT_LAB_API_KEY: _LOCAL_TOKEN, ...CLEAN_ENV } = process.env;
 
 let projectRoot = appRoot;
 while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {

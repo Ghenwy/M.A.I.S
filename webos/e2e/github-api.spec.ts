@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/api-request';
 
 // ============================================================
 // Phase 2 — GitHub API Endpoint Testing
