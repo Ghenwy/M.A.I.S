@@ -488,10 +488,7 @@ groups:
 
 See dedicated runbook files for detailed procedures:
 
-- **slo-breach-critical.md**: Response to P1 Critical SLO breaches (fast burn)
-- **slo-breach-high.md**: Response to P2 High SLO breaches (slow burn)
-- **error-budget-exhausted.md**: Response when error budget reaches 0%
-- **latency-sli-breach.md**: Response to sustained latency SLI violations
+- `.claude/Framework/runbooks/slo-breach-response.md`: response to any SLO breach (fast burn, slow burn, exhausted error budget, latency)
 
 ---
 

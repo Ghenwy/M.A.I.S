@@ -323,7 +323,7 @@ List opportunities for improvement:
 | Area | Problem | Solution | Owner | Target Date | Status |
 |------|---------|----------|-------|-------------|--------|
 | **Alert Timing** | Alert took 2 minutes to fire | Reduce alert evaluation window from 5min to 2min | SRE Team | 2026-03-20 | [ ] |
-| **Runbook** | Runbook did not mention rollback procedure | Add rollback steps to slo-breach-critical.md | Ops Team | 2026-03-15 | [ ] |
+| **Runbook** | Runbook did not mention rollback procedure | Add rollback steps to slo-breach-response.md | Ops Team | 2026-03-15 | [ ] |
 | **Testing** | No test covered cache behavior under load | Add integration test for cache exhaustion | Dev Team | 2026-03-21 | [ ] |
 | **Monitoring** | No alert for cache hit ratio drop | Add cache hit ratio alert at 80% drop | SRE Team | 2026-03-18 | [ ] |
 
@@ -420,7 +420,7 @@ Format: [Priority] [Owner] [Description] [Target Date] [Status]
 ## References
 
 - **SLO Framework**: `.claude/core/docs/slo-framework.md`
-- **Runbook Used**: [docs/runbooks/slo-breach-critical.md] [docs/runbooks/slo-breach-high.md]
+- **Runbook Used**: [.claude/Framework/runbooks/slo-breach-response.md]
 - **Service Documentation**: [Link to service README]
 - **Related Incidents**: [Incident #X] [Incident #Y]
 - **Status Page**: https://status.company.com
