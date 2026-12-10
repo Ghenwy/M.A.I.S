@@ -6,9 +6,9 @@ Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Only 6 of the 35 agents have a benchmark scenario, one each. One of
-> them (`db-query`) is scored with executable checks; the other five still look for word patterns
-> in the answer, one sample by default. The CLI loop (`rsi-loop.js`) is operational for
+> path). Only 6 of the 35 agents have a benchmark scenario, one each. The three
+> backend ones (`users-endpoint`, `db-query`, `auth-middleware`) are scored with executable checks;
+> the other three still look for word patterns in the answer, one sample by default. The CLI loop (`rsi-loop.js`) is operational for
 > `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
 
 ## Quick Start
