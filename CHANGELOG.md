@@ -113,6 +113,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `build/fix-agent-frontmatter.js`, `hardening/evidence-collector-cli.js`,
   `maintenance/auto-cleanup.js`, `maintenance/persistence-compat-check.js` and
   `skills/trigger-audit.js`.
+- The product census pipeline (`scripts/run-product-census.mjs` and its helpers, plus the five
+  census package scripts), which never ran in CI and had been broken since the move to pnpm,
+  and the March 2026 audit dossier under `docs/audits/enterprise-repo/`. Its four ADRs are kept
+  in `docs/adr/`.
 
 ### Security
 
