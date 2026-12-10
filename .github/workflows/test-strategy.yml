@@ -98,15 +98,6 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
         working-directory: webos
 
-      - name: Expose the pinned Claude CLI on PATH
-        # maistack-api T-05 ejecuta `claude --version` via /api/shell/exec. El
-        # binario ya viene con @anthropic-ai/claude-agent-sdk, fijado en
-        # pnpm-lock.yaml: no se descarga ni se instala nada nuevo.
-        run: |
-          sdk_cli="$(find node_modules/.pnpm -maxdepth 6 -type f -name claude -path '*claude-agent-sdk-linux-x64*' | head -n 1)"
-          test -x "$sdk_cli"
-          dirname "$(realpath "$sdk_cli")" >> "$GITHUB_PATH"
-
       - name: Run E2E tests
         id: e2e
         # W.1.0a (M2-b): el token local se genera aquí, enmascarado y solo en el
