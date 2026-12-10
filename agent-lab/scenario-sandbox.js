@@ -10,9 +10,13 @@ import { spawnSync } from 'child_process';
 import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { basename, dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
 const SANDBOX_PREFIX = 'mais-rsi-';
 export const CHECKS_FOLDER = '.rsi-checks';
+export const SHARED_CHECKS_FOLDER = '_lib';
+const SHARED_CHECKS_URL = new URL('./scenarios/_lib', import.meta.url);
+const SHARED_CHECKS_SOURCE = fileURLToPath(SHARED_CHECKS_URL);
 const CHECK_TIMEOUT_MS = 60_000;
 const MAX_DETAIL_CHARS = 200;
 
@@ -41,19 +45,24 @@ export function createSandbox({ scenarioDir, scenario, agentName, agentFilePath,
 }
 
 /**
- * Copy the scenario checks into the sandbox (after the agent has finished).
+ * Copy the scenario checks into the sandbox (after the agent has finished),
+ * together with the helpers that scenarios share (scenarios/_lib).
  *
  * @param {string} sandboxDir
  * @param {string} scenarioDir
  * @param {{checks_dir: string}} scenario
+ * @param {string} [sharedChecksDir] Injected in tests.
  */
-export function installChecks(sandboxDir, scenarioDir, scenario) {
+export function installChecks(sandboxDir, scenarioDir, scenario, sharedChecksDir = SHARED_CHECKS_SOURCE) {
   const checksSource = resolve(scenarioDir, scenario.checks_dir);
   if (!existsSync(checksSource)) return;
   const checksTarget = join(sandboxDir, CHECKS_FOLDER);
   // Whatever the agent left under that name is not a check.
   rmSync(checksTarget, { recursive: true, force: true });
   cpSync(checksSource, checksTarget, { recursive: true });
+  if (!existsSync(sharedChecksDir)) return;
+  const sharedTarget = join(checksTarget, SHARED_CHECKS_FOLDER);
+  cpSync(sharedChecksDir, sharedTarget, { recursive: true });
 }
 
 function describeCheckFailure(spawnResult, expectedExit) {

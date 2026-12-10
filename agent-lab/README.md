@@ -6,9 +6,10 @@ Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Only 6 of the 35 agents have a benchmark scenario, one each. The three
-> backend ones (`users-endpoint`, `db-query`, `auth-middleware`) are scored with executable checks;
-> the other three still look for word patterns in the answer, one sample by default. The CLI loop (`rsi-loop.js`) is operational for
+> path). Only 6 of the 35 agents have a benchmark scenario, one each. Five are scored with
+> executable checks (backend: `users-endpoint`, `db-query`, `auth-middleware`; QA:
+> `user-service-tests`, `price-client-tests`); the frontend one still looks for word patterns in
+> the answer, one sample by default. The CLI loop (`rsi-loop.js`) is operational for
 > `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
 
 ## Quick Start
@@ -131,6 +132,12 @@ Each check is a command given as an argument array (never a shell string) and th
 must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
 weighted share of checks that passed. In the report, passed check ids are listed as hits and
 failed ones as misses.
+
+When the task is to write tests, the checks score the suite by the defects it catches
+(`scenarios/_lib/mutation.js`, installed with every scenario as `.rsi-checks/_lib/`): the suite must
+pass against the original module, and for each planted defect (`checks/mutants/<name>.js`) it must
+fail against a copy of the module with that defect. The module always comes from the checks folder,
+so editing it in the workspace changes nothing.
 
 **Version 1 (word patterns, legacy).** A file `scenarios/<domain>/scenario-<name>.json` whose
 `expected_patterns` are looked for in the text of the answer. Files without `task_prompt` or
