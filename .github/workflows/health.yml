@@ -37,6 +37,13 @@ jobs:
           pnpm run check:better-sqlite3
           pnpm run test:check-better-sqlite3
 
+      - name: Allow unprivileged user namespaces
+        # Framework Health lanza el grupo de tests framework-health, que incluye
+        # la suite Output Filter aislada con `unshare -rn`. Ubuntu 24.04+ lo
+        # bloquea por AppArmor ("write failed /proc/self/uid_map") salvo que se
+        # relaje este sysctl. Solo afecta a la VM efimera del job.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Framework Health (strict)
         run: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 
