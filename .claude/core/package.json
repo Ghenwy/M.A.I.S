@@ -2,6 +2,7 @@
   "name": "mais-framework-deps",
   "version": "1.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "type": "commonjs",
   "description": "MAIS+ Framework dependency manifest (committed source of truth).",
   "dependencies": {

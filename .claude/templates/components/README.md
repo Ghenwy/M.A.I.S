@@ -240,4 +240,4 @@ import './components/UserCard.css'
 
 ## License
 
-MAIS+ Framework | Proprietary
+MAIS+ Framework | Apache-2.0

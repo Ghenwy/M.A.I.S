@@ -644,7 +644,7 @@ MAIS+ Framework is optimized for Claude 4.5 and 4.6 (Sonnet, Opus, Haiku). It us
 <details>
 <summary><strong>Is this free to use?</strong></summary>
 
-MAIS+ Framework is proprietary software. See [LICENSE](LICENSE) for terms. Educational and open-source licenses available on request.
+Yes. MAIS+ Framework is open source under the [Apache License 2.0](LICENSE). You can use, modify and redistribute it, including commercially, as long as you keep the license and the attribution in [NOTICE](NOTICE).
 </details>
 
 <details>
@@ -669,7 +669,7 @@ MAIS+ Framework is cross-platform: Windows, Linux, macOS, WSL. All paths are por
 <details>
 <summary><strong>Can I contribute?</strong></summary>
 
-Yes. Contributions are welcome but subject to license terms. Follow Conventional Commits and ensure all quality gates pass (`framework-health.js --strict`).
+Yes. Contributions are welcome and are licensed under Apache-2.0, like the rest of the project. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Follow Conventional Commits and ensure all quality gates pass (`framework-health.js --strict`).
 </details>
 
 <br>
@@ -694,5 +694,5 @@ Yes. Contributions are welcome but subject to license terms. Follow Conventional
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-10.3.2-0E76BC?style=flat-square" alt="Version">
-  <img src="https://img.shields.io/badge/license-PROPRIETARY-red?style=flat-square" alt="License">
+  <img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License">
 </p>
