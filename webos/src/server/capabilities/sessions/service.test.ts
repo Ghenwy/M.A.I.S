@@ -1,3 +1,4 @@
+import * as path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const readdirMock = vi.fn();
@@ -88,6 +89,27 @@ describe('getSessionIntelligence', () => {
       maisPositive: 1,
       maisNegative: 1
     });
+  });
+
+  it('should read sessions and memory from the given project root, not a fixed path', async () => {
+    readdirMock.mockResolvedValue([]);
+    readFileMock.mockRejectedValue(new Error('missing file'));
+
+    const { getSessionIntelligence } = await import('./service');
+    const projectRoot = path.join(path.sep, 'srv', 'work', 'My.Project_1');
+    await getSessionIntelligence(projectRoot);
+
+    const expectedSessionDir = path.join('/mock-home', '.claude', 'projects', '-srv-work-My-Project-1');
+    expect(readdirMock).toHaveBeenCalledWith(expectedSessionDir);
+    const expectedMemoryFile = path.join(projectRoot, '.claude', 'Memory', 'agentMemory.json');
+    expect(readFileMock).toHaveBeenCalledWith(expectedMemoryFile, 'utf-8');
+  });
+
+  it('should build the Claude project slug from Windows and POSIX paths', async () => {
+    const { toClaudeProjectSlug } = await import('./service');
+
+    expect(toClaudeProjectSlug('/home/dev/projects/M.A.I.S')).toBe('-home-dev-projects-M-A-I-S');
+    expect(toClaudeProjectSlug('C:\\Users\\dev\\M.A.I.S')).toBe('C--Users-dev-M-A-I-S');
   });
 
   it('returns zeros when files are missing or malformed', async () => {

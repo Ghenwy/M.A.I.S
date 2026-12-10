@@ -149,6 +149,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
   otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
   hard-coded 80 (`null` when it was never measured).
+- WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
+  `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
+  machine, so the panel showed zeros everywhere else.
 
 ### Removed
 
