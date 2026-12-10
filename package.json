@@ -1,4 +1,5 @@
 {
+  "license": "Apache-2.0",
   "scripts": {
     "build:webos": "pnpm --filter ./webos run build",
     "test:core:auth-service": "vitest run --globals .claude/core/test/integration/auth-service.integration.test.js",
