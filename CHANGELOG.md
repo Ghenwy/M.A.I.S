@@ -144,6 +144,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `.claude/core/manual-tests/legacy/`: five archived test harnesses that failed on start. The
   `mais-prod-ready` skill and the quality pipeline playbook now point to
   `runner.js --suite=integration` instead.
+- Eight template runbooks under `docs/runbooks/` (HTTP 500 and SLO breach procedures for
+  services this repository does not have, plus their summary and delivery report). The three
+  that apply stay: `test-failure-triage.md`, `security-incident.md` and `memory-leak-debug.md`.
+  The SLO guide and the incident report template now point to
+  `.claude/Framework/runbooks/slo-breach-response.md`.
 
 ### Security
 

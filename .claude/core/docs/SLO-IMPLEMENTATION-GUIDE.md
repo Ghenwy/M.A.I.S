@@ -40,10 +40,8 @@ This guide documents the complete SLO/SLI framework implementation for MAIS+ Fra
 
 ### For SLO Breach Response
 
-1. **P1 Critical** (fast burn > 5x): Use `docs/runbooks/slo-breach-critical.md`
-2. **P2 High** (slow burn > 2x): Use `docs/runbooks/slo-breach-high.md`
-3. **Error Budget Exhausted**: Use `docs/runbooks/error-budget-exhausted.md`
-4. **Post-Incident**: Complete `docs/templates/incident-report-template.md`
+1. **Any SLO breach** (fast burn, slow burn or exhausted error budget): Use `.claude/Framework/runbooks/slo-breach-response.md`
+2. **Post-Incident**: Complete `docs/templates/incident-report-template.md`
 
 ---
 
@@ -60,9 +58,7 @@ This guide documents the complete SLO/SLI framework implementation for MAIS+ Fra
 
 | Runbook | Applies When | Severity | ERT |
 |---------|------------|----------|-----|
-| `slo-breach-critical.md` | Error rate > 5% for 5+ min | P1 | < 4 hours |
-| `slo-breach-high.md` | Error rate 1-5% for 60+ min | P2 | < 8 hours |
-| `error-budget-exhausted.md` | Monthly SLO target missed | P1 | Immediate |
+| `slo-breach-response.md` | Any SLO breach (burn rate, error rate, exhausted budget) | P1-P3 | By severity |
 | `incident-report-template.md` | All incidents require report | N/A | < 24 hours |
 
 ### Service Mapping
@@ -379,19 +375,19 @@ At this rate, a 43.2-minute monthly budget is exhausted in 8.64 minutes.
 ### Which Runbook to Use?
 
 **Fast Burn (5x+ for 5 min)**
-→ Use: `slo-breach-critical.md`
+→ Use: `slo-breach-response.md`
 
 **Slow Burn (2x+ for 60 min)**
-→ Use: `slo-breach-high.md`
+→ Use: `slo-breach-response.md`
 
 **Error Rate 1-5%**
-→ Use: `slo-breach-high.md`
+→ Use: `slo-breach-response.md`
 
 **Complete Outage (no responses)**
-→ Use: `slo-breach-critical.md` + escalate immediately
+→ Use: `slo-breach-response.md` + escalate immediately
 
 **Monthly SLO Target Missed**
-→ Use: `error-budget-exhausted.md` + freeze changes
+→ Use: `slo-breach-response.md` + freeze changes
 
 **Post-Incident Documentation**
 → Use: `incident-report-template.md`
@@ -571,7 +567,7 @@ open http://grafana.internal:3000/d/slo-dashboard
 # See: incident-report-template.md for structure
 
 # View runbook
-cat docs/runbooks/slo-breach-critical.md
+cat .claude/Framework/runbooks/slo-breach-response.md
 ```
 
 ### Contact Information
