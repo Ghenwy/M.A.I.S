@@ -84,11 +84,13 @@ function extractSkillsData(content) {
 }
 
 function extractCoreData(content) {
-  const utilsMatch = content.match(/##\s+Shared\s+Utilities[\s\S]+?(?=\n##|\n---)/);
+  const utilsCountMatch = content.match(/##\s+Shared\s+Utilities\s+\((\d+)\)/);
   const scriptsMatch = content.match(/##\s+Directory\s+Structure[\s\S]+?(?=\n##|\n---)/);
+  // The count comes from the heading of core/CLAUDE.md so it cannot drift from the docs.
+  const sharedUtilities = utilsCountMatch ? Number(utilsCountMatch[1]) : null;
 
   return {
-    shared_utilities: 43,
+    shared_utilities: sharedUtilities,
     structure: scriptsMatch ? scriptsMatch[0].trim() : 'See core/CLAUDE.md'
   };
 }

@@ -188,7 +188,7 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev s
 
 ## Shared Utilities (v10.3.2+)
 
-43 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
+34 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 

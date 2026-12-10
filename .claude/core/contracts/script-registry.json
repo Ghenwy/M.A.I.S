@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T01:57:16.743Z",
-  "checksum": "39595d0cc97af6cbad345305a56274f70ace758baf31f3050d8cff4ec841a47c",
+  "generated_at": "2026-12-10T02:17:58.164Z",
+  "checksum": "ad0bd9e804bd5c5adbe9b9a2655e8a1929cf02768a2688afad3949fb911e9250",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T01:57:16.736Z",
+    "updated_at": "2026-12-10T02:17:58.158Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -127,6 +127,7 @@
           ".claude/core/test/dev_team/dev-team-scripts.test.js",
           ".claude/core/test/github/github-features.test.js",
           ".claude/core/test/hardening/claudeignore-generator.test.js",
+          ".claude/core/test/hardening/gate-contracts.test.js",
           ".claude/core/test/hardening/grade-report-bridge.test.js",
           ".claude/core/test/hardening/parallel-scanner.test.js",
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
@@ -322,24 +323,6 @@
         "age_days": 260
       },
       {
-        "path": ".claude/core/scripts/build/fix-agent-frontmatter.js",
-        "owner": "mais_ops_docs_one",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/build/skills-indexer.js",
         "owner": "mais_ops_docs_one",
         "status": "ACTIVE",
@@ -462,7 +445,6 @@
           "agent-lab/test/server/historyRepository.test.js",
           "agent-lab/test/server/shared-utils.test.js",
           "agent-lab/test/services/EvalBridge.test.ts",
-          "webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md",
           "webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts",
           "webos/src/apps/mais-audit/__tests__/acceptance/browser-safety.test.ts",
           "webos/src/apps/mais-audit/__tests__/unit/LLMAdapter.test.ts",
@@ -544,7 +526,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -726,114 +707,6 @@
         "age_days": 275
       },
       {
-        "path": ".claude/core/scripts/forensic/anti-patterns-scanner.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/cascade-audit.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/dependency-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/forensic-inventory.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/forensic-scorecard.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/nuclear-code-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/forensic/observability-blueprint.js",
         "owner": "mais_tech_excell",
         "status": "ORPHAN",
@@ -852,97 +725,7 @@
         "age_days": 275
       },
       {
-        "path": ".claude/core/scripts/forensic/performance-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/forensic/reliability-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/script-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/security-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/subagent-compatibility.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/forensic/xss-scanner.js",
         "owner": "mais_tech_excell",
         "status": "ORPHAN",
         "lifecycle": "archived",
@@ -1806,24 +1589,6 @@
         "age_days": 272
       },
       {
-        "path": ".claude/core/scripts/hardening/evidence-collector-cli.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/hardening/framework-health.js",
         "owner": "mais_tech_excell",
         "status": "ACTIVE",
@@ -2167,7 +1932,9 @@
         "consumers": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/hardening/gate-contracts.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2457,7 +2224,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -2478,43 +2244,7 @@
         "age_days": 261
       },
       {
-        "path": ".claude/core/scripts/maintenance/auto-cleanup.js",
-        "owner": "mais_ops_docs_one",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/maintenance/cleanup-orphans.js",
-        "owner": "mais_ops_docs_one",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 272
-      },
-      {
-        "path": ".claude/core/scripts/maintenance/persistence-compat-check.js",
         "owner": "mais_ops_docs_one",
         "status": "ORPHAN",
         "lifecycle": "archived",
@@ -2539,7 +2269,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -2629,7 +2358,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [],
@@ -2897,7 +2625,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [],
@@ -3235,7 +2962,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -3260,8 +2986,7 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/output-filter/run.js",
-          "run.js"
+          ".claude/core/scripts/output-filter/run.js"
         ],
         "tests": [
           ".claude/core/test/plan-mode/confidence-scorer.test.js",
@@ -3291,9 +3016,7 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/output-filter/run.js",
-          "hook.js",
-          "run.js"
+          ".claude/core/scripts/output-filter/run.js"
         ],
         "tests": [
           ".claude/core/test/scripts/output-filter.test.js"
@@ -3317,10 +3040,7 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
-          ".claude/settings.template.json",
-          "settings.local.json",
-          "settings.template.json"
+          ".claude/settings.template.json"
         ],
         "tests": [
           ".claude/core/test/build/skills-indexer.test.js",
@@ -3364,9 +3084,7 @@
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          "hook.js"
-        ],
+        "consumers": [],
         "tests": [
           ".claude/core/test/agents/agent-eval-benchmark.test.js",
           ".claude/core/test/agents/agent-eval-contracts.test.js",
@@ -3445,12 +3163,10 @@
           "agent-lab/test/server/scriptExecution.unit.test.js",
           "agent-lab/test/services/RsiClient.test.ts",
           "agent-lab/test/users-create.integration.test.js",
-          "agent-lab/test/users-create.integration.test.md",
           "webos/src/__tests__/acceptance/app-registry.test.ts",
           "webos/src/__tests__/acceptance/boot-audio-listener.test.ts",
           "webos/src/__tests__/acceptance/keyboard-navigation.test.ts",
           "webos/src/__tests__/setup/vitest.setup.ts",
-          "webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md",
           "webos/src/api/__tests__/token-routes-audit-integration.test.ts",
           "webos/src/api/__tests__/verify-token-api-xtrace.test.ts",
           "webos/src/apps/image-viewer/domain/__tests__/SlideshowManager.test.ts",
@@ -3488,12 +3204,9 @@
           "webos/src/apps/maistack/domain/sessions/__tests__/SessionOrchestrator.test.ts",
           "webos/src/apps/maistack/domain/shared/__tests__/ToolMetaNormalizer.test.ts",
           "webos/src/apps/maistack/domain/tabs/__tests__/MaiStackTabRuntime.test.ts",
-          "webos/src/apps/maistack/e2e/maistack.spec.ts",
           "webos/src/apps/maistack/providers/__tests__/adapters.integration.test.ts",
           "webos/src/apps/maistack/providers/__tests__/parseSseStream.unit.test.ts",
-          "webos/src/apps/maistack/providers/__tests__/useGitState2.test.ts",
           "webos/src/apps/text-editor/__tests__/UndoManager.test.ts",
-          "webos/src/server/__tests__/QUEUE_PROCESSOR_TEST_GUIDE.md",
           "webos/src/server/__tests__/queue-processor.integration.test.ts",
           "webos/src/server/__tests__/rate-limiter.test.ts",
           "webos/src/server/__tests__/vite-audit-plugin.test.ts",
@@ -3957,7 +3670,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -3982,7 +3694,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -4008,7 +3719,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -4033,7 +3743,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -4058,7 +3767,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [
@@ -4137,7 +3845,6 @@
           "webos/src/apps/maistack/domain/tabs/__tests__/MaxTabs.test.ts",
           "webos/src/apps/maistack/domain/tabs/__tests__/TabIntegration.test.ts",
           "webos/src/apps/maistack/domain/tabs/__tests__/TabManager.test.ts",
-          "webos/src/apps/maistack/e2e/maistack.spec.ts",
           "webos/src/apps/maistack/providers/ProviderFactory.test.ts",
           "webos/src/apps/maistack/providers/__tests__/adapters.integration.test.ts",
           "webos/src/apps/maistack/services/__tests__/file-operations.test.ts",
@@ -4410,7 +4117,6 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.local.json",
           ".claude/settings.template.json"
         ],
         "tests": [],
@@ -4456,9 +4162,7 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_change.md"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
@@ -5468,24 +5172,6 @@
         "age_days": 275
       },
       {
-        "path": ".claude/core/scripts/shared/chunk-integration.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/shared/compatibility-bridge.js",
         "owner": "mais_cto",
         "status": "ACTIVE",
@@ -5496,10 +5182,7 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/test/integration/test-full-pipeline.js",
-          ".claude/core/test/integration/test-plan-to-executor.js",
-          ".claude/core/test/integration/test-prd-to-plan.js"
+          ".claude/core/scripts/plan-mode/executor-bridge.js"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -5555,7 +5238,6 @@
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
-          ".claude/core/scripts/hardening/evidence-collector-cli.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
@@ -5605,16 +5287,11 @@
           ".claude/core/scripts/script_plan_creator/prd-detector.js",
           ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
           ".claude/core/scripts/script_prd_gen/id-generator.js",
-          ".claude/core/scripts/shared/chunk-integration.js",
           ".claude/core/scripts/shared/compatibility-bridge.js",
           ".claude/core/scripts/shared/output-chunker.js",
           ".claude/core/scripts/shared/phase-checkpoint.js",
-          ".claude/core/scripts/shared/pipeline-artifact-detector.js",
-          ".claude/core/scripts/shared/pipeline-artifact-validator.js",
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/pipeline-recovery-strategies.js",
-          ".claude/core/scripts/shared/pipeline-rollback-analyzer.js",
-          ".claude/core/scripts/shared/pipeline-verifications.js",
           ".claude/core/scripts/shared/preflight-protocol.js",
           ".claude/core/scripts/shared/resolver-base.js",
           ".claude/core/scripts/shared/settings-loader.js",
@@ -5653,7 +5330,6 @@
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
-          ".claude/core/scripts/hardening/evidence-collector-cli.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
@@ -5703,16 +5379,11 @@
           ".claude/core/scripts/script_plan_creator/prd-detector.js",
           ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
           ".claude/core/scripts/script_prd_gen/id-generator.js",
-          ".claude/core/scripts/shared/chunk-integration.js",
           ".claude/core/scripts/shared/compatibility-bridge.js",
           ".claude/core/scripts/shared/output-chunker.js",
           ".claude/core/scripts/shared/phase-checkpoint.js",
-          ".claude/core/scripts/shared/pipeline-artifact-detector.js",
-          ".claude/core/scripts/shared/pipeline-artifact-validator.js",
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/pipeline-recovery-strategies.js",
-          ".claude/core/scripts/shared/pipeline-rollback-analyzer.js",
-          ".claude/core/scripts/shared/pipeline-verifications.js",
           ".claude/core/scripts/shared/preflight-protocol.js",
           ".claude/core/scripts/shared/resolver-base.js",
           ".claude/core/scripts/shared/settings-loader.js",
@@ -5733,24 +5404,6 @@
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
         "age_days": 272
-      },
-      {
-        "path": ".claude/core/scripts/shared/framework-initializer.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/shared/frontmatter-parser.js",
@@ -5881,7 +5534,6 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/shared/chunk-integration.js",
           ".claude/core/scripts/shared/output-chunker.js"
         ],
         "tests": [],
@@ -5892,7 +5544,6 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
-          ".claude/core/scripts/shared/chunk-integration.js",
           ".claude/core/scripts/shared/output-chunker.js"
         ],
         "age_days": 275
@@ -5923,51 +5574,13 @@
         "age_days": 275
       },
       {
-        "path": ".claude/core/scripts/shared/pipeline-artifact-detector.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/shared/pipeline-artifact-validator.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/shared/pipeline-command-executor.js",
         "owner": "mais_cto",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
@@ -5975,9 +5588,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
+        "imported_by": [],
         "age_days": 275
       },
       {
@@ -6003,73 +5614,15 @@
         "age_days": 278
       },
       {
-        "path": ".claude/core/scripts/shared/pipeline-convergence-engine.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/shared/pipeline-decision-engine.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
         "path": ".claude/core/scripts/shared/pipeline-recovery-strategies.js",
         "owner": "mais_cto",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/shared/pipeline-convergence-engine.js"
-        ],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/shared/pipeline-convergence-engine.js"
-        ],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/shared/pipeline-rollback-analyzer.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
         "consumers": [],
         "tests": [],
-        "implementation_status": "archived",
+        "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
@@ -6085,10 +5638,7 @@
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/shared/pipeline-convergence-engine.js",
-          ".claude/core/scripts/shared/pipeline-stagnation-detector.js"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
@@ -6096,10 +5646,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/shared/pipeline-convergence-engine.js",
-          ".claude/core/scripts/shared/pipeline-stagnation-detector.js"
-        ],
+        "imported_by": [],
         "age_days": 275
       },
       {
@@ -6109,31 +5656,9 @@
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/shared/pipeline-stagnation-detector.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
         "consumers": [],
         "tests": [],
-        "implementation_status": "archived",
+        "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
@@ -6149,31 +5674,9 @@
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/shared/pipeline-verifications.js"
-        ],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/shared/pipeline-verifications.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
         "consumers": [],
         "tests": [],
-        "implementation_status": "archived",
+        "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
@@ -6197,8 +5700,7 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_plan_mode.md",
-          ".claude/commands/mais_prd_gen.md",
-          ".claude/core/test/integration/test-full-pipeline.js"
+          ".claude/commands/mais_prd_gen.md"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -6249,27 +5751,14 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/build/fix-agent-frontmatter.js",
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
-          ".claude/core/scripts/forensic/anti-patterns-scanner.js",
-          ".claude/core/scripts/forensic/cascade-audit.js",
-          ".claude/core/scripts/forensic/dependency-forensics.js",
-          ".claude/core/scripts/forensic/forensic-inventory.js",
-          ".claude/core/scripts/forensic/forensic-scorecard.js",
-          ".claude/core/scripts/forensic/nuclear-code-forensics.js",
           ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/performance-forensics.js",
           ".claude/core/scripts/forensic/reliability-forensics.js",
-          ".claude/core/scripts/forensic/script-forensics.js",
-          ".claude/core/scripts/forensic/security-forensics.js",
-          ".claude/core/scripts/forensic/subagent-compatibility.js",
-          ".claude/core/scripts/forensic/xss-scanner.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/maintenance/auto-cleanup.js",
           ".claude/core/scripts/maintenance/cleanup-orphans.js",
           ".claude/core/scripts/plan-mode/agent-scorecard.js",
           ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -6301,11 +5790,8 @@
           ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
           ".claude/core/scripts/shared/batch-runner.js",
           ".claude/core/scripts/shared/phase-checkpoint.js",
-          ".claude/core/scripts/shared/pipeline-artifact-detector.js",
-          ".claude/core/scripts/shared/pipeline-artifact-validator.js",
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/pipeline-recovery-strategies.js",
-          ".claude/core/scripts/shared/pipeline-rollback-analyzer.js",
           ".claude/core/scripts/shared/project-root.js",
           ".claude/core/scripts/shared/settings-loader.js",
           ".claude/core/scripts/shared/state-bridge.js",
@@ -6344,27 +5830,14 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
-          ".claude/core/scripts/build/fix-agent-frontmatter.js",
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
-          ".claude/core/scripts/forensic/anti-patterns-scanner.js",
-          ".claude/core/scripts/forensic/cascade-audit.js",
-          ".claude/core/scripts/forensic/dependency-forensics.js",
-          ".claude/core/scripts/forensic/forensic-inventory.js",
-          ".claude/core/scripts/forensic/forensic-scorecard.js",
-          ".claude/core/scripts/forensic/nuclear-code-forensics.js",
           ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/performance-forensics.js",
           ".claude/core/scripts/forensic/reliability-forensics.js",
-          ".claude/core/scripts/forensic/script-forensics.js",
-          ".claude/core/scripts/forensic/security-forensics.js",
-          ".claude/core/scripts/forensic/subagent-compatibility.js",
-          ".claude/core/scripts/forensic/xss-scanner.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/maintenance/auto-cleanup.js",
           ".claude/core/scripts/maintenance/cleanup-orphans.js",
           ".claude/core/scripts/plan-mode/agent-scorecard.js",
           ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -6396,11 +5869,8 @@
           ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
           ".claude/core/scripts/shared/batch-runner.js",
           ".claude/core/scripts/shared/phase-checkpoint.js",
-          ".claude/core/scripts/shared/pipeline-artifact-detector.js",
-          ".claude/core/scripts/shared/pipeline-artifact-validator.js",
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/pipeline-recovery-strategies.js",
-          ".claude/core/scripts/shared/pipeline-rollback-analyzer.js",
           ".claude/core/scripts/shared/project-root.js",
           ".claude/core/scripts/shared/settings-loader.js",
           ".claude/core/scripts/shared/state-bridge.js",
@@ -6504,10 +5974,7 @@
         "public_contract": true,
         "consumers": [
           ".claude/commands/mais_plan_creator.md",
-          ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/core/test/integration/test-full-pipeline.js",
-          ".claude/core/test/integration/test-plan-to-executor.js",
-          ".claude/core/test/integration/test-prd-to-plan.js"
+          ".claude/commands/mais_plan_creator_atdd.md"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -6730,7 +6197,6 @@
           ".claude/core/scripts/hardening/rsi-memory-pruner.js",
           ".claude/core/scripts/hardening/rsi-patcher.js",
           ".claude/core/scripts/learning/memory-sync.js",
-          ".claude/core/scripts/maintenance/persistence-compat-check.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -6762,7 +6228,6 @@
           ".claude/core/scripts/hardening/rsi-memory-pruner.js",
           ".claude/core/scripts/hardening/rsi-patcher.js",
           ".claude/core/scripts/learning/memory-sync.js",
-          ".claude/core/scripts/maintenance/persistence-compat-check.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -6790,24 +6255,6 @@
         "direct_references": [],
         "imported_by": [],
         "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/skills/trigger-audit.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 260
       },
       {
         "path": ".claude/core/scripts/skills/trigger-eval.js",
@@ -7338,7 +6785,6 @@
         "tests": [
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/hardening/trends-store.test.js",
-          "webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md",
           "webos/src/api/__tests__/token-routes-snapshot-integration.test.ts",
           "webos/src/api/__tests__/token-routes.test.ts",
           "webos/src/api/__tests__/usage-trends-native-failure.test.ts"
