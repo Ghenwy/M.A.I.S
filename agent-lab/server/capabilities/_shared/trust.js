@@ -242,19 +242,6 @@ export function exactHostMiddleware(req, res, next) {
   });
 }
 
-/** Middleware de Express para rutas que cambian estado: 401/403 sin ejecutar el manejador. */
-export function requireLocalTrust(req, res, next) {
-  const decision = evaluateLocalTrust(req);
-  if (decision.ok) {
-    next();
-    return;
-  }
-  res.status(decision.status).json({
-    ok: false,
-    error: { code: 'POLICY_DENIED', reason: decision.code, message: 'Privileged endpoint restricted to trusted local requests' },
-  });
-}
-
 /** Middleware CORS: ACAO (= el Origin recibido, con `Vary: Origin`) solo para un Origin exacto. */
 export function trustedCorsMiddleware(req, res, next) {
   res.vary('Origin');

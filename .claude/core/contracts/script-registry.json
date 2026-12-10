@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T02:17:58.164Z",
-  "checksum": "ad0bd9e804bd5c5adbe9b9a2655e8a1929cf02768a2688afad3949fb911e9250",
+  "generated_at": "2026-12-10T03:52:16.663Z",
+  "checksum": "25a83d446dcc14f2508fbd7e536fa9c6460084088f2568cc0aee5299819b13e6",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T02:17:58.158Z",
+    "updated_at": "2026-12-10T03:52:16.656Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -110,7 +110,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 263
       },
       {
         "path": ".claude/core/scripts/assets/build.js",
@@ -139,7 +139,6 @@
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
           "agent-lab/test/server/hf-sec-2b-01b-agent-lab.test.js",
-          "agent-lab/test/server/users-cursor.unit.test.js",
           "webos/src/apps/file-explorer/__tests__/fileExplorerState.test.ts",
           "webos/src/apps/mais-audit/__tests__/unit/LLMAdapter.test.ts",
           "webos/src/apps/mais-audit/adapters/__tests__/CleanCodeAdapter.test.ts",
@@ -232,7 +231,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
-        "age_days": 279
+        "age_days": 280
       },
       {
         "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
@@ -256,7 +255,7 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/style-guide-generator.js"
         ],
-        "age_days": 279
+        "age_days": 280
       },
       {
         "path": ".claude/core/scripts/assets/generators/tailwind-generator.js",
@@ -282,7 +281,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
-        "age_days": 279
+        "age_days": 280
       },
       {
         "path": ".claude/core/scripts/build/agent-indexer.js",
@@ -320,7 +319,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 260
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/build/skills-indexer.js",
@@ -2690,7 +2689,7 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
@@ -3006,7 +3005,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 262
+        "age_days": 263
       },
       {
         "path": ".claude/core/scripts/output-filter/filter-engine.js",
@@ -3030,7 +3029,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 262
+        "age_days": 263
       },
       {
         "path": ".claude/core/scripts/output-filter/hook.js",
@@ -3058,7 +3057,6 @@
           ".claude/core/test/setup/mais-cascade-checker.test.js",
           ".claude/core/test/setup/mais-start.test.js",
           ".claude/core/test/structure/structure-validator.test.js",
-          "agent-lab/test/auth-service.integration.test.js",
           "webos/src/apps/maistack/providers/__tests__/parseSseStream.unit.test.ts",
           "webos/src/server/__tests__/vite-cleancode-plugin.test.ts",
           "webos/src/server/__tests__/vite-fs-plugin.test.ts",
@@ -3155,14 +3153,12 @@
           "agent-lab/test/components/types.test.ts",
           "agent-lab/test/routes/pipeline-api.integration.test.js",
           "agent-lab/test/routes/rsi-api.integration.test.js",
-          "agent-lab/test/routes/users.integration.test.js",
           "agent-lab/test/server/hf-sec-2b-01b-agent-lab.test.js",
           "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
           "agent-lab/test/server/historyRepository.test.js",
           "agent-lab/test/server/pipelineRouter.test.js",
           "agent-lab/test/server/scriptExecution.unit.test.js",
           "agent-lab/test/services/RsiClient.test.ts",
-          "agent-lab/test/users-create.integration.test.js",
           "webos/src/__tests__/acceptance/app-registry.test.ts",
           "webos/src/__tests__/acceptance/boot-audio-listener.test.ts",
           "webos/src/__tests__/acceptance/keyboard-navigation.test.ts",
@@ -3231,7 +3227,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 263
       },
       {
         "path": ".claude/core/scripts/plan-mode/agent-ranker.js",
@@ -3801,7 +3797,6 @@
           ".claude/core/test/scripts/scripts.test.js",
           "agent-lab/routes/__tests__/oauth.test.js",
           "agent-lab/test/routes/oauth.test.js",
-          "agent-lab/test/routes/users.integration.test.js",
           "agent-lab/test/server/eventsGateway.test.js",
           "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
           "agent-lab/test/server/hf-sec-2b-01b-oauth.test.js",
@@ -5963,7 +5958,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-config.js"
         ],
-        "age_days": 279
+        "age_days": 280
       },
       {
         "path": ".claude/core/scripts/shared/spec-validator.js",

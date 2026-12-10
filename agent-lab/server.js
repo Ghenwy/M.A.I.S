@@ -13,10 +13,6 @@
  *   /api/     — deprecated v1, sunset 2026-09-12 (6-month window)
  *               All v1 responses carry Deprecation + Sunset headers.
  *
- * Breaking changes in v2:
- *   BC-001: user.role (string) removed -> user.permissions (array) added.
- *           Consumers MUST replace data.role checks with data.permissions.includes().
- *
  * Rollback: remove /api/v2/ mount lines and redeploy. v1 remains intact.
  */
 
@@ -25,12 +21,11 @@ import { createServer } from 'http';
 import { realpathSync } from 'fs';
 import { resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { usersRouter } from './routes/users.js';
-import { usersV2Router } from './routes/users-v2.js';
 import { RUNTIME } from './server/runtime.js';
 import { createBenchmarkRouter } from './server/capabilities/benchmark-api/router.js';
 import { createEvalRouter } from './server/capabilities/eval-api/router.js';
 import { createEventsGateway } from './server/capabilities/events-gateway/service.js';
+import { createHealthRouter } from './server/capabilities/health-api/router.js';
 import { createPipelineRouter } from './server/capabilities/pipeline-api/router.js';
 import { createRsiRouter } from './server/capabilities/rsi-api/router.js';
 import { mountStaticApp } from './server/capabilities/static-app/router.js';
@@ -41,7 +36,6 @@ import {
   LISTEN_HOST,
   assertAllowedOriginsConfig,
   exactHostMiddleware,
-  requireLocalTrust,
   trustedCorsMiddleware,
 } from './server/capabilities/_shared/trust.js';
 
@@ -59,10 +53,7 @@ const eventsGateway = createEventsGateway(terminalGateway.broadcastTerminal);
 // v2 routes — current stable surface (no deprecation headers)
 // ---------------------------------------------------------------------------
 app.use('/api/v2/oauth', createOAuthApiRouter());
-// HF-SEC-2b-01b: crear usuarios pasa por la guardia local (Origin exacto o token).
-// Primera capa; la que cuenta está dentro de routes/users-v2.js (H1: `//users`).
-app.post(['/api/v2/users', '/api/v2/users/bulk'], requireLocalTrust);
-app.use('/api/v2', usersV2Router);
+app.use('/api/v2', createHealthRouter({ version: 'v2' }));
 app.use('/api/v2/eval', createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
 app.use('/api/v2/rsi', createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
 app.use('/api/v2/benchmark', createBenchmarkRouter(RUNTIME, eventsGateway));
@@ -73,7 +64,7 @@ app.get('/api/v2/events', eventsGateway.handleEventsRoute);
 // v1 routes — DEPRECATED, sunset 2026-09-12
 // All responses carry Deprecation + Sunset + Link + Warning headers.
 // ---------------------------------------------------------------------------
-app.use('/api', deprecationMiddleware, usersRouter);
+app.use('/api', deprecationMiddleware, createHealthRouter());
 app.use('/api/eval', deprecationMiddleware, createEvalRouter(RUNTIME, eventsGateway, terminalGateway));
 app.use('/api/rsi', deprecationMiddleware, createRsiRouter(RUNTIME, eventsGateway, terminalGateway));
 app.use('/api/benchmark', deprecationMiddleware, createBenchmarkRouter(RUNTIME, eventsGateway));
