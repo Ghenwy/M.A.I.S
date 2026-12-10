@@ -527,9 +527,16 @@ describe('ClaudeCLIAdapter (integration)', () => {
       throw new Error(`Unexpected fetch call: ${url}`);
     });
 
+    // The session log lives under the home of whoever owns the project root.
+    const webosWindow = window as unknown as { WEBOS_ROOT?: string };
+    webosWindow.WEBOS_ROOT = '/home/alice/projects/M.A.I.S';
     const adapter = new ClaudeCLIAdapter();
+    delete webosWindow.WEBOS_ROOT;
 
     const chunks = await collectChunks(adapter.send('Launch QA master', 'conv-background'));
+    const requestedUrls = fetchSpy.mock.calls.map((call) => String(call[0]));
+    const existsUrl = requestedUrls.find((url) => url.startsWith('/api/fs/exists'));
+    const expectedLogPath = '/home/alice/.claude/projects/-home-alice-projects-M-A-I-S/sess-background-001.jsonl';
     const agentResult = chunks.find((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'toolu_bg_qa');
     const progressResult = chunks.find((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'task_bg_qa:progress:1');
     const finalText = chunks
@@ -549,6 +556,7 @@ describe('ClaudeCLIAdapter (integration)', () => {
       toolStatus: 'done',
     });
     expect(finalText).toContain('QA Master completado. Resumen consolidado listo.');
+    expect(existsUrl).toBe(`/api/fs/exists?path=${encodeURIComponent(expectedLogPath)}`);
     expect(doneChunk).toMatchObject({
       type: 'done',
       sessionId: 'sess-background-001',

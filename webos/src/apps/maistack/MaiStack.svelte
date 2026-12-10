@@ -6,6 +6,7 @@
   import { onMount, onDestroy } from 'svelte';
   import type { EventBus } from '../../ipc/types';
   import { SettingsService } from '../../services/SettingsService';
+  import { getMaisRoot } from '../../services/MaisPathService';
   import { ChatEngine } from './domain/chat/ChatEngine';
   import { SessionManager } from './domain/sessions/SessionManager';
   import { forkConversation } from './domain/chat/MessageEditor';
@@ -97,10 +98,8 @@
   }
 
   // ── Provider + Engine ───────────────────────────────────────────────────────
-  // MAIS project root is served from the express server cwd.
-  const MAIS_ROOT =
-    (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
-    '/home/eco-user/projects/M.A.I.S';
+  // MAIS project root: window.WEBOS_ROOT, set at boot from /api/system/mais-root.
+  const MAIS_ROOT = getMaisRoot();
 
   let providerConfig = $state<ProviderConfig>(loadProviderConfig());
 
