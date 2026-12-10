@@ -13,7 +13,11 @@ describe('WsTerminal', () => {
       onclose: null as any,
       onerror: null as any
     };
-    globalThis.WebSocket = vi.fn().mockImplementation(() => mockWs) as any;
+    // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
+    const webSocketConstructor = vi.fn().mockImplementation(function () {
+      return mockWs;
+    });
+    globalThis.WebSocket = webSocketConstructor as any;
     (globalThis.WebSocket as any).OPEN = 1;
   });
 
