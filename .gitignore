@@ -156,12 +156,6 @@ webos/webos/e2e/screenshots/
 agent-lab/e2e-report/
 agent-lab/test-results/
 
-# Generated audit outputs and evidence (regenerable from census/audit scripts)
-docs/audits/enterprise-repo/evidence/
-docs/audits/enterprise-repo/indice.md
-docs/audits/enterprise-repo/product-degradation-census.md
-docs/audits/enterprise-repo/remediation-10-sprints.md
-
 # Stryker mutation testing reports (HTML + temp files)
 webos/mutation-reports/
 webos/.stryker-tmp/
