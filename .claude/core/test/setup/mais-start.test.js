@@ -363,6 +363,118 @@ if (repairValidMatch) {
 }
 
 // -------------------------------------------------------
+// TEST 25: --check is read-only (inspectInstallState writes nothing)
+// -------------------------------------------------------
+const os = require('os');
+const INSTALLER_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-installer.js');
+
+function buildFakeInitializer(tmpRoot) {
+  const fake = {
+    warnings: [],
+    errors: [],
+    results: {
+      npm: { installed: [], skipped: [], failed: [] },
+      dirs: { created: [], existing: [], failed: [] },
+      files: { created: [], existing: [], failed: [] },
+      checks: { passed: [], failed: [] }
+    },
+    log() { return undefined; }
+  };
+  const deps = {
+    CLAUDE_DIR: path.join(tmpRoot, '.claude'),
+    PROJECT_ROOT: tmpRoot,
+    FRAMEWORK_DEPS_DIR: path.join(tmpRoot, '.claude', 'core'),
+    REQUIRED_DIRS: ['.claude/Memory', '.claude/Framework/temp'],
+    CORE_PACKAGES: ['js-yaml'],
+    MEMORY_TEMPLATES: { 'frameworkMemory.json': { knowledge_base: {} } },
+    SETTINGS_TEMPLATE: {}
+  };
+  require(INSTALLER_PATH).applyTo(fake, deps);
+  return fake;
+}
+
+function listTree(dir) {
+  const entries = [];
+  for (const name of fs.readdirSync(dir)) {
+    const full = path.join(dir, name);
+    const stat = fs.statSync(full);
+    entries.push(`${full}:${stat.size}`);
+    if (stat.isDirectory()) {
+      entries.push(...listTree(full));
+    }
+  }
+  return entries;
+}
+
+const emptyRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-check-empty-'));
+try {
+  const fakeEmpty = buildFakeInitializer(emptyRoot);
+  fakeEmpty.inspectInstallState();
+  const createdEntries = listTree(emptyRoot);
+  if (createdEntries.length === 0) {
+    pass('inspectInstallState creates nothing in an empty project');
+  } else {
+    fail(`inspectInstallState wrote to disk: ${createdEntries.join(', ')}`);
+  }
+  const reportsDir = fakeEmpty.warnings.some(w => w.includes('Directory missing: .claude/Memory'));
+  const reportsMemory = fakeEmpty.warnings.some(w => w.includes('Memory file missing: frameworkMemory.json'));
+  const reportsSettings = fakeEmpty.warnings.some(w => w.includes('settings.local.json missing'));
+  const reportsDeps = fakeEmpty.warnings.some(w => w.includes('Dependencies not installed: js-yaml'));
+  if (reportsDir && reportsMemory && reportsSettings && reportsDeps) {
+    pass('inspectInstallState reports missing dirs, memory, settings and dependencies');
+  } else {
+    fail(`inspectInstallState missed a finding: ${JSON.stringify(fakeEmpty.warnings)}`);
+  }
+} finally {
+  fs.rmSync(emptyRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
+// TEST 26: --check reports a corrupt memory file and leaves it untouched
+// -------------------------------------------------------
+const corruptRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-check-corrupt-'));
+try {
+  const memoryDir = path.join(corruptRoot, '.claude', 'Memory');
+  fs.mkdirSync(memoryDir, { recursive: true });
+  const corruptFile = path.join(memoryDir, 'frameworkMemory.json');
+  const corruptContent = '{ not json';
+  fs.writeFileSync(corruptFile, corruptContent);
+  const treeBefore = listTree(corruptRoot).join('|');
+  const fakeCorrupt = buildFakeInitializer(corruptRoot);
+  fakeCorrupt.inspectInstallState();
+  const treeAfter = listTree(corruptRoot).join('|');
+  const contentAfter = fs.readFileSync(corruptFile, 'utf8');
+  const reported = fakeCorrupt.errors.some(e => e.includes('not valid JSON: frameworkMemory.json'));
+  if (reported && treeBefore === treeAfter && contentAfter === corruptContent) {
+    pass('inspectInstallState reports a corrupt memory file without rewriting it or adding a backup');
+  } else {
+    fail(`corrupt memory handling wrong: reported=${reported} errors=${JSON.stringify(fakeCorrupt.errors)}`);
+  }
+} finally {
+  fs.rmSync(corruptRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
+// TEST 27: run('check') routes to the read-only path
+// -------------------------------------------------------
+const runBlock = source.match(/async run\(mode\) \{[\s\S]*?\n  \}\n/);
+if (runBlock) {
+  const runSrc = runBlock[0];
+  const gated = runSrc.includes("this.readOnly = mode === 'check'") &&
+                runSrc.includes('this.inspectInstallState()') &&
+                runSrc.includes('this._installAndHeal()');
+  const noDirectEnsure = !/this\.(ensure\w+|healIssues)\(/.test(runSrc);
+  const telegramGated = /if \(!this\.readOnly\) \{\s*await this\._notifyTelegram/.test(runSrc);
+  if (gated && noDirectEnsure && telegramGated) {
+    pass("run('check') inspects only: no ensure*/heal calls and no Telegram notification");
+  } else {
+    fail(`run() is not read-only in check mode: gated=${gated} noDirectEnsure=${noDirectEnsure} telegramGated=${telegramGated}`);
+  }
+} else {
+  fail('Could not locate run(mode) in mais-start.js');
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 

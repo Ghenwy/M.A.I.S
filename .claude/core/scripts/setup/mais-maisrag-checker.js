@@ -73,6 +73,12 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
       return 0;
     }
 
+    if (this.readOnly) {
+      this.warnings.push(`MaisRag: not fully installed (${installedAgents.length}/${RAG_AGENTS.length} agents, ${installedSkills.length}/${RAG_SKILLS.length} skills). Run: node mais-start.js --rag`);
+      this._maisragScore = 30;
+      return 1;
+    }
+
     // Partial installation -- log state
     if (installedAgents.length > 0 || installedSkills.length > 0) {
       this.log('warn', `MaisRag: partial install (${installedAgents.length}/${RAG_AGENTS.length} agents, ${installedSkills.length}/${RAG_SKILLS.length} skills)`);
@@ -257,11 +263,11 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
         const dst = path.join(scriptsDir, script);
         if (fs.existsSync(dst)) continue;
         const src = path.join(srcBase, 'scripts', script);
-        if (srcPresent && fs.existsSync(src)) {
+        if (!this.readOnly && srcPresent && fs.existsSync(src)) {
           fs.copyFileSync(src, dst);
           this.log('ok', `MaisRag: auto-repaired missing script: ${skill}/scripts/${script}`);
         } else {
-          this.warnings.push(`MaisRag: required script missing (no source): ${skill}/scripts/${script}`);
+          this.warnings.push(`MaisRag: required script missing: ${skill}/scripts/${script}`);
           issues++;
         }
       }
@@ -275,11 +281,11 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
         const content = fs.readFileSync(skillMdPath, 'utf8');
         if (!content.includes(marker)) {
           const srcMd = path.join(srcBase, 'SKILL.md');
-          if (srcPresent && fs.existsSync(srcMd)) {
+          if (!this.readOnly && srcPresent && fs.existsSync(srcMd)) {
             fs.copyFileSync(srcMd, skillMdPath);
             this.log('ok', `MaisRag: auto-updated stale SKILL.md: ${skill}`);
           } else {
-            this.warnings.push(`MaisRag: SKILL.md outdated in ${skill} (no source to repair)`);
+            this.warnings.push(`MaisRag: SKILL.md outdated in ${skill}`);
             issues++;
           }
         }
