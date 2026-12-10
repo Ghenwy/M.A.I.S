@@ -50,6 +50,12 @@ jobs:
           pnpm run check:better-sqlite3
           pnpm run test:check-better-sqlite3
 
+      - name: Allow unprivileged user namespaces
+        # El runner lanza la suite Output Filter con `unshare -rn`. Ubuntu 24.04+
+        # lo bloquea por AppArmor ("write failed /proc/self/uid_map") salvo que
+        # se relaje este sysctl. Solo afecta a la VM efimera del job.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
 
