@@ -130,6 +130,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Agent Lab: the sample users API (`/api/users`, `/api/v2/users`, its models and tests) and the
   demonstration event bus. `GET /api/health` and `GET /api/v2/health` are kept, now served by
   `server/capabilities/health-api`. The `supertest` dev dependency goes with them.
+- The five skill eval workspaces under `.claude/skills/` (`mais-agent-studio-workspace`,
+  `mais-agent-studio-workspacev2`, `mais-docs-workspace`, `mais-git-sync-workspace` and
+  `mais-quality-tools-workspace`: 240 files of iteration outputs and snapshots, none of them a
+  skill) and 15 generated command outputs and agent notes that `.gitignore` already listed. The
+  workspaces are now git-ignored, so running the studio or the test suite no longer leaves
+  changes in `git status`. `.claude/agent-memory/` stays as an empty folder, because the WebOS
+  Memory tab lists it.
 
 ### Security
 

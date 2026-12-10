@@ -10,4 +10,5 @@ coverage/
 user-data/
 
 # MaiStack session data — JSONL chat logs (machine-local, not committed)
-src/apps/maistack/sessions/
+src/apps/maistack/sessions/*
+!src/apps/maistack/sessions/.gitkeep
