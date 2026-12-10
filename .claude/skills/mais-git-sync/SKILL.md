@@ -1,6 +1,6 @@
 ---
 name: mais-git-sync
-description: "Safe git commit, push, and sync skill for MAIS+ projects. ALWAYS use this skill — not raw git — whenever the user wants to commit, push, save, publish, or sync code changes, in any language or phrasing. Trigger on English: commit, push, save to git, publish changes, sync with remote, checkpoint work, let's ship it, push it. Trigger on Spanish: haz commit, pushea, sube los cambios, guarda en git, sincroniza con el remoto, publica los cambios, queremos subir esto, hay que commitear, sube, puseha. Also trigger on: /mais-git-sync, typos of push/commit, casual 'done let's save', 'I'm done with this feature'. Do NOT trigger for: git log (read-only), git diff review, branch creation only, git stash, PR code review, git pull without committing. Capabilities: Conventional Commits auto-generation, remote change detection, safe push with fetch-first, team conflict prevention, GitHub issue sync, CHANGELOG auto-update."
+description: "Commit y push seguros en este repo: revisa lo que se va a incluir, bloquea secretos, escribe el mensaje en el formato del proyecto y solo hace push si se pide, con fetch y rebase previos. Usar cuando pidan commit, push o subir cambios. No para consultar log o diff ni para crear PR."
 ---
 
 # MAIS+ Git Sync v1.2

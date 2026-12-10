@@ -1,7 +1,6 @@
 ---
 name: mais-game-changing-features
-description: >-
-  TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: "10x better", "game-changing", "what should we build", "roadmap", "strategy", "opportunities", "feature ideas", "how to approach", "brainstorm features", "sesion estrategia", "oportunidades 10x", "caracteristicas diferenciadoras". ALWAYS invoke for product/feature strategy requiring structured output (4 Game-Changers + 6 Mid-Range + 10 Gems guaranteed). DEFAULT=efficiency: gap analysis of X + exponential improvement proposals. Focus: what features could improve X exponentially, complemented by velocity/precision/quality optimization.
+description: "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone mejoras en tres escalas con puntuacion y hoja de ruta. Invocar a mano: /mais-game-changing-features <producto> [--ci]."
 ---
 
 # 10x Mode v4.3 - MAIS+ Edition (Autopilot)

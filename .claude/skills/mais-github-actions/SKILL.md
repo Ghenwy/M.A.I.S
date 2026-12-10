@@ -1,6 +1,6 @@
 ---
 name: mais-github-actions
-description: "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring, issue management, PR creation/merge via API, run logs, rerun failed workflows, issue triage, DORA metrics, repo health. Claude cannot execute GitHub API operations without this skill's github-actions.js and stored PAT. NEVER skip. Do NOT trigger for: git commit, git push, or branch sync (use mais-git-sync). This skill is GitHub API ops — not local git commands. Trigger ES: estado del CI, workflows de GitHub, issues de GitHub, crear PR via API, triage de issues, metricas DORA, salud del repo, ver logs de workflow, rerun workflow, comentar issue, cerrar issue. Trigger EN: CI/CD status, GitHub workflows, workflow runs, GitHub issues, create PR via API, issue triage, DORA metrics, repo health, view workflow logs, rerun workflow, cancel workflow, PR status, issue comment."
+description: "Operaciones de la API de GitHub con el CLI del repo (github-actions.js): ver ejecuciones y logs de CI, relanzar workflows, listar, crear y comentar issues, crear y fusionar PR, salud del repo. No hace commit ni push (eso es mais-git-sync)."
 ---
 
 # MAIS+ GitHub Actions Helper v2.2
