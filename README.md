@@ -35,6 +35,12 @@
   <a href="#contributing">Contributing</a>
 </p>
 
+<p align="center">
+  <img src="docs/assets/webos-demo.gif" alt="MAIS WebOS: light and dark desktop, MaiStack AI IDE, System Monitor and MAIS Dashboard" width="860">
+  <br>
+  <sub>MAIS WebOS running locally: MaiStack (AI IDE), System Monitor and the MAIS Dashboard.</sub>
+</p>
+
 ---
 
 <br>
