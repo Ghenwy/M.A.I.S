@@ -85,6 +85,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS: CORS port mismatch, hardcoded `localhost` in the Memory Explorer and WCAG contrast
   issues in MaiStack.
 - GitHub Actions workflows that referenced scripts that no longer existed.
+- MaiStack: the fork button and New Chat stayed enabled while a session was being created or
+  restored; a fork then failed with "Send a message first..." and a New Chat click was dropped.
+  Both buttons are now disabled until the session is ready.
+- Notifications: `TelegramAdapter.send()` never returned when Telegram was unreachable, because
+  network failures were retried without limit. Only 429 and 5xx responses are retried now, at
+  most three times.
+- WebOS E2E runs exhausted the API rate limit (500 requests per minute) and failed at random with
+  429 responses. The limit is now read from `WEBOS_API_RATE_LIMIT_PER_MINUTE` (default 500) and
+  the Playwright config raises it for test runs.
 - Agent Lab and MaiStack no longer assume the original developer's home directory: the `claude`
   CLI path comes from `CLAUDE_BIN` (default `~/.local/bin/claude` of the user running the server)
   and the project root from the running WebOS instance.
