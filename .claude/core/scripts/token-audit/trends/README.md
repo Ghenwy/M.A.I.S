@@ -37,9 +37,13 @@ CREATE INDEX idx_token_usage_category ON token_usage(category);
 
 **Database Location:** `.claude/Framework/data/token-trends.db`
 
-**Supported Drivers:**
-- `better-sqlite3` (recommended, synchronous API)
-- `sqlite3` (fallback, async API)
+**Driver:**
+- Único driver: `better-sqlite3` 12.11.1, cargado con `nativeBinding` apuntando a `build/Release/better_sqlite3.node`.
+- Sin fallback a `sqlite3` ni a una base en memoria. Si falta el paquete, el binario no coincide o no pasa las comprobaciones en ejecución, el almacén falla en cerrado.
+- Comprobaciones en ejecución (antes de cualquier `require` del paquete o del `.node`):
+  - **C16:** ruta fija bajo `getProjectRoot()`, `realpath` restringido a `node_modules/.pnpm/better-sqlite3@12.11.1/node_modules/better-sqlite3/`. Se rechaza si `version` no es exactamente 12.11.1 o si hay `"exports"`. No hay resolución por `NODE_PATH`, `HOME/.node_modules` ni directorios padre.
+  - **C13:** sin symlinks en el paquete ni en el `.node` (`lstat`); un único `.node`, fichero regular en `build/Release/better_sqlite3.node` (cierra C11); sha256 contrastado con `scripts/better-sqlite3-12.11.1.sha256`.
+  - **C12:** sha256 de `lib/*.js` contrastado con `scripts/better-sqlite3-12.11.1.lib.sha256`.
 
 ### 2. trends-aggregator.js (~330 LOC)
 
@@ -103,7 +107,7 @@ const { createRouter } = require('./trends-api');
 
 const app = express();
 app.use(express.json());
-app.use('/api/token', createRouter({ autoInit: true }));
+app.use('/api/token', await createRouter({ autoInit: true }));
 
 app.listen(3334);
 ```
@@ -111,7 +115,7 @@ app.listen(3334);
 **Standalone Server:**
 ```javascript
 const { createServer } = require('./trends-api');
-const server = createServer({ port: 3334 });
+const server = await createServer({ port: 3334 });
 server.start();
 ```
 
@@ -228,7 +232,7 @@ The trends API can be integrated into WebOS for real-time monitoring:
 ```javascript
 // In WebOS server
 const { createRouter } = require('./trends-api');
-app.use('/api/token', createRouter());
+app.use('/api/token', await createRouter());
 
 // Frontend can fetch trends
 fetch('/api/token/trends?period=7d')
@@ -247,6 +251,7 @@ cp .claude/Framework/data/token-trends.db .claude/Framework/data/token-trends.db
 ### View Raw Data
 
 ```bash
+# Cliente CLI de SQLite (inspección de la base; no es un driver de Node):
 sqlite3 .claude/Framework/data/token-trends.db "SELECT * FROM token_usage ORDER BY timestamp DESC LIMIT 10"
 ```
 
@@ -267,13 +272,16 @@ ls -lh .claude/Framework/data/token-trends.db
 
 | Code | Description | Action |
 |------|-------------|--------|
-| `TRENDS-NO-DRIVER` | No SQLite driver found | Install: `npm install better-sqlite3` |
+| `MODULE_NOT_FOUND` | No está better-sqlite3 12.11.1 en el repo | Ejecuta `pnpm install` |
+| `EBADPKG` | Paquete alterado (main/version/exports, symlink o `.node` inesperado) | Reinstala el paquete oficial; no hay fallback |
+| `EBADBINARY` | sha256 del `.node` no coincide con el prebuild oficial | Reinstala el prebuild 12.11.1 |
+| `EBADLIB` | sha256 de `lib/*.js` no coincide con el manifiesto | Reinstala el paquete oficial |
+| `TRENDS_STORE_UNAVAILABLE` | El almacén no está disponible (cuerpo HTTP 500 genérico) | El detalle solo aparece en `console.error` |
 | `TRENDS-INVALID-INPUT` | Missing required fields | Provide category and tokens |
-| `TRENDS-API_ERROR` | Database operation failed | Check database permissions |
 
 ## Dependencies
 
-- `better-sqlite3` (recommended) or `sqlite3` (fallback)
+- `better-sqlite3` 12.11.1 (único driver; sin fallback a sqlite3 ni a memoria)
 - `express` (optional, for API routes)
 
 ## License

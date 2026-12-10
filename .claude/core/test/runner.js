@@ -401,6 +401,16 @@ const TEST_SUITES = {
     path: 'hardening/trends-store.test.js',
     critical: true
   },
+  hardening_trends_store_native_binding: {
+    name: 'Hardening: Trends Store Native Binding',
+    path: 'hardening/trends-store-native-binding.test.js',
+    critical: true
+  },
+  hardening_trends_api_init: {
+    name: 'Hardening: Trends API Init',
+    path: 'hardening/trends-api-init.test.js',
+    critical: true
+  },
   plan_mode_scorecard: {
     name: 'Plan Mode: Agent Scorecard',
     path: 'plan-mode/agent-scorecard.test.js',

@@ -12,8 +12,8 @@ permissions:
   security-events: write
 
 env:
-  # Node 22 aligns with test.yml and health.yml.
-  NODE_VERSION: '22'
+  # Node 24 LTS aligns with test.yml, health.yml and packageManager.
+  NODE_VERSION: '24'
   TEST_TIMEOUT_UNIT: 10000
 
 jobs:
@@ -34,23 +34,23 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run unit tests (shard ${{ matrix.shard }}/${{ matrix.shard-total }})
         run: |
-          npx vitest run \
+          pnpm exec vitest run \
             --reporter=verbose \
             --pool=forks \
             --shard=${{ matrix.shard }}/${{ matrix.shard-total }} \
@@ -80,32 +80,55 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: webos
 
       - name: Run E2E tests
-        run: npx playwright test
+        id: e2e
+        # W.1.0a (M2-b): el token local se genera aquí, enmascarado y solo en el
+        # entorno de este paso (playwright.config.ts reutiliza un WEBOS_API_KEY
+        # válido), para poder buscarlo después en los artefactos. La fixture
+        # `request` no usa un APIRequestContext de Playwright, así que su
+        # X-API-Key no entra en las trazas; aun así se escanea todo
+        # test-results/, playwright-report/ (trace.zip incluido) y blob-report/, y el
+        # stdout y el stderr de Playwright, que se muestran solo después del escaneo. El
+        # escaneo va aunque fallen los tests; si encuentra el token o un zip
+        # ilegible, el paso falla, token_scan no se marca y no se sube nada.
+        run: |
+          set +x
+          WEBOS_API_KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::${WEBOS_API_KEY}"
+          export WEBOS_API_KEY
+          e2e_rc=0
+          pnpm exec playwright test >"$RUNNER_TEMP/e2e-stdout.log" 2>"$RUNNER_TEMP/e2e-stderr.log" || e2e_rc=$?
+          bash scripts/scan-token-artifacts.sh test-results playwright-report blob-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"
+          cat "$RUNNER_TEMP/e2e-stdout.log"
+          cat "$RUNNER_TEMP/e2e-stderr.log" >&2
+          echo "token_scan=ok" >> "$GITHUB_OUTPUT"
+          exit "$e2e_rc"
         working-directory: webos
         env:
           NODE_ENV: test
+          # W.1.0a: el webServer de Playwright (vite dev) arranca sin el plugin PTY.
+          MAIS_DISABLE_PTY: '1'
 
       - name: Upload Playwright report
-        if: always()
+        if: always() && steps.e2e.outputs.token_scan == 'ok'
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
@@ -114,7 +137,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload test results
-        if: always()
+        if: always() && steps.e2e.outputs.token_scan == 'ok'
         uses: actions/upload-artifact@v4
         with:
           name: e2e-test-results
@@ -133,26 +156,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install webos dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: webos
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run webos svelte-check
-        run: npm run check
+        run: pnpm run check
         working-directory: webos
 
       - name: Run webos lint
-        run: npm run lint
+        run: pnpm run lint
         working-directory: webos
 
   agent-lab-quality:
@@ -166,26 +189,26 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install root dependencies
-        run: npm ci --prefer-offline --no-audit
-
-      - name: Install agent-lab dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Run agent-lab check
-        run: npm run check
+        run: pnpm run check
         working-directory: agent-lab
 
       - name: Run agent-lab tests
-        run: npm test
+        run: pnpm test
         working-directory: agent-lab
 
   agent-lab-e2e:
@@ -199,27 +222,30 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            webos/package-lock.json
-            agent-lab/package-lock.json
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
-      - name: Install agent-lab dependencies
-        run: npm ci --prefer-offline --no-audit
-        working-directory: agent-lab
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --prefer-offline
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Build agent-lab
         run: npm run build
         working-directory: agent-lab
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: pnpm exec playwright install --with-deps chromium
         working-directory: agent-lab
 
       - name: Run agent-lab E2E tests
-        run: npx playwright test
+        run: pnpm exec playwright test
         working-directory: agent-lab
         env:
           NODE_ENV: test

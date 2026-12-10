@@ -45,6 +45,39 @@ agent-lab/
 | 4174 | Vite dev server (Svelte UI) | HTTP |
 | 4175 | Express API server | HTTP + SSE + WebSocket |
 
+## Local trust (HF-SEC-2b-01b)
+
+The Express server listens **only on `127.0.0.1`**. Every route (API, SSE
+`/api/events`, reports, history, users, health and the static UI in `dist/`)
+requires an exact `Host` of this server (`127.0.0.1:<port>`, `localhost:<port>`
+or `[::1]:<port>`, plus the hosts of `AGENT_LAB_ALLOWED_ORIGINS`); any other
+`Host` gets 403. The WebSocket terminal (`/ws/terminal`) and the privileged POST
+routes (`eval/run`, `rsi/run`, `rsi/patch/review`, `pipeline/run`,
+`benchmark/real`, `oauth/*`, `POST /api/v2/users` and `/api/v2/users/bulk`)
+accept a request
+only when it arrives over loopback and either:
+
+- carries the **exact** `Origin` of this server (scheme + host + real listening
+  port, e.g. `http://127.0.0.1:4175` or `http://localhost:4175`) and a matching
+  `Host`, or
+- carries **no** `Origin` and the local token in `X-API-Key`, equal to
+  `AGENT_LAB_API_KEY` (at least 32 characters). If `AGENT_LAB_API_KEY` is not
+  set, nothing gets in without an `Origin`.
+
+A foreign `Origin` is rejected with 403 even with a valid token.
+`X-Forwarded-For` is ignored. `Access-Control-Allow-Origin` is only sent back
+for an exact trusted `Origin`. The local token is never passed to the shell or
+to child processes.
+
+Using the Vite dev server on 4174 (proxy to 4175) needs its origin to be allowed
+explicitly, for example `AGENT_LAB_ALLOWED_ORIGINS=http://localhost:4174`
+(comma-separated exact origins). Only loopback origins with an explicit port
+are accepted: `http(s)://127.0.0.1:<port>`, `http(s)://localhost:<port>` and
+`http(s)://[::1]:<port>`. Any other value (`*`, `null`, a hostname, a LAN IP,
+`localhost.`, `0.0.0.0`, an origin without port, a path…) makes the server
+refuse to start with a clear error, before opening the port; and the guard
+ignores it anyway if it is reached without going through startup.
+
 ## API Endpoints
 
 | Method | Path | Purpose |

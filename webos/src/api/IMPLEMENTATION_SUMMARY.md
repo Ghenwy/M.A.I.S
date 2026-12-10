@@ -241,7 +241,7 @@ webos/src/api/
 
 ## Known Limitations
 
-1. **SQLite Dependency**: Requires `better-sqlite3` or `sqlite3` package
+1. **Dependencia SQLite**: únicamente `better-sqlite3` 12.11.1, cargado con `nativeBinding`. Fallo en cerrado, sin fallback a sqlite3 ni a memoria. En ejecución se aplican las comprobaciones C16 (ruta fija bajo el repo), C13 (integridad del `.node`) y C12 (sha256 de `lib/*.js`).
 2. **File System Access**: Only works with paths accessible from server
 3. **No Authentication**: Open access (development only)
 4. **No Rate Limiting**: Should be added for production

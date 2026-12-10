@@ -12,6 +12,15 @@
  *   raw string data from PTY stdout
  *
  * AP-SEC-010: Input validation via Zod schemas on WebSocket messages.
+ *
+ * Flags de entorno (se leen en configureServer, al arrancar Vite):
+ *   MAIS_DISABLE_PTY=1
+ *     Desactiva el plugin por completo: no registra el WebSocket ni comprueba
+ *     node-pty. Tiene prioridad sobre MAIS_ALLOW_PTY_FALLBACK.
+ *   MAIS_ALLOW_PTY_FALLBACK=1
+ *     Si node-pty no carga, el plugin NO falla al arrancar. Emite un aviso y
+ *     deja el WebSocket listo para usar el fallback de bash al conectar.
+ *     Sin este flag, si node-pty no carga, configureServer lanza y Vite no arranca.
  */
 import type { Plugin } from 'vite';
 import * as childProcess from 'node:child_process';
@@ -19,6 +28,7 @@ import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
 import { registerWsServer } from './server-registry';
+import { authorizeWebSocketUpgrade, LOCAL_TOKEN_ENV, rejectUpgrade } from './capabilities/_shared/trust';
 
 // AP-SEC-010: Zod validation schemas for WebSocket messages
 const inputMessageSchema = z.object({
@@ -44,6 +54,8 @@ type TerminalBridge = {
 
 function createShellEnv(): NodeJS.ProcessEnv {
   const { CLAUDECODE: _removed, ...cleanEnv } = process.env;
+  // W.1.0a: el token local de la API no pasa a la shell.
+  delete cleanEnv[LOCAL_TOKEN_ENV];
 
   return {
     ...cleanEnv,
@@ -128,36 +140,69 @@ async function createTerminalBridge(cwd: string): Promise<TerminalBridge> {
       },
     };
   } catch (error) {
-    console.warn('[PTY] node-pty unavailable, using spawned bash fallback');
-    void error;
-    return createSpawnFallbackBridge(cwd, env);
+    if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
+      console.warn('[PTY] node-pty unavailable, using spawned bash fallback');
+      void error;
+      return createSpawnFallbackBridge(cwd, env);
+    }
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `[PTY] node-pty no está disponible; la terminal no arranca en modo degradado. ${reason}`,
+    );
+  }
+}
+
+async function assertNodePtyAvailable(): Promise<void> {
+  try {
+    const nodePty = await import('node-pty');
+    if (typeof nodePty.spawn !== 'function') {
+      throw new Error('el módulo node-pty no exporta spawn');
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `[PTY] comprobación de arranque fallida: node-pty no carga. ${reason}`,
+    );
   }
 }
 
 export function vitePtyPlugin(): Plugin {
   return {
     name: 'mais-webos-pty',
-    configureServer(server) {
+    async configureServer(server) {
+      if (process.env.MAIS_DISABLE_PTY === '1') {
+        console.warn('[PTY] plugin desactivado (MAIS_DISABLE_PTY=1)');
+        return;
+      }
+
+      if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
+        try {
+          await assertNodePtyAvailable();
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          console.warn(
+            `[PTY] node-pty no carga; se continúa con el fallback de bash (MAIS_ALLOW_PTY_FALLBACK=1). ${reason}`,
+          );
+        }
+      } else {
+        await assertNodePtyAvailable();
+      }
+
       const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 
       // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)
       registerWsServer(wss);
 
       server.httpServer?.on('upgrade', (req, socket, head) => {
-        const url = new URL(req.url || '/', `http://${req.headers.host}`);
-        if (url.pathname !== '/api/terminal/ws') return;
+        const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+        if (pathname !== '/api/terminal/ws') return;
 
-        const origin = req.headers.origin || '';
-        const allowedHosts = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
-        const isAllowed = !origin || (() => {
-          try {
-            const hostname = new URL(origin).hostname;
-            return allowedHosts.includes(hostname);
-          } catch { return false; }
-        })();
-        if (!isAllowed) {
-          socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
-          socket.destroy();
+        // W.1.0a (crítico): Origin EXACTO del propio servidor (esquema + host +
+        // puerto) o, sin Origin, el token local. Sin Origin y sin credencial,
+        // o con un Origin ajeno (incluido localhost en otro puerto): 403 y no
+        // se crea ninguna shell. Los tickets de un solo uso siguen en W.1.2.
+        if (!authorizeWebSocketUpgrade(req).ok) {
+          rejectUpgrade(socket);
           return;
         }
 

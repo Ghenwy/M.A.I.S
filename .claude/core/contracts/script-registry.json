@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-09T20:36:24.936Z",
-  "checksum": "06510c796b92c59303bfbede618397cd23b395ed297776a16495d498d336cba5",
+  "generated_at": "2026-12-10T00:16:40.333Z",
+  "checksum": "927c2dc6586a8ee3db164c11d96be9f1b5b88a93c1fb1447071eb194f185e42f",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-09T20:36:24.927Z",
+    "updated_at": "2026-12-10T00:16:40.326Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -129,12 +129,15 @@
           ".claude/core/test/hardening/claudeignore-generator.test.js",
           ".claude/core/test/hardening/grade-report-bridge.test.js",
           ".claude/core/test/hardening/parallel-scanner.test.js",
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
           ".claude/core/test/memory/memory.test.js",
           ".claude/core/test/notifications/templates.test.js",
           ".claude/core/test/pipeline/verify-loop.test.js",
+          ".claude/core/test/sdk-init-smoke.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-agent-lab.test.js",
           "agent-lab/test/server/users-cursor.unit.test.js",
           "webos/src/apps/file-explorer/__tests__/fileExplorerState.test.ts",
           "webos/src/apps/mais-audit/__tests__/unit/LLMAdapter.test.ts",
@@ -455,6 +458,7 @@
           "agent-lab/routes/__tests__/oauth.test.js",
           "agent-lab/test/components/types.test.ts",
           "agent-lab/test/routes/oauth.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-oauth.test.js",
           "agent-lab/test/server/historyRepository.test.js",
           "agent-lab/test/server/shared-utils.test.js",
           "agent-lab/test/services/EvalBridge.test.ts",
@@ -1328,7 +1332,8 @@
         ],
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
-          ".claude/core/test/github/github-features.test.js"
+          ".claude/core/test/github/github-features.test.js",
+          "webos/src/server/__tests__/w1-0a-origen-exacto.test.ts"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -1693,7 +1698,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 272
+        "age_days": 273
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-autopilot.js",
@@ -1714,7 +1719,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
@@ -1738,7 +1743,7 @@
           ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 271
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
@@ -1796,7 +1801,7 @@
           ".claude/core/scripts/hardening/agent-grader.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 260
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-grader.js",
@@ -1822,7 +1827,7 @@
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 272
+        "age_days": 273
       },
       {
         "path": ".claude/core/scripts/hardening/drift-detector.js",
@@ -2387,7 +2392,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/token-audit.js",
@@ -2407,6 +2412,7 @@
           ".claude/core/test/hardening/parallel-scanner.test.js",
           ".claude/core/test/hardening/session-archival.test.js",
           ".claude/core/test/hardening/token-audit.test.js",
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/hardening/trends-store.test.js",
           "webos/src/api/__tests__/token-routes.test.ts"
         ],
@@ -2889,7 +2895,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/notifications/notification-config.js",
@@ -2961,7 +2967,9 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/sdk-init-smoke.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2999,7 +3007,7 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
@@ -3368,6 +3376,7 @@
           ".claude/core/test/integration/auth-service.integration.test.js",
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/scripts/output-filter.test.js",
+          ".claude/core/test/sdk-init-smoke.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/core/test/setup/mais-cascade-checker.test.js",
@@ -3378,6 +3387,7 @@
           "webos/src/server/__tests__/vite-cleancode-plugin.test.ts",
           "webos/src/server/__tests__/vite-fs-plugin.test.ts",
           "webos/src/server/__tests__/vite-github-plugin.test.ts",
+          "webos/src/server/__tests__/vite-pty-plugin-flags.test.ts",
           "webos/src/server/__tests__/vite-pty-plugin.test.ts"
         ],
         "implementation_status": "implemented",
@@ -3437,6 +3447,8 @@
           ".claude/core/test/hardening/hardening-scripts.test.js",
           ".claude/core/test/hardening/session-archival.test.js",
           ".claude/core/test/hardening/token-audit.test.js",
+          ".claude/core/test/hardening/trends-api-init.test.js",
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/hardening/trends-store.test.js",
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
@@ -3459,6 +3471,7 @@
           ".claude/core/test/scripts/permisos-plantilla.test.js",
           ".claude/core/test/scripts/permisos-reglas.test.js",
           ".claude/core/test/scripts/scripts.test.js",
+          ".claude/core/test/sdk-init-smoke.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/core/test/selfcorrection/learning-scripts.test.js",
@@ -3469,6 +3482,8 @@
           "agent-lab/test/routes/pipeline-api.integration.test.js",
           "agent-lab/test/routes/rsi-api.integration.test.js",
           "agent-lab/test/routes/users.integration.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-agent-lab.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
           "agent-lab/test/server/historyRepository.test.js",
           "agent-lab/test/server/pipelineRouter.test.js",
           "agent-lab/test/server/scriptExecution.unit.test.js",
@@ -3481,6 +3496,7 @@
           "webos/src/__tests__/setup/vitest.setup.ts",
           "webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md",
           "webos/src/api/__tests__/token-routes-audit-integration.test.ts",
+          "webos/src/api/__tests__/verify-token-api-xtrace.test.ts",
           "webos/src/apps/image-viewer/domain/__tests__/SlideshowManager.test.ts",
           "webos/src/apps/mais-audit/__tests__/acceptance/audit-workflow.test.ts",
           "webos/src/apps/mais-audit/__tests__/acceptance/browser-safety.test.ts",
@@ -3525,6 +3541,10 @@
           "webos/src/server/__tests__/queue-processor.integration.test.ts",
           "webos/src/server/__tests__/rate-limiter.test.ts",
           "webos/src/server/__tests__/vite-audit-plugin.test.ts",
+          "webos/src/server/__tests__/w1-0a-clave-fuera-config.test.ts",
+          "webos/src/server/__tests__/w1-0a-m1-rutas-canonicas.test.ts",
+          "webos/src/server/__tests__/w1-0a-scan-artefactos-token.test.ts",
+          "webos/src/server/__tests__/w1-0a-traza-api-sin-token.test.ts",
           "webos/src/server/capabilities/agent-studio/__tests__/service.test.ts",
           "webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts",
           "webos/src/server/capabilities/shell-exec/__tests__/policy.test.ts",
@@ -3587,7 +3607,7 @@
         "imported_by": [
           ".claude/core/scripts/plan-mode/agent-ranker.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -3711,7 +3731,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
@@ -4119,6 +4139,8 @@
           "agent-lab/test/routes/oauth.test.js",
           "agent-lab/test/routes/users.integration.test.js",
           "agent-lab/test/server/eventsGateway.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-oauth.test.js",
           "agent-lab/test/server/shared-utils.test.js",
           "webos/src/__tests__/acceptance/boot-audio-listener.test.ts",
           "webos/src/__tests__/acceptance/popover-focus-trap.test.ts",
@@ -4173,6 +4195,11 @@
           "webos/src/components/__tests__/TrafficLights.test.ts",
           "webos/src/server/__tests__/graceful-shutdown.test.ts",
           "webos/src/server/__tests__/vite-fs-plugin.test.ts",
+          "webos/src/server/__tests__/w1-0a-clave-fuera-config.test.ts",
+          "webos/src/server/__tests__/w1-0a-m1-rutas-canonicas.test.ts",
+          "webos/src/server/__tests__/w1-0a-m2b-playwright-token.test.ts",
+          "webos/src/server/__tests__/w1-0a-origen-exacto.test.ts",
+          "webos/src/server/__tests__/w1-0a-traza-api-sin-token.test.ts",
           "webos/src/server/capabilities/oauth/__tests__/oauth.test.ts",
           "webos/src/services/__tests__/SanitizerService.test.ts",
           "webos/src/services/__tests__/SecurityXSS.test.ts",
@@ -4285,12 +4312,14 @@
           ".claude/core/test/build/skills-indexer.test.js",
           ".claude/core/test/cascade/cascade.test.js",
           ".claude/core/test/context/context.test.js",
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/plan-mode/intent-analyzer.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js",
           ".claude/core/test/scripts/output-filter.test.js",
           ".claude/core/test/scripts/permisos-reglas.test.js",
           ".claude/core/test/structure/structure-validator.test.js",
+          "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
           "webos/src/__tests__/acceptance/popover-focus-trap.test.ts",
           "webos/src/__tests__/acceptance/sanitizer-config.test.ts",
           "webos/src/api/__tests__/token-routes-audit-integration.test.ts",
@@ -4321,6 +4350,9 @@
           "webos/src/server/__tests__/queue-processor.integration.test.ts",
           "webos/src/server/__tests__/vite-audit-plugin.test.ts",
           "webos/src/server/__tests__/vite-fs-plugin.test.ts",
+          "webos/src/server/__tests__/w1-0a-origen-exacto.test.ts",
+          "webos/src/server/__tests__/w1-0a-scan-artefactos-token.test.ts",
+          "webos/src/server/__tests__/w1-0a-traza-api-sin-token.test.ts",
           "webos/src/server/capabilities/filesystem-read/__tests__/policy.test.ts",
           "webos/src/server/capabilities/filesystem-read/__tests__/service.test.ts",
           "webos/src/services/__tests__/KeyboardNavigationService.test.ts",
@@ -5268,7 +5300,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 259
+        "age_days": 260
       },
       {
         "path": ".claude/core/scripts/setup/mais-maisrag-checker.js",
@@ -5409,7 +5441,7 @@
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
-        "age_days": 256
+        "age_days": 257
       },
       {
         "path": ".claude/core/scripts/shared/arg-parser.js",
@@ -7091,7 +7123,7 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
@@ -7117,7 +7149,7 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
@@ -7271,6 +7303,7 @@
           ".claude/core/test/hardening/parallel-scanner.test.js",
           ".claude/core/test/hardening/session-archival.test.js",
           ".claude/core/test/hardening/token-audit.test.js",
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/hardening/trends-store.test.js",
           "webos/src/api/__tests__/token-routes.test.ts"
         ],
@@ -7321,7 +7354,9 @@
         "consumers": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/hardening/trends-api-init.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -7345,10 +7380,12 @@
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
         "tests": [
+          ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/hardening/trends-store.test.js",
           "webos/src/api/__tests__/INTEGRATION_TEST_REPORT.md",
           "webos/src/api/__tests__/token-routes-snapshot-integration.test.ts",
-          "webos/src/api/__tests__/token-routes.test.ts"
+          "webos/src/api/__tests__/token-routes.test.ts",
+          "webos/src/api/__tests__/usage-trends-native-failure.test.ts"
         ],
         "implementation_status": "implemented",
         "replacement": null,

@@ -1,9 +1,9 @@
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { getAllowedCorsOrigin } from '../../server/capabilities/_shared/trust';
 
 const require = createRequire(import.meta.url);
-const ALLOWED_ORIGINS = ['http://localhost', 'http://127.0.0.1', 'http://[::1]'];
 
 export function tokenRequire(modulePath: string) {
   return require(modulePath);
@@ -59,11 +59,13 @@ export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>
 }
 
 export function setupTokenCors(req: IncomingMessage, res: ServerResponse): void {
-  const origin = req.headers.origin || '';
-  const isAllowed = ALLOWED_ORIGINS.some(
-    (candidate) => origin === candidate || origin.startsWith(`${candidate}:`)
-  );
-  res.setHeader('Access-Control-Allow-Origin', isAllowed ? origin : 'http://localhost:5173');
+  // W.1.0a (N2, R4.6): ACAO solo para un Origin exacto de confianza; nunca fijo.
+  const origin = getAllowedCorsOrigin(req);
+  if (!origin) {
+    return;
+  }
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }

@@ -37,11 +37,11 @@ export const TYPE_ORDER = [
 export const COMMAND_SPECS = [
   {
     id: 'root_npm_audit',
-    label: 'Root npm audit',
+    label: 'Root pnpm audit',
     domain: 'root',
     kind: 'audit',
     cwd: REPO_ROOT,
-    command: 'npm audit --audit-level=high --json',
+    command: 'pnpm audit --audit-level=high --json',
     timeoutMs: 120_000,
   },
   {
@@ -95,7 +95,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'check',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npm run check',
+    command: 'pnpm run check',
     timeoutMs: 180_000,
   },
   {
@@ -104,7 +104,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'lint',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npm run lint -- --format json',
+    command: 'pnpm run lint -- --format json',
     timeoutMs: 180_000,
   },
   {
@@ -113,7 +113,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'test',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npm run test:run -- --reporter=dot',
+    command: 'pnpm run test:run -- --reporter=dot',
     timeoutMs: 300_000,
   },
   {
@@ -122,16 +122,16 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'e2e',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npx playwright test --reporter=line',
+    command: 'pnpm exec playwright test --reporter=line',
     timeoutMs: 1_500_000,
   },
   {
     id: 'webos_npm_audit',
-    label: 'WebOS npm audit',
+    label: 'WebOS pnpm audit',
     domain: 'webos',
     kind: 'audit',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npm audit --audit-level=high --json',
+    command: 'pnpm audit --audit-level=high --json',
     timeoutMs: 120_000,
   },
   {
@@ -140,7 +140,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'typecheck',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npx tsc --noEmit --pretty false',
+    command: 'pnpm exec tsc --noEmit --pretty false',
     timeoutMs: 180_000,
   },
   {
@@ -149,7 +149,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'typecheck',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npx tsc -p tsconfig.node.json --noEmit --pretty false',
+    command: 'pnpm exec tsc -p tsconfig.node.json --noEmit --pretty false',
     timeoutMs: 180_000,
   },
   {
@@ -158,7 +158,7 @@ export const COMMAND_SPECS = [
     domain: 'webos',
     kind: 'build',
     cwd: path.join(REPO_ROOT, 'webos'),
-    command: 'npm run build',
+    command: 'pnpm run build',
     timeoutMs: 300_000,
   },
   {
@@ -167,7 +167,7 @@ export const COMMAND_SPECS = [
     domain: 'agent-lab',
     kind: 'check',
     cwd: path.join(REPO_ROOT, 'agent-lab'),
-    command: 'npm run check',
+    command: 'pnpm run check',
     timeoutMs: 180_000,
   },
   {
@@ -176,7 +176,7 @@ export const COMMAND_SPECS = [
     domain: 'agent-lab',
     kind: 'test',
     cwd: path.join(REPO_ROOT, 'agent-lab'),
-    command: 'npm test -- --reporter=dot',
+    command: 'pnpm test -- --reporter=dot',
     timeoutMs: 300_000,
   },
   {
@@ -185,16 +185,16 @@ export const COMMAND_SPECS = [
     domain: 'agent-lab',
     kind: 'e2e',
     cwd: path.join(REPO_ROOT, 'agent-lab'),
-    command: 'npx playwright test --reporter=line',
+    command: 'pnpm exec playwright test --reporter=line',
     timeoutMs: 300_000,
   },
   {
     id: 'agent_lab_npm_audit',
-    label: 'Agent Lab npm audit',
+    label: 'Agent Lab pnpm audit',
     domain: 'agent-lab',
     kind: 'audit',
     cwd: path.join(REPO_ROOT, 'agent-lab'),
-    command: 'npm audit --audit-level=high --json',
+    command: 'pnpm audit --audit-level=high --json',
     timeoutMs: 120_000,
   },
   {
@@ -203,7 +203,7 @@ export const COMMAND_SPECS = [
     domain: 'agent-lab',
     kind: 'build',
     cwd: path.join(REPO_ROOT, 'agent-lab'),
-    command: 'npm run build',
+    command: 'pnpm run build',
     timeoutMs: 300_000,
   },
 ];

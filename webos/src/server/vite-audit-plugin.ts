@@ -21,6 +21,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
 import { loggingMiddleware } from './middleware/logging';
 import { createLogger } from './capabilities/_shared/logger';
+import { authorizeWebSocketUpgrade, rejectUpgrade } from './capabilities/_shared/trust';
 
 // H-03/H-04 fix: 1 MB body size limit (DoS prevention).
 const MAX_BODY_SIZE = 1024 * 1024;
@@ -187,22 +188,13 @@ function setupWebSocket(server: ViteDevServer): void {
   wss = new WebSocketServer({ noServer: true });
   const wsServer = wss;
 
-  // H-05 fix: validate Origin header to prevent cross-origin WebSocket abuse.
-  const ALLOWED_WS_HOSTS = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'];
-
   // Handle upgrade requests for /api/audit/progress
   httpServer.on('upgrade', (request, socket, head) => {
     if (request.url === '/api/audit/progress') {
-      const origin = request.headers.origin || '';
-      const isAllowed = !origin || (() => {
-        try {
-          const hostname = new URL(origin).hostname;
-          return ALLOWED_WS_HOSTS.includes(hostname);
-        } catch { return false; }
-      })();
-      if (!isAllowed) {
-        socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
-        socket.destroy();
+      // W.1.0a: Origin EXACTO del propio servidor o, sin Origin, token local.
+      // Sin Origin y sin credencial, o con un Origin ajeno: 403.
+      if (!authorizeWebSocketUpgrade(request).ok) {
+        rejectUpgrade(socket);
         return;
       }
       wsServer.handleUpgrade(request, socket, head, (ws) => {

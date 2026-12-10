@@ -101,7 +101,7 @@ async function main() {
     'Regenerar:',
     '',
     '```bash',
-    'npm run census:product',
+    'pnpm run census:product',
     '```',
     '',
     '## Resumen Ejecutivo',
