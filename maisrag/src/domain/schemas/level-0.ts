@@ -10,7 +10,7 @@ export const RagMetaL0Schema = z.object({
 });
 
 export const BasePathsSchema = z.object({
-  aliases: z.record(z.string()).optional(),
+  aliases: z.record(z.string(), z.string()).optional(),
   absolute_fallback: z.string().optional(),
 });
 
