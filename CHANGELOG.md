@@ -88,6 +88,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
+- RSI documentation now states what runs: the README, the `rsi-loop.md` playbook and the Agent
+  Lab README describe static scoring and diagnosis as working, the Agent Lab pipeline as
+  experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
+  The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
+  learning and autonomous improvement of 35 agents were removed.
 - CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
   tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
   integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
@@ -163,6 +168,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- Agent Lab scored a failed `claude` run as a bad agent. When the CLI was missing, not signed in,
+  timed out or exited with an error, the benchmark gave the agent a task score of 30 with every
+  pattern "missed", and the pipeline then asked Claude to patch the agent for it. Those runs are
+  now reported as not run (`DOC_ONLY` row with `harness_error`, no task score, no missed
+  patterns), the pipeline stops without patching, and a patch whose re-evaluation cannot run is
+  reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
+  otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
+  hard-coded 80 (`null` when it was never measured).
 - Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
   now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
   stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the

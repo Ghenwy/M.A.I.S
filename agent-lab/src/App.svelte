@@ -142,12 +142,14 @@
         pipelineStatusMsg = d.passed ? `PASS +${d.delta}` : `FAIL — looping back`;
       }
       if (event.type === 'pipeline:done') {
-        const d = event.data as { status: string; delta?: number; loops?: number };
+        const d = event.data as { status: string; delta?: number; loops?: number; reason?: string };
         pipelineStep = d.status === 'IMPROVED' ? 5 : 0;
         pipelineStepStatus = d.status === 'IMPROVED' ? 'done' : 'idle';
         pipelineStatusMsg = d.status === 'IMPROVED'
           ? `Done — improved +${d.delta} in ${d.loops} loop(s)`
-          : `No improvement after ${d.loops} loop(s)`;
+          : d.reason
+            ? `Aborted — ${d.reason}`
+            : `No improvement after ${d.loops} loop(s)`;
         if (pipelineElapsedTimer) { clearInterval(pipelineElapsedTimer); pipelineElapsedTimer = null; }
         running = false;
         fetch(`${API_BASE}/benchmark/real`).then(r => r.json()).then(bm => {

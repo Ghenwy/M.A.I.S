@@ -97,7 +97,7 @@ export type SseEvent =
   | { type: 'pipeline:diagnose'; data: { agent: string; diagnosis: unknown }; timestamp: string }
   | { type: 'pipeline:reeval'; data: { agent: string; result: unknown }; timestamp: string }
   | { type: 'pipeline:gate'; data: { agent: string; scoreBefore: number; scoreAfter: number; delta: number; newAnti: number; passed: boolean; loop: number }; timestamp: string }
-  | { type: 'pipeline:done'; data: { agent: string; baselineScore: number | null; finalScore: number; delta: number; loops: number; status: 'IMPROVED' | 'NO_IMPROVEMENT' }; timestamp: string }
+  | { type: 'pipeline:done'; data: { agent: string; baselineScore: number | null; finalScore: number; delta: number; loops: number; status: 'IMPROVED' | 'NO_IMPROVEMENT'; reason?: string }; timestamp: string }
   | { type: 'task:start'; data: { agent: string }; timestamp: string }
   | { type: 'task:done'; data: { agent: string; task_score: number }; timestamp: string };
 
@@ -189,18 +189,23 @@ export interface TaskEvidence {
 export interface AgentTaskScore {
   agent: string;
   tier: string;
-  doc_score: number;
-  task_score: number;
-  combined: number;
-  grade: string;
+  /** Static score from eval-benchmark.json; null when it was never measured. */
+  doc_score: number | null;
+  /** null when the harness failed and the agent never answered (mode DOC_ONLY). */
+  task_score: number | null;
+  combined: number | null;
+  grade: string | null;
   mode: 'REAL' | 'DOC_ONLY';
+  /** Why the task did not run (only on DOC_ONLY rows). */
+  harness_error?: string;
   task_evidence: TaskEvidence;
 }
 
 /** Real benchmark result */
 export interface RealBenchmarkResult {
   generated: string;
-  mode: 'REAL';
+  /** REAL only when every row ran for real; MIXED when some did not. */
+  mode: 'REAL' | 'DOC_ONLY' | 'MIXED';
   agents: AgentTaskScore[];
 }
 

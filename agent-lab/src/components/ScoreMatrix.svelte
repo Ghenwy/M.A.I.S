@@ -61,7 +61,7 @@
         <span class="grade-letter {gradeClass(agent.grade)}" data-testid="agent-grade-{agent.agent}">{agent.grade}</span>
         <span class="task-score">
           {#if taskScores[agent.agent]}
-            <span style="color: var(--crt-warning)">{taskScores[agent.agent].task_score}</span>
+            <span style="color: var(--crt-warning)">{taskScores[agent.agent].task_score ?? 'n/a'}</span>
           {:else}
             <span class="dim">--</span>
           {/if}
