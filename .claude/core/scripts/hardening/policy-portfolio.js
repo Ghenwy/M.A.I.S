@@ -211,14 +211,29 @@ function resolvePortfolioOwner(script, registry, existingEntry) {
     'unknown_owner';
 }
 
-function buildPortfolioReferences(script, existingEntry, testReferenceMap) {
+// References found in the current tree exist by construction. The ones carried
+// over from the previous registry may point to files deleted since then, and
+// without this filter they would stay in the registry forever.
+function keepExistingReferences(references, referenceExists) {
+  const carriedReferences = references || [];
+  return carriedReferences.filter((reference) => referenceExists(reference));
+}
+
+function repoFileExists(reference) {
+  const absolutePath = resolveRepoPath(reference);
+  return fs.existsSync(absolutePath);
+}
+
+function buildPortfolioReferences(script, existingEntry, testReferenceMap, referenceExists = repoFileExists) {
+  const carriedTests = keepExistingReferences(existingEntry?.tests, referenceExists);
+  const carriedConsumers = keepExistingReferences(existingEntry?.consumers, referenceExists);
   const tests = uniq([
-    ...(existingEntry?.tests || []),
+    ...carriedTests,
     ...(testReferenceMap.get(script.path) ? [...testReferenceMap.get(script.path)] : []),
     ...script.direct_references.filter((reference) => /(\.test\.|\.spec\.|__tests__)/.test(reference))
   ]).sort();
   const consumers = uniq([
-    ...(existingEntry?.consumers || []),
+    ...carriedConsumers,
     ...script.direct_references.filter((reference) => !/(\.test\.|\.spec\.|__tests__)/.test(reference)),
     ...script.imported_by
   ]).sort();
@@ -326,6 +341,7 @@ module.exports = {
   buildTestReferenceMap,
   normalizeRegistry,
   normalizeDeprecations,
+  buildPortfolioReferences,
   buildPortfolioPayload,
   deriveDeprecationsLedger
 };

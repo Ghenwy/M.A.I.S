@@ -88,6 +88,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Agent Lab and MaiStack no longer assume the original developer's home directory: the `claude`
   CLI path comes from `CLAUDE_BIN` (default `~/.local/bin/claude` of the user running the server)
   and the project root from the running WebOS instance.
+- The script registry (`policy-portfolio-sync.js`) kept references to tests and consumers that had
+  been deleted; they are now purged on every regeneration.
 
 ### Removed
 
@@ -97,6 +99,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - npm lockfiles and npm `overrides` (replaced by the pnpm workspace).
 - WebOS dead code: unused manifests, widgets, the legacy text terminal and seed scripts.
 - The `dependency-review` workflow.
+- 25 framework scripts that nothing referenced (no command, skill, hook, workflow, test or other
+  script): the eleven `forensic/` scanners, nine unused `shared/` helpers,
+  `build/fix-agent-frontmatter.js`, `hardening/evidence-collector-cli.js`,
+  `maintenance/auto-cleanup.js`, `maintenance/persistence-compat-check.js` and
+  `skills/trigger-audit.js`.
 
 ### Security
 
