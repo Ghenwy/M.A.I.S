@@ -76,6 +76,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `pipeline-verify.js --verify` (the verification gate of `/mais_dev_team`) decided whether the
+  build and the tests passed with `Math.random()` and returned made-up coverage and warning
+  counts. It now reports only the results the caller measured (`--build`, `--tests`) and answers
+  `NOT_VERIFIED` (`RUNNABILITY_GAP`, exit 1) when they are not provided.
 - Template paths in five commands (`mais_analyst_debug`, `mais_fixer`, `mais_plan_creator`,
   `mais_plan_creator_atdd`, `mais_prd_gen`): 12 references still pointed to the layout used
   before the templates moved to `.claude/templates/commands/` and `.claude/templates/schemas/`.
