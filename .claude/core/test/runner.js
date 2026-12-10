@@ -356,6 +356,16 @@ const TEST_SUITES = {
     path: 'github/github-agents-cli.test.js',
     critical: true
   },
+  gitlabActions: {
+    name: 'GitLab Helper (configurable, read-only)',
+    path: 'gitlab/gitlab-actions.test.js',
+    critical: true
+  },
+  remoteSync: {
+    name: 'Remote Sync (no shell)',
+    path: 'ops/remote-sync.test.js',
+    critical: true
+  },
   planMode: {
     name: 'Plan Mode (Foundation G-6 + G-2)',
     path: 'plan-mode/plan-mode.test.js',

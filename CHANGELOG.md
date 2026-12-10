@@ -49,6 +49,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `settings.template.json`: the `secrets` blocks tied to one private environment are replaced by
+  the generic `gitlab` and `remote_server` blocks. The GitLab and remote workspace playbooks are
+  rewritten to be instance-agnostic and marked DRAFT until re-verified.
 - **License: the proprietary license is replaced by Apache-2.0.**
 - **The repository is now a single pnpm workspace** (pnpm 12.23.0, Node.js >= 24.11) with one
   `pnpm-lock.yaml`. npm and the per-package `package-lock.json` files are no longer used:
@@ -99,6 +102,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   and the project root from the running WebOS instance.
 - The script registry (`policy-portfolio-sync.js`) kept references to tests and consumers that had
   been deleted; they are now purged on every regeneration.
+- The `mais-gitlab-actions` and `remote-sync` skills work again. Their scripts had been deleted in
+  March 2026 and are restored in a generic form:
+  `gitlab/gitlab-actions.js` is a read-only GitLab API v4 client for any instance (host, token and
+  default project from `GITLAB_HOST` / `GITLAB_TOKEN` / `GITLAB_PROJECT` or the `secrets.gitlab`
+  block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
+  (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
+  validates its configuration and never copies `settings.local.json`.
 
 ### Removed
 

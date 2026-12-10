@@ -43,10 +43,12 @@ const DEFAULT_TTL_HOURS = {
 const DEFAULT_OWNERS_BY_PREFIX = {
   '.claude/core/scripts/assets/': 'mais_front_one',
   '.claude/core/scripts/forensic/': 'mais_tech_excell',
+  '.claude/core/scripts/gitlab/': 'mais_ops_docs_one',
   '.claude/core/scripts/maintenance/': 'mais_ops_docs_one',
   '.claude/core/scripts/monitoring/': 'mais_ops_docs_one',
   '.claude/core/scripts/notifications/': 'mais_ops_docs_one',
   '.claude/core/scripts/provider/': 'mais_tech_excell',
+  '.claude/core/scripts/remote-sync.js': 'mais_ops_docs_one',
   '.claude/core/scripts/rules/': 'mais_qa_one',
   '.claude/core/scripts/skills/': 'mais_tech_excell',
   '.claude/core/scripts/token-audit/': 'mais_qa_one'

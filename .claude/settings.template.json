@@ -214,58 +214,19 @@
       "value": "__GITHUB_PAT_HERE__",
       "description": "GitHub Personal Access Token - scopes: repo, workflow, admin:org"
     },
-    "example_app_local": {
-      "username": "__example_app_LOCAL_USER__",
-      "password": "__example_app_LOCAL_PASS__",
-      "description": "Cloud Manager credentials - local environment"
+    "gitlab": {
+      "host": "gitlab.com",
+      "access_token": "__GITLAB_TOKEN_HERE__",
+      "default_project": "__GROUP/PROJECT__",
+      "description": "GitLab instance for /mais-gitlab-actions - host without scheme; token scope read_api"
     },
-    "example_app_dev": {
-      "username": "__example_app_DEV_USER__",
-      "password": "__example_app_DEV_PASS__",
-      "description": "Cloud Manager credentials - development environment"
-    },
-    "develop_2_server": {
-      "host": "__SERVER_HOST_IP__",
-      "port": "__SSH_PORT__",
-      "username": "__SSH_USERNAME__",
-      "password": "__SSH_PASSWORD__",
+    "remote_server": {
+      "host": "__SERVER_HOST__",
+      "user": "__SSH_USERNAME__",
+      "path": "~/projects/mais",
+      "port": "22",
       "ssh_key": "~/.ssh/id_ed25519",
-      "notes": "VPN only, SSH key configured (no password needed). Full sudo access available.",
-      "description": "Develop-2 server - eco-user access via VPN",
-      "verified": "__DATE_VERIFIED__",
-      "system": {
-        "hostname": "Develop-2",
-        "os": "Ubuntu 24.04",
-        "kernel": "6.8.0-101-generic",
-        "architecture": "x86_64"
-      },
-      "installed_software": {
-        "git": "2.43.0",
-        "nodejs": "v14.21.3 (LTS, NVM managed)",
-        "nodejs_available": "v20.20.0, v24.14.0",
-        "npm": "6.14.18",
-        "claude_cli": "2.1.44 (installed in ~/.local/bin/claude)",
-        "nvm": "installed",
-        "sdkman": "installed"
-      },
-      "directories": {
-        "home": "/home/eco-user",
-        "projects": "~/projects/MAIS+",
-        "services": "~/services",
-        "logs": "~/logs",
-        "temp": "~/temp"
-      },
-      "ssh_config": {
-        "local_alias": "develop2",
-        "config_file": "~/.ssh/config",
-        "connection_test": "ssh develop2 'whoami && hostname'",
-        "quick_commands": {
-          "connect": "ssh develop2",
-          "list_projects": "ssh develop2 'ls -la ~/projects/'",
-          "check_node": "ssh develop2 'node --version && npm --version'",
-          "check_claude": "ssh develop2 'claude --version'"
-        }
-      }
+      "description": "Target of /remote-sync - key-based SSH access required"
     },
     "telegram_bot_token": {
       "value": "__TELEGRAM_BOT_TOKEN__",

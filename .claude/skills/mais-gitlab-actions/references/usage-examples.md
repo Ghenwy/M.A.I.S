@@ -4,18 +4,18 @@
 
 ```bash
 # 1. Listar pipelines recientes
-node .claude/core/scripts/gitlab/gitlab-actions.js pipelines exampleapp/cmgateway 10
+node .claude/core/scripts/gitlab/gitlab-actions.js pipelines <group>/<project> 10
 
 # 2. Ver detalles del fallido
-node .claude/core/scripts/gitlab/gitlab-actions.js view exampleapp/cmgateway <pipeline-id>
+node .claude/core/scripts/gitlab/gitlab-actions.js view <group>/<project> <pipeline-id>
 
 # 3. Ver jobs para identificar stage fallido
-node .claude/core/scripts/gitlab/gitlab-actions.js jobs exampleapp/cmgateway <pipeline-id>
+node .claude/core/scripts/gitlab/gitlab-actions.js jobs <group>/<project> <pipeline-id>
 
 # 4. Obtener trace del job via API
-TOKEN="<your-glpat-token>"
-curl -s -H "PRIVATE-TOKEN: $TOKEN" \
-  "https://gitlab.example.com/api/v4/projects/270/jobs/<job-id>/trace"
+# (GITLAB_TOKEN ya exportado en el entorno; no lo escribas en el comando)
+curl -s --max-time 15 -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+  "https://<gitlab-host>/api/v4/projects/<project-id>/jobs/<job-id>/trace"
 ```
 
 ---
@@ -24,26 +24,23 @@ curl -s -H "PRIVATE-TOKEN: $TOKEN" \
 
 ```bash
 # 1. Listar repos del registry
-node .claude/core/scripts/gitlab/gitlab-actions.js registry exampleapp/cmgateway
+node .claude/core/scripts/gitlab/gitlab-actions.js registry <group>/<project>
 
 # 2. Listar tags disponibles
-node .claude/core/scripts/gitlab/gitlab-actions.js tags exampleapp/cmgateway 62
+node .claude/core/scripts/gitlab/gitlab-actions.js tags <group>/<project> <repo-id>
 
 # 3. Pull imagen especifica
-docker login gitlab.example.com -u regcred -p <your-glpat-token>
-docker pull gitlab.example.com/exampleapp/cmgateway:<tag>
+printf '%s' "$GITLAB_TOKEN" | docker login <registry-host> -u <username> --password-stdin
+docker pull <registry-host>/<group>/<project>:<tag>
 ```
 
 ---
 
-## Ejemplo 3: Explorar Proyectos por Dominio
+## Ejemplo 3: Explorar Proyectos
 
 ```bash
-# Proyectos IA
-node .claude/core/scripts/gitlab/gitlab-actions.js projects ia-stuff
-
-# Proyectos Java
-node .claude/core/scripts/gitlab/gitlab-actions.js projects java
+# Proyectos cuyo nombre o path contiene un texto
+node .claude/core/scripts/gitlab/gitlab-actions.js projects <search>
 
 # Grupos disponibles
 node .claude/core/scripts/gitlab/gitlab-actions.js groups
@@ -55,11 +52,11 @@ node .claude/core/scripts/gitlab/gitlab-actions.js groups
 
 ```bash
 # Verificar proteccion de ramas en un proyecto
-node .claude/core/scripts/gitlab/gitlab-actions.js branches exampleapp/cmgateway
+node .claude/core/scripts/gitlab/gitlab-actions.js branches <group>/<project>
 # [P] = rama protegida
 
 # Multiples proyectos
-for project in exampleapp/cmgateway exampleapp/test-group/e2e-example-app; do
+for project in <group>/<project> <group>/<other-project>; do
   echo "=== $project ==="
   node .claude/core/scripts/gitlab/gitlab-actions.js branches $project
 done
@@ -67,4 +64,4 @@ done
 
 ---
 
-*mais-gitlab-actions v1.0 - MAIS+ Framework*
+*mais-gitlab-actions v2.0 - MAIS+ Framework*

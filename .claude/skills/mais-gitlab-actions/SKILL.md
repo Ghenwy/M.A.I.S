@@ -1,13 +1,13 @@
 ---
 name: mais-gitlab-actions
-description: "GitLab Helper for full API operations via GitLab API v4 (gitlab.example.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry images, browse projects, audit branch protection, create MR, monitor job status, prepare tickets with standard template. Trigger on Spanish: crea issue gitlab, pipeline de gitlab, MR de gitlab, merge request gitlab, gestiona ramas gitlab, auditoria de pipelines, lista proyectos gitlab, imagenes de registro, trigger pipeline, crear merge request, gestionar issues gitlab, listar pipelines, ver jobs, ramas protegidas."
+description: "GitLab Helper for read operations on any GitLab instance (gitlab.com or self-managed) via GitLab API v4: list pipelines and jobs, branches, merge requests, issues, container registry, projects and groups. Host, token and default project are configurable. Includes a standard issue template and the API endpoints for write operations. Typical cases: inspect a failed pipeline, monitor job status, audit branch protection, browse projects, inspect registry images, prepare a GitLab ticket with the standard template. Trigger on Spanish: pipeline de gitlab, MR de gitlab, merge request gitlab, ramas gitlab, auditoria de pipelines, lista proyectos gitlab, imagenes de registro, issues gitlab, listar pipelines, ver jobs, ramas protegidas, plantilla de issue gitlab."
 ---
 
-# MAIS+ GitLab Actions Helper v1.1
+# MAIS+ GitLab Actions Helper v2.0
 
-> GitLab API v4 — gitlab.example.com.
-> Token: Group Bot PAT desde `settings.local.json` (gitignored).
-> Write access completo verificado (VERIFIED 2026-02-27).
+> GitLab API v4 contra cualquier instancia (gitlab.com o self-managed).
+> Host, token y proyecto por defecto se configuran; nada va fijo en el codigo.
+> El script es de solo lectura. Las escrituras se hacen por API con confirmacion del usuario.
 
 ---
 
@@ -15,151 +15,99 @@ description: "GitLab Helper for full API operations via GitLab API v4 (gitlab.ex
 
 **Inputs**:
 - `command`: pipelines | view | jobs | branches | mrs | mr | issues | projects | registry | tags | groups | token
-- `project`: path (e.g., `exampleapp/cmgateway`) o ID numerico
+- `project`: path (`<group>/<project>`) o ID numerico
 - `options`: segun comando (pipeline ID, MR IID, state, limit, search, registry repo ID)
 
 **Constraints**:
-- Token en `settings.local.json` -> `secrets.gitlab_examplecorp.access_token`
+- Configuracion: variables de entorno o bloque `secrets.gitlab` de `.claude/settings.local.json` (el entorno gana)
 - NEVER commit `settings.local.json`
-- Proyecto por defecto: auto-detect desde `.git/config`; fallback `exampleapp/cmgateway`
-- Issues: SIEMPRE en `exampleapp/management` (ID:50) salvo indicacion explicita
+- Proyecto por defecto: `GITLAB_PROJECT` / `secrets.gitlab.default_project`; si no hay, se detecta del remote git que apunte al host configurado; si tampoco, el comando falla con `GL-CONFIG`
+
+**Outputs**: listado en texto por stdout; errores por stderr con codigo; exit code 0/1.
 
 **Quality Gates**:
-- [ ] Token configurado en settings.local.json
-- [ ] API response HTTP 200 (sin timeout)
-- [ ] Operacion completada sin errores
+- [ ] `gitlab-actions.js token` responde `[OK]`
+- [ ] Comando termina con exit code 0
 
 **Error Codes**:
 
 | Codigo | Descripcion | Accion |
 |--------|-------------|--------|
-| `GL-NO-TOKEN` | Token no encontrado | Agregar a settings.local.json |
-| `GL-API-401` | Token invalido o expirado | Regenerar PAT (expira 2026-06-20) |
-| `GL-API-403` | Scope insuficiente | Verificar scopes en api-reference.md |
+| `GL-CONFIG` | Host invalido, falta proyecto o argumento | Revisar configuracion o argumentos |
+| `GL-NO-TOKEN` | Token no encontrado | Definir `GITLAB_TOKEN` o `secrets.gitlab.access_token` |
+| `GL-API-401` | Token invalido o expirado | Regenerar el token |
+| `GL-API-403` | Scope insuficiente | Ver scopes en `references/api-reference.md` |
 | `GL-API-404` | Proyecto o recurso no encontrado | Verificar path o ID numerico |
-| `GL-NETWORK` | Timeout de red | Reintentar o verificar VPN/gitlab.example.com |
+| `GL-NETWORK` | Timeout (15 s) | Reintentar; verificar red/VPN hacia el host |
 
 ---
 
 ## Setup
 
-### Token en settings.local.json
+### Opcion A: settings.local.json (gitignored)
 
 ```json
 {
   "secrets": {
-    "gitlab_examplecorp": {
-      "host": "gitlab.example.com",
-      "api_base": "https://gitlab.example.com/api/v4",
-      "access_token": "<your-glpat-token>",
-      "token_type": "group_bot_pat",
-      "expires_at": "<expiry-date>"
+    "gitlab": {
+      "host": "gitlab.com",
+      "access_token": "<your-token>",
+      "default_project": "<group>/<project>"
     }
   }
 }
 ```
 
-### Fallback env var
+### Opcion B: variables de entorno
 
 ```bash
-export GITLAB_TOKEN="<your-glpat-token>"
+export GITLAB_HOST="gitlab.com"          # opcional, por defecto gitlab.com
+export GITLAB_TOKEN="<your-token>"
+export GITLAB_PROJECT="<group>/<project>"  # opcional
 ```
+
+`host` es solo el nombre de host (con puerto opcional), sin `https://` ni ruta.
+Scope minimo del token para este script: `read_api`.
 
 ---
 
 ## Comandos
 
-### Pipelines
-
 ```bash
-# Listar ultimas N pipelines
-node .claude/core/scripts/gitlab/gitlab-actions.js pipelines [project] [n]
+GL="node .claude/core/scripts/gitlab/gitlab-actions.js"
 
-# Ver detalles de pipeline
-node .claude/core/scripts/gitlab/gitlab-actions.js view <project> <pipeline-id>
-
-# Listar jobs de un pipeline
-node .claude/core/scripts/gitlab/gitlab-actions.js jobs <project> <pipeline-id>
+$GL pipelines [project] [n]          # ultimas n pipelines (10 por defecto)
+$GL view <project> <pipeline-id>     # detalle de una pipeline
+$GL jobs <project> <pipeline-id>     # jobs de una pipeline
+$GL branches [project]               # [P] = rama protegida
+$GL mrs [project] [state]            # opened (default) | merged | closed
+$GL mr <project> <iid>
+$GL issues [project] [state]         # opened (default) | closed
+$GL projects [search]
+$GL groups
+$GL registry [project]
+$GL tags <project> <registry-repo-id>
+$GL token                            # verifica que hay token (no lo muestra)
+$GL                                  # ayuda
 ```
 
-### Ramas
-
-```bash
-node .claude/core/scripts/gitlab/gitlab-actions.js branches [project]
-# [P] = rama protegida
-```
-
-### Merge Requests
-
-```bash
-# state: opened (default) | merged | closed
-node .claude/core/scripts/gitlab/gitlab-actions.js mrs [project] [state]
-node .claude/core/scripts/gitlab/gitlab-actions.js mr <project> <iid>
-```
-
-### Issues
-
-```bash
-# state: opened (default) | closed
-node .claude/core/scripts/gitlab/gitlab-actions.js issues [project] [state]
-```
-
-### Proyectos y Grupos
-
-```bash
-node .claude/core/scripts/gitlab/gitlab-actions.js projects [search]
-node .claude/core/scripts/gitlab/gitlab-actions.js groups
-```
-
-### Registry
-
-```bash
-node .claude/core/scripts/gitlab/gitlab-actions.js registry [project]
-node .claude/core/scripts/gitlab/gitlab-actions.js tags <project> <registry-repo-id>
-```
-
-### Utilidades
-
-```bash
-node .claude/core/scripts/gitlab/gitlab-actions.js token   # verificar token
-node .claude/core/scripts/gitlab/gitlab-actions.js         # help
-```
-
----
-
-## Status Indicators
-
-| Indicador | Significado |
-|-----------|-------------|
-| `[OK]` | Pipeline/job OK |
-| `[FAIL]` | Pipeline/job fallido |
-| `[RUN]` | En ejecucion |
-| `[MAN]` | Trigger manual requerido |
-| `[PEND]` | Pendiente |
-| `[CANC]` | Cancelado |
-| `[SKIP]` | Omitido |
-| `[P]` | Rama protegida |
+Indicadores: `[OK]` `[FAIL]` `[RUN]` `[MAN]` `[PEND]` `[CANC]` `[SKIP]`.
 
 ---
 
 ## MUST DO
 
-- ALWAYS usar Issue Template al preparar un ticket GitLab (ver `references/issue-template.md`)
-- ALWAYS crear issues en `exampleapp/management` (ID:50) salvo indicacion explicita
-- ALWAYS verificar milestones y boards existentes antes de crear nuevos (ver `references/project-defaults.md`)
-- ALWAYS buscar labels del board antes de crear issue: `GET /projects/50/labels?search=<NombreBoard>`
-- ALWAYS asignar `Todo <NombreBoard>` y `<NombreBoard>` al crear issue en un board
-- ALWAYS verificar que existen las 5 labels del patron; crearlas si faltan
-- ALWAYS verificar token antes de llamadas: `gitlab-actions.js token`
-- ALWAYS usar settings.local.json para el token (nunca hardcode)
+- ALWAYS verificar token antes de una serie de llamadas: `gitlab-actions.js token`
+- ALWAYS usar el Issue Template al preparar un ticket (`references/issue-template.md`)
+- ALWAYS seguir la convencion de boards y labels del equipo si existe (`references/project-defaults.md`)
+- ALWAYS pedir confirmacion explicita del usuario antes de cualquier escritura por API
 
 ## MUST NOT DO
 
 - NEVER commit settings.local.json
-- NEVER exponer el PAT en logs o output
-- NEVER asumir projectId = 270 — detectar siempre del contexto
-- NEVER eliminar imagenes de registry o ramas sin confirmacion explicita del usuario
-- NEVER disparar pipelines en ramas protegidas sin confirmacion explicita del usuario
+- NEVER mostrar el token en logs, chat o salida (SEC-TOKEN-001)
+- NEVER asumir IDs de proyecto: resolverlos con `projects [search]`
+- NEVER eliminar imagenes de registry o ramas, ni disparar pipelines en ramas protegidas, sin confirmacion explicita
 
 ---
 
@@ -167,16 +115,15 @@ node .claude/core/scripts/gitlab/gitlab-actions.js         # help
 
 | Fichero | Proposito |
 |---------|-----------|
-| `.claude/core/scripts/gitlab/gitlab-actions.js` | Script principal |
-| `.claude/core/playBooks/gitlab.md` | Playbook operacional completo |
-| `.claude/settings.local.json` | Token (gitignored) |
-| `.claude/settings.template.json` | Template con placeholders |
-| `references/project-defaults.md` | Boards, labels, milestones, protocolo creacion |
+| `.claude/core/scripts/gitlab/gitlab-actions.js` | Script principal (solo lectura) |
+| `.claude/core/test/gitlab/gitlab-actions.test.js` | Tests (sin red) |
+| `.claude/core/playBooks/gitlab.md` | Playbook operacional |
+| `.claude/settings.template.json` | Plantilla del bloque `secrets.gitlab` |
+| `references/project-defaults.md` | Convencion de boards, labels y milestones |
 | `references/issue-template.md` | Plantilla estandar de tickets |
-| `references/api-reference.md` | API JS programatica + scopes + write ops |
-| `references/usage-examples.md` | Ejemplos de uso por caso |
+| `references/api-reference.md` | API JS, scopes y endpoints de escritura |
+| `references/usage-examples.md` | Ejemplos por caso |
 
 ---
 
-*mais-gitlab-actions v1.1 | MAIS+ Framework | GitLab API v4*
-*gitlab.example.com | API v4 | GitLab 16.2.3*
+*mais-gitlab-actions v2.0 | MAIS+ Framework | GitLab API v4*

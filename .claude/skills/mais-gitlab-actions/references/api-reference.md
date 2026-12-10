@@ -7,29 +7,29 @@ const path = require('path');
 const gl = require(path.join(process.cwd(), '.claude/core/scripts/gitlab/gitlab-actions.js'));
 
 // Pipelines
-const pipes = await gl.listPipelines('exampleapp/cmgateway', { limit: 5, ref: 'develop' });
-const pipe  = await gl.getPipeline('exampleapp/cmgateway', 4531);
-const jobs  = await gl.getPipelineJobs('exampleapp/cmgateway', 4531);
+const pipes = await gl.listPipelines('<group>/<project>', { limit: 5, ref: 'develop' });
+const pipe  = await gl.getPipeline('<group>/<project>', <pipeline-id>);
+const jobs  = await gl.getPipelineJobs('<group>/<project>', <pipeline-id>);
 
 // Branches
-const branches = await gl.listBranches('exampleapp/cmgateway');
-const branch   = await gl.getBranch('exampleapp/cmgateway', 'develop');
+const branches = await gl.listBranches('<group>/<project>');
+const branch   = await gl.getBranch('<group>/<project>', 'develop');
 
 // MRs
-const mrs = await gl.listMRs('exampleapp/cmgateway', { state: 'opened' });
-const mr  = await gl.getMR('exampleapp/cmgateway', 5);
+const mrs = await gl.listMRs('<group>/<project>', { state: 'opened' });
+const mr  = await gl.getMR('<group>/<project>', 5);
 
 // Issues
-const issues = await gl.listIssues('exampleapp/cmgateway', { state: 'opened' });
+const issues = await gl.listIssues('<group>/<project>', { state: 'opened' });
 
 // Projects & Groups
-const projects = await gl.listProjects({ search: 'ia-stuff' });
-const project  = await gl.getProject(270);
+const projects = await gl.listProjects({ search: '<search>' });
+const project  = await gl.getProject(<project-id>);
 const groups   = await gl.listGroups();
 
 // Registry
-const repos = await gl.listRegistryRepos('exampleapp/cmgateway');
-const tags  = await gl.listRegistryTags('exampleapp/cmgateway', 62);
+const repos = await gl.listRegistryRepos('<group>/<project>');
+const tags  = await gl.listRegistryTags('<group>/<project>', <repo-id>);
 ```
 
 ---
@@ -38,19 +38,20 @@ const tags  = await gl.listRegistryTags('exampleapp/cmgateway', 62);
 
 ```javascript
 // Verificar pipeline tras executor
-const pipes = await gl.listPipelines('exampleapp/cmgateway', { limit: 1 });
+const pipes = await gl.listPipelines('<group>/<project>', { limit: 1 });
 const latest = pipes[0];
 if (latest.status === 'failed') {
-  const jobs = await gl.getPipelineJobs('exampleapp/cmgateway', latest.id);
+  const jobs = await gl.getPipelineJobs('<group>/<project>', latest.id);
   const failed = jobs.filter(j => j.status === 'failed');
-  console.log(`[FAIL] Pipeline ${latest.id} - Failed stages: ${failed.map(j => j.stage).join(', ')}`);
+  const failedStages = failed.map(j => j.stage);
+  // failedStages -> stages a revisar en el pipeline latest.id
 }
 
 // Verificar proteccion de rama antes de recomendar git ops
-const branches = await gl.listBranches('exampleapp/cmgateway');
+const branches = await gl.listBranches('<group>/<project>');
 const develop = branches.find(b => b.name === 'develop');
 if (develop?.protected) {
-  console.log('[INFO] develop is protected - use MR workflow, not direct push');
+  // develop protegida -> usar flujo de MR, no push directo
 }
 ```
 
@@ -70,19 +71,20 @@ if (develop?.protected) {
 | `read_observability` | Read metrics and observability data |
 | `write_observability` | Write metrics and observability data |
 
-## Write Operations Confirmadas (VERIFIED 2026-02-27)
+## Endpoints de escritura (no envueltos por el script)
 
-| Accion | Estado | Endpoint |
-|--------|--------|---------|
-| Create issue | YES (201) | POST /projects/:id/issues |
-| Close/update issue | YES (200) | PUT /projects/:id/issues/:iid |
-| Trigger pipeline | YES (201) | POST /projects/:id/pipeline |
-| Cancel pipeline | YES (200) | POST /projects/:id/pipelines/:id/cancel |
-| Create MR | YES (api scope) | POST /projects/:id/merge_requests |
-| Create branch | YES (write_repository) | POST /projects/:id/repository/branches |
-| Push to repo | YES (write_repository) | git push with token |
-| Write registry | YES (write_registry) | docker push |
+El script solo lee. Estas operaciones se hacen llamando a la API directamente,
+con token de scope suficiente y confirmacion explicita del usuario.
+
+| Accion | Scope | Endpoint |
+|--------|-------|----------|
+| Create issue | api | POST /projects/:id/issues |
+| Close/update issue | api | PUT /projects/:id/issues/:iid |
+| Trigger pipeline | api | POST /projects/:id/pipeline |
+| Cancel pipeline | api | POST /projects/:id/pipelines/:pipeline_id/cancel |
+| Create MR | api | POST /projects/:id/merge_requests |
+| Create branch | write_repository | POST /projects/:id/repository/branches |
 
 ---
 
-*mais-gitlab-actions v1.0 - MAIS+ Framework*
+*mais-gitlab-actions v2.0 - MAIS+ Framework*

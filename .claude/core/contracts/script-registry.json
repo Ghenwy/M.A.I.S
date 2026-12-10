@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T03:52:16.663Z",
-  "checksum": "25a83d446dcc14f2508fbd7e536fa9c6460084088f2568cc0aee5299819b13e6",
+  "generated_at": "2026-12-10T04:11:55.250Z",
+  "checksum": "aafea08035fe9d5b07ef4708fb73e3a86f75579a5835eb99757e4975745bcab7",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T03:52:16.656Z",
+    "updated_at": "2026-12-10T04:11:55.244Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -73,7 +73,9 @@
       ".claude/core/scripts/rules/": "mais_qa_one",
       ".claude/core/scripts/token-audit/": "mais_qa_one",
       ".claude/core/scripts/provider/": "mais_tech_excell",
-      ".claude/core/scripts/skills/": "mais_tech_excell"
+      ".claude/core/scripts/skills/": "mais_tech_excell",
+      ".claude/core/scripts/gitlab/": "mais_ops_docs_one",
+      ".claude/core/scripts/remote-sync.js": "mais_ops_docs_one"
     },
     "scripts": [
       {
@@ -126,6 +128,7 @@
           ".claude/core/test/critical/critical-scripts.test.js",
           ".claude/core/test/dev_team/dev-team-scripts.test.js",
           ".claude/core/test/github/github-features.test.js",
+          ".claude/core/test/gitlab/gitlab-actions.test.js",
           ".claude/core/test/hardening/claudeignore-generator.test.js",
           ".claude/core/test/hardening/gate-contracts.test.js",
           ".claude/core/test/hardening/grade-report-bridge.test.js",
@@ -134,6 +137,7 @@
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
           ".claude/core/test/memory/memory.test.js",
           ".claude/core/test/notifications/templates.test.js",
+          ".claude/core/test/ops/remote-sync.test.js",
           ".claude/core/test/pipeline/verify-loop.test.js",
           ".claude/core/test/sdk-init-smoke.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
@@ -1414,6 +1418,26 @@
         "age_days": 275
       },
       {
+        "path": ".claude/core/scripts/gitlab/gitlab-actions.js",
+        "owner": "mais_ops_docs_one",
+        "status": "ORPHAN",
+        "lifecycle": "archived",
+        "surface": "archived",
+        "public_contract": false,
+        "consumers": [],
+        "tests": [
+          ".claude/core/test/gitlab/gitlab-actions.test.js"
+        ],
+        "implementation_status": "archived",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 0
+      },
+      {
         "path": ".claude/core/scripts/hardening/agent-benchmark-runner.js",
         "owner": "mais_tech_excell",
         "status": "INTERNAL",
@@ -1840,7 +1864,7 @@
           ".claude/core/scripts/hardening/policy-evaluators.js",
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 260
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/policy-engine.js",
@@ -3108,6 +3132,7 @@
           ".claude/core/test/github/github-agents-cli.test.js",
           ".claude/core/test/github/github-features.test.js",
           ".claude/core/test/github/github-intelligence.test.js",
+          ".claude/core/test/gitlab/gitlab-actions.test.js",
           ".claude/core/test/hardening/agent-benchmark-runner.test.js",
           ".claude/core/test/hardening/audit-scheduler.test.js",
           ".claude/core/test/hardening/autonomous-audit.test.js",
@@ -3126,6 +3151,7 @@
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
           ".claude/core/test/notifications/bot-ipc.test.js",
           ".claude/core/test/notifications/templates.test.js",
+          ".claude/core/test/ops/remote-sync.test.js",
           ".claude/core/test/pipeline/verify-loop.test.js",
           ".claude/core/test/plan-mode/agent-scorecard.test.js",
           ".claude/core/test/plan-mode/automation.test.js",
@@ -3972,6 +3998,7 @@
           ".claude/core/test/context/context.test.js",
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/integration/integration.test.js",
+          ".claude/core/test/ops/remote-sync.test.js",
           ".claude/core/test/plan-mode/intent-analyzer.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js",
           ".claude/core/test/scripts/output-filter.test.js",
@@ -4167,6 +4194,26 @@
         "direct_references": [],
         "imported_by": [],
         "age_days": 272
+      },
+      {
+        "path": ".claude/core/scripts/remote-sync.js",
+        "owner": "mais_ops_docs_one",
+        "status": "ORPHAN",
+        "lifecycle": "archived",
+        "surface": "archived",
+        "public_contract": false,
+        "consumers": [],
+        "tests": [
+          ".claude/core/test/ops/remote-sync.test.js"
+        ],
+        "implementation_status": "archived",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/cleancode-gate.js",
@@ -5231,6 +5278,7 @@
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
           ".claude/core/scripts/executor/tui-dashboard.js",
           ".claude/core/scripts/github/github-client.js",
+          ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
@@ -5260,6 +5308,7 @@
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
+          ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/rules/cleancode-gate.js",
           ".claude/core/scripts/rules/rules-drift-detector.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js",
@@ -5323,6 +5372,7 @@
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
           ".claude/core/scripts/executor/tui-dashboard.js",
           ".claude/core/scripts/github/github-client.js",
+          ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
@@ -5352,6 +5402,7 @@
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
+          ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/rules/cleancode-gate.js",
           ".claude/core/scripts/rules/rules-drift-detector.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js",
@@ -5750,6 +5801,7 @@
           ".claude/core/scripts/forensic/observability-blueprint.js",
           ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
+          ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
@@ -5768,6 +5820,7 @@
           ".claude/core/scripts/planning/complexity-analyzer.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
+          ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/script_analyst/target-resolver.js",
           ".claude/core/scripts/script_council/dod-verify.js",
           ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
@@ -5829,6 +5882,7 @@
           ".claude/core/scripts/forensic/observability-blueprint.js",
           ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
+          ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
@@ -5847,6 +5901,7 @@
           ".claude/core/scripts/planning/complexity-analyzer.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
+          ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/script_analyst/target-resolver.js",
           ".claude/core/scripts/script_council/dod-verify.js",
           ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
