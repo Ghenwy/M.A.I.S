@@ -112,19 +112,16 @@ node .claude/core/scripts/github/github-actions.js logs 22181402984 --full
 ### Current Workflow (VERIFIED)
 
 ```yaml
-Tests (ID: 235778903, State: active)
-├── Triggers: push (main, feature/*), PR to (main, develop)
-├── OS: ubuntu-latest, windows-latest  [MATRIX - both must pass]
-├── Node: 22
-├── Steps:
-│   ├── checkout@v4
-│   ├── setup-node@v4
-│   ├── npm install
-│   └── node .claude/core/test/runner.js --all
-└── On failure: Upload test report (7 days retention)
+Tests (.github/workflows/test.yml)
+|-- Triggers: push (master), PR to master, manual
+|-- OS: ubuntu (Linux only)
+|-- Node: 24, pnpm via corepack (.github/actions/setup-workspace)
+|-- Jobs: framework, unit-tests, e2e-tests, webos-quality, agent-lab-quality,
+|         agent-lab-e2e, security, bundle-check
+`-- test-gate: "Test Gate (All Passed)" fails unless every job above succeeded
 ```
 
-**IMPORTANT**: CI is a 2-OS matrix. A run is only SUCCESS if BOTH ubuntu AND windows pass.
+**IMPORTANT**: CI runs on Linux only. `Test Gate (All Passed)` is the single result to look at.
 
 > **NOTE**: Workflow triggers on both "master" and "main" (plus feature/* and develop).
 
@@ -477,7 +474,7 @@ DevFamily trio fields (priority P0-P3, severity, horizon NOW/SOON/LATER) built i
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `test.yml` | push + PR | Test suite (2-OS matrix) + framework health check. Concurrency: cancels duplicate runs. |
+| `test.yml` | push to master + PR | Framework, MaisMcp, MaisRag, WebOS and Agent Lab tests, security scan, bundle size and the final Test Gate (ubuntu). Concurrency: cancels duplicate runs. |
 | `health.yml` | weekly cron (Mon 08:00 UTC) + manual | `framework-health.js --strict` + `release-gate.js --strict`. Drift detection. |
 | `labeler.yml` | PR open/sync | Auto-labels PRs by changed paths (10 labels: agents/core/skills/commands/rules/framework/templates/webos/ci/docs) |
 
