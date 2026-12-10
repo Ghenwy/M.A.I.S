@@ -149,6 +149,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   that apply stay: `test-failure-triage.md`, `security-incident.md` and `memory-leak-debug.md`.
   The SLO guide and the incident report template now point to
   `.claude/Framework/runbooks/slo-breach-response.md`.
+- Generated output under `.claude/Framework/` is no longer versioned: 133 files written by
+  framework commands (`commands/`, `research/`, `agents/`, `dispatches/`, `DocContratos/`,
+  `Documentacion/`, `logs/`, `monitoring/`, `projects/`). The folder is git-ignored except for
+  its documentation (`CLAUDE.md`, `README.md`, `LICENSE`, `docs/`, `inventario/`, `runbooks/`),
+  so running a framework command no longer changes `git status`. Pulling this change deletes
+  those files from a working copy: keep a copy first if you still use any of them.
 
 ### Security
 
