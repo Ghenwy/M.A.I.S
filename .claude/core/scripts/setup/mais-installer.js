@@ -265,11 +265,28 @@ function applyTo(instance, {
     }
     try {
       const raw = fs.readFileSync(filePath, 'utf8');
-      JSON.parse(raw);
+      const content = JSON.parse(raw);
+      const hasMemoryRoot = Boolean(content && (content.knowledge_base || content.behaviors || content.memory_bank));
+      if (!hasMemoryRoot) {
+        this.errors.push(`Memory file has no knowledge_base, behaviors or memory_bank root: ${filename} (run /mais_start to recreate it; the current file is backed up)`);
+        return;
+      }
       this.results.files.existing.push(filename);
     } catch (error) {
       this.errors.push(`Memory file is not valid JSON: ${filename} (${error.message})`);
     }
+  };
+
+  instance._inspectWebOSDependencies = function _inspectWebOSDependencies() {
+    const webosPath = path.join(PROJECT_ROOT, 'webos');
+    if (!fs.existsSync(path.join(webosPath, 'package.json'))) {
+      return;
+    }
+    if (fs.existsSync(path.join(webosPath, 'node_modules'))) {
+      this.results.checks.passed.push('WebOS: node_modules OK');
+      return;
+    }
+    this.warnings.push('WebOS dependencies not installed: webos/node_modules missing (run /mais_start to install)');
   };
 
   instance._inspectDependencies = function _inspectDependencies() {
@@ -298,6 +315,7 @@ function applyTo(instance, {
       }
     }
     this._inspectDependencies();
+    this._inspectWebOSDependencies();
     for (const dir of REQUIRED_DIRS) {
       if (fs.existsSync(path.join(PROJECT_ROOT, dir))) {
         this.results.dirs.existing.push(dir);

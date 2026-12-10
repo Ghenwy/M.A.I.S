@@ -455,6 +455,34 @@ try {
 }
 
 // -------------------------------------------------------
+// TEST 26b: --check reports a memory file with the wrong structure and missing WebOS deps
+// -------------------------------------------------------
+const structureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-check-structure-'));
+try {
+  const structureMemoryDir = path.join(structureRoot, '.claude', 'Memory');
+  fs.mkdirSync(structureMemoryDir, { recursive: true });
+  const emptyObjectFile = path.join(structureMemoryDir, 'frameworkMemory.json');
+  fs.writeFileSync(emptyObjectFile, '{}');
+  const webosDir = path.join(structureRoot, 'webos');
+  fs.mkdirSync(webosDir);
+  fs.writeFileSync(path.join(webosDir, 'package.json'), '{}');
+  const structureBefore = listTree(structureRoot).join('|');
+  const fakeStructure = buildFakeInitializer(structureRoot);
+  fakeStructure.inspectInstallState();
+  const structureAfter = listTree(structureRoot).join('|');
+  const structureReported = fakeStructure.errors.some(e => e.includes('no knowledge_base, behaviors or memory_bank root: frameworkMemory.json'));
+  const notCountedAsHealthy = !fakeStructure.results.files.existing.includes('frameworkMemory.json');
+  const webosReported = fakeStructure.warnings.some(w => w.includes('webos/node_modules missing'));
+  if (structureReported && notCountedAsHealthy && webosReported && structureBefore === structureAfter) {
+    pass('inspectInstallState reports a structurally invalid memory file and missing WebOS dependencies, writing nothing');
+  } else {
+    fail(`structure/webos inspection wrong: structure=${structureReported} healthy=${!notCountedAsHealthy} webos=${webosReported}`);
+  }
+} finally {
+  fs.rmSync(structureRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
 // TEST 27: run('check') routes to the read-only path
 // -------------------------------------------------------
 const runBlock = source.match(/async run\(mode\) \{[\s\S]*?\n  \}\n/);
