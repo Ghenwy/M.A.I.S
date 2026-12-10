@@ -25,6 +25,14 @@ const CONTRACT_PATH = '.claude/core/contracts/script-registry.json';
 const DEPRECATIONS_PATH = '.claude/core/contracts/deprecations.json';
 const EXTERNAL_REFERENCE_SOURCES = [
   { path: '.claude/commands', extensions: ['.md'] },
+  // Skills and agents are entry points too: a script that only a SKILL.md runs is
+  // in use, not an orphan.
+  { path: '.claude/skills', extensions: ['.md'] },
+  { path: '.claude/agents', extensions: ['.md'] },
+  { path: '.claude/rules', extensions: ['.md'] },
+  { path: 'CLAUDE.md', file: true },
+  { path: '.claude/CLAUDE.md', file: true },
+  { path: '.claude/core/CLAUDE.md', file: true },
   { path: '.github/workflows', extensions: ['.yml', '.yaml'] },
   // settings.local.json is gitignored and differs per machine. Reading it made the
   // committed registry depend on who generated it, so --check could never pass in CI.

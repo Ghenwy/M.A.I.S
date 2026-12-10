@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T20:08:40.189Z",
-  "checksum": "363f37eb89507253c745651e36bddb20ce7a4f197f3e82698bc37102dc9adb3e",
+  "generated_at": "2026-12-10T20:09:16.410Z",
+  "checksum": "440d38d544c99e1dfd318cc1a00eca721a4b2920fcdf2fec22eeddb888e40ccb",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T20:08:40.179Z",
+    "updated_at": "2026-12-10T20:09:16.402Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -255,7 +255,10 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/rules/actualization.md",
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/agents/agent-v2-structure.test.js"
         ],
@@ -264,7 +267,10 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/rules/actualization.md",
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -293,7 +299,10 @@
         "lifecycle": "active",
         "surface": "operational",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/CLAUDE.md",
+          ".claude/skills/mais-skill-creator/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/build/skills-indexer.test.js"
         ],
@@ -303,7 +312,9 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/core/test/build/skills-indexer.test.js"
+          ".claude/CLAUDE.md",
+          ".claude/core/test/build/skills-indexer.test.js",
+          ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 0
@@ -315,7 +326,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/changelog/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/changelog/changelog.test.js",
           ".claude/core/test/critical/critical-scripts.test.js"
@@ -325,7 +338,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/changelog/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -363,7 +378,12 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/rules/documentation.md",
+          ".claude/rules/rules.md",
+          ".claude/skills/changelog/SKILL.md",
+          "CLAUDE.md"
+        ],
         "tests": [
           ".claude/core/test/changelog/changelog.test.js",
           ".claude/core/test/integration/integration.test.js",
@@ -375,7 +395,12 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/rules/documentation.md",
+          ".claude/rules/rules.md",
+          ".claude/skills/changelog/SKILL.md",
+          "CLAUDE.md"
+        ],
         "imported_by": [],
         "age_days": 0
       },
@@ -386,7 +411,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/changelog/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/changelog/changelog.test.js"
         ],
@@ -395,7 +422,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/changelog/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -406,7 +435,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-context/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/context/context.test.js"
         ],
@@ -415,7 +446,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-context/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 262
       },
@@ -427,7 +460,9 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.template.json"
+          ".claude/rules/mcp-rules.md",
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/context/context.test.js"
@@ -438,7 +473,9 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.template.json"
+          ".claude/rules/mcp-rules.md",
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 260
@@ -566,7 +603,8 @@
         "public_contract": true,
         "consumers": [
           ".claude/commands/README.md",
-          ".claude/commands/tui.md"
+          ".claude/commands/tui.md",
+          "CLAUDE.md"
         ],
         "tests": [
           ".claude/core/test/dashboard/dashboard.test.js"
@@ -579,7 +617,8 @@
         "direct_references": [
           ".claude/commands/README.md",
           ".claude/commands/tui.md",
-          ".claude/core/test/dashboard/dashboard.test.js"
+          ".claude/core/test/dashboard/dashboard.test.js",
+          "CLAUDE.md"
         ],
         "imported_by": [],
         "age_days": 273
@@ -613,14 +652,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-prod-ready/references/phase-matrix.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-prod-ready/references/phase-matrix.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -631,14 +674,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-prod-ready/references/phase-matrix.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-prod-ready/references/phase-matrix.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -721,7 +768,13 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/CLAUDE.md",
+          ".claude/skills/mais-git-sync/SKILL.md",
+          ".claude/skills/mais-github-actions/SKILL.md",
+          ".claude/skills/mais-github-actions/references/advanced-commands.md",
+          ".claude/skills/mais-github-actions/references/operational-guide.md"
+        ],
         "tests": [
           ".claude/core/test/github/github-actions.test.js",
           ".claude/core/test/github/github-features.test.js"
@@ -731,7 +784,13 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/CLAUDE.md",
+          ".claude/skills/mais-git-sync/SKILL.md",
+          ".claude/skills/mais-github-actions/SKILL.md",
+          ".claude/skills/mais-github-actions/references/advanced-commands.md",
+          ".claude/skills/mais-github-actions/references/operational-guide.md"
+        ],
         "imported_by": [],
         "age_days": 262
       },
@@ -742,7 +801,10 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-github-actions/SKILL.md",
+          ".claude/skills/mais-github-actions/references/advanced-commands.md"
+        ],
         "tests": [
           ".claude/core/test/github/github-agents-cli.test.js"
         ],
@@ -751,7 +813,10 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-github-actions/SKILL.md",
+          ".claude/skills/mais-github-actions/references/advanced-commands.md"
+        ],
         "imported_by": [],
         "age_days": 262
       },
@@ -1314,7 +1379,12 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-gitlab-actions/SKILL.md",
+          ".claude/skills/mais-gitlab-actions/references/api-reference.md",
+          ".claude/skills/mais-gitlab-actions/references/project-defaults.md",
+          ".claude/skills/mais-gitlab-actions/references/usage-examples.md"
+        ],
         "tests": [
           ".claude/core/test/gitlab/gitlab-actions.test.js"
         ],
@@ -1323,7 +1393,12 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-gitlab-actions/SKILL.md",
+          ".claude/skills/mais-gitlab-actions/references/api-reference.md",
+          ".claude/skills/mais-gitlab-actions/references/project-defaults.md",
+          ".claude/skills/mais-gitlab-actions/references/usage-examples.md"
+        ],
         "imported_by": [],
         "age_days": 0
       },
@@ -1335,7 +1410,8 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
+          ".claude/core/scripts/hardening/grade-report-bridge.js",
+          ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/hardening/agent-benchmark-runner.test.js",
@@ -1346,7 +1422,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "imported_by": [
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
@@ -1359,7 +1437,11 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-agent-studio/SKILL.md",
+          ".claude/skills/mais-agent-studio/references/format-migration-map.md",
+          ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
+        ],
         "tests": [
           "agent-lab/test/server/scriptExecution.unit.test.js"
         ],
@@ -1368,7 +1450,11 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-agent-studio/SKILL.md",
+          ".claude/skills/mais-agent-studio/references/format-migration-map.md",
+          ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
+        ],
         "imported_by": [],
         "age_days": 0
       },
@@ -1487,7 +1573,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-prod-ready/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/hardening/hardening-scripts.test.js"
         ],
@@ -1496,7 +1584,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-prod-ready/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 273
       },
@@ -1508,8 +1598,14 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
+          ".claude/rules/actualization.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-prod-ready/SKILL.md",
+          ".claude/skills/mais-prod-ready/references/report-template.md",
+          ".claude/skills/mais-quality-tools/SKILL.md",
           ".github/workflows/health.yml",
-          ".github/workflows/test.yml"
+          ".github/workflows/test.yml",
+          "CLAUDE.md"
         ],
         "tests": [
           ".claude/core/test/hardening/gate-contracts.test.js",
@@ -1521,8 +1617,14 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/rules/actualization.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-prod-ready/SKILL.md",
+          ".claude/skills/mais-prod-ready/references/report-template.md",
+          ".claude/skills/mais-quality-tools/SKILL.md",
           ".github/workflows/health.yml",
-          ".github/workflows/test.yml"
+          ".github/workflows/test.yml",
+          "CLAUDE.md"
         ],
         "imported_by": [],
         "age_days": 0
@@ -1534,7 +1636,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-prod-ready/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/critical/critical-scripts.test.js",
           ".claude/core/test/scope/scope.test.js",
@@ -1545,7 +1649,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-prod-ready/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -1556,7 +1662,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/hardening/grade-report-bridge.test.js"
         ],
@@ -1565,7 +1673,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 262
       },
@@ -1866,7 +1976,12 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".github/workflows/health.yml"
+          ".claude/rules/actualization.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-prod-ready/SKILL.md",
+          ".claude/skills/mais-quality-tools/SKILL.md",
+          ".github/workflows/health.yml",
+          "CLAUDE.md"
         ],
         "tests": [
           ".claude/core/test/hardening/hardening-scripts.test.js"
@@ -1877,7 +1992,12 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".github/workflows/health.yml"
+          ".claude/rules/actualization.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-prod-ready/SKILL.md",
+          ".claude/skills/mais-quality-tools/SKILL.md",
+          ".github/workflows/health.yml",
+          "CLAUDE.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -2155,7 +2275,8 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/context/context.test.js"
@@ -2166,7 +2287,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -2224,14 +2346,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-telegram/SKILL.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-telegram/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 276
       },
@@ -2541,6 +2667,9 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
+          ".claude/agents/README.md",
+          ".claude/agents/front_master_ext.md",
+          ".claude/agents/shared/memory-save.md",
           ".claude/commands/mais_analyst_debug.md",
           ".claude/commands/mais_council.md",
           ".claude/commands/mais_fixer.md",
@@ -2548,7 +2677,9 @@
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md"
+          ".claude/commands/mais_token_audit.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/scripts/scripts.test.js",
@@ -2560,6 +2691,9 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/agents/README.md",
+          ".claude/agents/front_master_ext.md",
+          ".claude/agents/shared/memory-save.md",
           ".claude/commands/mais_analyst_debug.md",
           ".claude/commands/mais_council.md",
           ".claude/commands/mais_fixer.md",
@@ -2567,7 +2701,9 @@
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md"
+          ".claude/commands/mais_token_audit.md",
+          ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 262
@@ -2655,14 +2791,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-learn/SKILL.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-learn/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 262
       },
@@ -2790,7 +2930,9 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/output-filter/run.js"
+          ".claude/CLAUDE.md",
+          ".claude/core/scripts/output-filter/run.js",
+          "CLAUDE.md"
         ],
         "tests": [
           ".claude/core/test/scripts/output-filter.test.js",
@@ -2802,7 +2944,10 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/CLAUDE.md",
+          "CLAUDE.md"
+        ],
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
@@ -2864,7 +3009,9 @@
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-playwright/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/scripts/output-filter.test.js",
           "agent-lab/test/routes/pipeline-api.integration.test.js",
@@ -2881,7 +3028,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-playwright/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 263
       },
@@ -3343,7 +3492,8 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/context/context.test.js",
@@ -3355,7 +3505,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -3416,7 +3567,8 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/preflight/preflight.test.js"
@@ -3427,7 +3579,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/settings.template.json"
+          ".claude/settings.template.json",
+          ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 262
@@ -3696,7 +3849,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/remote-sync/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/ops/remote-sync.test.js"
         ],
@@ -3705,7 +3860,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/remote-sync/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 0
       },
@@ -3920,7 +4077,8 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_council.md"
+          ".claude/commands/mais_council.md",
+          ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -3929,7 +4087,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_council.md"
+          ".claude/commands/mais_council.md",
+          ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 273
@@ -4334,7 +4493,8 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_plan_creator.md"
+          ".claude/commands/mais_plan_creator.md",
+          ".claude/skills/mais-git-sync/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js"
@@ -4345,7 +4505,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_plan_creator.md"
+          ".claude/commands/mais_plan_creator.md",
+          ".claude/skills/mais-git-sync/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 273
@@ -4622,7 +4783,11 @@
         "lifecycle": "active",
         "surface": "operational",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/CLAUDE.md",
+          ".claude/rules/rules.md",
+          "CLAUDE.md"
+        ],
         "tests": [
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/scripts/scripts.test.js"
@@ -4633,7 +4798,10 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/core/test/integration/integration.test.js"
+          ".claude/CLAUDE.md",
+          ".claude/core/test/integration/integration.test.js",
+          ".claude/rules/rules.md",
+          "CLAUDE.md"
         ],
         "imported_by": [],
         "age_days": 257
