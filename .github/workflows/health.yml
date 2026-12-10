@@ -23,11 +23,19 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
-          cache: 'npm'
+          node-version: '24'
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.23.0 --activate
 
       - name: Install dependencies
-        run: npm ci
+        run: pnpm install --frozen-lockfile
+      - name: Check native prebuilds
+        run: |
+          pnpm run check:node-pty
+          pnpm run check:better-sqlite3
+          pnpm run test:check-better-sqlite3
 
       - name: Framework Health (strict)
         run: node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict

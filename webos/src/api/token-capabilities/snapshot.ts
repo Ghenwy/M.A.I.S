@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { getErrorMessage, parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
 
 const snapshotSchema = z.object({
   categories: z.array(
@@ -31,6 +31,6 @@ export async function handleSnapshot(req: IncomingMessage, res: ServerResponse):
     sendJSON(res, { success: true, id: snapshotIds[0] }, 201);
   } catch (error: unknown) {
     console.error('[TokenRoutes] Snapshot error:', error);
-    sendJSON(res, { ok: false, error: getErrorMessage(error, 'Failed to save snapshot') }, 500);
+    sendJSON(res, { ok: false, error: 'almacén de tendencias no disponible', code: 'TRENDS_STORE_UNAVAILABLE' }, 500);
   }
 }

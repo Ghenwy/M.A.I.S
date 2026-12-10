@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/api-request';
 import { openDockApp } from './helpers/dock';
 
 // ============================================================

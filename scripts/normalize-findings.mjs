@@ -382,7 +382,7 @@ function parseSvelteCheck(result, collector) {
       title: label,
       lineRefs: issue.lineRefs,
       evidence: {
-        command: commandForDomain(result.domain, 'npm run check'),
+        command: commandForDomain(result.domain, 'pnpm run check'),
         summary: `${issue.level} en ${summarizeLineRefs(issue.lineRefs)} -> ${short(issue.message)}`,
       },
       evidenceTraces: [relativeToRepo(path.join(REPO_ROOT, result.stdoutPath))],
@@ -390,7 +390,7 @@ function parseSvelteCheck(result, collector) {
       impact: classification.impact,
       quickFix: classification.quickFix,
       properFix: classification.properFix,
-      closureTest: commandForDomain(result.domain, 'npm run check'),
+      closureTest: commandForDomain(result.domain, 'pnpm run check'),
       tags: [issue.code].filter(Boolean),
     });
   }
@@ -436,7 +436,7 @@ function parseEslint(result, collector) {
         title: `${issue.ruleId}: ${issue.message}`,
         lineRefs: issue.lineRefs,
         evidence: {
-          command: 'cd webos && npm run lint -- --format json',
+          command: 'cd webos && pnpm run lint -- --format json',
           summary: `${issue.ruleId} en ${summarizeLineRefs(issue.lineRefs)} (${issue.lineRefs.length} ocurrencia(s))`,
         },
         evidenceTraces: [relativeToRepo(path.join(REPO_ROOT, result.stdoutPath))],
@@ -446,7 +446,7 @@ function parseEslint(result, collector) {
           : 'mantiene deuda real de lint y reduce la capacidad del gate para detectar regresiones nuevas.',
         quickFix: ruleFix.quickFix,
         properFix: ruleFix.properFix,
-        closureTest: 'cd webos && npm run lint -- --format json',
+        closureTest: 'cd webos && pnpm run lint -- --format json',
         tags: [issue.ruleId],
       });
     }
@@ -513,8 +513,8 @@ function parseTypeScript(result, collector) {
       lineRefs: issue.lineRefs,
       evidence: {
         command: result.id === 'webos_tsc_node'
-          ? 'cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false'
-          : `cd ${result.domain} && npx tsc --noEmit --pretty false`,
+          ? 'cd webos && pnpm exec tsc -p tsconfig.node.json --noEmit --pretty false'
+          : `cd ${result.domain} && pnpm exec tsc --noEmit --pretty false`,
         summary: `${issue.code} en ${summarizeLineRefs(issue.lineRefs)} -> ${short(issue.message)}`,
       },
       evidenceTraces: [relativeToRepo(path.join(REPO_ROOT, result.stdoutPath))],
@@ -523,8 +523,8 @@ function parseTypeScript(result, collector) {
       quickFix: suggestion.quickFix,
       properFix: suggestion.properFix,
       closureTest: result.id === 'webos_tsc_node'
-        ? 'cd webos && npx tsc -p tsconfig.node.json --noEmit --pretty false'
-        : `cd ${result.domain} && npx tsc --noEmit --pretty false`,
+        ? 'cd webos && pnpm exec tsc -p tsconfig.node.json --noEmit --pretty false'
+        : `cd ${result.domain} && pnpm exec tsc --noEmit --pretty false`,
       tags: [issue.code],
     });
   }
@@ -557,7 +557,7 @@ function parseNpmAudit(result, collector) {
       path: packagePath,
       title: `${dependency}: ${vulnerability.severity} vulnerability`,
       evidence: {
-        command: commandForDomain(result.domain, 'npm audit --audit-level=high --json'),
+        command: commandForDomain(result.domain, 'pnpm audit --audit-level=high --json'),
         summary: `${dependency} -> ${vulnerability.severity}; fixAvailable=${String(Boolean(vulnerability.fixAvailable))}; via=${via.join(', ') || 'n/a'}`,
       },
       evidenceTraces: [relativeToRepo(path.join(REPO_ROOT, result.stdoutPath))],
@@ -565,7 +565,7 @@ function parseNpmAudit(result, collector) {
       impact: 'mantiene exposición supply-chain y bloquea sign-off enterprise mientras el gate de seguridad siga rojo.',
       quickFix: `Actualizar ${dependency} o la cadena transitiva hasta una versión parchada y regenerar lockfile.`,
       properFix: 'Cerrar la CVE con actualización compatible, validar regresión y mantener el audit en verde en CI.',
-      closureTest: commandForDomain(result.domain, 'npm audit --audit-level=high --json'),
+      closureTest: commandForDomain(result.domain, 'pnpm audit --audit-level=high --json'),
       tags: [dependency, vulnerability.severity],
     });
   }
@@ -765,7 +765,7 @@ function parsePlaywright(result, collector) {
       path: `${result.domain}/e2e`,
       title: `${result.label} falla sin spec claramente identificable`,
       evidence: {
-        command: commandForDomain(result.domain, 'npx playwright test --reporter=line'),
+        command: commandForDomain(result.domain, 'pnpm exec playwright test --reporter=line'),
         summary: `status=${result.status}; revisar stdout/stderr capturados`,
       },
       evidenceTraces: [
@@ -776,7 +776,7 @@ function parsePlaywright(result, collector) {
       impact: 'bloquea release readiness de extremo a extremo y deja flujos críticos sin validación automatizada fiable.',
       quickFix: 'Revisar el primer fallo real, estabilizar selector/orden/expectativa y rerun con retries 0.',
       properFix: 'Rehacer los asserts para que midan comportamiento observable estable y no detalles frágiles del DOM.',
-      closureTest: commandForDomain(result.domain, 'npx playwright test --reporter=line'),
+      closureTest: commandForDomain(result.domain, 'pnpm exec playwright test --reporter=line'),
     });
     return;
   }
@@ -790,7 +790,7 @@ function parsePlaywright(result, collector) {
       path: spec,
       title: `E2E roto en ${path.basename(spec)}`,
       evidence: {
-        command: commandForDomain(result.domain, 'npx playwright test --reporter=line'),
+        command: commandForDomain(result.domain, 'pnpm exec playwright test --reporter=line'),
         summary: `${spec} aparece en la salida de fallo de Playwright`,
       },
       evidenceTraces: [
@@ -801,7 +801,7 @@ function parsePlaywright(result, collector) {
       impact: 'rompe cobertura de flujo crítico y mantiene un release blocker visible en la suite E2E.',
       quickFix: 'Corregir la expectativa/fixture del spec y reejecutar el suite con retries 0.',
       properFix: 'Hacer el test resistente a orden, estado visual y timing no determinista del flujo real.',
-      closureTest: commandForDomain(result.domain, 'npx playwright test --reporter=line'),
+      closureTest: commandForDomain(result.domain, 'pnpm exec playwright test --reporter=line'),
     });
   }
 }
@@ -825,8 +825,8 @@ function parseVitestFailures(result, collector) {
       title: `${result.label} falla`,
       evidence: {
         command: result.domain === 'webos'
-          ? 'cd webos && npm run test:run -- --reporter=dot'
-          : 'cd agent-lab && npm test -- --reporter=dot',
+          ? 'cd webos && pnpm run test:run -- --reporter=dot'
+          : 'cd agent-lab && pnpm test -- --reporter=dot',
         summary: `status=${result.status}; revisar artefactos de salida`,
       },
       evidenceTraces: [
@@ -838,8 +838,8 @@ function parseVitestFailures(result, collector) {
       quickFix: 'Aislar el primer test roto y corregir el contrato o fixture que falla.',
       properFix: 'Cubrir la causa raíz con characterization test y eliminar el flake o drift de contrato.',
       closureTest: result.domain === 'webos'
-        ? 'cd webos && npm run test:run -- --reporter=dot'
-        : 'cd agent-lab && npm test -- --reporter=dot',
+        ? 'cd webos && pnpm run test:run -- --reporter=dot'
+        : 'cd agent-lab && pnpm test -- --reporter=dot',
     });
     return;
   }
@@ -854,8 +854,8 @@ function parseVitestFailures(result, collector) {
       title: `Test roto en ${path.basename(filePath)}`,
       evidence: {
         command: result.domain === 'webos'
-          ? 'cd webos && npm run test:run -- --reporter=dot'
-          : 'cd agent-lab && npm test -- --reporter=dot',
+          ? 'cd webos && pnpm run test:run -- --reporter=dot'
+          : 'cd agent-lab && pnpm test -- --reporter=dot',
         summary: `${filePath} aparece en la salida de fallo de Vitest`,
       },
       evidenceTraces: [
@@ -867,8 +867,8 @@ function parseVitestFailures(result, collector) {
       quickFix: 'Corregir el primer assertion roto y volver a ejecutar el archivo afectado.',
       properFix: 'Reparar la causa raíz y reforzar el contrato que debería haberla prevenido.',
       closureTest: result.domain === 'webos'
-        ? 'cd webos && npm run test:run -- --reporter=dot'
-        : 'cd agent-lab && npm test -- --reporter=dot',
+        ? 'cd webos && pnpm run test:run -- --reporter=dot'
+        : 'cd agent-lab && pnpm test -- --reporter=dot',
     });
   }
 }
@@ -895,7 +895,7 @@ async function scanWorkflowGaps(collector) {
     '.github/workflows/test-strategy.yml',
   ];
 
-  if (!/npm run lint\b/.test(combined)) {
+  if (!/pnpm run lint\b/.test(combined)) {
     collector.addFinding({
       domain: 'root',
       type: 'ci',
@@ -905,13 +905,13 @@ async function scanWorkflowGaps(collector) {
       title: 'WebOS lint no está enforced en CI',
       evidence: {
         command: 'static workflow scan',
-        summary: 'No existe ningún paso que ejecute `cd webos && npm run lint` en los workflows principales.',
+        summary: 'No existe ningún paso que ejecute `cd webos && pnpm run lint` en los workflows principales.',
       },
       sourceArtifacts: workflowPaths,
       impact: 'permite que la deuda real de lint siga creciendo sin gate automático y reduce honestidad de calidad.',
-      quickFix: 'Añadir un job o step explícito para `webos npm run lint` y hacerlo bloquear el gate principal.',
+      quickFix: 'Añadir un job o step explícito para `webos pnpm run lint` y hacerlo bloquear el gate principal.',
       properFix: 'Integrar lint como gate canónico en CI y alinear documentación, backlog y umbral de tolerancia a cero.',
-      closureTest: 'GitHub Actions ejecuta y aprueba `cd webos && npm run lint`',
+      closureTest: 'GitHub Actions ejecuta y aprueba `cd webos && pnpm run lint`',
     });
   }
 
@@ -929,9 +929,9 @@ async function scanWorkflowGaps(collector) {
       },
       sourceArtifacts: workflowPaths,
       impact: 'deja un release blocker fuera de la verdad de CI y permite regresiones de extremo a extremo sin señal automática.',
-      quickFix: 'Añadir job dedicado de `cd agent-lab && npx playwright test` al gate principal.',
+      quickFix: 'Añadir job dedicado de `cd agent-lab && pnpm exec playwright test` al gate principal.',
       properFix: 'Mantener `agent-lab` E2E como gate blocking con reportes, retries 0 y quarantine separada si hiciera falta.',
-      closureTest: 'GitHub Actions ejecuta y aprueba `cd agent-lab && npx playwright test`',
+      closureTest: 'GitHub Actions ejecuta y aprueba `cd agent-lab && pnpm exec playwright test`',
     });
   }
 
@@ -986,7 +986,7 @@ async function scanDocsDrift(collector, commandResults) {
 
   if (
     playbook.includes('LINT+BUILD+SMOKE+UNIT+UNIT critical modules+E2E+VISUAL+CONTRACT+A11Y+LOG+SMOKE-POST+SBOM')
-    && (!/npm run lint\b/.test(combinedWorkflow) || !/sbom|syft|cdxgen/i.test(combinedWorkflow))
+    && (!/pnpm run lint\b/.test(combinedWorkflow) || !/sbom|syft|cdxgen/i.test(combinedWorkflow))
   ) {
     collector.addFinding({
       domain: '.claude',
@@ -1029,7 +1029,7 @@ async function scanDocsDrift(collector, commandResults) {
       impact: 'mantiene drift documental menor y resta precisión a la fotografía ejecutiva del dossier.',
       quickFix: 'Actualizar el README con el warning count fresco o convertir ese dato en generado.',
       properFix: 'Renderizar el snapshot del dossier desde la evidencia más reciente para evitar desajustes manuales.',
-      closureTest: 'README y `webos npm run check` muestran el mismo snapshot',
+      closureTest: 'README y `webos pnpm run check` muestran el mismo snapshot',
     });
   }
 }
@@ -1152,7 +1152,7 @@ async function scanWebosBundleBudget(collector, commandResults) {
       path: 'webos/dist/assets',
       title: 'Bundle budget de WebOS excedido',
       evidence: {
-        command: 'cd webos && npm run build',
+        command: 'cd webos && pnpm run build',
         summary: `totalJs=${totalJs} bytes; oversized=${oversized.map((file) => `${file.name}:${file.size}`).join(', ') || 'none'}`,
       },
       sourceArtifacts: ['webos/dist/assets'],

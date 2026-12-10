@@ -63,7 +63,7 @@ interface RawRedisClient {
 
 /**
  * Production Redis client wrapper.
- * Uses redis package (must be installed: npm install redis)
+ * Uses redis package (must be installed: declare redis in this package (MAIS-0.2))
  * Implements atomic counter increment with Lua scripting.
  */
 export class RedisClientImpl implements RedisClient {
@@ -83,7 +83,7 @@ export class RedisClientImpl implements RedisClient {
     try {
       // Dynamic import to allow mock in tests.
       // @ts-ignore -- redis is an optional runtime dependency; types not installed.
-      // Install with: npm install redis @types/redis (optional for production use)
+      // Install with the workspace lockfile; redis is a declared dependency
       const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => unknown };
 
       const options: Record<string, unknown> = {

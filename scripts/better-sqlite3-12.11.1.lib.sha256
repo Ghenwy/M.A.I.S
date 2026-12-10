@@ -1,0 +1,21 @@
+# better-sqlite3 12.11.1 — sha256 de lib/*.js (todos los JS que se cargan).
+# Generado desde el paquete instalado con el pnpm-lock.yaml actual
+# (sha256 4bfe6b546567fd5a1bb94fa3b212976a504a05ab7ed3911b6bb683547655e685).
+# Formato: <sha256>  <ruta relativa al paquete>
+#
+# Cualquier fichero de más, de menos o con hash distinto se rechaza en ejecución
+# (C12) y en scripts/check-better-sqlite3.mjs.
+#
+02ea23bdd23d7ac5de0675a2f32fc686e76d5c6a32bd3e3891f360e72e07f61f  lib/database.js
+82db11c4ee43a41d859988c5db42c3771dff565371f94bacbd1e4d8d6ceb47cd  lib/index.js
+e9f74eb919ec93fe089c95ddf25a98f1f631c80418fa34fb2346ca1bc29f1b82  lib/methods/aggregate.js
+ea29d34992bb02e006d0fdeda9675ac5d2bb227aaf57468decd997e9fc9c7dbf  lib/methods/backup.js
+f431d49303b8bbdc044b1f1b455bdad21fc9b74b007de0acb22f08f25b4febd3  lib/methods/function.js
+4975a78daee850adee62ba98719d0f223819a0ec135a07c0e302994bd8dbff61  lib/methods/inspect.js
+8b1c54475bd4340b15e25c50d53d06308be65f8f919ecbe4aa9d285ca859ad5a  lib/methods/pragma.js
+7a10ee5c2735384b7f0c361811bc6d017db29f62b203fd3c68a35f667e2c2605  lib/methods/serialize.js
+97c42d9ded1aa96c7d916b5b92f96b4e59581d50eaf629cd2c7afb78ff26a9ea  lib/methods/table.js
+bc8624a3ef689d8f78e5669020ad121e17acbc93b1d5ee5afe26860b1084c66c  lib/methods/transaction.js
+a150a6271d23f4e5f8953b129f370ff096c7cdc4b812afbf080a6cf4ab741bcf  lib/methods/wrappers.js
+2582d61c27680dead168543f392eb102be621dfbef282a4ca4c7c21aa5e7c75d  lib/sqlite-error.js
+92b2e39e2151b43a2252e10b6d6de876ecaf0008336a4fa1dfe1317b20f1916f  lib/util.js

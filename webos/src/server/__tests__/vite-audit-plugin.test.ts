@@ -311,7 +311,11 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
 
     if (upgradeListeners.length > 0) {
       // Simulate upgrade request for /api/audit/progress
-      const upgradeReq = { url: '/api/audit/progress', headers: {} };
+      const upgradeReq = {
+        url: '/api/audit/progress',
+        headers: { host: '127.0.0.1:5173', origin: 'http://127.0.0.1:5173' },
+        socket: { remoteAddress: '127.0.0.1', localPort: 5173 },
+      };
       const mockSocket = new EventEmitter();
       mockSocket.write = vi.fn();
       mockSocket.destroy = vi.fn();

@@ -1,26 +1,32 @@
 {
   "scripts": {
-    "build:webos": "cd webos && npm ci && npm run build",
+    "build:webos": "pnpm --filter ./webos run build",
     "test:core:auth-service": "vitest run --globals .claude/core/test/integration/auth-service.integration.test.js",
     "test:hygiene": "node scripts/framework-test-hygiene.mjs",
     "smoke:enterprise": "bash scripts/enterprise-final-smoke.sh",
-    "test": "cd webos && npm test",
+    "test": "pnpm --filter ./webos run test:run",
     "census:product:run": "node scripts/run-product-census.mjs",
     "census:product:normalize": "node scripts/normalize-findings.mjs",
     "census:product:render": "node scripts/render-product-census.mjs",
     "plan:remediation:sprints": "node scripts/render-remediation-sprints.mjs",
-    "census:product": "npm run census:product:run && npm run census:product:normalize && npm run census:product:render && npm run plan:remediation:sprints && node docs/audits/enterprise-repo/scripts/generate-index.mjs"
+    "census:product": "pnpm run census:product:run && pnpm run census:product:normalize && pnpm run census:product:render && pnpm run plan:remediation:sprints && node docs/audits/enterprise-repo/scripts/generate-index.mjs",
+    "check:node-pty": "node scripts/check-node-pty.mjs",
+    "check:better-sqlite3": "node scripts/check-better-sqlite3.mjs",
+    "test:check-better-sqlite3": "node --test scripts/__tests__/check-better-sqlite3.test.mjs",
+    "check:maisrag-skills": "node scripts/check-maisrag-skills.mjs",
+    "test:sdk-smoke": "node scripts/run-sdk-smoke.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.71",
+    "@anthropic-ai/claude-agent-sdk": "0.2.141",
     "@grammyjs/auto-retry": "2.0.2",
     "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
-    "better-sqlite3": "^12.6.2",
+    "better-sqlite3": "12.11.1",
     "glob": "^13.0.6",
     "grammy": "^1.41.1",
     "node-cron": "^4.2.1",
-    "pino": "10.3.1"
+    "pino": "10.3.1",
+    "zod": "^4.3.6"
   },
   "overrides": {
     "minimatch": "^10.2.1",
@@ -36,5 +42,9 @@
     "js-yaml": "^4.1.1",
     "jsdom": "^29.0.0",
     "vitest": "^4.1.0"
+  },
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24.11 <25"
   }
 }
