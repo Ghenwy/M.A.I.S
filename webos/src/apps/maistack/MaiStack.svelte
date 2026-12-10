@@ -66,6 +66,7 @@
     createForkTransition,
     type MaiStackTabTransition,
   } from './domain/tabs/MaiStackTabRuntime';
+  import { resolveForkAvailability } from './domain/tabs/ForkAvailability';
 
   interface Props {
     bus: EventBus;
@@ -134,6 +135,9 @@
   let chatError = $state<string | null>(null);
   let persistenceWarning = $state<string | null>(null);
   let loadingSession = $state(false);
+  const forkAvailability = $derived(
+    resolveForkAvailability({ tabCount: tabs.length, sessionLoading: loadingSession }),
+  );
   // P1-1: last successfully-staged message text, used by retryLastMessage() after connection loss.
   let lastSentText = $state<string | null>(null);
   const isConnectionLostError = $derived(chatError?.startsWith('CONNECTION_LOST:') ?? false);
@@ -699,6 +703,7 @@
     {sessions}
     {activeSessionId}
     onNewChat={handleNewChat}
+    sessionLoading={loadingSession}
     onLoadSession={handleLoadSession}
     onRenameSession={handleRenameSession}
     onToggleFavorite={handleToggleFavorite}
@@ -733,7 +738,8 @@
       <TabBar
         {tabs}
         {activeTabId}
-        canCreateFork={tabs.length < 3}
+        canCreateFork={forkAvailability.allowed}
+        forkHint={forkAvailability.hint}
         onCreateFork={handleCreateFork}
         onCloseTab={handleCloseTab}
         onActivateTab={handleActivateTab}

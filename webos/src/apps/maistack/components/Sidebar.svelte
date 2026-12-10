@@ -14,6 +14,7 @@
     sessions: SessionMeta[];
     activeSessionId: string | null;
     onNewChat: () => void;
+    sessionLoading?: boolean;
     onLoadSession: (sessionId: string) => void;
     onRenameSession?: (sessionId: string, newTitle: string) => void;
     onToggleFavorite?: (sessionId: string) => void;
@@ -30,6 +31,7 @@
     sessions,
     activeSessionId,
     onNewChat,
+    sessionLoading = false,
     onLoadSession,
     onRenameSession,
     onToggleFavorite,
@@ -203,6 +205,7 @@
       {sessions}
       {activeSessionId}
       {onNewChat}
+      {sessionLoading}
       {onLoadSession}
       {onRenameSession}
       {onToggleFavorite}

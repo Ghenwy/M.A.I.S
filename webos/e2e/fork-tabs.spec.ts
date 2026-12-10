@@ -371,4 +371,38 @@ test.describe('Fork Tabs — Error Paths', () => {
     await expect(page.getByText('Start a conversation')).toBeVisible();
     await expect(page.locator('.chat-panel-error[role="alert"], [data-testid="chat-error"]')).toHaveCount(0);
   });
+
+  // Regression for the intermittent failures of this suite in CI: a click that
+  // landed while a session was still being created or restored failed with
+  // NO_SESSION_TO_FORK ("Send a message first...") because the root tab had no
+  // session yet. The session write is held open here so the window is not a
+  // matter of timing.
+  test('should not offer fork or new chat while a session is still loading', async ({ page }) => {
+    const addBtn = page.locator('[aria-label="New fork tab"]');
+    const newChatBtn = page.locator('[aria-label="New chat"]');
+    await expect(newChatBtn).toBeEnabled({ timeout: 10_000 });
+
+    let releaseSessionWrite: () => void = () => {};
+    const sessionWriteGate = new Promise<void>((resolve) => {
+      releaseSessionWrite = resolve;
+    });
+    await page.route('**/api/fs/write', async (route) => {
+      const requestBody = route.request().postData() ?? '';
+      const isSessionFile = requestBody.includes('/maistack/sessions/');
+      if (isSessionFile) {
+        await sessionWriteGate;
+      }
+      await route.continue();
+    });
+
+    await newChatBtn.click();
+    await expect(addBtn).toBeDisabled();
+    await expect(newChatBtn).toBeDisabled();
+
+    releaseSessionWrite();
+    await expect(addBtn).toBeEnabled({ timeout: 10_000 });
+    await addBtn.click();
+    await expect(page.locator('[role="tab"]', { hasText: 'Fork 1' })).toBeVisible({ timeout: 5_000 });
+    await expect(page.locator('.chat-panel-error[role="alert"], [data-testid="chat-error"]')).toHaveCount(0);
+  });
 });

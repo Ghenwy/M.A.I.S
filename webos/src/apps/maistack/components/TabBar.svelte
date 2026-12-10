@@ -16,12 +16,14 @@
     tabs: TabInfo[];
     activeTabId: string;
     canCreateFork: boolean;
+    /** Tooltip of the add button; says why forking is unavailable when it is. */
+    forkHint: string;
     onCreateFork: () => void;
     onCloseTab: (tabId: string) => void;
     onActivateTab: (tabId: string) => void;
   }
 
-  const { tabs, activeTabId, canCreateFork, onCreateFork, onCloseTab, onActivateTab }: Props = $props();
+  const { tabs, activeTabId, canCreateFork, forkHint, onCreateFork, onCloseTab, onActivateTab }: Props = $props();
 
   function handleKeydown(e: KeyboardEvent, tabId: string): void {
     const idx = tabs.findIndex((t) => t.id === tabId);
@@ -80,7 +82,7 @@
       aria-disabled={!canCreateFork}
       disabled={!canCreateFork}
       onclick={onCreateFork}
-      title={canCreateFork ? 'Fork conversation (max 3 tabs)' : 'Maximum tabs reached (3)'}
+      title={forkHint}
     >+</button>
   </div>
 {:else}
@@ -90,7 +92,7 @@
     aria-disabled={!canCreateFork}
     disabled={!canCreateFork}
     onclick={onCreateFork}
-    title={canCreateFork ? 'Fork conversation (max 3 tabs)' : 'Maximum tabs reached (3)'}
+    title={forkHint}
   >+</button>
 {/if}
 

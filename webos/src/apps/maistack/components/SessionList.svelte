@@ -6,6 +6,8 @@
     sessions: SessionMeta[];
     activeSessionId: string | null;
     onNewChat: () => void;
+    /** True while a session is being created or restored: a click would be dropped. */
+    sessionLoading?: boolean;
     onLoadSession: (sessionId: string) => void;
     onRenameSession?: (sessionId: string, newTitle: string) => void;
     onToggleFavorite?: (sessionId: string) => void;
@@ -16,6 +18,7 @@
     sessions,
     activeSessionId,
     onNewChat,
+    sessionLoading = false,
     onLoadSession,
     onRenameSession,
     onToggleFavorite,
@@ -50,7 +53,13 @@
 </script>
 
 <div class="sidebar-chat-header">
-  <button class="sidebar-new-chat" onclick={onNewChat} aria-label="New chat">
+  <button
+    class="sidebar-new-chat"
+    onclick={onNewChat}
+    aria-label="New chat"
+    aria-disabled={sessionLoading}
+    disabled={sessionLoading}
+  >
     <svg
       viewBox="0 0 14 14"
       fill="none"
