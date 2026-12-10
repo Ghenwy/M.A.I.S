@@ -106,14 +106,17 @@ matter most for a first contribution:
 
 ## Commits
 
-Use the format `[scope] type: description`, for example:
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+`type(scope): description`, for example:
 
 ```
-[webos] fix: close the terminal session when the window is destroyed
-[framework] feat: add --json output to framework-health
+fix(webos): close the terminal session when the window is destroyed
+feat(framework): add --json output to framework-health
 ```
 
-Common types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`.
+Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build`, `ci`,
+`style`, `revert`. The scope is optional. You can check a message with
+`node .claude/core/scripts/changelog/commit-quality-gate.js .git/COMMIT_EDITMSG`.
 Keep one logical change per commit.
 
 ## Pull requests

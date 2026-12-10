@@ -49,6 +49,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One commit message format: Conventional Commits, `type(scope): description`. The root
+  `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
+  `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
+  for Conventional Commits.
 - Twelve skills have a short description that says what the skill does and when to use it
   (`changelog`, `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-context`,
   `mais-council`, `mais-deepresearch`, `mais-docs`, `mais-game-changing-features`,
