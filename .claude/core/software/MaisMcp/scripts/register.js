@@ -64,7 +64,7 @@ function registerMaisMcp() {
   let config = {};
   try {
     config = JSON.parse(fs.readFileSync(CLAUDE_JSON_PATH, 'utf8'));
-  } catch (_err) {}
+  } catch (_err) { /* missing or invalid ~/.claude.json: start from an empty config */ }
 
   if (!config.mcpServers) config.mcpServers = {};
 

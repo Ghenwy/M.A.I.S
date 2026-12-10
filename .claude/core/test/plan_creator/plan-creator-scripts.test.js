@@ -458,7 +458,7 @@ if (hasDagValidator) {
     fail(`DAG validator test error: ${e.message}`);
   } finally {
     // Cleanup
-    try { if (fs.existsSync(tempDagPath)) fs.unlinkSync(tempDagPath); } catch (e) {}
+    try { if (fs.existsSync(tempDagPath)) fs.unlinkSync(tempDagPath); } catch (e) { /* best-effort test cleanup */ }
   }
 } else {
   warn('TEST 11 skipped: dag-validator.js not found');
@@ -517,7 +517,7 @@ if (hasDagValidator) {
   } catch (e) {
     fail(`Cycle detection test error: ${e.message}`);
   } finally {
-    try { if (fs.existsSync(tempCyclePath)) fs.unlinkSync(tempCyclePath); } catch (e) {}
+    try { if (fs.existsSync(tempCyclePath)) fs.unlinkSync(tempCyclePath); } catch (e) { /* best-effort test cleanup */ }
   }
 } else {
   warn('TEST 12 skipped: dag-validator.js not found');
@@ -562,7 +562,7 @@ if (hasDagValidator) {
   } catch (e) {
     fail(`Missing dependency test error: ${e.message}`);
   } finally {
-    try { if (fs.existsSync(tempMissingPath)) fs.unlinkSync(tempMissingPath); } catch (e) {}
+    try { if (fs.existsSync(tempMissingPath)) fs.unlinkSync(tempMissingPath); } catch (e) { /* best-effort test cleanup */ }
   }
 } else {
   warn('TEST 13 skipped: dag-validator.js not found');
@@ -665,7 +665,7 @@ if (hasDagValidator) {
       fail(`Progress with phases test error: ${e.message}`);
     }
   } finally {
-    try { if (fs.existsSync(tempPhasesPath)) fs.unlinkSync(tempPhasesPath); } catch (e) {}
+    try { if (fs.existsSync(tempPhasesPath)) fs.unlinkSync(tempPhasesPath); } catch (e) { /* best-effort test cleanup */ }
   }
 } else {
   warn('TEST 15 skipped: dag-validator.js not found');

@@ -49,6 +49,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One commit message format: Conventional Commits, `type(scope): description`. The root
+  `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
+  `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
+  for Conventional Commits.
 - Twelve skills have a short description that says what the skill does and when to use it
   (`changelog`, `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-context`,
   `mais-council`, `mais-deepresearch`, `mais-docs`, `mais-game-changing-features`,
@@ -182,6 +186,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   them; they only understood a layout no writer produces, so every project looked unknown.
 - The `confidence-scorer` test suite no longer overwrites the real `agentMemory.json` and
   `frameworkMemory.json` with its fixtures; it runs against a temporary project.
+- The script registry no longer lists a test as covering a script just because the test contains
+  the script's bare name (any test with the word `build` or `generate` changed the registry and
+  broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads
+  it by module path, and the list is recomputed on every run.
+- `framework-health.js --check rules` reported 81 findings because the rules validator required
+  five metadata fields that no rule has and no script reads. It now requires `description` and
+  validates the optional fields only when present.
 
 ### Removed
 

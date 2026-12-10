@@ -11,7 +11,7 @@ const {
   validateProducedGateResult,
   readAuditCounts
 } = require('../../scripts/hardening/framework-health');
-const { buildPortfolioReferences } = require('../../scripts/hardening/policy-portfolio');
+const { buildPortfolioReferences, testMentionsScript } = require('../../scripts/hardening/policy-portfolio');
 
 let testsRun = 0;
 let testsFailed = 0;
@@ -118,19 +118,27 @@ runTest('readAuditCounts rejects null and non-object payloads', () => {
   assert(arrayResult.ok === false, 'An array must be rejected');
 });
 
-runTest('buildPortfolioReferences drops carried references to deleted files', () => {
+runTest('buildPortfolioReferences recomputes tests and drops carried consumers of deleted files', () => {
   const script = { path: 'scripts/a.js', direct_references: [], imported_by: [] };
   const existingEntry = {
-    tests: ['test/kept.test.js', 'test/deleted.test.js'],
+    tests: ['test/stale.test.js'],
     consumers: ['scripts/kept-consumer.js', 'scripts/deleted-consumer.js']
   };
-  const existingFiles = new Set(['test/kept.test.js', 'scripts/kept-consumer.js']);
+  const existingFiles = new Set(['test/stale.test.js', 'scripts/kept-consumer.js']);
   const referenceExists = (reference) => existingFiles.has(reference);
-  const result = buildPortfolioReferences(script, existingEntry, new Map(), referenceExists);
-  assert(result.tests.length === 1, 'Only the test that still exists should remain');
-  assert(result.tests[0] === 'test/kept.test.js', 'Should keep the existing test reference');
+  const testReferenceMap = new Map([['scripts/a.js', new Set(['test/current.test.js'])]]);
+  const result = buildPortfolioReferences(script, existingEntry, testReferenceMap, referenceExists);
+  assert(result.tests.join(',') === 'test/current.test.js', 'Tests must come from the current tree only');
   assert(result.consumers.length === 1, 'Only the consumer that still exists should remain');
   assert(result.consumers[0] === 'scripts/kept-consumer.js', 'Should keep the existing consumer reference');
+});
+
+runTest('testMentionsScript needs the file name or a module path, not a bare word', () => {
+  const scriptPath = '.claude/core/scripts/assets/build.js';
+  assert(testMentionsScript("it('should build the slug')", scriptPath) === false, 'A bare word must not count');
+  assert(testMentionsScript("node assets/build.js --all", scriptPath) === true, 'The file name counts');
+  assert(testMentionsScript("require('../../scripts/assets/build')", scriptPath) === true, 'A module path counts');
+  assert(testMentionsScript('see .claude/core/scripts/assets/build.js', scriptPath) === true, 'The full path counts');
 });
 
 runTest('buildPortfolioReferences keeps references found in the current tree', () => {

@@ -80,7 +80,7 @@
 - Auto-commit after every verified change set: 2+ files, feature complete, or bug confirmed fixed
 - Local only — push only when user explicitly requests it, never proactively
 - `CHANGELOG.md` is written by hand: add an entry under `[Unreleased]` for user-facing changes. NEVER overwrite it with generated output
-- Commit message format: `[scope] action: description` — no vague "fix" or "update" messages
+- Commit message format: Conventional Commits, `type(scope): description` (types: feat, fix, refactor, docs, test, chore, perf, build, ci, style, revert) — no vague "fix" or "update" messages
 
 ## Security (SEC-TOKEN-001)
 - NEVER print, log, or display tokens, PATs, API keys, or credentials — anywhere, ever

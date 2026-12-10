@@ -52,7 +52,7 @@ function readState() {
     if (fs.existsSync(STATE_FILE)) {
       return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
     }
-  } catch {}
+  } catch { /* unreadable state file: start from defaults */ }
   return {
     session_id:             null,
     today_date:             null,
@@ -66,7 +66,7 @@ function writeState(state) {
   try {
     fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
     fs.writeFileSync(STATE_FILE, JSON.stringify(state), 'utf8');
-  } catch {}
+  } catch { /* the status line must never fail because its state cannot be saved */ }
 }
 
 // ─── Stdin reader ─────────────────────────────────────────────────────────────
