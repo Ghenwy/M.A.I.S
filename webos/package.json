@@ -18,6 +18,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:coverage:server": "COVERAGE_SCOPE=server vitest run src/server --coverage",
     "test:e2e:repeat": "pnpm exec playwright test --repeat-each=3",
     "test:mutation": "stryker run"
   },

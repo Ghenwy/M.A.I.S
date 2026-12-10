@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T21:52:45.439Z",
-  "checksum": "cf7a0a5eaf48d601abe64b42951c6dc7b92f31fd7ba6593fd458e0ab4405f6be",
+  "generated_at": "2026-12-11T00:43:11.850Z",
+  "checksum": "c4deed97a9535f573f6e31a50457860e3b9f6c18629a7e6151fce81d7c06b07a",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T21:52:45.433Z",
+    "updated_at": "2026-12-11T00:43:11.843Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1428,7 +1428,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 273
+        "age_days": 274
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-autopilot.js",
@@ -1564,7 +1564,7 @@
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 273
+        "age_days": 274
       },
       {
         "path": ".claude/core/scripts/hardening/drift-detector.js",
@@ -1577,7 +1577,8 @@
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "tests": [
-          ".claude/core/test/hardening/hardening-scripts.test.js"
+          ".claude/core/test/hardening/hardening-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -1609,7 +1610,8 @@
         ],
         "tests": [
           ".claude/core/test/hardening/gate-contracts.test.js",
-          ".claude/core/test/hardening/hardening-scripts.test.js"
+          ".claude/core/test/hardening/hardening-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -1780,7 +1782,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/hardening/hardening-scripts.test.js"
+          ".claude/core/test/hardening/hardening-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -2135,7 +2138,8 @@
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
         "tests": [
-          ".claude/core/test/hardening/hardening-scripts.test.js"
+          ".claude/core/test/hardening/hardening-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -2523,7 +2527,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/notifications/notification-config.js",
@@ -3085,7 +3089,7 @@
         "imported_by": [
           ".claude/core/scripts/plan-mode/agent-ranker.js"
         ],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -3208,7 +3212,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
@@ -3964,6 +3968,7 @@
           ".claude/commands/mais_prd_gen.md"
         ],
         "tests": [
+          ".claude/core/test/hardening/stdout-json-contract.test.js",
           ".claude/core/test/prd_gen/prd-gen-scripts.test.js",
           ".claude/core/test/scope/scope.test.js",
           ".claude/core/test/scripts/scripts.test.js",
@@ -3992,7 +3997,8 @@
           ".claude/commands/mais_analyst_debug.md"
         ],
         "tests": [
-          ".claude/core/test/analyst/analyst-scripts.test.js"
+          ".claude/core/test/analyst/analyst-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4016,7 +4022,8 @@
           ".claude/commands/mais_analyst_debug.md"
         ],
         "tests": [
-          ".claude/core/test/analyst/analyst-scripts.test.js"
+          ".claude/core/test/analyst/analyst-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4040,7 +4047,8 @@
           ".claude/commands/mais_analyst_debug.md"
         ],
         "tests": [
-          ".claude/core/test/analyst/analyst-scripts.test.js"
+          ".claude/core/test/analyst/analyst-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4064,7 +4072,8 @@
           ".claude/commands/mais_analyst_debug.md"
         ],
         "tests": [
-          ".claude/core/test/analyst/analyst-scripts.test.js"
+          ".claude/core/test/analyst/analyst-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4088,7 +4097,9 @@
           ".claude/commands/mais_council.md",
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -4112,7 +4123,8 @@
           ".claude/commands/mais_dev_team.md"
         ],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4136,7 +4148,8 @@
           ".claude/commands/mais_dev_team.md"
         ],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4160,7 +4173,8 @@
           ".claude/commands/mais_dev_team.md"
         ],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4182,7 +4196,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -4202,7 +4217,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -4224,7 +4240,8 @@
           ".claude/commands/mais_dev_team.md"
         ],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4248,7 +4265,8 @@
           ".claude/commands/mais_dev_team.md"
         ],
         "tests": [
-          ".claude/core/test/dev_team/dev-team-scripts.test.js"
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4270,7 +4288,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/executor/executor-scripts.test.js"
+          ".claude/core/test/executor/executor-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -4290,7 +4309,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/executor/executor-scripts.test.js"
+          ".claude/core/test/executor/executor-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -4336,7 +4356,8 @@
           ".claude/commands/mais_executor.md"
         ],
         "tests": [
-          ".claude/core/test/executor/executor-scripts.test.js"
+          ".claude/core/test/executor/executor-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4360,7 +4381,8 @@
           ".claude/commands/mais_fixer.md"
         ],
         "tests": [
-          ".claude/core/test/fixer/fixer-scripts.test.js"
+          ".claude/core/test/fixer/fixer-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4384,7 +4406,8 @@
           ".claude/commands/mais_fixer.md"
         ],
         "tests": [
-          ".claude/core/test/fixer/fixer-scripts.test.js"
+          ".claude/core/test/fixer/fixer-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4432,7 +4455,8 @@
           ".claude/commands/mais_fixer.md"
         ],
         "tests": [
-          ".claude/core/test/fixer/fixer-scripts.test.js"
+          ".claude/core/test/fixer/fixer-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4531,6 +4555,7 @@
           ".claude/commands/mais_plan_creator_atdd.md"
         ],
         "tests": [
+          ".claude/core/test/hardening/stdout-json-contract.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js"
         ],
         "implementation_status": "implemented",
@@ -4558,6 +4583,7 @@
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
           ".claude/core/test/fixer/fixer-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js",
           ".claude/core/test/prd_gen/prd-gen-scripts.test.js"
         ],
         "implementation_status": "implemented",
@@ -4606,6 +4632,7 @@
           ".claude/commands/mais_prd_gen.md"
         ],
         "tests": [
+          ".claude/core/test/hardening/stdout-json-contract.test.js",
           ".claude/core/test/prd_gen/prd-gen-scripts.test.js"
         ],
         "implementation_status": "implemented",
@@ -4814,7 +4841,7 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 257
+        "age_days": 258
       },
       {
         "path": ".claude/core/scripts/shared/arg-parser.js",
@@ -6065,7 +6092,7 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
@@ -6091,7 +6118,7 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
@@ -6297,7 +6324,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 12
+        "age_days": 13
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-store.js",
@@ -6325,7 +6352,7 @@
           ".claude/core/scripts/token-audit/trends/trends-api.js",
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
-        "age_days": 12
+        "age_days": 13
       },
       {
         "path": ".claude/core/scripts/toon/toon-manager.js",
