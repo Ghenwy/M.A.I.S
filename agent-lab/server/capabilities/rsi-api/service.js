@@ -1,7 +1,7 @@
-import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { loadRsiDiagnosis, loadRsiHistory, loadTrendSessions } from '../history-repository/service.js';
 import { runNodeScript } from '../../runtime.js';
+import { resolveBudgetUsd, spawnClaudeStream } from '../../../claude-runner.js';
 
 export function getHistoryTrends() {
   const sessions = loadTrendSessions();
@@ -65,12 +65,14 @@ export function startRsiRun(runtime, eventsGateway, terminalGateway, mode, agent
 
     const promptTemplate = runtime.readTextFile(promptPath) ?? 'Diagnose MAIS+ agents.';
     const fullPrompt = `${promptTemplate}\n\nSTATIC DIAGNOSIS:\n${staticDiag}`;
-    const child = spawn(runtime.claudeBin, [
-      '-p', fullPrompt,
-      '--allowed-tools', 'Read,Write',
-      '--output-format', 'stream-json',
-      '--verbose',
-    ], { cwd: runtime.projectRoot, env: runtime.cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawnClaudeStream({
+      claudeBin: runtime.claudeBin,
+      prompt: fullPrompt,
+      allowedTools: ['Read', 'Write'],
+      cwd: runtime.projectRoot,
+      env: runtime.cleanEnv,
+      maxBudgetUsd: resolveBudgetUsd(runtime.cleanEnv),
+    });
 
     terminalGateway.broadcastTerminal('\r\n[DIAGNOSE] Claude diagnosis started...\r\n');
     eventsGateway.streamToTerminalAndParseIter(child, false);
@@ -90,12 +92,14 @@ export function startRsiRun(runtime, eventsGateway, terminalGateway, mode, agent
     target_agent: agent || null,
   })}`;
 
-  const child = spawn(runtime.claudeBin, [
-    '-p', fullPrompt,
-    '--allowed-tools', 'Read,Edit,Write,Bash',
-    '--output-format', 'stream-json',
-    '--verbose',
-  ], { cwd: runtime.projectRoot, env: runtime.cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawnClaudeStream({
+    claudeBin: runtime.claudeBin,
+    prompt: fullPrompt,
+    allowedTools: ['Read', 'Edit', 'Write', 'Bash'],
+    cwd: runtime.projectRoot,
+    env: runtime.cleanEnv,
+    maxBudgetUsd: resolveBudgetUsd(runtime.cleanEnv),
+  });
 
   terminalGateway.broadcastTerminal('\r\n[RSI] Claude RSI cycle started...\r\n');
   eventsGateway.streamToTerminalAndParseIter(child, false);

@@ -22,7 +22,8 @@ import {
   computeGrade,
   findDocScore,
   isHarnessFailure,
-  resolveReportMode
+  resolveReportMode,
+  totalCost
 } from './benchmark-scoring.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -129,6 +130,8 @@ async function main() {
   }
 
   results.mode = resolveReportMode(results.agents);
+  const rowCosts = results.agents.map((row) => row.cost_usd);
+  results.total_cost_usd = totalCost(rowCosts);
 
   const reportPath = resolve(REPORTS_DIR, 'eval-real-benchmark.json');
   writeVersionedJsonFile(reportPath, results, {

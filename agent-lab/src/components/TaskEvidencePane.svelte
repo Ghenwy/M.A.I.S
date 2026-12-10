@@ -24,6 +24,12 @@
   function scoreText(value: number | null): string {
     return value === null ? 'n/a' : String(value);
   }
+
+  function costText(value: number | null | undefined): string | null {
+    if (value === null || value === undefined) return null;
+    const amount = value.toFixed(4);
+    return `USD ${amount}`;
+  }
 </script>
 
 <div class="panel task-pane" data-testid="task-evidence">
@@ -97,6 +103,9 @@
 
     <div class="evidence-footer">
       <span class="elapsed">{taskScore.task_evidence.elapsed_ms}ms</span>
+      {#if costText(taskScore.cost_usd) !== null}
+        <span class="elapsed" data-testid="task-cost">{costText(taskScore.cost_usd)}</span>
+      {/if}
     </div>
   {:else}
     <div class="empty" data-testid="task-evidence-empty">Run REAL BENCH to view task evidence</div>

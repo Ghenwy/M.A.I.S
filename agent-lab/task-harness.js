@@ -1,14 +1,13 @@
-import { spawnSync } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { resolveClaudeBin } from './server/claude-bin.js';
-import { classifyHarnessResult } from './benchmark-scoring.js';
+import { harnessUnavailable, toHarnessResult } from './benchmark-scoring.js';
+import { DEFAULT_TIMEOUT_MS, resolveBudgetUsd, runClaudeJson } from './claude-runner.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const CLAUDE_BIN = resolveClaudeBin();
-const TIMEOUT_MS = 90_000;
 
 // Walk up to project root
 let projectRoot = __dirname;
@@ -22,26 +21,16 @@ while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
  *
  * @param {string} agentName - Agent frontmatter name (e.g., 'mais_back_worker_one')
  * @param {string} taskPrompt - Task description
- * @returns {{output: string, elapsed_ms: number, exit_code: number, error: string|null}}
+ * @returns {{output: string, elapsed_ms: number, exit_code: number, error: string|null, cost_usd: number|null, num_turns: number|null}}
  */
 export function runTask(agentName, taskPrompt) {
   if (!existsSync(CLAUDE_BIN)) {
-    return {
-      output: '',
-      elapsed_ms: 0,
-      exit_code: 127,
-      error: 'HARNESS_UNAVAILABLE: claude binary not found'
-    };
+    return harnessUnavailable('claude binary not found', 127);
   }
 
   const agentPath = resolve(projectRoot, '.claude', 'agents', `${agentName}.md`);
   if (!existsSync(agentPath)) {
-    return {
-      output: '',
-      elapsed_ms: 0,
-      exit_code: 1,
-      error: `HARNESS_UNAVAILABLE: agent file not found ${agentPath}`
-    };
+    return harnessUnavailable(`agent file not found ${agentPath}`, 1);
   }
 
   const raw = readFileSync(agentPath, 'utf8');
@@ -54,20 +43,18 @@ export function runTask(agentName, taskPrompt) {
   // Strip CLAUDECODE so child process can spawn
   const { CLAUDECODE: _CC, ...cleanEnv } = process.env;
 
-  const t0 = Date.now();
-  const result = spawnSync(CLAUDE_BIN, ['-p', fullPrompt, '--output-format', 'text'], {
-    encoding: 'utf8',
-    timeout: TIMEOUT_MS,
+  const run = runClaudeJson({
+    claudeBin: CLAUDE_BIN,
+    prompt: fullPrompt,
     cwd: projectRoot,
     env: cleanEnv,
-    maxBuffer: 4 * 1024 * 1024
+    timeoutMs: DEFAULT_TIMEOUT_MS,
+    maxBudgetUsd: resolveBudgetUsd(cleanEnv)
   });
 
-  const elapsed_ms = Date.now() - t0;
-
-  // A non-zero exit (e.g. not signed in) or empty output is a harness failure,
-  // never an agent answer to be scored.
-  return classifyHarnessResult(result, elapsed_ms, TIMEOUT_MS);
+  // An error result (e.g. not signed in), a timeout or an empty answer is a
+  // harness failure, never an agent answer to be scored.
+  return toHarnessResult(run);
 }
 
 // CLI: node task-harness.js --agent mais_back_worker_one --task "..."
