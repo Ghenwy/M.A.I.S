@@ -11,7 +11,7 @@
 | Component | Source | Poll interval | Notes |
 |-----------|--------|---------------|-------|
 | VitalsBar | `GET /api/system/metrics` | 3s (MetricsService) | CPU, RAM, disk — always live |
-| ChangelogWidget | `CHANGELOG.md` | 90s | Real git history |
+| ChangelogWidget | `CHANGELOG.md` | 90s | Shows a fixture: the parser expects commit lines and the hand-written changelog has none |
 | FileAgeWidget | `GET /api/token/file-ages` | 90s | Real file timestamps |
 | GithubPanel | GitHub API | On-demand (user action) | CI, PRs, issues, DORA |
 | TelegramPanel | `settings.local.json` + `bot-audit.jsonl` | On-demand | Bot daemon status |

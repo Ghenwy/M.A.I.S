@@ -126,8 +126,8 @@ IF MCP tool NOT available:
 - **Priority**: MCP tools ALWAYS preferred over equivalent Bash/Read operations when connected.
 
 ## 5. Changelog Reference
-- **Changelog**: `.claude/CHANGELOG.md` - Framework change history
-- **Generate**: `node .claude/core/scripts/changelog/generate.js`
+- **Changelog**: `CHANGELOG.md` (repository root) - hand-written, per version, Keep a Changelog format
+- **Activity report** (not versioned): `node .claude/core/scripts/changelog/generate.js`
 
 ---
 

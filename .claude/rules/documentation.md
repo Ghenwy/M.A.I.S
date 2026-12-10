@@ -24,8 +24,9 @@ description: Documentation rules for language selection, ASCII 7-bit operational
 - Include: context, decision, consequences, alternatives considered.
 
 ## Changelog
-- Generate before each release: node .claude/core/scripts/changelog/generate.js
-- Follow Conventional Commits: feat/fix/chore/refactor/test/docs.
+- CHANGELOG.md (repository root) is hand-written: Keep a Changelog format, one section per version.
+- Git activity report (not versioned): node .claude/core/scripts/changelog/generate.js
+- Commits follow Conventional Commits: feat/fix/chore/refactor/test/docs.
 - Breaking changes: document in CHANGELOG with migration guide.
 
 ## API Contracts

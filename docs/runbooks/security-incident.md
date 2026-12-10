@@ -89,14 +89,14 @@ npm run test:run
 **Action**: Record the security fix in CHANGELOG with vulnerability ID.
 
 ```bash
-node .claude/core/scripts/changelog/generate.js
-git add CHANGELOG.md package.json package-lock.json
+# Add the entry by hand under "## [Unreleased]" > "### Security" in CHANGELOG.md
+git add CHANGELOG.md package.json pnpm-lock.yaml
 git commit -m "fix(security): patch <vulnerability-id> in <package>"
 ```
 
 **Expected**: CHANGELOG updated with fix entry. Commit message references vulnerability ID.
 
-**On Failure**: If changelog generation fails, manually add entry to CHANGELOG.md following Conventional Commits format. If commit fails due to hook, investigate hook output and resolve before committing.
+**On Failure**: If commit fails due to hook, investigate hook output and resolve before committing.
 
 ---
 

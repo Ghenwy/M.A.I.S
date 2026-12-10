@@ -192,7 +192,7 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev s
 
 **Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 
-**Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](CHANGELOG.md).
+**Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](../CHANGELOG.md).
 
 ---
 *MAIS+ Framework v10.3.2*

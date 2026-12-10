@@ -4,7 +4,9 @@ description: "Generate and maintain changelogs automatically from git history wi
 ---
 # Changelog Generator v3.1 - MAIS+ Framework
 
-Skill que genera y mantiene el changelog del framework automaticamente desde git log con capacidades avanzadas.
+Skill que mantiene `CHANGELOG.md` (raiz del repo, escrito a mano por version, formato Keep a Changelog) y genera informes de actividad desde git log.
+
+**Regla**: `CHANGELOG.md` nunca se sobrescribe con salida generada. Cada cambio visible para el usuario anade su entrada bajo `## [Unreleased]` (Added, Changed, Fixed, Removed, Security) en el mismo PR. `generate.js` escribe solo el informe de actividad.
 
 ## Triggers
 
@@ -23,17 +25,17 @@ Constraints
 - Respetar convenciones de commit
 
 ## Outputs
-- `.claude/CHANGELOG.md`
+- `CHANGELOG.md` (raiz): entradas escritas a mano bajo `## [Unreleased]`
+- `.claude/Framework/reports/changelog/activity-report.md`: informe generado, no versionado
 - `release-notes.md` (si se solicita)
 
 ## Error Codes
 - `CHANGELOG-NO-COMMITS`: No hay commits en el rango
 - `CHANGELOG-FORMAT-FAIL`: Formato de salida invalido
-- `CHANGELOG-HOOK-MISSING`: Hook no instalado
 
 ## Que hace?
 
-Genera changelog acumulativo desde git log con tres zonas de detalle:
+El informe de actividad se genera desde git log con tres zonas de detalle:
 1. **Ultimos 7 dias** - Detalle completo (commit por commit)
 2. **Ultimo mes** - Resumen medio (agrupado por dia)
 3. **Historial** - Resumen minimo (agrupado por mes)
@@ -53,7 +55,7 @@ Genera changelog acumulativo desde git log con tres zonas de detalle:
 
 ## Uso
 
-### Generar changelog:
+### Generar el informe de actividad:
 ```bash
 node .claude/core/scripts/changelog/generate.js
 ```
@@ -77,13 +79,7 @@ node .claude/core/scripts/changelog/generate.js --author=Chema
 
 ### Quality Gate (validacion de commits):
 ```bash
-# Instalar hook
-node .claude/core/scripts/changelog/install-hook.js
-
-# Desinstalar hook
-node .claude/core/scripts/changelog/install-hook.js -u
-
-# Validar manualmente
+# Validar un mensaje de commit
 node .claude/core/scripts/changelog/commit-quality-gate.js .git/COMMIT_EDITMSG
 ```
 
@@ -99,7 +95,7 @@ node .claude/core/scripts/changelog/release-notes.js --from=v1.0.0 --to=HEAD
 node .claude/core/scripts/changelog/release-notes.js --last-tag --format=json
 ```
 
-## Formato de salida estandar
+## Formato del informe de actividad
 
 ```markdown
 +----------------------------------------------------------------------------
@@ -148,24 +144,22 @@ El quality gate valida:
 
 ## Scripts incluidos
 
-| Script | Proposito | Lineas |
-|--------|-----------|--------|
-| `common.js` | Modulo comun (git, parsing, validation) | ~300 |
-| `generate.js` | Generador principal de changelog | ~450 |
-| `commit-quality-gate.js` | Validador de mensajes de commit | ~60 |
-| `install-hook.js` | Instalador/desinstalador de hook | ~80 |
-| `release-notes.js` | Generador de release notes | ~180 |
+| Script | Proposito |
+|--------|-----------|
+| `common.js` | Modulo comun (git, parsing, validation) |
+| `generate.js` | Informe de actividad desde git log |
+| `commit-quality-gate.js` | Validador de mensajes de commit |
+| `release-notes.js` | Generador de release notes |
 
-**Total: ~1070 lineas** (JavaScript puro, sin dependencias)
+JavaScript puro, sin dependencias.
 
 ## Ruta de scripts
 
 ```
 .claude/core/scripts/changelog/
 ├── common.js              # Funciones compartidas
-├── generate.js            # Generador principal
+├── generate.js            # Informe de actividad
 ├── commit-quality-gate.js # Validador
-├── install-hook.js        # Instalador de hooks
 └── release-notes.js       # Generador de release notes
 ```
 
@@ -173,7 +167,7 @@ El quality gate valida:
 1. Collect git history for the target range.
 2. Normalize entries and group by type.
 3. Apply filters, limits, and formatting rules.
-4. Update changelog file in place.
+4. Write the activity report. Add CHANGELOG.md entries by hand under `## [Unreleased]`.
 5. Validate line limits and quality gates.
 
 ---

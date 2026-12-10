@@ -30,7 +30,7 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   |-- scope-matrix.md    # PoC/MVP/MVP+/Production/Enterprise
 |-- scripts/
 |   |-- build/             # agent-indexer.js
-|   |-- changelog/         # generate.js, common.js, install-hook.js
+|   |-- changelog/         # generate.js, common.js, release-notes.js
 |   |-- a11y/              # a11y-quick-checks.js
 |   |-- executor/          # tui-dashboard.js, launch-tui.sh, launch-tui.ps1
 |   |-- legion/            # sync-legion-agents.js
@@ -173,9 +173,8 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 | Script | Purpose |
 |--------|---------|
-| `changelog/generate.js` | Generate changelog from git |
+| `changelog/generate.js` | Git activity report (not versioned; CHANGELOG.md is hand-written) |
 | `changelog/common.js` | Shared functions (git, parsing) |
-| `changelog/install-hook.js` | Install git commit hook |
 | `changelog/release-notes.js` | Generate release notes |
 | `changelog/commit-quality-gate.js` | Validate commit messages |
 

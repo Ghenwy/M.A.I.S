@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T00:16:40.333Z",
-  "checksum": "927c2dc6586a8ee3db164c11d96be9f1b5b88a93c1fb1447071eb194f185e42f",
+  "generated_at": "2026-12-10T01:57:16.743Z",
+  "checksum": "39595d0cc97af6cbad345305a56274f70ace758baf31f3050d8cff4ec841a47c",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T00:16:40.326Z",
+    "updated_at": "2026-12-10T01:57:16.736Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -359,7 +359,7 @@
           ".claude/core/test/build/skills-indexer.test.js"
         ],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
@@ -494,51 +494,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/changelog/install-hook.js",
-        "owner": "mais_ops_docs_one",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/changelog/changelog.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/changelog/install-pre-push-hook.js",
-        "owner": "mais_ops_docs_one",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/changelog/install-hook.js"
-        ],
-        "tests": [
-          ".claude/core/test/changelog/changelog.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/changelog/install-hook.js"
-        ],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/changelog/release-notes.js",
@@ -1892,7 +1848,7 @@
           ".github/workflows/test.yml"
         ],
         "imported_by": [],
-        "age_days": 271
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/gate-runner.js",
@@ -2221,7 +2177,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "age_days": 271
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/release-gate.js",
@@ -2980,7 +2936,7 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 275
+        "age_days": 12
       },
       {
         "path": ".claude/core/scripts/notifications/telegram-adapter.js",
@@ -5418,7 +5374,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 258
+        "age_days": 259
       },
       {
         "path": ".claude/core/scripts/setup/mcp-setup.js",
@@ -5487,7 +5443,7 @@
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 278
+        "age_days": 279
       },
       {
         "path": ".claude/core/scripts/shared/batch-runner.js",
@@ -7366,7 +7322,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 275
+        "age_days": 12
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-store.js",
@@ -7397,7 +7353,7 @@
           ".claude/core/scripts/token-audit/trends/trends-api.js",
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
-        "age_days": 259
+        "age_days": 12
       },
       {
         "path": ".claude/core/scripts/toon/toon-manager.js",

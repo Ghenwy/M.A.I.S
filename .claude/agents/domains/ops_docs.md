@@ -32,7 +32,7 @@ refactor: restructura sin cambio funcional | test: tests | docs: documentacion
 - Scope: feat(auth): / fix(api): / chore(deps):
 
 ## CHANGELOG
-- Generar antes de cada release: node .claude/core/scripts/changelog/generate.js
+- CHANGELOG.md (raiz) se escribe a mano por version (Keep a Changelog); generate.js solo da un informe de actividad
 - CHANGELOG.md vacio en releases: PROHIBIDO (AP-OPS-005 minor)
 - Incluir migration notes para breaking changes
 

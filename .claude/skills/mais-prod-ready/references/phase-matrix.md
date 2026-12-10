@@ -291,7 +291,7 @@ Verificar: runtime versions (Node/Python/DB), env vars presentes (no valores), f
 | Tools | `release-gate.js` / `dod-verify.js` / `generate.js` |
 | Gate | PASS obligatorio — BLOCK = deploy prohibido sin excepcion |
 
-Valida todo: todos los APs previos pasados, changelog generado (Conventional Commits), ADRs para decisiones significativas, no commented-out code en commits.
+Valida todo: todos los APs previos pasados, entrada en CHANGELOG.md para los cambios visibles, ADRs para decisiones significativas, no commented-out code en commits.
 
 ---
 

@@ -18,9 +18,47 @@ function testAsync(name, fn) {
 
     passed++;
   }).catch(e => {
-
+    process.stderr.write(`[FAIL] ${name}: ${e.message}\n`);
     failed++;
   });
+}
+
+const SEND_DEADLINE_MS = 5000;
+
+/**
+ * Builds a fetch double that answers each call with the next scripted outcome
+ * and records how many calls it received. No network involved.
+ * @param {Array<Error|{status: number, body: Object}>} outcomes
+ * @returns {{fetch: Function, calls: () => number}}
+ */
+function createScriptedFetch(outcomes) {
+  let callCount = 0;
+  const fetch = async () => {
+    const outcome = outcomes[Math.min(callCount, outcomes.length - 1)];
+    callCount++;
+    if (outcome instanceof Error) {
+      throw outcome;
+    }
+    const serializedBody = JSON.stringify(outcome.body);
+    const headers = { 'content-type': 'application/json' };
+    return new Response(serializedBody, { status: outcome.status, headers });
+  };
+  return { fetch, calls: () => callCount };
+}
+
+/**
+ * Resolves with the send() result, or rejects if send() is still pending
+ * after SEND_DEADLINE_MS (the adapter contract forbids hanging).
+ */
+function sendWithinDeadline(adapter, message) {
+  let deadlineHandle;
+  const deadline = new Promise((_, reject) => {
+    const deadlineError = new Error(`send() still pending after ${SEND_DEADLINE_MS}ms`);
+    deadlineHandle = setTimeout(() => reject(deadlineError), SEND_DEADLINE_MS);
+  });
+  const sendPromise = adapter.send(message);
+  const settled = Promise.race([sendPromise, deadline]);
+  return settled.finally(() => clearTimeout(deadlineHandle));
 }
 
 delete require.cache[adapterPath];
@@ -54,12 +92,39 @@ const { TelegramAdapter, ConsoleAdapter, FileAdapter } = require(adapterPath);
     assert.ok(last.msg, 'Missing msg field');
   });
 
-  // CONTRACT-003: TelegramAdapter with invalid token does not throw on send
-  await testAsync('CONTRACT-003: TelegramAdapter send() does not throw with bad token', async () => {
-    const adapter = new TelegramAdapter({ bot_token: 'INVALID_TOKEN', chat_id: '123' });
-    const result = await adapter.send('test');
-    // Should return false (failed) but not throw
-    assert.ok(result === false || result === true, 'Expected boolean return');
+  const telegramConfig = { bot_token: 'INVALID_TOKEN', chat_id: '123' };
+
+  // CONTRACT-003: a rejected token (401) is a failed delivery, not a throw
+  await testAsync('CONTRACT-003: TelegramAdapter send() returns false with bad token', async () => {
+    const unauthorized = { status: 401, body: { ok: false, error_code: 401, description: 'Unauthorized' } };
+    const scripted = createScriptedFetch([unauthorized]);
+    const adapter = new TelegramAdapter(telegramConfig, { fetch: scripted.fetch });
+    const result = await sendWithinDeadline(adapter, 'test');
+    assert.strictEqual(result, false, 'A 401 must be reported as a failed delivery');
+    assert.strictEqual(scripted.calls(), 1, 'A 401 must not be retried');
+  });
+
+  // CONTRACT-003: with Telegram unreachable, send() must settle instead of retrying forever
+  await testAsync('CONTRACT-003: TelegramAdapter send() returns false when the network is down', async () => {
+    const networkDown = new Error('connect ECONNREFUSED');
+    const scripted = createScriptedFetch([networkDown]);
+    const adapter = new TelegramAdapter(telegramConfig, { fetch: scripted.fetch });
+    const result = await sendWithinDeadline(adapter, 'test');
+    assert.strictEqual(result, false, 'A network failure must be reported as a failed delivery');
+    assert.strictEqual(scripted.calls(), 1, 'A network failure must not be retried: sendMessage is not idempotent');
+  });
+
+  // CONTRACT-003: a 429 is retried after the wait Telegram asks for
+  await testAsync('CONTRACT-003: TelegramAdapter send() retries a 429 and delivers', async () => {
+    const floodWaitBody = { ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 0 } };
+    const floodWait = { status: 429, body: floodWaitBody };
+    const sentMessage = { message_id: 1, date: 0, chat: { id: 123, type: 'private' } };
+    const delivered = { status: 200, body: { ok: true, result: sentMessage } };
+    const scripted = createScriptedFetch([floodWait, delivered]);
+    const adapter = new TelegramAdapter(telegramConfig, { fetch: scripted.fetch });
+    const result = await sendWithinDeadline(adapter, 'test');
+    assert.strictEqual(result, true, 'The message must be delivered on the retry');
+    assert.strictEqual(scripted.calls(), 2, 'Expected the original call plus one retry');
   });
 
   // CONTRACT-003: ConsoleAdapter.send() does not throw
