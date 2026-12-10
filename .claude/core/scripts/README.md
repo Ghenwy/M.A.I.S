@@ -11,7 +11,7 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 | Setup | 2 | Framework init, MCP config |
 | Hardening | 5 | Health, drift, hooks, usage audit, release gate |
 | Operativa | 6 | Memory, session analysis, auto-learn |
-| Changelog | 10 | Git hooks, release notes |
+| Changelog | 4 | Git activity report, release notes, commit quality gate |
 | Preflight | 6 | Validation, certificates |
 | Executor | 2 | TUI monitoring |
 | Dashboard | 5 | Web/TUI dashboard, metrics, SSE |
@@ -195,22 +195,23 @@ node status-line.js
 ## Changelog (changelog/)
 
 ### generate.js
-**Purpose**: Main changelog generator with multiple filters and formats.
+**Purpose**: Git activity report (commit by commit) with filters and formats. `CHANGELOG.md` at the
+repository root is written by hand; this script never writes to it.
 
 **Usage**:
 ```bash
-node generate.js                          # Generate standard changelog
+node generate.js                          # Report to the default path (gitignored)
 node generate.js --compact                # Compact format
-node generate.js --output=CHANGELOG.md    # Custom output file
+node generate.js --output=<file>          # Custom output file
 node generate.js --scope=feat             # Filter by commit type
 node generate.js --author="John"          # Filter by author
 node generate.js --component=api          # Filter by component
 node generate.js --since=2024-01-01       # Date range
 node generate.js --limit=50               # Limit commits
-node generate.js --windows-hook           # Windows compatibility mode
+node generate.js --help                   # Print usage, write nothing
 ```
 
-**Output**: Markdown changelog to `.claude/CHANGELOG.md` or specified file.
+**Output**: `.claude/Framework/reports/changelog/activity-report.md` or the specified file.
 
 **Features**: Zero dependencies, Windows compatible, FIFO 1000 lines, Conventional commits detection.
 
@@ -236,19 +237,6 @@ node release-notes.js --from=v1.0.0 --format=json --output=notes.json
 
 ---
 
-### install-hook.js
-**Purpose**: Installs/uninstalls commit-msg git hook for quality gate.
-
-**Usage**:
-```bash
-node install-hook.js      # Install
-node install-hook.js -u   # Uninstall
-```
-
-**Output**: Creates/removes `.git/hooks/commit-msg`.
-
----
-
 ### commit-quality-gate.js
 **Purpose**: Validates commit messages according to Conventional Commits standard.
 
@@ -267,65 +255,6 @@ node commit-quality-gate.js .git/COMMIT_EDITMSG
 | 4 | BODY_LINE_TOO_LONG |
 | 5 | FORBIDDEN_PATTERN |
 | 6 | EMPTY_COMMIT |
-
----
-
-### install-pre-push-hook.js
-**Purpose**: Installs cross-platform pre-push hook for auto-generating changelog.
-
-**Usage**:
-```bash
-node install-pre-push-hook.js      # Install
-node install-pre-push-hook.js -u   # Uninstall
-```
-
----
-
-### diagnose-hook.js
-**Purpose**: Troubleshoots why pre-push hook isn't running.
-
-**Usage**:
-```bash
-node diagnose-hook.js
-```
-
-**Output**: Diagnostic report with platform info, hook status, git config.
-
----
-
-### test-hook.js
-**Purpose**: Test suite for changelog auto-commit hook functionality.
-
-**Usage**:
-```bash
-node test-hook.js
-```
-
-**Output**: Test results with colored output.
-
----
-
-### test-hook-interactive.js
-**Purpose**: Simulates real hook execution without actual git push.
-
-**Usage**:
-```bash
-node test-hook-interactive.js
-```
-
-**Output**: Test results with [PASS]/[FAIL]/[INFO]/[WARN] indicators.
-
----
-
-### pre-push-wrapper.js
-**Purpose**: Manual pre-push check wrapper for Windows/Git GUI clients.
-
-**Usage**:
-```bash
-node pre-push-wrapper.js
-```
-
-**Output**: Interactive prompts with changelog changes.
 
 ---
 
@@ -939,7 +868,7 @@ P - Paths (ToT) | T - Tests        | S - Selection
 node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "status:ok" "<refs>" "<notes>"
 ```
 
-### Changelog Generation
+### Git Activity Report
 ```bash
 node .claude/core/scripts/changelog/generate.js --compact
 ```

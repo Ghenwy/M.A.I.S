@@ -20,7 +20,7 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
 
-  const CHANGELOG_PATH = `${getMaisRoot()}/.claude/CHANGELOG.md`;
+  const CHANGELOG_PATH = `${getMaisRoot()}/CHANGELOG.md`;
 
   const TYPE_COLOR: Record<string, string> = {
     feat: 'var(--mais-green)',

@@ -1,243 +1,232 @@
-+----------------------------------------------------------------------------------------------------------------------
-|                                                                                                                      
-|                                              CHANGELOG - MAIS+ FRAMEWORK                                               
-|                                                                                                                      
-|  Generated: 2026-03-30 15:39 UTC                                                                   Total Commits: 658  
-|                                                                                                                      
-+----------------------------------------------------------------------------------------------------------------------
+# Changelog
 
-[R] 658 commits | 219 features | 189 fixes | Last: 30 mar 2026
+All notable changes to M.A.I.S+ (MAIS+ Framework & Services) are documented in this file.
 
-+======================================================================================================================
-|
-|                         [LIGHTNING] VELOCITY & ACTIVITY METRICS                                                                             
-|
-+======================================================================================================================
-|
-|  [CHART] COMMITS BY PERIOD
-|
-|     Last 7d:    98 commits  (14.0/day)
-|     Last 30d:  555 commits  (18.5/day)
-|     Last 90d:  658 commits  (7.3/day)
-|
-+======================================================================================================================
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are the
+framework versions tagged in git (`vMAJOR.MINOR.PATCH`); the workspace packages (`webos`, `agent-lab`,
+`maisrag`, `.claude/core`) are not versioned separately.
 
-+----------------------------------------------------------------------------------------------------------------------
-|   [CAL] LATEST CHANGES - Last 7 Days
-+----------------------------------------------------------------------------------------------------------------------
-|
-|   [*] NEW (26)
-|   ------------------------------------------------------------------------
-|   [77f45378] 23/03 - feat(webos/maistack): SSE heartbeat + connection-loss detection + Retry (Sprint 4)
-|   [67b4b3f4] 23/03 - feat(webos/maistack): Sprint 5 — batch listing, GC, rate limiting, queue persistence
-|   [510fd680] 23/03 - feat(webos/maistack): Sprint 6 — lazy loading, CSS tokens, type safety, E2E unskip
-|   [b6350044] 23/03 - feat(logging): introduce centralized logger utility using Pino for structured logging
-|   [4e5415a8] 23/03 - feat(mais_start): Sprint 3+4 -- project analyzer, cascade checker tests, spec update
-|   [a6647c43] 23/03 - feat(webos-audit): wire scheduler timestamps + audit report endpoints (P2-1, P2-7)
-|   [a0be8aab] 23/03 - feat(webos-audit): P3 polish -- a11y + design tokens + tests + error boundaries
-|   [18e40b5e] 23/03 - feat: harden control planes and add audit dossier
-|   [c01dd5c8] 24/03 - feat(maistack): native plan mode + no-fork permission architecture
-|   [283395fe] 24/03 - feat(maistack/permissions): persist permissionMode to disk + E2E test suite
-|   [93863135] 24/03 - feat(maistack): update GLM model catalog to GLM-5-Turbo
-|   [f9bffbde] 24/03 - feat(setup): add pnpm workspace scaffolding to mais-start
-|   [68c96277] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
-|   [4f8e1c93] 25/03 - feat(mcp): add MaisMcp native server + mcp-rules + setup integration
-|   [1642433c] 25/03 - feat(maisrag): Sprint 1 Foundation CP-001 — hexagonal scaffold complete
-|   [a9aad16e] 25/03 - feat(maisrag): Sprint 2 CP-002 — 11 mechanical scripts + fixtures + 109 tests green
-|   [dac2448b] 25/03 - feat(maisrag): Sprint 3-5 CP-003..CP-007 -- agents, services, MCP integration
-|   [d914a6da] 25/03 - feat(maisrag): Sprint 6 CP-008 -- WebOS E2E smoke test green
-|   [f5dff269] 26/03 - feat(mais_start): add MaisRag detection and installation as official checker
-|   [4ef61163] 27/03 - feat(maisrag): Sprint 4 CP-009 -- MCP fast YAML lookup path for mais_rag_query
-|   [21b0e86a] 27/03 - feat(maistack): P0/P1 remediation — WCAG contrast, Anthropic proxy, CCN refactors
-|   [de7c7738] 27/03 - feat(maisrag): OPT-1+OPT-2+OPT-3+OPT-4 skill performance optimizations
-|   [0beee0f1] 27/03 - feat(maisrag): OPT-5+OPT-6 hybrid fast path -- MCP oracle + inline semantic ranking
-|   [e37c7793] 27/03 - feat(maisrag): add RAG-FIRST implicit trigger protocol
-|   [b99c228b] 30/03 - feat(maisstart): add post-init NOTICES block with restart reminder and RAG/MCP tips
-|   [d26d2282] 30/03 - feat(maisRag): complete MaisMcp audit remediation -- 5 sprints, 61 findings
-|
-|   [!] FIX (33)
-|   ------------------------------------------------------------------------
-|   [032f80bb] 23/03 - fix(webos): resolve 3 bugs in MaiStack git, CSRF token and shell policy
-|   [5e9e1644] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
-|   [84ad9941] 23/03 - fix(webos/maistack): session continuity deep stabilization (10 fixes)
-|   [661e3b54] 23/03 - fix(webos/maistack): resolve health panel display and silent persistence failures
-|   [77f9c626] 23/03 - fix(plan-mode): forbid ExitPlanMode in simulated plan mode
-|   [fea7bf3e] 23/03 - fix(webos-audit): declare activeRuns Map in vite-audit-plugin (P0-2)
-|   [8e59bbe0] 23/03 - fix(webos-audit): P0-1 browser-safe path + P0-3 RemediationPanel handlers
-|   [b26f1aa8] 23/03 - fix(webos-audit): scope CSRF compliance test to P1 targets and remove unused function
-|   [4007cb5d] 23/03 - fix(webos-audit): P1-6 Quality Tools + P1-7 div-by-zero + P1-8 Zod strict
-|   [a052d0a3] 24/03 - fix(claude): close sprint 1 and regenerate census
-|   [c370c3eb] 24/03 - fix(agent-lab): close sprint 2 and regenerate census
-|   [6ac3a284] 24/03 - fix(webos): restore sprint 3 typecheck baseline
-|   [a54a8495] 24/03 - fix(claude): Context Tree + Cascade integrity audit — Sprint 1 & 2
-|   [76d9be64] 24/03 - fix(webos): stabilize gates and ignore generated audit artifacts
-|   [2acb07b9] 24/03 - fix(webos): reduce sprint 6 backend lint debt
-|   [b2dc41d5] 24/03 - fix(webos): continue sprint 6 backend lint cleanup
-|   [72b2a58b] 24/03 - fix(webos): finish sprint 6 backend lint cleanup
-|   [a5bc5f8a] 24/03 - fix(webos): reduce sprint 7 idb adapter lint debt
-|   [f40f9ec0] 25/03 - fix(webos): finish sprint 8 and 9 quality cleanup
-|   [accfa6d6] 25/03 - fix(webos): add terminal fallback when node-pty is unavailable
-|   [89f09440] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001
-|   [0d69a9a6] 25/03 - fix(mcp): robustez en 4 tools + SEC-TOKEN-001 + cascade enhancements
-|   [d8b1e195] 26/03 - fix(maisrag): revert bad settings + refactor installer for non-TTY compatibility
-|   [1f855159] 27/03 - fix(maisrag): add restart required banner after agent installation
-|   [9eb5ff1f] 27/03 - fix(maisrag): auto-repair stale installs + fix AT-MCP-002 acceptance tests
-|   [e0283527] 27/03 - fix(maisrag): sync SKILL.md installed from source -- replace <<REMOVED>> with validate-fi...
-|   [3fe75074] 27/03 - fix(maisrag): correct release-gate adapter nested object parsing + E2E field name
-|   [3eef1dfc] 27/03 - fix(maisrag): Run-6 real benchmarks + BEN-001 rule + mapFinding path->file bug
-|   [b374fa9f] 27/03 - fix(mcp): install global wrapper at ~/.mais/mcp/server.js
-|   [fdee0291] 28/03 - fix(mcp): mcp-setup.js installs global wrapper instead of project path
-|   [e598dc04] 28/03 - fix(mcp): wrapper must call server.start() — require.main guard
-|   [662d473f] 28/03 - fix(maisrag): add mais_rag_query to CLAUDE.md tools list + gitignore MaisMcp cache
-|   [2cfe3384] 30/03 - fix(maisRag): apply missing validator.js audit fixes S1-11/S2-01/S2-04/S4-08
-|
-|   [?] REFACTOR (1)
-|   ------------------------------------------------------------------------
-|   [97ebfca3] 23/03 - refactor(webos-audit): P2 dead code removal + CSRF + LLM errors + memory leak
-|
-|   [#] DOCS (5)
-|   ------------------------------------------------------------------------
-|   [552ba420] 24/03 - docs(readme): full rewrite v10.3.2 — accurate counts, gamechanger systems
-|   [15330832] 24/03 - docs(readme): document cascade network, treegraph, and inventario systems
-|   [105418ed] 27/03 - docs(maisrag): add post-optimization real benchmark results to traceability doc
-|   [576c81b9] 27/03 - docs(maisrag): update test suite counts in benchmark (55u+16i+smoke PASS)
-|   [898279da] 30/03 - docs(maisrag): update MaisMcp README with global install, onboarding and discovery logic
-|
-|   [+] TEST (20)
-|   ------------------------------------------------------------------------
-|   [66647fa1] 24/03 - test(webos-audit): implement 6 happy path acceptance tests (ATDD)
-|   [d30c361c] 24/03 - test(webos): align github and token adapters with csrf
-|   [c7192d3a] 24/03 - test(webos): reduce sprint 7 ui lint debt
-|   [d8bb76dc] 24/03 - test(webos): reduce sprint 7 audit and github lint debt
-|   [eaee802c] 24/03 - test(webos): reduce sprint 7 shell lint debt
-|   [240c9df4] 24/03 - test(webos): reduce sprint 7 shell and utility lint debt
-|   [fc12ad35] 24/03 - test(webos): reduce sprint 7 wm lint debt
-|   [d31f42c2] 24/03 - test(webos): reduce sprint 7 uuid lint debt
-|   [74666b8c] 24/03 - test(webos): reduce sprint 7 session manager lint debt
-|   [b1043fd3] 24/03 - test(webos): reduce sprint 7 maistack lint debt
-|   [132f735d] 24/03 - test(webos): reduce sprint 7 file operations lint debt
-|   [b020648b] 24/03 - test(webos): reduce sprint 7 terminal, vfs, and wm lint debt
-|   [2f8957ff] 24/03 - test(webos): reduce sprint 7 project health lint debt
-|   [985f0850] 24/03 - test(webos): reduce sprint 7 services lint debt
-|   [8b64845c] 24/03 - test(webos): reduce sprint 7 dashboard and vfs lint debt
-|   [11b178a9] 24/03 - test(webos): reduce sprint 7 virtual filesystem lint debt
-|   [45f5e6fa] 24/03 - test(webos): reduce sprint 7 context and metrics lint debt
-|   [fd459b2f] 24/03 - test(webos): reduce sprint 7 shared helper lint debt
-|   [14233938] 24/03 - test(webos): cut sprint 7 lint debt to final 25
-|   [24f44fe1] 25/03 - test(webos): stabilize remaining e2e session and terminal specs
-|
-|   [^] PERF (1)
-|   ------------------------------------------------------------------------
-|   [0d60c5b6] 27/03 - perf(maisrag): CP-010 -- LRU cache + improved domain summaries
-|
-|   [~] CHORE (10)
-|   ------------------------------------------------------------------------
-|   [9e67ee31] 23/03 - chore(changelog): update CHANGELOG for Sprint 5-6 MaiStack hardening
-|   [e7190532] 24/03 - chore(claude): resync policy portfolio contracts
-|   [852694e5] 25/03 - chore(claude): resync policy portfolio contracts
-|   [fb2eccd9] 25/03 - chore(repo): close final census findings
-|   [dd7617ba] 25/03 - chore(repo): finalize changelogs and tab coverage
-|   [28d09216] 25/03 - chore(changelog): update CHANGELOG + skills index post mcpEvolution fixes
-|   [945c5ec7] 25/03 - chore(maisrag): update CHANGELOG, skills index + add PRD spec artifact
-|   [97ac3648] 27/03 - chore(maisrag): sync OPT-1..6 from installed to maisrag package source
-|   [adec1448] 30/03 - chore(maisRag): update CHANGELOG and skills index post-audit commit
-|   [c5a7b806] 30/03 - chore(maisRag): update framework CHANGELOG
-|
-|   [=] OTHER (2)
-|   ------------------------------------------------------------------------
-|   [251d36e8] 23/03 - fix
-|   [b55e6e70] 25/03 - Merge pull request #132 from Ghenwy/feature/fixes_y_mejoras
-+----------------------------------------------------------------------------------------------------------------------
+This file is written by hand. Add an entry under `[Unreleased]` in the same pull request as any change
+a user of the framework would notice. For a commit-by-commit activity report generated from git, run
+`node .claude/core/scripts/changelog/generate.js` (the report is not versioned).
 
-+----------------------------------------------------------------------------------------------------------------------
-|   [GRAPH] RECENT HISTORY - Last 30 Days
-+----------------------------------------------------------------------------------------------------------------------
-|   [CAL] Sun, Mar 22 - 1 commit(s)
-|       [*] NEW: 1
-|
-|   [CAL] Fri, Mar 13 - 21 commit(s)
-|       [*] NEW: 7
-|       [~] CHORE: 3
-|       [!] FIX: 9
-|       [=] OTHER: 2
-|
-|   [CAL] Thu, Mar 12 - 21 commit(s)
-|       [*] NEW: 15
-|       [!] FIX: 5
-|       [+] TEST: 1
-|
-|   [CAL] Wed, Mar 11 - 35 commit(s)
-|       [~] CHORE: 6
-|       [!] FIX: 13
-|       [*] NEW: 10
-|       [#] DOCS: 3
-|       [+] TEST: 1
-|       [=] OTHER: 2
-|
-|   [CAL] Tue, Mar 10 - 63 commit(s)
-|       [#] DOCS: 3
-|       [*] NEW: 23
-|       [!] FIX: 25
-|       [=] OTHER: 2
-|       [?] REFACTOR: 1
-|       [~] CHORE: 8
-|       [+] TEST: 1
-|
-|   [CAL] Mon, Mar 9 - 74 commit(s)
-|       [?] REFACTOR: 9
-|       [*] NEW: 23
-|       [~] CHORE: 15
-|       [!] FIX: 23
-|       [=] OTHER: 2
-|       [+] TEST: 2
-|
-|   [CAL] Sun, Mar 8 - 3 commit(s)
-|       [*] NEW: 2
-|       [!] FIX: 1
-|
-|   [CAL] Fri, Mar 6 - 44 commit(s)
-|       [!] FIX: 12
-|       [?] REFACTOR: 4
-|       [~] CHORE: 8
-|       [#] DOCS: 4
-|       [*] NEW: 14
-|       [+] TEST: 2
-|
-|   [CAL] Thu, Mar 5 - 41 commit(s)
-|       [*] NEW: 7
-|       [!] FIX: 13
-|       [~] CHORE: 10
-|       [=] OTHER: 3
-|       [#] DOCS: 5
-|       [+] TEST: 1
-|       [$] STYLE: 1
-|       [?] REFACTOR: 1
-|
-|   [CAL] Wed, Mar 4 - 57 commit(s)
-|       [!] FIX: 17
-|       [~] CHORE: 13
-|       [?] REFACTOR: 5
-|       [*] NEW: 17
-|       [=] OTHER: 1
-|       [#] DOCS: 4
-|
-+----------------------------------------------------------------------------------------------------------------------
+## [Unreleased]
 
-+----------------------------------------------------------------------------------------------------------------------
-|   [ARCHIVE] HISTORICAL ARCHIVE
-+----------------------------------------------------------------------------------------------------------------------
-|   [CAL] February 2026: 103 commits
-|       - Initial commit: Add Claude Code configuration
-|       - Rename skills with mais+ prefix
-|       - Clean duplicate content and fix frontmatter
-|       - Eliminar licencia y versión de los archivos SKILL.
-|       - Merge branch 'master' of https://github.com/Ghenwy
-|
-+----------------------------------------------------------------------------------------------------------------------
-+----------------------------------------------------------------------------------------------------------------------
-|
-|                                   Auto-generated from git log | Lines: 243/1000
-|
-|                                  *=NEW !=FIX ?=REFACTOR #=DOCS ~=CHORE ==OTHER ^=PERF
-|
-+----------------------------------------------------------------------------------------------------------------------
+Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
+
+### Added
+
+- **MaiStack**, an AI IDE chat inside WebOS: Claude and GLM providers, session manager with
+  continuity across reloads, SSE heartbeat with connection-loss detection and retry, batch
+  listing, rate limiting, queue persistence, native plan mode and permission modes persisted to
+  disk.
+- **MaisRag** (`maisrag/`): hierarchical YAML RAG index over source code, with the skills
+  `mais-rag-gen`, `mais-rag-use` and `mais-rag-health`, five `mais_rag_*` agents, an LRU cache and
+  the RAG-FIRST protocol in `.claude/rules/mcp-rules.md`.
+- **MaisMcp**, a native MCP server exposing memory search and write, health check, release gate,
+  context search, state sync, settings, agent lookup and `mais_rag_query`. It is installed as a
+  global wrapper at `~/.mais/mcp/server.js`.
+- Skills `mais-agent-studio` (create, correct, migrate and benchmark agents, with tier-aware
+  grading and a dashboard mode), `mais-agent-studiov2` (contract kernel, semantic linting,
+  learning loop) and `mais-docs`.
+- WebOS: Agent Studio panel, the `mais-audit` app (scheduler, report endpoints, remediation
+  panel) and a terminal fallback for when `node-pty` is not available.
+- Policy engine for framework scripts: `policy-portfolio-sync.js` keeps the script registry and
+  the deprecations ledger under `.claude/core/contracts/` in sync.
+- Centralized structured logger (`.claude/core/utils/logger.js`, Pino) writing to
+  `.claude/logs/mais-execution.log`.
+- `/mais_start`: project analyzer, cascade checker, pnpm workspace scaffolding, MaisRag detection
+  and a post-init notices block.
+- Permission rules contract for `settings.template.json`, with tests for the rules, the template
+  and a model of the command matcher (including a differential fuzz test against bash).
+- Integrity checks for native modules: `pnpm run check:better-sqlite3` and
+  `pnpm run check:node-pty`.
+- `SECURITY.md` with private vulnerability reporting, and a `NOTICE` file with the attribution
+  that redistributions must keep.
+
+### Changed
+
+- **License: the proprietary license is replaced by Apache-2.0.**
+- **The repository is now a single pnpm workspace** (pnpm 12.23.0, Node.js >= 24.11) with one
+  `pnpm-lock.yaml`. npm and the per-package `package-lock.json` files are no longer used:
+  install with `pnpm install` from the repository root.
+- Agents: all agents migrated to the skeleton format, and agent validation now uses token
+  budgets per tier instead of line counts.
+- Output Filter: the PreToolUse hook is a passthrough that always answers `{}`, so it never
+  approves or rewrites a command. The filter catalog no longer matches commands that write or
+  reach the network (`gh`, `npx` and `curl` catalogs are empty).
+- `framework-health.js`: the security gate runs `pnpm audit` and fails closed when it cannot read
+  the vulnerability counts.
+- Dependencies: vitest 4 and zod 4 across the workspace, sharp 0.35 in `.claude/core`.
+- WebOS: TypeScript strict fixes across the code base and a lint-debt cleanup.
+- CI: WebOS E2E runs on `ubuntu-24.04`; the framework test jobs enable unprivileged user
+  namespaces, which the Output Filter suite needs for its isolated environment.
+- `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
+- Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
+  activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
+
+### Fixed
+
+- CI on `master`: framework suites and WebOS E2E tests that failed on a clean checkout (fixed
+  paths, optional files that do not exist after a clone, a test runner that ignored
+  `--suite=<name>`).
+- The script registry no longer depends on the local, gitignored `settings.local.json`, so
+  `policy-portfolio-sync.js --check` gives the same result on every machine.
+- Framework tests no longer rewrite tracked files (`CHANGELOG.md`, `.claude/core/index/skills.json`).
+- `changelog/generate.js --help` overwrote both changelog files instead of printing usage.
+- MaiStack: session continuity, health panel display, silent persistence failures, CSRF token
+  handling and shell policy.
+- MaisMcp: the global wrapper did not start the server; `mcp-setup.js` installed a project path
+  instead of the wrapper.
+- MaisRag: stale installs are repaired automatically; release-gate adapter parsing.
+- WebOS: CORS port mismatch, hardcoded `localhost` in the Memory Explorer and WCAG contrast
+  issues in MaiStack.
+- GitHub Actions workflows that referenced scripts that no longer existed.
+
+### Removed
+
+- `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
+  `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a
+  generated changelog automatically.
+- npm lockfiles and npm `overrides` (replaced by the pnpm workspace).
+- WebOS dead code: unused manifests, widgets, the legacy text terminal and seed scripts.
+- The `dependency-review` workflow.
+
+### Security
+
+- Agent Lab server (HF-SEC-2b-01b): listens only on `127.0.0.1`, requires the exact `Host` on
+  every route, and accepts privileged requests only with the exact `Origin` or a local token.
+  `X-Forwarded-For` is not trusted, and `AGENT_LAB_ALLOWED_ORIGINS` only accepts loopback origins
+  with a port. The environment passed to Agent Lab shell processes is filtered with an
+  allowlist and a denylist.
+- WebOS (W.1.0a): exact `Origin` check on the terminal and audit WebSockets, canonical `/api`
+  routes, and a documented local token that is kept out of Playwright traces and test results.
+- The Output Filter test suite aborts when credentials are present in the environment.
+- Dependency advisories closed: `vite`, `dompurify`, `ws`, `cross-spawn` and `qs`. `pnpm audit`
+  reports no critical or high vulnerabilities as of 2026-12-10.
+- `trivy-action` pinned to a commit SHA.
+- Internal infrastructure details removed from the GitHub playbook and from the git history.
+  **The history was rewritten on 2026-12-09 and every commit hash changed: clones and forks
+  made before that date must be cloned again.**
+
+## [10.3.2] - 2026-03-11
+
+### Added
+
+- **WebOS** (`webos/`): a desktop-in-browser environment built with Vite, TypeScript and
+  Svelte 5. Window manager with snap zones, virtual file system with server-backed storage,
+  EventBus IPC, and the apps Terminal (xterm.js with a `node-pty` PTY), Editor, File Explorer,
+  Image Viewer, Calculator, System Monitor and Preferences. Launched with `/mais_webOS`.
+- **MAIS dashboard** app in WebOS: plan list, agent roster and benchmark panel, memory
+  explorer, CleanCode panel and a GitHub panel (CI runs, issues, DORA metrics, analytics
+  export).
+- **Agent hierarchy v2.1**: 34 agents in four tiers (Challenger, Masters, Diamonds, Emeralds)
+  with an escalation matrix, replacing the v1 agents.
+- **Agent Lab** (`agent-lab/`): RSI loop, eval engine, benchmark runner, task harness, pipeline
+  history and a PTY terminal, with a Playwright E2E suite.
+- **Rules engine**: domain rule files under `.claude/rules/` (behaviour, security, frontend,
+  backend, QA testing, documentation, playbooks, actualization) and the hard rule
+  SEC-TOKEN-001 against exposing tokens.
+- GitHub integration: modular CLI (`github-actions.js`) with issue, PR, release, workflow and
+  analytics commands, PR checklist, reusable workflow generator, issue templates, a health
+  workflow, an auto-labeler and status badges.
+- Design system: `tokens.json` as source of truth with a token build, a Svelte 5 icon
+  library and an asset optimization pipeline (SVGO and sharp).
+- Commands `/mais_token_audit` and `/mais_webOS`, and an AI provider switcher between Claude
+  and GLM.
+- Plan mode: confidence badge, progress bar and an autonomy engine.
+- Skill `mais-gitlab-actions` with a GitLab API playbook, and the `framework-context-sync`
+  playbook.
+- Cascade: the context tree navigation map is injected into the agent context by a hook.
+- `/mais_start`: health score, self-healing, diagnose and repair modes, and a setup wizard.
+- CleanCode gate with per-function cyclomatic complexity and silent-catch detection.
+- Prompt library expanded, including the WebOS design specification and the forensic audit
+  prompts.
+- Status line with progress bar, token usage, cache efficiency and git status.
+
+### Changed
+
+- Agent specifications and framework documentation translated from Spanish to English.
+- Shared scripts refactored: oversized modules split, cyclomatic complexity reduced, settings
+  accessor and Pino logging introduced.
+- Brandbook restructured, with a catalog of pre-built components for AI agents.
+- GitHub playbook condensed and verified against the real CI.
+
+### Fixed
+
+- Explicit timeouts on HTTP calls, `spawnSync`/`execSync` and the Telegram Bot API client.
+- Test suites that depended on the local environment (hardcoded `/tmp`, missing IPC directory,
+  CI clock skew).
+- CJS scripts under `.claude/` failing inside ESM host projects.
+- Cascade audit findings: line drift, scoring coverage and keyword gaps.
+
+### Removed
+
+- The v1 notification stack and unused shared utilities.
+- Orphan scripts and auto-generated runtime artifacts that were tracked by mistake.
+
+### Security
+
+- XSS fixes in the WebOS window manager, top panel and search overlay.
+
+## [10.2.1] - 2026-02-27
+
+### Added
+
+- **Telegram notifications**: one-way notifications from Claude Code lifecycle hooks
+  (SubagentStart/Stop, TaskCompleted, SessionStart/End).
+- **Telegram control**: bidirectional bridge between Telegram and Claude through the Agent SDK
+  (`sdk-bridge.js`, `bot-daemon.js`), a gateway that shares one session across Telegram and
+  HTTP, session handoff between the CLI and Telegram (SH-001), and the `mais-telegram` skill.
+- Rule for dispatching heavy commands through the Agent tool to stay within output token
+  limits.
+
+### Fixed
+
+- Findings from the post-implementation audits of the notification bot and of Telegram
+  control, including a rate limiter crash.
+- `/mais_executor`: missing frontmatter and execution directive.
+
+### Security
+
+- Telegram gateway: HTTP API hardening, input sanitization, file permissions, tmux target
+  validation, log rotation and a path traversal fix.
+
+## [10.1.1] - 2026-02-26
+
+### Added
+
+- Auto-commit rule for verified change sets.
+- Hard rules HR-PRD-001 to HR-PRD-004 for the PRD generator output format.
+- Context tree audit v2: routing and a navigation index for the Claude Cascade, which now
+  includes the Templates module.
+
+### Changed
+
+- Prompt library reorganized into `generation/` and `operational/` domains.
+
+### Fixed
+
+- `/mais_prd_gen`: execution directive that prevents bypassing agent routing.
+
+## [10.1.0] - 2026-02-25
+
+First tagged version of the framework.
+
+### Added
+
+- Claude Code configuration under `.claude/`: agents, commands, skills, rules and templates,
+  documented through cascading `CLAUDE.md` files.
+- CleanCode profiles and the Scope Matrix (PoC, MVP, MVP+, Production, Enterprise).
+- Three-tier memory bank (`agentMemory`, `frameworkMemory`, `maisMemory`) with session
+  analysis.
+- Agent preflight centralized in a SubagentStart hook, with mandatory validation gates.
+- Planning and execution commands with ATDD templates, QA gates and a TUI dashboard.
+- Changelog scripts, brand assets (`assetsGraficos`) and the first README.
+- Temporary files centralized in `.claude/Framework/temp/`.
+
+[Unreleased]: https://github.com/Ghenwy/M.A.I.S/compare/v10.3.2...HEAD
+[10.3.2]: https://github.com/Ghenwy/M.A.I.S/compare/v10.2.1...v10.3.2
+[10.2.1]: https://github.com/Ghenwy/M.A.I.S/compare/v10.1.1...v10.2.1
+[10.1.1]: https://github.com/Ghenwy/M.A.I.S/compare/v10.1.0...v10.1.1
+[10.1.0]: https://github.com/Ghenwy/M.A.I.S/releases/tag/v10.1.0

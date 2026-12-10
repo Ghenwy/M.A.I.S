@@ -94,14 +94,13 @@ npm run test:run
 **Action**: Commit fix following Conventional Commits format and trigger CI.
 
 ```bash
-node .claude/core/scripts/changelog/generate.js
 git add <fixed-files>
 git commit -m "fix(tests): <description>"
 ```
 
 **Expected**: Clean commit. CI re-run passes all tests.
 
-**On Failure**: If pre-commit hook fails, investigate hook output. If changelog generation fails, check `node .claude/core/scripts/changelog/generate.js --help`. If CI still fails after fix, check for environment-specific differences in CI config.
+**On Failure**: If pre-commit hook fails, investigate hook output. If CI still fails after fix, check for environment-specific differences in CI config.
 
 ---
 

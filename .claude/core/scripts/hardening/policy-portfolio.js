@@ -310,7 +310,7 @@ function deriveDeprecationsLedger(portfolio) {
       replacement_path: entry.replacement || entry.path,
       introduced_at: entry.deprecated_at || generatedAt,
       remove_after: entry.remove_after || addHours(generatedAt, 24 * 30),
-      changelog_ref: '.claude/CHANGELOG.md',
+      changelog_ref: 'CHANGELOG.md',
       backward_compatibility_test: entry.compatibility_test || null
     }));
 

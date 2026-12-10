@@ -300,11 +300,10 @@ Gates: 0 divergencias criticas documentadas sin justificacion. Feature flags sta
 ```bash
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
 node .claude/core/scripts/script_council/dod-verify.js --scope=production --output=json
-node .claude/core/scripts/changelog/generate.js
 # Compliance evidence (si framework SOC2/ISO27001/GDPR requerido):
 # /mais-security-tools --tool=generateComplianceEvidence --root=<target>
 ```
-Gates: PASS obligatorio. BLOCK = deploy prohibido hasta resolver. Changelog generado. ADRs completos.
+Gates: PASS obligatorio. BLOCK = deploy prohibido hasta resolver. CHANGELOG.md con la entrada de la version (escrito a mano). ADRs completos.
 
 ---
 

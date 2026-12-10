@@ -49,7 +49,7 @@ Guardar en: `.claude/Framework/reports/quality-pipeline/<YYYYMMDD-HHmm>-PROD-REA
 | F12 | Performance | MVP+ | PASS / BLOCK / RGAP | k6-results.json | P95=87ms, err<0.1% |
 | F13 | A11y | MVP+ | PASS / BLOCK | axe-report.json | 0 AA violations |
 | F14 | Env Parity | Prod | PASS / BLOCK / RGAP | env-diff.txt | 0 critical divergences |
-| F15 | Release Gate | MVP+ | PASS / BLOCK | release-gate exit=0 | Changelog generated |
+| F15 | Release Gate | MVP+ | PASS / BLOCK | release-gate exit=0 | CHANGELOG.md entry written |
 | F16 | Post-Deploy | Prod | PASS / BLOCK / PENDING | smoke-results.json | Execute after deploy |
 | F17 | Observability | Entpr | PASS / SKIP / RGAP | obs-audit.json | Tracing complete |
 

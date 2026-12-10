@@ -27,7 +27,7 @@
     'changelog': {
       label: 'Changelog',
       cmd: 'node .claude/core/scripts/changelog/generate.js',
-      output: '.claude/CHANGELOG.md',
+      output: '.claude/Framework/reports/changelog/activity-report.md',
     },
     'memory-audit': {
       label: 'Memory Audit',

@@ -42,8 +42,6 @@ const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/changelog');
 
 const scripts = [
   'generate.js',
-  'install-hook.js',
-  'install-pre-push-hook.js',
   'commit-quality-gate.js',
   'common.js',
   'release-notes.js'
@@ -132,39 +130,7 @@ try {
   warn(`Quality gate check: ${e.message}`);
 }
 
-// Test 4: Hook installer
-
-try {
-  const installPath = path.join(SCRIPTS_DIR, 'install-pre-push-hook.js');
-
-  if (fs.existsSync(installPath)) {
-    pass('install-pre-push-hook.js exists');
-
-    // Try --help
-    try {
-      const helpOutput = execSync(`node "${installPath}" --help`, { encoding: 'utf8', timeout: 5000 });
-      if (helpOutput.includes('Usage') || helpOutput.includes('install')) {
-        pass('Installer --help works');
-      }
-    } catch (e) {
-      warn('Installer --help may not work');
-    }
-
-    const content = fs.readFileSync(installPath, 'utf8');
-
-    if (content.includes('pre-push') && content.includes('.git/hooks')) {
-      pass('Installer handles git hooks');
-    } else {
-      warn('Installer may lack hook handling');
-    }
-  } else {
-    fail('install-pre-push-hook.js not found');
-  }
-} catch (e) {
-  fail(`Hook installer check error: ${e.message}`);
-}
-
-// Test 5: Common utilities
+// Test 4: Common utilities
 
 try {
   const commonPath = path.join(SCRIPTS_DIR, 'common.js');
@@ -198,66 +164,53 @@ try {
   warn(`Common utilities check: ${e.message}`);
 }
 
-// Test 6: CHANGELOG.md existence and format
+// Test 5: CHANGELOG.md is hand-written (Keep a Changelog) and the generator leaves it alone
 
 try {
-  const changelogPath = path.join(PROJECT_ROOT, '.claude/CHANGELOG.md');
+  const changelogPath = path.join(PROJECT_ROOT, 'CHANGELOG.md');
+  const genPath = path.join(SCRIPTS_DIR, 'generate.js');
+  const contentBefore = fs.readFileSync(changelogPath, 'utf8');
 
-  if (fs.existsSync(changelogPath)) {
-    pass('CHANGELOG.md exists');
+  const checks = [
+    { name: 'Unreleased section', pattern: /^## \[Unreleased\]/m },
+    { name: 'dated version heading', pattern: /^## \[\d+\.\d+\.\d+\] - \d{4}-\d{2}-\d{2}$/m }
+  ];
 
-    const content = fs.readFileSync(changelogPath, 'utf8');
-
-    const checks = [
-      { name: 'MAIS+ header', pattern: /MAIS\+|mais/i },
-      { name: 'Version/date info', pattern: /\d{4}-\d{2}-\d{2}|v\d+\.\d+/ },
-      { name: 'Changes section', pattern: /change|commit|feature|fix/i }
-    ];
-
-    for (const check of checks) {
-      if (check.pattern.test(content)) {
-        pass(`CHANGELOG has: ${check.name}`);
-      } else {
-        warn(`CHANGELOG may lack: ${check.name}`);
-      }
-    }
-  } else {
-    warn('CHANGELOG.md not found (run generator first)');
-  }
-} catch (e) {
-  warn(`CHANGELOG check: ${e.message}`);
-}
-
-// Test 7: Git hooks directory
-
-try {
-  const hooksDir = path.join(PROJECT_ROOT, '.git/hooks');
-
-  if (fs.existsSync(hooksDir)) {
-    pass('.git/hooks directory exists');
-
-    // Check for pre-push hook
-    const prePushPath = path.join(hooksDir, 'pre-push');
-    if (fs.existsSync(prePushPath)) {
-      pass('pre-push hook exists');
-
-      const content = fs.readFileSync(prePushPath, 'utf8');
-      if (content.includes('changelog') || content.includes('generate')) {
-        pass('pre-push hook references changelog');
-      } else {
-        pass('pre-push hook exists (not changelog-related)');
-      }
+  for (const check of checks) {
+    if (check.pattern.test(contentBefore)) {
+      pass(`CHANGELOG has: ${check.name}`);
     } else {
-      skip('pre-push hook not installed (optional)');
+      fail(`CHANGELOG lacks: ${check.name}`);
     }
+  }
+
+  if (contentBefore.includes('Auto-generated from git log')) {
+    fail('CHANGELOG.md holds generator output; it must be written by hand');
   } else {
-    skip('.git/hooks directory not found');
+    pass('CHANGELOG.md is not generator output');
+  }
+
+  // Default run (no --output): the report goes to a gitignored path.
+  execSync(`node "${genPath}" --quiet`, { encoding: 'utf8', timeout: 20000 });
+  const contentAfter = fs.readFileSync(changelogPath, 'utf8');
+
+  if (contentAfter === contentBefore) {
+    pass('Generator default run leaves CHANGELOG.md untouched');
+  } else {
+    fail('Generator default run modified CHANGELOG.md');
+  }
+
+  const legacyCopyPath = path.join(PROJECT_ROOT, '.claude/CHANGELOG.md');
+  if (fs.existsSync(legacyCopyPath)) {
+    fail('Generator recreated .claude/CHANGELOG.md');
+  } else {
+    pass('Generator does not create .claude/CHANGELOG.md');
   }
 } catch (e) {
-  skip(`Git hooks check: ${e.message}`);
+  fail(`CHANGELOG check: ${e.message}`);
 }
 
-// Test 8: Release notes script
+// Test 6: Release notes script
 
 try {
   const rnPath = path.join(SCRIPTS_DIR, 'release-notes.js');
