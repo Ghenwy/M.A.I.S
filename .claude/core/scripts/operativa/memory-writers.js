@@ -379,7 +379,11 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     // IDs are unique across sections, not per section
     const allPatterns = listMaisPatterns(memory);
     const samePrefixPatterns = patternType === 'positive' ? allPatterns.positive : allPatterns.negative;
-    const entryId = nextEntryId(prefix, samePrefixPatterns);
+    // Archived patterns keep their ID, so a new one must not reuse it
+    const longTermMemory = loadMemory(root, config.longTermPath);
+    const archivedPatterns = longTermMemory?.archive?.entries || [];
+    const knownPatterns = samePrefixPatterns.concat(archivedPatterns);
+    const entryId = nextEntryId(prefix, knownPatterns);
 
     const evidenceObj = {
         user_quote: sanitizeField(evidence?.user_quote || ''),

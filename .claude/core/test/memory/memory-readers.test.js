@@ -133,6 +133,34 @@ function longDetails(label) {
   const root = makeRoot();
   try {
     seedOtherTiers(root);
+    memoryWriters.writeMaisMemory(root, 'negative', longDetails('skipping the pangolinstep check'), 'old index', 'rebuild it', {}, 'technical');
+    const indexPath = path.join(root, '.claude', 'Framework', 'cache', 'tfidf-index.json');
+    fs.mkdirSync(path.dirname(indexPath), { recursive: true });
+    const oldIndex = {
+      version: '1.0',
+      created: new Date(Date.now() + 60000).toISOString(),
+      stats: { documents: 0, terms: 0, inverted_index_size: 0 },
+      idf: {},
+      documents: [],
+      invertedIndex: {}
+    };
+    writeRawJson(root, '.claude/Framework/cache/tfidf-index.json', oldIndex);
+    const rebuilt = runCli(root, SEARCH_CLI, ['pangolinstep', '--type=mais']);
+    assert(rebuilt.stdout.includes('N-'), 'search rebuilds an index written by an older index version');
+    const storedIndex = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
+    const storedVersion = storedIndex.data ? storedIndex.data.version : storedIndex.version;
+    assert(storedVersion !== '1.0', 'the rebuilt index carries the current index version');
+  } catch (error) {
+    assert(false, `index version tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
+  }
+}
+
+{
+  const root = makeRoot();
+  try {
+    seedOtherTiers(root);
     const legacyEntry = { id: 'N-LEGACY-777', timestamp: '2026-01-01T00:00:00Z', pattern: 'Skipping the quokkafile step', result: 'Broken install' };
     writeRawJson(root, MAIS_PATH, { behaviors: { version: '1.0', positive: [], negative: [legacyEntry] } });
 
@@ -188,6 +216,7 @@ function longDetails(label) {
   try {
     const limit = memoryUtils.CONFIG.maisMaxPatterns;
     const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('identity pattern'), 'identity', 'keep forever', {}, 'identity');
+    const earlyPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('early technical pattern'), 'early', 'archived first', {}, 'technical');
     const total = limit + 1;
     let compactions = 0;
     for (let index = 1; index <= total; index += 1) {
@@ -205,7 +234,7 @@ function longDetails(label) {
 
     const archive = memoryUtils.loadMemory(root, MAIS_ARCHIVE_PATH);
     const archived = archive.archive.entries;
-    assert(archived.length + liveCount === total + 1, 'no pattern is lost between maisMemory and its archive');
+    assert(archived.length + liveCount === total + 2, 'no pattern is lost between maisMemory and its archive');
     const oldest = archived.find((entry) => entry.trigger === 'trigger-1');
     assert(Boolean(oldest) && oldest.section === 'technical' && oldest.pattern_type === 'negative' && oldest.decision_rule === 'rule-1',
       'archived patterns keep their full content and origin');
@@ -213,6 +242,11 @@ function longDetails(label) {
     const next = memoryWriters.writeMaisMemory(root, 'negative', longDetails('pattern written after compaction'), 'after', 'after', {}, 'technical');
     const archivedIds = archived.map((entry) => entry.id);
     assert(!archivedIds.includes(next.pattern_id), 'ids issued after compaction do not reuse archived ids');
+
+    assert(archivedIds.includes(earlyPositive.pattern_id), 'the only non-protected positive pattern is archived');
+    const nextPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('positive written after its peers were archived'), 'after-positive', 'after', {}, 'technical');
+    assert(nextPositive.success === true && !archivedIds.includes(nextPositive.pattern_id),
+      'a new id does not reuse an archived id when no live pattern of that type outranks it');
   } catch (error) {
     assert(false, `mais compaction tests threw: ${error.message}`);
   } finally {

@@ -20,7 +20,9 @@ const { readJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
 const { listAgentMemoryEntries, listFrameworkMemoryEntries } = require('../shared/memory-normalizers');
 
-const MEMORY_DIR = path.join(getProjectRoot(), '.claude', 'Memory');
+// FRAMEWORK_ROOT redirects the memory files, as it does for the memory writers
+const MEMORY_ROOT = process.env.FRAMEWORK_ROOT ? path.resolve(process.env.FRAMEWORK_ROOT) : getProjectRoot();
+const MEMORY_DIR = path.join(MEMORY_ROOT, '.claude', 'Memory');
 const AGENT_MEMORY = path.join(MEMORY_DIR, 'agentMemory.json');
 const FRAMEWORK_MEMORY = path.join(MEMORY_DIR, 'frameworkMemory.json');
 

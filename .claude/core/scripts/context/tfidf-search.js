@@ -29,6 +29,7 @@ const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
 const CACHE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'cache');
 const INDEX_PATH = path.join(CACHE_DIR, 'tfidf-index.json');
 const MEMORY_FILE_NAMES = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
+const INDEX_VERSION = '2.0';
 
 // Configuration
 const CONFIG = {
@@ -286,7 +287,7 @@ function buildIndex() {
   }
 
   const index = {
-    version: '1.0',
+    version: INDEX_VERSION,
     created: new Date().toISOString(),
     stats: {
       documents: documents.length,
@@ -342,12 +343,15 @@ function isIndexStale(index) {
 
 /**
  * @owner mais_tech_excell
- * Load the index for searching. Returns null when it is missing or stale,
- * so callers rebuild it instead of searching old memory.
+ * Load the index for searching. Returns null when it is missing, stale or
+ * built by another index version, so callers rebuild it instead of searching old memory.
  */
 function loadIndex() {
   const index = readIndexFile();
   if (!index) {
+    return null;
+  }
+  if (index.version !== INDEX_VERSION) {
     return null;
   }
   if (isIndexStale(index)) {

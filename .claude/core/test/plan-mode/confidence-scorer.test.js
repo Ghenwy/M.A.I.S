@@ -20,12 +20,12 @@ const assert = require('assert');
 
 // The fixtures go to a temporary project root, never to the real
 // .claude/Memory: this suite used to overwrite the user's memory files.
-// The scorer resolves its paths from the working directory when it loads.
+// The scorer reads FRAMEWORK_ROOT when it loads.
 const TEMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-confidence-scorer-'));
 const MEMORY_DIR = path.join(TEMP_ROOT, '.claude', 'Memory');
 fs.mkdirSync(MEMORY_DIR, { recursive: true });
 fs.writeFileSync(path.join(TEMP_ROOT, '.claude', 'CLAUDE.md'), '# test root\n');
-process.chdir(TEMP_ROOT);
+process.env.FRAMEWORK_ROOT = TEMP_ROOT;
 process.on('exit', () => {
     fs.rmSync(TEMP_ROOT, { recursive: true, force: true });
 });
@@ -264,9 +264,33 @@ function testAllFactorsValidRange() {
     return { name: 'testAllFactorsValidRange', status: 'PASS', result };
 }
 
+/**
+ * Test: the scorer reads the memory of the temporary root, not the checkout's
+ * Expected: familiarity = base 50 + 2 per session in the fixture
+ */
+function testReadsMemoryFromFrameworkRoot() {
+    const sessionEntries = [];
+    for (let index = 1; index <= 5; index += 1) {
+        sessionEntries.push({ id: `MB-00000${index}`, timestamp: '2026-03-01T10:00:00Z', agent: 'fixture', scope: 'fixture' });
+    }
+    const original = fs.readFileSync(agentMemPath, 'utf8');
+    fs.writeFileSync(agentMemPath, JSON.stringify({ memory_bank: { entries: sessionEntries } }, null, 2));
+    let familiarity;
+    try {
+        familiarity = calculateCodebaseFamiliarity({});
+    } finally {
+        fs.writeFileSync(agentMemPath, original);
+    }
+
+    assert.strictEqual(familiarity, 60, `Expected familiarity 60 from the 5 fixture sessions, got ${familiarity}`);
+
+    return { name: 'testReadsMemoryFromFrameworkRoot', status: 'PASS', result: { familiarity } };
+}
+
 // Run all tests
 function runTests() {
     const tests = [
+        testReadsMemoryFromFrameworkRoot,
         testHighConfidence,
         testLowConfidence,
         testHistoricalSuccessFactor,
