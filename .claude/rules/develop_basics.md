@@ -39,8 +39,8 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Log structured (correlation-id + cause) before re-raise or mapping.
 
 ## Observability & Logging
-- Console Pollution: `console.log` and `console.error` MUST ONLY be used to output functional JSON payloads for inter-process communication.
-- Diagnostic Tracing: For human-readable logs (`[INFO]`, `[OK]`, `[ERROR]`), you MUST import and use `const logger = require('path/to/utils/logger')` so traces are routed to `.claude/logs/mais-execution.log` in NDJSON format. Never pollute `stdout` with plain text.
+- Stdout contract: in CLI scripts, `stdout` carries ONLY the functional JSON payload for inter-process communication. Never mix plain text into it.
+- Diagnostics: human-readable traces (`[INFO]`, `[OK]`, `[ERROR]`) go to `stderr` or, preferably, to `const logger = require('path/to/utils/logger')`, which routes them to `.claude/logs/mais-execution.log` in NDJSON format.
 
 ## File and Path Rules
 - Search before create: verify no existing file satisfies the need.
