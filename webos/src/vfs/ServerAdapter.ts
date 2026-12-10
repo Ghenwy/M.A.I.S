@@ -1,5 +1,6 @@
 import type { StorageAdapter, FSResult, FSEntry } from './types';
 import { fetchWithCsrf } from '../services/CsrfService';
+import { optionalFileReadUrl } from '../services/FsReadUrl';
 
 /**
  * VFS adapter that talks to the real server filesystem via /api/fs/* endpoints.
@@ -18,7 +19,7 @@ export class ServerAdapter implements StorageAdapter {
 
   async read(path: string): Promise<FSResult<Uint8Array>> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(path)}`);
+      const res = await fetch(optionalFileReadUrl(path));
       const json = await res.json();
       if (!json.ok) return json;
       const bytes = new TextEncoder().encode(json.data);

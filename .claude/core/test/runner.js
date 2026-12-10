@@ -39,7 +39,8 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const os = require('os');
+const { execSync, execFileSync } = require('child_process');
 
 // Project root detection
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
@@ -176,7 +177,10 @@ const TEST_SUITES = {
   outputFilter: {
     name: 'Output Filter Engine',
     path: 'scripts/output-filter.test.js',
-    critical: true
+    critical: true,
+    // The suite aborts by design (SEC-ERR06-03) unless it runs with no network and a
+    // clean environment, so the runner launches it the way its own header documents.
+    isolated: true
   },
   // Paquete 0.1 (deuda/0.1-0.3): contrato estático de reglas de permisos (lista r7, sin claude).
   permisosReglas: {
@@ -532,7 +536,35 @@ const TEST_SUITES = {
 /**
  * Run a single test file and capture output
  */
-function runTestFile(testPath, timeoutMs = 60000) {
+/**
+ * Launch a test file inside an empty network namespace with a minimal environment:
+ * unshare -rn -- env -i PATH=... HOME=<empty temp dir> node --require helpers file.
+ * No shell is involved. If unshare is missing or not permitted the call throws and
+ * the suite is reported as failed, never skipped.
+ */
+function runIsolatedTestFile(fullPath, helpersPath, timeoutMs) {
+  const nodeDir = path.dirname(process.execPath);
+  const minimalPath = `${nodeDir}:/usr/bin:/bin`;
+  const tempPrefix = path.join(os.tmpdir(), 'mais-isolated-home-');
+  const emptyHome = fs.mkdtempSync(tempPrefix);
+  fs.chmodSync(emptyHome, 0o700);
+  const args = [
+    '-rn', '--',
+    'env', '-i', `PATH=${minimalPath}`, `HOME=${emptyHome}`,
+    process.execPath, '--require', helpersPath, fullPath
+  ];
+  try {
+    return execFileSync('unshare', args, {
+      encoding: 'utf8',
+      timeout: timeoutMs,
+      cwd: path.dirname(fullPath)
+    });
+  } finally {
+    fs.rmSync(emptyHome, { recursive: true, force: true });
+  }
+}
+
+function runTestFile(testPath, timeoutMs = 60000, options = {}) {
   const fullPath = path.join(__dirname, testPath);
 
   if (!fs.existsSync(fullPath)) {
@@ -549,11 +581,13 @@ function runTestFile(testPath, timeoutMs = 60000) {
   try {
     const startTime = Date.now();
     const helpersPath = path.join(__dirname, 'test-helpers.js');
-    const output = execSync(`node --require "${helpersPath}" "${fullPath}"`, {
-      encoding: 'utf8',
-      timeout: timeoutMs,
-      cwd: path.dirname(fullPath)
-    });
+    const output = options.isolated
+      ? runIsolatedTestFile(fullPath, helpersPath, timeoutMs)
+      : execSync(`node --require "${helpersPath}" "${fullPath}"`, {
+        encoding: 'utf8',
+        timeout: timeoutMs,
+        cwd: path.dirname(fullPath)
+      });
     const duration = Date.now() - startTime;
 
     // Parse test counts from output
@@ -649,7 +683,8 @@ function runAllTests(options = {}) {
     info(`Path: ${config.path}`);
     info(`Critical: ${config.critical ? 'YES' : 'no'}`);
 
-    const result = runTestFile(config.path, config.timeoutMs || 60000);
+    const runOptions = { isolated: config.isolated === true };
+    const result = runTestFile(config.path, config.timeoutMs || 60000, runOptions);
     results.suites[key] = { ...config, ...result };
 
     results.total++;
@@ -791,8 +826,13 @@ if (require.main === module) {
     process.exit(0);
   }
 
+  // Both "--suite name" and "--suite=name" are accepted. The docs use the second form,
+  // which used to be ignored silently and ran every suite.
   const suiteIndex = args.findIndex(a => a === '--suite' || a === '-s');
-  const specificSuite = suiteIndex >= 0 ? args[suiteIndex + 1] : null;
+  const suiteAssignment = args.find(a => a.startsWith('--suite='));
+  const suiteFromAssignment = suiteAssignment ? suiteAssignment.slice('--suite='.length) : null;
+  const suiteFromPair = suiteIndex >= 0 ? args[suiteIndex + 1] : null;
+  const specificSuite = suiteFromAssignment || suiteFromPair;
   const verbose = args.includes('--verbose') || args.includes('-v');
   const html = args.includes('--html') || args.includes('--all') || args.includes('-a');
 

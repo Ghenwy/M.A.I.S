@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { capabilityError } from '../_shared/errors';
 import { err, ok, type Result } from '../_shared/result';
 import { normalizeShellArgs } from './policy';
@@ -33,6 +34,14 @@ export async function executeShell(
     });
     return ok(result);
   } catch (error) {
+    const spawnErrorCode = (error as NodeJS.ErrnoException | null)?.code;
+    // spawn reports ENOENT both for a missing binary and for a missing cwd.
+    const isMissingBinary = spawnErrorCode === 'ENOENT' && existsSync(cwd);
+    if (isMissingBinary) {
+      // The command is not installed on this server: say so with its own
+      // code instead of reporting it as a timeout.
+      return err(capabilityError('SHELL_COMMAND_NOT_FOUND', 500, String(error), { cmd, cwd }));
+    }
     return err(capabilityError('SHELL_TIMEOUT', 500, String(error), { cmd, cwd }));
   }
 }

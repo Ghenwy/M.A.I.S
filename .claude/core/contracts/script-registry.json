@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-09T21:12:57.906Z",
-  "checksum": "b0bfa4bc9b80cd512572f2ce48eb3864955a2b6e8d07c51cceb5a6c5ca0ddfcb",
+  "generated_at": "2026-12-10T00:16:40.333Z",
+  "checksum": "927c2dc6586a8ee3db164c11d96be9f1b5b88a93c1fb1447071eb194f185e42f",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-09T21:12:57.900Z",
+    "updated_at": "2026-12-10T00:16:40.326Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1698,7 +1698,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 272
+        "age_days": 273
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-autopilot.js",
@@ -1719,7 +1719,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
@@ -1743,7 +1743,7 @@
           ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 271
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
@@ -1801,7 +1801,7 @@
           ".claude/core/scripts/hardening/agent-grader.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 260
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-grader.js",
@@ -1827,7 +1827,7 @@
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 272
+        "age_days": 273
       },
       {
         "path": ".claude/core/scripts/hardening/drift-detector.js",
@@ -2392,7 +2392,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/token-audit.js",
@@ -2895,7 +2895,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/notifications/notification-config.js",
@@ -2980,7 +2980,7 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 12
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/notifications/telegram-adapter.js",
@@ -3007,7 +3007,7 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
@@ -3607,7 +3607,7 @@
         "imported_by": [
           ".claude/core/scripts/plan-mode/agent-ranker.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -3731,7 +3731,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
@@ -5300,7 +5300,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 259
+        "age_days": 260
       },
       {
         "path": ".claude/core/scripts/setup/mais-maisrag-checker.js",
@@ -5441,7 +5441,7 @@
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
-        "age_days": 256
+        "age_days": 257
       },
       {
         "path": ".claude/core/scripts/shared/arg-parser.js",
@@ -7123,7 +7123,7 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
@@ -7149,7 +7149,7 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
@@ -7366,7 +7366,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 11
+        "age_days": 275
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-store.js",
@@ -7397,7 +7397,7 @@
           ".claude/core/scripts/token-audit/trends/trends-api.js",
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
-        "age_days": 11
+        "age_days": 259
       },
       {
         "path": ".claude/core/scripts/toon/toon-manager.js",

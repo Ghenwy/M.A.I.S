@@ -1533,7 +1533,11 @@ test.describe('BLOCK M — Dashboard Invariants', () => {
     test.setTimeout(90000);
     // Arrange: collect errors
     const errors: string[] = [];
-    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('console', (msg) => {
+      if (msg.type() !== 'error') return;
+      const sourceUrl = msg.location().url;
+      errors.push(`${msg.text()} [${sourceUrl}]`);
+    });
     page.on('pageerror', (err) => { errors.push(`PAGE_ERROR: ${err.message}`); });
     await openDashboard(page);
     // Act: visit all tabs
@@ -1543,7 +1547,11 @@ test.describe('BLOCK M — Dashboard Invariants', () => {
       await page.waitForTimeout(800);
     }
     // Assert: filter non-critical network noise
-    const criticalErrors = errors.filter(e => !e.includes('favicon') && !e.includes('Failed to fetch') && !e.includes('ERR_NETWORK') && !e.includes('net::'));
+    // /api/github/* answers 503 while no token is configured (contract covered by
+    // github-api.spec.ts). That is the expected state in CI and on a fresh clone,
+    // so only that exact response is left out; any other 5xx still counts.
+    const isGithubNotConfigured = (e: string) => e.includes('status of 503') && e.includes('/api/github/');
+    const criticalErrors = errors.filter(e => !e.includes('favicon') && !e.includes('Failed to fetch') && !e.includes('ERR_NETWORK') && !e.includes('net::') && !isGithubNotConfigured(e));
     test.info().annotations.push({ type: 'console-errors', description: JSON.stringify({ total: errors.length, critical: criticalErrors.length, errors: criticalErrors }) });
     expect(criticalErrors.length).toBe(0);
   });

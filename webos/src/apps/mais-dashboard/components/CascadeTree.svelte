@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { normalizeFrameworkMemoryEntries, parseVersionedJsonText } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
@@ -45,7 +46,7 @@
   async function loadData(): Promise<void> {
     try {
       const res = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/frameworkMemory.json`)}`,
+        optionalFileReadUrl(`${getMaisRoot()}/.claude/Memory/frameworkMemory.json`),
       );
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('unreadable');

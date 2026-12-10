@@ -3,6 +3,7 @@
   import type { EventBus } from '../../../ipc/types';
   import { onMount } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { fetchWithCsrf } from '../../../services/CsrfService';
 
   interface Props { bus: EventBus; }
@@ -18,7 +19,7 @@
 
   async function checkCredentials(): Promise<string | null> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/settings.local.json`)}`);
+      const res = await fetch(optionalFileReadUrl(`${getMaisRoot()}/.claude/settings.local.json`));
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) return null;
       const settings = JSON.parse(json.data) as { secrets?: { telegram_bot_token?: { value?: string } } };

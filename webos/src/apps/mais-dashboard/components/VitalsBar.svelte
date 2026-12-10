@@ -4,6 +4,7 @@
   import { MetricsService } from '../../../services/MetricsService';
   import { applyGlobalTheme } from '../../../services/ThemeService';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
 
   interface Props { bus: EventBus; windowId?: string; theme: 'light' | 'dark'; }
   const { bus: _bus, windowId: _windowId, theme }: Props = $props();
@@ -43,7 +44,7 @@
   async function checkMemoryHealth(): Promise<void> {
     try {
       const res = await fetch(
-        `/api/fs/read?path=${encodeURIComponent(`${getMaisRoot()}/.claude/Memory/agentMemory.json`)}`,
+        optionalFileReadUrl(`${getMaisRoot()}/.claude/Memory/agentMemory.json`),
       );
       const json = await res.json() as { ok: boolean };
       memoryHealthy = json.ok;
