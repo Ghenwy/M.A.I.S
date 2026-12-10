@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>35 Skills + 40 Specialist Agents + 13 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>35 Skills + 40 Specialist Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -124,9 +124,9 @@ Autonomous agents with **F0-F8 Protocol**
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
 
-### 13 Workflow Commands
+### 11 Workflow Commands
 
-Start - PRD - Plan - ATDD Plan - Execute - Plan Mode - Council - Analyze - Fix - Dev Team - Token Audit - WebOS - TUI
+Start - PRD - Plan - ATDD Plan - Execute - Analyze - Fix - Dev Team - Token Audit - WebOS - TUI
 
 Full development lifecycle automation
 
@@ -255,7 +255,6 @@ claude
 # 5. Invoke a skill or command
 /mais-backend-mastery
 /mais_prd_gen
-/mais_plan_mode
 
 # Done. Start building.
 ```
@@ -277,11 +276,9 @@ claude
 | `/mais_plan_creator` | Create implementation plan from PRD |
 | `/mais_plan_creator_atdd` | Create ATDD plan (tests-first, Red-Green-Refactor) |
 | `/mais_executor` | Execute plan with deterministic agent dispatch |
-| `/mais_plan_mode` | **Interactive plan mode** — analyze -> PRD -> plan -> autonomy gate -> implement |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Automated fixer for analysis findings, loop until coverage acceptable |
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
-| `/mais_council` | **Multi-agent council** — debate + consensus + parallel implementation |
 | `/mais_token_audit` | Token hygiene audit with interactive survey |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |
@@ -466,7 +463,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
 ├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
-├── commands/            # 13 Workflow commands
+├── commands/            # 11 Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
 ├── templates/           # Schemas, prompts, shared patterns
 │   └── CLAUDE.md        # Claude Cascade — Templates module

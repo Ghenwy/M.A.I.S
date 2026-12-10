@@ -362,10 +362,6 @@
       "path": ".claude/commands/mais_plan_creator_atdd.md"
     },
     {
-      "name": "mais_plan_mode",
-      "path": ".claude/commands/mais_plan_mode.md"
-    },
-    {
       "name": "mais_executor",
       "path": ".claude/commands/mais_executor.md"
     },
@@ -380,10 +376,6 @@
     {
       "name": "mais_dev_team",
       "path": ".claude/commands/mais_dev_team.md"
-    },
-    {
-      "name": "mais_council",
-      "path": ".claude/commands/mais_council.md"
     },
     {
       "name": "mais_change",

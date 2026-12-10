@@ -91,18 +91,16 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_prd_gen | PRD/Specs |
 | /mais_plan_creator | Implementation plan |
 | /mais_plan_creator_atdd | ATDD plan |
-| /mais_plan_mode | Interactive plan mode (Claude Code pattern) |
 | /mais_executor | Execute plans |
 | /mais_analyst_debug | Analysis |
 | /mais_fixer | Fixes |
 | /mais_dev_team | Full pipeline |
-| /mais_council | Multi-agent council (debate + consensus) |
 | /mais_token_audit | Token hygiene audit with interactive survey |
 | /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
-**Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer
+**Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
 
 ---
 
