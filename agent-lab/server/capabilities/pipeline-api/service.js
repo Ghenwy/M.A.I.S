@@ -37,6 +37,39 @@ function runBenchmarkJson(runtime, agent) {
   });
 }
 
+/**
+ * A benchmark row only counts when the agent really answered the task.
+ * DOC_ONLY rows mean the harness failed (no claude binary, not signed in, timeout).
+ */
+function isRealRun(result) {
+  return Boolean(result) && result.mode === 'REAL';
+}
+
+function describeHarnessFailure(result) {
+  if (!result) return 'no benchmark result';
+  return result.harness_error || `benchmark mode is ${result.mode}`;
+}
+
+function abortPipeline(eventsGateway, terminalGateway, agent, loop, reason) {
+  terminalGateway.broadcastTerminal(`[PIPELINE] ABORT: ${reason} — cannot proceed\r\n`);
+  eventsGateway.broadcastSSE({
+    type: 'pipeline:done',
+    data: { agent, baselineScore: 0, finalScore: 0, delta: 0, loops: loop, status: 'NO_IMPROVEMENT', reason },
+    timestamp: new Date().toISOString(),
+  });
+}
+
+function restoreAgent(runtime, terminalGateway, agentFilePath, agentBackup, why) {
+  if (agentBackup === null) return;
+  terminalGateway.broadcastTerminal(`[PIPELINE:4] ${why} — reverting agent to pre-RSI state\r\n`);
+  try {
+    runtime.writeTextFile(agentFilePath, agentBackup);
+    terminalGateway.broadcastTerminal('[PIPELINE:4] Agent reverted OK\r\n');
+  } catch (error) {
+    terminalGateway.broadcastTerminal(`[PIPELINE:4] ERROR: could not revert agent — ${error.message}\r\n`);
+  }
+}
+
 export function getPipelineHistory() {
   return loadPipelineHistory();
 }
@@ -63,7 +96,7 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
       if (baselineScore === null) baselineScore = analyzeResult?.task_score ?? 0;
       terminalGateway.broadcastTerminal(`[PIPELINE:1] task_score=${analyzeResult?.task_score} doc_score=${analyzeResult?.doc_score} elapsed=${analyzeResult?.task_evidence?.elapsed_ms}ms\r\n`);
       eventsGateway.broadcastSSE({ type: 'pipeline:analyze', data: { agent, result: analyzeResult }, timestamp: new Date().toISOString() });
-      if (analyzeResult) {
+      if (isRealRun(analyzeResult)) {
         appendHistory({
           agents: [
             {
@@ -83,9 +116,9 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
       terminalGateway.broadcastTerminal(`[PIPELINE:1] ERROR: benchmark failed — ${error.message}\r\n`);
     }
 
-    if (!analyzeResult) {
-      terminalGateway.broadcastTerminal('[PIPELINE] ABORT: no benchmark result — cannot proceed\r\n');
-      eventsGateway.broadcastSSE({ type: 'pipeline:done', data: { agent, baselineScore: 0, finalScore: 0, delta: 0, loops: loop, status: 'NO_IMPROVEMENT' }, timestamp: new Date().toISOString() });
+    if (!isRealRun(analyzeResult)) {
+      // A harness failure says nothing about the agent: never diagnose or patch on it.
+      abortPipeline(eventsGateway, terminalGateway, agent, loop, describeHarnessFailure(analyzeResult));
       return;
     }
 
@@ -160,17 +193,11 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
 
       const reEvalScore = reEvalResult?.task_score ?? 0;
       const analyzeScore = analyzeResult?.task_score ?? 0;
-      if (agentBackup && reEvalScore < analyzeScore) {
-        terminalGateway.broadcastTerminal(`[PIPELINE:4] REGRESSION: ${analyzeScore} -> ${reEvalScore} — reverting agent to pre-RSI state\r\n`);
-        try {
-          runtime.writeTextFile(agentFilePath, agentBackup);
-          terminalGateway.broadcastTerminal('[PIPELINE:4] Agent reverted OK\r\n');
-        } catch {
-          // non-fatal
-        }
+      if (isRealRun(reEvalResult) && reEvalScore < analyzeScore) {
+        restoreAgent(runtime, terminalGateway, agentFilePath, agentBackup, `REGRESSION: ${analyzeScore} -> ${reEvalScore}`);
       }
 
-      if (reEvalResult) {
+      if (isRealRun(reEvalResult)) {
         appendHistory({
           agents: [
             {
@@ -188,6 +215,14 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
       }
     } catch (error) {
       terminalGateway.broadcastTerminal(`[PIPELINE:4] WARN: re-eval failed — ${error.message}\r\n`);
+    }
+
+    if (!isRealRun(reEvalResult)) {
+      // The patch could not be verified: an unverified patch is not kept.
+      const reason = describeHarnessFailure(reEvalResult);
+      restoreAgent(runtime, terminalGateway, agentFilePath, agentBackup, `UNVERIFIED PATCH (${reason})`);
+      abortPipeline(eventsGateway, terminalGateway, agent, loop, `re-eval unavailable: ${reason}`);
+      return;
     }
 
     terminalGateway.broadcastTerminal('\r\n[PIPELINE:5] GATE — evaluating improvement...\r\n');

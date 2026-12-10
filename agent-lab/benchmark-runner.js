@@ -15,7 +15,15 @@ import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { runTask } from './task-harness.js';
 import { evaluate } from './output-evaluator.js';
-import { writeVersionedJsonFile } from './server/versioned-storage.js';
+import { readVersionedJsonFile, writeVersionedJsonFile } from './server/versioned-storage.js';
+import {
+  averageScore,
+  buildBenchmarkRow,
+  computeGrade,
+  findDocScore,
+  isHarnessFailure,
+  resolveReportMode
+} from './benchmark-scoring.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -37,9 +45,10 @@ function detectTier(agentName) {
   return 'unknown';
 }
 
-function scoreAgent(agentName) {
-  // Stub: in production, load from agent-eval-lib or metadata
-  return { sc: 80, cq: 75, td: 70, op: 78, total: 80 };
+function loadStaticBenchmark() {
+  // Static (document) scores come from agent-eval-autopilot. Missing file = not measured.
+  const staticBenchmarkPath = resolve(REPORTS_DIR, 'eval-benchmark.json');
+  return readVersionedJsonFile(staticBenchmarkPath);
 }
 
 function findScenarios(filter = null) {
@@ -73,14 +82,6 @@ function parseArgs() {
   return { agent: get('--agent'), allEligible: args.includes('--all-eligible'), outputFormat: get('--output') || 'text' };
 }
 
-function computeGrade(score) {
-  if (score >= 90) return 'A';
-  if (score >= 80) return 'B';
-  if (score >= 70) return 'C';
-  if (score >= 60) return 'D';
-  return 'F';
-}
-
 async function main() {
   const opts = parseArgs();
   if (!opts.agent && !opts.allEligible) {
@@ -96,45 +97,38 @@ async function main() {
 
   if (!existsSync(REPORTS_DIR)) mkdirSync(REPORTS_DIR, { recursive: true });
 
-  const results = { generated: new Date().toISOString(), mode: 'REAL', agents: [] };
+  const results = { generated: new Date().toISOString(), mode: 'DOC_ONLY', agents: [] };
+  const staticBenchmark = loadStaticBenchmark();
   const agentScores = {};
 
   for (const { scenario, agentName } of pairs) {
     process.stderr.write(`[TASK:${agentName}]\n`);
     const taskResult = runTask(agentName, scenario.task_prompt);
-    const evalResult = evaluate(taskResult.output, scenario);
-    const docScore = scoreAgent(agentName).total;
-    const mode = taskResult.error?.startsWith('HARNESS_UNAVAILABLE') ? 'DOC_ONLY' : 'REAL';
-    const combined = mode === 'DOC_ONLY' ? docScore : Math.round(evalResult.task_score * 0.60 + docScore * 0.40);
+    const harnessFailed = isHarnessFailure(taskResult);
+    const evalResult = harnessFailed ? null : evaluate(taskResult.output, scenario);
+    const docScore = findDocScore(staticBenchmark, agentName);
     const tier = detectTier(agentName);
+    const row = buildBenchmarkRow({ agentName, tier, taskResult, evalResult, docScore });
 
-    if (!agentScores[agentName]) agentScores[agentName] = { scores: [], tier };
-    agentScores[agentName].scores.push(combined);
+    if (!agentScores[agentName]) agentScores[agentName] = [];
+    agentScores[agentName].push(row.combined);
+    results.agents.push(row);
 
-    results.agents.push({
-      agent: agentName,
-      tier,
-      doc_score: docScore,
-      task_score: evalResult.task_score,
-      combined,
-      grade: computeGrade(combined),
-      mode,
-      task_evidence: {
-        patterns_hit: evalResult.patterns_hit,
-        patterns_missed: evalResult.patterns_missed,
-        anti_found: evalResult.anti_found,
-        evidence: evalResult.evidence,
-        elapsed_ms: taskResult.elapsed_ms
-      }
-    });
-    process.stderr.write(`[TASK:${agentName}:done score=${combined}]\n`);
+    if (harnessFailed) {
+      process.stderr.write(`[TASK:${agentName}:not-run ${taskResult.error}]\n`);
+    } else {
+      process.stderr.write(`[TASK:${agentName}:done score=${row.combined}]\n`);
+    }
   }
 
-  // Average per agent
+  // Average per agent (rows that never ran do not count)
   for (const agentName of Object.keys(agentScores)) {
-    const avg = Math.round(agentScores[agentName].scores.reduce((a, b) => a + b, 0) / agentScores[agentName].scores.length);
-    results.agents.filter(a => a.agent === agentName).forEach(a => { a.avg_score = avg; a.avg_grade = computeGrade(avg); });
+    const avg = averageScore(agentScores[agentName]);
+    const agentRows = results.agents.filter((row) => row.agent === agentName);
+    agentRows.forEach((row) => { row.avg_score = avg; row.avg_grade = computeGrade(avg); });
   }
+
+  results.mode = resolveReportMode(results.agents);
 
   const reportPath = resolve(REPORTS_DIR, 'eval-real-benchmark.json');
   writeVersionedJsonFile(reportPath, results, {
