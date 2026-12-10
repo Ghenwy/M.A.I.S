@@ -36,7 +36,11 @@ describe('EvalBridge', () => {
       onerror: null as any,
       close: vi.fn()
     };
-    globalThis.EventSource = vi.fn().mockImplementation(() => mockEventSource) as any;
+    // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
+    const eventSourceConstructor = vi.fn().mockImplementation(function () {
+      return mockEventSource;
+    });
+    globalThis.EventSource = eventSourceConstructor as any;
     const { subscribeSSE } = await import('../../src/services/EvalBridge');
     const unsub = subscribeSSE(() => {});
     expect(typeof unsub).toBe('function');
@@ -52,7 +56,11 @@ describe('EvalBridge', () => {
       onerror: null as any,
       close: vi.fn()
     };
-    globalThis.EventSource = vi.fn().mockImplementation(() => mockEventSource) as any;
+    // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
+    const eventSourceConstructor = vi.fn().mockImplementation(function () {
+      return mockEventSource;
+    });
+    globalThis.EventSource = eventSourceConstructor as any;
     const { subscribeSSE } = await import('../../src/services/EvalBridge');
     const cb = vi.fn();
     subscribeSSE(cb);

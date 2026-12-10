@@ -20,7 +20,7 @@
     "pino": "10.3.1"
   },
   "devDependencies": {
-    "sharp": "^0.33.5",
+    "sharp": "^0.35.6",
     "svgo": "^3.3.3"
   }
 }

@@ -16,3 +16,12 @@ allowBuilds:
   esbuild: true
   better-sqlite3: true
   sharp: false
+
+# Pines de seguridad para dependencias transitivas (pnpm audit, 2026-12-10).
+# cross-spawn llega por @stryker-mutator/core (execa) y por
+# @anthropic-ai/claude-agent-sdk (@modelcontextprotocol/sdk); qs por
+# @stryker-mutator/core (typed-rest-client). Retirar cada pin cuando esos
+# paquetes publiquen una version que ya traiga la corregida.
+overrides:
+  cross-spawn: ^7.1.1
+  qs: ^6.16.1
