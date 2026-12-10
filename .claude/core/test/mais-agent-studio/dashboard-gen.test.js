@@ -18,6 +18,15 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude', 'skills', 'mais-agent-studio', 'scripts');
 const WORKSPACE_DIR = path.join(PROJECT_ROOT, '.claude', 'skills', 'mais-agent-studio-workspace');
 
+// The workspace is local, git-ignored data: it only counts as "real" once it holds an iteration.
+function hasRecordedIterations(workspaceDir) {
+  if (!fs.existsSync(workspaceDir)) {
+    return false;
+  }
+  const entryNames = fs.readdirSync(workspaceDir);
+  return entryNames.some((entryName) => entryName.startsWith('iteration-'));
+}
+
 const {
   parseWorkspaceIterations,
   parseBenchmarkFile,
@@ -297,14 +306,14 @@ section('buildDashboardData');
 
 // INTEGRATION: real workspace (if available)
 {
-  if (fs.existsSync(WORKSPACE_DIR)) {
+  if (hasRecordedIterations(WORKSPACE_DIR)) {
     const data = buildDashboardData(WORKSPACE_DIR);
     assert(data.totalIterations >= 1, '7-INT-a: real workspace has >= 1 iteration');
     assert(typeof data.globalPassRate === 'number', '7-INT-b: real workspace globalPassRate is number');
     assert(data.globalPassRate >= 0 && data.globalPassRate <= 1, '7-INT-c: globalPassRate is in [0,1]');
     process.stdout.write(`  [INFO] Real workspace: ${data.totalIterations} iterations, globalPassRate=${(data.globalPassRate * 100).toFixed(1)}%\n`);
   } else {
-    process.stdout.write(`  [SKIP] Real workspace not found at ${WORKSPACE_DIR}\n`);
+    process.stdout.write(`  [SKIP] No recorded iterations in ${WORKSPACE_DIR}\n`);
   }
 }
 

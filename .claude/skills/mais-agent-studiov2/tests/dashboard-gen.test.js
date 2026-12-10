@@ -8,6 +8,15 @@ const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude', 'skills', 'mais-agent-studiov2', 'scripts');
 const WORKSPACE_DIR = path.join(PROJECT_ROOT, '.claude', 'skills', 'mais-agent-studio-workspacev2');
 
+// The workspace is local, git-ignored data: it only counts as "real" once it holds an iteration.
+function hasRecordedIterations(workspaceDir) {
+  if (!fs.existsSync(workspaceDir)) {
+    return false;
+  }
+  const entryNames = fs.readdirSync(workspaceDir);
+  return entryNames.some((entryName) => entryName.startsWith('iteration-'));
+}
+
 const {
   parseWorkspaceIterations,
   parseBenchmarkFile,
@@ -332,7 +341,7 @@ section('buildDashboardData');
   fs.rmSync(tempDir, { recursive: true, force: true });
 }
 
-if (fs.existsSync(WORKSPACE_DIR)) {
+if (hasRecordedIterations(WORKSPACE_DIR)) {
   const data = buildDashboardData(WORKSPACE_DIR);
   assert(data.totalIterations >= 1, '7-INT-a: real v2 workspace has iterations');
   assert(typeof data.globalPassRate === 'number', '7-INT-b: real v2 workspace computes global pass rate');
