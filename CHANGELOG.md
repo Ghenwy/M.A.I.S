@@ -76,6 +76,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Secret scans that could never match: the `mais_sec_worker_one` grep (alternation without
+  `-E`) and the git-history fallback in `mais-prod-ready` (`git log -S` with a regex; now
+  `-E -G`). Both reported "clean" regardless of content.
+- Skill and agent frontmatter that Claude Code ignored or strict YAML parsers rejected:
+  `user-invocable` in `mais-telegram` (was misspelled), an unknown `version` key in
+  `mais-typescript`, an unquoted description in `mais-game-changing-features`, and a duplicated
+  `description` key in `mais_ops_docs_worker_one`.
 - CI on `master`: framework suites and WebOS E2E tests that failed on a clean checkout (fixed
   paths, optional files that do not exist after a clone, a test runner that ignored
   `--suite=<name>`).
