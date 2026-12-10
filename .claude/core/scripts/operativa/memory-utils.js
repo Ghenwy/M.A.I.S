@@ -51,12 +51,17 @@ const CONFIG = {
             name: 'maisMemory',
             templatePath: '.claude/templates/memory/mais/maisMemoryTemplate.json',
             memoryPath: '.claude/Memory/maisMemory.json',
+            longTermPath: '.claude/Memory/maisMemoryLD.json',
             idPrefix: { positive: 'P', negative: 'N' },
             operational: false
         }
     },
     // FIFO Compaction Settings - MORE AGGRESSIVE
     maxEntries: 30,            // REDUCED from 50 to 30
+    // maisMemory: total patterns across sections before the oldest are archived
+    maisMaxPatterns: 60,
+    // Sections that are never archived (who the framework is, how to talk to the user)
+    maisProtectedSections: ['identity', 'language'],
     compactRatio: 0.6,         // REDUCED from 0.75 to 0.6 (compact 60%)
     maxAgeDays: 14,            // REDUCED from 30 to 14 days
     defaultLastN: 50,

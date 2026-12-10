@@ -167,6 +167,21 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.
+- Three-tier memory, read path: `maisMemory.json` has one format (`behaviors.sections`). Memory
+  search, `mws.js`, `memory-check.js`, `violation-logger.js`, `incremental-updater.js` and the
+  file `/mais_start` creates all use it; a file in the old flat format is still read. Before,
+  search and the health checks looked in the old place and saw no patterns.
+- Memory search finds entries in a memory with a single entry, indexes `details`, `trigger` and
+  `decision_rule` of `maisMemory` patterns, and rebuilds its index when a memory file changed
+  after it was built.
+- `maisMemory` no longer grows without limit: past 60 patterns the oldest are moved whole to
+  `maisMemoryLD.json`. The `identity` and `language` sections are never archived.
+- `memory-check.js` prints its report again (it printed nothing) and counts entries inside the
+  versioned envelope.
+- The plan-mode confidence scorer and risk assessor read memory entries where the writers store
+  them; they only understood a layout no writer produces, so every project looked unknown.
+- The `confidence-scorer` test suite no longer overwrites the real `agentMemory.json` and
+  `frameworkMemory.json` with its fixtures; it runs against a temporary project.
 
 ### Removed
 

@@ -12,6 +12,7 @@
 
 const { readJson, fileExists } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
+const { listFrameworkMemoryEntries } = require('../shared/memory-normalizers');
 
 const MEMORY_DIR = getProjectRoot() + '/.claude/Memory';
 const FRAMEWORK_MEMORY = MEMORY_DIR + '/frameworkMemory.json';
@@ -120,7 +121,7 @@ function assessRisk(intentSequence = [], deliverables = [], context = {}) {
  */
 function assessCodebaseFamiliarity(context) {
     const frameworkMemory = readJson(FRAMEWORK_MEMORY, {});
-    const entries = Object.values(frameworkMemory).filter(e => e.type === 'plan_completion');
+    const entries = listFrameworkMemoryEntries(frameworkMemory).filter(e => e.type === 'plan_completion');
 
     // Base familiarity on recent successful completions
     const recentSuccesses = entries.filter(e => {
@@ -204,7 +205,7 @@ function hasPriorSuccess(primaryIntent) {
     if (!primaryIntent) return false;
 
     const frameworkMemory = readJson(FRAMEWORK_MEMORY, {});
-    const similarCompletions = Object.values(frameworkMemory).filter(e => {
+    const similarCompletions = listFrameworkMemoryEntries(frameworkMemory).filter(e => {
         return e.type === 'plan_completion' &&
                e.intent_type === primaryIntent &&
                e.status === 'success';

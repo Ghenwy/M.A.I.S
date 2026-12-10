@@ -159,6 +159,11 @@ const TEST_SUITES = {
     path: 'memory/memory-flow.test.js',
     critical: true
   },
+  'memory-readers': {
+    name: 'Memory Readers',
+    path: 'memory/memory-readers.test.js',
+    critical: true
+  },
   context: {
     name: 'Context Scripts',
     path: 'context/context.test.js',

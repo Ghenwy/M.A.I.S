@@ -77,12 +77,13 @@ const DIAGNOSE_PATTERNS = [
 function buildMemoryTemplates() {
   const ts = new Date().toISOString();
   const fwEntry = { id: 'K-INIT-001', timestamp: ts, details: 'MAIS+ Framework initialized', trigger: 'mais_start_initialization', decision_rule: 'framework_initialized', evidence: { source: 'mais-start.js', version: VERSION } };
-  const posEntry = { id: 'P-INIT-001', timestamp: ts, confidence: 0.95, pattern: 'Run /mais_start after cloning repository', result: 'Framework fully initialized and operational' };
-  const negEntry = { id: 'N-INIT-001', timestamp: ts, confidence: 0.95, pattern: 'Skipping framework initialization', result: 'Degraded functionality, missing files', avoid: 'Always run /mais_start after clone or update' };
+  const posEntry = { id: 'P-INIT-001', timestamp: ts, details: 'Run /mais_start after cloning the repository: the framework ends fully initialized and operational', trigger: 'repository cloned or updated', decision_rule: 'Run /mais_start before any other framework command', evidence: { source: 'mais-start.js', confidence: 0.95 } };
+  const negEntry = { id: 'N-INIT-001', timestamp: ts, details: 'Skipping framework initialization leaves degraded functionality and missing files', trigger: 'framework commands used without /mais_start', decision_rule: 'Always run /mais_start after clone or update', evidence: { source: 'mais-start.js', confidence: 0.95 } };
+  const maisSections = { framework: { description: 'Framework usage and script patterns', positive: [posEntry], negative: [negEntry] } };
   const mbEntry = { id: 'MB-INIT-001', timestamp: ts, agent: 'mais_start', scope: 'initialization', metrics: { status: 'initialized', source: 'mais-start.js' }, refs: [], refs_missing: false, notes: 'Framework initialized via /mais_start command' };
   return {
     'frameworkMemory.json': { knowledge_base: { version: '1.0', entries: [fwEntry] } },
-    'maisMemory.json': { behaviors: { version: '1.0', positive: [posEntry], negative: [negEntry] } },
+    'maisMemory.json': { behaviors: { version: '2.0', sections: maisSections } },
     'agentMemory.json': { memory_bank: { version: '1.0', entries: [mbEntry] } }
   };
 }

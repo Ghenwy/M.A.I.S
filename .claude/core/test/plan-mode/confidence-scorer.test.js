@@ -14,17 +14,21 @@
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const assert = require('assert');
 
-// Mock memory files before importing
-const { getProjectRoot } = require('../../scripts/shared/project-root');
-const MEMORY_DIR = path.join(getProjectRoot(), '.claude', 'Memory');
-
-// Ensure memory directory exists
-if (!fs.existsSync(MEMORY_DIR)) {
-    fs.mkdirSync(MEMORY_DIR, { recursive: true });
-}
+// The fixtures go to a temporary project root, never to the real
+// .claude/Memory: this suite used to overwrite the user's memory files.
+// The scorer resolves its paths from the working directory when it loads.
+const TEMP_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-confidence-scorer-'));
+const MEMORY_DIR = path.join(TEMP_ROOT, '.claude', 'Memory');
+fs.mkdirSync(MEMORY_DIR, { recursive: true });
+fs.writeFileSync(path.join(TEMP_ROOT, '.claude', 'CLAUDE.md'), '# test root\n');
+process.chdir(TEMP_ROOT);
+process.on('exit', () => {
+    fs.rmSync(TEMP_ROOT, { recursive: true, force: true });
+});
 
 // Create test memory files
 const agentMemPath = path.join(MEMORY_DIR, 'agentMemory.json');

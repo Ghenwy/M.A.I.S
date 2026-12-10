@@ -18,6 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
 const { getProjectRoot } = require('../shared/project-root');
+const { listAgentMemoryEntries, listFrameworkMemoryEntries } = require('../shared/memory-normalizers');
 
 const MEMORY_DIR = path.join(getProjectRoot(), '.claude', 'Memory');
 const AGENT_MEMORY = path.join(MEMORY_DIR, 'agentMemory.json');
@@ -42,11 +43,11 @@ function calculateCodebaseFamiliarity(context) {
     let score = 50; // Base score
 
     // Factor 1: Session count (max +30)
-    const sessionCount = Object.keys(agentMemory).filter(k => k.startsWith('MB-')).length;
+    const sessionCount = listAgentMemoryEntries(agentMemory).length;
     score += Math.min(sessionCount * 2, 30);
 
     // Factor 2: Recent successful plans (max +20)
-    const recentPlans = Object.values(frameworkMemory)
+    const recentPlans = listFrameworkMemoryEntries(frameworkMemory)
         .filter(entry => entry.type === 'plan_completion')
         .filter(entry => {
             if (!entry.date) return false;
@@ -155,7 +156,7 @@ function calculateHistoricalSuccess(intent) {
     const frameworkMemory = readJson(FRAMEWORK_MEMORY, {});
 
     // Find similar past intents
-    const similarEntries = Object.values(frameworkMemory).filter(entry => {
+    const similarEntries = listFrameworkMemoryEntries(frameworkMemory).filter(entry => {
         if (entry.type !== 'plan_completion') return false;
         if (!entry.intent_type) return false;
         return entry.intent_type === intent;

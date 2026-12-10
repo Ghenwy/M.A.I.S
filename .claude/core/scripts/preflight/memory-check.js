@@ -15,6 +15,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson } = require('../shared/file-utils');
+const {
+  listAgentMemoryEntries,
+  listFrameworkMemoryEntries,
+  listMaisPatterns
+} = require('../shared/memory-normalizers');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -27,6 +33,17 @@ const LIMITS = {
   minEntries: 0,
   maxDuplicateRatio: 0.1 // 10%
 };
+
+function listEntries(filename, data) {
+  if (filename === 'agentMemory.json') {
+    return listAgentMemoryEntries(data);
+  }
+  if (filename === 'frameworkMemory.json') {
+    return listFrameworkMemoryEntries(data);
+  }
+  const patterns = listMaisPatterns(data);
+  return [...patterns.positive, ...patterns.negative];
+}
 
 function checkHealth() {
   const report = {
@@ -72,7 +89,9 @@ function checkHealth() {
     let data;
     try {
       const content = fs.readFileSync(filePath, 'utf8');
-      data = JSON.parse(content);
+      JSON.parse(content);
+      // readJson unwraps the versioned envelope the writers produce
+      data = readJson(filePath);
       fileReport.valid = true;
     } catch (error) {
       fileReport.issues.push(`JSON parse error: ${error.message}`);
@@ -85,14 +104,7 @@ const logger = require('../../utils/logger');
     }
 
     // Count entries
-    let entries = [];
-    if (data.entries) {
-      entries = Array.isArray(data.entries) ? data.entries : Object.values(data.entries);
-    } else if (data.positive || data.negative) {
-      const pos = data.positive ? (Array.isArray(data.positive) ? data.positive : Object.values(data.positive)) : [];
-      const neg = data.negative ? (Array.isArray(data.negative) ? data.negative : Object.values(data.negative)) : [];
-      entries = [...pos, ...neg];
-    }
+    const entries = listEntries(filename, data);
 
     fileReport.entries = entries.length;
 
@@ -194,10 +206,11 @@ function main() {
 
   const report = checkHealth();
 
+  // stdout is this CLI's result: one JSON document, or the text report
   if (args.includes('--json')) {
-
+    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
   } else {
-
+    process.stdout.write(`${formatOutput(report, showFixes)}\n`);
   }
 
   // CI mode: exit with error code if unhealthy

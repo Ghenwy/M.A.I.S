@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T20:21:59.688Z",
-  "checksum": "e99afbb49ee8ffe32f4efd546b6e6216073de47bf0daa9de315091a67fc53477",
+  "generated_at": "2026-12-10T20:41:21.481Z",
+  "checksum": "eb39aeabe6b25cc6c1e3b391d13f32c19c214b82d31c81eb48eb095d1f4ae5eb",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T20:21:59.679Z",
+    "updated_at": "2026-12-10T20:41:21.471Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -135,6 +135,7 @@
           ".claude/core/test/hardening/parallel-scanner.test.js",
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/memory/memory.test.js",
           ".claude/core/test/notifications/templates.test.js",
           ".claude/core/test/ops/remote-sync.test.js",
@@ -534,6 +535,7 @@
         ],
         "tests": [
           ".claude/core/test/context/context.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js"
         ],
         "implementation_status": "implemented",
@@ -545,7 +547,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 260
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
@@ -2280,6 +2282,7 @@
         ],
         "tests": [
           ".claude/core/test/context/context.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js"
         ],
         "implementation_status": "implemented",
@@ -2291,7 +2294,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 272
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/notifications/bot-bridge-hook.js",
@@ -2749,7 +2752,8 @@
           ".claude/core/scripts/operativa/session-metrics.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2778,7 +2782,8 @@
           ".claude/core/scripts/operativa/memory-bank-writer.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -3076,6 +3081,7 @@
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/mais-agent-studio/dashboard-gen.test.js",
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/notifications/bot-ipc.test.js",
           ".claude/core/test/notifications/templates.test.js",
           ".claude/core/test/ops/remote-sync.test.js",
@@ -3279,7 +3285,7 @@
           ".claude/commands/mais_plan_mode.md"
         ],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/plan-mode/dependency-learner.js",
@@ -3560,7 +3566,7 @@
         "imported_by": [
           ".claude/core/scripts/plan-mode/autonomy-engine.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/planning/complexity-analyzer.js",
@@ -3623,6 +3629,7 @@
           ".claude/settings.template.json"
         ],
         "tests": [
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/preflight/preflight.test.js"
         ],
         "implementation_status": "implemented",
@@ -3634,7 +3641,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/mws.js",
@@ -3659,7 +3666,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 272
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-cert.js",
@@ -3746,6 +3753,7 @@
           ".claude/core/test/dashboard/dashboard.test.js",
           ".claude/core/test/github/github-actions.test.js",
           ".claude/core/test/integration/auth-service.integration.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/notifications/bot-ipc.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js",
           ".claude/core/test/scripts/scripts.test.js",
@@ -3927,6 +3935,7 @@
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/ops/remote-sync.test.js",
           ".claude/core/test/plan-mode/intent-analyzer.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js",
@@ -4221,7 +4230,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/scope/scope-calculator.js",
@@ -5024,7 +5033,7 @@
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
-        "age_days": 255
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-validator.js",
@@ -5213,6 +5222,7 @@
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/plan-mode/agent-scorecard.js",
           ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -5230,6 +5240,7 @@
           ".claude/core/scripts/plan-mode/reentry-detector.js",
           ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
+          ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
@@ -5299,6 +5310,7 @@
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/plan-mode/agent-scorecard.js",
           ".claude/core/scripts/plan-mode/autonomy-engine.js",
@@ -5316,6 +5328,7 @@
           ".claude/core/scripts/plan-mode/reentry-detector.js",
           ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
+          ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
@@ -5435,17 +5448,24 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
+          ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
           ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
+          ".claude/core/scripts/plan-mode/confidence-scorer.js",
+          ".claude/core/scripts/plan-mode/risk-assessor.js",
+          ".claude/core/scripts/preflight/memory-check.js",
+          ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -5454,12 +5474,18 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
+          ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
           ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
+          ".claude/core/scripts/plan-mode/confidence-scorer.js",
+          ".claude/core/scripts/plan-mode/risk-assessor.js",
+          ".claude/core/scripts/preflight/memory-check.js",
+          ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
         "age_days": 272
