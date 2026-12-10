@@ -179,6 +179,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Internal infrastructure details removed from the GitHub playbook and from the git history.
   **The history was rewritten on 2026-12-09 and every commit hash changed: clones and forks
   made before that date must be cloned again.**
+- CI: every GitHub Action is pinned to a commit SHA (seven were referenced by a mutable tag), and
+  Dependabot now proposes weekly, grouped updates for actions and for the pnpm workspace.
 
 ## [10.3.2] - 2026-03-11
 
