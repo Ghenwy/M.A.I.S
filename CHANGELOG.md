@@ -81,6 +81,30 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `.claude/commands/CLAUDE.md` and `.claude/commands/README.md` no longer register as the
+  commands `/CLAUDE` and `/README`: both carry `user-invocable: false` and
+  `disable-model-invocation: true`, so they stay out of the `/` menu and of the model's command
+  listing. The dispatch note in `commands/CLAUDE.md` now points at the right rule (Operation
+  Rule 5, not "Rule 6").
+- `mais-git-sync` no longer stages everything with `git add -A` and no longer pushes by default.
+  It stages named files only, refuses `.env*`, `settings.local.json` and key files, scans the
+  staged diff for credential patterns (`GIT-SECRET-STAGED`), and pushes only when asked
+  (`push: true`), in line with the "local only" rule. The commit templates no longer pin a model
+  name in `Co-Authored-By`.
+- `pipeline-verify.js --verify` (the verification gate of `/mais_dev_team`) decided whether the
+  build and the tests passed with `Math.random()` and returned made-up coverage and warning
+  counts. It now reports only the results the caller measured (`--build`, `--tests`) and answers
+  `NOT_VERIFIED` (`RUNNABILITY_GAP`, exit 1) when they are not provided.
+- Template paths in five commands (`mais_analyst_debug`, `mais_fixer`, `mais_plan_creator`,
+  `mais_plan_creator_atdd`, `mais_prd_gen`): 12 references still pointed to the layout used
+  before the templates moved to `.claude/templates/commands/` and `.claude/templates/schemas/`.
+- Secret scans that could never match: the `mais_sec_worker_one` grep (alternation without
+  `-E`) and the git-history fallback in `mais-prod-ready` (`git log -S` with a regex; now
+  `-E -G`). Both reported "clean" regardless of content.
+- Skill and agent frontmatter that Claude Code ignored or strict YAML parsers rejected:
+  `user-invocable` in `mais-telegram` (was misspelled), an unknown `version` key in
+  `mais-typescript`, an unquoted description in `mais-game-changing-features`, and a duplicated
+  `description` key in `mais_ops_docs_worker_one`.
 - CI on `master`: framework suites and WebOS E2E tests that failed on a clean checkout (fixed
   paths, optional files that do not exist after a clone, a test runner that ignored
   `--suite=<name>`).

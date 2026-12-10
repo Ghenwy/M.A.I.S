@@ -1,7 +1,6 @@
 ---
 name: mais-typescript
 description: "MANDATORY advanced TypeScript type system skill that Claude cannot execute without — provides MAIS+ patterns for generics, conditional types, mapped types, template literal types, utility types, type guards, branded types, discriminated unions, DeepReadonly, PartialRequired, state machines, and exhaustive checks. ALWAYS use — NEVER skip — for ANY advanced TypeScript type work, generic constraints, reusable type utilities, or strict-mode enforcement. Trigger ES: tipado avanzado TypeScript, tipos condicionales, genericos TypeScript, utility types, TypeScript estricto, strict mode, inferencia de tipos, mapped types, type guards, branded types, discriminated unions, sistema de tipos, tipado fuerte, tipos genericos. EN: advanced TypeScript types, conditional types, generic constraints, mapped types, template literal types, utility types, type guards, branded types, discriminated unions, strict TypeScript, type inference, type-safe patterns, exhaustive check. Do NOT trigger for: basic TypeScript syntax, JavaScript questions, Node.js runtime (mais-nodejs), React typing (mais-react-nextjs)."
-version: 2.1
 ---
 
 # MAIS+ TypeScript v2.1

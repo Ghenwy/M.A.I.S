@@ -20,13 +20,18 @@ This skill ensures safe git operations when working in a team environment. It ge
 - `message` (optional): Custom commit message. If not provided, auto-generates from diff.
 - `scope` (optional): Commit scope (e.g., "auth", "api", "ui")
 - `type` (optional): Commit type override (feat, fix, refactor, etc.)
-- `no_verify` (optional): Skip pre-commit checks (default: false)
+- `no_verify` (optional): Skip pre-commit checks (default: false). Only when the user asks for it explicitly.
+- `files` (optional): Paths to stage. If not provided, stage only the files of the current change set (see Phase 5).
+- `push` (optional): Push after the commit (default: false). Set it only when the user asked to push, publish or sync.
 - `dry_run` (optional): Show what would happen without executing
 - `issue` (optional): Issue number to update with progress comment (e.g., `5` or `#5`)
 - `issue_comment` (optional): Custom progress comment. If not provided, auto-generates from changes.
 - `no_issue` (optional): Skip issue detection even if branch matches (default: false)
 
 **Constraints**:
+- NEVER push unless the user asked for it (`push: true`). The default is a local commit.
+- NEVER stage with `git add -A` or `git add .`: stage named files only
+- NEVER stage secrets or local settings (`.env*`, `settings.local.json`, keys, tokens)
 - NEVER push without fetching first
 - NEVER force push to shared branches (main, develop, master)
 - NEVER overwrite unmerged remote commits
@@ -37,7 +42,7 @@ This skill ensures safe git operations when working in a team environment. It ge
 
 **Outputs**:
 - Commit hash
-- Push status (success/conflict-blocked)
+- Push status (not-requested/success/conflict-blocked)
 - Sync report (local vs remote state)
 - Issue comment status (posted/skipped/failed)
 
@@ -50,7 +55,8 @@ This skill ensures safe git operations when working in a team environment. It ge
 - [ ] No unpushed remote commits detected OR merged
 - [ ] Commit message follows Conventional Commits
 - [ ] Pre-commit hooks pass (if enabled)
-- [ ] Push successful to remote
+- [ ] Staged files reviewed: named files only, no secrets or local settings
+- [ ] Push successful to remote (only when `push: true`)
 
 **Error Codes**:
 | Code | Description | Action |
@@ -64,6 +70,7 @@ This skill ensures safe git operations when working in a team environment. It ge
 | `GIT-FORCE-BLOCKED` | Force push blocked on shared branch | Use normal push or feature branch |
 | `GIT-NO-CHANGES` | Nothing to commit | Skip or add files |
 | `GIT-HOOK-FAILED` | Pre-commit hook failed | Fix issues, retry |
+| `GIT-SECRET-STAGED` | Secret, key or local settings file staged | Unstage it, remove the value, retry |
 
 ---
 
@@ -423,10 +430,25 @@ git log --oneline -10
 ### Phase 5: Commit Execution
 
 ```bash
-# Stage files if needed
-if [ -n "$(git diff --name-only)" ]; then
-  # Ask user which files to stage OR stage all modified
-  git add -A
+# Stage named files only. Never `git add -A` or `git add .`: they sweep in untracked files
+# (local settings, credentials, scratch output) that are not part of the change.
+git status --short                      # review what changed and what is untracked
+git add -- "$FILE_1" "$FILE_2"          # the files of this change set, or the `files` input
+
+# Refuse to commit secrets or local settings
+BLOCKED_FILES=$(git diff --cached --name-only | grep -E '(^|/)(\.env[^/]*|settings\.local\.json|[^/]*\.pem|[^/]*\.key|id_rsa[^/]*)$')
+if [ -n "$BLOCKED_FILES" ]; then
+  BLOCK: "Secrets or local settings staged: $BLOCKED_FILES"
+  git restore --staged -- $BLOCKED_FILES
+  EXIT with GIT-SECRET-STAGED
+fi
+
+# Scan the staged diff for credential patterns. Report file names only, never the value (SEC-TOKEN-001).
+SECRET_PATTERN='AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+SECRET_FILES=$(git diff --cached -G "$SECRET_PATTERN" --name-only)
+if [ -n "$SECRET_FILES" ]; then
+  BLOCK: "Possible credential in staged changes: $SECRET_FILES"
+  EXIT with GIT-SECRET-STAGED
 fi
 
 # Run pre-commit hooks (unless --no-verify)
@@ -449,6 +471,8 @@ fi
 ---
 
 ### Phase 6: Safe Push Protocol
+
+**Decision Gate**: IF `push` != true -> STOP here. Report the commit hash and `Push: not requested (local only)`.
 
 ```bash
 # Re-fetch to double-check (CRITICAL)
@@ -499,7 +523,7 @@ Changes:
 This change <impact/context>.
 
 Closes: #<issue>
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+Co-Authored-By: <model name of this session> <noreply@anthropic.com>
 ```
 
 ### Bug Fix
@@ -514,7 +538,7 @@ Fix:
 This resolves <symptom> that occurred when <condition>.
 
 Fixes: #<issue>
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+Co-Authored-By: <model name of this session> <noreply@anthropic.com>
 ```
 
 ### Breaking Change
@@ -530,7 +554,7 @@ Migration guide:
 <additional context>
 
 Closes: #<issue>
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+Co-Authored-By: <model name of this session> <noreply@anthropic.com>
 ```
 
 ---
@@ -581,7 +605,7 @@ feat(plan-creator): integrate scripts into command protocols
 - Update command version v1.2 -> v1.3
 
 Closes: #5
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+Co-Authored-By: <model name of this session> <noreply@anthropic.com>
 
 [EXECUTE]
 Commit: b4c5d6e
@@ -660,6 +684,7 @@ Aborted. Your changes are preserved.
 - ALWAYS run memory health check at startup (MAIS+ projects)
 - ALWAYS add a CHANGELOG.md entry by hand for user-facing changes; NEVER overwrite it with generated output
 - ALWAYS validate JSONs in .claude/ before commit (MAIS+ projects)
+- ALWAYS stage named files and review `git status --short` before committing
 - ALWAYS fetch before push
 - ALWAYS check for remote changes
 - ALWAYS use Conventional Commits format
@@ -671,6 +696,10 @@ Aborted. Your changes are preserved.
 
 ## MUST NOT DO
 
+- NEVER use `git add -A` or `git add .`
+- NEVER commit `.env*`, `settings.local.json`, keys or tokens
+- NEVER push unless the user asked for it
+- NEVER use `--no-verify` on your own initiative
 - NEVER commit corrupt JSON files
 - NEVER commit files with UTF-8 BOM
 - NEVER skip the fetch step

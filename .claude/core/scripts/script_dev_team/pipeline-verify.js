@@ -9,7 +9,7 @@
  *   node pipeline-verify.js --help
  *   node pipeline-verify.js --detect-stack --target-path <path>
  *   node pipeline-verify.js --compute-signature --build <bool> --tests <bool> [--error <msg>]
- *   node pipeline-verify.js --verify --target-path <path>
+ *   node pipeline-verify.js --verify --target-path <path> --build <bool> --tests <bool>
  *
  * Output: JSON { success, ... }
  */
@@ -136,9 +136,13 @@ function computeSignature(build, tests, errorMsg) {
 }
 
 /**
- * Verify pipeline state
+ * Verify pipeline state from results measured by the caller.
+ *
+ * This script does not run the build or the tests. The caller runs them and passes the
+ * outcome with --build and --tests. Without both values there is nothing to verify, so the
+ * result is NOT_VERIFIED (RUNNABILITY_GAP) instead of a made-up verdict.
  */
-function verifyPipeline(targetPath) {
+function verifyPipeline(targetPath, build, tests) {
   if (!fs.existsSync(targetPath)) {
     return {
       success: false,
@@ -149,22 +153,36 @@ function verifyPipeline(targetPath) {
 
   const stackResult = detectStack(targetPath);
   const stack = stackResult.stack || 'unknown';
+  const measured = build !== null && tests !== null;
 
-  // Simulate build and test verification
-  const buildPassed = Math.random() > 0.3; // 70% pass rate
-  const testsPassed = Math.random() > 0.2; // 80% pass rate
+  if (!measured) {
+    return {
+      success: false,
+      error: 'RUNNABILITY_GAP',
+      message: 'Build and test results not provided. Run them and pass --build <bool> --tests <bool>.',
+      status: 'NOT_VERIFIED',
+      stack: stack,
+      metrics: {
+        measured: false,
+        build_passed: false,
+        tests_passed: false,
+        stack: stack
+      },
+      verified_at: new Date().toISOString()
+    };
+  }
+
+  const overallPass = build && tests;
 
   return {
     success: true,
-    status: buildPassed && testsPassed ? 'PASS' : 'FAIL',
+    status: overallPass ? 'PASS' : 'FAIL',
     stack: stack,
     metrics: {
-      build_passed: buildPassed,
-      tests_passed: testsPassed,
-      linting: true,
-      coverage: 0.75,
-      warnings_count: 2,
-      errors_count: buildPassed && testsPassed ? 0 : 1
+      measured: true,
+      build_passed: build,
+      tests_passed: tests,
+      stack: stack
     },
     verified_at: new Date().toISOString()
   };
@@ -181,7 +199,7 @@ function showHelp() {
       '--help': 'Show this help message',
       '--detect-stack --target-path PATH': 'Detect technology stack',
       '--compute-signature --build <bool> --tests <bool> [--error MSG]': 'Generate signature',
-      '--verify --target-path PATH': 'Verify pipeline state'
+      '--verify --target-path PATH --build <bool> --tests <bool>': 'Verify pipeline state from measured results'
     },
     output: 'json'
   };
@@ -252,7 +270,7 @@ function main() {
           };
           break;
         }
-        output = verifyPipeline(args.targetPath);
+        output = verifyPipeline(args.targetPath, args.build, args.tests);
         if (args.output === 'json') {
           console.log(JSON.stringify(output));
         } else if (output.success === false) {
