@@ -53,11 +53,11 @@ function autoCleanCerts() {
         fs.unlinkSync(filePath);
         cleaned++;
       }
-    } catch {}
+    } catch { /* best-effort cleanup: a file removed by another process is fine */ }
   }
   return cleaned;
 }
-try { autoCleanCerts(); } catch {}
+try { autoCleanCerts(); } catch { /* best-effort cleanup: a file removed by another process is fine */ }
 
 function generateCertId() {
   const timestamp = Date.now().toString(36);

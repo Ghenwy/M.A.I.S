@@ -201,7 +201,7 @@ section('Patcher Execution');
 
 // Cleanup: remove test dir if we created it
 if (createdTestDir && fs.existsSync(testMemDir)) {
-  try { fs.rmSync(testMemDir, { recursive: true, force: true }); } catch (e) {}
+  try { fs.rmSync(testMemDir, { recursive: true, force: true }); } catch (e) { /* best-effort test cleanup */ }
 }
 
 // --- Final ---

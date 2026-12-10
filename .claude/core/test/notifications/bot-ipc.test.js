@@ -62,14 +62,14 @@ function setup() {
   }
   // Clean all test files
   ['state-sync.json', 'bot-commands.jsonl', 'cli.pid'].forEach(f => {
-    try { fs.unlinkSync(path.join(TEST_IPC_DIR, f)); } catch (_e) {}
+    try { fs.unlinkSync(path.join(TEST_IPC_DIR, f)); } catch (_e) { /* best-effort test cleanup */ }
   });
 }
 
 function teardown() {
   try {
     fs.rmSync(TEST_IPC_DIR, { recursive: true, force: true });
-  } catch (_e) {}
+  } catch (_e) { /* best-effort test cleanup */ }
   // Restore original getControlConfig
   notifConfig.getControlConfig = originalGetControlConfig;
 }
@@ -92,7 +92,7 @@ test('writeState and readState round-trip', () => {
 });
 
 test('readState returns empty object when file absent', () => {
-  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'state-sync.json')); } catch (_e) {}
+  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'state-sync.json')); } catch (_e) { /* best-effort test cleanup */ }
   const result = readState();
   assert.deepStrictEqual(result, {}, 'must return {} when file absent');
 });
@@ -115,7 +115,7 @@ test('readState handles malformed JSON gracefully', () => {
 
 test('appendBotCommand and drainBotCommands round-trip', () => {
   // Ensure commands file is clean
-  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) {}
+  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) { /* best-effort test cleanup */ }
   appendBotCommand({ action: 'approved', token: 'tok1', userId: 111 });
   appendBotCommand({ action: 'rejected', token: 'tok2', userId: 222 });
   const cmds = drainBotCommands();
@@ -126,7 +126,7 @@ test('appendBotCommand and drainBotCommands round-trip', () => {
 });
 
 test('drainBotCommands clears file after read', () => {
-  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) {}
+  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) { /* best-effort test cleanup */ }
   appendBotCommand({ action: 'test' });
   drainBotCommands(); // consume
   const second = drainBotCommands(); // should be empty
@@ -134,7 +134,7 @@ test('drainBotCommands clears file after read', () => {
 });
 
 test('drainBotCommands handles empty file gracefully', () => {
-  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) {}
+  try { fs.unlinkSync(path.join(TEST_IPC_DIR, 'bot-commands.jsonl')); } catch (_e) { /* best-effort test cleanup */ }
   const result = drainBotCommands();
   assert.deepStrictEqual(result, [], 'empty/missing file must return []');
 });
