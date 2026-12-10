@@ -10,7 +10,7 @@
  * ALL send() methods NEVER throw - graceful degradation via try/catch
  *
  * @module telegram-adapter
- * @version 1.0.1
+ * @version 1.0.2
  */
 
 const path = require('path');
@@ -23,6 +23,17 @@ const logger = pino({ name: 'telegram-adapter', level: 'info' });
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const MOCK_LOG_PATH = path.join(PROJECT_ROOT, '.claude', 'Framework', 'temp', 'notifications-mock.log');
+
+const API_TIMEOUT_SECONDS = 30;
+
+// auto-retry defaults retry network failures forever (backoff up to 1h), so
+// send() never settled with Telegram unreachable. Only a 429 or a 5xx is
+// retried, and only a bounded number of times: sendMessage is not idempotent.
+const RETRY_POLICY = Object.freeze({
+  maxRetryAttempts: 3,
+  maxDelaySeconds: 30,
+  rethrowHttpErrors: true
+});
 
 // Token bucket state for rate limiting (25 msg/s - safety margin under 30 msg/s limit)
 const RATE_LIMIT = { max: 25, tokens: 25, last: Date.now() };
@@ -61,9 +72,11 @@ function consumeToken() {
 class TelegramAdapter {
   /**
    * @param {Object} config - Config object from notification-config.js
+   * @param {Object} [clientOverrides] - grammY ApiClientOptions overrides (e.g. a fetch double in tests)
    */
-  constructor(config) {
+  constructor(config, clientOverrides) {
     this.config = config || {};
+    this._clientOverrides = clientOverrides || {};
     this._bot = null;
     this._init();
   }
@@ -71,8 +84,10 @@ class TelegramAdapter {
   _init() {
     try {
       if (this.config.bot_token) {
-        this._bot = new Bot(this.config.bot_token, { client: { timeoutSeconds: 30 } });
-        this._bot.api.config.use(autoRetry());
+        const clientOptions = { timeoutSeconds: API_TIMEOUT_SECONDS, ...this._clientOverrides };
+        const retryTransformer = autoRetry(RETRY_POLICY);
+        this._bot = new Bot(this.config.bot_token, { client: clientOptions });
+        this._bot.api.config.use(retryTransformer);
       }
     } catch (err) {
       logger.error({ err: err.message }, 'TelegramAdapter init failed');
