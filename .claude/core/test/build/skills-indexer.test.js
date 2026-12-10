@@ -14,6 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execSync } = require('child_process');
 
 const colors = {
@@ -38,7 +39,9 @@ while (searchDir !== path.parse(searchDir).root && !fs.existsSync(path.join(sear
 const PROJECT_ROOT = searchDir;
 
 const SCRIPT_PATH = path.join(PROJECT_ROOT, '.claude/core/scripts/build/skills-indexer.js');
-const OUTPUT_FILE = path.join(PROJECT_ROOT, '.claude/core/index/skills.json');
+// The indexer writes to a temp file: the test must not rewrite the tracked index.
+const OUTPUT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-indexer-test-'));
+const OUTPUT_FILE = path.join(OUTPUT_DIR, 'skills.json');
 const SKILLS_DIR = path.join(PROJECT_ROOT, '.claude/skills');
 
 
@@ -58,7 +61,7 @@ if (fs.existsSync(SCRIPT_PATH)) {
 
 try {
   const startTime = Date.now();
-  execSync(`node "${SCRIPT_PATH}"`, {
+  execSync(`node "${SCRIPT_PATH}" "--output=${OUTPUT_FILE}"`, {
     encoding: 'utf8',
     cwd: path.dirname(SCRIPT_PATH)
   });
