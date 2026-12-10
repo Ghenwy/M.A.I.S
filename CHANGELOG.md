@@ -223,8 +223,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   carries its delivery gate: install, build, start and tests must run with evidence before a
   council that wrote code can end as done. The command file did not contain the debate it
   announced and called two `batch-runner.js` modes that do not exist.
-- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its scripts under
-  `.claude/core/scripts/plan-mode/` are still in the tree and have no caller.
+- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its 16 scripts under
+  `.claude/core/scripts/plan-mode/`, their 8 test suites, `.claude/templates/plan-mode/` and
+  `.claude/core/data/dbz_words.json` had no other caller and are removed with it. Run history
+  under `.claude/Framework/commands/mais_plan_mode/` is no longer read by anything.
 - `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a

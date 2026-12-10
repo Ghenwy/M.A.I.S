@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T01:02:48.184Z",
-  "checksum": "9e17359db7c24832ebf50ff295581b901d2326b2bd5b8a46100e8b2dd1733b10",
+  "generated_at": "2026-12-11T01:24:30.961Z",
+  "checksum": "a0f6875fdab7f2c0822441cbaabd99a2705f26043e686ec82630d96220bdff3a",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T01:02:48.178Z",
+    "updated_at": "2026-12-11T01:24:30.954Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1454,7 +1454,7 @@
           ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
@@ -1536,7 +1536,7 @@
           ".claude/core/scripts/hardening/agent-grader.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/agent-grader.js",
@@ -3037,353 +3037,6 @@
         "age_days": 263
       },
       {
-        "path": ".claude/core/scripts/plan-mode/agent-ranker.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/plan-mode/data-collection.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/agent-scorecard.js",
-        "owner": "mais_cto",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/agent-ranker.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/agent-scorecard.test.js",
-          ".claude/core/test/plan-mode/data-collection.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/agent-ranker.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/autonomy-engine.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/automation.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/confidence-scorer.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/hardening/claudeignore-generator.test.js",
-          ".claude/core/test/plan-mode/confidence-scorer.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/dependency-learner.js",
-        "owner": "mais_cto",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/automation.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/effort-calibration.js",
-        "owner": "mais_cto",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/agent-ranker.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/data-collection.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/agent-ranker.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/effort-tracker.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/plan-mode/data-collection.test.js",
-          ".claude/core/test/plan-mode/effort-tracker.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/plan-mode/intent-analyzer.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/executor-bridge.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/exit-plan-mode.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/graph-optimizer.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/executor-bridge.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/automation.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/executor-bridge.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/hash-validator.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/intent-dependency-analyzer.js",
-        "owner": "mais_cto",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/intent-analyzer.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js"
-        ],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/progress-emitter.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/plan-mode/progress-emitter.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/reentry-detector.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 274
-      },
-      {
-        "path": ".claude/core/scripts/plan-mode/risk-assessor.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [
-          ".claude/core/scripts/plan-mode/autonomy-engine.js"
-        ],
-        "tests": [
-          ".claude/core/test/plan-mode/automation.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/autonomy-engine.js"
-        ],
-        "age_days": 274
-      },
-      {
         "path": ".claude/core/scripts/planning/complexity-analyzer.js",
         "owner": "mais_tech_excell",
         "status": "ACTIVE",
@@ -4853,8 +4506,7 @@
         "consumers": [
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/commands/mais_prd_gen.md",
-          ".claude/core/scripts/plan-mode/executor-bridge.js"
+          ".claude/commands/mais_prd_gen.md"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -4867,9 +4519,7 @@
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md"
         ],
-        "imported_by": [
-          ".claude/core/scripts/plan-mode/executor-bridge.js"
-        ],
+        "imported_by": [],
         "age_days": 274
       },
       {
@@ -4915,21 +4565,6 @@
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
           ".claude/core/scripts/operativa/memory-utils.js",
-          ".claude/core/scripts/plan-mode/agent-scorecard.js",
-          ".claude/core/scripts/plan-mode/autonomy-engine.js",
-          ".claude/core/scripts/plan-mode/confidence-scorer.js",
-          ".claude/core/scripts/plan-mode/dependency-learner.js",
-          ".claude/core/scripts/plan-mode/effort-calibration.js",
-          ".claude/core/scripts/plan-mode/effort-tracker.js",
-          ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/hash-validator.js",
-          ".claude/core/scripts/plan-mode/intent-dependency-analyzer.js",
-          ".claude/core/scripts/plan-mode/progress-emitter.js",
-          ".claude/core/scripts/plan-mode/reentry-detector.js",
-          ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -5001,21 +4636,6 @@
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
           ".claude/core/scripts/operativa/memory-utils.js",
-          ".claude/core/scripts/plan-mode/agent-scorecard.js",
-          ".claude/core/scripts/plan-mode/autonomy-engine.js",
-          ".claude/core/scripts/plan-mode/confidence-scorer.js",
-          ".claude/core/scripts/plan-mode/dependency-learner.js",
-          ".claude/core/scripts/plan-mode/effort-calibration.js",
-          ".claude/core/scripts/plan-mode/effort-tracker.js",
-          ".claude/core/scripts/plan-mode/execution-graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js",
-          ".claude/core/scripts/plan-mode/graph-optimizer.js",
-          ".claude/core/scripts/plan-mode/hash-validator.js",
-          ".claude/core/scripts/plan-mode/intent-dependency-analyzer.js",
-          ".claude/core/scripts/plan-mode/progress-emitter.js",
-          ".claude/core/scripts/plan-mode/reentry-detector.js",
-          ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -5324,16 +4944,6 @@
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/plan-mode/agent-scorecard.js",
-          ".claude/core/scripts/plan-mode/autonomy-engine.js",
-          ".claude/core/scripts/plan-mode/confidence-scorer.js",
-          ".claude/core/scripts/plan-mode/effort-calibration.js",
-          ".claude/core/scripts/plan-mode/effort-tracker.js",
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js",
-          ".claude/core/scripts/plan-mode/progress-emitter.js",
-          ".claude/core/scripts/plan-mode/reentry-detector.js",
-          ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/complexity-analyzer.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
@@ -5377,11 +4987,7 @@
           ".claude/core/test/hardening/audit-scheduler.test.js",
           ".claude/core/test/hardening/claudeignore-generator.test.js",
           ".claude/core/test/hardening/parallel-scanner.test.js",
-          ".claude/core/test/hardening/token-audit.test.js",
-          ".claude/core/test/plan-mode/agent-scorecard.test.js",
-          ".claude/core/test/plan-mode/confidence-scorer.test.js",
-          ".claude/core/test/plan-mode/effort-tracker.test.js",
-          ".claude/core/test/plan-mode/progress-emitter.test.js"
+          ".claude/core/test/hardening/token-audit.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -5399,16 +5005,6 @@
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/plan-mode/agent-scorecard.js",
-          ".claude/core/scripts/plan-mode/autonomy-engine.js",
-          ".claude/core/scripts/plan-mode/confidence-scorer.js",
-          ".claude/core/scripts/plan-mode/effort-calibration.js",
-          ".claude/core/scripts/plan-mode/effort-tracker.js",
-          ".claude/core/scripts/plan-mode/executor-bridge.js",
-          ".claude/core/scripts/plan-mode/exit-plan-mode.js",
-          ".claude/core/scripts/plan-mode/progress-emitter.js",
-          ".claude/core/scripts/plan-mode/reentry-detector.js",
-          ".claude/core/scripts/plan-mode/risk-assessor.js",
           ".claude/core/scripts/planning/complexity-analyzer.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
           ".claude/core/scripts/provider/change-provider.js",
@@ -5982,8 +5578,7 @@
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
         "tests": [
-          ".claude/core/test/hardening/claudeignore-generator.test.js",
-          ".claude/core/test/plan-mode/confidence-scorer.test.js"
+          ".claude/core/test/hardening/claudeignore-generator.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,

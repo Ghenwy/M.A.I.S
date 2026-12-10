@@ -27,7 +27,6 @@
     {"from": ".claude/templates/prompts/webpages/ultra/definitivePrompts/", "to": ".claude/templates/prompts/operational/"},
     {"from": ".claude/core/templates/hardening/", "to": ".claude/templates/hardening/"},
     {"from": ".claude/core/templates/html/", "to": ".claude/templates/html/"},
-    {"from": ".claude/core/templates/plan-mode/", "to": ".claude/templates/plan-mode/"},
     {"from": ".claude/core/templates/scope/", "to": ".claude/templates/scope/"}
   ]
 }

@@ -36,7 +36,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |       operativa/ output-filter/ planning/ preflight/ research/ setup/ toon/
 |-- software/
 |   `-- MaisMcp/         # MCP server nativo (8 tools, hexagonal arch) -- .claude/rules/mcp-rules.md
-`-- test/                # Test framework (80 suites, runner.js)
+`-- test/                # Test framework (73 suites, runner.js)
 ```
 
 ---

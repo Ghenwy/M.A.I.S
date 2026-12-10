@@ -34,8 +34,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 |-- prompts/        # Generation + Operational prompts (2 domains, 187 prompts)
 |-- hardening/      # Framework health schemas
 |-- html/           # Analysis tools, usable snippets
-|-- scope/          # PoC through Enterprise criteria
-`-- plan-mode/      # Phase guards, prompt injection
+`-- scope/          # PoC through Enterprise criteria
 ```
 
 ---
