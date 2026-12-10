@@ -9,7 +9,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
+const { spawnSync } = require('child_process');
 
 // Paths
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
@@ -42,20 +42,31 @@ function runTest(name, fn) {
   }
 }
 
+// Splits an argument string on spaces, keeping "double quoted" values whole,
+// so scripts run without a shell.
+function splitArgs(args) {
+  const tokens = [];
+  const tokenPattern = /"([^"]*)"|(\S+)/g;
+  let match = tokenPattern.exec(args);
+  while (match) {
+    const token = match[1] !== undefined ? match[1] : match[2];
+    tokens.push(token);
+    match = tokenPattern.exec(args);
+  }
+  return tokens;
+}
+
 function runScript(scriptName, args) {
   const scriptPath = path.join(SCRIPTS_DIR, scriptName);
-  const cmd = `node "${scriptPath}" ${args} --output json 2>&1`;
-  try {
-    const output = execSync(cmd, {
-      encoding: 'utf8',
-      timeout: 30000,
-      shell: true,
-      cwd: PROJECT_ROOT
-    });
-    return { success: true, output, json: tryParseJson(output) };
-  } catch (e) {
-    return { success: false, output: e.stdout || e.message, json: tryParseJson(e.stdout || '{}') };
-  }
+  const scriptArgs = [scriptPath, ...splitArgs(args), '--output', 'json'];
+  const result = spawnSync(process.execPath, scriptArgs, {
+    encoding: 'utf8',
+    timeout: 30000,
+    cwd: PROJECT_ROOT
+  });
+  const output = `${result.stdout || ''}${result.stderr || ''}`;
+  const success = result.status === 0;
+  return { success, output, json: tryParseJson(output || '{}') };
 }
 
 // Helper to write JSON to temp file and return path for --data argument
