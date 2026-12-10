@@ -9,6 +9,7 @@
  */
 
 const assert = require('assert');
+const fs = require('fs');
 const path = require('path');
 const { getProjectRoot, getFrameworkRoot, isInsideRepo, safeJoin, findRoot, clearCache } = require('../../scripts/shared/project-root');
 
@@ -27,11 +28,14 @@ test('getProjectRoot returns valid path', () => {
   assert.ok(typeof root === 'string', 'Project root should be a string');
 });
 
-test('getProjectRoot contains Mais+Framework', () => {
+// The root is identified by what it contains, not by the name of the clone
+// directory: a checkout named anything else is still a valid repository.
+test('getProjectRoot points at the directory holding the framework SOT', () => {
   const root = getProjectRoot();
+  const sourceOfTruthPath = path.join(root, '.claude', 'CLAUDE.md');
   assert.ok(
-    root.includes('M.A.I.S') || root.includes('Mais+Framework') || root.includes('mais-framework'),
-    `Project root should contain M.A.I.S or Mais+Framework marker, got: ${root}`
+    fs.existsSync(sourceOfTruthPath),
+    `Project root should contain .claude/CLAUDE.md, got: ${root}`
   );
 });
 
