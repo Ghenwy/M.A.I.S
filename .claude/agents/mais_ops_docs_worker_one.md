@@ -5,7 +5,6 @@ model: haiku
 color: green
 background: true
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [changelog, mais-ops-reliability, mais-docs, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # mais_ops_docs_worker_one

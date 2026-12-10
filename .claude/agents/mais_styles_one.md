@@ -6,7 +6,6 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-design-system-intelligence, mais-tailwind-complete, mais-ui-a11y-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Styles Diamond

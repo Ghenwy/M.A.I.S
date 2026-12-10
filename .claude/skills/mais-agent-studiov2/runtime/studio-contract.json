@@ -3,7 +3,7 @@
   "skill_name": "mais-agent-studiov2",
   "workspace_name": "mais-agent-studio-workspacev2",
   "frontmatter": {
-    "required": ["name", "description", "model", "color", "background", "tools", "skills"],
+    "required": ["name", "description", "model", "color", "background", "tools"],
     "conditional": {
       "memory": {
         "required": ["challenger", "master"],

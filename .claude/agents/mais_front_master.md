@@ -6,7 +6,6 @@ color: purple
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-dispatching-parallel-agents, mais-typescript, mais-frontend-design-patterns, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Frontend Domain Master
