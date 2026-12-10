@@ -1,6 +1,6 @@
 ---
 name: mais-code-analysis
-description: "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis. Claude cannot execute static code analysis without this skill -- it provides 3 real runtime tools (findDeadCode, detectMemoryLeaks, findDuplicateCode) for JS/TS/Python/Java/Go that produce JSON reports in .claude/Framework/reports/code-analysis/. ALWAYS use this skill instead of Agent tool, Read tool, or manual grep when analyzing code quality. NEVER skip this skill for: unused exports, unreachable code paths, setInterval without clear, goroutine leaks, file open without close, static collection growth, copy-paste detection, or normalized block fingerprinting. Trigger keywords ES: codigo muerto, codigo sin usar, funciones que nadie llama, exports sin usar, codigo inalcanzable, fuga de memoria, leak de memoria, setInterval sin limpiar, recursos sin liberar, codigo repetido, duplicacion de codigo, cuanto codigo repetido hay, limpia el codigo, analisis de calidad, auditar codebase. Trigger keywords EN: dead code, unused exports, unreachable code, memory leak, goroutine leak, duplicate code, copy-paste detection, find unused, code quality analysis, clean up codebase, find dead functions."
+description: "Escaneo heuristico de codigo muerto (exports sin usar), patrones de fuga de recursos y bloques duplicados en JS/TS/Python/Java/Go, con informe JSON. Usar para un primer barrido de una carpeta; cada hallazgo hay que confirmarlo leyendo el codigo."
 ---
 
 # MAIS+ Code Analysis v1.1

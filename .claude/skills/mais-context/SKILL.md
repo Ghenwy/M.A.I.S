@@ -1,6 +1,6 @@
 ---
 name: mais-context
-description: "MAIS+ Context Manager — ALWAYS use for ALL context and memory management. Claude cannot execute context operations without this skill's scripts (mws.js, compressor.js, tfidf-search.js, incremental-updater.js). NEVER skip and use Read/Glob/Bash directly — the skill orchestrates compression, TF-IDF search, delta compaction, and index rebuild through validated pipelines. MUST invoke for: context health/status, compress when saturated, TF-IDF memory search (agentMemory/frameworkMemory/maisMemory), compact JSONL deltas, rebuild index. Commands: status, compress, search, compact, reindex via mws.js. Trigger ES: gestion de contexto, comprimir contexto, contexto lleno, contexto saturado, memoria saturada, salud del contexto, buscar en memoria, compactar deltas, reconstruir indice. Trigger EN: context management, compress context, memory compression, context health, context bloat, memory search, compact memory, TF-IDF index, rebuild index, context cleanup."
+description: "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compresion, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact."
 ---
 
 # mais-context — Gestión de Contexto MAIS+

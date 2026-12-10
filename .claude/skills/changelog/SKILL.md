@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: "Generate and maintain changelogs automatically from git history with quality gates. TRIGGER when user needs: generar changelog, actualiza CHANGELOG, genera notas de version, registrar cambios de git, conventional commits validation, historial de commits, actualizar CHANGELOG.md, log de cambios, release notes, version history, historial de versiones, commit history analysis, generate changelog, update changelog, release management, notas de release, validate commit messages, calidad de commits, git log analysis. Uses node scripts with zero dependencies."
+description: "Anade a mano la entrada de CHANGELOG.md bajo [Unreleased] (Keep a Changelog) y genera el informe de actividad de git, notas de version o valida mensajes de commit con los scripts de .claude/core/scripts/changelog/. Usar al cerrar un cambio visible o preparar una release."
 ---
 # Changelog Generator v3.1 - MAIS+ Framework
 

@@ -1,6 +1,6 @@
 ---
 name: mais-learn
-description: "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory. Claude cannot execute session learning extraction without this skill -- it provides the heuristics engine (50+ ES/EN patterns per category) that analyzes session JSONL, scores findings by confidence (>=0.7 threshold), and writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge) and maisMemory.json (P/N-XXXXXX for behavioral patterns). ALWAYS use this skill instead of Bash, Read, or manual JSON editing when saving session learnings. NEVER skip this skill when the session is ending with significant work, after bug fixes, after successful implementations, or when the user requests memory persistence. Trigger keywords ES: aprende de la sesion, guarda lo aprendido, memoriza esto, extrae aprendizajes, guardar patrones, persistir conocimiento, registro de errores, que aprendimos hoy, guarda lo que aprendiste, finalizar sesion con aprendizajes, graba a fuego, no olvides. Trigger keywords EN: save to memory, remember this, extract learnings, persist session, session learning, save what you learned, end session with learnings, write to memory."
+description: "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados. Usar cuando pidan guardar lo aprendido o recordar algo, o al cerrar una sesion con correcciones."
 ---
 
 # mais-learn v1.1 - Session Learning Extractor

@@ -1,16 +1,16 @@
 {
-  "generated": "2026-03-30T15:39:55.294Z",
+  "generated": "2026-12-10T20:13:10.065Z",
   "version": "1.0.0",
   "totalSkills": 35,
   "summary": {
     "byCategory": {
       "frontend": 2,
       "backend": 1,
-      "languages": 4,
+      "languages": 3,
       "architecture": 3,
       "ops": 2,
       "research": 3,
-      "automation": 20
+      "automation": 21
     }
   },
   "categories": [
@@ -75,7 +75,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 4
+      "count": 3
     },
     {
       "id": "architecture",
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 20
+      "count": 21
     },
     {
       "id": "other",
@@ -237,20 +237,6 @@
         "cli": "/mais-critical-memory",
         "tool": "Skill",
         "args": "skill: \"mais-critical-memory\""
-      }
-    },
-    {
-      "name": "mais-docs",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Documentation generation skill for MAIS+ projects. Produces up to 4 complementary documents in one codebase scan: context bootstrap (#12), technical docs for developers and AI (#20), public user-facing docs (#21), developer onboarding guide (#25). ALWAYS invoke this skill when the user wants to: document a project or module, generate technical documentation, write an onboarding guide for developer...",
-      "purpose": "Documentation generation skill for MAIS+ projects",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-docs",
-        "tool": "Skill",
-        "args": "skill: \"mais-docs\""
       }
     },
     {
@@ -383,8 +369,8 @@
       "name": "mais-deepresearch",
       "category": "research",
       "secondaryCategory": null,
-      "description": "Deep research for technology decisions with evidence, citations, and recommendations. TRIGGER when user: compares tools/frameworks (X vs Y, which is better), evaluates maturity (is X production-ready, stable), decides on upgrades (worth switching, worth migrating), investigates before committing, asks for community consensus, wants benchmark or pros/cons analysis. ES key patterns: comparar, compar...",
-      "purpose": "Deep research for technology decisions with evidence, citations, and recommendations",
+      "description": "Investigacion web con fuentes citadas para decisiones tecnicas: comparativas X vs Y, madurez de una herramienta, conviene migrar. Entrega informe con TL;DR, matriz de decision, lagunas y recomendaciones. Requiere WebSearch. No para definiciones ni tutoriales.",
+      "purpose": "Investigacion web con fuentes citadas para decisiones tecnicas: comparativas X vs Y, madurez de una herramienta, conviene migrar",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -418,21 +404,11 @@
       "name": "mais-game-changing-features",
       "category": "research",
       "secondaryCategory": null,
-      "description": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation. Usar cuando: \"10x better\", \"game-changing\", \"what should we build\", \"roadmap\", \"strategy\", \"opportunities\", \"feature ideas\", \"how to approach\", \"brainstorm features\", \"sesion estrategia\", \"oportunidades 10x\", \"caracteristicas diferenciadoras\". ALWAYS invoke for pro...",
-      "purpose": "TRIGGER when user needs 10x product opportunities, game-changing features, strategic roadmap, competitive advantage, feature ideation",
-      "useCases": [
-        "\"10x better\"",
-        "\"game-changing\"",
-        "\"what should we build\"",
-        "\"roadmap\"",
-        "\"strategy\"",
-        "\"opportunities\"",
-        "\"feature ideas\"",
-        "\"how to approach\""
-      ],
+      "description": "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone mejoras en tres escalas con puntuacion y hoja de ruta. Invocar a mano: /mais-game-changing-features <producto> [--ci].",
+      "purpose": "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone...",
+      "useCases": [],
       "capabilities": [
-        "could improve X exponentially",
-        "complemented by velocity/precision/quality optimization."
+        "<producto> [--ci]."
       ],
       "invocation": {
         "cli": "/mais-game-changing-features",
@@ -444,8 +420,8 @@
       "name": "changelog",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Generate and maintain changelogs automatically from git history with quality gates. TRIGGER when user needs: generar changelog, actualiza CHANGELOG, genera notas de version, registrar cambios de git, conventional commits validation, historial de commits, actualizar CHANGELOG.md, log de cambios, release notes, version history, historial de versiones, commit history analysis, generate changelog, upd...",
-      "purpose": "Generate and maintain changelogs automatically from git history with quality gates",
+      "description": "Anade a mano la entrada de CHANGELOG.md bajo [Unreleased] (Keep a Changelog) y genera el informe de actividad de git, notas de version o valida mensajes de commit con los scripts de .claude/core/scripts/changelog/. Usar al cerrar un cambio visible o preparar una release.",
+      "purpose": "Anade a mano la entrada de CHANGELOG",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -493,8 +469,8 @@
       "name": "mais-cleancode-enforcement",
       "category": "automation",
       "secondaryCategory": "architecture",
-      "description": "MANDATORY quality gate for ALL code implementations in MAIS+. Runs node-based runtime checks (invoke-cleancode-runtime.js) that Claude cannot execute without this skill — produces 0-100 quality scores, penalty breakdowns, PASS/WARN/BLOCK/ESCALATE verdicts, and JSON evidence reports. ALWAYS use — NEVER skip — for ANY code completion, implementation review, refactor validation, or pre-commit quality...",
-      "purpose": "MANDATORY quality gate for ALL code implementations in MAIS+",
+      "description": "Puntua codigo JS/TS (0-100) y devuelve PASS/WARN/BLOCK/ESCALATE con informe JSON: complejidad, tamano de funcion y modulo, anidamiento, catch vacios, any, ts-ignore, innerHTML. Usar antes de cerrar una implementacion o refactor. No cubre seguridad ni otros lenguajes.",
+      "purpose": "Puntua codigo JS/TS (0-100) y devuelve PASS/WARN/BLOCK/ESCALATE con informe JSON: complejidad,...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -507,17 +483,10 @@
       "name": "mais-code-analysis",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis. Claude cannot execute static code analysis without this skill -- it provides 3 real runtime tools (findDeadCode, detectMemoryLeaks, findDuplicateCode) for JS/TS/Python/Java/Go that produce JSON reports in .claude/Framework/reports/code-analysis/. ALWAYS use this skill instead of Agent tool, Read tool, or manual grep when ...",
-      "purpose": "MANDATORY skill for ALL dead code, memory leak, and duplicate code analysis",
+      "description": "Escaneo heuristico de codigo muerto (exports sin usar), patrones de fuga de recursos y bloques duplicados en JS/TS/Python/Java/Go, con informe JSON. Usar para un primer barrido de una carpeta; cada hallazgo hay que confirmarlo leyendo el codigo.",
+      "purpose": "Escaneo heuristico de codigo muerto (exports sin usar), patrones de fuga de recursos y bloques duplicados en JS/TS/Python/Java/Go, con informe JSON",
       "useCases": [],
-      "capabilities": [
-        "3 real runtime tools (findDeadCode",
-        "detectMemoryLeaks",
-        "Read tool",
-        "unreachable code paths",
-        "setInterval without clear",
-        "goroutine leaks"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-code-analysis",
         "tool": "Skill",
@@ -528,8 +497,8 @@
       "name": "mais-context",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ Context Manager — ALWAYS use for ALL context and memory management. Claude cannot execute context operations without this skill's scripts (mws.js, compressor.js, tfidf-search.js, incremental-updater.js). NEVER skip and use Read/Glob/Bash directly — the skill orchestrates compression, TF-IDF search, delta compaction, and index rebuild through validated pipelines. MUST invoke for: context heal...",
-      "purpose": "MAIS+ Context Manager — ALWAYS use for ALL context and memory management",
+      "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compresion, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
+      "purpose": "Mantenimiento de los ficheros de memoria MAIS+ (",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -542,10 +511,12 @@
       "name": "mais-council",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesita...",
-      "purpose": "Multi-agent council for MAIS+",
+      "description": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
+      "purpose": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests",
       "useCases": [],
-      "capabilities": [],
+      "capabilities": [
+        "multi-dominio. Solo desde la sesion principal."
+      ],
       "invocation": {
         "cli": "/mais-council",
         "tool": "Skill",
@@ -574,12 +545,31 @@
       }
     },
     {
+      "name": "mais-docs",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Genera documentacion de un proyecto o modulo a partir de un unico analisis: contexto base, docs tecnicas (ADR, API, diagramas), docs publicas de usuario y guia de onboarding. Usar cuando pidan documentar el codigo. --docs all|technical|public|onboarding|bootstrap. Salida: docs/mais-docs/.",
+      "purpose": "Genera documentacion de un proyecto o modulo a partir de un unico analisis: contexto base, docs...",
+      "useCases": [
+        "pidan documentar el codigo"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-docs",
+        "tool": "Skill",
+        "args": "skill: \"mais-docs\""
+      }
+    },
+    {
       "name": "mais-git-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Safe git commit, push, and sync skill for MAIS+ projects. ALWAYS use this skill — not raw git — whenever the user wants to commit, push, save, publish, or sync code changes, in any language or phrasing. Trigger on English: commit, push, save to git, publish changes, sync with remote, checkpoint work, let's ship it, push it. Trigger on Spanish: haz commit, pushea, sube los cambios, guarda en git, s...",
-      "purpose": "Safe git commit, push, and sync skill for MAIS+ projects",
-      "useCases": [],
+      "description": "Commit y push seguros en este repo: revisa lo que se va a incluir, bloquea secretos, escribe el mensaje en el formato del proyecto y solo hace push si se pide, con fetch y rebase previos. Usar cuando pidan commit, push o subir cambios. No para consultar log o diff ni para crear PR.",
+      "purpose": "Commit y push seguros en este repo: revisa lo que se va a incluir, bloquea secretos, escribe el...",
+      "useCases": [
+        "pidan commit",
+        "push o subir cambios"
+      ],
       "capabilities": [],
       "invocation": {
         "cli": "/mais-git-sync",
@@ -591,8 +581,8 @@
       "name": "mais-github-actions",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring, issue management, PR creation/merge via API, run logs, rerun failed workflows, issue triage, DORA metrics, repo health. Claude cannot execute GitHub API operations without this skill's github-actions.js and stored PAT. NEVER skip. Do NOT trigger for: git commit, git push, or branch sync (use mais-git-syn...",
-      "purpose": "MAIS+ GitHub Actions Helper — ALWAYS use for GitHub API operations: CI/CD workflow monitoring,...",
+      "description": "Operaciones de la API de GitHub con el CLI del repo (github-actions.js): ver ejecuciones y logs de CI, relanzar workflows, listar, crear y comentar issues, crear y fusionar PR, salud del repo. No hace commit ni push (eso es mais-git-sync).",
+      "purpose": "Operaciones de la API de GitHub con el CLI del repo (github-actions",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -606,7 +596,7 @@
       "category": "automation",
       "secondaryCategory": null,
       "description": "GitLab Helper for read operations on any GitLab instance (gitlab.com or self-managed) via GitLab API v4: list pipelines and jobs, branches, merge requests, issues, container registry, projects and groups. Host, token and default project are configurable. Includes a standard issue template and the API endpoints for write operations. Typical cases: inspect a failed pipeline, monitor job status, audi...",
-      "purpose": "GitLab Helper for read operations on any GitLab instance via GitLab API v4",
+      "purpose": "GitLab Helper for read operations on any GitLab instance (gitlab",
       "useCases": [
         "inspect a failed pipeline",
         "monitor job status",
@@ -626,17 +616,13 @@
       "name": "mais-learn",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory. Claude cannot execute session learning extraction without this skill -- it provides the heuristics engine (50+ ES/EN patterns per category) that analyzes session JSONL, scores findings by confidence (>=0.7 threshold), and writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge) and m...",
-      "purpose": "MANDATORY skill for extracting session learnings and persisting them to MAIS+ three-tier memory",
-      "useCases": [],
-      "capabilities": [
-        "scores findings by confidence (>=0.7 threshold)",
-        "writes categorized entries to frameworkMemory.json (K-XXXXXX for knowledge)",
-        "Read",
-        "after bug fixes",
-        "after successful implementations",
-        "guarda lo aprendido"
+      "description": "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados. Usar cuando pidan guardar lo aprendido o recordar algo, o al cerrar una sesion con correcciones.",
+      "purpose": "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados",
+      "useCases": [
+        "pidan guardar lo aprendido o recordar algo",
+        "o al cerrar una sesion con correcciones"
       ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-learn",
         "tool": "Skill",
@@ -745,8 +731,8 @@
       "name": "mais-telegram",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY Telegram bot gateway control skill. ALWAYS use this skill -- NEVER skip or handle directly -- for ANY request to start, stop, toggle, or check the status of the MAIS+ Telegram bot daemon. Claude cannot execute Telegram bot operations without this skill's structured protocol for daemon lifecycle, session handoff (SH-001), and context recovery. Manages bot-daemon.js (v3.0.0) via Agent SDK ...",
-      "purpose": "MANDATORY Telegram bot gateway control skill",
+      "description": "Arranca, para o consulta el daemon del bot de Telegram de MAIS+ (bot-daemon.js) y, al pararlo, recupera en la sesion los mensajes recibidos por Telegram. Solo a peticion explicita: /mais-telegram [stop|status].",
+      "purpose": "Arranca, para o consulta el daemon del bot de Telegram de MAIS+ (bot-daemon",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -759,7 +745,7 @@
       "name": "remote-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync). Servidor configurable. Triggers: \"/remote-sync\", \"actualiza remoto\", \"sincroniza con el servidor remoto\"",
+      "description": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync). Servidor configurable. Triggers: \\\"/remote-sync\\\", \\\"actualiza remoto\\\", \\\"sincroniza con el servidor remoto\\\"",
       "purpose": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync)",
       "useCases": [],
       "capabilities": [],

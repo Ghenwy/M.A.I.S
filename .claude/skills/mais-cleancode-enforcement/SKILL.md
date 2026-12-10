@@ -1,6 +1,6 @@
 ---
 name: mais-cleancode-enforcement
-description: "MANDATORY quality gate for ALL code implementations in MAIS+. Runs node-based runtime checks (invoke-cleancode-runtime.js) that Claude cannot execute without this skill — produces 0-100 quality scores, penalty breakdowns, PASS/WARN/BLOCK/ESCALATE verdicts, and JSON evidence reports. ALWAYS use — NEVER skip — for ANY code completion, implementation review, refactor validation, or pre-commit quality check. Covers: CCN analysis, function/module LOC limits, nesting depth, silent catch detection, TS any-ratio, ts-ignore count, unsafe casts, innerHTML detection, max params/statements/exports. Trigger ES: calidad de codigo, cleancode, auditoria de codigo, puntua este modulo, verificar calidad, quality gate, revision de codigo, validar implementacion, chequeo de calidad. EN: code quality, cleancode audit, quality check, score this module, validate implementation, quality gate, code review gate, pre-commit check. Do NOT trigger for: security audits (mais-security-tools), production readiness (mais-prod-ready), Tailwind CSS checks (mais-tailwind-complete)."
+description: "Puntua codigo JS/TS (0-100) y devuelve PASS/WARN/BLOCK/ESCALATE con informe JSON: complejidad, tamano de funcion y modulo, anidamiento, catch vacios, any, ts-ignore, innerHTML. Usar antes de cerrar una implementacion o refactor. No cubre seguridad ni otros lenguajes."
 ---
 
 # MAIS+ CleanCode Enforcement v1.0
