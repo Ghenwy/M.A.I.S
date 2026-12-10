@@ -38,6 +38,12 @@ const ALL_CHECKS = [
   'agent-eval',
   'rsi'
 ];
+// --audit-level=high keeps the exit code coherent with the gate status: the
+// gate blocks on critical/high only, and the JSON counts are not filtered.
+const AUDIT_ARGS = ['audit', '--json', '--audit-level=high'];
+const AUDIT_SCOPE = 'pnpm audit --json --audit-level=high';
+const OUTDATED_SCOPE = 'pnpm outdated --recursive --json';
+const AUDIT_LEVELS = ['critical', 'high', 'moderate', 'low', 'info'];
 
 function printUsage() {
   console.log(`
@@ -80,8 +86,8 @@ function resolveChecks(checkArg) {
 
 function buildCombinedSecurityOutput(auditRun, outdatedRun) {
   return {
-    stdout: `${auditRun.stdout}\n\n--- npm outdated stdout ---\n${outdatedRun.stdout}`,
-    stderr: `${auditRun.stderr}\n\n--- npm outdated stderr ---\n${outdatedRun.stderr}`,
+    stdout: `${auditRun.stdout}\n\n--- pnpm outdated stdout ---\n${outdatedRun.stdout}`,
+    stderr: `${auditRun.stderr}\n\n--- pnpm outdated stderr ---\n${outdatedRun.stderr}`,
     exitCode: auditRun.exitCode
   };
 }
@@ -100,7 +106,7 @@ function buildSecurityFindings(critical, high, outdatedCount) {
       code: 'SECURITY-CRITICAL-VULNERABILITIES',
       severity: 'CRITICAL',
       priority: 'P0',
-      message: `npm audit reported ${critical} critical vulnerabilities`,
+      message: `pnpm audit reported ${critical} critical vulnerabilities`,
       details: { critical, high }
     });
   }
@@ -110,7 +116,7 @@ function buildSecurityFindings(critical, high, outdatedCount) {
       code: 'SECURITY-HIGH-VULNERABILITIES',
       severity: 'HIGH',
       priority: 'P1',
-      message: `npm audit reported ${high} high vulnerabilities`,
+      message: `pnpm audit reported ${high} high vulnerabilities`,
       details: { critical, high }
     });
   }
@@ -138,9 +144,9 @@ function parseOutdatedJson(outdatedRun, auditRun, artifactRun) {
       ok: false,
       broken: createSecurityBrokenResult(
         outdatedRun,
-        'npm outdated did not produce valid JSON output',
+        'pnpm outdated did not produce valid JSON output',
         {
-          target_scope: 'npm outdated --json',
+          target_scope: OUTDATED_SCOPE,
           reason: parsedOutdated.reason,
           parse_message: parsedOutdated.message
         },
@@ -160,7 +166,7 @@ function parseAuditJson(auditRun, artifactRun) {
         auditRun,
         'security audit did not produce valid JSON output',
         {
-          target_scope: 'npm audit --json',
+          target_scope: AUDIT_SCOPE,
           reason: parsedAudit.reason,
           parse_message: parsedAudit.message
         },
@@ -171,16 +177,44 @@ function parseAuditJson(auditRun, artifactRun) {
   return { ok: true, value: parsedAudit.value };
 }
 
+/**
+ * Reads the per-severity counts from `pnpm audit --json`.
+ * Without network or lockfile pnpm still prints valid JSON (an error object)
+ * that carries no counts; reading that as "0 vulnerabilities" made the gate
+ * report PASS without having audited anything.
+ *
+ * @param {unknown} auditValue Parsed stdout of `pnpm audit --json`.
+ * @returns {{ok: true, counts: Record<string, number>} | {ok: false, reason: string}}
+ */
+function readAuditCounts(auditValue) {
+  const metadata = auditValue && typeof auditValue === 'object' ? auditValue.metadata : null;
+  const vulnerabilities = metadata && typeof metadata === 'object' ? metadata.vulnerabilities : null;
+  if (!vulnerabilities || typeof vulnerabilities !== 'object') {
+    return { ok: false, reason: 'MISSING_VULNERABILITY_COUNTS' };
+  }
+
+  const counts = {};
+  for (const level of AUDIT_LEVELS) {
+    const value = vulnerabilities[level];
+    const isCount = Number.isInteger(value) && value >= 0;
+    if (!isCount) {
+      return { ok: false, reason: 'INVALID_VULNERABILITY_COUNTS' };
+    }
+    counts[level] = value;
+  }
+  return { ok: true, counts };
+}
+
 function evaluateSecurity() {
-  const auditRun = runCommand('npm', ['audit', '--json']);
-  const outdatedRun = runCommand('npm', ['outdated', '--json']);
+  const auditRun = runCommand('pnpm', AUDIT_ARGS);
+  const outdatedRun = runCommand('pnpm', ['outdated', '--recursive', '--json']);
   const artifactRun = buildCombinedSecurityOutput(auditRun, outdatedRun);
 
   if (auditRun.timedOut || auditRun.errorMessage) {
     return createSecurityBrokenResult(
       auditRun,
       'security audit failed to execute cleanly',
-      { target_scope: 'npm audit --json' },
+      { target_scope: AUDIT_SCOPE },
       artifactRun
     );
   }
@@ -195,12 +229,18 @@ function evaluateSecurity() {
     return outdatedJsonResult.broken;
   }
 
-  const vuln = auditJsonResult.value?.metadata?.vulnerabilities || {};
-  const high = vuln.high || 0;
-  const critical = vuln.critical || 0;
-  const moderate = vuln.moderate || 0;
-  const low = vuln.low || 0;
-  const info = vuln.info || 0;
+  const auditCounts = readAuditCounts(auditJsonResult.value);
+  if (!auditCounts.ok) {
+    return createSecurityBrokenResult(
+      auditRun,
+      'security audit returned no vulnerability counts',
+      { target_scope: AUDIT_SCOPE, reason: auditCounts.reason },
+      artifactRun
+    );
+  }
+
+  const { critical, high, moderate, low, info } = auditCounts.counts;
+  const vulnerabilitiesTotal = critical + high + moderate + low + info;
   const outdatedCount = outdatedJsonResult.value && typeof outdatedJsonResult.value === 'object'
     ? Object.keys(outdatedJsonResult.value).length
     : 0;
@@ -218,13 +258,13 @@ function evaluateSecurity() {
       ? `Security check found critical=${critical}, high=${high}, outdated=${outdatedCount}`
       : `Security check found no blocking vulnerabilities (outdated=${outdatedCount})`,
     totals: {
-      vulnerabilities_total: vuln.total || 0,
+      vulnerabilities_total: vulnerabilitiesTotal,
       critical,
       high,
       outdated: outdatedCount
     },
     producer: 'security',
-    targetScope: 'npm audit --json + npm outdated --json',
+    targetScope: `${AUDIT_SCOPE} + ${OUTDATED_SCOPE}`,
     filesScanned: 0,
     violationsCount: findings.length
   });
@@ -425,6 +465,7 @@ module.exports = {
   createBrokenGateResult,
   annotateGenericCheckResult,
   validateProducedGateResult,
+  readAuditCounts,
   runChecks,
   summarizeFindings,
   gateStatus

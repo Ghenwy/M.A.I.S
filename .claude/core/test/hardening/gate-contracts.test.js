@@ -8,7 +8,8 @@
 const {
   parseJsonStrict,
   createBrokenGateResult,
-  validateProducedGateResult
+  validateProducedGateResult,
+  readAuditCounts
 } = require('../../scripts/hardening/framework-health');
 
 let testsRun = 0;
@@ -76,6 +77,44 @@ runTest('validateProducedGateResult rejects exit/status mismatch', () => {
     version: '1.0.0'
   });
   assert(result.valid === false, 'PASS with non-zero exit code must be rejected');
+});
+
+runTest('readAuditCounts returns the counts of a real pnpm audit payload', () => {
+  const payload = {
+    advisories: {},
+    metadata: { vulnerabilities: { info: 0, low: 1, moderate: 4, high: 2, critical: 3 } }
+  };
+  const result = readAuditCounts(payload);
+  assert(result.ok === true, 'Payload with counts should be accepted');
+  assert(result.counts.critical === 3, 'Should read critical count');
+  assert(result.counts.high === 2, 'Should read high count');
+  assert(result.counts.moderate === 4, 'Should read moderate count');
+});
+
+runTest('readAuditCounts rejects the error payload pnpm prints without network', () => {
+  const payload = {
+    error: { code: 'ERR_PNPM_AUDIT_BAD_RESPONSE', message: 'Failed to request the audit endpoint' }
+  };
+  const result = readAuditCounts(payload);
+  assert(result.ok === false, 'Error payload must not be read as zero vulnerabilities');
+  assert(result.reason === 'MISSING_VULNERABILITY_COUNTS', 'Should report MISSING_VULNERABILITY_COUNTS');
+});
+
+runTest('readAuditCounts rejects incomplete or non-numeric counts', () => {
+  const missingLevel = { metadata: { vulnerabilities: { low: 0, moderate: 0, high: 0, critical: 0 } } };
+  const nonNumeric = { metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high: '0', critical: 0 } } };
+  const missingResult = readAuditCounts(missingLevel);
+  const nonNumericResult = readAuditCounts(nonNumeric);
+  assert(missingResult.ok === false, 'A missing severity level must be rejected');
+  assert(missingResult.reason === 'INVALID_VULNERABILITY_COUNTS', 'Should report INVALID_VULNERABILITY_COUNTS');
+  assert(nonNumericResult.ok === false, 'A non-numeric count must be rejected');
+});
+
+runTest('readAuditCounts rejects null and non-object payloads', () => {
+  const nullResult = readAuditCounts(null);
+  const arrayResult = readAuditCounts([]);
+  assert(nullResult.ok === false, 'null must be rejected');
+  assert(arrayResult.ok === false, 'An array must be rejected');
 });
 
 process.exit(testsFailed > 0 ? 1 : 0);
