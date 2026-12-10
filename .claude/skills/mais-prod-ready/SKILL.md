@@ -160,7 +160,7 @@ gitleaks detect --source=. --report-format=json \
 
 # Fallback GAP-G workaround — manual grep en historial:
 git log --all --oneline -50
-git log --all -S "AKIA\|ghp_\|-----BEGIN.*PRIVATE" --format="%H %s" | head -20
+git log --all -E -G "AKIA|ghp_|-----BEGIN.*PRIVATE" --format="%H %s" | head -20
 ```
 
 Gates: 0 leaks historicos. Si se encuentra: rotacion de credencial + audit de exposicion obligatorio.

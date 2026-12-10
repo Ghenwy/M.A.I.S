@@ -1,6 +1,5 @@
 ---
 name: mais_ops_docs_worker_one
-description: "Specialist for Ops & Docs domain (opd_w_1). MUST BE USED automatically ONLY when: (1) runbook section writing, incident report documentation, or changelog entry assigned; (2) Conventional Commits validation, commit message review, or SLO documentation required in STEP-NNN format. Do NOT use for: SLO architecture, infrastructure design, or monitoring strategy. NEVER USE FOR: orchestration or deployment decisions. DELEGATE Always to this agent WHEN 1) runbook section writing or incident report documentation 2) changelog entry or commit message review 3) SLO documentation in STEP-NNN format, including post-mortem reports."
 description: "Ops/docs emerald for one scoped runbook section, incident writeup, changelog entry, or STEP-NNN SLO note. CAPABILITIES: bounded docs work only. MUST BE USED for single-section docs tasks. Do NOT use for architecture, infrastructure design, or multi-section scopes. NEVER USE FOR orchestration or deployment decisions. DELEGATE Always when the task is one docs/ops unit."
 model: haiku
 color: green
