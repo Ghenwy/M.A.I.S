@@ -2,10 +2,11 @@ import { spawnSync } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { resolveClaudeBin } from './server/claude-bin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const CLAUDE_BIN = '/home/eco-user/.local/bin/claude';
+const CLAUDE_BIN = resolveClaudeBin();
 const TIMEOUT_MS = 90_000;
 
 // Walk up to project root

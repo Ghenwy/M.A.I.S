@@ -10,6 +10,7 @@ import type {
   HealthStatus,
 } from '../domain/providers/ProviderAdapter';
 import { fetchWithCsrf } from '../../../services/CsrfService';
+import { getMaisRoot } from '../../../services/MaisPathService';
 import { CliStreamParser } from '../domain/providers/CliStreamParser';
 import { CliBackgroundWatcher, type SessionLogRecord } from '../domain/providers/CliBackgroundWatcher';
 import { getCliFlags, getDefaultMode } from '../domain/permissions/PermissionMode';
@@ -38,9 +39,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
 
   // Claude CLI must run from the project root so it can find .claude/ (agents, commands, skills).
   // window.WEBOS_ROOT is injected by vite-fs-plugin at dev-server start.
-  private readonly cwd: string =
-    (window as unknown as { WEBOS_ROOT?: string }).WEBOS_ROOT ??
-    '/home/eco-user/projects/M.A.I.S';
+  private readonly cwd: string = getMaisRoot();
 
   private abortControllers: Map<string, AbortController> = new Map();
 
@@ -432,6 +431,9 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
 
     const path = this.resolveSessionLogPath(sessionId);
+    if (path === null) {
+      return [];
+    }
 
     // Pre-check existence to avoid fetch() 404 (browser logs network errors for non-2xx).
     const fileExists = await this.checkFileExists(path);
@@ -487,12 +489,17 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     }
   }
 
-  private resolveSessionLogPath(sessionId: string): string {
+  /**
+   * Claude CLI keeps session logs under the home of the user that owns the
+   * project (first two path segments of cwd). Returns null when cwd is too
+   * short to derive it, instead of guessing another user's home.
+   */
+  private resolveSessionLogPath(sessionId: string): string | null {
     const segments = this.cwd.split('/').filter(Boolean);
-    const userHome =
-      segments.length >= 2
-        ? `/${segments[0]}/${segments[1]}`
-        : '/home/eco-user';
+    if (segments.length < 2) {
+      return null;
+    }
+    const userHome = `/${segments[0]}/${segments[1]}`;
     return `${userHome}/.claude/projects/${this.sessionProjectSlug()}/${sessionId}.jsonl`;
   }
 
