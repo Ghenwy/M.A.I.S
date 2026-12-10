@@ -73,6 +73,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
+- CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
+  tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
+  integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
+  the WebOS unit tests with coverage thresholds, and it fails if the tests leave the repository
+  dirty. It runs on pull requests and on pushes to `master`.
+- `pnpm test` at the repository root runs every test suite (framework, MaisMcp, MaisRag, WebOS
+  and Agent Lab), not only WebOS.
 
 ### Fixed
 

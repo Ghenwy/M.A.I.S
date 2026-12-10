@@ -177,11 +177,11 @@ function verifySignature(payload, signature, secret) {
 
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
-| `test.yml` | push + PR | Test suite (2-OS matrix) + framework health check. Concurrency: cancels duplicate runs. |
+| `test.yml` | push to master + PR | Framework, MaisMcp, MaisRag, WebOS and Agent Lab tests, security scan, bundle size and the final Test Gate (ubuntu). Concurrency: cancels duplicate runs. |
 | `health.yml` | weekly cron (Mon 08:00 UTC) + manual | `framework-health.js --strict` + `release-gate.js --strict`. Drift detection. |
 | `labeler.yml` | PR open/sync | Auto-labels PRs by changed paths (10 labels: agents/core/skills/commands/rules/framework/templates/webos/ci/docs) |
 
-**IMPORTANT**: CI is a 2-OS matrix (ubuntu-latest + windows-latest). A run is only SUCCESS if BOTH pass.
+**IMPORTANT**: CI runs on Linux only (ubuntu). The job `Test Gate (All Passed)` is the single result to look at.
 
 ---
 

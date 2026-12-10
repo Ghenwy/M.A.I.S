@@ -1,0 +1,29 @@
+# Pasos comunes de todos los jobs: Node, pnpm, dependencias y prebuilds nativos.
+# Requiere que el job haya hecho checkout antes (es una accion local).
+name: Setup workspace
+description: Node 24, pnpm (corepack), install with frozen lockfile and native prebuild checks
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      with:
+        node-version: '24'
+
+    - name: Enable pnpm
+      shell: bash
+      run: |
+        corepack enable
+        corepack prepare pnpm@12.23.0 --activate
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    - name: Check native prebuilds
+      shell: bash
+      run: |
+        pnpm run check:node-pty
+        pnpm run check:better-sqlite3
+        pnpm run test:check-better-sqlite3

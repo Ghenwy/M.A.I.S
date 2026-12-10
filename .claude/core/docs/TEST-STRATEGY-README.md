@@ -16,7 +16,7 @@ This test strategy package provides:
 | **Pyramid Config** | `.claude/core/config/test-pyramid.json` | Layer definitions, scope matrix, assertions |
 | **Coverage Config** | `.claude/core/config/coverage-thresholds.json` | Module-specific thresholds by tier |
 | **Flaky Remediation** | `.claude/core/playBooks/flaky-test-remediation.md` | Detection → quarantine → fix protocol |
-| **CI Workflow** | `.github/workflows/test-strategy.yml` | GitHub Actions with test sharding |
+| **CI Workflow** | `.github/workflows/test.yml` | GitHub Actions |
 | **Test Patterns** | `.claude/core/docs/test-patterns.md` | Canonical patterns for unit/integration/E2E |
 | **This Guide** | This file | Navigation and quick reference |
 
@@ -73,7 +73,7 @@ npm run test:detect-flaky
 
 ### 4. CI/CD Pipeline
 
-**GitHub Actions Workflow**: `.github/workflows/test-strategy.yml`
+**GitHub Actions Workflow**: `.github/workflows/test.yml`
 
 Parallelization strategy (3 dimensions):
 
@@ -291,7 +291,7 @@ Checks:
 
 ### GitHub Actions Workflow
 
-**File**: `.github/workflows/test-strategy.yml`
+**File**: `.github/workflows/test.yml`
 
 **Jobs** (run in parallel):
 1. `unit-tests` (10 shards)
@@ -343,7 +343,7 @@ Checks:
 
 **Use**: CI checks coverage against module-specific targets. CLI: `npm run coverage:check --config=...`
 
-### test-strategy.yml (GitHub Actions)
+### test.yml (GitHub Actions)
 **Use**: Copy to `.github/workflows/` and customize baseURL, environment variables.
 
 ---
@@ -384,7 +384,7 @@ Action:
 ```
 Cause: File not in .github/workflows/
 Action:
-  1. Copy test-strategy.yml to .github/workflows/
+  1. Copy test.yml to .github/workflows/
   2. Commit and push
   3. Check GitHub Actions tab for status
 ```
@@ -403,7 +403,7 @@ Action:
 - Coverage thresholds: `.claude/core/config/coverage-thresholds.json`
 
 ### CI/CD
-- Workflow: `.github/workflows/test-strategy.yml`
+- Workflow: `.github/workflows/test.yml`
 
 ### QA Rules
 - QA testing rules: `.claude/rules/QA_testing.md`

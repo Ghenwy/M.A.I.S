@@ -1,14 +1,15 @@
-# MAIS+ Framework - Test Workflow
-# Runs on every push and pull request
-# Test suite + framework health check + security + bundle gates
+# MAIS+ Framework - CI
+# Unico workflow de tests: framework, WebOS, Agent Lab, MaisRag, MaisMcp,
+# seguridad y tamano de bundle. El job final "Test Gate" resume el resultado.
 
 name: Tests
 
 on:
   push:
-    branches: [master, main, feature/*, bugfix/*, develop]
+    branches: [master]
   pull_request:
-    branches: [master, main, develop]
+    branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,35 +21,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  framework:
+    name: Framework Tests
+    runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest]
-
-    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.23.0 --activate
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check native prebuilds
-        run: |
-          pnpm run check:node-pty
-          pnpm run check:better-sqlite3
-          pnpm run test:check-better-sqlite3
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Allow unprivileged user namespaces
         # El runner lanza la suite Output Filter con `unshare -rn`. Ubuntu 24.04+
@@ -59,17 +42,29 @@ jobs:
       - name: Run MAIS+ Test Suite
         run: node .claude/core/test/runner.js --all
 
-      - name: Run webos svelte-check
-        run: pnpm run check
-        working-directory: webos
-
-      - name: Run agent-lab check
-        run: pnpm run check
-        working-directory: agent-lab
-
-      - name: Run agent-lab tests
+      - name: Run MaisMcp tests
         run: pnpm test
-        working-directory: agent-lab
+        working-directory: .claude/core/software/MaisMcp
+
+      - name: Run MaisRag typecheck, lint and tests
+        run: |
+          pnpm run typecheck
+          pnpm run lint
+          pnpm run test:run
+        working-directory: maisrag
+
+      - name: Check MaisRag skills link
+        run: pnpm run check:maisrag-skills
+
+      - name: Run auth-service integration test
+        run: pnpm run test:core:auth-service
+
+      - name: Tests must not modify the repository
+        # Un test que reescribe ficheros versionados o deja ficheros sin ignorar
+        # ensucia el arbol de quien lo ejecuta en local.
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
 
       - name: Framework Health Check
         if: always()
@@ -95,7 +90,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: hardening-test-artifacts-${{ matrix.os }}
+          name: hardening-test-artifacts
           path: |
             .claude/Framework/reports/hardening/latest
             .claude/Framework/reports/policy/latest
@@ -105,65 +100,157 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: test-report-${{ matrix.os }}
+          name: test-report
           path: .claude/Framework/temp/test-report.html
           retention-days: 7
 
-  webos-lint:
+  unit-tests:
+    name: WebOS Unit Tests (coverage)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    name: WebOS Lint
+    timeout-minutes: 15
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Run unit tests with coverage thresholds
+        # Los umbrales de webos/vitest.config.ts hacen fallar este paso.
+        run: pnpm exec vitest run --coverage --pool=forks --testTimeout=10000
+        working-directory: webos
+        env:
+          NODE_ENV: test
+
+  e2e-tests:
+    name: WebOS E2E Tests (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+        working-directory: webos
+
+      - name: Run E2E tests
+        id: e2e
+        # W.1.0a (M2-b): el token local se genera aquí, enmascarado y solo en el
+        # entorno de este paso (playwright.config.ts reutiliza un WEBOS_API_KEY
+        # válido), para poder buscarlo después en los artefactos. La fixture
+        # `request` no usa un APIRequestContext de Playwright, así que su
+        # X-API-Key no entra en las trazas; aun así se escanea todo
+        # test-results/, playwright-report/ (trace.zip incluido) y blob-report/, y el
+        # stdout y el stderr de Playwright, que se muestran solo después del escaneo. El
+        # escaneo va aunque fallen los tests; si encuentra el token o un zip
+        # ilegible, el paso falla, token_scan no se marca y no se sube nada.
+        run: |
+          set +x
+          WEBOS_API_KEY="$(openssl rand -hex 32)"
+          echo "::add-mask::${WEBOS_API_KEY}"
+          export WEBOS_API_KEY
+          e2e_rc=0
+          pnpm exec playwright test >"$RUNNER_TEMP/e2e-stdout.log" 2>"$RUNNER_TEMP/e2e-stderr.log" || e2e_rc=$?
+          bash scripts/scan-token-artifacts.sh test-results playwright-report blob-report "$RUNNER_TEMP/e2e-stdout.log" "$RUNNER_TEMP/e2e-stderr.log"
+          cat "$RUNNER_TEMP/e2e-stdout.log"
+          cat "$RUNNER_TEMP/e2e-stderr.log" >&2
+          echo "token_scan=ok" >> "$GITHUB_OUTPUT"
+          exit "$e2e_rc"
+        working-directory: webos
+        env:
+          NODE_ENV: test
+          # W.1.0a: el webServer de Playwright (vite dev) arranca sin el plugin PTY.
+          MAIS_DISABLE_PTY: '1'
+
+      - name: Show failure context
+        # El snapshot de la pagina en el momento del fallo (error-context.md) solo
+        # estaba en el artefacto. Con el en el log, un fallo intermitente se puede
+        # diagnosticar sin descargar nada. Misma condicion que las subidas: solo
+        # si el escaneo de token ha pasado.
+        if: failure() && steps.e2e.outputs.token_scan == 'ok'
+        run: |
+          find test-results -name error-context.md -print0 | while IFS= read -r -d '' context_file; do
+            echo "::group::${context_file}"
+            head -c 20000 "${context_file}"
+            echo
+            echo "::endgroup::"
+          done
+        working-directory: webos
+
+      - name: Upload Playwright report
+        if: always() && steps.e2e.outputs.token_scan == 'ok'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          node-version: '24'
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.23.0 --activate
+          name: playwright-report
+          path: webos/playwright-report/
+          retention-days: 30
+          if-no-files-found: ignore
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check native prebuilds
-        run: |
-          pnpm run check:node-pty
-          pnpm run check:better-sqlite3
-          pnpm run test:check-better-sqlite3
+      - name: Upload test results
+        if: always() && steps.e2e.outputs.token_scan == 'ok'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-test-results
+          path: webos/test-results/
+          retention-days: 30
+          if-no-files-found: ignore
+
+  webos-quality:
+    name: WebOS Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: Run webos svelte-check
+        run: pnpm run check
+        working-directory: webos
 
       - name: Run webos lint
         run: pnpm run lint
         working-directory: webos
 
-  agent-lab-e2e:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    name: Agent Lab E2E
+      - name: Run webos server type check
+        run: pnpm run check:server
+        working-directory: webos
+
+  agent-lab-quality:
+    name: Agent Lab Quality Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.23.0 --activate
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check native prebuilds
-        run: |
-          pnpm run check:node-pty
-          pnpm run check:better-sqlite3
-          pnpm run test:check-better-sqlite3
+      - name: Run agent-lab check
+        run: pnpm run check
+        working-directory: agent-lab
+
+      - name: Run agent-lab tests
+        run: pnpm test
+        working-directory: agent-lab
+
+  agent-lab-e2e:
+    name: Agent Lab E2E Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Build agent-lab
         run: npm run build
@@ -188,7 +275,7 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
-      - name: Upload agent-lab test results
+      - name: Upload agent-lab E2E results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -208,22 +295,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.23.0 --activate
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check native prebuilds
-        run: |
-          pnpm run check:node-pty
-          pnpm run check:better-sqlite3
-          pnpm run test:check-better-sqlite3
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Secret history scan
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
@@ -284,22 +357,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: '24'
-      - name: Enable pnpm
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.23.0 --activate
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Check native prebuilds
-        run: |
-          pnpm run check:node-pty
-          pnpm run check:better-sqlite3
-          pnpm run test:check-better-sqlite3
+      - name: Setup workspace
+        uses: ./.github/actions/setup-workspace
 
       - name: Build WebOS
         run: pnpm run build:webos
@@ -355,3 +414,16 @@ jobs:
           name: bundle-analysis
           path: webos/dist
           retention-days: 7
+
+  test-gate:
+    name: Test Gate (All Passed)
+    needs: [framework, unit-tests, e2e-tests, webos-quality, agent-lab-quality, agent-lab-e2e, security, bundle-check]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check every job passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null

@@ -22,7 +22,7 @@ import { randomBytes } from 'node:crypto';
 
 const WEBOS = path.resolve(__dirname, '../../..');
 const SCRIPT = path.join(WEBOS, 'scripts', 'scan-token-artifacts.sh');
-const WORKFLOW = path.resolve(WEBOS, '..', '.github', 'workflows', 'test-strategy.yml');
+const WORKFLOW = path.resolve(WEBOS, '..', '.github', 'workflows', 'test.yml');
 const key = randomBytes(32).toString('hex'); // nunca se imprime
 let tmp = '';
 
@@ -187,7 +187,7 @@ describe('scan-token-artifacts.sh: cobertura de todos los artefactos de Playwrig
   });
 });
 
-describe('CI: job e2e-tests de test-strategy.yml', () => {
+describe('CI: job e2e-tests de test.yml', () => {
   const yml = fs.readFileSync(WORKFLOW, 'utf8');
   const job = (yml.match(/\n {2}e2e-tests:\n([\s\S]*?)(?=\n {2}[a-z][\w-]*:\n)/) || [])[1] ?? '';
   const steps = job.split(/\n {6}- /).slice(1);

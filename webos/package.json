@@ -12,6 +12,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check:server": "tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint src/",
     "quality:sweep": "node scripts/quality-sweep.mjs",
     "test": "vitest",
