@@ -6,7 +6,6 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-ops-reliability, mais-backend-mastery, mais-security-tools, mais-code-analysis, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Backend Validation Diamond
