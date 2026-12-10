@@ -100,6 +100,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   nobody imported are gone (`@stryker-mutator/typescript`, `@types/dompurify`, `devalue`,
   `axe-core`, `@axe-core/playwright`, root `jsdom` and coverage plugin), `@types/node` matches
   Node 24 and every package declares the same `engines` range (`>=24.11 <25`).
+- Agent Lab uses Express 5 and xterm 6, the major versions WebOS already used, so the workspace
+  has a single major of each.
 
 ### Fixed
 
