@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T20:41:21.481Z",
-  "checksum": "eb39aeabe6b25cc6c1e3b391d13f32c19c214b82d31c81eb48eb095d1f4ae5eb",
+  "generated_at": "2026-12-10T20:49:03.828Z",
+  "checksum": "99fe7d355ccb846e035d58f431bf03f617b62228e60dead341b507cc0dd248d0",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T20:41:21.471Z",
+    "updated_at": "2026-12-10T20:49:03.816Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -3937,6 +3937,7 @@
           ".claude/core/test/memory/memory-flow.test.js",
           ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/ops/remote-sync.test.js",
+          ".claude/core/test/plan-mode/confidence-scorer.test.js",
           ".claude/core/test/plan-mode/intent-analyzer.test.js",
           ".claude/core/test/plan_creator/plan-creator-scripts.test.js",
           ".claude/core/test/scripts/output-filter.test.js",
