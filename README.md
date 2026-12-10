@@ -262,7 +262,7 @@ claude
 # Done. Start building.
 ```
 
-> **Latest Release**: v10.3.2 — See [CHANGELOG.md](CHANGELOG.md) for full history.
+> **Latest Release**: v10.3.2 — See [CHANGELOG.md](CHANGELOG.md) for full history and what is coming in the next release.
 
 <br>
 
@@ -365,11 +365,11 @@ claude
 |-------|--------------|
 | `mais-git-sync` | Safe git commit, push, sync with team protection + GitHub issue sync |
 | `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
-| `mais-gitlab-actions` | GitLab API v4 — pipelines, MRs, issues, registry |
+| `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
 | `mais-dispatching-parallel-agents` | Parallel agent orchestration, confidence scoring, conflict detection |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
-| `changelog` | Changelog generation from git history, Conventional Commits validation |
-| `remote-sync` | Sync MAIS+ framework with remote develop server |
+| `changelog` | Activity report from git history, Conventional Commits validation |
+| `remote-sync` | Sync the framework to a configurable server over rsync/SSH |
 
 <br>
 
@@ -466,7 +466,6 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 ```
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
-├── CHANGELOG.md         # Framework change history
 ├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
 ├── commands/            # 13 Workflow commands
