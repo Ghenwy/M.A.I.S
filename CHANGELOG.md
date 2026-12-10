@@ -136,6 +136,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
+  `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
+  machine, so the panel showed zeros everywhere else.
 
 ### Removed
 
