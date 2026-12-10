@@ -135,7 +135,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `mais-quality-tools-workspace`: 240 files of iteration outputs and snapshots, none of them a
   skill) and 15 generated command outputs and agent notes that `.gitignore` already listed. The
   workspaces are now git-ignored, so running the studio or the test suite no longer leaves
-  changes in `git status`.
+  changes in `git status`. `.claude/agent-memory/` stays as an empty folder, because the WebOS
+  Memory tab lists it.
 
 ### Security
 

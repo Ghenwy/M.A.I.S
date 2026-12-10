@@ -136,8 +136,10 @@ debug_*
 .claude/Framework/data/*.db
 .claude/Framework/data/*.sqlite
 
-# Agent memory (auto-generated per session, not portable between instances)
-.claude/agent-memory/
+# Agent memory (auto-generated per session, not portable between instances).
+# The folder itself is kept: the WebOS Memory tab lists it and a fresh clone must not answer 404.
+.claude/agent-memory/*
+!.claude/agent-memory/.gitkeep
 
 
 # Build artifacts
