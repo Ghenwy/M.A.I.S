@@ -125,10 +125,6 @@
           {
             "type": "command",
             "command": "node .claude/core/context/cascade-hook.js tool_call:Task"
-          },
-          {
-            "type": "prompt",
-            "prompt": "MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n4. Read: .claude/Memory/frameworkMemory.json\n5. Read: .claude/Memory/maisMemory.json\n6. Temp: .claude/Framework/temp/agents/\n7. Proceed."
           }
         ]
       }
@@ -137,10 +133,6 @@
       {
         "matcher": "",
         "hooks": [
-          {
-            "type": "prompt",
-            "prompt": "Task done. Save learnings to memory if significant. `.claude/Memory`"
-          },
           {
             "type": "command",
             "command": "node .claude/core/scripts/notifications/notification-hook.js task-completed"
@@ -173,7 +165,7 @@
     ],
     "SessionEnd": [
       {
-        "matcher": "clear|logout",
+        "matcher": "clear|logout|prompt_input_exit|other",
         "hooks": [
           {
             "type": "command",

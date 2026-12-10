@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T18:01:14.270Z",
-  "checksum": "b0a3d34527cb39af78897049b56c0b3b2bb811c459dea5b53c1bd9f5b5c01187",
+  "generated_at": "2026-12-11T18:23:19.686Z",
+  "checksum": "ef56c06d56c2bede13aee2938411438f93f0c5914182e4f4deb398103882b96d",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T18:01:14.264Z",
+    "updated_at": "2026-12-11T18:23:19.680Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -461,6 +461,7 @@
         "public_contract": true,
         "consumers": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -475,6 +476,7 @@
         "compatibility_test": null,
         "direct_references": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -2576,7 +2578,9 @@
         "consumers": [
           ".claude/settings.template.json"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-hooks.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2738,6 +2742,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2768,6 +2773,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2986,6 +2992,7 @@
         ],
         "tests": [
           ".claude/core/test/cascade/cascade.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/scripts/output-filter.test.js"
         ],
         "implementation_status": "implemented",
@@ -4844,6 +4851,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",

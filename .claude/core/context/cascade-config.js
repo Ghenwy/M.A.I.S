@@ -57,7 +57,7 @@ const CASCADE_CONFIG = {
       path: '.claude/Memory/CLAUDE.md',
       priority: 'HIGH',
       description: 'Three-tier memory system',
-      hint: 'Read agentMemory, frameworkMemory, maisMemory at session start',
+      hint: 'A memory digest is injected at session and subagent start; search the rest with mais_memory_search',
       read_when: ['agent_start', 'session_resume', 'session_start']
     },
     core: {
@@ -171,14 +171,14 @@ const CASCADE_CONFIG = {
     session_start: {
       trigger: 'session_init',
       description: 'Initial session context load',
-      read: ['rules', 'sot', 'memory', 'maisMemory', 'frameworkMemory', 'agentMemory'],
-      hint: 'Base knowledge load for any session - includes behavioral patterns and framework knowledge'
+      read: ['rules', 'sot', 'memory'],
+      hint: 'Base knowledge load for any session. Stored patterns and knowledge arrive in the memory digest below; do not read the memory JSON files.'
     },
     agent_execution: {
       trigger: 'tool_call:Task',
       description: 'Launching a subagent',
       read: ['agents', 'memory', 'core', 'rulesProfile'],
-      hint: 'You are launching a subagent. Read protocol + memory + rules profile for domain.'
+      hint: 'You are a subagent. Read protocol + rules profile for your domain. Stored patterns arrive in the memory digest below. Temp files: .claude/Framework/temp/agents/'
     },
     command_execution: {
       trigger: 'user_command:/mais_*',
