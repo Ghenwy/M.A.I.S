@@ -116,9 +116,7 @@ and their sum (`total_cost_usd`); `null` means the CLI reported none.
 
 ## Scenarios
 
-A scenario is one task for one or more agents. There are two formats.
-
-**Version 2 (executable checks).** A folder `scenarios/<domain>/<name>/` with:
+A scenario is one task for one or more agents: a folder `scenarios/<domain>/<name>/` with:
 
 | Entry | Purpose |
 |-------|---------|
@@ -138,10 +136,6 @@ pass against the original module, and for each planted defect (`checks/mutants/<
 fail against a copy of the module with that defect. The module always comes from the checks folder,
 so editing it in the workspace changes nothing.
 
-**Version 1 (word patterns, legacy).** A file `scenarios/<domain>/scenario-<name>.json` whose
-`expected_patterns` are looked for in the text of the answer. Files without `task_prompt` or
-`agent_targets` are templates and are not loaded.
-
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
 node benchmark-runner.js --agent mais_back_worker_three --samples 3 --output json
@@ -149,9 +143,14 @@ node benchmark-runner.js --agent mais_back_worker_three --samples 3 --output jso
 # Only the scenarios kept apart for accepting a patch
 node benchmark-runner.js --agent mais_back_worker_three --role holdout --output json
 
-# Measure a candidate agent definition without touching the installed one (version 2 only)
+# Measure a candidate agent definition without touching the installed one
 node benchmark-runner.js --agent mais_back_worker_three --agent-file /tmp/candidate.md --output json
 ```
+
+To add a scenario, copy an existing folder: the tests (`test/server/scenarioSandbox.test.js`) pick
+up every `scenario.json` and require that its reference solution scores 100 and its untouched
+workspace under 50. The earlier format (`scenario-<name>.json` files whose word patterns were
+looked for in the answer) is no longer read.
 
 If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox
 has not been exercised with a real model yet: only with the test stand-in

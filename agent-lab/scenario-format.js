@@ -1,22 +1,16 @@
 /**
  * Scenario format (pure, no I/O).
  *
- * Version 1 scores the text of the answer against word patterns.
- * Version 2 gives the agent a workspace to work in and scores what it left
+ * A scenario gives the agent a workspace to work in and scores what it left
  * behind with executable checks (a command and the exit code it must return).
+ * The format is version 2; version 1 (word patterns looked for in the answer)
+ * is no longer read.
  */
 
+export const SCENARIO_VERSION = 2;
 export const SCENARIO_ROLES = ['propose', 'holdout'];
 export const DEFAULT_TIMEOUT_MS = 300_000;
 const DEFAULT_CHECKS_DIR = 'checks';
-
-/**
- * @param {object} scenario
- * @returns {1|2}
- */
-export function scenarioVersion(scenario) {
-  return scenario?.version === 2 ? 2 : 1;
-}
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim() !== '';
@@ -62,6 +56,7 @@ function checkErrors(check, index, seenIds) {
  */
 export function validateScenarioV2(scenario) {
   const errors = [];
+  if (scenario?.version !== SCENARIO_VERSION) errors.push(`version must be ${SCENARIO_VERSION}`);
   if (!isNonEmptyString(scenario?.id)) errors.push('id must be a non-empty string');
   if (!isNonEmptyString(scenario?.task_prompt)) errors.push('task_prompt must be a non-empty string');
 
@@ -120,10 +115,8 @@ export function withScenarioDefaults(scenario) {
  * @param {object} scenario
  * @param {'propose'|'holdout'|'all'} role
  * @returns {boolean} Whether the scenario belongs to the requested split.
- *   Version 1 scenarios have no role and count as "propose".
  */
 export function matchesRole(scenario, role) {
   if (role === 'all') return true;
-  const scenarioRole = scenario.role ?? 'propose';
-  return scenarioRole === role;
+  return scenario.role === role;
 }

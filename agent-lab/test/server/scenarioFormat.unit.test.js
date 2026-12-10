@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { matchesRole, scenarioVersion, validateScenarioV2, withScenarioDefaults } from '../../scenario-format.js';
+import { matchesRole, validateScenarioV2, withScenarioDefaults } from '../../scenario-format.js';
 
 function validScenario(overrides = {}) {
   return {
@@ -15,16 +15,16 @@ function validScenario(overrides = {}) {
   };
 }
 
-describe('scenarioVersion', () => {
-  it('should treat a scenario without a version as version 1', () => {
-    expect(scenarioVersion({ id: 'x' })).toBe(1);
-    expect(scenarioVersion({ version: 2 })).toBe(2);
-  });
-});
-
 describe('validateScenarioV2', () => {
   it('should accept a complete scenario', () => {
     expect(validateScenarioV2(validScenario())).toEqual([]);
+  });
+
+  it('should refuse a scenario of another version, or without one', () => {
+    const { version: _version, ...withoutVersion } = validScenario();
+
+    expect(validateScenarioV2(withoutVersion)).toEqual(['version must be 2']);
+    expect(validateScenarioV2(validScenario({ version: 1 }))).toEqual(['version must be 2']);
   });
 
   it('should name every missing required field', () => {
@@ -103,11 +103,11 @@ describe('withScenarioDefaults', () => {
 });
 
 describe('matchesRole', () => {
-  it('should select by split and count version 1 scenarios as propose', () => {
+  it('should select by split', () => {
     expect(matchesRole({ role: 'holdout' }, 'holdout')).toBe(true);
     expect(matchesRole({ role: 'holdout' }, 'propose')).toBe(false);
     expect(matchesRole({ role: 'holdout' }, 'all')).toBe(true);
-    expect(matchesRole({}, 'propose')).toBe(true);
-    expect(matchesRole({}, 'holdout')).toBe(false);
+    expect(matchesRole({ role: 'propose' }, 'propose')).toBe(true);
+    expect(matchesRole({ role: 'propose' }, 'holdout')).toBe(false);
   });
 });
