@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T04:11:55.250Z",
-  "checksum": "aafea08035fe9d5b07ef4708fb73e3a86f75579a5835eb99757e4975745bcab7",
+  "generated_at": "2026-12-10T05:43:01.339Z",
+  "checksum": "99ab526f1f4177af2bbb7a285cc5a79bad4a47b1375d79cc2ca6b41eaa38baac",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T04:11:55.244Z",
+    "updated_at": "2026-12-10T05:43:01.327Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1527,7 +1527,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib.js",
@@ -1724,7 +1724,7 @@
           ".claude/core/scripts/hardening/framework-health.js",
           ".claude/core/scripts/hardening/hardening-health-checks.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-utils.js",
@@ -1770,7 +1770,7 @@
           ".claude/core/scripts/hardening/release-gate.js",
           ".claude/core/scripts/hardening/script-usage-audit.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/hook-health.js",
@@ -1812,7 +1812,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/policy-claims-sync.js",
@@ -1919,7 +1919,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/policy-portfolio-sync.js",
@@ -1991,7 +1991,7 @@
           ".github/workflows/health.yml"
         ],
         "imported_by": [],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-diagnostician.js",
@@ -2307,7 +2307,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/monitoring/monitor-collectors.js",
@@ -3152,6 +3152,7 @@
           ".claude/core/test/notifications/bot-ipc.test.js",
           ".claude/core/test/notifications/templates.test.js",
           ".claude/core/test/ops/remote-sync.test.js",
+          ".claude/core/test/pipeline/pipeline.test.js",
           ".claude/core/test/pipeline/verify-loop.test.js",
           ".claude/core/test/plan-mode/agent-scorecard.test.js",
           ".claude/core/test/plan-mode/automation.test.js",
@@ -3731,7 +3732,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-cert.js",
@@ -5542,7 +5543,7 @@
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/minimum-subphases.js",
@@ -6128,7 +6129,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-core.js",
@@ -6156,7 +6157,7 @@
           ".claude/core/scripts/shared/versioned-persistence-validators.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-io.js",
@@ -6178,7 +6179,7 @@
         "imported_by": [
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-migrations.js",
@@ -6202,7 +6203,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-validators.js",
@@ -6226,7 +6227,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence.js",
@@ -6286,7 +6287,7 @@
           ".claude/core/scripts/shared/file-utils.js",
           ".claude/core/scripts/toon/toon-manager.js"
         ],
-        "age_days": 271
+        "age_days": 272
       },
       {
         "path": ".claude/core/scripts/shared/yaml-loader.js",

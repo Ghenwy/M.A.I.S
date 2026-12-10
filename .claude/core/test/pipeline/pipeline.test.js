@@ -142,15 +142,8 @@ if (fs.existsSync(templatePath)) {
   fail('pipeline_context_template.json not found');
 }
 
-// Test 6: Output directory
-
-if (fs.existsSync(OUTPUT_DIR)) {
-  pass('Output directory exists');
-} else {
-  fail('Output directory not found');
-}
-
-// Test 7: Sequence file
+// Test 6: Sequence file. The output directory is local, git-ignored state:
+// it only exists after the pipeline has run, so its absence is not a failure.
 
 const seqPath = path.join(OUTPUT_DIR, '.sequence');
 if (fs.existsSync(seqPath)) {

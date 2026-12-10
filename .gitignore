@@ -164,3 +164,14 @@ webos/mutation-reports/
 webos/.stryker-tmp/
 webos/stryker-simple.conf.js
 
+
+# .claude/Framework is where framework commands write their output (plans, reports,
+# research, evidence, state). All of it is local. Only the hand-written documentation
+# below is versioned.
+.claude/Framework/*
+!.claude/Framework/CLAUDE.md
+!.claude/Framework/README.md
+!.claude/Framework/LICENSE
+!.claude/Framework/docs/
+!.claude/Framework/inventario/
+!.claude/Framework/runbooks/
