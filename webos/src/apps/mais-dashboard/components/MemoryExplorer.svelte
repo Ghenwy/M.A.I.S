@@ -49,7 +49,7 @@
     { id: 'DS-04', path: '.claude/Framework/commands/mais_executor/progress_executor.toon', status: 'checking', type: 'TOON' },
     { id: 'DS-05', path: '.claude/core/index/agents.json',      status: 'checking', type: 'JSON' },
     { id: 'DS-06', path: '.claude/core/index/skills.json',      status: 'checking', type: 'JSON' },
-    { id: 'DS-07', path: '.claude/CHANGELOG.md',                status: 'checking', type: 'MD' },
+    { id: 'DS-07', path: 'CHANGELOG.md',                        status: 'checking', type: 'MD' },
     { id: 'DS-08', path: '.claude/Framework/reports/hardening/latest/release_gate_report.json', status: 'checking', type: 'JSON' },
     { id: 'DS-09', path: '.claude/Framework/reports/hardening/latest/framework_health_report.json', status: 'checking', type: 'JSON' },
     { id: 'DS-10', path: '.claude/Framework/logs/bot-audit.jsonl', status: 'gap',  type: 'JSONL' },

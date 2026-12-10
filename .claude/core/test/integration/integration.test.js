@@ -165,28 +165,17 @@ try {
   if (fs.existsSync(generatePath)) {
     pass('changelog/generate.js exists');
 
-    // Check CHANGELOG.md
-    const changelogMdPath = path.join(PROJECT_ROOT, '.claude/CHANGELOG.md');
+    // CHANGELOG.md is hand-written at the repository root (Keep a Changelog)
+    const changelogMdPath = path.join(PROJECT_ROOT, 'CHANGELOG.md');
     if (fs.existsSync(changelogMdPath)) {
       const content = fs.readFileSync(changelogMdPath, 'utf8');
-      if (content.length > 100 && content.includes('MAIS')) {
-        pass('CHANGELOG.md exists with content');
+      if (content.includes('## [Unreleased]')) {
+        pass('CHANGELOG.md exists with an Unreleased section');
       } else {
-        warn('CHANGELOG.md may be empty or minimal');
+        fail('CHANGELOG.md lacks the Unreleased section');
       }
     } else {
-      warn('CHANGELOG.md not found (run generate first)');
-    }
-
-    // Check git hooks
-    const gitHooksDir = path.join(PROJECT_ROOT, '.git/hooks');
-    if (fs.existsSync(gitHooksDir)) {
-      const prePushPath = path.join(gitHooksDir, 'pre-push');
-      if (fs.existsSync(prePushPath)) {
-        pass('Git pre-push hook installed');
-      } else {
-        info('Git pre-push hook not installed (optional)');
-      }
+      fail('CHANGELOG.md not found at the repository root');
     }
   } else {
     fail('changelog/generate.js not found');

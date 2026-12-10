@@ -2,15 +2,17 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Changelog Generator - MAIS+ Framework v3.0
- * Simplified JavaScript version
+ * Git Activity Report Generator - MAIS+ Framework v3.1
+ *
+ * CHANGELOG.md is written by hand, per version. This script only renders a
+ * commit-by-commit report from git and never writes to CHANGELOG.md.
  *
  * Usage:
- *   node generate.js                  # Generate standard changelog
- *   node generate.js --compact        # Generate compact changelog
+ *   node generate.js                  # Write the report to the default path (gitignored)
+ *   node generate.js --compact        # Compact format
  *   node generate.js --scope=feat     # Filter by type
  *   node generate.js --limit=50       # Limit commits
- *   node generate.js --output=<file>  # Write only to <file> (leaves both CHANGELOG.md untouched)
+ *   node generate.js --output=<file>  # Write the report to <file>
  *   node generate.js --help           # Print usage, write nothing
  */
 
@@ -29,6 +31,8 @@ const {
   MAX_DETAIL_DAYS,
   MAX_MEDIUM_DAYS
 } = require('./common');
+
+const DEFAULT_REPORT_PATH = path.join('.claude', 'Framework', 'reports', 'changelog', 'activity-report.md');
 
 // Parse CLI args
 function parseArgs() {
@@ -424,14 +428,14 @@ function generateChangelog(commits) {
 }
 
 function printUsage() {
-  console.log(`Changelog Generator - MAIS+ Framework
+  console.log(`Git Activity Report Generator - MAIS+ Framework
 
 Usage:
   node .claude/core/scripts/changelog/generate.js [options]
 
 Options:
   --compact, -c        Compact format
-  --output=<file>      Write only to <file> (default: .claude/CHANGELOG.md and CHANGELOG.md)
+  --output=<file>      Write the report to <file> (default: ${DEFAULT_REPORT_PATH})
   --scope=<type>       Filter by commit type
   --author=<name>      Filter by author
   --component=<name>   Filter by component
@@ -446,7 +450,6 @@ Options:
 function main() {
   const options = parseArgs();
 
-  // --help used to fall through and rewrite both CHANGELOG.md files.
   if (options.help) {
     printUsage();
     return;
@@ -473,21 +476,14 @@ function main() {
     ? generateCompact(commits, now)
     : generateChangelog(commits);
 
-  // Write output (always single file, --compact just changes format)
+  // The default path is gitignored: the hand-written CHANGELOG.md must never be overwritten.
   const frameworkRoot = getFrameworkRoot();
-  const outputFile = options.output
-    ? path.resolve(options.output)
-    : path.join(frameworkRoot, '.claude', 'CHANGELOG.md');
+  const defaultOutputFile = path.join(frameworkRoot, DEFAULT_REPORT_PATH);
+  const outputFile = options.output ? path.resolve(options.output) : defaultOutputFile;
+  const outputDir = path.dirname(outputFile);
 
-  fs.mkdirSync(path.dirname(outputFile), { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
   fs.writeFileSync(outputFile, content, 'utf-8');
-
-  // Also write root CHANGELOG.md for visibility (unless custom --output)
-  if (!options.output) {
-    const rootChangelog = path.join(frameworkRoot, 'CHANGELOG.md');
-    fs.writeFileSync(rootChangelog, content, 'utf-8');
-
-  }
 
 
 

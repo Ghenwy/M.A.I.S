@@ -45,7 +45,7 @@ This skill ensures safe git operations when working in a team environment. It ge
 - [ ] Memory health check passed (MAIS+ projects)
 - [ ] JSON validation passed (no corrupt JSONs in .claude/)
 - [ ] No BOM detected in config files
-- [ ] CHANGELOG generated (MAIS+ Framework projects)
+- [ ] CHANGELOG.md has an entry for user-facing changes (written by hand)
 - [ ] Fetch completed successfully
 - [ ] No unpushed remote commits detected OR merged
 - [ ] Commit message follows Conventional Commits
@@ -201,44 +201,29 @@ END
 
 ---
 
-### Phase 2.5: CHANGELOG Generation (MAIS+ Framework)
+### Phase 2.5: CHANGELOG Check (hand-written)
 
-For MAIS+ Framework projects, automatically update CHANGELOG.md before committing:
+`CHANGELOG.md` at the repository root is written by hand, per version, in Keep a Changelog format.
+This phase never generates it: it only checks that a user-facing change brings its entry.
 
 ```bash
-# Generate CHANGELOG (only if .claude exists)
-if [ -d ".claude" ]; then
-  CHANGELOG_SCRIPT=".claude/core/scripts/changelog/generate.js"
-  if [ -f "$CHANGELOG_SCRIPT" ]; then
-    echo "[CHANGELOG] Generating..."
-    node "$CHANGELOG_SCRIPT" --quiet
-
-    # Check if CHANGELOG was modified
-    if ! git diff --quiet .claude/CHANGELOG.md 2>/dev/null; then
-      echo "[CHANGELOG] Updated - staging for commit"
-      git add .claude/CHANGELOG.md
-    fi
-  fi
+# Is CHANGELOG.md part of this change set?
+if git diff --quiet HEAD -- CHANGELOG.md; then
+  echo "[CHANGELOG] No entry in this change set"
+else
+  echo "[CHANGELOG] Entry present - staging for commit"
+  git add CHANGELOG.md
 fi
 ```
 
-**CHANGELOG Quality Gates**:
-| Check | Description | Action |
-|-------|-------------|--------|
-| Script exists | generate.js available | Skip if not found |
-| Changes detected | CHANGELOG.md modified | Auto-stage for commit |
-| Generation success | No errors in output | Continue to commit |
-
 **Decision Gate**:
-- IF changelog generation fails -> WARN but CONTINUE (non-blocking)
-- IF CHANGELOG.md modified -> Auto-stage for commit
-- IF .claude directory missing -> Skip (not MAIS+ project)
+- IF the change is user-facing (feature, behavior change, fix, removal, security) AND there is no entry -> write the entry under `## [Unreleased]` (Added, Changed, Fixed, Removed or Security), then stage it
+- IF the change is internal (refactor, tests, CI, docs of internals) -> no entry needed
+- NEVER run `changelog/generate.js` with `--output=CHANGELOG.md`: that script renders a git activity report, not the changelog
 
 **Output Format**:
 ```
-[CHANGELOG] Generating...
-[CHANGELOG] Updated - staging for commit
-  +5 features, +2 fixes, +1 chore
+[CHANGELOG] Entry present - staging for commit
 ```
 
 ---
@@ -584,9 +569,7 @@ Detected type: feat
 Detected scope: plan-creator
 
 [CHANGELOG]
-Generating CHANGELOG...
-Updated: +1 feature
-Staging .claude/CHANGELOG.md
+Entry present - staging for commit
 
 [COMMIT MESSAGE]
 feat(plan-creator): integrate scripts into command protocols
@@ -675,7 +658,7 @@ Aborted. Your changes are preserved.
 ## MUST DO
 
 - ALWAYS run memory health check at startup (MAIS+ projects)
-- ALWAYS generate CHANGELOG before commit (MAIS+ Framework projects)
+- ALWAYS add a CHANGELOG.md entry by hand for user-facing changes; NEVER overwrite it with generated output
 - ALWAYS validate JSONs in .claude/ before commit (MAIS+ projects)
 - ALWAYS fetch before push
 - ALWAYS check for remote changes

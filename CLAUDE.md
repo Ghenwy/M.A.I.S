@@ -71,7 +71,7 @@
 1. **Plan First**: `tasks/todo.md` — checkable items + explicit subagent per table below
 2. **Verify Plan**: check-in before implementation starts — no silent assumptions
 3. **Track Progress**: mark items complete as you go; update routing if scope changes mid-task
-4. **Explain Changes**: high-level summary at each step + run changelog before commit
+4. **Explain Changes**: high-level summary at each step + add a `CHANGELOG.md` entry for user-facing changes
 5. **Document Results**: add review section to `tasks/todo.md` — what worked, what didn't
 6. **Capture Lessons**: update `tasks/lessons.md` after every correction, no exceptions
 
@@ -79,7 +79,7 @@
 - ALL commits / push / PR via `/mais-git-sync` — NEVER raw git for those operations
 - Auto-commit after every verified change set: 2+ files, feature complete, or bug confirmed fixed
 - Local only — push only when user explicitly requests it, never proactively
-- Generate changelog before every commit: `node .claude/core/scripts/changelog/generate.js`
+- `CHANGELOG.md` is written by hand: add an entry under `[Unreleased]` for user-facing changes. NEVER overwrite it with generated output
 - Commit message format: `[scope] action: description` — no vague "fix" or "update" messages
 
 ## Security (SEC-TOKEN-001)
@@ -107,7 +107,7 @@ node .claude/core/test/runner.js --suite=<name> --verbose
 node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
 # Release gate (production)
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
-# Changelog (generate before every commit)
+# Git activity report (not versioned; CHANGELOG.md is written by hand)
 node .claude/core/scripts/changelog/generate.js
 # Output Filter: gain() stats
 node .claude/core/scripts/output-filter/analytics.js
