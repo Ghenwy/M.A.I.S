@@ -9,26 +9,36 @@
 </p>
 
 <p align="center">
-  <em>32 Specialized Skills + 35 Specialist Agents + 14 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>35 Skills + 40 Specialist Agents + 13 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
   <a href="https://github.com/Ghenwy/M.A.I.S/actions/workflows/test.yml"><img src="https://github.com/Ghenwy/M.A.I.S/actions/workflows/test.yml/badge.svg?branch=master" alt="Tests"></a>
-  <a href="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml"><img src="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml/badge.svg" alt="Health"></a>
+  <a href="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml"><img src="https://github.com/Ghenwy/M.A.I.S/actions/workflows/health.yml/badge.svg?branch=master" alt="Health"></a>
 <!-- POLICY_STATUS_START -->
   <a href=".claude/Framework/reports/policy/latest/claims.md"><img src="https://img.shields.io/badge/STATUS-POLICY%20GOVERNED-0E76BC?style=for-the-badge&labelColor=0B0B45" alt="Policy Governed"></a>
 <!-- POLICY_STATUS_END -->
-  <img src="https://img.shields.io/badge/Claude-4.5%20%7C%204.6-0E76BC?style=for-the-badge&labelColor=0B0B45" alt="Claude">
-  <img src="https://img.shields.io/badge/Node-%3E%3D18-1E90FF?style=for-the-badge&labelColor=0B0B45" alt="Node">
+  <img src="https://img.shields.io/badge/Claude%20Code-Opus%20%7C%20Sonnet%20%7C%20Haiku-0E76BC?style=for-the-badge&labelColor=0B0B45" alt="Claude Code">
+  <img src="https://img.shields.io/badge/Node-24-1E90FF?style=for-the-badge&labelColor=0B0B45" alt="Node 24">
+  <img src="https://img.shields.io/badge/pnpm-12-1E90FF?style=for-the-badge&labelColor=0B0B45" alt="pnpm 12">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-6DBE45?style=for-the-badge&labelColor=0B0B45" alt="License: Apache 2.0"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-welcome-6DBE45?style=for-the-badge&labelColor=0B0B45" alt="PRs welcome"></a>
 </p>
 
 <p align="center">
-  <a href="#-start-building-in-30-seconds">Quick Start</a> -
-  <a href="#-what-you-get">Features</a> -
-  <a href="#-under-the-hood--gamechanger-systems">Gamechanger Systems</a> -
-  <a href="#-skills-catalog">Skills</a> -
-  <a href="#-specialist-agents">Agents</a> -
-  <a href="#-workflow-commands">Commands</a>
+  <a href="#start-building-in-30-seconds">Quick Start</a> -
+  <a href="#what-you-get">Features</a> -
+  <a href="#under-the-hood--gamechanger-systems">Gamechanger Systems</a> -
+  <a href="#skills-catalog">Skills</a> -
+  <a href="#specialist-agents">Agents</a> -
+  <a href="#workflow-commands">Commands</a> -
+  <a href="#contributing">Contributing</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/webos-demo.gif" alt="MAIS WebOS: light and dark desktop, MaiStack AI IDE, System Monitor and MAIS Dashboard" width="860">
+  <br>
+  <sub>MAIS WebOS running locally: MaiStack (AI IDE), System Monitor and the MAIS Dashboard.</sub>
 </p>
 
 ---
@@ -46,7 +56,7 @@
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 
-**60%** of dev time wasted on repetitive code
+Hours lost to repetitive, low-value code
 
 </td>
 <td width="33%" align="center">
@@ -92,31 +102,31 @@ No built-in standards or architecture rules
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/framework.svg" width="48">
 
-### 32 Domain Skills
+### 35 Domain Skills
 
 Specialized capabilities invoked with `/skill-name`
 
-Frontend, Backend, Architecture, Security, QA, Ops, Research, Automation
+Frontend, Backend, Architecture, Security, QA, Ops, Research, RAG, Automation
 
 </td>
 <td width="33%" align="center" valign="top">
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="48">
 
-### 35 Specialist Agents
+### 40 Specialist Agents
 
 Autonomous agents with **F0-F8 Protocol**
 
-1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds + 1 Cross-Domain
+1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds + 1 Cross-Domain, plus 5 MaisRag agents
 
 </td>
 <td width="33%" align="center" valign="top">
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/chart.svg" width="48">
 
-### 14 Workflow Commands
+### 13 Workflow Commands
 
-Init - PRD - Plan - Execute - Plan Mode - Council - Analyze - Fix - Dev Team - Token Audit - Change - WebOS - TUI - Start
+Start - PRD - Plan - ATDD Plan - Execute - Plan Mode - Council - Analyze - Fix - Dev Team - Token Audit - WebOS - TUI
 
 Full development lifecycle automation
 
@@ -218,6 +228,8 @@ Learning patterns, preferences
 
 **Agent Lab** is the evaluation server that powers the RSI Loop. It exposes a REST + SSE API for running agent benchmarks, scoring agents across 10 dimensions, tracking improvement trends, and visualizing score matrices in real time. Paired with the RSI Loop, it closes the feedback cycle between observation and improvement.
 
+**MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag-gen`, `mais-rag-use` and `mais-rag-health` skills generate, query and self-heal the index.
+
 <br>
 
 ## Start Building in 30 Seconds
@@ -226,9 +238,12 @@ Learning patterns, preferences
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/download.svg" width="48">
 </p>
 
+Requirements: [Claude Code](https://code.claude.com/docs), Node.js 24 and pnpm 12 (via Corepack).
+
 ```bash
-# 1. Clone
+# 1. Clone and install
 git clone https://github.com/Ghenwy/M.A.I.S.git && cd M.A.I.S
+corepack enable && pnpm install --frozen-lockfile
 
 # 2. Setup MCP (optional but recommended)
 node .claude/core/scripts/setup/mcp-setup.js --install
@@ -247,7 +262,7 @@ claude
 # Done. Start building.
 ```
 
-> **Latest Release**: v10.3.2 — See [CHANGELOG.md](CHANGELOG.md) for full history.
+> **Latest Release**: v10.3.2 — See [CHANGELOG.md](CHANGELOG.md) for full history and what is coming in the next release.
 
 <br>
 
@@ -270,7 +285,6 @@ claude
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
 | `/mais_council` | **Multi-agent council** — debate + consensus + parallel implementation |
 | `/mais_token_audit` | Token hygiene audit with interactive survey |
-| `/mais_change` | Switch AI provider (Claude CLI / GLM Z.AI) |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |
 
@@ -337,17 +351,25 @@ claude
 | `mais-ops-reliability` | SRE, SLO/SLI, incident response, rollback validation |
 | `mais-playwright` | E2E tests, browser automation, MAIS+ viewport standards |
 
+### RAG
+
+| Skill | What It Does |
+|-------|--------------|
+| `mais-rag-gen` | Build a hierarchical YAML RAG index from source directories |
+| `mais-rag-use` | Agentic retrieval over the index, staleness-aware, zero fabrication |
+| `mais-rag-health` | Three-layer health check that detects and heals orphan, stale and drifted entries |
+
 ### Automation & Integration
 
 | Skill | What It Does |
 |-------|--------------|
 | `mais-git-sync` | Safe git commit, push, sync with team protection + GitHub issue sync |
 | `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
-| `mais-gitlab-actions` | GitLab API v4 — pipelines, MRs, issues, registry |
+| `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
 | `mais-dispatching-parallel-agents` | Parallel agent orchestration, confidence scoring, conflict detection |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
-| `changelog` | Changelog generation from git history, Conventional Commits validation |
-| `remote-sync` | Sync MAIS+ framework with remote develop server |
+| `changelog` | Activity report from git history, Conventional Commits validation |
+| `remote-sync` | Sync the framework to a configurable server over rsync/SSH |
 
 <br>
 
@@ -417,6 +439,18 @@ claude
 |-------|-----------|
 | `mais_qa_back_reviewer` | Backend unit test peer review — BDD/AAA audit, fragile mock detection |
 
+### MaisRag Agents (5 agents, skill-scoped)
+
+These agents are dispatched only by the RAG skills and sit outside the 35-agent hierarchy.
+
+| Agent | Role |
+|-------|------|
+| `mais_rag_analyst` | Reads source files and writes summaries, importance and links for the index |
+| `mais_rag_verifier` | Confirms files, line ranges and sections exist; detects orphans |
+| `mais_rag_explorer` | Navigates the YAML hierarchy and builds breadcrumb chains |
+| `mais_rag_validator` | Validates findings against real files and deduplicates them |
+| `mais_rag_updater` | Heals stale entries and recalculates line ranges |
+
 **Hierarchy Protocol**: Challenger (strategic) -> Masters (domain authority) -> Diamonds (implementation + validation) -> Emeralds (atomic execution)
 
 **Escalation Matrix**: 56 routing entries across 8 domains. Security domain always routes through Master — no bypass possible.
@@ -432,16 +466,15 @@ claude
 ```
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
-├── CHANGELOG.md         # Framework change history
-├── agents/              # 35 Specialist agents (F0-F8 protocols)
+├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
-├── commands/            # 14 Workflow commands
+├── commands/            # 13 Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
 ├── templates/           # Schemas, prompts, shared patterns
 │   └── CLAUDE.md        # Claude Cascade — Templates module
 ├── core/
 │   ├── brandBook/       # MAIS+ design system tokens
-│   ├── cleanCode/       # 26 language-specific standards
+│   ├── cleanCode/       # Language-specific clean code standards
 │   ├── scopeMatrix/     # Project scope (PoC -> Enterprise)
 │   ├── scripts/
 │   │   ├── hardening/   # RSI Loop, agent eval, framework health, release gate
@@ -463,10 +496,11 @@ claude
 │   └── maisMemory.json  # Behavioral patterns (P/N-XXXXXX)
 ├── rules/               # Base rules for all operations
 │   └── rules.md         # Critical MAIS+ Framework rules
-└── skills/              # 32 domain-specific skills
+└── skills/              # 35 domain-specific skills
     └── CLAUDE.md        # Claude Cascade — Skills module
 
 agent-lab/               # RSI Loop evaluation server (REST + SSE)
+maisrag/                 # Hierarchical YAML RAG library (TypeScript + Zod)
 webos/                   # Browser-based desktop OS (Vite 6 + Svelte 5)
 ```
 
@@ -540,7 +574,7 @@ inventario/
 └── validation-report.yaml
 ```
 
-Key metrics from last census (2026-03-16):
+Key metrics from the last census (2026-03-16). This is a historical snapshot, not live counts:
 
 | KPI | Value |
 |-----|-------|
@@ -598,9 +632,10 @@ Evidence artifacts:
 - `.claude/Framework/reports/hardening/latest/*.json`
 - `.claude/Framework/certifications/production-ready-YYYY-MM-DD.json`
 
-CI coverage:
-- `test.yml` — Windows + Linux matrix + framework health
-- `health.yml` — weekly: full health + release gate
+CI coverage (GitHub Actions, Linux):
+- `test.yml` — framework test suite, WebOS and Agent Lab checks, framework health, policy engine
+- `test-strategy.yml` — sharded unit tests, WebOS and Agent Lab E2E (Playwright), quality gates, gitleaks, and a final **Test Gate**
+- `health.yml` — weekly (Monday 08:00 UTC): full health check, policy engine and release gate
 - `labeler.yml` — auto-labels PRs by changed paths
 
 <br>
@@ -638,7 +673,7 @@ CI coverage:
 <details>
 <summary><strong>What Claude models are supported?</strong></summary>
 
-MAIS+ Framework is optimized for Claude 4.5 and 4.6 (Sonnet, Opus, Haiku). It uses the Claude Code CLI OAuth session — no ANTHROPIC_API_KEY required. The Challenger agent (`mais_cto`) runs on Opus 4.6, Masters and Diamonds on Sonnet 4.6, Emeralds on Haiku 4.5.
+MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model tier instead of a fixed version: the Challenger (`mais_cto`) and the Masters use `opus`, the Diamonds use `sonnet`, the Emeralds use `haiku`. Claude Code resolves each tier to the current model.
 </details>
 
 <details>
@@ -657,20 +692,35 @@ Yes. MAIS+ Framework is open source under the [Apache License 2.0](LICENSE). You
 - **Output Filter Engine**: 9-stage pipeline compresses bash output before Claude reads it (30-60% token savings)
 - **WebOS + Agent Lab**: Full browser desktop OS + RSI evaluation server
 - **56-Entry Escalation Matrix**: Deterministic agent routing — no free-form agent soup
-- **Zero External Dependencies**: Pure Node.js, no external services required
+- **Runs locally**: Node.js scripts, no external services required
 </details>
 
 <details>
 <summary><strong>What platforms are supported?</strong></summary>
 
-MAIS+ Framework is cross-platform: Windows, Linux, macOS, WSL. All paths are portable and all scripts handle platform differences automatically.
+MAIS+ Framework is written to be cross-platform (Windows, Linux, macOS, WSL) with portable paths. CI runs on Linux; on other platforms, please [report](https://github.com/Ghenwy/M.A.I.S/issues/new?template=bug_report.yml) anything that breaks.
 </details>
 
 <details>
 <summary><strong>Can I contribute?</strong></summary>
 
-Yes. Contributions are welcome and are licensed under Apache-2.0, like the rest of the project. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Follow Conventional Commits and ensure all quality gates pass (`framework-health.js --strict`).
+Yes. Contributions are welcome and are licensed under Apache-2.0, like the rest of the project. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Start with [CONTRIBUTING.md](CONTRIBUTING.md): setup, the checks CI runs and the commit format.
 </details>
+
+<br>
+
+## Contributing
+
+Contributions are welcome: bug reports, fixes, docs and new skills or agents.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+- Questions and ideas go to [Discussions](https://github.com/Ghenwy/M.A.I.S/discussions); see [SUPPORT.md](SUPPORT.md).
+- Looking for a first task? Check [`good first issue`](https://github.com/Ghenwy/M.A.I.S/labels/good%20first%20issue).
+- Security issues: report them privately as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Keep the [NOTICE](NOTICE) file when you redistribute MAIS+ or build on it.
 
 <br>
 

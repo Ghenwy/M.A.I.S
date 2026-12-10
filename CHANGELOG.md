@@ -53,6 +53,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   the generic `gitlab` and `remote_server` blocks. The GitLab and remote workspace playbooks are
   rewritten to be instance-agnostic and marked DRAFT until re-verified.
 - **License: the proprietary license is replaced by Apache-2.0.**
+- README updated to the current state: real counts (35 skills, 40 agents, 13 commands), MaisRag,
+  Node 24 and pnpm install steps, current CI, working section links, a WebOS demo GIF, and
+  Contributing and License sections.
 - **The repository is now a single pnpm workspace** (pnpm 12.23.0, Node.js >= 24.11) with one
   `pnpm-lock.yaml`. npm and the per-package `package-lock.json` files are no longer used:
   install with `pnpm install` from the repository root.
