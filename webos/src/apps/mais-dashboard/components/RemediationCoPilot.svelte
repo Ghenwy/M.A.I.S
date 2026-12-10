@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import {
     mapHealthFindingsToRemediationIssues,
     type HealthReportLike,
@@ -30,7 +31,7 @@
     try {
       // Try to read latest analyst report for issues
       const reportPath = `${getMaisRoot()}/.claude/Framework/reports/hardening/latest/framework_health_report.json`;
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(reportPath)}`);
+      const res = await fetch(optionalFileReadUrl(reportPath));
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         const report = JSON.parse(json.data) as HealthReportLike;

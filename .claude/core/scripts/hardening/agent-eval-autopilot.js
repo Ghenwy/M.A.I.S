@@ -71,6 +71,8 @@ function loadAgents() {
       const { frontmatter, body } = parseFrontmatter(content);
       const normalizedFm = lib.normalizeFrontmatter(frontmatter);
       const agentName = file.replace(/\.md$/, '');
+      // Skill-scoped agents are outside the tier hierarchy this evaluation scores.
+      if (lib.isSkillScopedAgent(agentName)) continue;
 
       agents.push({ name: agentName, file, filePath, content, frontmatter, normalizedFm, body });
     } catch (err) {

@@ -366,6 +366,7 @@ section('Escalation Paths');
   for (const agent of agents) {
     const tier = agentTierMap[agent.name];
     if (tier === 'challenger') continue;
+    if (lib.isSkillScopedAgent(agent.name)) continue;
     const result = lib.checkEscalationTarget(agent.body, agent.name, metadata);
     if (!result.mentions) {
       assertWarn(`${agent.file}: escalation parent reference missing: ${(result.errors || []).join(', ')}`);

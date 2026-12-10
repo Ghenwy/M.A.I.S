@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
 
   const STATE_PATH = `${getMaisRoot()}/.claude/Framework/temp/status-line-state.json`;
 
@@ -17,7 +18,7 @@
 
   async function loadCost(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(STATE_PATH)}`);
+      const res = await fetch(optionalFileReadUrl(STATE_PATH));
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         const state = JSON.parse(json.data) as {

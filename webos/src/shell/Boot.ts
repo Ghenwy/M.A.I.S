@@ -7,6 +7,7 @@ import { mountTopPanel } from './TopPanel';
 import { mountDock, BUILT_IN_APPS } from './Dock';
 import { mountDesktopIcons } from './DesktopIcons';
 import { getMaisRoot } from '../services/MaisPathService';
+import { optionalFileReadUrl } from '../services/FsReadUrl';
 import { fetchWithCsrf } from '../services/CsrfService';
 import SearchOverlay from '../components/SearchOverlay.svelte';
 import Toast from '../components/Toast.svelte';
@@ -120,7 +121,7 @@ export async function initShell(
       let settingsRes: Response;
       try {
         settingsRes = await fetch(
-          `/api/fs/read?path=${encodeURIComponent(`${MAIS_ROOT}/.claude/settings.local.json`)}`,
+          optionalFileReadUrl(`${MAIS_ROOT}/.claude/settings.local.json`),
           { signal: settingsCtrl.signal }
         );
       } finally {

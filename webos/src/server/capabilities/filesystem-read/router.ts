@@ -2,7 +2,7 @@ import type { RouteHandler } from '../_shared/context';
 import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http';
 import { exists, listDirectory, readRawFile, readTextFile, statFile, batchReadTextFiles, readTailLines } from './service';
 import { ensurePathAllowed } from './policy';
-import { validateFsReadInput } from './schema';
+import { isOptionalRead, validateFsReadInput } from './schema';
 import { capabilityError } from '../_shared/errors';
 
 export const handleFsList: RouteHandler = async (ctx) => {
@@ -35,6 +35,13 @@ export const handleFsRead: RouteHandler = async (ctx) => {
   }
   const result = await readTextFile(filePath);
   if (!result.ok) {
+    const absenceIsExpected = isOptionalRead(ctx) && result.error.code === 'FS_NOT_FOUND';
+    if (absenceIsExpected) {
+      // Same envelope as the 404, but with HTTP 200: the caller asked for a
+      // file that may not exist yet, so its absence is not a failed request.
+      const expectedAbsence = { ...result.error, http_status: 200 };
+      return sendCapabilityError(ctx.res, expectedAbsence);
+    }
     return sendCapabilityError(ctx.res, result.error);
   }
   sendJSON(ctx.res, { ok: true, data: result.value });

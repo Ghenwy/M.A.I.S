@@ -3,6 +3,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -66,7 +67,7 @@
 
   async function loadData(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(CHANGELOG_PATH)}`);
+      const res = await fetch(optionalFileReadUrl(CHANGELOG_PATH));
       const json = await res.json() as { ok: boolean; data?: string };
       if (json.ok && json.data) {
         entries = parseChangelog(json.data);

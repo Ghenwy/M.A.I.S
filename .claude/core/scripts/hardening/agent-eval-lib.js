@@ -9,6 +9,7 @@ const {
   VALID_TOOLS,
   REQUIRED_SECTIONS,
   SECTION_OVERRIDES,
+  SKILL_SCOPED_AGENT_PREFIXES,
   NEW_REQUIRED_SECTIONS,
   TIER_MODEL,
   TIER_COLOR,
@@ -37,6 +38,11 @@ const {
   computeGrade,
   classifyAgent
 } = require('./agent-eval-lib-scoring');
+
+function isSkillScopedAgent(agentName) {
+  if (!agentName || typeof agentName !== 'string') return false;
+  return SKILL_SCOPED_AGENT_PREFIXES.some((prefix) => agentName.startsWith(prefix));
+}
 
 function detectTier(agentName) {
   if (!agentName || typeof agentName !== 'string') return 'emerald';
@@ -674,5 +680,5 @@ module.exports = {
   TOKEN_BUDGETS, TOKEN_SOFT_WARN, TOKEN_HARD_BLOCK,
   LOC_BUDGETS, SCORING_WEIGHTS, GRADE_THRESHOLDS,
   CLASSIFICATION_THRESHOLDS, SPANISH_SECTION_NAMES, CONDITIONAL_FM_FIELDS,
-  detectTier, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
+  detectTier, isSkillScopedAgent, SKILL_SCOPED_AGENT_PREFIXES, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
 };

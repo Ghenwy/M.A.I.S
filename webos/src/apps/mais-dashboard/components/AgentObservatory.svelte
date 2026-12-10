@@ -4,6 +4,7 @@
   import { onMount, onDestroy } from 'svelte';
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
   import { parseVersionedJsonText, normalizeAgentMemoryEntries } from '../../../lib/persistence/versioned-data';
 
   interface Props { bus: EventBus; }
@@ -43,7 +44,7 @@
 
   async function loadAgentMemory(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(getMemoryPath())}`);
+      const res = await fetch(optionalFileReadUrl(getMemoryPath()));
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) throw new Error('File unreadable');
       const parsed: AgentEntry[] = normalizeAgentMemoryEntries(parseVersionedJsonText(json.data))

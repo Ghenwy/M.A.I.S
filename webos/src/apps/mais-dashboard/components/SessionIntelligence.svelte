@@ -3,6 +3,7 @@
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
   import { getMaisRoot } from '../../../services/MaisPathService';
+  import { optionalFileReadUrl } from '../../../services/FsReadUrl';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
@@ -41,7 +42,7 @@
 
   async function loadMetrics(): Promise<void> {
     try {
-      const res = await fetch(`/api/fs/read?path=${encodeURIComponent(getMetricsPath())}`);
+      const res = await fetch(optionalFileReadUrl(getMetricsPath()));
       const json = await res.json() as { ok: boolean; data?: string };
       if (!json.ok || !json.data) {
         loadState = 'empty';

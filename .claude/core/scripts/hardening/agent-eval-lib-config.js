@@ -26,6 +26,10 @@ const SECTION_OVERRIDES = {
     'VALIDATION', 'DOD', 'MEMORY', 'VERSION']
 };
 
+// Agents dispatched only by a skill (mais-rag-*), never by the CTO/Master/Diamond chain.
+// They live outside the tier hierarchy: no parent, no escalation path, no domain.
+const SKILL_SCOPED_AGENT_PREFIXES = ['mais_rag_'];
+
 const NEW_REQUIRED_SECTIONS = {
   challenger: ['Goal', 'Priorities', 'Operating Principles', 'Must', 'Must Not', 'Task Flow',
     'Definition of Done', 'Escalation', 'Output Expectations', 'Context Discipline',
@@ -103,6 +107,7 @@ module.exports = {
   VALID_TOOLS,
   REQUIRED_SECTIONS,
   SECTION_OVERRIDES,
+  SKILL_SCOPED_AGENT_PREFIXES,
   NEW_REQUIRED_SECTIONS,
   TIER_MODEL,
   TIER_COLOR,

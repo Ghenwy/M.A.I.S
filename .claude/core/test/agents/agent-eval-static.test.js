@@ -79,6 +79,8 @@ function loadAgents() {
 }
 
 const agents = loadAgents();
+// Skill-scoped agents (see SKILL_SCOPED_AGENT_PREFIXES) are outside the tier hierarchy.
+const hierarchyAgents = agents.filter((agent) => !lib.isSkillScopedAgent(agent.name));
 
 // ============================================================
 // SECTION: Frontmatter Compliance
@@ -393,12 +395,20 @@ section('LOC Budgets');
   else assertFail(`${budgetBreaches} agents exceed their LOC budget`);
 }
 
-// Test 19: Total 35 agents loaded and processed
+// Test 19: every hierarchy agent on disk is in agents-metadata.json, and vice versa.
+// The expected count comes from the metadata, not from a number written here.
 {
-  if (agents.length === 35) {
-    assertPass(`Total agents loaded and processed: ${agents.length} (expected 35)`);
+  const metadataNames = Object.keys(metadata);
+  const expectedHierarchyCount = metadataNames.length;
+  const skillScopedCount = agents.length - hierarchyAgents.length;
+  const loadedNames = new Set(hierarchyAgents.map((agent) => agent.name));
+  const missingFiles = metadataNames.filter((name) => !loadedNames.has(name));
+  if (missingFiles.length > 0) {
+    assertFail(`Agents in agents-metadata.json without a file: ${missingFiles.join(', ')}`);
+  } else if (hierarchyAgents.length === expectedHierarchyCount) {
+    assertPass(`Hierarchy agents loaded: ${hierarchyAgents.length} (metadata: ${expectedHierarchyCount}); skill-scoped: ${skillScopedCount}`);
   } else {
-    assertFail(`Expected 35 agents, loaded ${agents.length}`);
+    assertFail(`Expected ${expectedHierarchyCount} hierarchy agents (agents-metadata.json), loaded ${hierarchyAgents.length}`);
   }
 }
 
@@ -431,7 +441,7 @@ section('Hierarchy');
 // Test 21: Parent-child consistency from agents-metadata.json
 {
   let hierarchyIssues = 0;
-  for (const agent of agents) {
+  for (const agent of hierarchyAgents) {
     const result = lib.validateHierarchy(agent.name, metadata);
     if (!result.parentOk || !result.childrenOk) {
       assertWarn(`${agent.file}: hierarchy issue: ${(result.errors || []).join(', ')}`);
@@ -452,6 +462,7 @@ section('Cross-Source Consistency');
   let consistencyIssues = 0;
   for (const agentEntry of (agentsIdx.agents || [])) {
     const name = agentEntry.name;
+    if (lib.isSkillScopedAgent(name)) continue;
     const metaEntry = metadata[name];
     if (!metaEntry) {
       assertWarn(`${name}: present in agents.json but missing from agents-metadata.json`);
