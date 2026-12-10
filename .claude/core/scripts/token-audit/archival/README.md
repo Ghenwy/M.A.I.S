@@ -269,7 +269,7 @@ The archival system integrates with `token-audit.js` via the following subcomman
 
 ## License
 
-MIT License - MAIS+ Framework
+Apache-2.0 - MAIS+ Framework (see the LICENSE file at the repository root)
 
 ## Support
 

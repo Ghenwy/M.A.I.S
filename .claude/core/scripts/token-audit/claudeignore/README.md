@@ -185,7 +185,7 @@ Test coverage:
 
 ## License
 
-MIT License - MAIS+ Framework v10.3.2
+Apache-2.0 - MAIS+ Framework v10.3.2 (see the LICENSE file at the repository root)
 
 ## Author
 
