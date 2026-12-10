@@ -54,6 +54,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1),
   `SUPPORT.md`, `CITATION.cff` and `.github/CODEOWNERS`. The issue chooser links to Discussions
   and to private vulnerability reporting.
+- Agent Lab scenarios with executable checks (format v2). A scenario is a folder
+  (`scenarios/<domain>/<name>/` with `scenario.json`, `workspace/`, `checks/` and `solution/`):
+  the agent works on a throwaway copy of the workspace under the system temp directory, and the
+  score is the weighted share of check programs that pass on what it left there, instead of a
+  search for expected words in its answer. The checks are copied in only after the agent has
+  finished. `benchmark-runner.js` gains `--samples <1-10>` (mean, per-sample scores and spread in
+  the report), `--role propose|holdout|all` and `--agent-file <path>` to evaluate a candidate
+  agent file without installing it. First converted scenario: `back/db-query`. The old
+  word-matching scenarios keep working until they are converted.
 
 ### Changed
 

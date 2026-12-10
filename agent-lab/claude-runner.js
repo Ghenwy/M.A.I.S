@@ -36,10 +36,12 @@ export function resolveBudgetUsd(env = process.env) {
 }
 
 /**
- * @param {{prompt: string, outputFormat?: 'json'|'stream-json', allowedTools?: string[], maxBudgetUsd?: number|null}} options
+ * @param {{prompt: string, outputFormat?: 'json'|'stream-json', allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null}} options
+ *   agent runs the session as that agent definition (its own tools and model);
+ *   permissionMode is passed to --permission-mode.
  * @returns {string[]} Arguments for the claude CLI (print mode).
  */
-export function buildClaudeArgs({ prompt, outputFormat = 'json', allowedTools = [], maxBudgetUsd = null }) {
+export function buildClaudeArgs({ prompt, outputFormat = 'json', allowedTools = [], maxBudgetUsd = null, agent = null, permissionMode = null }) {
   const args = ['-p', prompt];
   if (allowedTools.length > 0) {
     const toolList = allowedTools.join(',');
@@ -53,6 +55,12 @@ export function buildClaudeArgs({ prompt, outputFormat = 'json', allowedTools = 
   if (maxBudgetUsd !== null) {
     const budget = String(maxBudgetUsd);
     args.push('--max-budget-usd', budget);
+  }
+  if (agent) {
+    args.push('--agent', agent);
+  }
+  if (permissionMode) {
+    args.push('--permission-mode', permissionMode);
   }
   return args;
 }
@@ -179,7 +187,7 @@ function classifyProcess(spawnResult, timeoutMs) {
 /**
  * Run one prompt to completion and read its result message.
  *
- * @param {{claudeBin: string, prompt: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs?: number, allowedTools?: string[], maxBudgetUsd?: number|null}} options
+ * @param {{claudeBin: string, prompt: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs?: number, allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null}} options
  * @param {typeof spawnSync} [spawnSyncImpl] Injected in tests.
  * @returns {{ok: boolean, output: string, failure: string|null, cost_usd: number|null, num_turns: number|null, exit_code: number, elapsed_ms: number}}
  */
@@ -190,6 +198,8 @@ export function runClaudeJson(options, spawnSyncImpl = spawnSync) {
     outputFormat: 'json',
     allowedTools: options.allowedTools,
     maxBudgetUsd: options.maxBudgetUsd ?? null,
+    agent: options.agent ?? null,
+    permissionMode: options.permissionMode ?? null,
   });
 
   const startedAt = Date.now();

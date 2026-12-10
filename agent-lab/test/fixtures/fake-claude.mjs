@@ -5,6 +5,8 @@
  * The result messages copy the field names of a real `--output-format json` run.
  */
 
+import { cpSync } from 'fs';
+
 const mode = process.env.FAKE_CLAUDE_MODE || 'ok';
 const args = process.argv.slice(2);
 const formatIndex = args.indexOf('--output-format');
@@ -33,6 +35,11 @@ const modes = {
     process.exitCode = 2;
   },
   echo_args: () => emit(resultMessage({ result: JSON.stringify(args.slice(2)) })),
+  // Acts like an agent that did the work: copies FAKE_CLAUDE_WRITE_FROM over the working folder.
+  apply_solution: () => {
+    cpSync(process.env.FAKE_CLAUDE_WRITE_FROM, process.cwd(), { recursive: true });
+    emit(resultMessage({ result: 'Fixed the file.' }));
+  },
   hang: () => setTimeout(() => {}, 60_000),
 };
 

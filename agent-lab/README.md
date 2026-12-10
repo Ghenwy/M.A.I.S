@@ -6,8 +6,9 @@ Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Only 6 of the 35 agents have a benchmark scenario, one each, and each measurement is a
-> single sample scored with regex patterns. The CLI loop (`rsi-loop.js`) is operational for
+> path). Only 6 of the 35 agents have a benchmark scenario, one each. One of
+> them (`db-query`) is scored with executable checks; the other five still look for word patterns
+> in the answer, one sample by default. The CLI loop (`rsi-loop.js`) is operational for
 > `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
 
 ## Quick Start
@@ -112,6 +113,43 @@ reported as not run (`HARNESS_UNAVAILABLE: <reason>`), never scored.
 
 `eval-real-benchmark.json` records what the CLI reported for each run (`cost_usd`, `num_turns`)
 and their sum (`total_cost_usd`); `null` means the CLI reported none.
+
+## Scenarios
+
+A scenario is one task for one or more agents. There are two formats.
+
+**Version 2 (executable checks).** A folder `scenarios/<domain>/<name>/` with:
+
+| Entry | Purpose |
+|-------|---------|
+| `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
+| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them |
+| `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
+
+Each check is a command given as an argument array (never a shell string) and the exit code it
+must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
+weighted share of checks that passed. In the report, passed check ids are listed as hits and
+failed ones as misses.
+
+**Version 1 (word patterns, legacy).** A file `scenarios/<domain>/scenario-<name>.json` whose
+`expected_patterns` are looked for in the text of the answer. Files without `task_prompt` or
+`agent_targets` are templates and are not loaded.
+
+```bash
+# 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
+node benchmark-runner.js --agent mais_back_worker_two --samples 3 --output json
+
+# Only the scenarios kept apart for accepting a patch
+node benchmark-runner.js --agent mais_back_worker_two --role holdout --output json
+
+# Measure a candidate agent definition without touching the installed one (version 2 only)
+node benchmark-runner.js --agent mais_back_worker_two --agent-file /tmp/candidate.md --output json
+```
+
+If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox
+has not been exercised with a real model yet: only with the test stand-in
+(`test/fixtures/fake-claude.mjs`).
 
 ## RSI CLI Commands
 

@@ -30,6 +30,12 @@
     const amount = value.toFixed(4);
     return `USD ${amount}`;
   }
+
+  function samplesText(scores: number[] | undefined, spread: number | null | undefined): string | null {
+    if (!scores || scores.length < 2) return null;
+    const list = scores.join(', ');
+    return `samples: ${list} (spread ${spread ?? 0})`;
+  }
 </script>
 
 <div class="panel task-pane" data-testid="task-evidence">
@@ -105,6 +111,9 @@
       <span class="elapsed">{taskScore.task_evidence.elapsed_ms}ms</span>
       {#if costText(taskScore.cost_usd) !== null}
         <span class="elapsed" data-testid="task-cost">{costText(taskScore.cost_usd)}</span>
+      {/if}
+      {#if samplesText(taskScore.sample_scores, taskScore.task_score_spread) !== null}
+        <span class="elapsed" data-testid="task-samples">{samplesText(taskScore.sample_scores, taskScore.task_score_spread)}</span>
       {/if}
     </div>
   {:else}
