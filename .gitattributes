@@ -1,0 +1,4 @@
+# GitHub Linguist: the HTML template library is sample content shipped for the
+# skills, not the code of the project. Without this, ~7 MB of templates make
+# GitHub classify the whole repository as HTML.
+.claude/templates/html/** linguist-vendored

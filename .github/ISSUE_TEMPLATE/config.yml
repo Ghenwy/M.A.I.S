@@ -1,5 +1,11 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Questions and ideas
+    url: https://github.com/Ghenwy/M.A.I.S/discussions
+    about: Ask questions and share ideas in GitHub Discussions
+  - name: Report a security vulnerability
+    url: https://github.com/Ghenwy/M.A.I.S/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue
   - name: MAIS+ Documentation
     url: https://github.com/Ghenwy/M.A.I.S#readme
     about: Please check the README before opening an issue

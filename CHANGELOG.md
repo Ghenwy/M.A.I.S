@@ -43,6 +43,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `pnpm run check:node-pty`.
 - `SECURITY.md` with private vulnerability reporting, and a `NOTICE` file with the attribution
   that redistributions must keep.
+- Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1),
+  `SUPPORT.md`, `CITATION.cff` and `.github/CODEOWNERS`. The issue chooser links to Discussions
+  and to private vulnerability reporting.
 
 ### Changed
 
