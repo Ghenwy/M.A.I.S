@@ -534,7 +534,8 @@ describe('ClaudeCLIAdapter (integration)', () => {
     delete webosWindow.WEBOS_ROOT;
 
     const chunks = await collectChunks(adapter.send('Launch QA master', 'conv-background'));
-    const requestedUrls = fetchSpy.mock.calls.map((call) => String(call[0]));
+    const fetchCalls: unknown[][] = fetchSpy.mock.calls;
+    const requestedUrls: string[] = fetchCalls.map((call) => String(call[0]));
     const existsUrl = requestedUrls.find((url) => url.startsWith('/api/fs/exists'));
     const expectedLogPath = '/home/alice/.claude/projects/-home-alice-projects-M-A-I-S/sess-background-001.jsonl';
     const agentResult = chunks.find((chunk) => chunk.type === 'tool_result' && chunk.toolId === 'toolu_bg_qa');
