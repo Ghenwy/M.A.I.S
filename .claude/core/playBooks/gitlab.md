@@ -127,7 +127,8 @@ Exports: `listPipelines`, `getPipeline`, `getPipelineJobs`, `listBranches`, `get
 | `GL-API-401` | Token invalid or expired |
 | `GL-API-403` | Insufficient scope |
 | `GL-API-404` | Project or resource not found |
-| `GL-NETWORK` | No answer within 15 s |
+| `GL-NETWORK` | No answer within 15 s, or connection dropped mid-response |
+| `GL-PAGINATION` | More than 50 pages (5000 items) in a full listing |
 
 ### Recovery
 - `GL-API-401`: create a new token in GitLab (User Settings > Access Tokens), replace the stored value, run STEP-001.

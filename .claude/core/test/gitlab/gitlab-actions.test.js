@@ -43,6 +43,7 @@ function assertEqual(actual, expected, message) {
 /**
  * Fake of the `https` module: records the request options and answers with
  * the scripted status and body, or stays silent to exercise the timeout.
+ * `pages` scripts one answer per request; `dropConnection` closes mid-body.
  */
 function createFakeTransport(script) {
   const calls = [];
@@ -60,12 +61,20 @@ function createFakeTransport(script) {
           setImmediate(call.onTimeout);
           return;
         }
+        const pages = script.pages || [script];
+        const pageIndex = Math.min(calls.length - 1, pages.length - 1);
+        const page = pages[pageIndex];
         const res = new EventEmitter();
-        res.statusCode = script.status;
-        res.headers = {};
+        res.statusCode = page.status;
+        res.headers = page.headers || {};
         onResponse(res);
-        res.emit('data', Buffer.from(script.body));
+        res.emit('data', Buffer.from(page.body));
+        if (page.dropConnection) {
+          res.emit('close');
+          return;
+        }
         res.emit('end');
+        res.emit('close');
       };
       return req;
     }
@@ -225,6 +234,41 @@ runTest('should arm an explicit timeout and fail with GL-NETWORK when the server
   }
   assertEqual(transport.calls[0].timeoutMs, 50);
   assertEqual(thrown && thrown.code, 'GL-NETWORK');
+});
+
+runTest('should fail with GL-NETWORK when the connection drops after the headers', async () => {
+  const transport = createFakeTransport({ status: 200, body: '[{"id":1', dropConnection: true });
+  let thrown = null;
+  try {
+    await gitlab.listGroups({}, { config: TEST_CONFIG, transport });
+  } catch (error) {
+    thrown = error;
+  }
+  assertEqual(thrown && thrown.code, 'GL-NETWORK');
+});
+
+runTest('should follow x-next-page and return the jobs of every page', async () => {
+  const firstPage = { status: 200, body: '[{"id":1},{"id":2}]', headers: { 'x-next-page': '2' } };
+  const lastPage = { status: 200, body: '[{"id":3}]', headers: { 'x-next-page': '' } };
+  const transport = createFakeTransport({ pages: [firstPage, lastPage] });
+  const jobs = await gitlab.getPipelineJobs('team/app', 7, { config: TEST_CONFIG, transport });
+  const jobIds = jobs.map((job) => job.id);
+  assertEqual(jobIds, [1, 2, 3]);
+  assertEqual(transport.calls.length, 2);
+  assert(transport.calls[0].options.path.includes('page=1'), 'First request must ask for page 1');
+  assert(transport.calls[1].options.path.includes('page=2'), 'Second request must ask for page 2');
+});
+
+runTest('should stop with GL-PAGINATION when the server never ends the pagination', async () => {
+  const endlessPage = { status: 200, body: '[{"id":1}]', headers: { 'x-next-page': '2' } };
+  const transport = createFakeTransport({ pages: [endlessPage] });
+  let thrown = null;
+  try {
+    await gitlab.getPipelineJobs('team/app', 7, { config: TEST_CONFIG, transport });
+  } catch (error) {
+    thrown = error;
+  }
+  assertEqual(thrown && thrown.code, 'GL-PAGINATION');
 });
 
 runTest('should return a plain-text body untouched when it is not JSON', async () => {

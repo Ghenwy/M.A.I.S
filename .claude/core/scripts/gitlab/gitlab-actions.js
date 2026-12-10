@@ -24,6 +24,8 @@ const { getProjectRoot } = require('../shared/project-root');
 
 const DEFAULT_HOST = 'gitlab.com';
 const API_BASE = '/api/v4';
+const PAGE_SIZE = 100;
+const MAX_PAGES = 50;
 const REQUEST_TIMEOUT_MS = 15000;
 const HOST_PATTERN = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?$/i;
 
@@ -181,8 +183,21 @@ function gitlabRequest(resourcePath, method = 'GET', body = null, overrides = {}
     const requestOptions = { hostname, port, path: buildApiPath(resourcePath), method, headers };
     const req = transport.request(requestOptions, (res) => {
       const chunks = [];
+      let bodyCompleted = false;
       res.on('data', (chunk) => chunks.push(chunk));
+      res.on('error', (streamError) => {
+        const reason = streamError && streamError.message ? streamError.message : 'unknown stream error';
+        reject(new GitlabApiError(`GitLab response failed: ${reason}`, 'GL-NETWORK', 0));
+      });
+      // A dropped connection after the headers closes the stream without `end`:
+      // without this the promise would stay pending forever.
+      res.on('close', () => {
+        if (!bodyCompleted) {
+          reject(new GitlabApiError('GitLab response ended before the body was complete', 'GL-NETWORK', 0));
+        }
+      });
       res.on('end', () => {
+        bodyCompleted = true;
         const rawBody = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString('utf8');
         const parsedBody = parseBody(rawBody);
         if (res.statusCode >= 400) {
@@ -224,9 +239,35 @@ function getPipeline(projectId, pipelineId, overrides) {
   return getData(projectPath(projectId, `/pipelines/${pipeline}`), {}, overrides);
 }
 
+/**
+ * Follows GitLab's `x-next-page` header and aggregates every page.
+ * Bounded by MAX_PAGES so a misbehaving server cannot loop forever.
+ */
+async function getAllPages(resourcePath, query, overrides) {
+  const items = [];
+  let page = '1';
+  let pagesRead = 0;
+  while (page) {
+    if (pagesRead >= MAX_PAGES) {
+      const limitMessage = `GitLab answered more than ${MAX_PAGES} pages for ${resourcePath}`;
+      throw new GitlabApiError(limitMessage, 'GL-PAGINATION', 0);
+    }
+    const pageQuery = { ...query, per_page: PAGE_SIZE, page };
+    const pathWithQuery = buildApiPath(resourcePath, pageQuery).slice(API_BASE.length);
+    const response = await gitlabRequest(pathWithQuery, 'GET', null, overrides);
+    const pageItems = Array.isArray(response.data) ? response.data : [];
+    items.push(...pageItems);
+    pagesRead += 1;
+    const responseHeaders = response.headers || {};
+    const nextPage = responseHeaders['x-next-page'];
+    page = nextPage ? String(nextPage) : '';
+  }
+  return items;
+}
+
 function getPipelineJobs(projectId, pipelineId, overrides) {
   const pipeline = encodeURIComponent(String(pipelineId));
-  return getData(projectPath(projectId, `/pipelines/${pipeline}/jobs`), { per_page: 50 }, overrides);
+  return getAllPages(projectPath(projectId, `/pipelines/${pipeline}/jobs`), {}, overrides);
 }
 
 function listBranches(projectId, options = {}, overrides) {

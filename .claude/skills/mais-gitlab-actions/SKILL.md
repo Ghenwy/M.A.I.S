@@ -38,7 +38,8 @@ description: "GitLab Helper for read operations on any GitLab instance (gitlab.c
 | `GL-API-401` | Token invalido o expirado | Regenerar el token |
 | `GL-API-403` | Scope insuficiente | Ver scopes en `references/api-reference.md` |
 | `GL-API-404` | Proyecto o recurso no encontrado | Verificar path o ID numerico |
-| `GL-NETWORK` | Timeout (15 s) | Reintentar; verificar red/VPN hacia el host |
+| `GL-NETWORK` | Timeout (15 s) o conexion cortada a mitad de respuesta | Reintentar; verificar red/VPN hacia el host |
+| `GL-PAGINATION` | Mas de 50 paginas (5000 elementos) en un listado completo | Acotar la consulta |
 
 ---
 
