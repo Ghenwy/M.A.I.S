@@ -18,9 +18,9 @@ description: Actualization rules for context sync (framework-context-sync.md pla
 - Gate must return PASS. BLOCK = deploy forbidden until all issues resolved.
 
 ## Changelog
-- Generate before each value-delivering commit:
-  node .claude/core/scripts/changelog/generate.js
-- Follow Conventional Commits. Include breaking changes with migration notes.
+- CHANGELOG.md is written by hand. Add an entry under [Unreleased] in the same change set
+  as any user-facing change. NEVER overwrite it with generated output.
+- Follow Keep a Changelog sections. Include breaking changes with migration notes.
 
 ## Version Management
 - Single source of truth for version: .claude/CLAUDE.md SOT header.

@@ -113,7 +113,7 @@ Disenar, auditar o generar el dashboard operacional del MAIS+ Framework que sea 
 | DS-04 | `.claude/Framework/commands/mais_executor/progress_executor.toon` | TOON/JSON | 500ms (SSE) | Timeline Gantt, Vitals Bar |
 | DS-05 | `.claude/core/index/agents.json` | JSON | on demand | Tier Donut, Heatmap, Command Palette |
 | DS-06 | `.claude/core/index/skills.json` | JSON | on demand | Usage Economics |
-| DS-07 | `.claude/CHANGELOG.md` | Markdown | on git sync | CHANGELOG Delta Widget |
+| DS-07 | `CHANGELOG.md` | Markdown | on git sync | CHANGELOG Delta Widget |
 | DS-08 | `.claude/Framework/reports/hardening/latest/release_gate_report.json` | JSON | on demand | Vitals Bar, Remediation |
 | DS-09 | `.claude/Framework/reports/hardening/latest/framework_health_report.json` | JSON | on demand | Cascade Tree, Remediation |
 | DS-10 | `.claude/Framework/logs/bot-audit.jsonl` | JSONL | realtime | Telegram Panel |

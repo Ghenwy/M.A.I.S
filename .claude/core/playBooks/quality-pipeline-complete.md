@@ -163,8 +163,8 @@ Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Archit
 
 ### F15 — RELEASE GATE `[MVP / Prod / Entpr]`
 - **Agentes**: `mais_ops_docs_master`
-- **Tools**: `release-gate.js --profile production` | `dod-verify.js` | `generate.js` (changelog)
-- **Valida**: todos los APs previos pasados | changelog generado (Conventional Commits) | ADRs para decisiones significativas | no commented-out code.
+- **Tools**: `release-gate.js --profile production` | `dod-verify.js` | `CHANGELOG.md` (hand-written)
+- **Valida**: todos los APs previos pasados | entrada en CHANGELOG.md para los cambios visibles | ADRs para decisiones significativas | no commented-out code.
 - **Rollback drill**: GAP-K — procedimiento de rollback debe ser ejercido periodicamente, no solo documentado.
 - **AC**: PASS obligatorio. BLOCK = deploy prohibido hasta resolver.
 
@@ -243,7 +243,7 @@ node .claude/core/scripts/script_council/dod-verify.js --scope=<scope> --output=
 # CleanCode por stack
 node .claude/core/scripts/hardening/gate-runner.js --profile typescript --output json
 
-# Changelog antes de commit
+# Informe de actividad de git (no versionado; CHANGELOG.md se escribe a mano)
 node .claude/core/scripts/changelog/generate.js
 
 # Cobertura + mutation
