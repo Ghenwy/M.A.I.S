@@ -23,7 +23,7 @@
     "@grammyjs/ratelimiter": "^1.2.1",
     "@toon-format/toon": "^2.1.0",
     "better-sqlite3": "12.11.1",
-    "glob": "^13.0.6",
+    "glob": "^14.0.6",
     "grammy": "^1.41.1",
     "node-cron": "^4.2.1",
     "pino": "10.3.1",
