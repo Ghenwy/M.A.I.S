@@ -6,6 +6,7 @@ import {
   readVersionedJsonFile,
   writeVersionedJsonFile
 } from './versioned-storage.js';
+import { resolveClaudeBin } from './claude-bin.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -25,7 +26,7 @@ export const RUNTIME = {
   reportsDir: resolve(projectRoot, '.claude', 'Framework', 'reports', 'agent-eval'),
   hardeningDir: resolve(projectRoot, '.claude', 'core', 'scripts', 'hardening'),
   promptsDir: resolve(appRoot, 'prompts'),
-  claudeBin: '/home/eco-user/.local/bin/claude',
+  claudeBin: resolveClaudeBin(),
   cleanEnv: CLEAN_ENV,
   port: process.env.PORT || 4175,
   existsSync,

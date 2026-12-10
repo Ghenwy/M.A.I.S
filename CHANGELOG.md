@@ -94,6 +94,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS E2E runs exhausted the API rate limit (500 requests per minute) and failed at random with
   429 responses. The limit is now read from `WEBOS_API_RATE_LIMIT_PER_MINUTE` (default 500) and
   the Playwright config raises it for test runs.
+- Agent Lab and MaiStack no longer assume the original developer's home directory: the `claude`
+  CLI path comes from `CLAUDE_BIN` (default `~/.local/bin/claude` of the user running the server)
+  and the project root from the running WebOS instance.
 
 ### Removed
 
