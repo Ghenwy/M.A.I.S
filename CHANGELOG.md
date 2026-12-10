@@ -110,6 +110,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
+  self-healing and install steps as a full start: `pnpm install`, creating directories, root
+  files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
+  repairing MaisRag skill files and sending a Telegram notification. It now reports each of
+  those as a warning or error and leaves the disk untouched. A corrupt memory file is an error
+  in `--check`, not something silently replaced.
 - `.claude/commands/CLAUDE.md` and `.claude/commands/README.md` no longer register as the
   commands `/CLAUDE` and `/README`: both carry `user-invocable: false` and
   `disable-model-invocation: true`, so they stay out of the `/` menu and of the model's command
