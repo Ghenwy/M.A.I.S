@@ -29,7 +29,7 @@ DERIVED (from PRD specs):
 ### Outputs
 ```
 PRIMARY:  .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json
-TEMPLATE: .claude/templates/plans/implementation_plan_atdd.json
+TEMPLATE: .claude/templates/schemas/plans/implementation_plan_atdd.json
 TRACKING: .claude/Framework/commands/mais_plan_creator_atdd/{project_id}/.progress_atdd.json
 ```
 
@@ -238,7 +238,7 @@ SIGN-OFF:
 
 ### F8: Plan Generation & Output
 ```
-USE template: .claude/templates/plans/implementation_plan_atdd.json
+USE template: .claude/templates/schemas/plans/implementation_plan_atdd.json
 
 POPULATE:
   - metadata (from PRD spec, methodology: "ATDD")

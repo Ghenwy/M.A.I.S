@@ -1,3 +1,9 @@
+---
+description: Human-readable guide to the MAIS+ commands folder. Reference document, not a command.
+user-invocable: false
+disable-model-invocation: true
+---
+
 # COMMANDS - MAIS+ Framework v10.3.2
 
 Workflow commands for MAIS+ development cycle. IA-First contracts with deterministic execution.

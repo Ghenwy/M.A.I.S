@@ -45,7 +45,7 @@ Goal: Execute OWASP pattern scans and secrets detection within scoped files. Rep
 2. Inspect — read target file completely. Note: language/framework, external inputs, DB queries, auth code.
 3. Design — map scan steps to file type. Prioritize CRITICAL patterns first.
 4. Implement (7 steps, execute in order, no skipping)
-   - S1 Secrets: grep -rn "password\s*=\s*['\"]|api_key\s*=\s*['\"]|secret\s*=\s*['\"]" [file]; filter *.test/mock. Real value=CRITICAL.
+   - S1 Secrets: grep -rnE "password\s*=\s*['\"]|api_key\s*=\s*['\"]|secret\s*=\s*['\"]" [file]; filter *.test/mock. Real value=CRITICAL.
    - S2 Eval: grep -n "eval(\|new Function(\|execSync(\|shell.*true" [file]. User input=CRITICAL.
    - S3 SQL: grep -n "SELECT.*+\|query.*\+.*req\." [file]. No parameterization=CRITICAL.
    - S4 SSL bypass: grep -n "rejectUnauthorized.*false\|ssl_verify.*false" [file]. Any match=CRITICAL.

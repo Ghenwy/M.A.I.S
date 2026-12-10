@@ -381,9 +381,11 @@ BEFORE:
 EXECUTE:
   PRINT: "{CYAN}[STEP 5.5/6] Verifying Build and Tests...{RESET}"
 
-  # V0-V5: Full verify protocol via script
-  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-verify.js --verify --target-path "{context.target_path}" --project-root "{project_root}" --output json
-  SCRIPT OUTPUT: { success, status, next_step, metrics: { build_passed, tests_passed, tests_total, tests_failed, lint_passed, stack }, loop_update: { stagnation_count, error_signature } }
+  # The script does NOT run the build or the tests: run them first and pass the real results.
+  RUN: the project's build and test commands in "{context.target_path}"; capture build_ok and tests_ok (true|false)
+  IF either cannot be run: DECLARE RUNNABILITY_GAP and do NOT pass a value (the script answers NOT_VERIFIED)
+  EXECUTE: node .claude/core/scripts/script_dev_team/pipeline-verify.js --verify --target-path "{context.target_path}" --build {build_ok} --tests {tests_ok} --output json
+  SCRIPT OUTPUT: { success, status: PASS|FAIL|NOT_VERIFIED, stack, metrics: { measured, build_passed, tests_passed, stack } }
 
   IF SCRIPT OUTPUT success == false:
     ERROR PIPELINE-VERIFY-FAILED: {message}

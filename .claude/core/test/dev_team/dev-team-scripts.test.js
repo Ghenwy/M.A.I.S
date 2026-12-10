@@ -267,14 +267,38 @@ function testPipelineVerify() {
     assert(result1.json.signature === result2.json.signature, 'Same inputs should produce same signature');
   });
 
-  runTest('--verify returns valid structure', () => {
+  runTest('--verify without measured results reports NOT_VERIFIED', () => {
     const result = runScript('pipeline-verify.js', `--verify --target-path "${PROJECT_ROOT}"`);
     assert(result.json, 'Should return JSON');
-    assert(typeof result.json.success === 'boolean', 'Should have success');
-    assert(result.json.status, 'Should have status');
-    assert(result.json.metrics, 'Should have metrics');
-    assert(typeof result.json.metrics.build_passed === 'boolean', 'Should have build_passed');
-    assert(typeof result.json.metrics.tests_passed === 'boolean', 'Should have tests_passed');
+    assert(result.json.success === false, 'Should not succeed without measurements');
+    assert(result.json.error === 'RUNNABILITY_GAP', 'Should declare RUNNABILITY_GAP');
+    assert(result.json.status === 'NOT_VERIFIED', 'Should have NOT_VERIFIED status');
+    assert(result.json.metrics.measured === false, 'Should flag metrics as not measured');
+    assert(result.json.metrics.build_passed === false, 'Should not report a passing build');
+    assert(result.json.metrics.tests_passed === false, 'Should not report passing tests');
+  });
+
+  runTest('--verify reports the measured results it is given', () => {
+    const verifyArgs = `--verify --target-path "${PROJECT_ROOT}"`;
+    const passing = runScript('pipeline-verify.js', `${verifyArgs} --build true --tests true`);
+    assert(passing.json.success === true, 'Should succeed with measurements');
+    assert(passing.json.status === 'PASS', 'Should PASS when build and tests passed');
+    assert(passing.json.metrics.measured === true, 'Should flag metrics as measured');
+    const failing = runScript('pipeline-verify.js', `${verifyArgs} --build true --tests false`);
+    assert(failing.json.status === 'FAIL', 'Should FAIL when tests failed');
+    assert(failing.json.metrics.build_passed === true, 'Should keep the build result');
+    assert(failing.json.metrics.tests_passed === false, 'Should keep the tests result');
+  });
+
+  runTest('--verify is deterministic for the same inputs', () => {
+    const verifyArgs = `--verify --target-path "${PROJECT_ROOT}" --build true --tests true`;
+    const statuses = [];
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const result = runScript('pipeline-verify.js', verifyArgs);
+      statuses.push(result.json.status);
+    }
+    const distinctStatuses = new Set(statuses);
+    assert(distinctStatuses.size === 1, 'Same inputs should produce the same status');
   });
 }
 

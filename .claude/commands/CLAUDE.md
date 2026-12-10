@@ -1,8 +1,12 @@
+---
+description: Index of the MAIS+ commands folder. Reference document, not a command.
+user-invocable: false
+disable-model-invocation: true
+---
+
 # COMMANDS - MAIS+ Framework v10.3.2
 
 Workflow commands for MAIS+ development cycle. IA-First contracts.
-
----
 
 ## Claude Cascade
 
@@ -36,18 +40,14 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_token_audit | **Token hygiene audit** | Interactive + survey |
 | /tui | Dashboard | Monitor |
 
----
-
 **Workflow**: `/mais_start` -> `/mais_prd_gen` -> `/mais_plan_creator` -> `/mais_executor` -> `/mais_analyst_debug` -> `/mais_fixer`
-
----
 
 ## IA-First Contract
 
 - **Inputs**: Defined requirements
 - **Outputs**: Structured artifacts
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
-- **Dispatch**: Heavy commands (>10K output) via Agent tool, not Skill tool. See `rules.md` Rule 6.
+- **Dispatch**: Heavy commands (>10K output) via Agent tool, not Skill tool. See `rules.md` Operation Rule 5.
 
 ---
 
