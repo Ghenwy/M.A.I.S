@@ -137,6 +137,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   workspaces are now git-ignored, so running the studio or the test suite no longer leaves
   changes in `git status`. `.claude/agent-memory/` stays as an empty folder, because the WebOS
   Memory tab lists it.
+- WebOS: six ad-hoc Playwright probes at the package root (`dashboard-audit.cjs`,
+  `dashboard-audit-v2.cjs`, `verify-deep.cjs`, `verify-test.cjs`, `test-dashboard.js`,
+  `gen-contract-test.mjs`), superseded by the `e2e/` suite, and a stray audit report under
+  `webos/.claude/`.
+- `.claude/core/manual-tests/legacy/`: five archived test harnesses that failed on start. The
+  `mais-prod-ready` skill and the quality pipeline playbook now point to
+  `runner.js --suite=integration` instead.
 
 ### Security
 
