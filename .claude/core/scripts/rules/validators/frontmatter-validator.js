@@ -27,7 +27,10 @@ const RULES_DIR = path.join(PROJECT_ROOT, '.claude/rules');
 const GATE_ID = 'rules-frontmatter';
 const TARGET_SCOPE = '.claude/rules/*.md';
 
-const REQUIRED_FIELDS = ['id', 'domain', 'tier', 'enforcement', 'last_verified'];
+// `description` is the only field anything reads (Claude Code shows it when it
+// loads the rule). id, domain, tier, enforcement and last_verified are optional
+// metadata: no script consumes them, so they are only checked when present.
+const REQUIRED_FIELDS = ['description'];
 const ID_PATTERN = /^RULE-[A-Z]+-[0-9]{3}$/;
 const VALID_DOMAINS = ['security', 'frontend', 'backend', 'qa', 'ops', 'styles', 'tech', 'all'];
 const VALID_TIERS = ['all', 'challenger', 'master', 'diamond', 'emerald'];

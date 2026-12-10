@@ -11,7 +11,7 @@
  */
 
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const HARDENING_DIR = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'hardening');
@@ -57,12 +57,12 @@ function parseJsonOutput(text) {
 function runNodeScriptAt(scriptRelativePath, args = '') {
   const fullPath = path.join(PROJECT_ROOT, scriptRelativePath);
   try {
-    const output = execSync(`node "${fullPath}" ${args}`, {
+    const scriptArgs = args.split(/\s+/).filter(Boolean);
+    const output = execFileSync(process.execPath, [fullPath, ...scriptArgs], {
       cwd: PROJECT_ROOT,
       encoding: 'utf8',
       // policy-engine / release-gate walk the full governance graph and can legitimately exceed 2 minutes
-      timeout: 300000,
-      shell: true
+      timeout: 300000
     });
     return {
       success: true,

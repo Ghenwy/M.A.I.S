@@ -201,7 +201,7 @@ section('Dry Run Safety');
 
 // Cleanup: remove stub history if we created it
 if (createdHistory && fs.existsSync(HISTORY_PATH)) {
-  try { fs.unlinkSync(HISTORY_PATH); } catch (e) {}
+  try { fs.unlinkSync(HISTORY_PATH); } catch (e) { /* best-effort test cleanup */ }
 }
 
 // --- Final ---

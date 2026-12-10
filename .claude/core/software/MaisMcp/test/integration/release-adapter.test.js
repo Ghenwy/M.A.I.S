@@ -9,28 +9,11 @@
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
 
 const { ReleaseAdapter } = require('../../src/adapters/health/release-adapter');
 const { McpError } = require('../../src/domain/errors');
 
-// Resolve release-gate.js location
-// From test/integration/ -> 6 levels up to framework root
-const RELEASE_SCRIPT = path.resolve(__dirname, '..', '..', '..', '..', '..', '..', '.claude', 'core', 'scripts', 'hardening', 'release-gate.js');
-
-// Skip guard: if release-gate.js does not exist, skip all tests
-const releaseGateExists = fs.existsSync(RELEASE_SCRIPT);
-
 describe('ReleaseAdapter', function () {
-  if (!releaseGateExists) {
-    it.skip('should skip all tests if release-gate.js is missing', function () {
-      // This test is skipped because release-gate.js does not exist at:
-      // FRAMEWORK_ROOT/.claude/core/scripts/hardening/release-gate.js
-    });
-    return;
-  }
-
   it('should have ReleaseAdapter as a constructor with evaluate method', function () {
     // Arrange & Act
     const adapter = new ReleaseAdapter();
