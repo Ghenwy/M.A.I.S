@@ -605,17 +605,15 @@
       "name": "mais-gitlab-actions",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "GitLab Helper for full API operations via GitLab API v4 (gitlab.example.com). Full write access: trigger pipelines, create/close issues, create MRs, manage branches, push to registry, manage runners. Read access: list pipelines/jobs, branches, MRs, issues, registry, projects, groups. Issue template generation included. Typical cases: trigger CI/CD pipeline, create a GitLab issue, inspect registry i...",
-      "purpose": "GitLab Helper for full API operations via GitLab API v4 (gitlab",
+      "description": "GitLab Helper for read operations on any GitLab instance (gitlab.com or self-managed) via GitLab API v4: list pipelines and jobs, branches, merge requests, issues, container registry, projects and groups. Host, token and default project are configurable. Includes a standard issue template and the API endpoints for write operations. Typical cases: inspect a failed pipeline, monitor job status, audi...",
+      "purpose": "GitLab Helper for read operations on any GitLab instance via GitLab API v4",
       "useCases": [
-        "trigger CI/CD pipeline",
-        "create a GitLab issue",
-        "inspect registry images",
-        "browse projects",
-        "audit branch protection",
-        "create MR",
+        "inspect a failed pipeline",
         "monitor job status",
-        "prepare tickets with standard template"
+        "audit branch protection",
+        "browse projects",
+        "inspect registry images",
+        "prepare a GitLab ticket with the standard template"
       ],
       "capabilities": [],
       "invocation": {
@@ -761,8 +759,8 @@
       "name": "remote-sync",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Sincroniza el framework MAIS+ local con el servidor develop2. Triggers: \"/remote-sync\" o \"actualiza remoto\"",
-      "purpose": "Sincroniza el framework MAIS+ local con el servidor develop2",
+      "description": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync). Servidor configurable. Triggers: \"/remote-sync\", \"actualiza remoto\", \"sincroniza con el servidor remoto\"",
+      "purpose": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync)",
       "useCases": [],
       "capabilities": [],
       "invocation": {

@@ -1,96 +1,50 @@
-# Project Defaults — mais-gitlab-actions
+# Project Defaults -- mais-gitlab-actions
 
-## Proyecto Canonico
+Convencion opcional para equipos que gestionan su trabajo con boards de GitLab.
+No hay ningun proyecto, board ni ID fijado en el framework: cada equipo define los suyos.
 
-> Todos los issues de Cloud Manager se crean SIEMPRE en este proyecto salvo indicacion explicita.
+## Proyecto de issues
 
+Define el proyecto donde se crean los issues en `secrets.gitlab.default_project`
+(o `GITLAB_PROJECT`). Resuelve su ID con:
+
+```bash
+node .claude/core/scripts/gitlab/gitlab-actions.js projects <search>
 ```
-Proyecto:  exampleapp/management
-ID:        50
-URL:       https://gitlab.example.com/exampleapp/management
-Branch:    master
-```
+
+En los ejemplos de abajo, `:id` es ese ID o el path codificado (`group%2Fproject`).
 
 ---
 
-## Boards Activos (VERIFIED 2026-02-27)
-
-| ID | Nombre | Notas |
-|----|--------|-------|
-| 1  | Default | board general |
-| 19 | mantenimiento | |
-| 22 | Cienaga de CM | |
-| 25 | Facturacion | |
-| 27 | Dev Ops | |
-| 30 | Storage Grid - S3 | |
-| 67 | RedHat Licenses | |
-| 71 | Integracion Zerto | board para issues Zerto |
-| 72 | Anadir Catalogo | |
-| 73 | IA - Alia Models | |
-| 74 | Veeam Backup Historic | |
-
----
-
-## Labels por Board — Patron Obligatorio
-
-Esquema de nombrado canonico:
+## Labels por Board -- Patron
 
 ```
-Todo <NombreBoard>              <- columna entrada (asignar al crear issue)
-Doing <NombreBoard>             <- columna en progreso
-Validation Ready <NombreBoard>  <- columna pendiente de validacion
-Validation Test <NombreBoard>   <- columna en validacion
+Todo <NombreBoard>              <- columna de entrada (asignar al crear issue)
+Doing <NombreBoard>             <- en progreso
+Validation Ready <NombreBoard>  <- pendiente de validacion
+Validation Test <NombreBoard>   <- en validacion
 <NombreBoard>                   <- label identificador del board (asignar al crear issue)
 ```
 
-**Al crear un issue en un board, SIEMPRE asignar estas dos labels:**
-1. `Todo <NombreBoard>` - indica columna inicial
-2. `<NombreBoard>` - identifica el board
+Al crear un issue en un board, asignar `Todo <NombreBoard>` y `<NombreBoard>`.
 
-**Antes de crear un issue en un board:**
-1. Buscar labels existentes: `GET /projects/50/labels?search=<NombreBoard>`
+Antes de crear el issue:
+1. Buscar labels existentes: `GET /projects/:id/labels?search=<NombreBoard>`
 2. Verificar que existen las 5 labels del patron
-3. Si no existen, crearlas antes de crear el issue
-
-### Labels Board "Integracion Zerto" (VERIFIED 2026-02-27)
-
-| ID  | Label | Color | Uso |
-|-----|-------|-------|-----|
-| 162 | Todo Integracion Zerto | #ed9121 | Asignar al crear issue |
-| 166 | Doing Integracion Zerto | #009966 | En progreso |
-| 165 | Validation Ready Integracion Zerto | #6699cc | Pendiente validacion |
-| 164 | Validation Test Integracion Zerto | #dc143c | En validacion |
-| 163 | Integracion Zerto | #330066 | Asignar al crear issue |
+3. Si faltan, crearlas antes de crear el issue
 
 ---
 
-## Milestones Activas (VERIFIED 2026-02-27)
+## Milestone + Board Creation Protocol
 
-| ID  | iid | Titulo | Estado |
-|-----|-----|--------|--------|
-| 150 | 150 | Sprint 2025-Q1 | active |
-| 151 | 151 | Sprint 2025-Q2 - Bug Fixes | active |
-| 152 | 152 | Sprint 2026-Q1 - Next Generation | active |
-| 24  | 24  | Integracion Zerto | active |
-| 148 | 148 | Implementacion de redireccion de llamadas por entorno | active |
-
----
-
-## Milestone + Board Creation Protocol (MANDATORY)
-
-> Cuando se crea una Milestone nueva, SIEMPRE se debe crear el Board asociado con sus listas y labels canonicas.
-
-### Pasos (ejecutar en orden)
+Cuando se crea una Milestone nueva, crear tambien su Board con listas y labels.
 
 ```
 1. Crear Milestone
-   POST /projects/50/milestones
-   body: { "title": "<NombreBoard>" }
-   -> guardar milestone_id
+   POST /projects/:id/milestones          body: { "title": "<NombreBoard>" }
 
-2. Crear 5 Labels canonicas (si no existen)
-   POST /projects/50/labels
-   body: { "name": "<label>", "color": "<color>" }
+2. Crear las 5 labels (si no existen)
+   POST /projects/:id/labels              body: { "name": "<label>", "color": "<color>" }
 
    Label                          Color
    -----------------------------------------------
@@ -101,41 +55,24 @@ Validation Test <NombreBoard>   <- columna en validacion
    Validation Test <NombreBoard>  #c21e56
 
 3. Crear Board
-   POST /projects/50/boards
-   body: { "name": "<NombreBoard>" }
-   -> guardar board_id
+   POST /projects/:id/boards              body: { "name": "<NombreBoard>" }
 
-4. Crear Listas del Board (en orden)
-   POST /projects/50/boards/<board_id>/lists
-   body: { "label_id": <id_label> }
-
-   Orden obligatorio:
-   1. Todo <NombreBoard>
-   2. Doing <NombreBoard>
-   3. Validation Ready <NombreBoard>
-   4. Validation Test <NombreBoard>
+4. Crear las listas del Board, en este orden
+   POST /projects/:id/boards/<board_id>/lists   body: { "label_id": <id_label> }
+   Todo -> Doing -> Validation Ready -> Validation Test
 ```
 
-### Colores canonicos
-
-| Lista | Color | Hex |
-|-------|-------|-----|
-| `<NombreBoard>` (identificador) | morado oscuro | `#330066` |
-| `Todo <NombreBoard>` | naranja | `#ed9121` |
-| `Doing <NombreBoard>` | verde | `#009966` |
-| `Validation Ready <NombreBoard>` | azul | `#6699cc` |
-| `Validation Test <NombreBoard>` | rojo oscuro | `#c21e56` |
-
-### Verificacion post-creacion
+### Verificacion
 
 ```
-- [ ] Milestone creada y activa en proyecto 50
-- [ ] 5 labels creadas con colores correctos
+- [ ] Milestone creada y activa
+- [ ] 5 labels creadas con sus colores
 - [ ] Board creado con nombre = NombreBoard
-- [ ] 4 listas en orden correcto (Todo -> Doing -> Validation Ready -> Validation Test)
-- [ ] Labels del board apuntadas en la seccion "Boards activos" de esta skill
+- [ ] 4 listas en el orden indicado
 ```
+
+Estas llamadas son escrituras: requieren token con scope `api` y confirmacion del usuario.
 
 ---
 
-*mais-gitlab-actions v1.0 - MAIS+ Framework*
+*mais-gitlab-actions v2.0 - MAIS+ Framework*

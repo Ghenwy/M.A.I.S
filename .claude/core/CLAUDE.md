@@ -75,8 +75,8 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |----------|---------|----------|
 | github.md | GitHub API operations (15 sections + Phase 2-4 + WebOS) | 2026-03-06 |
 | framework-context-sync.md | Context sync (CLAUDE.md + Cascade + TreeRAG + Indexes) | 2026-03-02 |
-| gitlab.md | GitLab API v4 operations (pipelines, issues, MRs, registry) | 2026-02-27 |
-| remote-workspace-setup.md | Remote workspace config for headless Ubuntu servers | DRAFT |
+| gitlab.md | GitLab API v4 read operations on any instance (pipelines, issues, MRs, registry) | DRAFT |
+| remote-workspace-setup.md | Copy the project to a remote server over SSH (/remote-sync) | DRAFT |
 | agent-eval.md | Agent evaluation protocol and scoring criteria | DRAFT |
 | flaky-test-remediation.md | Flaky test detection and root cause remediation | DRAFT |
 | rsi-loop.md | RSI loop execution and monitoring protocol | DRAFT |

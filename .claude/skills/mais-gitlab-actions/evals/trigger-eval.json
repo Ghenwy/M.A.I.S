@@ -1,10 +1,10 @@
 [
   {
-    "query": "Crea un issue en GitLab para trackear el bug del pipeline de deploy que falla en el stage de integration tests del proyecto examplecorp-api",
+    "query": "Crea un issue en GitLab para trackear el bug del pipeline de deploy que falla en el stage de integration tests del proyecto backend-api",
     "should_trigger": true
   },
   {
-    "query": "Trigger the CI/CD pipeline for branch feature/auth-refactor on gitlab.example.com and show me the job status once it starts",
+    "query": "Trigger the CI/CD pipeline for branch feature/auth-refactor on our GitLab instance and show me the job status once it starts",
     "should_trigger": true
   },
   {
@@ -12,7 +12,7 @@
     "should_trigger": true
   },
   {
-    "query": "Lista todos los pipelines fallidos de la ultima semana en el proyecto examplecorp-api de GitLab y dame un resumen de las causas de fallo",
+    "query": "Lista todos los pipelines fallidos de la ultima semana en el proyecto backend-api de GitLab y dame un resumen de las causas de fallo",
     "should_trigger": true
   },
   {

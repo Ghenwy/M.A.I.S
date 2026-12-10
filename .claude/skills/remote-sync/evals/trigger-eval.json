@@ -4,19 +4,19 @@
     "should_trigger": true
   },
   {
-    "query": "Actualiza el remoto con los cambios locales del framework, necesito que develop2 tenga la ultima version de .claude/ y los scripts de core/",
+    "query": "Actualiza el remoto con los cambios locales del framework, necesito que el servidor tenga la ultima version de .claude/ y los scripts de core/",
     "should_trigger": true
   },
   {
-    "query": "Sincroniza con develop2 los ultimos cambios que hice en los agentes y las skills, el servidor remoto esta desactualizado",
+    "query": "Sincroniza con el servidor remoto los ultimos cambios que hice en los agentes y las skills, el servidor remoto esta desactualizado",
     "should_trigger": true
   },
   {
-    "query": "Sync the remote server with my local MAIS+ framework, I updated several rules files and the memory tier that need to be pushed to develop2",
+    "query": "Sync the remote server with my local MAIS+ framework, I updated several rules files and the memory tier that need to be pushed to the remote server",
     "should_trigger": true
   },
   {
-    "query": "Necesito hacer push de los archivos del framework al servidor develop2, la ultima sincronizacion fue hace 3 dias y hay muchos cambios pendientes",
+    "query": "Necesito hacer push de los archivos del framework al servidor remoto, la ultima sincronizacion fue hace 3 dias y hay muchos cambios pendientes",
     "should_trigger": true
   },
   {

@@ -43,4 +43,4 @@ Restricciones tecnicas, dependencias externas, decisiones de arquitectura releva
 
 ---
 
-*mais-gitlab-actions v1.0 - MAIS+ Framework*
+*mais-gitlab-actions v2.0 - MAIS+ Framework*
