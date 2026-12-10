@@ -7,7 +7,8 @@
 
   let { taskScore = null }: Props = $props();
 
-  function gradeClass(grade: string): string {
+  function gradeClass(grade: string | null): string {
+    if (grade === null) return '';
     const map: Record<string, string> = {
       'S+': 'grade-s-plus', S: 'grade-s', A: 'grade-a',
       B: 'grade-b', C: 'grade-c', D: 'grade-d', CR: 'grade-cr'
@@ -15,8 +16,13 @@
     return map[grade] || '';
   }
 
-  function barWidth(value: number): string {
+  function barWidth(value: number | null): string {
+    if (value === null) return '0%';
     return `${Math.min(100, Math.max(0, value))}%`;
+  }
+
+  function scoreText(value: number | null): string {
+    return value === null ? 'n/a' : String(value);
   }
 </script>
 
@@ -27,8 +33,11 @@
       <span class="mode-badge" class:real={taskScore.mode === 'REAL'} class:doc-only={taskScore.mode === 'DOC_ONLY'}>
         {taskScore.mode}
       </span>
-      <span class="grade {gradeClass(taskScore.grade)}">{taskScore.grade}</span>
+      <span class="grade {gradeClass(taskScore.grade)}">{taskScore.grade ?? 'n/a'}</span>
     </div>
+    {#if taskScore.harness_error}
+      <div class="harness-error" role="status" data-testid="task-harness-error">Task not run: {taskScore.harness_error}</div>
+    {/if}
 
     <div class="scores">
       <div class="score-row">
@@ -36,21 +45,21 @@
         <div class="score-bar">
           <div class="score-fill" style="width: {barWidth(taskScore.task_score)}; background: var(--crt-warning)"></div>
         </div>
-        <span class="score-value">{taskScore.task_score}</span>
+        <span class="score-value">{scoreText(taskScore.task_score)}</span>
       </div>
       <div class="score-row">
         <span class="score-label">Doc Score</span>
         <div class="score-bar">
           <div class="score-fill" style="width: {barWidth(taskScore.doc_score)}; background: var(--crt-text-dim)"></div>
         </div>
-        <span class="score-value">{taskScore.doc_score}</span>
+        <span class="score-value">{scoreText(taskScore.doc_score)}</span>
       </div>
       <div class="score-row">
         <span class="score-label">Combined</span>
         <div class="score-bar">
           <div class="score-fill" style="width: {barWidth(taskScore.combined)}; background: var(--crt-green-bright)"></div>
         </div>
-        <span class="score-value crt-glow">{taskScore.combined}</span>
+        <span class="score-value crt-glow">{scoreText(taskScore.combined)}</span>
       </div>
     </div>
 
@@ -98,6 +107,7 @@
   .task-header { display: flex; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md); }
   .mode-badge { font-size: var(--font-size-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-sm); font-weight: bold; }
   .mode-badge.real { background: rgba(50, 205, 50, 0.2); color: var(--crt-success); }
+  .harness-error { color: var(--crt-warning); font-size: var(--font-size-sm); margin-bottom: var(--space-sm); }
   .mode-badge.doc-only { background: rgba(128, 128, 128, 0.2); color: var(--crt-text-dim); }
   .grade { font-weight: bold; font-size: var(--font-size-lg); }
 

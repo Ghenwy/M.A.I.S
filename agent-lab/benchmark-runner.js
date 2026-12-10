@@ -121,7 +121,7 @@ async function main() {
     }
   }
 
-  // Average per agent (rows that never ran do not count)
+  // Average per agent over the rows that have a score
   for (const agentName of Object.keys(agentScores)) {
     const avg = averageScore(agentScores[agentName]);
     const agentRows = results.agents.filter((row) => row.agent === agentName);

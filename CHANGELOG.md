@@ -112,6 +112,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- Agent Lab scored a failed `claude` run as a bad agent. When the CLI was missing, not signed in,
+  timed out or exited with an error, the benchmark gave the agent a task score of 30 with every
+  pattern "missed", and the pipeline then asked Claude to patch the agent for it. Those runs are
+  now reported as not run (`DOC_ONLY` row with `harness_error`, no task score, no missed
+  patterns), the pipeline stops without patching, and a patch whose re-evaluation cannot run is
+  reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
+  otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
+  hard-coded 80 (`null` when it was never measured).
 
 ### Removed
 

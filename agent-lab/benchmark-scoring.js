@@ -69,12 +69,14 @@ export function isHarnessFailure(taskResult) {
 /**
  * Static (document) score of an agent, taken from eval-benchmark.json.
  *
- * @param {{scores?: Array<{agent: string, total: number}>, agents?: unknown}|null} staticBenchmark
+ * The file lists the agents under `agents` (current autopilot) or `scores` (older reports).
+ *
+ * @param {{agents?: Array<{agent: string, total: number}>, scores?: Array<{agent: string, total: number}>}|null} staticBenchmark
  * @param {string} agentName
  * @returns {number|null} The static total, or null when it was never measured.
  */
 export function findDocScore(staticBenchmark, agentName) {
-  const scores = staticBenchmark?.scores;
+  const scores = staticBenchmark?.agents ?? staticBenchmark?.scores;
   if (!Array.isArray(scores)) return null;
   const entry = scores.find((score) => score.agent === agentName);
   const total = entry?.total;
