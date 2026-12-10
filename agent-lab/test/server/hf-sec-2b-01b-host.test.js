@@ -2,10 +2,9 @@
 /**
  * HF-SEC-2b-01b, punto 2 de Cris — Host exacto global en agent-lab (M.A.I.S).
  *
- * Todas las rutas (GET, SSE /api/events, reports, history, users, health y
+ * Todas las rutas (GET, SSE /api/events, reports, history, health y
  * estáticos de dist/) exigen un Host exacto del propio servidor. Con un Host
  * ajeno: 403 y el manejador no se ejecuta. Con el Host exacto: 200.
- * POST /api/v2/users y /api/v2/users/bulk pasan además por la guardia local.
  *
  * Igual que hf-sec-2b-01b-agent-lab.test.js: node-pty, child_process y los
  * servicios simulados; http.createServer envuelto (solo 127.0.0.1:0).
@@ -150,8 +149,6 @@ afterAll(async () => {
 const GET_ROUTES = [
   ['/api/v2/health', null, 'json'],
   ['/api/health', null, 'json'],
-  ['/api/v2/users', null, 'json'],
-  ['/api/users', null, 'json'],
   ['/api/v2/eval/benchmark', 'getEvalBenchmark', 'json'],
   ['/api/v2/eval/baseline', 'getEvalBaseline', 'json'],
   ['/api/v2/eval/report', 'getEvalReport', 'text'],
@@ -243,127 +240,11 @@ describe('HF-SEC-2b-01b · Host exacto global: Host exacto → 200', () => {
   });
 });
 
-describe('HF-SEC-2b-01b · POST /api/v2/users detrás de la guardia', () => {
-  const newUser = (tag) => ({ name: `Prueba ${tag}`, email: `hf-${tag}@example.com`, age: 30, permissions: ['read'] });
-
-  async function userExists(email) {
-    const res = await request('GET', '/api/v2/users?limit=100', { Host: exactHost() });
-    return JSON.parse(res.body).data.some((u) => u.email === email);
-  }
-
-  it('Host ajeno → 403 y el usuario no se crea', async () => {
-    const res = await request('POST', '/api/v2/users', { Host: `evil.example:${port}`, Origin: `http://evil.example:${port}` }, newUser('host'));
-    expect(res.status).toBe(403);
-    expect(await userExists('hf-host@example.com')).toBe(false);
-  });
-
-  it('Origin ajeno con el Host exacto → 403, sin ACAO y el usuario no se crea', async () => {
-    const res = await request('POST', '/api/v2/users', { Host: exactHost(), Origin: 'http://localhost:9999' }, newUser('origin'));
-    expect(res.status).toBe(403);
-    expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(await userExists('hf-origin@example.com')).toBe(false);
-  });
-
-  it('sin Origin ni token → 401 y el usuario no se crea', async () => {
-    const res = await request('POST', '/api/v2/users', { Host: exactHost() }, newUser('anon'));
-    expect(res.status).toBe(401);
-    expect(await userExists('hf-anon@example.com')).toBe(false);
-  });
-
-  it('POST /api/v2/users/bulk con Origin ajeno → 403', async () => {
-    const res = await request('POST', '/api/v2/users/bulk', { Host: exactHost(), Origin: 'http://evil.example' }, { users: [newUser('bulk')] });
-    expect(res.status).toBe(403);
-    expect(await userExists('hf-bulk@example.com')).toBe(false);
-  });
-
-  it('Host y Origin exactos → 201 y el usuario se crea', async () => {
-    const res = await request('POST', '/api/v2/users', { Host: exactHost(), Origin: `http://${exactHost()}` }, newUser('ok'));
-    expect(res.status).toBe(201);
-    expect(await userExists('hf-ok@example.com')).toBe(true);
-  });
-});
-
 /**
- * H1 (revisión de Seguridad): la guardia por ruta de server.js no cubre las
- * variantes que el router acepta (`//users`, mayúsculas, barra final…). La
- * guardia va también dentro de routes/users-v2.js. Se detecta si el manejador
- * corrió por su log estructurado (`POST /api/v2/users…:start` en stdout).
- */
-describe('HF-SEC-2b-01b · H1: variantes de ruta de POST /api/v2/users no saltan la guardia', () => {
-  let handlerLogs = [];
-  let writeSpy;
-  beforeAll(() => {
-    const original = process.stdout.write.bind(process.stdout);
-    writeSpy = vi.spyOn(process.stdout, 'write').mockImplementation((chunk, ...rest) => {
-      const text = String(chunk);
-      if (text.includes('"operation":"POST /api/v2/users')) handlerLogs.push(text);
-      return original(chunk, ...rest);
-    });
-  });
-  afterAll(() => writeSpy.mockRestore());
-
-  async function userCount(email) {
-    const res = await request('GET', '/api/v2/users?limit=100', { Host: exactHost() });
-    return JSON.parse(res.body).data.filter((u) => u.email === email).length;
-  }
-
-  const VARIANTS = [
-    '/api/v2//users',
-    '/api/v2///users',
-    '/api/v2//users/bulk',
-    '/api/v2///users/bulk',
-    '/API/v2/users',
-    '/API/V2/USERS',
-    '/API/v2/users/bulk',
-    '/api/v2/users/',
-    '/api/v2/users/bulk/',
-    '/api/v2//users/',
-    '/api/v2/Users',
-    '/api/v2/Users/Bulk',
-    '/api/v2/users;x',
-    '/api/v2/users/bulk;x',
-    '/api/v2//users;x',
-  ];
-
-  it.each(VARIANTS)('POST %s con Origin ajeno y sin token → no 2xx y el manejador no corre', async (route) => {
-    const tag = `h1-${route.replace(/[^a-z0-9]/gi, '_')}`.toLowerCase();
-    const email = `${tag}@example.com`;
-    const user = { name: `Prueba ${tag}`, email, age: 30, permissions: ['read'] };
-    const body = /bulk/i.test(route) ? { users: [user] } : user;
-    handlerLogs = [];
-    const res = await request('POST', route, { Host: exactHost(), Origin: 'http://evil.example' }, body);
-    expect(res.status === 403 || res.status === 404).toBe(true);
-    expect(handlerLogs).toEqual([]);
-    expect(res.headers['access-control-allow-origin']).toBeUndefined();
-    expect(await userCount(email)).toBe(0);
-  });
-
-  it.each(VARIANTS)('POST %s sin Origin ni token → no 2xx y el manejador no corre', async (route) => {
-    const tag = `h1anon-${route.replace(/[^a-z0-9]/gi, '_')}`.toLowerCase();
-    const email = `${tag}@example.com`;
-    const user = { name: `Prueba ${tag}`, email, age: 30, permissions: ['read'] };
-    const body = /bulk/i.test(route) ? { users: [user] } : user;
-    handlerLogs = [];
-    const res = await request('POST', route, { Host: exactHost() }, body);
-    expect([401, 404]).toContain(res.status);
-    expect(handlerLogs).toEqual([]);
-    expect(await userCount(email)).toBe(0);
-  });
-
-  it('control: //users con Origin exacto llega al manejador y crea el usuario (la guardia no rompe al cliente legítimo)', async () => {
-    handlerLogs = [];
-    const email = 'h1-control@example.com';
-    const res = await request('POST', '/api/v2//users', { Host: exactHost(), Origin: `http://${exactHost()}` }, { name: 'Control', email, age: 30, permissions: ['read'] });
-    expect(res.status).toBe(201);
-    expect(handlerLogs.length).toBeGreaterThan(0);
-    expect(await userCount(email)).toBe(1);
-  });
-});
-
-/**
- * H1, revisión del resto de montajes (eval, rsi, pipeline, benchmark): su
- * guardia ya está dentro del manejador (requireTrustedLocal), así que las
- * mismas variantes de ruta tampoco la saltan. Test de regresión (ya pasaba).
+ * H1 (revisión de Seguridad): una guardia montada por ruta en server.js no
+ * cubre las variantes que el router acepta (`//run`, mayúsculas, barra
+ * final…). En eval, rsi, pipeline y benchmark la guardia está dentro del
+ * manejador (requireTrustedLocal), así que esas variantes no la saltan.
  */
 describe('HF-SEC-2b-01b · H1: variantes de ruta en eval/rsi/pipeline/benchmark', () => {
   const RUNS = [

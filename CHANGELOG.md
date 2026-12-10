@@ -117,6 +117,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   census package scripts), which never ran in CI and had been broken since the move to pnpm,
   and the March 2026 audit dossier under `docs/audits/enterprise-repo/`. Its four ADRs are kept
   in `docs/adr/`.
+- Agent Lab: the sample users API (`/api/users`, `/api/v2/users`, its models and tests) and the
+  demonstration event bus. `GET /api/health` and `GET /api/v2/health` are kept, now served by
+  `server/capabilities/health-api`. The `supertest` dev dependency goes with them.
 
 ### Security
 
