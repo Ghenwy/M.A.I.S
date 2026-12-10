@@ -95,6 +95,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   dirty. It runs on pull requests and on pushes to `master`.
 - `pnpm test` at the repository root runs every test suite (framework, MaisMcp, MaisRag, WebOS
   and Agent Lab), not only WebOS.
+- Dependencies are declared once: the root `package.json` no longer repeats what `.claude/core`
+  declares (`better-sqlite3` stays at the root, where its integrity check expects it). Packages
+  nobody imported are gone (`@stryker-mutator/typescript`, `@types/dompurify`, `devalue`,
+  `axe-core`, `@axe-core/playwright`, root `jsdom` and coverage plugin), `@types/node` matches
+  Node 24 and every package declares the same `engines` range (`>=24.11 <25`).
 
 ### Fixed
 
