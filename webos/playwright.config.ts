@@ -25,6 +25,16 @@ const webosApiKey = existingKey && existingKey.length >= 32
   : randomBytes(32).toString('hex');
 process.env.WEBOS_API_KEY = webosApiKey;
 
+/**
+ * La bateria completa hace cientos de cargas de pagina contra un solo `vite dev`
+ * desde una IP y agota el limite interactivo de la API (500 peticiones/min):
+ * las escrituras de sesion reciben 429 y los tests de MaiStack fallan al azar
+ * ("Could not start session", fork sin sesion). El webServer hereda este valor
+ * de process.env, igual que WEBOS_API_KEY, para que webServer.env siga siendo
+ * solo MAIS_DISABLE_PTY. Un valor ya definido en el entorno se respeta.
+ */
+process.env.WEBOS_API_RATE_LIMIT_PER_MINUTE ??= '10000';
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,

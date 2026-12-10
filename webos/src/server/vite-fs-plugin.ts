@@ -24,6 +24,7 @@ import {
   sendJSON,
   setupCors,
 } from './capabilities/_shared/http';
+import { resolveApiRequestsPerMinute } from './capabilities/_shared/rate-limit-config';
 import {
   handleFsBatchRead,
   handleFsExists,
@@ -188,7 +189,8 @@ function createSecurityMiddleware() {
 const csrf = createCsrfProtection();
 const csrfValidate = (req: IncomingMessage): boolean =>
   csrf.validate(req, 'webos-local').valid;
-const rateLimiter = createRateLimiter(500, 60_000);
+const apiRequestsPerMinute = resolveApiRequestsPerMinute(process.env.WEBOS_API_RATE_LIMIT_PER_MINUTE);
+const rateLimiter = createRateLimiter(apiRequestsPerMinute, 60_000);
 const securityMiddleware = createSecurityMiddleware();
 const { handleFsWrite, handleFsMkdir, handleFsDelete, handleFsAppend, handleFsRename, handleFsCopy } = createFilesystemWriteHandlers(
   csrfValidate
