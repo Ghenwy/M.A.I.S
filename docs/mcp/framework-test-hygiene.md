@@ -6,7 +6,7 @@ Current state after the hygiene sweep:
 - `0` artifacts/templates left inside runner-discovery trees.
 - `2` redundant low-value suites deleted: `useGitState.test.ts` and `useGitState2.test.ts`.
 - `0` runner gaps remain in the active framework inventory.
-- Stale core manual harnesses were archived to `.claude/core/manual-tests/legacy/` instead of being left as ambiguous “test debt”.
+- Stale core manual harnesses were archived to `.claude/core/manual-tests/legacy/` instead of being left as ambiguous “test debt”. That archive was deleted on 2026-12-10: all five harnesses failed on start.
 - `0` duplicate groups remain after refining the detector to ignore semantic variants.
 
 Useful evidence is in:
