@@ -49,6 +49,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One commit message format: Conventional Commits, `type(scope): description`. The root
+  `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
+  `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
+  for Conventional Commits.
+- Twelve skills have a short description that says what the skill does and when to use it
+  (`changelog`, `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-context`,
+  `mais-council`, `mais-deepresearch`, `mais-docs`, `mais-game-changing-features`,
+  `mais-git-sync`, `mais-github-actions`, `mais-learn`, `mais-telegram`). The old ones ran to
+  600-1,000 characters, claimed that "Claude cannot" do the task without the skill and ordered
+  it to be used always. `skills.json` is regenerated.
 - Agents no longer preload skills. The `skills:` line is gone from the 40 agent files and the
   field is now optional in the agent evaluator (`agent-eval-lib-config.js`, the Agent Studio v2
   contract and `agent-v2-structure.test.js`). Each listed skill was injected in full at subagent
@@ -161,9 +171,26 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
   otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
   hard-coded 80 (`null` when it was never measured).
+- Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
+  now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
+  stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the
+  result and exits 1 when the quality gate rejects an entry.
+- Memory entry IDs no longer repeat after a compaction, and `maisMemory` IDs are unique across
+  sections.
+- `agentMemory` compaction archives the oldest entries; it was archiving the newest ones.
+- Auto-learning (`mais-learn-auto.js`) writes through the same writers as the CLI, so its entries
+  land where readers look, and hook findings are scored on their text instead of a fixed value
+  that could never reach the threshold.
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.
+- The script registry no longer lists a test as covering a script just because the test contains
+  the script's bare name (any test with the word `build` or `generate` changed the registry and
+  broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads
+  it by module path, and the list is recomputed on every run.
+- `framework-health.js --check rules` reported 81 findings because the rules validator required
+  five metadata fields that no rule has and no script reads. It now requires `description` and
+  validates the optional fields only when present.
 
 ### Removed
 

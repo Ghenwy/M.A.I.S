@@ -599,7 +599,7 @@
           const data = JSON.parse(e.data);
           addActivity(data.status === 'ok' ? 'ok' : 'error',
             `Agent ${data.agentId}: ${data.status}`);
-        } catch (err) {}
+        } catch (err) { /* ignore malformed event payloads */ }
       });
 
       // Command events
@@ -608,7 +608,7 @@
           const data = JSON.parse(e.data);
           addActivity(data.status === 'COMPLETED' ? 'ok' : 'error',
             `Command ${data.commandId}: ${data.status}`);
-        } catch (err) {}
+        } catch (err) { /* ignore malformed event payloads */ }
       });
     }
 

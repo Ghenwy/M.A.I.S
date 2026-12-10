@@ -1,6 +1,6 @@
 ---
 name: mais-docs
-description: "Documentation generation skill for MAIS+ projects. Produces up to 4 complementary documents in one codebase scan: context bootstrap (#12), technical docs for developers and AI (#20), public user-facing docs (#21), developer onboarding guide (#25). ALWAYS invoke this skill when the user wants to: document a project or module, generate technical documentation, write an onboarding guide for developers, produce public-facing documentation for users, create an API reference, generate flow diagrams and module wikis, bootstrap AI session context, or produce any combination of those. Trigger on Spanish too: documenta el proyecto / crea la documentacion / hazme la doc publica / quiero un onboarding / documentacion tecnica / guia de onboarding / tenemos que hacer la documentacion / necesito documentar esto. Use proactively whenever someone mentions needing docs of any kind for their codebase -- even casually, even in Spanish, even for a single module. Invoke with --docs: all | public | technical | onboarding | bootstrap | comma-separated IDs (20,21,25,12). Output: docs/mais-docs/{timestamp}/."
+description: "Genera documentacion de un proyecto o modulo a partir de un unico analisis: contexto base, docs tecnicas (ADR, API, diagramas), docs publicas de usuario y guia de onboarding. Usar cuando pidan documentar el codigo. --docs all|technical|public|onboarding|bootstrap. Salida: docs/mais-docs/."
 ---
 
 # MAIS+ Docs v1.1

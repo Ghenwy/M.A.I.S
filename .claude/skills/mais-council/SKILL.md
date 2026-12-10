@@ -1,6 +1,6 @@
 ---
 name: mais-council
-description: "Multi-agent council for MAIS+. Use this skill whenever a topic needs debate before implementation, or a complex feature benefits from multi-expert consensus before coding. Trigger on: invoca el concilio, council de agentes, debate antes de implementar, convoca el council, quiero que los agentes debatan, research colectivo, multi-agent debate, agent consensus, debatamos antes de codificar, necesitamos consenso tecnico, que los agentes opinen, debate entre agentes, consenso de agentes, consejo de expertos, debate tecnico, decision por consenso, perspectivas multiples, evaluacion colectiva."
+description: "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal."
 ---
 
 # mais-council

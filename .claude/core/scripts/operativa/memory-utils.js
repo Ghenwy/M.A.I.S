@@ -225,6 +225,36 @@ function generateEntryId(prefix, count) {
 
 /**
  * @owner mais_ops_docs_one
+ * Next sequential ID for a prefix: highest numeric suffix already used + 1.
+ * Counting entries is not enough: after a compaction the live file is shorter
+ * and a count-based ID repeats one that is still in use.
+ */
+function nextEntryId(prefix, entries) {
+    const pattern = new RegExp(`^${prefix}-(\\d+)$`);
+    let highest = 0;
+    for (const entry of entries || []) {
+        const match = pattern.exec(String(entry?.id || ''));
+        if (!match) continue;
+        const value = parseInt(match[1], 10);
+        if (value > highest) highest = value;
+    }
+    return generateEntryId(prefix, highest + 1);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Copy of entries ordered oldest first, whatever order the file stores them in.
+ */
+function sortOldestFirst(entries) {
+    return [...(entries || [])].sort((left, right) => {
+        const leftTs = String(left?.timestamp || '');
+        const rightTs = String(right?.timestamp || '');
+        return leftTs.localeCompare(rightTs);
+    });
+}
+
+/**
+ * @owner mais_ops_docs_one
  * Generate compact ID
  */
 function generateCompactId(count) {
@@ -242,7 +272,7 @@ function generateCompactId(count) {
 function loadTemplate(root, templatePath) {
     const fullPath = path.join(root, templatePath);
     if (!fs.existsSync(fullPath)) {
-        console.error(`WARN: Template not found: ${templatePath}`);
+        // A missing template is expected outside the repo root: callers fall back to an empty structure
         return null;
     }
     try {
@@ -545,6 +575,8 @@ module.exports = {
     getFrameworkRoot,
     checkMissingRefs,
     generateEntryId,
+    nextEntryId,
+    sortOldestFirst,
     generateCompactId,
     loadTemplate,
     loadMemory,

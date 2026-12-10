@@ -80,6 +80,19 @@ function collectTestFiles() {
   return uniq(files).sort();
 }
 
+// A test references a script when it names its path, its file name, or loads it
+// as a module without extension (require('../x/build')). The bare module name is
+// not enough: words like "build" or "generate" appear in unrelated tests.
+function testMentionsScript(content, scriptPath) {
+  const baseName = path.basename(scriptPath);
+  if (content.includes(scriptPath) || content.includes(baseName)) {
+    return true;
+  }
+  const moduleName = path.basename(scriptPath, '.js');
+  const quotes = ["'", '"', '`'];
+  return quotes.some((quote) => content.includes(`/${moduleName}${quote}`));
+}
+
 function buildTestReferenceMap(scriptPaths, testFiles) {
   const references = new Map(scriptPaths.map((scriptPath) => [scriptPath, new Set()]));
 
@@ -92,12 +105,7 @@ function buildTestReferenceMap(scriptPaths, testFiles) {
     }
 
     for (const scriptPath of scriptPaths) {
-      const baseName = path.basename(scriptPath);
-      if (
-        content.includes(scriptPath) ||
-        content.includes(baseName) ||
-        content.includes(path.basename(scriptPath, '.js'))
-      ) {
+      if (testMentionsScript(content, scriptPath)) {
         references.get(scriptPath).add(testFile);
       }
     }
@@ -211,6 +219,8 @@ function resolvePortfolioOwner(script, registry, existingEntry) {
     'unknown_owner';
 }
 
+// Tests are recomputed from the tree on every run, never carried over, so a
+// reference disappears when the test stops mentioning the script.
 // References found in the current tree exist by construction. The ones carried
 // over from the previous registry may point to files deleted since then, and
 // without this filter they would stay in the registry forever.
@@ -225,10 +235,8 @@ function repoFileExists(reference) {
 }
 
 function buildPortfolioReferences(script, existingEntry, testReferenceMap, referenceExists = repoFileExists) {
-  const carriedTests = keepExistingReferences(existingEntry?.tests, referenceExists);
   const carriedConsumers = keepExistingReferences(existingEntry?.consumers, referenceExists);
   const tests = uniq([
-    ...carriedTests,
     ...(testReferenceMap.get(script.path) ? [...testReferenceMap.get(script.path)] : []),
     ...script.direct_references.filter((reference) => /(\.test\.|\.spec\.|__tests__)/.test(reference))
   ]).sort();
@@ -339,6 +347,7 @@ function deriveDeprecationsLedger(portfolio) {
 module.exports = {
   collectTestFiles,
   buildTestReferenceMap,
+  testMentionsScript,
   normalizeRegistry,
   normalizeDeprecations,
   buildPortfolioReferences,

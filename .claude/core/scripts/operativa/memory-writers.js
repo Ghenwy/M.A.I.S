@@ -22,7 +22,8 @@ const {
     parseMetrics,
     parseRefs,
     checkMissingRefs,
-    generateEntryId,
+    nextEntryId,
+    sortOldestFirst,
     loadTemplate,
     loadMemory,
     saveMemory,
@@ -30,6 +31,8 @@ const {
     validateEntryQuality,
     deduplicateEntries,
 } = require('./memory-utils');
+
+const { listMaisPatterns } = require('../shared/memory-normalizers');
 
 const {
     compactMemory,
@@ -84,9 +87,10 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
         sanitizedNotes
     );
 
-    // Check for duplicates in last N entries
+    // Check for duplicates in the newest N entries (the file stores newest first)
     const lastN = parseInt(process.env.MEMORY_BANK_LAST_N || CONFIG.defaultLastN, 10);
-    const recentEntries = memory.memory_bank.entries.slice(-lastN);
+    const oldestFirst = sortOldestFirst(memory.memory_bank.entries);
+    const recentEntries = oldestFirst.slice(-lastN);
     const isDuplicate = recentEntries.some(e => e.entry_hash === entryHash);
 
     if (isDuplicate) {
@@ -96,7 +100,7 @@ function writeAgentMemory(root, agent, scope, metrics, refs, notes) {
 
     // Generate timestamp and IDs
     const timestamp = generateTimestamp();
-    const entryId = generateEntryId(config.idPrefix, memory.memory_bank.entries.length + 1);
+    const entryId = nextEntryId(config.idPrefix, memory.memory_bank.entries);
     const logId = generateLogId(timestamp, agent, normalizedScope, contentHash);
 
     // Build entry object
@@ -196,7 +200,7 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
     if (!memory.knowledge_base.entries) memory.knowledge_base.entries = [];
 
     const timestamp = generateTimestamp();
-    const entryId = generateEntryId(config.idPrefix, memory.knowledge_base.entries.length + 1);
+    const entryId = nextEntryId(config.idPrefix, memory.knowledge_base.entries);
     const evidenceObj = buildFrameworkEvidenceObj(evidence, timestamp);
 
     // v2.4.0 - Build structured entry with WHY/HOW/CONTEXT when available
@@ -377,7 +381,10 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const timestamp = generateTimestamp();
     const prefix = patternType === 'positive' ? config.idPrefix.positive : config.idPrefix.negative;
     const targetArray = memory.behaviors.sections[targetSection][patternType];
-    const entryId = generateEntryId(prefix, targetArray.length + 1);
+    // IDs are unique across sections, not per section
+    const allPatterns = listMaisPatterns(memory);
+    const samePrefixPatterns = patternType === 'positive' ? allPatterns.positive : allPatterns.negative;
+    const entryId = nextEntryId(prefix, samePrefixPatterns);
 
     const evidenceObj = {
         user_quote: sanitizeField(evidence?.user_quote || ''),

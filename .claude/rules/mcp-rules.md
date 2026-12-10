@@ -1,3 +1,6 @@
+---
+description: MCP rules for when to use mais and playwright MCP tools instead of classic tools, error fallback, memory boundary, and the RAG-first protocol
+---
 # MCP Rules -- MAIS+ v10.3.2
 
 ## Scope
