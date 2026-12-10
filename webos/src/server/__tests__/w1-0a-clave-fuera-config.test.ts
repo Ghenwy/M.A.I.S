@@ -21,7 +21,7 @@ const REPO = path.resolve(WEBOS, '..');
 const SCAN = path.join(WEBOS, 'scripts', 'scan-token-artifacts.sh');
 const PW = path.join(WEBOS, 'node_modules', '@playwright', 'test', 'cli.js');
 const REAL_CONFIG = path.join(WEBOS, 'playwright.config.ts');
-const WORKFLOW = path.join(REPO, '.github', 'workflows', 'test-strategy.yml');
+const WORKFLOW = path.join(REPO, '.github', 'workflows', 'test.yml');
 const HARNESS = path.join(__dirname, 'fixtures', 'ci-harness');
 const key = randomBytes(32).toString('hex'); // nunca se imprime
 

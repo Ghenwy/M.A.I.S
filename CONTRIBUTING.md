@@ -58,12 +58,22 @@ node .claude/core/test/runner.js --suite=<name> --verbose
 
 # WebOS
 pnpm --filter ./webos run check
+pnpm --filter ./webos run check:server
 pnpm --filter ./webos run lint
-pnpm --filter ./webos run test:run
+pnpm --filter ./webos run test:coverage
 
 # Agent Lab
 pnpm --filter ./agent-lab run check
 pnpm --filter ./agent-lab test
+
+# MaisRag and MaisMcp
+pnpm --filter ./maisrag run typecheck
+pnpm --filter ./maisrag run lint
+pnpm run test:maisrag
+pnpm run test:mcp
+
+# Every test suite in one go (framework, MaisMcp, MaisRag, WebOS, Agent Lab)
+pnpm test
 
 # Framework health
 node .claude/core/scripts/hardening/framework-health.js --check scripts,drift,rules --output json --strict

@@ -49,6 +49,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Agents no longer preload skills. The `skills:` line is gone from the 40 agent files and the
+  field is now optional in the agent evaluator (`agent-eval-lib-config.js`, the Agent Studio v2
+  contract and `agent-v2-structure.test.js`). Each listed skill was injected in full at subagent
+  start (8-20k tokens per agent) and no agent prompt referred to them. An agent that really
+  needs a skill can list it again; the field is still accepted.
 - `settings.template.json`: the `secrets` blocks tied to one private environment are replaced by
   the generic `gitlab` and `remote_server` blocks. The GitLab and remote workspace playbooks are
   rewritten to be instance-agnostic and marked DRAFT until re-verified.
@@ -78,6 +83,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
   The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
   learning and autonomous improvement of 35 agents were removed.
+- CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
+  tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
+  integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
+  the WebOS unit tests with coverage thresholds, and it fails if the tests leave the repository
+  dirty. It runs on pull requests and on pushes to `master`.
+- `pnpm test` at the repository root runs every test suite (framework, MaisMcp, MaisRag, WebOS
+  and Agent Lab), not only WebOS.
 
 ### Fixed
 

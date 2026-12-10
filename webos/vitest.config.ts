@@ -65,8 +65,7 @@ export default defineConfig({
         functions: 75,
         branches: 50,
         statements: 80,
-        // Do not fail the test run if thresholds are not met
-        // CI should enforce thresholds separately
+        // Global thresholds: `vitest run --coverage` fails below them (CI job unit-tests).
         perFile: false,
       },
     },

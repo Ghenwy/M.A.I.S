@@ -6,7 +6,6 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-typescript, mais-frontend-design-patterns, mais-ui-a11y-tools, mais-playwright, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Frontend Validation Diamond

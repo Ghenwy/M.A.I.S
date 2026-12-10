@@ -1,6 +1,7 @@
 'use strict';
 
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools', 'skills'];
+// skills is optional: it preloads every listed skill in full into the subagent context.
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools'];
 
 const CONDITIONAL_FM_FIELDS = {
   memory: { required: ['challenger', 'master'], optional: ['diamond', 'emerald'] }

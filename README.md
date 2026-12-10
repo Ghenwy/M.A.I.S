@@ -631,8 +631,7 @@ Evidence artifacts:
 - `.claude/Framework/certifications/production-ready-YYYY-MM-DD.json`
 
 CI coverage (GitHub Actions, Linux):
-- `test.yml` — framework test suite, WebOS and Agent Lab checks, framework health, policy engine
-- `test-strategy.yml` — sharded unit tests, WebOS and Agent Lab E2E (Playwright), quality gates, gitleaks, and a final **Test Gate**
+- `test.yml` — framework test suite, MaisMcp and MaisRag tests, framework health and policy engine; WebOS unit tests with coverage thresholds, type checks, lint and E2E (Playwright); Agent Lab checks and E2E; gitleaks, audit, Trivy and SBOM; bundle size; and a final **Test Gate**
 - `health.yml` — weekly (Monday 08:00 UTC): full health check, policy engine and release gate
 - `labeler.yml` — auto-labels PRs by changed paths
 
