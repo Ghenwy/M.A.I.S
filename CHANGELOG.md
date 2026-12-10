@@ -49,6 +49,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Twelve skills have a short description that says what the skill does and when to use it
+  (`changelog`, `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-context`,
+  `mais-council`, `mais-deepresearch`, `mais-docs`, `mais-game-changing-features`,
+  `mais-git-sync`, `mais-github-actions`, `mais-learn`, `mais-telegram`). The old ones ran to
+  600-1,000 characters, claimed that "Claude cannot" do the task without the skill and ordered
+  it to be used always. `skills.json` is regenerated.
 - Agents no longer preload skills. The `skills:` line is gone from the 40 agent files and the
   field is now optional in the agent evaluator (`agent-eval-lib-config.js`, the Agent Studio v2
   contract and `agent-v2-structure.test.js`). Each listed skill was injected in full at subagent
@@ -148,6 +154,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
+  now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
+  stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the
+  result and exits 1 when the quality gate rejects an entry.
+- Memory entry IDs no longer repeat after a compaction, and `maisMemory` IDs are unique across
+  sections.
+- `agentMemory` compaction archives the oldest entries; it was archiving the newest ones.
+- Auto-learning (`mais-learn-auto.js`) writes through the same writers as the CLI, so its entries
+  land where readers look, and hook findings are scored on their text instead of a fixed value
+  that could never reach the threshold.
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.

@@ -154,6 +154,11 @@ const TEST_SUITES = {
     path: 'memory/memory.test.js',
     critical: true
   },
+  'memory-flow': {
+    name: 'Memory Write Flow',
+    path: 'memory/memory-flow.test.js',
+    critical: true
+  },
   context: {
     name: 'Context Scripts',
     path: 'context/context.test.js',

@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-10T20:09:16.410Z",
-  "checksum": "440d38d544c99e1dfd318cc1a00eca721a4b2920fcdf2fec22eeddb888e40ccb",
+  "generated_at": "2026-12-10T20:41:57.914Z",
+  "checksum": "c719d3bbd0a31b638acd392de5d2e418bc886008b1e1e2bd3d11aea9a9cd498e",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-10T20:09:16.402Z",
+    "updated_at": "2026-12-10T20:41:57.909Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -2205,7 +2205,9 @@
         "consumers": [
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-flow.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2682,6 +2684,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "tests": [
+          ".claude/core/test/memory/memory-flow.test.js",
           ".claude/core/test/scripts/scripts.test.js",
           ".claude/core/test/structure/structure-validator.test.js"
         ],
@@ -2746,7 +2749,9 @@
           ".claude/core/scripts/operativa/memory-writers.js",
           ".claude/core/scripts/operativa/session-metrics.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-flow.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2770,9 +2775,12 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
+          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/operativa/memory-bank-writer.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-flow.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2780,6 +2788,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
+          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/operativa/memory-bank-writer.js"
         ],
         "age_days": 260
@@ -5163,13 +5172,17 @@
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
+          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
+          ".claude/core/scripts/operativa/memory-writers.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-flow.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -5178,9 +5191,11 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
+          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
+          ".claude/core/scripts/operativa/memory-writers.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
         "age_days": 272

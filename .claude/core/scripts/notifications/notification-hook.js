@@ -271,17 +271,20 @@ function triggerAutoLearn(hookData, eventType) {
     const autoLearn = require('../learning/mais-learn-auto');
     const sessionMetrics = require('../operativa/session-metrics');
 
-    // Build finding from hook data
+    // Build finding from hook data. The score is measured on the text itself.
+    const contentPreview = truncate(
+      (hookData.task_description || hookData.last_assistant_message || hookData.task_subject || ''),
+      200
+    );
+    const contentScore = autoLearn.scoreContent(contentPreview);
     const finding = {
       id: `HOOK-${Date.now().toString(36)}`,
-      type: eventType === 'task-completed' ? 'knowledge' : 'positive',
+      // A task summary or a subagent's closing message is knowledge, never a user-approved behaviour
+      type: 'knowledge',
       category: eventType,
-      content_preview: truncate(
-        (hookData.task_description || hookData.last_assistant_message || hookData.task_subject || ''),
-        200
-      ),
-      confidence: 0.85, // Default confidence for hook-triggered findings
-      structure_score: 2, // Default structure score
+      content_preview: contentPreview,
+      confidence: contentScore.confidence,
+      structure_score: contentScore.structure_score,
       session_id: hookData.session_id || null,
       agent: hookData.agent_type || hookData.teammate_name || 'unknown'
     };
