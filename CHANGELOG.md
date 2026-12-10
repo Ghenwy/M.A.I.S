@@ -49,6 +49,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
+  documents the frontmatter fields that actually have an effect, caps descriptions at 300
+  characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
+  error codes, requires every cited script and path to exist, and makes the trigger eval
+  (`trigger-eval.js` with `evals/trigger-eval.json`) part of creating or improving a skill.
 - One commit message format: Conventional Commits, `type(scope): description`. The root
   `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
   `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
