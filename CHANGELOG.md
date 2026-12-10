@@ -76,6 +76,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais-git-sync` no longer stages everything with `git add -A` and no longer pushes by default.
+  It stages named files only, refuses `.env*`, `settings.local.json` and key files, scans the
+  staged diff for credential patterns (`GIT-SECRET-STAGED`), and pushes only when asked
+  (`push: true`), in line with the "local only" rule. The commit templates no longer pin a model
+  name in `Co-Authored-By`.
 - `pipeline-verify.js --verify` (the verification gate of `/mais_dev_team`) decided whether the
   build and the tests passed with `Math.random()` and returned made-up coverage and warning
   counts. It now reports only the results the caller measured (`--build`, `--tests`) and answers
