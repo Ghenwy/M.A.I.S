@@ -10,6 +10,8 @@
  *   node generate.js --compact        # Generate compact changelog
  *   node generate.js --scope=feat     # Filter by type
  *   node generate.js --limit=50       # Limit commits
+ *   node generate.js --output=<file>  # Write only to <file> (leaves both CHANGELOG.md untouched)
+ *   node generate.js --help           # Print usage, write nothing
  */
 
 const fs = require('fs');
@@ -33,6 +35,7 @@ function parseArgs() {
   const args = process.argv.slice(2);
   const options = {
     compact: false,
+    help: false,
     output: null,
     scope: null,
     author: null,
@@ -45,6 +48,8 @@ function parseArgs() {
   args.forEach(arg => {
     if (arg === '--compact' || arg === '-c') {
       options.compact = true;
+    } else if (arg === '--help' || arg === '-h') {
+      options.help = true;
     } else if (arg.startsWith('--output=')) {
       options.output = arg.split('=')[1];
     } else if (arg.startsWith('--scope=')) {
@@ -418,9 +423,34 @@ function generateChangelog(commits) {
   return content.replace(/Lines: \d+/, `Lines: ${content.split('\n').length}`);
 }
 
+function printUsage() {
+  console.log(`Changelog Generator - MAIS+ Framework
+
+Usage:
+  node .claude/core/scripts/changelog/generate.js [options]
+
+Options:
+  --compact, -c        Compact format
+  --output=<file>      Write only to <file> (default: .claude/CHANGELOG.md and CHANGELOG.md)
+  --scope=<type>       Filter by commit type
+  --author=<name>      Filter by author
+  --component=<name>   Filter by component
+  --since=<date>       Only commits after <date>
+  --until=<date>       Only commits before <date>
+  --limit=<n>, -n=<n>  Limit number of commits
+  --help, -h           Show this help (writes nothing)
+`);
+}
+
 // Main
 function main() {
   const options = parseArgs();
+
+  // --help used to fall through and rewrite both CHANGELOG.md files.
+  if (options.help) {
+    printUsage();
+    return;
+  }
 
 
 

@@ -14,7 +14,8 @@ const path = require('path');
 const { getProjectRoot } = require(path.join(__dirname, '../shared/project-root'));
 const _root = getProjectRoot();
 const SKILLS_DIR = path.join(_root, '.claude', 'skills');
-const OUTPUT_FILE = path.join(_root, '.claude', 'core', 'index', 'skills.json');
+const DEFAULT_OUTPUT_FILE = path.join(_root, '.claude', 'core', 'index', 'skills.json');
+const OUTPUT_FLAG = '--output=';
 const VERSION = '1.0.0';
 
 // Category definitions with keyword matching
@@ -304,10 +305,25 @@ function getInvocationPattern(name) {
 }
 
 /**
+ * --output=<file> lets tests run the indexer without rewriting the tracked index.
+ * @param {string[]} cliArgs CLI arguments (without node and script path).
+ * @returns {string} Absolute path of the file to write.
+ */
+function resolveOutputFile(cliArgs) {
+  const outputArg = cliArgs.find(arg => arg.startsWith(OUTPUT_FLAG));
+  if (!outputArg) {
+    return DEFAULT_OUTPUT_FILE;
+  }
+  const outputValue = outputArg.slice(OUTPUT_FLAG.length);
+  return path.resolve(outputValue);
+}
+
+/**
  * @owner mais_tech_one
  * Main indexing function
+ * @param {string[]} [cliArgs] CLI arguments; only --output=<file> is read.
  */
-function indexSkills() {
+function indexSkills(cliArgs = []) {
   console.log('MAIS+ Skills Indexer v1.0');
   console.log('=========================');
 
@@ -420,8 +436,10 @@ function indexSkills() {
   }
 
   // Write output
-  fs.writeFileSync(OUTPUT_FILE, JSON.stringify(output, null, 2));
-  console.log(`\nGenerated: ${OUTPUT_FILE}`);
+  const outputFile = resolveOutputFile(cliArgs);
+  const outputJson = JSON.stringify(output, null, 2);
+  fs.writeFileSync(outputFile, outputJson);
+  console.log(`\nGenerated: ${outputFile}`);
   console.log(`Total: ${skills.length} skills`);
 
   // Print category summary
@@ -449,7 +467,8 @@ function indexSkills() {
 
 // Execute if called directly (not required as module)
 if (require.main === module) {
-  indexSkills();
+  const cliArgs = process.argv.slice(2);
+  indexSkills(cliArgs);
 }
 
 // Export functions for unit testing

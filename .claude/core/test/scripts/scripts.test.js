@@ -11,6 +11,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execSync } = require('child_process');
 const { createCounters } = require('../test-utils');
 
@@ -250,7 +251,10 @@ const changelogPath = path.join(SCRIPTS_DIR, 'changelog/generate.js');
 if (fs.existsSync(changelogPath)) {
   pass('changelog/generate.js exists');
 
-  const changeResult = runScript(changelogPath, '', 30000);
+  // Write to a temp file: without --output the generator rewrites both tracked CHANGELOG.md.
+  const changelogTempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'scripts-test-changelog-'));
+  const changelogTempOutput = path.join(changelogTempDir, 'CHANGELOG.md');
+  const changeResult = runScript(changelogPath, `"--output=${changelogTempOutput}"`, 30000);
   if (changeResult.success || changeResult.output.includes('CHANGELOG') || changeResult.output.includes('commit')) {
     pass('changelog generator executes');
   } else {

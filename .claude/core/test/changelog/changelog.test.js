@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const { execSync } = require('child_process');
 
 const colors = {
@@ -71,9 +72,11 @@ try {
       warn('Generator --help may lack content');
     }
   } catch (e) {
-    // --help may not be implemented, try --quiet
+    // --help failed: try a real run, writing to a temp file (never to the tracked CHANGELOG.md)
     try {
-      execSync(`node "${genPath}" --quiet`, { encoding: 'utf8', timeout: 10000 });
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'changelog-test-'));
+      const tempOutput = path.join(tempDir, 'CHANGELOG.md');
+      execSync(`node "${genPath}" --quiet "--output=${tempOutput}"`, { encoding: 'utf8', timeout: 10000 });
       pass('Generator --quiet executes');
     } catch (e2) {
       warn('Generator may have execution issues');
