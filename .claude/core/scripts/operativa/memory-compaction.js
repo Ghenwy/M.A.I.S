@@ -15,6 +15,7 @@ const {
     generateTimestamp,
     sha256,
     generateCompactId,
+    sortOldestFirst,
     loadMemory,
     loadTemplate,
     saveMemory
@@ -123,7 +124,8 @@ function generateExpandedSummary(entries) {
  * - LT (agentMemoryLD.json): ONLY CMPCT-MB-XXXXXX batches (summary only, NO original_entries)
  */
 function compactMemory(root, memory, config) {
-    const entries = memory.memory_bank.entries;
+    // The file stores entries newest first, so order them before taking the oldest.
+    const entries = sortOldestFirst(memory.memory_bank.entries);
     const compactCount = Math.floor(entries.length * CONFIG.compactRatio);
 
     if (compactCount < 1) return { compacted: false };
@@ -318,7 +320,7 @@ function checkTimeBasedCompaction(memory, config) {
  * - LT (frameworkMemoryLD.json): ONLY CMPCT-K-XXXXXX batches (detailed summary)
  */
 function compactFrameworkMemory(root, memory, config) {
-    const entries = memory.knowledge_base.entries;
+    const entries = sortOldestFirst(memory.knowledge_base.entries);
     const compactCount = Math.floor(entries.length * CONFIG.compactRatio);
 
     if (compactCount < 1) return { compacted: false };
