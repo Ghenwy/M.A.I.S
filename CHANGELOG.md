@@ -158,6 +158,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   its documentation (`CLAUDE.md`, `README.md`, `LICENSE`, `docs/`, `inventario/`, `runbooks/`),
   so running a framework command no longer changes `git status`. Pulling this change deletes
   those files from a working copy: keep a copy first if you still use any of them.
+- 12 more framework scripts with no consumer: five `shared/pipeline-*` helpers nothing imported,
+  the `monitoring/` scripts (they only worked against a private server and its stored history
+  file), `token-audit/autonomous/` (exercised only by its own test, removed with it) and
+  `maintenance/cleanup-orphans.js`.
 
 ### Security
 

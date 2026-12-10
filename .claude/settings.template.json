@@ -317,7 +317,7 @@
       "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
-      "shared_utilities": "v10.3.2 - 34 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
+      "shared_utilities": "v10.3.2 - 29 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"
     }
   },
   "mais_rag": {
