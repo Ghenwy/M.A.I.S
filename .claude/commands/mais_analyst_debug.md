@@ -32,7 +32,7 @@ LOGS:    .claude/Framework/commands/mais_analyst_debug/{ANALYSIS_ID}/analysis.lo
 CACHE:   .claude/Framework/commands/mais_analyst_debug/cache/{project_hash}/
 
 NAMING: ANALYST-{PROJECT}-{NNNN}
-TEMPLATE: .claude/templates/mais_analyst_debug/analysis_report.json
+TEMPLATE: .claude/templates/commands/analyst/analysis_report.json
 ```
 
 ### Quality Gates

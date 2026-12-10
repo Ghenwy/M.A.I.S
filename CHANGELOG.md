@@ -76,6 +76,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Template paths in five commands (`mais_analyst_debug`, `mais_fixer`, `mais_plan_creator`,
+  `mais_plan_creator_atdd`, `mais_prd_gen`): 12 references still pointed to the layout used
+  before the templates moved to `.claude/templates/commands/` and `.claude/templates/schemas/`.
 - Secret scans that could never match: the `mais_sec_worker_one` grep (alternation without
   `-E`) and the git-history fallback in `mais-prod-ready` (`git log -S` with a regex; now
   `-E -G`). Both reported "clean" regardless of content.

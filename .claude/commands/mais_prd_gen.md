@@ -38,7 +38,7 @@ EXTRACTED:
 ```
 PRIMARY:  .claude/Framework/commands/mais_prd_gen/{project_id}.json
 OPTIONAL: .claude/Framework/commands/mais_prd_gen/{PREFIX}-{SUBPREFIX}-{NNNN}.md
-TEMPLATE: .claude/templates/specs/spec_plan.json
+TEMPLATE: .claude/templates/schemas/specs/spec_plan.json
 
 NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
   PREFIX: web|api|mobile|desktop|cli|lib|plugin
@@ -54,7 +54,7 @@ NAMING: {PREFIX}-{SUBPREFIX}-{NNNN}
 HR-PRD-001: OUTPUT FORMAT ENFORCEMENT
   FORMAT: JSON only. NEVER YAML, NEVER Markdown-only, NEVER any other format.
   PATH:   .claude/Framework/commands/mais_prd_gen/{project_id}.json
-  SCHEMA: Must validate against .claude/templates/specs/spec_plan.json
+  SCHEMA: Must validate against .claude/templates/schemas/specs/spec_plan.json
   VIOLATION: ERROR PRD-OUTPUT-FORMAT-VIOLATION -> HALT, do not mark COMPLETED.
 
 HR-PRD-002: AGENT ROUTING ENFORCEMENT
@@ -91,7 +91,7 @@ IF errors.length > 0: ERROR PRD-PREFLIGHT-FAILED
 
 READ (from context):
   - .claude/core/scopeMatrix/scope-matrix.md
-  - .claude/templates/specs/stack-compatibility-matrix.json
+  - .claude/templates/schemas/specs/stack-compatibility-matrix.json
 
 VERIFY: MCP tools available (desktopCommander, playwright)
 INIT: confidence_score = 0.0, quality_score = 0.0
@@ -203,7 +203,7 @@ FOR each stack in stack_detected:
 
 ### F3.5: Template Matching (MR2)
 ```
-SCAN: .claude/templates/specs/curated_templates/
+SCAN: .claude/templates/schemas/specs/curated_templates/
 
 MATCH user prompt to template:
   - BY stack similarity
@@ -257,7 +257,7 @@ TECH STACK BADGE (Gem 5):
 
 ### F6: Spec Generation with Quality Score (MR4)
 ```
-USE template: .claude/templates/specs/spec_plan.json
+USE template: .claude/templates/schemas/specs/spec_plan.json
 
 POPULATE with:
   - metadata (including summary_card, tech_badge, confidence_score)
@@ -418,7 +418,7 @@ OUTPUT:
 ## External References
 
 - Stack -> CleanCode Mapping: `.claude/templates/shared/stack-commands.md`
-- Stack Compatibility Matrix: `.claude/templates/specs/stack-compatibility-matrix.json`
+- Stack Compatibility Matrix: `.claude/templates/schemas/specs/stack-compatibility-matrix.json`
 - Quality Score Dimensions: `.claude/templates/shared/dod-base.md`
 - DoD: `.claude/templates/shared/dod-base.md`
 
