@@ -49,7 +49,7 @@ LOGS:    .claude/Framework/commands/mais_fixer/{FIX_ID}/fix.log
 BACKUP:  .claude/Framework/commands/mais_fixer/{FIX_ID}/backup/
 
 NAMING: FIX-{ANALYSIS_ID}-{NNNN}
-TEMPLATE: .claude/templates/mais_fixer/fix_report.json
+TEMPLATE: .claude/templates/commands/fixer/fix_report.json
 ```
 
 ### Quality Gates
