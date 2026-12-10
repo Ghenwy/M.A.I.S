@@ -11,6 +11,7 @@ const {
   validateProducedGateResult,
   readAuditCounts
 } = require('../../scripts/hardening/framework-health');
+const { buildPortfolioReferences } = require('../../scripts/hardening/policy-portfolio');
 
 let testsRun = 0;
 let testsFailed = 0;
@@ -115,6 +116,34 @@ runTest('readAuditCounts rejects null and non-object payloads', () => {
   const arrayResult = readAuditCounts([]);
   assert(nullResult.ok === false, 'null must be rejected');
   assert(arrayResult.ok === false, 'An array must be rejected');
+});
+
+runTest('buildPortfolioReferences drops carried references to deleted files', () => {
+  const script = { path: 'scripts/a.js', direct_references: [], imported_by: [] };
+  const existingEntry = {
+    tests: ['test/kept.test.js', 'test/deleted.test.js'],
+    consumers: ['scripts/kept-consumer.js', 'scripts/deleted-consumer.js']
+  };
+  const existingFiles = new Set(['test/kept.test.js', 'scripts/kept-consumer.js']);
+  const referenceExists = (reference) => existingFiles.has(reference);
+  const result = buildPortfolioReferences(script, existingEntry, new Map(), referenceExists);
+  assert(result.tests.length === 1, 'Only the test that still exists should remain');
+  assert(result.tests[0] === 'test/kept.test.js', 'Should keep the existing test reference');
+  assert(result.consumers.length === 1, 'Only the consumer that still exists should remain');
+  assert(result.consumers[0] === 'scripts/kept-consumer.js', 'Should keep the existing consumer reference');
+});
+
+runTest('buildPortfolioReferences keeps references found in the current tree', () => {
+  const script = {
+    path: 'scripts/a.js',
+    direct_references: ['scripts/found-consumer.js', 'test/found.test.js'],
+    imported_by: ['scripts/importer.js']
+  };
+  const testReferenceMap = new Map([['scripts/a.js', new Set(['test/mapped.test.js'])]]);
+  const referenceExists = () => false;
+  const result = buildPortfolioReferences(script, null, testReferenceMap, referenceExists);
+  assert(result.tests.join(',') === 'test/found.test.js,test/mapped.test.js', 'Fresh test references must not be filtered');
+  assert(result.consumers.join(',') === 'scripts/found-consumer.js,scripts/importer.js', 'Fresh consumers must not be filtered');
 });
 
 process.exit(testsFailed > 0 ? 1 : 0);
