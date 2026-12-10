@@ -43,11 +43,22 @@ async function countMemoryEntries(filePath: string, keyPath: string): Promise<nu
   }
 }
 
-export async function getSessionIntelligence(): Promise<Result<Record<string, unknown>>> {
+/**
+ * Claude Code stores each project's sessions under ~/.claude/projects/<slug>,
+ * where the slug is the absolute project path with every non-alphanumeric
+ * character replaced by a dash.
+ */
+export function toClaudeProjectSlug(projectRoot: string): string {
+  return projectRoot.replace(/[^a-zA-Z0-9]/g, '-');
+}
+
+export async function getSessionIntelligence(
+  maisRoot: string = path.resolve('..')
+): Promise<Result<Record<string, unknown>>> {
   const homeDir = os.homedir();
-  const projectSlug = '-home-eco-user-projects-M-A-I-S';
+  const projectSlug = toClaudeProjectSlug(maisRoot);
   const sessionDir = path.join(homeDir, '.claude', 'projects', projectSlug);
-  const memoryDir = path.join(homeDir, 'projects', 'M.A.I.S', '.claude', 'Memory');
+  const memoryDir = path.join(maisRoot, '.claude', 'Memory');
 
   let sessionMessages = 0;
   let userTurns = 0;
