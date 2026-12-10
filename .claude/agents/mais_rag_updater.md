@@ -6,7 +6,6 @@ color: green
 memory: project
 background: true
 tools: Read, Grep, Glob, Bash
-skills: []
 ---
 
 # mais_rag_updater

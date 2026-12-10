@@ -6,7 +6,6 @@ color: blue
 memory: project
 background: false
 tools: Read, Edit, Write, Grep, Glob, Bash
-skills: [mais-code-analysis, mais-security-tools, mais-github-actions, mais-cleancode-enforcement, mais-critical-memory]
 ---
 
 # Security Audit Diamond

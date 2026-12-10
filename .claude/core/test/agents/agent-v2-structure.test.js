@@ -59,8 +59,8 @@ const SECTION_OVERRIDES = {
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
 // Canonical frontmatter: name/description/model/color/memory/background/tools/skills
-// memory is optional for Emerald workers (by design) -- only 7 universally required
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools', 'skills'];
+// memory is optional for Emerald workers (by design); skills is optional (preload cost) -- 6 universally required
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools'];
 
 // Parser utilities
 function parseFrontmatter(content) {
