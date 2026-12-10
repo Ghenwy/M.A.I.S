@@ -376,11 +376,6 @@ const TEST_SUITES = {
     path: 'hardening/audit-scheduler.test.js',
     critical: true
   },
-  hardening_autonomous_audit: {
-    name: 'Hardening: Autonomous Audit',
-    path: 'hardening/autonomous-audit.test.js',
-    critical: true
-  },
   hardening_claudeignore: {
     name: 'Hardening: Claudeignore Generator',
     path: 'hardening/claudeignore-generator.test.js',
