@@ -127,6 +127,21 @@ jobs:
           # W.1.0a: el webServer de Playwright (vite dev) arranca sin el plugin PTY.
           MAIS_DISABLE_PTY: '1'
 
+      - name: Show failure context
+        # El snapshot de la pagina en el momento del fallo (error-context.md) solo
+        # estaba en el artefacto. Con el en el log, un fallo intermitente se puede
+        # diagnosticar sin descargar nada. Misma condicion que las subidas: solo
+        # si el escaneo de token ha pasado.
+        if: failure() && steps.e2e.outputs.token_scan == 'ok'
+        run: |
+          find test-results -name error-context.md -print0 | while IFS= read -r -d '' context_file; do
+            echo "::group::${context_file}"
+            head -c 20000 "${context_file}"
+            echo
+            echo "::endgroup::"
+          done
+        working-directory: webos
+
       - name: Upload Playwright report
         if: always() && steps.e2e.outputs.token_scan == 'ok'
         uses: actions/upload-artifact@v4
