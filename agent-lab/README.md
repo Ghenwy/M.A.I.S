@@ -2,6 +2,14 @@
 
 Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Reflective Self-Improvement) cycles, and behavioral scenario testing.
 
+> **Status (verified 2026-12-10).** Experimental. The 5-step pipeline (`POST /api/v2/pipeline/run`:
+> ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
+> re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
+> real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
+> path). Only 6 of the 35 agents have a benchmark scenario, one each, and each measurement is a
+> single sample scored with regex patterns. The CLI loop (`rsi-loop.js`) is operational for
+> `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
+
 ## Quick Start
 
 ```bash
@@ -84,7 +92,9 @@ ignores it anyway if it is reached without going through startup.
 | GET | /api/eval/baseline | Agent eval baseline |
 | GET | /api/rsi/history | RSI cycle history entries |
 | GET | /api/rsi/diagnosis | Latest RSI diagnosis report |
-| POST | /api/rsi/run | Trigger RSI cycle (body: { agent?, allEligible? }) |
+| POST | /api/rsi/run | Start Claude on the agents (body: { mode?: "diagnose", agent? }); edits agent files, no re-evaluation or revert |
+| POST | /api/v2/pipeline/run | 5-step pipeline for one agent (body: { agent }) |
+| GET | /api/v2/pipeline/history | Pipeline run history |
 | GET | /api/eval/stream | SSE stream for real-time eval progress |
 | WS | /ws/terminal | WebSocket terminal for live log output |
 
@@ -93,6 +103,8 @@ ignores it anyway if it is reached without going through startup.
 ```bash
 # Diagnose only (phases 1-3, safe, no writes)
 node .claude/core/scripts/hardening/rsi-loop.js --diagnose-only
+
+# The commands below run phases 4-6, which are not operational (see the playbook)
 
 # Full cycle for single agent
 node .claude/core/scripts/hardening/rsi-loop.js --agent mais_back_worker_one

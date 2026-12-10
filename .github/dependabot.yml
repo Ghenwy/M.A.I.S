@@ -3,7 +3,10 @@ version: 2
 updates:
   # Workflow actions are pinned by commit SHA; Dependabot moves the SHA and the version comment together.
   - package-ecosystem: github-actions
-    directory: /
+    # "/" covers .github/workflows; the local composite action has to be listed.
+    directories:
+      - /
+      - /.github/actions/setup-workspace
     schedule:
       interval: weekly
     groups:

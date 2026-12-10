@@ -223,7 +223,7 @@ function cleanEscalations(days = 3) {
 // Auto-clean on load (retention: 3 days = 72 hours)
 const RETENTION_DAYS = 3;
 if (fs.existsSync(ESCALATION_DIR)) {
-  try { cleanEscalations(RETENTION_DAYS); } catch {}
+  try { cleanEscalations(RETENTION_DAYS); } catch { /* best-effort cleanup: must never block the preflight */ }
 }
 
 function formatEscalation(esc) {

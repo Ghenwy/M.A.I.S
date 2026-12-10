@@ -178,7 +178,7 @@ section('Error Handling');
 
 // Cleanup: remove stub benchmark if we created it
 if (createdBenchmark && fs.existsSync(BENCHMARK_PATH)) {
-  try { fs.unlinkSync(BENCHMARK_PATH); } catch (e) {}
+  try { fs.unlinkSync(BENCHMARK_PATH); } catch (e) { /* best-effort test cleanup */ }
 }
 
 // --- Final ---

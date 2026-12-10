@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { resolveClaudeBin } from './server/claude-bin.js';
+import { classifyHarnessResult } from './benchmark-scoring.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -64,19 +65,9 @@ export function runTask(agentName, taskPrompt) {
 
   const elapsed_ms = Date.now() - t0;
 
-  if (result.error) {
-    const msg = result.error.code === 'ETIMEDOUT'
-      ? `HARNESS_UNAVAILABLE: timed out after ${TIMEOUT_MS}ms`
-      : `HARNESS_UNAVAILABLE: ${result.error.message}`;
-    return { output: '', elapsed_ms, exit_code: result.status ?? 1, error: msg };
-  }
-
-  return {
-    output: result.stdout || '',
-    elapsed_ms,
-    exit_code: result.status ?? 0,
-    error: result.stderr?.trim() || null
-  };
+  // A non-zero exit (e.g. not signed in) or empty output is a harness failure,
+  // never an agent answer to be scored.
+  return classifyHarnessResult(result, elapsed_ms, TIMEOUT_MS);
 }
 
 // CLI: node task-harness.js --agent mais_back_worker_one --task "..."
