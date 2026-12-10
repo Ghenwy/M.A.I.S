@@ -151,6 +151,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.
+- The script registry no longer lists a test as covering a script just because the test contains
+  the script's bare name (any test with the word `build` or `generate` changed the registry and
+  broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads
+  it by module path, and the list is recomputed on every run.
+- `framework-health.js --check rules` reported 81 findings because the rules validator required
+  five metadata fields that no rule has and no script reads. It now requires `description` and
+  validates the optional fields only when present.
 
 ### Removed
 
