@@ -73,6 +73,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
+- RSI documentation now states what runs: the README, the `rsi-loop.md` playbook and the Agent
+  Lab README describe static scoring and diagnosis as working, the Agent Lab pipeline as
+  experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
+  The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
+  learning and autonomous improvement of 35 agents were removed.
 
 ### Fixed
 

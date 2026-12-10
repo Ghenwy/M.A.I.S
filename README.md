@@ -89,7 +89,7 @@ No built-in standards or architecture rules
   <img src=".claude/core/assetsGraficos/imagenes/logos/maisplus_framework_dark.svg" alt="MAIS+ Framework" width="450">
 </p>
 
-> **MAIS+ Framework** is an enterprise-grade AI development system that transforms Claude Code into an autonomous, context-aware development partner with persistent memory, specialized skills, built-in quality gates, and a self-improving agent evaluation loop.
+> **MAIS+ Framework** is an enterprise-grade AI development system that transforms Claude Code into an autonomous, context-aware development partner with persistent memory, specialized skills, built-in quality gates, and an agent evaluation loop (experimental).
 
 <br>
 
@@ -141,20 +141,18 @@ Full development lifecycle automation
 
 These are the three systems that separate MAIS+ from any other orchestration framework.
 
-### RSI Loop — Self-Improving Agent Evaluation
+### RSI Loop — Agent Evaluation and Improvement (experimental)
 
-An automated 6-phase cycle that observes weak agents, judges their gaps against 10 scoring dimensions, patches their specification files, verifies there is no regression (and auto-reverts if there is), and persists learned improvement patterns across the entire agent fleet.
+RSI is two separate pieces today. One scores and diagnoses the agent definitions; the other, in Agent Lab, runs an agent on a real task, patches its definition and keeps the patch only if the score goes up. Neither runs on its own: both are started by hand.
 
-```
-OBSERVE (grade B/C/D/CR agents)
-  -> REFLECT (gap analysis: BF, SD, TE, TX, OQ, EH, AP, DQ, RA, CO)
-    -> JUDGE (QA gate: maxHighGaps=1, maxTotalGaps=4)
-      -> WRITE (VIGIL-guarded patches to agent .md files)
-        -> VERIFY (re-evaluate; delta < 0 = REVERT automatically)
-          -> LEARN (Bellman utility u_new = u_old + 0.1*(reward - u_old))
-```
+| Piece | What it does today | Status |
+|-------|--------------------|--------|
+| Static scoring (`agent-eval-autopilot.js`) | Lints the 35 agent `.md` files (frontmatter, sections, keywords) into four scores (`sc`, `cq`, `td`, `op`), a total and a grade | Works. It measures the document, not how the agent behaves |
+| Diagnosis (`rsi-loop.js --diagnose-only`) | Lists the agents graded B or lower and the gap of each score to its target | Works. Needs the static scoring to have run first |
+| Agent Lab pipeline (`POST /api/v2/pipeline/run`) | ANALYZE (run a scenario through the `claude` CLI and score the output against regex patterns) -> DIAGNOSE -> RSI (Claude edits the agent `.md`) -> RE-EVAL -> GATE. The agent file is restored when the re-run scores lower or cannot run | Works end to end with a simulated model; not yet verified against a real one. 6 of 35 agents have a scenario, one each, one sample per measurement |
+| CLI phases WRITE, VERIFY and LEARN (`rsi-loop.js` without `--diagnose-only`) | Meant to patch agent memory, re-evaluate, revert on regression and learn patterns across agents | Not operational: nothing is verified, reverted or learned. Being redesigned |
 
-Pattern confidence formula: `min(0.95, 0.7 + delta/100)`. Patterns with utility < 0.3 after 5+ attempts are pruned. No other public AI orchestration framework has deterministic auto-revert on regression.
+The Agent Lab pipeline needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides its path). The CLI loop is scheduled for a redesign around a behavioural metric; until then use it for diagnosis only. Details and commands: [`rsi-loop.md`](.claude/core/playBooks/rsi-loop.md).
 
 ### Memory Pipeline — Accumulated Operational Experience
 
@@ -226,7 +224,7 @@ Learning patterns, preferences
 
 **WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 5.6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
 
-**Agent Lab** is the evaluation server that powers the RSI Loop. It exposes a REST + SSE API for running agent benchmarks, scoring agents across 10 dimensions, tracking improvement trends, and visualizing score matrices in real time. Paired with the RSI Loop, it closes the feedback cycle between observation and improvement.
+**Agent Lab** is the evaluation server and dashboard behind the RSI Loop. It exposes a REST + SSE API for running agent benchmarks through the `claude` CLI, shows the static scores and their history, and runs the experimental analyze-patch-re-evaluate pipeline described above.
 
 **MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag-gen`, `mais-rag-use` and `mais-rag-health` skills generate, query and self-heal the index.
 
@@ -621,8 +619,8 @@ node .claude/core/scripts/hardening/drift-detector.js --output json --strict
 # Release gate — final PASS/BLOCK decision
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
 
-# RSI Loop — self-improving agent evaluation cycle
-node .claude/core/scripts/hardening/rsi-loop.js
+# RSI Loop — agent gap diagnosis (run agent-eval-autopilot.js first)
+node .claude/core/scripts/hardening/rsi-loop.js --diagnose-only
 
 # Output Filter analytics — token compression stats
 node .claude/core/scripts/output-filter/analytics.js
@@ -685,12 +683,12 @@ Yes. MAIS+ Framework is open source under the [Apache License 2.0](LICENSE). You
 <details>
 <summary><strong>How is this different from other AI coding tools?</strong></summary>
 
-- **Self-Improving Agents**: RSI Loop evaluates, patches, and learns from 35 agents autonomously
+- **Agent Evaluation**: static scoring and gap diagnosis for the 35 agents, plus an experimental Agent Lab pipeline that patches an agent and keeps the patch only if a re-run scores higher
 - **Persistent Memory**: 3-tier TF-IDF-indexed memory remembers across sessions and learns from mistakes
 - **Plan Mode v2.0**: SHA256 tamper detection, 7-phase reentry, Bellman-scored autonomy engine
 - **Claude Cascade**: Context-routing system loads only relevant modules — no token bloat
 - **Output Filter Engine**: 9-stage pipeline compresses bash output before Claude reads it (30-60% token savings)
-- **WebOS + Agent Lab**: Full browser desktop OS + RSI evaluation server
+- **WebOS + Agent Lab**: Full browser desktop OS + agent evaluation server
 - **56-Entry Escalation Matrix**: Deterministic agent routing — no free-form agent soup
 - **Runs locally**: Node.js scripts, no external services required
 </details>
