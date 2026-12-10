@@ -76,6 +76,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `.claude/commands/CLAUDE.md` and `.claude/commands/README.md` no longer register as the
+  commands `/CLAUDE` and `/README`: both carry `user-invocable: false` and
+  `disable-model-invocation: true`, so they stay out of the `/` menu and of the model's command
+  listing. The dispatch note in `commands/CLAUDE.md` now points at the right rule (Operation
+  Rule 5, not "Rule 6").
 - `mais-git-sync` no longer stages everything with `git add -A` and no longer pushes by default.
   It stages named files only, refuses `.env*`, `settings.local.json` and key files, scans the
   staged diff for credential patterns (`GIT-SECRET-STAGED`), and pushes only when asked
