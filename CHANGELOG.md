@@ -112,6 +112,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
+  now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
+  stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the
+  result and exits 1 when the quality gate rejects an entry.
+- Memory entry IDs no longer repeat after a compaction, and `maisMemory` IDs are unique across
+  sections.
+- `agentMemory` compaction archives the oldest entries; it was archiving the newest ones.
+- Auto-learning (`mais-learn-auto.js`) writes through the same writers as the CLI, so its entries
+  land where readers look, and hook findings are scored on their text instead of a fixed value
+  that could never reach the threshold.
 
 ### Removed
 

@@ -5,10 +5,9 @@
  * Memory Bank Writer - MAIS+ Framework v10.3.2
  *
  * Writes entries to the three-tier memory system using templates.
- * Operational: agentMemory
- * Prepared: frameworkMemory, maisMemory
+ * Modes: --agent (default), --framework, --mais --type positive|negative
  *
- * Usage: node memory-bank-writer.js <agent> <scope> <metrics> <refs> <notes>
+ * Usage: node memory-bank-writer.js [mode] <agent> <scope> <metrics> <refs> <notes>
  *
  * @author MAIS+ Framework
  * @version 2.0.0
@@ -82,13 +81,86 @@ Environment Variables:
 Modes:
   --agent       Write to agentMemory (default, operational)
   --framework   Write to frameworkMemory (knowledge base)
+                Positionals: "" <trigger> <decision_rule> "" <details>
   --mais        Write to maisMemory (behavior patterns, requires --type positive|negative)
+                Positionals: "" <trigger> <decision_rule> "" <details>
+                Optional: --section identity|framework|technical|language|legacy
+
+Output:
+  One JSON line on stdout: {"status":"written|duplicate|rejected|error", ...}
+  Exit 0 for written and duplicate. Exit 1 for rejected (quality gate) and error.
 
 Examples:
   node memory-bank-writer.js "mais_styles_one" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
   node memory-bank-writer.js --framework "" "decision" "use react hooks" "" "Decided to use React hooks for state"
   node memory-bank-writer.js --mais --type positive "" "user approval" "user said perfect" "" "User approved the solution"
 `);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Split argv into mode flags and the five positional arguments.
+ */
+function parseCliArgs(args) {
+    const parsed = { mode: 'agent', patternType: null, section: null, positional: [] };
+    for (let index = 0; index < args.length; index++) {
+        const arg = args[index];
+        if (arg === '--agent' || arg === '--framework' || arg === '--mais') {
+            parsed.mode = arg.slice(2);
+        } else if (arg === '--type') {
+            index += 1;
+            parsed.patternType = args[index] || null;
+        } else if (arg === '--section') {
+            index += 1;
+            parsed.section = args[index] || null;
+        } else {
+            parsed.positional.push(arg);
+        }
+    }
+    return parsed;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Run the write for the parsed mode. Positionals keep the documented order:
+ * agent mode:           <agent> <scope> <metrics> <refs> <notes>
+ * framework/mais mode:  <unused> <trigger> <decision_rule> <unused> <details>
+ */
+function runWrite(root, parsed) {
+    const [first, second, third, fourth, fifth] = parsed.positional;
+    if (parsed.mode === 'framework') {
+        const evidence = { script: 'memory-bank-writer' };
+        return writeFrameworkMemory(root, fifth, second, third, evidence);
+    }
+    if (parsed.mode === 'mais') {
+        const evidence = { learning: fifth };
+        return writeMaisMemory(root, parsed.patternType, fifth, second, third, evidence, parsed.section);
+    }
+    return writeAgentMemory(root, first, second, third, fourth, fifth);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Map a writer result to the CLI contract: one JSON line on stdout and an exit code.
+ * written and duplicate exit 0; rejected and error exit 1, so a caller cannot
+ * mistake a discarded entry for a saved one.
+ */
+function buildCliOutcome(mode, result) {
+    const target = CONFIG.memoryTypes[mode].memoryPath;
+    if (!result || result.success === false) {
+        return { exitCode: 1, payload: { status: 'error', mode, target, reason: result?.reason || 'write_failed' } };
+    }
+    if (result.rejected) {
+        return { exitCode: 1, payload: { status: 'rejected', mode, target, reason: result.reason } };
+    }
+    if (result.duplicate) {
+        return { exitCode: 0, payload: { status: 'duplicate', mode, target } };
+    }
+    const entryId = result.entry_id || result.pattern_id;
+    const payload = { status: 'written', mode, target, entry_id: entryId };
+    if (result.section) payload.section = result.section;
+    if (result.compaction?.compacted) payload.compaction = result.compaction;
+    return { exitCode: 0, payload };
 }
 
 function main() {
@@ -99,40 +171,28 @@ function main() {
         process.exit(0);
     }
 
-    if (args.length < 5) {
+    const parsed = parseCliArgs(args);
+
+    if (parsed.positional.length < 5) {
         logger.error('ERROR: Missing required arguments');
         printUsage();
         process.exit(1);
     }
 
-    const [agent, scope, metrics, refs, notes] = args;
-    const root = getFrameworkRoot();
-
-
-
-
-
-
-    const result = writeAgentMemory(root, agent, scope, metrics, refs, notes);
-
-    if (result.success) {
-        if (result.duplicate) {
-
-        } else {
-
-            if (result.refs_missing?.length > 0) {
-
-            }
-            if (result.compaction?.compacted) {
-
-
-            }
-        }
-        process.exit(0);
-    } else {
-        logger.error('Failed to write entry');
+    if (parsed.mode === 'mais' && parsed.patternType !== 'positive' && parsed.patternType !== 'negative') {
+        const payload = { status: 'error', mode: 'mais', reason: '--mais requires --type positive|negative' };
+        process.stdout.write(`${JSON.stringify(payload)}\n`);
         process.exit(1);
     }
+
+    const root = getFrameworkRoot();
+    const result = runWrite(root, parsed);
+    const outcome = buildCliOutcome(parsed.mode, result);
+
+    // stdout carries only the JSON result (inter-process contract). The reason for a
+    // rejection travels in the payload: the shared logger also writes to stdout.
+    process.stdout.write(`${JSON.stringify(outcome.payload)}\n`);
+    process.exit(outcome.exitCode);
 }
 
 // ============================================================================

@@ -12,7 +12,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { getFrameworkRoot, loadMemory, saveMemory, generateEntryId, generateTimestamp } = require('../operativa/memory-utils');
+const { getFrameworkRoot, loadMemory, checkStructureRequirements } = require('../operativa/memory-utils');
+const { writeFrameworkMemory, writeMaisMemory } = require('../operativa/memory-writers');
+const { listFrameworkMemoryEntries, listMaisPatterns } = require('../shared/memory-normalizers');
 
 // ============================================================================
 // Configuration
@@ -143,32 +145,46 @@ function isDuplicate(finding, windowSize = 10) {
         }
     }
 
-    // Check against existing memory entries
-    for (const memoryType of AUTO_LEARN_CONFIG.targetMemoryTypes) {
-        const config = {
-            agent: { memoryPath: '.claude/Memory/agentMemory.json' },
-            framework: { memoryPath: '.claude/Memory/frameworkMemory.json' },
-            mais: { memoryPath: '.claude/Memory/maisMemory.json' }
-        }[memoryType];
-
-        if (!config) continue;
-
-        const memory = loadMemory(root, config.memoryPath);
-        if (!memory) continue;
-
-        const entries = memory.entries || memory.logs || memory;
-        if (!Array.isArray(entries)) continue;
-
-        const recent = entries.slice(-windowSize);
-        for (const entry of recent) {
-            const entryContent = entry.details || entry.notes || entry.pattern || '';
-            if (contentHash === hashString(entryContent)) {
-                return { isDuplicate: true, reason: `Duplicate of ${entry.id || 'recent entry'}` };
-            }
+    // Check against existing memory entries, read through the canonical layout
+    const recentEntries = listRecentEntries(root, windowSize);
+    for (const entry of recentEntries) {
+        const entryContent = entry.details || entry.notes || entry.pattern || '';
+        if (contentHash === hashString(entryContent)) {
+            return { isDuplicate: true, reason: `Duplicate of ${entry.id || 'recent entry'}` };
         }
     }
 
     return { isDuplicate: false };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Newest entries of the knowledge and behaviour tiers (windowSize per list).
+ */
+function listRecentEntries(root, windowSize) {
+    const framework = loadMemory(root, '.claude/Memory/frameworkMemory.json');
+    const mais = loadMemory(root, '.claude/Memory/maisMemory.json');
+    const knowledge = framework ? listFrameworkMemoryEntries(framework) : [];
+    const patterns = mais ? listMaisPatterns(mais) : { positive: [], negative: [] };
+    const recentKnowledge = knowledge.slice(-windowSize);
+    const recentPositive = patterns.positive.slice(-windowSize);
+    const recentNegative = patterns.negative.slice(-windowSize);
+    return [...recentKnowledge, ...recentPositive, ...recentNegative];
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Score free text the same way the manual write path does, so hook-built
+ * findings carry a measured score instead of a fixed one.
+ * structure_score: how many of decision/reasoning/context/constraint appear (0-4).
+ */
+function scoreContent(content) {
+    const text = typeof content === 'string' ? content : '';
+    const structure = checkStructureRequirements(text);
+    const structureScore = structure.structureScore || Object.keys(structure.foundStructure || {}).length;
+    const confidenceByScore = { 4: 0.95, 3: 0.9, 2: 0.8 };
+    const confidence = confidenceByScore[structureScore] || 0.6;
+    return { structure_score: structureScore, confidence };
 }
 
 /**
@@ -226,6 +242,7 @@ function executeAutoLearn(finding, options = {}) {
         result.written = writeResult.success;
         result.entry_id = writeResult.entry_id;
         result.path = writeResult.path;
+        if (writeResult.reason) result.reason = writeResult.reason;
     } catch (error) {
         result.error = error.message;
         result.written = false;
@@ -252,52 +269,41 @@ function executeAutoLearn(finding, options = {}) {
  * Write finding to appropriate memory file
  */
 function writeToMemory(finding, memoryType, root) {
-    const memoryPaths = {
-        framework: '.claude/Memory/frameworkMemory.json',
-        mais: '.claude/Memory/maisMemory.json',
-        agent: '.claude/Memory/agentMemory.json'
+    const details = finding.content_preview || finding.details || '';
+    const trigger = finding.heuristic || finding.category || 'auto_learn';
+    const evidence = {
+        session_id: finding.session_id || '',
+        script: 'mais-learn-auto',
+        heuristic: finding.heuristic || '',
+        confidence: finding.confidence || 0
     };
 
-    const memoryPath = memoryPaths[memoryType];
-    if (!memoryPath) {
-        throw new Error(`Unknown memory type: ${memoryType}`);
+    if (memoryType === 'framework') {
+        const decisionRule = `Auto-captured (${finding.category || 'auto_extracted'})`;
+        const result = writeFrameworkMemory(root, details, trigger, decisionRule, evidence, finding.structured_data || null);
+        return toWriteOutcome(result, result.entry_id, '.claude/Memory/frameworkMemory.json');
     }
 
-    const memory = loadMemory(root, memoryPath) || { entries: [] };
-    const entries = memory.entries || memory.logs || [];
+    if (memoryType === 'mais') {
+        const patternType = finding.type === 'negative' ? 'negative' : 'positive';
+        const decisionRule = `Auto-captured (${finding.category || patternType})`;
+        const result = writeMaisMemory(root, patternType, details, trigger, decisionRule, evidence);
+        return toWriteOutcome(result, result.pattern_id, '.claude/Memory/maisMemory.json');
+    }
 
-    // Generate entry
-    const timestamp = generateTimestamp();
-    const idPrefix = memoryType === 'framework' ? 'K' : (memoryType === 'mais' ? (finding.type === 'positive' ? 'P' : 'N') : 'MB');
-    const entryId = generateEntryId(idPrefix, entries.length + 1);
+    throw new Error(`Unknown memory type: ${memoryType}`);
+}
 
-    const entry = {
-        id: entryId,
-        type: finding.type || 'knowledge',
-        category: finding.category || 'auto_extracted',
-        details: finding.content_preview || finding.details || '',
-        confidence: finding.confidence,
-        structure_score: finding.structure_score,
-        structured_data: finding.structured_data || null,
-        heuristic: finding.heuristic || null,
-        timestamp: timestamp,
-        source: 'auto_learn',
-        session_id: finding.session_id || null
-    };
-
-    // Add to entries
-    entries.push(entry);
-    memory.entries = entries;
-    memory.last_updated = timestamp;
-
-    // Save
-    saveMemory(root, memoryPath, memory);
-
-    return {
-        success: true,
-        entry_id: entryId,
-        path: memoryPath
-    };
+/**
+ * @owner mais_ops_docs_one
+ * A rejected or duplicate write is not a written entry.
+ */
+function toWriteOutcome(result, entryId, memoryPath) {
+    const written = Boolean(result.success && entryId && !result.rejected && !result.duplicate);
+    const outcome = { success: written, entry_id: entryId || null, path: memoryPath };
+    if (result.rejected) outcome.reason = result.reason;
+    if (result.duplicate) outcome.reason = 'duplicate';
+    return outcome;
 }
 
 /**
@@ -518,6 +524,7 @@ module.exports = {
     shouldAutoExtract,
     executeAutoLearn,
     processFindingsBatch,
+    scoreContent,
     onTaskCompleted,
     getStats,
     resetState
