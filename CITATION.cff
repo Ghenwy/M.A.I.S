@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use MAIS+ in your work, please cite it as below."
+title: "MAIS+ Framework"
+type: software
+authors:
+  - name: "Ghenwy and the M.A.I.S+ contributors"
+repository-code: "https://github.com/Ghenwy/M.A.I.S"
+license: Apache-2.0
+version: "10.3.2"
+date-released: "2026-03-11"
+keywords:
+  - claude-code
+  - ai-agents
+  - multi-agent
+  - developer-tools
