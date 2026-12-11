@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T19:02:07.843Z",
-  "checksum": "5be2c520f5c61a432bf121d9bb493a04534022933cbe3ce8ed7abe126b8ef1eb",
+  "generated_at": "2026-12-11T19:13:39.710Z",
+  "checksum": "77d583d27ff44ebaf6425eed8bfc78c6a82d827347378ba5505892bc00222e34",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T19:02:07.831Z",
+    "updated_at": "2026-12-11T19:13:39.701Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1458,7 +1458,7 @@
           ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
@@ -1504,7 +1504,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 273
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib.js",
@@ -1537,7 +1537,7 @@
           ".claude/core/scripts/hardening/agent-grader.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/agent-grader.js",
