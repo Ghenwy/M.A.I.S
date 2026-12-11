@@ -66,6 +66,7 @@ function describeFile(filePath, name) {
   const hidden = isTrue(frontmatter['disable-model-invocation']);
   return {
     name,
+    declared_name: frontmatter.name || '',
     tokens: estimateTokens(content),
     description_chars: description.length,
     listed: !hidden,
@@ -129,7 +130,10 @@ function summarize(items, top) {
 function measure(root, top) {
   const skills = listSkills(root);
   const commands = listMarkdown(root, 'commands');
-  const agents = listMarkdown(root, 'agents');
+  // Claude Code only loads an agent file that declares `name` in its frontmatter.
+  // Supporting documents kept in the same folder are not agents and are not counted.
+  const agentFiles = listMarkdown(root, 'agents');
+  const agents = agentFiles.filter(file => file.declared_name !== '');
   const preloading = agents.filter(agent => agent.preloads_skills);
 
   const skillSummary = summarize(skills, top);

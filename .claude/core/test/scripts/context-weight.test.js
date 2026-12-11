@@ -60,6 +60,7 @@ function buildProject() {
   writeFile(root, '.claude/agents/plain.md', agentPlain);
   writeFile(root, '.claude/agents/loader.md', agentPreload);
   writeFile(root, '.claude/agents/README.md', 'index');
+  writeFile(root, '.claude/agents/plain_ext.md', '# Sidecar for plain.md, no frontmatter\n' + 'd'.repeat(4000));
   return root;
 }
 
@@ -83,6 +84,11 @@ runTest('should add listed skill and command descriptions into always_in_context
 runTest('should skip CLAUDE.md and README.md when listing commands and agents', () => {
   assertEqual(result.commands.count, 1, 'commands.count');
   assertEqual(result.agents.count, 2, 'agents.count');
+});
+
+runTest('should not count a file without agent frontmatter as an agent', () => {
+  const agentNames = result.agents.heaviest.map(agent => agent.name);
+  assertEqual(agentNames.includes('plain_ext'), false, 'sidecar listed as agent');
 });
 
 runTest('should order the heaviest items by estimated tokens', () => {
