@@ -53,4 +53,4 @@ S+=95+ ENTERPRISE | S=90+ ENTERPRISE | A=85+ PROFESSIONAL | B=80+ PROFESSIONAL |
 - Canonical FM fields: name/description/model/color/memory/background/tools/skills (8 fields only)
 
 ---
-*MAIS+ Framework v10.3.2 | Agent Eval Playbook | Verified: 2026-03-10*
+*MAIS+ Framework | Agent Eval Playbook | Verified: 2026-03-10*

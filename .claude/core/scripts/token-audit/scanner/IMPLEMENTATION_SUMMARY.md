@@ -221,4 +221,4 @@ The Parallel Context Scanner is production-ready and fully integrated with MAIS+
 
 *Implementation Date: 2025-03-09*
 *Owner: mais_tech_excell*
-*Framework: MAIS+ v10.3.2*
+*Framework: MAIS+*

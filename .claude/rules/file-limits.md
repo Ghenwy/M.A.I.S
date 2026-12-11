@@ -1,7 +1,7 @@
 ---
 description: File size limits for CLAUDE.md cascade (SOT <=200 LOC, others <=100 LOC) and rules/*.md files (base <=200 LOC, domain stubs <=75 LOC, workflow <=100 LOC)
 ---
-# File Limits Rules -- MAIS+ v10.3.2
+# File Limits Rules -- MAIS+
 
 ## CLAUDE.md Files
 - Primary SOT (.claude/CLAUDE.md): <= 200 LOC enforced. Split into cascade if exceeded.
@@ -22,4 +22,4 @@ description: File size limits for CLAUDE.md cascade (SOT <=200 LOC, others <=100
 - If a file approaches its limit: extract content to a new domain file and add reference.
 
 ---
-*MAIS+ Framework v10.3.2 | File Limits Rules | Verified: 2026-03-05*
+*MAIS+ Framework | File Limits Rules | Verified: 2026-03-05*

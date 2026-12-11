@@ -1,4 +1,4 @@
-# Quality Pipeline — MAIS+ v10.3.2
+# Quality Pipeline — MAIS+
 > Pipeline completo: CleanCode + Seguridad + QA + Contrato + Observabilidad + Performance + Resiliencia + Release.
 > Aplica a: app, API, microservicio, frontend, CLI, libreria.
 
@@ -251,4 +251,4 @@ npx jest --coverage --coverageThreshold='{"global":{"lines":40,"branches":25}}'
 ```
 
 ---
-*MAIS+ Framework v10.3.2 | Quality Pipeline | Verified: 2026-03-20*
+*MAIS+ Framework | Quality Pipeline | Verified: 2026-03-20*

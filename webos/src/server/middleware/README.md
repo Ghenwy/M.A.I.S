@@ -1,6 +1,6 @@
 # WebOS Server Middleware
 
-Production-ready Express/Node.js middleware following MAIS+ v10.3.2 patterns.
+Production-ready Express/Node.js middleware following MAIS+ patterns.
 
 ## JWT Authentication (`jwt-auth.ts`)
 

@@ -1,7 +1,7 @@
 ---
 description: Development basics for CleanCode gates (CCN <=15, function <=125 LOC, module <=650 LOC, nesting <=5), deterministic architecture/method selection (Spec-Driven, TDD, ATDD, Hexagonal, Clean), error handling, and file/path rules
 ---
-# Develop Basics Rules -- MAIS+ v10.3.2
+# Develop Basics Rules -- MAIS+
 
 ## CleanCode Gates (source: general.yaml)
 - CCN per function: <= 15 (cyclomatic complexity).
@@ -62,4 +62,4 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - The 650 LOC limit above applies ONLY to source-code files (.js/.ts/.py).
 
 ---
-*MAIS+ Framework v10.3.2 | Develop Basics Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Develop Basics Rules | Verified: 2026-03-05*

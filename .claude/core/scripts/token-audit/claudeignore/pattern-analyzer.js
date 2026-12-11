@@ -3,7 +3,7 @@
 /**
  * @owner mais_tech_excell
  * pattern-analyzer.js - Smart Pattern Detection for .claudeignore
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Purpose: Scan codebase and detect common patterns to ignore
  *

@@ -73,4 +73,4 @@ node .claude/core/test/runner.js --group=rsi-scripts --verbose
 ```
 
 ---
-*MAIS+ Framework v10.3.2 | RSI Loop Playbook | DRAFT | Created: 2026-03-10 | Status verified: 2026-12-10*
+*MAIS+ Framework | RSI Loop Playbook | DRAFT | Created: 2026-03-10 | Status verified: 2026-12-10*

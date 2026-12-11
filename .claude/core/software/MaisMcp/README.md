@@ -1,6 +1,6 @@
 # MaisMcp -- MAIS+ Framework MCP Server
 
-MCP server nativo Claude Code para MAIS+ v10.3.2. 9 tools, arquitectura hexagonal, ATDD.
+MCP server nativo Claude Code para MAIS+. 9 tools, arquitectura hexagonal, ATDD.
 
 ---
 

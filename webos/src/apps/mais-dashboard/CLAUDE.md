@@ -97,4 +97,4 @@ Tests live in `__tests__/`. They run under `jsdom`. Svelte components are **not 
 Svelte 5 with runes (`$state`, `$derived`, `$effect`, `$props`). Do not use Svelte 4 `export let` / `$:` patterns.
 
 ---
-*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*
+*MAIS+ Framework | Verified: 2026-03-24*

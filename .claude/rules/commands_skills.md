@@ -1,7 +1,7 @@
 ---
 description: Commands and skills rules for contracts (inputs/outputs/error_codes), invocation (Skill tool mandatory), output routing (<10K tokens Skill, >=10K Agent tool), evidence storage (.claude/Framework/), and simulation prohibition
 ---
-# Commands and Skills Rules -- MAIS+ v10.3.2
+# Commands and Skills Rules -- MAIS+
 
 ## Contract Requirements
 - Every command and skill: explicit inputs, outputs, and error_codes defined.
@@ -39,4 +39,4 @@ description: Commands and skills rules for contracts (inputs/outputs/error_codes
 - If skill fails: report exact error, suggest corrective action, halt.
 
 ---
-*MAIS+ Framework v10.3.2 | Commands and Skills Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Commands and Skills Rules | Verified: 2026-03-05*

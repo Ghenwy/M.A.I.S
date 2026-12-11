@@ -1,7 +1,7 @@
 ---
 description: Security rules for code prohibitions (no eval/exec/innerHTML concatenation), secrets management (settings.local.json, SEC-TOKEN-001 never expose tokens), HTTP (timeout, HTTPS, retry), TypeScript strict mode, input validation, and dependency security
 ---
-# Security Rules -- MAIS+ v10.3.2
+# Security Rules -- MAIS+
 
 ## Critical Code Prohibitions
 - NEVER use eval(), exec(), or new Function() with user-controlled input.
@@ -40,4 +40,4 @@ description: Security rules for code prohibitions (no eval/exec/innerHTML concat
 - Pin versions in lock files. Audit periodically: npm audit / pip-audit.
 
 ---
-*MAIS+ Framework v10.3.2 | Security Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Security Rules | Verified: 2026-03-05*

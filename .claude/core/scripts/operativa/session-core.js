@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Session Core - MAIS+ Framework v10.3.2
+ * Session Core - MAIS+ Framework
  *
  * Core analysis functions for session processing.
  * Extracted from session-analyzer.js for modular architecture.

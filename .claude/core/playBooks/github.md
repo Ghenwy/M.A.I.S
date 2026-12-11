@@ -1,5 +1,5 @@
 # GitHub Operations Playbook
-**MAIS+ Framework v10.3.2**
+**MAIS+ Framework**
 
 > All content verified via GitHub API v3 with live token (2026-03-06)
 
@@ -596,4 +596,4 @@ done
 
 ---
 
-*MAIS+ Framework v10.3.2 | GitHub Playbook | Last Verified: 2026-03-06*
+*MAIS+ Framework | GitHub Playbook | Last Verified: 2026-03-06*

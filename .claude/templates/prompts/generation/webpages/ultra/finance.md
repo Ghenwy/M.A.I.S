@@ -72,4 +72,4 @@ Generar 10 templates m1..m10 standalone HTML/CSS/JS(min) cubriendo PATTERNS.
 
 ---
 
-*MAIS+ Framework v10.3.2 | Ultra Template Series*
+*MAIS+ Framework | Ultra Template Series*

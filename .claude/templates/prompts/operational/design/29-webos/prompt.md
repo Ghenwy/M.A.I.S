@@ -709,4 +709,4 @@ Before finalizing architecture:
 
 ---
 
-*MAIS+ Framework v10.3.2 | 29-webos | operational/design*
+*MAIS+ Framework | 29-webos | operational/design*

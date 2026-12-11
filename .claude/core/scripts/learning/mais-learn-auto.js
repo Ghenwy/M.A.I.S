@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Auto-Learning Trigger - MAIS+ Framework v10.3.2
+ * Auto-Learning Trigger - MAIS+ Framework
  *
  * Automatically triggers /mais-learn for high-confidence structured findings.
  * Integrates with TaskCompleted event hooks.

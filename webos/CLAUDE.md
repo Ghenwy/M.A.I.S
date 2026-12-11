@@ -96,4 +96,4 @@ Path aliases (`@wm`, `@vfs`, `@ipc`, `@shell`, `@apps`, `@components`, `@service
 - `src/apps/maistack/CLAUDE.md` -- AI IDE chat (Claude OAuth, SessionManager)
 
 ---
-*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*
+*MAIS+ Framework | Verified: 2026-03-24*
