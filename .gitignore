@@ -13,6 +13,7 @@ settings.local.json
 .claude/Memory/frameworkMemory.json
 .claude/Memory/frameworkMemoryLD.json
 .claude/Memory/maisMemory.json
+.claude/Memory/maisMemoryLD.json
 .claude/Memory/*.backup.*
 .claude/Memory/executor_memory.json
 

@@ -342,6 +342,17 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.
+- Three-tier memory, read path: `maisMemory.json` has one format (`behaviors.sections`). Memory
+  search, `mws.js`, `memory-check.js`, `violation-logger.js`, `incremental-updater.js` and the
+  file `/mais_start` creates all use it; a file in the old flat format is still read. Before,
+  search and the health checks looked in the old place and saw no patterns.
+- Memory search finds entries in a memory with a single entry, indexes `details`, `trigger` and
+  `decision_rule` of `maisMemory` patterns, and rebuilds its index when a memory file changed
+  after it was built.
+- `maisMemory` no longer grows without limit: past 60 patterns the oldest are moved whole to
+  `maisMemoryLD.json`. The `identity` and `language` sections are never archived.
+- `memory-check.js` counts the entries inside the versioned envelope and the `maisMemory`
+  patterns; it reported zero for both.
 - The script registry no longer lists a test as covering a script just because the test contains
   the script's bare name (any test with the word `build` or `generate` changed the registry and
   broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads

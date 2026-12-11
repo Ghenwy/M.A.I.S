@@ -14,6 +14,7 @@ const path = require('path');
 const fs = require('fs');
 const { parseCliArgs } = require('../shared/arg-parser');
 const { readJson, writeJson, fileExists } = require('../shared/file-utils');
+const { normalizeMaisMemory } = require('../shared/memory-normalizers');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const MAIS_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Memory/maisMemory.json');
@@ -145,9 +146,10 @@ function main() {
   }
 
   // Load maisMemory
-  const memory = readJson(MAIS_MEMORY_PATH, { behaviors: { positive: [], negative: [] } });
-  if (!memory.behaviors) memory.behaviors = { positive: [], negative: [] };
-  if (!memory.behaviors.negative) memory.behaviors.negative = [];
+  // Violations go to behaviors.sections.technical.negative (single maisMemory format)
+  const storedMemory = readJson(MAIS_MEMORY_PATH, {});
+  const memory = normalizeMaisMemory(storedMemory);
+  const technicalNegatives = memory.behaviors.sections.technical.negative;
 
   const logged = [];
   const skipped = [];
@@ -160,7 +162,7 @@ function main() {
       timestamp_utc: new Date().toISOString()
     };
 
-    if (isDuplicate(memory.behaviors.negative, enriched, DEDUP_WINDOW_MS)) {
+    if (isDuplicate(technicalNegatives, enriched, DEDUP_WINDOW_MS)) {
       skipped.push({ code: finding.code, reason: 'duplicate within 24h' });
       continue;
     }
@@ -181,7 +183,7 @@ function main() {
     };
 
     if (!parsed.dryRun) {
-      memory.behaviors.negative.push(entry);
+      technicalNegatives.push(entry);
     }
 
     logged.push(entry);

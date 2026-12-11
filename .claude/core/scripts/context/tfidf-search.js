@@ -17,12 +17,19 @@
 const fs = require('fs');
 const path = require('path');
 const { readJson } = require('../shared/file-utils');
+const {
+  listAgentMemoryEntries,
+  listFrameworkMemoryEntries,
+  listMaisPatterns
+} = require('../shared/memory-normalizers');
 const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
 const CACHE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'cache');
 const INDEX_PATH = path.join(CACHE_DIR, 'tfidf-index.json');
+const MEMORY_FILE_NAMES = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
+const INDEX_VERSION = '2.0';
 
 // Configuration
 const CONFIG = {
@@ -97,8 +104,9 @@ function calculateIDF(documents) {
 
   const idf = {};
   for (const term in df) {
-    // Standard IDF formula: log(N / df)
-    idf[term] = Math.log(N / df[term]);
+    // Smoothed IDF: log(1 + N / df). The plain log(N / df) is 0 for a term
+    // present in every document, so a memory with one entry matched nothing.
+    idf[term] = Math.log(1 + N / df[term]);
   }
 
   return idf;
@@ -147,8 +155,14 @@ function extractFrameworkFields(entry) {
  */
 function extractMaisFields(entry) {
   const fields = [];
+  // Current shape (memory-writers): details / trigger / decision_rule
+  if (entry.details) fields.push(entry.details);
+  if (entry.trigger) fields.push(entry.trigger);
+  if (entry.decision_rule) fields.push(entry.decision_rule);
+  // Legacy shape: pattern / result / avoid / category
   if (entry.pattern) fields.push(entry.pattern);
   if (entry.result) fields.push(entry.result);
+  if (entry.avoid) fields.push(entry.avoid);
   if (entry.category) fields.push(entry.category);
   return fields;
 }
@@ -203,16 +217,15 @@ function loadMemoryEntries(type = null) {
     try {
       const data = readJson(filePath);
 
+      // Normalizers accept every on-disk shape (legacy flat and sectioned)
       let typeEntries = [];
       if (t === 'agent') {
-        typeEntries = data.memory_bank?.entries || [];
+        typeEntries = listAgentMemoryEntries(data);
       } else if (t === 'framework') {
-        typeEntries = data.knowledge_base?.entries || [];
+        typeEntries = listFrameworkMemoryEntries(data);
       } else if (t === 'mais') {
-        // maisMemory has positive and negative arrays
-        const positive = data.behaviors?.positive || [];
-        const negative = data.behaviors?.negative || [];
-        typeEntries = [...positive, ...negative];
+        const patterns = listMaisPatterns(data);
+        typeEntries = [...patterns.positive, ...patterns.negative];
       }
 
       for (const entry of typeEntries) {
@@ -274,7 +287,7 @@ function buildIndex() {
   }
 
   const index = {
-    version: '1.0',
+    version: INDEX_VERSION,
     created: new Date().toISOString(),
     stats: {
       documents: documents.length,
@@ -299,7 +312,7 @@ function buildIndex() {
  * @owner mais_tech_excell
  * Load existing index
  */
-function loadIndex() {
+function readIndexFile() {
   if (!fs.existsSync(INDEX_PATH)) {
     return null;
   }
@@ -309,6 +322,42 @@ function loadIndex() {
   } catch {
     return null;
   }
+}
+
+/**
+ * @owner mais_tech_excell
+ * An index is stale when a memory file changed after it was built
+ */
+function isIndexStale(index) {
+  const indexTime = new Date(index.created).getTime();
+  for (const file of MEMORY_FILE_NAMES) {
+    const filePath = path.join(MEMORY_DIR, file);
+    if (!fs.existsSync(filePath)) continue;
+    const stat = fs.statSync(filePath);
+    if (stat.mtimeMs > indexTime) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load the index for searching. Returns null when it is missing, stale or
+ * built by another index version, so callers rebuild it instead of searching old memory.
+ */
+function loadIndex() {
+  const index = readIndexFile();
+  if (!index) {
+    return null;
+  }
+  if (index.version !== INDEX_VERSION) {
+    return null;
+  }
+  if (isIndexStale(index)) {
+    return null;
+  }
+  return index;
 }
 
 /**
@@ -394,7 +443,7 @@ function search(query, index, options = {}) {
  * Get index status
  */
 function getStatus() {
-  const index = loadIndex();
+  const index = readIndexFile();
 
   if (!index) {
     return {
@@ -403,21 +452,7 @@ function getStatus() {
     };
   }
 
-  // Check if index is stale (memory files modified after index)
-  const memoryFiles = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
-  let stale = false;
-
-  for (const file of memoryFiles) {
-    const filePath = path.join(MEMORY_DIR, file);
-    if (fs.existsSync(filePath)) {
-      const stat = fs.statSync(filePath);
-      const indexTime = new Date(index.created).getTime();
-      if (stat.mtimeMs > indexTime) {
-        stale = true;
-        break;
-      }
-    }
-  }
+  const stale = isIndexStale(index);
 
   return {
     exists: true,

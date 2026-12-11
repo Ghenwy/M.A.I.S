@@ -37,6 +37,7 @@ const { listMaisPatterns } = require('../shared/memory-normalizers');
 const {
     compactMemory,
     compactFrameworkMemory,
+    compactMaisMemory,
     checkTimeBasedCompaction
 } = require('./memory-compaction');
 
@@ -316,12 +317,6 @@ function validateMaisPatternType(patternType) {
 function ensureMaisBehaviorsStructure(memory) {
     if (!memory.behaviors) memory.behaviors = { version: '2.0', sections: {} };
 
-    if (memory.behaviors.version === '1.0' && memory.behaviors.positive) {
-
-        if (!memory.behaviors.positive) memory.behaviors.positive = [];
-        if (!memory.behaviors.negative) memory.behaviors.negative = [];
-    }
-
     if (!memory.behaviors.sections) {
         memory.behaviors.sections = {
             identity: { description: 'Core identity and self-awareness patterns', positive: [], negative: [] },
@@ -384,7 +379,11 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     // IDs are unique across sections, not per section
     const allPatterns = listMaisPatterns(memory);
     const samePrefixPatterns = patternType === 'positive' ? allPatterns.positive : allPatterns.negative;
-    const entryId = nextEntryId(prefix, samePrefixPatterns);
+    // Archived patterns keep their ID, so a new one must not reuse it
+    const longTermMemory = loadMemory(root, config.longTermPath);
+    const archivedPatterns = longTermMemory?.archive?.entries || [];
+    const knownPatterns = samePrefixPatterns.concat(archivedPatterns);
+    const entryId = nextEntryId(prefix, knownPatterns);
 
     const evidenceObj = {
         user_quote: sanitizeField(evidence?.user_quote || ''),
@@ -418,8 +417,10 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     targetArray.push(pattern);
     saveMemory(root, config.memoryPath, memory);
 
+    const compactResult = compactMaisMemory(root, memory, config);
 
-    return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection };
+
+    return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection, compaction: compactResult };
 }
 
 /**

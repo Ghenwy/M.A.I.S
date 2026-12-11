@@ -23,6 +23,11 @@ const fs = require('fs');
 const path = require('path');
 const ToonManager = require(path.join(__dirname, '../toon/toon-manager.js'));
 const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
+const {
+  listAgentMemoryEntries,
+  listFrameworkMemoryEntries,
+  listMaisPatterns
+} = require(path.join(__dirname, '../shared/memory-normalizers'));
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -43,10 +48,11 @@ const SCHEMAS = {
   },
   maisMemory: {
     required: ['behaviors'],
-    entryPath: 'behaviors.positive',
-    // result is optional - not all behaviors have explicit results
-    entryFields: ['id', 'pattern'],
-    optionalFields: ['result', 'timestamp', 'context', 'source']
+    // Entries live in behaviors.sections.<name>.{positive,negative}; they are
+    // listed through the normalizer, which also accepts the legacy flat shape.
+    // Legacy entries carry "pattern" instead of "details", so only id is required.
+    entryFields: ['id'],
+    optionalFields: ['details', 'trigger', 'decision_rule', 'pattern', 'result', 'timestamp']
   },
   agentMemory: {
     required: ['memory_bank'],
@@ -55,6 +61,20 @@ const SCHEMAS = {
     optionalFields: ['metrics', 'notes', 'refs']
   }
 };
+
+function listMemoryEntries(baseName, data) {
+  if (baseName === 'agentMemory') {
+    return listAgentMemoryEntries(data);
+  }
+  if (baseName === 'frameworkMemory') {
+    return listFrameworkMemoryEntries(data);
+  }
+  if (baseName === 'maisMemory') {
+    const patterns = listMaisPatterns(data);
+    return [...patterns.positive, ...patterns.negative];
+  }
+  return [];
+}
 
 function getNestedValue(obj, path) {
   return path.split('.').reduce((acc, part) => acc && acc[part], obj);
@@ -110,15 +130,7 @@ function validateSchema(filename, data) {
   }
 
   // Get entries using nested path
-  let entries = [];
-  if (schema.entryPath) {
-    const entriesData = getNestedValue(data, schema.entryPath);
-    if (entriesData && Array.isArray(entriesData)) {
-      entries = entriesData;
-    } else if (entriesData && typeof entriesData === 'object') {
-      entries = Object.values(entriesData);
-    }
-  }
+  const entries = listMemoryEntries(baseName, data);
 
   // Check entry structure
   if (entries.length > 0) {
@@ -341,14 +353,13 @@ function getCompressionStats() {
 
     try {
       const data = readJson(filePath);
-      let entries = [];
+      const baseName = mem.name.replace('.json', '');
+      const entries = listMemoryEntries(baseName, data);
       let lastCompressed = null;
 
       if (mem.name === 'agentMemory.json') {
-        entries = data.memory_bank?.entries || [];
         lastCompressed = data.memory_bank?.last_compressed;
       } else if (mem.name === 'frameworkMemory.json') {
-        entries = data.knowledge_base?.entries || [];
         lastCompressed = data.knowledge_base?.last_compressed;
       }
 
