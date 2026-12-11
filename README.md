@@ -216,7 +216,7 @@ Learning patterns, preferences
 
 ## WebOS + Agent Lab
 
-**WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 5.6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
+**WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
 
 **Agent Lab** is the evaluation server and dashboard behind the RSI Loop. It exposes a REST + SSE API for running agent benchmarks through the `claude` CLI, shows the static scores and their history, and runs the experimental analyze-patch-re-evaluate pipeline described above.
 

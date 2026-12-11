@@ -74,6 +74,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- TypeScript 5.9 to 6.0 in `webos`, `agent-lab` and `maisrag`. `baseUrl` is deprecated in
+  TypeScript 6, so the three `tsconfig.json` drop it and write their `paths` relative to the file.
+  `agent-lab` gains `src/vite-env.d.ts`: TypeScript 6 checks side-effect imports and its three CSS
+  imports had no declaration. TypeScript 7 stays out of reach until `svelte-check` and
+  `typescript-eslint` accept it.
 - `@toon-format/toon` 2 to 4 in `.claude/core`. Version 4 writes a more compact form for keyed
   tables and quotes strings that start with `#`, and it still reads what version 2 wrote, so
   existing `.toon` caches stay valid. No code change.
