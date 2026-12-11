@@ -151,20 +151,6 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
-/** Behavioral scenario definition */
-export interface BehavioralScenario {
-  id: string;
-  domain: string;
-  name: string;
-  description: string;
-  expected_patterns: string[];
-  anti_patterns: string[];
-  scoring: {
-    weight: number;
-    pass_threshold: number;
-  };
-}
-
 /** Scenario evaluation result */
 export interface ScenarioResult {
   scenario_id: string;

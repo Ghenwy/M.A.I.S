@@ -61,8 +61,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   search for expected words in its answer. The checks are copied in only after the agent has
   finished. `benchmark-runner.js` gains `--samples <1-10>` (mean, per-sample scores and spread in
   the report), `--role propose|holdout|all` and `--agent-file <path>` to evaluate a candidate
-  agent file without installing it. First converted scenario: `back/db-query`. The old
-  word-matching scenarios keep working until they are converted.
+  agent file without installing it. The six scenarios that had a task are in this format:
+  `back/users-endpoint`, `back/db-query`, `back/auth-middleware`, `front/user-card`,
+  `qa/user-service-tests` and `qa/price-client-tests`. Where the task is to write tests, the suite
+  is scored by the planted defects it catches (`scenarios/_lib/mutation.js`): it has to pass
+  against the original module and fail against each copy with one defect.
+  Each scenario targets an agent whose role is to do that task (`mais_back_worker_one`,
+  `mais_back_worker_three`, `mais_front_worker_one`, `mais_qa_worker_one`); reviewer agents such
+  as `mais_back_worker_two` and `mais_qa_worker_two` have no scenario until one scores the review
+  itself. A check fails when the code under test never finishes or ends the process
+  (`scenarios/_lib/run-check.js`).
 
 ### Changed
 
@@ -99,6 +107,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- TypeScript 5.9 to 6.0 in `webos`, `agent-lab` and `maisrag`. `baseUrl` is deprecated in
+  TypeScript 6, so the three `tsconfig.json` drop it and write their `paths` relative to the file.
+  `agent-lab` gains `src/vite-env.d.ts`: TypeScript 6 checks side-effect imports and its three CSS
+  imports had no declaration. TypeScript 7 stays out of reach until `svelte-check` and
+  `typescript-eslint` accept it.
 - `@toon-format/toon` 2 to 4 in `.claude/core`. Version 4 writes a more compact form for keyed
   tables and quotes strings that start with `#`, and it still reads what version 2 wrote, so
   existing `.toon` caches stay valid. No code change.
@@ -411,6 +424,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Agent Lab: the old scenario format, where a scenario was a `scenario-<name>.json` file and the
+  score was the share of its `expected_patterns` found in the text of the answer. Removed with it:
+  `output-evaluator.js` (the word matcher, which also ran eslint through a shell),
+  `create-scenario.js` and `scenarios/scenarios-schema.json` (they produced and described
+  templates in that format), four scenario files that never had a task or a target agent
+  (`front/scenario-a11y-fix`, `front/scenario-state-management`, `qa/scenario-coverage-gap`,
+  `qa/scenario-mock-isolation`), the four half-filled `scenarios/custom/SCENARIO-CUSTOM-*`
+  templates and the `task-harness.js` command line. To add a scenario, copy an existing folder.
+  `rsi-eval-pipeline.js`, which matched those word patterns against the agent definition, now
+  finds no scenarios.
 - `.claude/templates/executor/tui_dashboard.md`: a design note (Python `rich`/`textual`) that
   no command or script read; the dashboard is `tui-dashboard.js`.
 - The `mais_dev_team` pipeline scripts (`.claude/core/scripts/script_dev_team/`, 7 files) and

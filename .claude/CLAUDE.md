@@ -174,7 +174,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Subproject: webos/
 
-Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). PRs target `master`.
+Vite 6 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). PRs target `master`.
 
 | CLAUDE.md | Scope |
 |-----------|-------|
