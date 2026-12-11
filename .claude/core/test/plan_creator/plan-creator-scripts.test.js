@@ -715,6 +715,67 @@ if (hasStackToCleancode && hasAgentMapper) {
 }
 
 // ============================================
+// TEST 17: Agent Mapper - frameworks and multi-domain stacks
+// ============================================
+section('TEST 17: Agent Mapper - frameworks and multi-domain stacks');
+
+function runAgentMapperStack(stack) {
+  const scriptPath = path.join(SCRIPTS_DIR, 'agent-mapper.js');
+  const stdout = execSync(
+    `node "${scriptPath}" --stack "${stack}" --output json`,
+    { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
+  );
+  return JSON.parse(stdout);
+}
+
+if (hasAgentMapper) {
+  try {
+    // [sunny] frontend + backend frameworks: one agent per domain
+    const fullStack = runAgentMapperStack('react,express');
+    const frontendAgents = fullStack.agents_by_domain ? fullStack.agents_by_domain.frontend : null;
+    const backendAgents = fullStack.agents_by_domain ? fullStack.agents_by_domain.backend : null;
+    if (fullStack.multi_domain === true && frontendAgents && backendAgents) {
+      pass(`react,express is multi-domain: ${frontendAgents.primary} + ${backendAgents.primary}`);
+    } else {
+      fail('react,express should report multi_domain with agents_by_domain for frontend and backend');
+    }
+    if (frontendAgents && frontendAgents.primary === 'mais_front_one' && backendAgents.primary === 'mais_back_one') {
+      pass('react,express maps each domain to its own Diamond');
+    } else {
+      fail('react,express should map frontend to mais_front_one and backend to mais_back_one');
+    }
+
+    // [rainy] a framework name alone must resolve its domain (it used to fall through)
+    const backendFramework = runAgentMapperStack('express,postgresql');
+    if (backendFramework.primary_agent === 'mais_back_one' && backendFramework.multi_domain !== true) {
+      pass('express,postgresql maps to mais_back_one, single domain');
+    } else {
+      fail(`express,postgresql should map to mais_back_one (got ${backendFramework.primary_agent})`);
+    }
+
+    // [rainy] a database on its own is backend work
+    const dataOnly = runAgentMapperStack('postgresql');
+    if (dataOnly.primary_agent === 'mais_back_one') {
+      pass('postgresql alone maps to mais_back_one');
+    } else {
+      fail(`postgresql alone should map to mais_back_one (got ${dataOnly.primary_agent})`);
+    }
+
+    // [crappy] three or more domains still escalate to the orchestrator
+    const wideStack = runAgentMapperStack('react,express,postgresql,aws');
+    if (wideStack.primary_agent === 'mais_cto' && wideStack.agents_by_domain === undefined) {
+      pass('react,express,postgresql,aws escalates to mais_cto');
+    } else {
+      fail(`4-domain stack should escalate to mais_cto (got ${wideStack.primary_agent})`);
+    }
+  } catch (e) {
+    fail(`Agent mapper multi-domain error: ${e.message}`);
+  }
+} else {
+  warn('TEST 17 skipped: agent-mapper.js not found');
+}
+
+// ============================================
 // SUMMARY
 // ============================================
 

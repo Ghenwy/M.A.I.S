@@ -26,9 +26,9 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | Command | Purpose | When |
 |---------|---------|------|
 | /mais_start | **Init framework** | After clone |
-| /mais_prd_gen | PRD/Specs | From requirements |
-| /mais_plan_creator | Plan | From PRD |
-| /mais_plan_creator_atdd | ATDD plan | Tests first |
+| /mais_prd_gen | PRD/Specs | Skill: `.claude/skills/mais_prd_gen/` |
+| /mais_plan_creator | Plan | Skill: `.claude/skills/mais_plan_creator/` |
+| /mais_plan_creator_atdd | ATDD plan | Skill: alias of `/mais_plan_creator --mode=atdd` |
 | /mais_executor | Execute | Implementation |
 | /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
 | /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |

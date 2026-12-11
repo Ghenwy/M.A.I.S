@@ -26,8 +26,15 @@ const STACK_ALIASES = {
   golang: 'go'
 };
 
-const FRONTEND_TECH = new Set(['react', 'react-native', 'vue', 'svelte', 'nextjs', 'javascript', 'typescript']);
-const BACKEND_TECH = new Set(['nodejs', 'python', 'go', 'java', 'dotnet', 'ruby']);
+const FRONTEND_TECH = new Set([
+  'react', 'react-native', 'vue', 'svelte', 'sveltekit', 'nextjs', 'nuxt', 'angular', 'astro',
+  'javascript', 'typescript', 'html', 'css', 'tailwind', 'vite', 'flutter'
+]);
+const BACKEND_TECH = new Set([
+  'nodejs', 'python', 'go', 'java', 'dotnet', 'ruby', 'php', 'rust',
+  'express', 'fastify', 'nestjs', 'koa', 'django', 'fastapi', 'flask',
+  'spring', 'rails', 'laravel', 'graphql', 'trpc'
+]);
 const DATA_TECH = new Set(['postgresql', 'mysql', 'mongodb', 'redis', 'sqlite']);
 const INFRA_TECH = new Set(['aws', 'gcp', 'azure', 'docker', 'kubernetes', 'terraform']);
 
@@ -85,6 +92,11 @@ function inferDomains(tokens) {
   if (tokens.some((token) => INFRA_TECH.has(token))) {
     domains.push('infra');
   }
+  const onlyData = domains.length === 1 && domains[0] === 'data';
+  if (onlyData) {
+    // A database on its own is backend work.
+    domains.unshift('backend');
+  }
   return domains;
 }
 
@@ -97,6 +109,44 @@ function buildResponse(payload, output) {
     return;
   }
   console.log(JSON.stringify(payload, null, 2));
+}
+
+/**
+ * Agents for each domain found in the stack. The data layer has no agent of its own:
+ * it belongs to backend.
+ */
+function agentsByDomain(domains) {
+  const byDomain = {};
+  for (const domain of domains) {
+    const agentDomain = domain === 'data' ? 'backend' : domain;
+    const mapped = DOMAIN_TO_AGENT[agentDomain];
+    byDomain[domain] = { primary: mapped.primary, secondary: mapped.secondary };
+  }
+  return byDomain;
+}
+
+/**
+ * A stack that spans frontend and backend is multi-domain: the plan needs one agent per
+ * subphase domain, not a single agent for everything. Returns null for a single-domain
+ * stack, which the caller resolves.
+ */
+function mapStackDomains(stackTokens, domains) {
+  const workDomains = domains.filter((domain) => domain !== 'data');
+  if (workDomains.length < 2 || domains.length >= 3) {
+    return null;
+  }
+  const byDomain = agentsByDomain(domains);
+  const leadDomain = workDomains.includes('backend') ? 'backend' : workDomains[0];
+  return {
+    valid: true,
+    source: 'stack',
+    stack: stackTokens,
+    domains,
+    multi_domain: true,
+    primary_agent: byDomain[leadDomain].primary,
+    secondary_agent: byDomain[leadDomain].secondary,
+    agents_by_domain: byDomain
+  };
 }
 
 function mapAgent(args) {
@@ -130,6 +180,10 @@ function mapAgent(args) {
 
   const stackTokens = parseStack(args.stack);
   const domains = inferDomains(stackTokens);
+  const stackResult = mapStackDomains(stackTokens, domains);
+  if (stackResult) {
+    return stackResult;
+  }
 
   if (domains.length >= 3) {
     return {

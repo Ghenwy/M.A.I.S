@@ -41,8 +41,8 @@ USER INPUT
 | PRIMARY | `{project_id}.json` | `^[a-z]+-[a-z0-9-]+-[0-9]{4}$` |
 | PATH | `.claude/Framework/commands/mais_prd_gen/` | - |
 | FORMAT | JSON | Schema: `spec_plan.json` |
-| TEMPLATE | `spec_plan.json` | `.claude/core/templates/specs/` |
-| AGENT | `mais_technical_excellence` | Architecture/Planning |
+| TEMPLATE | `spec_plan.json` | `.claude/templates/schemas/specs/` |
+| SPEC | `.claude/skills/mais_prd_gen/SKILL.md` | Runs in the main conversation |
 
 **Required Sections**:
 ```json
@@ -68,7 +68,7 @@ USER INPUT
 | INPUT | `mais_prd_gen/{project_id}.json` |
 | OUTPUT | `mais_plan_creator/{project_id}/implementation_plan.json` |
 | VALIDATION | `spec-validator.js --spec prd` |
-| AGENT | `mais_technical_excellence` |
+| SPEC | `.claude/skills/mais_plan_creator/SKILL.md` |
 
 **Input Validation Contract**:
 ```
@@ -79,14 +79,14 @@ OPTIONAL: sections [constraints, cleanCode, qa, risks, checkpoints]
 
 ---
 
-### 3. mais_plan_creator_atdd INPUT/OUTPUT
+### 3. mais_plan_creator --mode=atdd (alias: mais_plan_creator_atdd) INPUT/OUTPUT
 
 | Field | Value |
 |-------|-------|
 | INPUT | `mais_prd_gen/{project_id}.json` |
-| OUTPUT | `mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json` |
+| OUTPUT | `mais_plan_creator/{project_id}/implementation_plan_atdd.json` (plans already written under `mais_plan_creator_atdd/` are still resolved) |
 | VALIDATION | Same as plan_creator |
-| AGENT | `mais_technical_excellence` |
+| SPEC | `.claude/skills/mais_plan_creator/atdd.md` |
 
 ---
 
@@ -150,9 +150,8 @@ REQUIRED: cleanCode reference
 
 | Command | Agent | Purpose |
 |---------|-------|---------|
-| mais_prd_gen | `mais_technical_excellence` | Generates JSON PRD specs |
-| mais_plan_creator | `mais_technical_excellence` | Creates implementation plans |
-| mais_plan_creator_atdd | `mais_technical_excellence` | Creates ATDD plans |
+| mais_prd_gen | main conversation (skill) | Generates JSON PRD specs |
+| mais_plan_creator | main conversation (skill) | Creates implementation plans, traditional or ATDD |
 | mais_executor | `mais_master_orchestrator` | Executes plans |
 | mais_analyst_debug | `mais_technical_excellence` | Analyzes code |
 | mais_fixer | `mais_technical_excellence` | Fixes issues |

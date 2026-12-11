@@ -268,7 +268,7 @@ claude
 | `/mais_start` | **Framework initializer** — run after clone, health check + repair |
 | `/mais_prd_gen` | Generate PRD/Specs from requirements |
 | `/mais_plan_creator` | Create implementation plan from PRD |
-| `/mais_plan_creator_atdd` | Create ATDD plan (tests-first, Red-Green-Refactor) |
+| `/mais_plan_creator_atdd` | Same as `/mais_plan_creator --mode=atdd`: acceptance criteria and tests first (Red-Green-Refactor) |
 | `/mais_executor` | Execute plan with deterministic agent dispatch |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
