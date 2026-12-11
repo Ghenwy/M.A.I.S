@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T05:36:33.911Z",
-  "checksum": "3b916b214441787baea55d703e127f60924c3897602bf00b09904f3b1d552be3",
+  "generated_at": "2026-12-12T05:58:03.283Z",
+  "checksum": "23e99d5534f14183aa1a47e3842bee8fb135ac8368d3bc23b8285cebeb1bb38f",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T05:36:33.903Z",
+    "updated_at": "2026-12-12T05:58:03.274Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -2262,6 +2262,7 @@
           ".claude/settings.template.json"
         ],
         "tests": [
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/core/test/selfcorrection/learning-scripts.test.js",
@@ -2276,7 +2277,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/memory/incremental-updater.js",
@@ -2820,7 +2821,9 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2831,7 +2834,7 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-heuristics.js",

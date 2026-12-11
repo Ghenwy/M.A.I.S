@@ -14,6 +14,8 @@ settings.local.json
 .claude/Memory/frameworkMemoryLD.json
 .claude/Memory/maisMemory.json
 .claude/Memory/maisMemoryLD.json
+.claude/Memory/auto-learn-events.json
+.claude/Memory/metrics.json
 .claude/Memory/*.backup.*
 .claude/Memory/executor_memory.json
 

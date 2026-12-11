@@ -27,12 +27,38 @@ const {
 // Analyzer Core
 // ============================================================================
 
+const boundedPatternCache = new Map();
+
+/**
+ * @owner mais_ops_docs_one
+ * Same pattern, but it only matches whole words. The heuristics are written
+ * as bare alternations ("no", "ole", "mal"), which matched inside longer
+ * words ("another", "console", "normal") and produced false findings.
+ * Boundaries are Unicode-aware so accented Spanish words count as words.
+ */
+function toWholeWordPattern(pattern) {
+    const cached = boundedPatternCache.get(pattern);
+    if (cached) return cached;
+
+    let bounded = pattern;
+    try {
+        const flags = pattern.flags.includes('u') ? pattern.flags : `${pattern.flags}u`;
+        bounded = new RegExp(`(?<![\\p{L}\\p{N}_])(?:${pattern.source})(?![\\p{L}\\p{N}_])`, flags);
+    } catch (_error) {
+        // A pattern that is not valid in Unicode mode keeps its original form
+        bounded = pattern;
+    }
+    boundedPatternCache.set(pattern, bounded);
+    return bounded;
+}
+
 function matchPatterns(content, type, heuristics, line, lineNumber, parsed) {
     const findings = [];
 
     for (const heuristic of heuristics) {
         for (const pattern of heuristic.patterns) {
-            const match = content.match(pattern);
+            const wholeWordPattern = toWholeWordPattern(pattern);
+            const match = content.match(wholeWordPattern);
             if (!match) continue;
 
             const matchStart = match.index;
@@ -387,6 +413,7 @@ function generateModelPrompt(findings, stats) {
 }
 
 module.exports = {
+    toWholeWordPattern,
     extractContent,
     truncate,
     analyzeLine,

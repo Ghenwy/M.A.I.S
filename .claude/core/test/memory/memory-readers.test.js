@@ -254,5 +254,34 @@ function longDetails(label) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Session analyzer heuristics match whole words only
+// ---------------------------------------------------------------------------
+
+{
+  try {
+    const sessionCore = require(path.join(SCRIPTS_DIR, 'operativa/session-core'));
+    const analyze = (text) => {
+      const line = JSON.stringify({ type: 'user', message: { content: text } });
+      return sessionCore.analyzeLine(line, 1);
+    };
+
+    const neutral = analyze('Another console normal note about the controller');
+    assert(neutral.length === 0, 'analyzer finds nothing in neutral text ("no" in "another", "ole" in "console", "mal" in "normal")');
+
+    const correction = analyze('No, eso esta mal. En realidad queria otra cosa');
+    assert(correction.some((finding) => finding.heuristic === 'user_correction'), 'analyzer still detects a real user correction');
+
+    const approval = analyze('perfecto, muy bien');
+    assert(approval.some((finding) => finding.heuristic === 'user_approval'), 'analyzer still detects a real user approval');
+
+    const accented = analyze('La configuración quedó así');
+    assert(!accented.some((finding) => finding.matched_text === 'así' && finding.heuristic === 'user_correction'),
+      'analyzer treats accented words as whole words');
+  } catch (error) {
+    assert(false, `session analyzer tests threw: ${error.message}`);
+  }
+}
+
 process.stdout.write(`\nSummary: passed=${passed} failed=${failed}\n`);
 process.exit(failed === 0 ? 0 : 1);
