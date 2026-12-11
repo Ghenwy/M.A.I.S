@@ -99,6 +99,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   written by the main conversation.
 - `agent-mapper.js` (plan creator) maps to the new agents and lists one agent per domain for
   any multi-domain stack instead of sending three or more domains to `mais_cto`.
+  `secondary_agent` is now `null`: with one specialist per domain no other agent can take over
+  the same work, so `/mais_executor` stops and asks after the assigned agent fails twice.
   `pr-reviewer.js` selects `mais_reviewer`, or `mais_security` for a security-heavy change (it
   used to build names such as `mais_backend_one`, which never existed).
 - MaiStack no longer starts the Claude CLI with `--agent mais_cto`; it runs the default

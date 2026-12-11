@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T19:38:23.874Z",
-  "checksum": "3ea79e3e5888602525207488cff92f9c73dcae90576afcc01af66f3a3e3c2a29",
+  "generated_at": "2026-12-11T19:44:53.097Z",
+  "checksum": "3d922850efd39c0d26973607a36f0a0dd76a972ce2abdc85c6719f567a30c6cc",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T19:38:23.865Z",
+    "updated_at": "2026-12-11T19:44:53.088Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -272,7 +272,7 @@
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/build/context-tree-generator.js",
@@ -1193,7 +1193,7 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/github/release-utils.js",
@@ -3520,7 +3520,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 273
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/validators/frontmatter-validator.js",
@@ -4072,7 +4072,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 273
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/stack-compatibility.js",

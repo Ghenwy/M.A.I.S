@@ -38,23 +38,23 @@ const BACKEND_TECH = new Set([
 const DATA_TECH = new Set(['postgresql', 'mysql', 'mongodb', 'redis', 'sqlite']);
 const INFRA_TECH = new Set(['aws', 'gcp', 'azure', 'docker', 'kubernetes', 'terraform']);
 
-// secondary_agent is the fallback implementer the executor tries after two failures, so it
-// must be an agent that can edit: never the read-only reviewer or researcher.
+// There is one specialist per domain, so no second agent can take over the same work:
+// secondary is null. When the assigned agent fails twice the executor stops and asks.
 const DOMAIN_TO_AGENT = {
-  frontend: { primary: 'mais_frontend', secondary: 'mais_styles' },
-  backend: { primary: 'mais_backend', secondary: 'mais_tech_quality' },
-  qa: { primary: 'mais_qa', secondary: 'mais_tech_quality' },
-  security: { primary: 'mais_security', secondary: 'mais_backend' },
-  infra: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality' },
-  documentation: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality' }
+  frontend: { primary: 'mais_frontend', secondary: null },
+  backend: { primary: 'mais_backend', secondary: null },
+  qa: { primary: 'mais_qa', secondary: null },
+  security: { primary: 'mais_security', secondary: null },
+  infra: { primary: 'mais_ops_docs', secondary: null },
+  documentation: { primary: 'mais_ops_docs', secondary: null }
 };
 
 const TASK_TYPE_TO_AGENT = {
-  qa: { primary: 'mais_qa', secondary: 'mais_tech_quality', domains: ['qa'] },
-  testing: { primary: 'mais_qa', secondary: 'mais_tech_quality', domains: ['qa'] },
-  security: { primary: 'mais_security', secondary: 'mais_backend', domains: ['security'] },
-  docs: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality', domains: ['documentation'] },
-  documentation: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality', domains: ['documentation'] }
+  qa: { primary: 'mais_qa', secondary: null, domains: ['qa'] },
+  testing: { primary: 'mais_qa', secondary: null, domains: ['qa'] },
+  security: { primary: 'mais_security', secondary: null, domains: ['security'] },
+  docs: { primary: 'mais_ops_docs', secondary: null, domains: ['documentation'] },
+  documentation: { primary: 'mais_ops_docs', secondary: null, domains: ['documentation'] }
 };
 
 function printUsage() {
@@ -195,7 +195,7 @@ function mapAgent(args) {
       domains,
       multi_domain: false,
       primary_agent: 'mais_backend',
-      secondary_agent: domains.includes('data') ? 'mais_tech_quality' : null
+      secondary_agent: null
     };
   }
 
@@ -207,7 +207,7 @@ function mapAgent(args) {
       domains,
       multi_domain: false,
       primary_agent: 'mais_frontend',
-      secondary_agent: 'mais_styles'
+      secondary_agent: null
     };
   }
 
@@ -219,7 +219,7 @@ function mapAgent(args) {
       domains,
       multi_domain: false,
       primary_agent: 'mais_ops_docs',
-      secondary_agent: 'mais_tech_quality'
+      secondary_agent: null
     };
   }
 

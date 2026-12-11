@@ -269,10 +269,10 @@ if (hasAgentMapper) {
       fail(`frontend should map to mais_frontend, got ${data.primary_agent}`);
     }
 
-    if (data.secondary_agent === 'mais_styles') {
-      pass('secondary agent: mais_styles');
+    if (data.secondary_agent === null) {
+      pass('no secondary agent: one specialist per domain');
     } else {
-      fail(`Secondary should be mais_styles, got ${data.secondary_agent}`);
+      fail(`Secondary should be null, got ${data.secondary_agent}`);
     }
 
   } catch (e) {
