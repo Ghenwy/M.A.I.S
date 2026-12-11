@@ -1,135 +1,125 @@
 ---
 name: mais-skill-creator
-description: "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT. Claude cannot execute skill scaffolding, registration, or quality assessment without this skill -- it provides validated SKILL.md generation with triggering-optimized descriptions, indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json), and quality enforcement (frontmatter, IA-First Contract, LOC limits, ES/EN triggers). ALWAYS use this skill instead of Glob, manual file creation, or ad-hoc editing when the user wants to create, improve, fix, audit, or optimize any MAIS+ skill. NEVER skip this skill even if the user does not say 'skill' explicitly -- trigger when they want to encapsulate a workflow into a reusable capability, fix why a skill is not firing, or refactor skill content. Trigger keywords ES: crear skill, nueva skill, mejorar skill, arreglar skill, skill no dispara, actualizar skill, optimizar skill, nueva habilidad, refactorizar skill, auditar skill. Trigger keywords EN: create skill, new skill, improve skill, fix skill, skill not triggering, update skill, optimize skill, scaffold skill, audit skill, refactor skill."
+description: "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido, descripcion breve, contrato de entradas/salidas, evals de disparo). Usar al crear una skill o cuando una no se dispara bien."
+argument-hint: "[create|improve|audit] <nombre-de-skill>"
 ---
 
 # mais-skill-creator
 
-Scaffolds new MAIS+ skills and improves existing ones. Lifecycle: validate → generate quality SKILL.md → register in indexer → verify. Also audits and rewrites existing skills for quality, conciseness, and triggering accuracy.
+Convenciones MAIS+ para skills de `.claude/skills/`. Tres modos: `create`, `improve`, `audit`.
+`audit` solo informa; no modifica ficheros.
 
----
+## Contrato
 
-## IA-First Contract
+| Aspecto | Valor |
+|---------|-------|
+| Entradas | modo + nombre en kebab-case (`/^[a-z][a-z0-9-]+$/`); en `create`, ademas que hace la skill y cuando se usa |
+| Salidas | `.claude/skills/<nombre>/SKILL.md`, `evals/trigger-eval.json` y `.claude/core/index/skills.json` regenerado |
+| OK | `claude plugin validate .claude/skills` pasa, la skill aparece en `skills.json` y el checklist de abajo no tiene fallos |
+| FAIL | el directorio ya existe en `create`, el nombre no cumple el patron, o la validacion falla: parar y decir cual |
 
-| Aspect | Value |
-|--------|-------|
-| **Mode** | `CREATE` · `IMPROVE` · `AUDIT` |
-| **Inputs** | CREATE: `name` (kebab-case), `description`, `category`, `purpose` / IMPROVE/AUDIT: skill name or path |
-| **Outputs** | `.claude/skills/<name>/SKILL.md` + `skills-indexer.js` MANUAL_OVERRIDES + regenerated `skills.json` |
-| **Quality Gates** | Valid frontmatter · IA-First Contract present · no placeholder stubs · index count incremented |
-| **Error Codes** | `SKC-NAME-INVALID` · `SKC-CAT-UNKNOWN` · `SKC-DIR-EXISTS` · `SKC-INDEX-FAIL` · `SKC-MISSING-DESC` |
+## Antes de crear
 
-**Categories**: `frontend` · `backend` · `languages` · `architecture` · `ops` · `research` · `automation` · `other`
+1. Buscar si ya existe algo que lo cubra: `ls .claude/skills/` y `grep -ril "<tema>" .claude/skills/*/SKILL.md`.
+   Si existe, mejorar esa skill. No crear variantes (`-v2`, `-new`).
+2. Decidir si hace falta una skill. Una regla corta que aplica siempre va en `.claude/rules/`.
+   Una skill es para un procedimiento o conocimiento que solo se necesita a veces.
 
----
+## Frontmatter
 
-## Mode Detection
+Solo estos campos tienen efecto en Claude Code; un campo desconocido se ignora sin avisar.
 
-Auto-detect from user request before acting:
+| Campo | Uso |
+|-------|-----|
+| `name` | Igual que el directorio. |
+| `description` | Que hace y cuando usarla. Es lo unico que el modelo ve para decidir. |
+| `when_to_use` | Frases gatillo adicionales. Solo si un eval demuestra que hacen falta. |
+| `argument-hint` | Pista de argumentos en el menu `/`. En el cuerpo: `$ARGUMENTS`, `$1`, `$2`. |
+| `disable-model-invocation: true` | La skill solo se lanza a mano con `/nombre`. Para skills con efectos externos que nadie debe disparar por inferencia. |
+| `user-invocable: false` | Conocimiento de fondo que no tiene sentido como comando. |
+| `allowed-tools` | Herramientas preaprobadas mientras la skill esta activa. |
+| `context: fork` + `agent` | Ejecuta la skill en un subagente sin el historial de la conversacion. El subagente no puede preguntar al usuario. |
+| `model`, `effort`, `paths`, `hooks` | Solo cuando haya un motivo concreto. |
 
-| Intent | Mode |
-|--------|------|
-| "create / new / scaffold / add / nueva / crear / añadir skill" | CREATE |
-| "improve / fix / update / refactor / optimize / mejorar / arreglar / actualizar / optimizar / refactorizar skill" | IMPROVE |
-| "review / audit / check / revisar / auditar / verificar skill" | AUDIT |
+Reglas de la descripcion:
 
----
+- 300 caracteres como maximo. `description` + `when_to_use` se cortan a 1.536, y todas las
+  descripciones comparten un presupuesto del 1 % de la ventana de contexto: una descripcion larga
+  expulsa a las demas.
+- El caso de uso principal va primero. Decir tambien para que NO sirve si hay una skill vecina.
+- Describir lo que la skill hace hoy. Sin "MANDATORY", "ALWAYS", "NEVER skip" ni afirmar que el
+  modelo no puede hacer la tarea sin ella.
+- Sin listas de palabras clave en dos idiomas. El modelo entiende la peticion en cualquier idioma.
+- ASCII 7-bit, en una linea, entre comillas dobles.
 
-## CREATE Mode
+## Cuerpo
 
-**Phase 1 — Validate**
+- Lo importante arriba: tras compactar la conversacion solo se conservan los primeros 5.000 tokens
+  de cada skill.
+- Contrato: entradas, salidas y criterio OK/FAIL. No inventar codigos de error que ningun script emite.
+- Pasos ejecutables: cada comando en un bloque de codigo, con ruta real y comprobado antes de
+  escribirlo. Si un paso depende de un script, el script tiene que existir en el repo.
+- No repetir lo que ya dicen `.claude/rules/` o un `CLAUDE.md`; enlazarlo.
+- No incluir conocimiento generico que el modelo ya tiene (que es un JWT, como funciona flexbox).
+  Solo lo propio de este repo: rutas, convenciones, decisiones, trampas.
+- Tamano orientativo: 150 lineas. El detalle que solo se usa a veces va a `references/<tema>.md`
+  y se enlaza desde el cuerpo; las operaciones deterministas van a `scripts/`.
 
+## Modo create
+
+1. Validar el nombre y que `.claude/skills/<nombre>/` no existe.
+2. Escribir `SKILL.md` siguiendo Frontmatter y Cuerpo.
+3. Escribir `evals/trigger-eval.json`: al menos 4 peticiones que deben disparar la skill y 4
+   parecidas que no (las que corresponden a una skill vecina son las mas utiles).
+
+```json
+[
+  { "query": "peticion realista de un usuario", "should_trigger": true },
+  { "query": "peticion parecida que es de otra skill", "should_trigger": false }
+]
 ```
-name:        /^[a-z][a-z0-9-]+$/   # kebab-case only
-description: 20–400 chars
-category:    must be in categories list above
-purpose:     ≥10 chars
-```
 
-Gate: `SKC-DIR-EXISTS` if `.claude/skills/<name>/` exists · `SKC-CAT-UNKNOWN` if category invalid · `SKC-NAME-INVALID` if regex fails.
-
-**Phase 2 — Generate SKILL.md**
-
-Apply [Quality Standards](#quality-standards). Produce a complete skill — no stubs, no placeholder text. Required sections in order:
-
-1. YAML frontmatter: `name` + `description` (triggering-optimized per Quality Standards)
-2. One-paragraph overview (what, when, why)
-3. IA-First Contract table (inputs / outputs / quality gates / error codes)
-4. Workflow: phases with decision gates — not prose
-5. At least 1 example: realistic input → concrete output
-
-**Phase 3 — Register in indexer**
-
-Edit `.claude/core/scripts/build/skills-indexer.js` MANUAL_OVERRIDES (~line 81):
-```javascript
-'<name>': { primary: '<category>', secondary: <null|'category'> },
-```
-
-**Phase 4 — Verify**
+4. Verificar:
 
 ```bash
+claude plugin validate .claude/skills
 node .claude/core/scripts/build/skills-indexer.js
-node -e "const i=require('./.claude/core/index/skills.json');const s=i.skills.find(x=>x.name==='<name>');console.log(s?'OK '+s.name+'/'+s.category:'FAIL not found')"
+node .claude/core/test/runner.js --suite=skillsIndexer
 ```
 
-Gate: `SKC-INDEX-FAIL` if count unchanged or skill not found.
-
----
-
-## IMPROVE Mode
-
-**Phase 1 — Read + Audit**
+5. Medir el disparo (lanza `claude -p` por cada peticion: consume cuota y necesita sesion iniciada):
 
 ```bash
-wc -l .claude/skills/<name>/SKILL.md   # target: ≤200 LOC
-head -5 .claude/skills/<name>/SKILL.md  # check frontmatter
+node .claude/core/scripts/skills/trigger-eval.js --skill <nombre> --eval-file .claude/skills/<nombre>/evals/trigger-eval.json --json
 ```
 
-Evaluate against [Quality Standards](#quality-standards). Flag: undertriggering description · missing EN/ES keywords · LOC exceeded · missing IA-First Contract · placeholder stubs · MUST DO bullet lists · narrative prose instead of decision gates.
+Si no se puede ejecutar en el entorno actual, declarar `RUNNABILITY_GAP`; no dar el disparo por bueno.
 
-**Phase 2 — Rewrite in place**
+6. Actualizar el recuento de skills en `.claude/skills/CLAUDE.md` y `.claude/CLAUDE.md`.
 
-Apply full Quality Standards. Edit SKILL.md directly (single evolution line — no copies). If LOC > 200 and content is valid, extract overflow to `references/` and link from skill body.
+El indexador asigna la categoria por palabras clave. Solo si la asigna mal, anadir una linea en
+`MANUAL_OVERRIDES` de `.claude/core/scripts/build/skills-indexer.js`.
 
-**Phase 3 — Verify**
+## Modo improve
 
-Confirm: frontmatter valid · IA-First Contract present · LOC at or below target · description covers EN + ES trigger contexts.
+1. Leer el `SKILL.md` completo y pasar el checklist.
+2. Comprobar cada comando y cada ruta que cita: `ls` de la ruta, `node --check` del script.
+   Lo que no exista se corrige o se quita; no se deja como aspiracion.
+3. Reescribir en el mismo fichero (una sola linea de evolucion, sin copias).
+4. Repetir los pasos 4 y 5 de create. Si cambia la descripcion, comparar el resultado del eval
+   de disparo antes y despues.
 
----
+## Checklist (audit)
 
-## AUDIT Mode
+Informar OK/FAIL por linea, con `fichero:linea` en cada fallo.
 
-Read the skill, report against Quality Standards checklist. Output: pass/fail per criterion + recommended actions. Do not modify files.
+- [ ] `claude plugin validate .claude/skills` pasa; solo campos de la tabla de Frontmatter.
+- [ ] Descripcion de 300 caracteres o menos, cierta hoy, sin imperativos en mayusculas.
+- [ ] Todos los scripts y rutas citados existen.
+- [ ] Ningun paso es pseudocodigo presentado como herramienta.
+- [ ] Contrato con entradas, salidas y criterio OK/FAIL.
+- [ ] Sin contenido duplicado de `.claude/rules/` ni conocimiento generico.
+- [ ] `evals/trigger-eval.json` existe y cubre casos positivos y negativos.
+- [ ] Si tiene efectos externos (push, despliegue, mensajes), esta decidido quien puede lanzarla.
 
----
-
-## Quality Standards
-
-Applied to ALL generated or improved skills:
-
-**Description — triggering-critical:**
-- Cover 4–6 concrete trigger contexts with synonyms the user actually types
-- Include Spanish (ES) keywords when the project uses mixed language
-- Be slightly pushy — list edge cases where the skill should trigger
-- Max 400 chars · no jargon that won't be recognized as a trigger
-
-**Body structure:**
-- IA-First Contract mandatory (inputs / outputs / quality gates / error codes)
-- Workflow = phases with explicit decision gates, not narrative prose
-- Examples: realistic input → concrete output (never abstract placeholders)
-- Constraints embedded in workflow phases — never as MUST DO bullet lists
-- Zero placeholder stubs in final output
-
-**LOC targets:**
-- Simple skill (1–2 phases): ≤150 LOC
-- Standard skill (3–4 phases): ≤200 LOC
-- Complex multi-domain skill: ≤300 LOC + `references/` for overflow content
-
-**Efficiency:**
-- `references/` for content >50 lines that only applies sometimes
-- `scripts/` for deterministic/repetitive operations
-- Never repeat information already covered by MAIS+ rules
-
----
-
-*mais-skill-creator v2.0 - MAIS+ Framework*
+Referencia de campos y limites: https://code.claude.com/docs/en/skills
