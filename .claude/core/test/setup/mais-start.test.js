@@ -36,7 +36,12 @@ if (fs.existsSync(MAIS_START_PATH)) {
 // TEST 2: Source code reads -- GH-020 regression
 // -------------------------------------------------------
 
-const source = fs.readFileSync(MAIS_START_PATH, 'utf8');
+// The installer steps were moved out of mais-start.js into mais-installer.js, which mixes
+// them into the initializer. Source checks read both files.
+const MAIS_INSTALLER_PATH = path.join(path.dirname(MAIS_START_PATH), 'mais-installer.js');
+const startSource = fs.readFileSync(MAIS_START_PATH, 'utf8');
+const installerSource = fs.readFileSync(MAIS_INSTALLER_PATH, 'utf8');
+const source = `${startSource}\n${installerSource}`;
 
 // 2a: FRAMEWORK_DEPS_DIR must be defined
 if (source.includes('FRAMEWORK_DEPS_DIR')) {
@@ -46,7 +51,7 @@ if (source.includes('FRAMEWORK_DEPS_DIR')) {
 }
 
 // 2b: ensureNpmDependencies must NOT use cwd: PROJECT_ROOT
-const ensureNpmBlock = source.match(/ensureNpmDependencies\(\)\s*\{[\s\S]*?^\s{2}\}/m);
+const ensureNpmBlock = installerSource.match(/function ensureNpmDependencies\(\)\s*\{[\s\S]*?^\s{2}\};/m);
 if (ensureNpmBlock) {
   const block = ensureNpmBlock[0];
 
@@ -62,11 +67,14 @@ if (ensureNpmBlock) {
     fail('ensureNpmDependencies does not use FRAMEWORK_DEPS_DIR as cwd');
   }
 
-  const bareInstallPattern = /execSync\(\s*['"]npm install['"]\s*,/;
-  if (!bareInstallPattern.test(block)) {
-    pass('ensureNpmDependencies installs specific packages (no bare npm install)');
+  // The install runs inside FRAMEWORK_DEPS_DIR against its committed package.json, so a
+  // plain `npm install` there is correct. What must never happen is an install with a
+  // package name appended, which would rewrite that package.json.
+  const installWithPackagePattern = /execSync\(\s*[`'"]npm install\s+[^-\s]/;
+  if (!installWithPackagePattern.test(block)) {
+    pass('ensureNpmDependencies installs from the committed package.json only');
   } else {
-    fail('ensureNpmDependencies runs bare npm install -- should install specific packages only');
+    fail('ensureNpmDependencies installs named packages -- it would rewrite package.json');
   }
 
   if (block.includes('mais-framework-deps') || block.includes('package.json')) {
@@ -110,16 +118,19 @@ const gitignorePath = path.join(PROJECT_ROOT, '.gitignore');
 if (fs.existsSync(gitignorePath)) {
   const gitignore = fs.readFileSync(gitignorePath, 'utf8');
 
-  if (gitignore.includes('.claude/core/package.json')) {
-    pass('.gitignore excludes .claude/core/package.json');
+  // .claude/core/package.json is committed source (the installer fails with START-NPM-003
+  // when it is missing), so .gitignore must not exclude it. Only node_modules is ignored.
+  const gitignoreLines = gitignore.split(/\r?\n/).map(line => line.trim());
+  if (!gitignoreLines.includes('.claude/core/package.json')) {
+    pass('.gitignore does not exclude .claude/core/package.json');
   } else {
-    fail('.gitignore missing .claude/core/package.json exclusion');
+    fail('.gitignore excludes .claude/core/package.json, which the installer requires');
   }
 
-  if (gitignore.includes('.claude/core/package-lock.json')) {
-    pass('.gitignore excludes .claude/core/package-lock.json');
+  if (gitignoreLines.some(line => line === 'node_modules' || line === 'node_modules/')) {
+    pass('.gitignore excludes node_modules');
   } else {
-    fail('.gitignore missing .claude/core/package-lock.json exclusion');
+    fail('.gitignore does not exclude node_modules');
   }
 } else {
   fail('.gitignore not found');

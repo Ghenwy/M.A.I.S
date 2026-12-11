@@ -281,6 +281,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
   runner executed.
+- `.claude/agents/front_master_ext.md`, a sidecar document without agent frontmatter that
+  nothing referenced. Claude Code treats every `.md` in that folder as an agent definition.
 - The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
   carries its delivery gate: install, build, start and tests must run with evidence before a
   council that wrote code can end as done. The command file did not contain the debate it

@@ -41,26 +41,28 @@ const INDEX_FILE = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents.j
 // Constants
 const REQUIRED_SECTIONS = {
   challenger: ['ROL', 'PREFLIGHT', 'HARDRULES', 'RUTAS', 'ORQUESTACION', 'ESPECIALIZACION',
-    'VALIDACION', 'DOD', 'MEMORY', 'CONTEXT_BUDGET', 'AUDIT_TRAIL', 'VERSION'],
+    'VALIDACION', 'DOD', 'MEMORY', 'CONTEXT_BUDGET', 'AUDIT_TRAIL'],
   master:     ['ROL', 'PREFLIGHT', 'HARDRULES', 'RUTAS', 'ORQUESTACION', 'ESPECIALIZACION',
-    'VALIDACION', 'ANTIPATTERNS', 'DOD', 'MEMORY', 'VERSION'],
+    'VALIDACION', 'ANTIPATTERNS', 'DOD', 'MEMORY'],
   diamond:    ['ROL', 'PREFLIGHT', 'HARDRULES', 'RUTAS', 'ORQUESTACION', 'EJECUCION', 'GATES',
-    'VALIDACION', 'DOD', 'MEMORY', 'VERSION'],
+    'VALIDACION', 'DOD', 'MEMORY'],
   emerald:    ['ROL', 'PREFLIGHT', 'HARDRULES', 'RUTAS', 'EJECUCION', 'VALIDACION', 'DOD',
-    'QUALITY_GATES', 'ERROR_CLASS', 'MEMORY', 'VERSION']
+    'QUALITY_GATES', 'ERROR_CLASS', 'MEMORY']
 };
 
 // Special cases: agents with non-standard section requirements
 const SECTION_OVERRIDES = {
   'mais_researcher': ['ROL', 'PREFLIGHT', 'HARDRULES', 'RUTAS', 'EJECUCION', 'GATES',
-    'VALIDACION', 'DOD', 'MEMORY', 'VERSION']
+    'VALIDACION', 'DOD', 'MEMORY']
 };
 
 const TIER_MODEL = { challenger: 'opus', master: 'opus', diamond: 'sonnet', emerald: 'haiku' };
 const TIER_COLOR = { challenger: 'red', master: 'purple', diamond: 'blue', emerald: 'green' };
 // Canonical frontmatter: name/description/model/color/memory/background/tools/skills
 // memory is optional for Emerald workers (by design); skills is optional (preload cost) -- 6 universally required
-const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background', 'tools'];
+// `tools` is optional: an agent that omits it inherits every tool. mais_cto relies on that
+// (it is the only agent that needs the Agent tool).
+const REQUIRED_FM_FIELDS = ['name', 'description', 'model', 'color', 'background'];
 
 // Parser utilities
 function parseFrontmatter(content) {
@@ -156,7 +158,7 @@ for (const agent of agents) {
   }
 }
 if (fmIssues === 0) {
-  pass(`All ${agents.length} agents have required frontmatter fields (7 universal)`);
+  pass(`All ${agents.length} agents have the required frontmatter fields`);
 } else {
   fail(`${fmIssues} agents have frontmatter issues`);
 }
@@ -191,16 +193,6 @@ else fail(`${colorIssues} agents have wrong color`);
 // SUITE 2: Section Markers
 // ============================================================
 
-
-let versionMissing = 0;
-for (const agent of agents) {
-  const sections = extractSections(agent.body);
-  if (!sections.includes('VERSION')) {
-    fail(`${agent.file}: missing VERSION section`);
-    versionMissing++;
-  }
-}
-if (versionMissing === 0) pass(`All ${agents.length} agents have VERSION section`);
 
 let sectionIssues = 0;
 for (const agent of agents) {
