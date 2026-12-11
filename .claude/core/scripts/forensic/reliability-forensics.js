@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const { getProjectRoot } = require('../shared/project-root');
+const { getFrameworkVersion } = require('../shared/framework-version');
 
 const PROJECT_ROOT = getProjectRoot();
 
@@ -19,7 +20,7 @@ function runReliabilityForensics() {
 
   const audit = {
     timestamp: new Date().toISOString(),
-    framework_version: '10.3.2',
+    framework_version: getFrameworkVersion(PROJECT_ROOT),
     project_root: PROJECT_ROOT,
     summary: {
       health_endpoints: 0,

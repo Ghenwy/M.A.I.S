@@ -113,23 +113,6 @@ if (skipHooksTests) {
       fail('pattern-extractor.js not in PreCompact hooks');
     }
 
-    // Find memory-sync command
-    const memorySyncHook = allCommands.find(h =>
-      h.command && h.command.includes('memory-sync')
-    );
-
-    if (memorySyncHook) {
-      pass('memory-sync.js in PreCompact hooks');
-
-      if (memorySyncHook.command.includes('--auto')) {
-        pass('--auto flag present');
-      } else {
-        fail('--auto flag missing in memory-sync hook');
-      }
-    } else {
-      fail('memory-sync.js not in PreCompact hooks');
-    }
-
     // Check RESEARCH-06 comment
     const hasResearchComment = allCommands.some(h =>
       h.comment && h.comment.includes('RESEARCH-06')
@@ -158,28 +141,6 @@ if (skipHooksTests) {
 
     const allCommands = sessionEndHooks.flatMap(h => h.hooks || []);
 
-    // Find scheduled-metrics command
-    const scheduledMetricsHook = allCommands.find(h =>
-      h.command && h.command.includes('scheduled-metrics')
-    );
-
-    if (scheduledMetricsHook) {
-      pass('scheduled-metrics.js in SessionEnd hooks');
-    } else {
-      fail('scheduled-metrics.js not in SessionEnd hooks');
-    }
-
-    // Find alert command
-    const alertHook = allCommands.find(h =>
-      h.command && h.command.includes('--alert')
-    );
-
-    if (alertHook) {
-      pass('--alert flag in SessionEnd hooks');
-    } else {
-      warn('--alert flag may be missing');
-    }
-
     // Check that existing hooks are preserved
     const hasIncrementalUpdater = allCommands.some(h =>
       h.command && h.command.includes('incremental-updater')
@@ -205,97 +166,11 @@ if (skipHooksTests) {
   fail('SessionEnd hooks not defined');
 }
 
-// Test 4: scheduled-metrics.js script exists
-
-const scheduledMetricsPath = path.join(SCRIPTS_DIR, 'metrics/scheduled-metrics.js');
-if (fs.existsSync(scheduledMetricsPath)) {
-  pass('scheduled-metrics.js exists');
-
-  const content = fs.readFileSync(scheduledMetricsPath, 'utf8');
-
-  // Check shebang
-  if (content.startsWith('#!/usr/bin/env node')) {
-    pass('Has proper shebang');
-  } else {
-    fail('Missing shebang');
-  }
-
-  // Check required functions
-  const requiredFunctions = ['loadMetrics', 'calculateAggregateMetrics', 'generateDashboard', 'checkAlerts'];
-  for (const fn of requiredFunctions) {
-    if (content.includes(`function ${fn}`)) {
-      pass(`Function ${fn} defined`);
-    } else {
-      fail(`Function ${fn} missing`);
-    }
-  }
-
-  // Check CLI flags
-  const requiredFlags = ['--schedule', '--weekly', '--alert', '--verbose'];
-  for (const flag of requiredFlags) {
-    if (content.includes(flag)) {
-      pass(`Flag ${flag} supported`);
-    } else {
-      warn(`Flag ${flag} may be missing`);
-    }
-  }
-} else {
-  fail('scheduled-metrics.js not found');
-}
-
-// Test 5: scheduled-metrics.js execution (daily)
-
-try {
-  const output = execSync(`node "${scheduledMetricsPath}" --verbose 2>&1`, {
-    encoding: 'utf8',
-    timeout: 15000,
-    cwd: path.dirname(scheduledMetricsPath)
-  });
-
-  if (output.includes('DASHBOARD') || output.includes('METRICS')) {
-    pass('Daily metrics executes successfully');
-  } else {
-    warn('Daily metrics output unexpected');
-  }
-
-  if (output.includes('Sessions') || output.includes('sessions')) {
-    pass('Reports session count');
-  } else {
-    warn('Missing session count in output');
-  }
-} catch (e) {
-  fail(`Daily metrics failed: ${e.message}`);
-}
-
-// Test 6: scheduled-metrics.js --alert execution
-
-try {
-  const output = execSync(`node "${scheduledMetricsPath}" --alert 2>&1`, {
-    encoding: 'utf8',
-    timeout: 15000,
-    cwd: path.dirname(scheduledMetricsPath)
-  });
-
-  if (output.includes('ALERTS') || output.includes('alert') || output.includes('acceptable')) {
-    pass('Alert check executes successfully');
-  } else {
-    warn('Alert check output unexpected');
-  }
-} catch (e) {
-  // Exit code 1 means alerts triggered, which is valid
-  if (e.status === 1 && e.stdout) {
-    pass('Alert check works (alerts may be triggered)');
-  } else {
-    fail(`Alert check failed: ${e.message}`);
-  }
-}
-
 // Test 7: Hook commands are executable
 
 const hookScripts = [
   { name: 'pattern-extractor.js', path: path.join(SCRIPTS_DIR, 'learning/pattern-extractor.js') },
-  { name: 'memory-sync.js', path: path.join(SCRIPTS_DIR, 'learning/memory-sync.js') },
-  { name: 'scheduled-metrics.js', path: path.join(SCRIPTS_DIR, 'metrics/scheduled-metrics.js') }
+  { name: 'memory-sync.js', path: path.join(SCRIPTS_DIR, 'learning/memory-sync.js') }
 ];
 
 for (const script of hookScripts) {

@@ -57,6 +57,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One reader for the framework version, `shared/framework-version.js`, which takes it from the
+  header of `.claude/CLAUDE.md`. It replaces three copies of the same function in the preflight
+  scripts and the hard-coded `10.3.2` in the forensic reports, the session-start notification, the
+  test report and the style guide generator.
 - `js-yaml` 4 to 5 in `.claude/core` and `maisrag`. Version 5 has no default export, so the RAG
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
@@ -144,6 +148,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Preflight scripts print their result again: `ucp.js`, `memory-check.js`, `preflight-cert.js`,
+  `preflight-escalate.js` and `validation/gate-runner.js` ran and exited 0 without writing anything,
+  because a clean-up in March replaced their `console.log` lines with blank lines.
+- 19 failing checks in six framework test suites that the runner reported as passed (the files
+  always exit 0). Eight were the silent preflight scripts and one the silent gate runner; ten
+  checked scripts and hooks removed months ago, or a field `pipeline-init.js` never writes.
+- `ucp.js --print` shows the framework version again (it was dropped by mistake together with the
+  version footers).
 - WebOS Redis client ignored `REDIS_HOST`, `REDIS_PORT` and `REDIS_DB` (and the same values passed
   in code): the options went in the wrong place and every client connected to `localhost:6379`,
   database 0. They are now passed as `socket.host`, `socket.port` and `database`.

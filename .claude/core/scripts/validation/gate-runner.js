@@ -409,22 +409,22 @@ async function run(params) {
   const gates = loadGates(params.plan);
 
   if (gates.length === 0) {
-
+    console.log('No gates found in plan');
     return EXIT.SUCCESS;
   }
 
-
-
-
-
-
+  console.log(`MAIS+ Gate Runner`);
+  console.log(`=================`);
+  console.log(`Plan: ${params.plan}`);
+  console.log(`Gates: ${gates.length}`);
+  console.log('');
 
   const workingDir = path.dirname(path.resolve(params.plan));
   const results = [];
 
   for (const gate of gates) {
-
-
+    console.log(`\n[${results.length + 1}/${gates.length}] GATE_${gate.name}`);
+    console.log(`  Command: ${gate.command || '(none)'}`);
 
     const result = executeGate(gate);
     results.push(result);
@@ -436,25 +436,25 @@ async function run(params) {
       SKIPPED: '[SKIP]'
     };
 
-
+    console.log(`  Status: ${icons[result.status]} (${result.duration_ms}ms)`);
 
     if (result.error) {
-
+      console.log(`  Error: ${result.error}`);
     }
 
     if (result.validation && !result.validation.valid) {
-
+      console.log(`  Validation: ${result.validation.failedCondition.field} ${result.validation.failedCondition.operator} ${result.validation.failedCondition.value} (got: ${result.validation.actualValue})`);
     }
 
     if (gate.artifacts.length > 0) {
-
+      console.log(`  Artifacts:`);
       for (const a of checkArtifacts(gate, workingDir)) {
-
+        console.log(`    ${a.exists ? '[OK]' : '[MISSING]'} ${a.path} (${a.type})`);
       }
     }
 
     if ((result.status === 'FAIL' || result.status === 'ENV_ERROR') && !params.continue) {
-
+      console.log('\nStopped. Use --continue to run all gates.');
       return result.status === 'FAIL' ? EXIT.FAILURE : EXIT.ENV_ERROR;
     }
   }
@@ -468,12 +468,12 @@ async function run(params) {
     return acc;
   }, { pass: 0, fail: 0, env: 0, skip: 0 });
 
-
-
-
-
-
-
+  console.log('\n=== SUMMARY ===');
+  console.log(`Total: ${results.length}`);
+  console.log(`[PASS] Passed: ${summary.pass}`);
+  console.log(`[FAIL] Failed: ${summary.fail}`);
+  console.log(`[ENV_ERROR] Env Error: ${summary.env}`);
+  console.log(`[SKIP] Skipped: ${summary.skip}`);
 
   return summary.fail > 0 ? EXIT.FAILURE : (summary.env > 0 ? EXIT.ENV_ERROR : EXIT.SUCCESS);
 }

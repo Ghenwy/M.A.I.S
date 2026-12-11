@@ -195,9 +195,9 @@ function main() {
   const report = checkHealth();
 
   if (args.includes('--json')) {
-
+    console.log(JSON.stringify(report, null, 2));
   } else {
-
+    console.log(formatOutput(report, showFixes));
   }
 
   // CI mode: exit with error code if unhealthy
