@@ -233,6 +233,37 @@ describe('db-query scenario', () => {
   });
 });
 
+describe('scenarios with a fake database that ignores the SQL', () => {
+  function scoreSolutionWith(scenarioDir, file, rewrite) {
+    const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    cpSync(join(scenarioDir, 'solution'), sandboxDir, { recursive: true });
+    const filePath = join(sandboxDir, 'src', file);
+    const original = readFileSync(filePath, 'utf8');
+    const rewritten = rewrite(original);
+    expect(rewritten).not.toBe(original);
+    writeFileSync(filePath, rewritten);
+    return scoreSandbox(sandboxDir, scenarioDir, scenario);
+  }
+
+  it('should fail users-endpoint when the cursor and limit placeholders are swapped', () => {
+    const scenarioDir = join(SCENARIOS_ROOT, 'back', 'users-endpoint');
+    const swapPlaceholders = (source) => source.replace('WHERE id > $1 ORDER BY id LIMIT $2', 'WHERE id > $2 ORDER BY id LIMIT $1');
+
+    const scored = scoreSolutionWith(scenarioDir, 'list-users-handler.js', swapPlaceholders);
+
+    expect(scored.patterns_missed).toEqual(['parameterized-query']);
+  });
+
+  it('should fail db-query when the user and limit placeholders are swapped', () => {
+    const swapPlaceholders = (source) => source.replace('WHERE user_id = $1 ORDER BY id LIMIT $2', 'WHERE user_id = $2 ORDER BY id LIMIT $1');
+
+    const scored = scoreSolutionWith(DB_QUERY_DIR, 'orders-repository.js', swapPlaceholders);
+
+    expect(scored.patterns_missed).toEqual(['parameterized-query', 'pagination-limit']);
+  });
+});
+
 describe('a scenario with synchronous checks (user-card)', () => {
   it('should fail every check when the component module ends the process with exit code 0', () => {
     const scenarioDir = join(SCENARIOS_ROOT, 'front', 'user-card');
