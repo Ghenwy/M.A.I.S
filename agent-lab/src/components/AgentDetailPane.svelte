@@ -32,8 +32,7 @@
       {#each [
         { key: 'sc', label: 'Structure', value: agent.sc },
         { key: 'cq', label: 'Content Quality', value: agent.cq },
-        { key: 'td', label: 'Tech Depth', value: agent.td },
-        { key: 'op', label: 'Operations', value: agent.op }
+        { key: 'td', label: 'Tech Depth', value: agent.td }
       ] as dim}
         <div class="dim-row">
           <span class="dim-label">{dim.label}</span>
