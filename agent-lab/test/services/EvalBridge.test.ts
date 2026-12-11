@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
+type SseHandler = ((event: { data: string }) => void) | null;
+
 describe('EvalBridge', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -32,15 +34,15 @@ describe('EvalBridge', () => {
 
   it('subscribeSSE returns unsubscribe function', async () => {
     const mockEventSource = {
-      onmessage: null as any,
-      onerror: null as any,
+      onmessage: null as SseHandler,
+      onerror: null as SseHandler,
       close: vi.fn()
     };
     // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
     const eventSourceConstructor = vi.fn().mockImplementation(function () {
       return mockEventSource;
     });
-    globalThis.EventSource = eventSourceConstructor as any;
+    globalThis.EventSource = eventSourceConstructor as unknown as typeof EventSource;
     const { subscribeSSE } = await import('../../src/services/EvalBridge');
     const unsub = subscribeSSE(() => {});
     expect(typeof unsub).toBe('function');
@@ -49,23 +51,24 @@ describe('EvalBridge', () => {
   });
 
   it('subscribeSSE calls callback on message', async () => {
-    let handler: ((ev: any) => void) | null = null;
+    let handler: SseHandler = null;
     const mockEventSource = {
-      set onmessage(fn: any) { handler = fn; },
+      set onmessage(fn: SseHandler) { handler = fn; },
       get onmessage() { return handler; },
-      onerror: null as any,
+      onerror: null as SseHandler,
       close: vi.fn()
     };
     // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
     const eventSourceConstructor = vi.fn().mockImplementation(function () {
       return mockEventSource;
     });
-    globalThis.EventSource = eventSourceConstructor as any;
+    globalThis.EventSource = eventSourceConstructor as unknown as typeof EventSource;
     const { subscribeSSE } = await import('../../src/services/EvalBridge');
     const cb = vi.fn();
     subscribeSSE(cb);
-    if (handler) {
-      (handler as Function)({ data: JSON.stringify({ type: 'progress', data: 'test' }) });
+    const registeredHandler = handler as SseHandler;
+    if (registeredHandler) {
+      registeredHandler({ data: JSON.stringify({ type: 'progress', data: 'test' }) });
     }
     expect(cb).toHaveBeenCalledWith({ type: 'progress', data: 'test' });
   });

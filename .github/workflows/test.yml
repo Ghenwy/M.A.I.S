@@ -250,6 +250,10 @@ jobs:
         run: pnpm run check
         working-directory: agent-lab
 
+      - name: Run agent-lab lint
+        run: pnpm run lint
+        working-directory: agent-lab
+
       - name: Run agent-lab tests (coverage measured, not gated)
         run: pnpm run test:coverage
         working-directory: agent-lab
