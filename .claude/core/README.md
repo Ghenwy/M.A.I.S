@@ -48,7 +48,7 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   `-- compat-window.json
 |-- templates/
 |   |-- errors/            # errors.md (error code definitions)
-|   |-- executor/          # predictive.md, self_healing.md, tui_dashboard.md
+|   |-- executor/          # tui_dashboard.md, verify.md
 |   |-- hardening/         # framework_health_report.schema.json
 |   |-- plans/             # Plan templates
 |   |-- progress/          # progress_executor.json template
@@ -281,12 +281,8 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 
 | Template | Purpose |
 |----------|---------|
-| `executor/predictive.md` | E10 risk detection patterns |
-| `executor/self_healing.md` | E11 auto-recovery system |
-| `executor/memory_bank.md` | E12 memory structure |
-| `executor/tui_dashboard.md` | E13 terminal UI |
-| `executor/output_formatting.md` | ANSI colors, progress bars |
-| `executor/error_codes.md` | EXEC-* codes |
+| `executor/tui_dashboard.md` | Terminal UI |
+| `executor/verify.md` | V0-V5 build/test protocol (mais_dev_team) |
 
 ### Spec Templates
 

@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T03:51:37.107Z",
-  "checksum": "9345d3a219cb2dded2a61ac4e73b2c0ba7af5fe3825290bf1d3bd7c594c9fd5f",
+  "generated_at": "2026-12-11T04:52:50.779Z",
+  "checksum": "1398779f8ef00387c56dde80e02b71bab80195364f04523725d98ff3e121b350",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T03:51:37.100Z",
+    "updated_at": "2026-12-11T04:52:50.771Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1398,7 +1398,7 @@
           ".claude/skills/mais-gitlab-actions/references/usage-examples.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/agent-benchmark-runner.js",
@@ -3475,7 +3475,7 @@
           ".claude/skills/remote-sync/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/rules/cleancode-gate.js",
@@ -3883,7 +3883,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais_executor/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/executor/executor-scripts.test.js",
           ".claude/core/test/hardening/stdout-json-contract.test.js"
@@ -3893,9 +3895,11 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais_executor/SKILL.md"
+        ],
         "imported_by": [],
-        "age_days": 272
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/script_executor/plan-resolver.js",
@@ -3904,7 +3908,9 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais_executor/SKILL.md"
+        ],
         "tests": [
           ".claude/core/test/executor/executor-scripts.test.js",
           ".claude/core/test/hardening/stdout-json-contract.test.js"
@@ -3914,7 +3920,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais_executor/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 261
       },
@@ -3926,7 +3934,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_executor.md"
+          ".claude/skills/mais_executor/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/executor/executor-scripts.test.js"
@@ -3937,7 +3945,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_executor.md"
+          ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -3950,7 +3958,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_executor.md"
+          ".claude/skills/mais_executor/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/executor/executor-scripts.test.js",
@@ -3962,7 +3970,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_executor.md"
+          ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -4076,6 +4084,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
+          ".claude/skills/mais_executor/SKILL.md",
           ".claude/skills/mais_plan_creator/atdd.md"
         ],
         "tests": [
@@ -4087,6 +4096,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/skills/mais_executor/SKILL.md",
           ".claude/skills/mais_plan_creator/atdd.md"
         ],
         "imported_by": [],
@@ -4512,6 +4522,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
+          ".claude/skills/mais_executor/SKILL.md",
           ".claude/skills/mais_plan_creator/SKILL.md",
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
@@ -4524,6 +4535,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/skills/mais_executor/SKILL.md",
           ".claude/skills/mais_plan_creator/SKILL.md",
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],

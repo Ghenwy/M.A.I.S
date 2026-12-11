@@ -269,7 +269,7 @@ claude
 | `/mais_prd_gen` | Generate PRD/Specs from requirements |
 | `/mais_plan_creator` | Create implementation plan from PRD |
 | `/mais_plan_creator_atdd` | Same as `/mais_plan_creator --mode=atdd`: acceptance criteria and tests first (Red-Green-Refactor) |
-| `/mais_executor` | Execute plan with deterministic agent dispatch |
+| `/mais_executor` | Execute a plan subphase by subphase: dispatches each to its agent, verifies its DoD, resumable |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |

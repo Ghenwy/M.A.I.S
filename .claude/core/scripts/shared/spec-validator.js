@@ -142,8 +142,10 @@ function validatePlanStructure(spec, errors, warnings) {
 
   let totalSubphases = 0;
   for (const phase of spec.phases) {
-    if (!phase.phase) errors.push(`Phase missing 'phase' field`);
-    if (!phase.subphases) warnings.push(`Phase ${phase.phase || '?'} has no subphases`);
+    // The plan schema names a phase with `id` (PHASE-<NAME>); `phase` is the older key.
+    const phaseName = phase.id || phase.phase;
+    if (!phaseName) errors.push(`Phase missing 'id' field`);
+    if (!phase.subphases) warnings.push(`Phase ${phaseName || '?'} has no subphases`);
     totalSubphases += phase.subphases?.length || 0;
   }
 

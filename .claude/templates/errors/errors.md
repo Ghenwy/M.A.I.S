@@ -144,11 +144,7 @@ REQUIRED: [What needs to be done]
 | `EXEC-CHECKPOINT-FAILED` | Checkpoint validation failed | Fix or skip |
 | `EXEC-AGENT-FAIL` | Agent dispatch failed | Retry secondary |
 | `EXEC-INCOMPLETE` | Not all subphases completed | Continue execution |
-| `EXEC-INFINITE-LOOP` | Loop iterations exceeded limit | User intervention |
-| `EXEC-PLAN-INCOMPLETE` | Plan missing required fields | E9 write required |
-| `EXEC-HEAL-FAILED` | Self-healing could not resolve | Manual intervention |
-| `EXEC-PREDICT-HIGH-RISK` | High risk prediction | Review suggestion |
-| `EXEC-REENTRY-FAILED` | Could not resume from reentry | Fresh start |
+| `EXEC-DIRTY-TREE` | Uncommitted changes when the run starts | Commit or stash |
 
 ## Fixer Error Codes
 
