@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T01:05:45.092Z",
-  "checksum": "0a1ad2ffbcb050c8ce24b5cb80e77fd43773859d5a1fd9f9e443387069f0b637",
+  "generated_at": "2026-12-11T01:06:07.770Z",
+  "checksum": "aeeae74e7e94af245a2afb30f9ce66717237b3e3a422e9993d23fd71e0f74cc0",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T01:05:45.084Z",
+    "updated_at": "2026-12-11T01:06:07.761Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -2034,7 +2034,8 @@
         "public_contract": true,
         "consumers": [],
         "tests": [
-          ".claude/core/test/agents/rsi-domain.test.js"
+          ".claude/core/test/agents/rsi-domain.test.js",
+          ".claude/core/test/agents/rsi-patcher.test.js"
         ],
         "implementation_status": "archived",
         "replacement": null,
@@ -5147,13 +5148,21 @@
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/agents/agent-eval-benchmark.test.js",
+          ".claude/core/test/agents/agent-eval-contracts.test.js",
+          ".claude/core/test/agents/agent-eval-quality.test.js",
+          ".claude/core/test/agents/agent-eval-static.test.js",
+          ".claude/core/test/hardening/gate-contracts.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/core/test/hardening/gate-contracts.test.js"
+        ],
         "imported_by": [
           ".claude/core/scripts/build/agent-indexer.js",
           ".claude/core/scripts/hardening/agent-benchmark-runner.js",
@@ -6261,6 +6270,28 @@
         "age_days": 276
       },
       {
+        "path": ".claude/core/scripts/token-audit/token-audit-score.js",
+        "owner": "mais_qa_one",
+        "status": "INTERNAL",
+        "lifecycle": "active",
+        "surface": "internal",
+        "public_contract": false,
+        "consumers": [
+          ".claude/core/scripts/token-audit/token-audit.js"
+        ],
+        "tests": [],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [
+          ".claude/core/scripts/token-audit/token-audit.js"
+        ],
+        "age_days": 0
+      },
+      {
         "path": ".claude/core/scripts/token-audit/token-audit.js",
         "owner": "mais_qa_one",
         "status": "ACTIVE",
@@ -6282,7 +6313,7 @@
           ".claude/core/test/hardening/token-audit.test.js"
         ],
         "imported_by": [],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-aggregator.js",
@@ -6295,7 +6326,9 @@
           ".claude/core/scripts/token-audit/trends/trends-aggregator.js",
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/hardening/trends-store.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -6343,6 +6376,7 @@
         ],
         "tests": [
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
+          ".claude/core/test/hardening/trends-store.test.js",
           "webos/src/api/__tests__/token-routes-snapshot-integration.test.ts",
           "webos/src/api/__tests__/token-routes.test.ts"
         ],
