@@ -52,7 +52,7 @@ Cascade: `.claude/{agents,commands,core,Framework,Memory,skills,templates}/CLAUD
 ## Task → Agent / Command
 | Task | Route |
 |------|-------|
-| Feature (multi-domain / 3+ steps) | `mais_dev_team` or `/mais_council` |
+| Feature (multi-domain / 3+ steps) | `mais_dev_team` or `/mais-council` |
 | Frontend component / UI | `mais_front_one` → `mais_front_worker_*` |
 | Backend API / DB | `mais_back_one` → `mais_back_worker_*` |
 | Debug / bug hunt | `/mais_analyst_debug` → `/mais_fixer` |

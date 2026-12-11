@@ -27,7 +27,7 @@ USER INPUT
     |              /mais_fixer -------------> fix_report.json + FIXES
     |
     v
-/mais_council (standalone) -> outputs/ + reports/ + pokedex-javier/
+/mais-council (skill, standalone) -> outputs/ + reports/ + pokedex-javier/
 ```
 
 ---
@@ -155,7 +155,7 @@ REQUIRED: cleanCode reference
 | mais_executor | `mais_master_orchestrator` | Executes plans |
 | mais_analyst_debug | `mais_technical_excellence` | Analyzes code |
 | mais_fixer | `mais_technical_excellence` | Fixes issues |
-| mais_council | (no fixed agent) | Multi-agent debate |
+| mais-council (skill) | (no fixed agent) | Multi-agent debate |
 | mais_dev_team | `mais_master_orchestrator` | Full pipeline |
 
 **CRITICAL**: `mais_ops_guardian` is for SRE/Ops assessments, NOT for PRD generation.
