@@ -174,6 +174,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   mapped as frontend only. A stack that spans frontend and backend now returns
   `multi_domain: true` with `agents_by_domain`, so a plan assigns one agent per subphase domain,
   and a database on its own maps to the backend agent.
+- The framework test runner fails a suite whose file reports a failed check (`[FAIL]`) even when that
+  file exits 0. Until now such a suite counted as passed and the run only needed 90 % of the checks,
+  which hid 64 failed checks in 8 suites. A new suite, Runner Strictness, covers it.
 - Preflight scripts print their result again: `ucp.js`, `memory-check.js`, `preflight-cert.js`,
   `preflight-escalate.js` and `validation/gate-runner.js` ran and exited 0 without writing anything,
   because a clean-up in March replaced their `console.log` lines with blank lines.
