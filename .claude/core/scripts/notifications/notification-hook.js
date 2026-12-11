@@ -154,7 +154,9 @@ function truncate(str, maxLen) {
  * Captures environment, heartbeat, session ID, and tmux target.
  */
 function buildSessionStartPayload(hookData) {
-  const updates = { version: 'MAIS+ v10.3.2', env: process.env.NODE_ENV || 'production' };
+  const { getFrameworkVersion } = require('../shared/framework-version');
+  const frameworkVersion = getFrameworkVersion();
+  const updates = { version: `MAIS+ v${frameworkVersion}`, env: process.env.NODE_ENV || 'production' };
   if (hookData) {
     updates.env = hookData.source || updates.env;
     updates.model = hookData.model || '';

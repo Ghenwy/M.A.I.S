@@ -469,8 +469,11 @@ function main() {
     })();
 
     if (command === 'help' || !command) {
-
-        process.exit(0);
+        const usage = {
+            usage: 'node phase-checkpoint.js <--init|--next|--checkpoint|--status|--generate-command|--sync|--get-current-phase|--fail> --pipeline-id <id> [--scope <scope>] [--context <path>] [--phase <phase>] [--output <path>] [--error <message>]'
+        };
+        console.log(JSON.stringify(usage, null, 2));
+        return;
     }
 
     const result = executeCommand(command, {
@@ -482,8 +485,10 @@ function main() {
         error: parsed['error']
     });
 
+    const payload = JSON.stringify(result, null, 2);
+    console.log(payload);
 
-    process.exit(result.success ? 0 : 1);
+    process.exitCode = result.success ? 0 : 1;
 }
 
 // Run CLI if executed directly

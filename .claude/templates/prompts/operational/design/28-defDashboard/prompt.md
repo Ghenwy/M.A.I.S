@@ -759,4 +759,4 @@ Score por: urgencia de necesidad del usuario + coste de infraestructura + comple
 
 ---
 
-*MAIS+ Framework v10.3.2 | 28-defDashboard v2.0 | WebOS-first, Standalone-capable, AI-powered*
+*MAIS+ Framework | 28-defDashboard v2.0 | WebOS-first, Standalone-capable, AI-powered*

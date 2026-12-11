@@ -1,7 +1,7 @@
 ---
 description: AI-first behaviour rules for contracts/lists/decisions, mandatory evidence, no-simulation verification, response format, subagent dispatch (+3 steps mandatory), structured decision process (+4 steps mandatory), and error memory protocol
 ---
-# Behaviour Rules -- MAIS+ v10.3.2
+# Behaviour Rules -- MAIS+
 
 ## AI-First Mode
 - Prefer contracts (inputs/outputs), lists, decisions over narrative paragraphs.
@@ -52,4 +52,4 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - Do NOT wait for /mais-learn: save immediately when error is significant.
 
 ---
-*MAIS+ Framework v10.3.2 | Behaviour Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Behaviour Rules | Verified: 2026-03-05*

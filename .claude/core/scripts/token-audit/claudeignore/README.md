@@ -1,6 +1,6 @@
 # Smart .claudeignore Generator
 
-MAIS+ Framework v10.3.2 - Token Hygiene Optimization
+MAIS+ Framework - Token Hygiene Optimization
 
 ## Overview
 
@@ -185,7 +185,7 @@ Test coverage:
 
 ## License
 
-Apache-2.0 - MAIS+ Framework v10.3.2 (see the LICENSE file at the repository root)
+Apache-2.0 - MAIS+ Framework (see the LICENSE file at the repository root)
 
 ## Author
 

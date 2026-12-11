@@ -329,6 +329,35 @@ test('[rainy] --generate with nonexistent project path handles gracefully', () =
 
 
 
+test('--aggregate --path reads the findings array of a report file', () => {
+  const examplePath = path.join(PROJECT_ROOT, '.claude/skills/mais_analyst_debug/analysis_report.example.json');
+  const result = runScriptJSON('findings-aggregator.js', `--aggregate --path "${examplePath}" --output json`);
+  assertEqual(result.success, true, 'success');
+  assertEqual(result.total, 2, 'total');
+  assertEqual(result.severity_counts.critical, 1, 'critical count');
+});
+
+test('--dedupe treats nested location and title as the identity of a finding', () => {
+  const duplicated = [
+    { category: 'bug', type: 'bug', title: 'same', location: { file: 'a.js', line: 3 } },
+    { category: 'bug', type: 'bug', title: 'same', location: { file: 'a.js', line: 3 } },
+    { category: 'bug', type: 'bug', title: 'same', location: { file: 'a.js', line: 9 } }
+  ];
+  const findingsJson = JSON.stringify(duplicated);
+  const args = `--dedupe --findings "${findingsJson.replace(/"/g, '\\"')}" --output json`;
+  const result = runScriptJSON('findings-aggregator.js', args);
+  assertEqual(result.deduped_count, 2, 'deduped_count');
+});
+
+test('[rainy] --aggregate --path on a missing file fails with INVALID-INPUT', () => {
+  const output = runScript('findings-aggregator.js', '--aggregate --path /nonexistent/report.json --output json');
+  // runScript merges stderr into the output: the diagnostic line comes first, the JSON last.
+  const outputLines = output.trim().split('\n');
+  const lastLine = outputLines[outputLines.length - 1];
+  const result = JSON.parse(lastLine);
+  assertEqual(result.error, 'INVALID-INPUT', 'error');
+});
+
 test('[crappy] --aggregate with empty array returns total=0', () => {
   const emptyFindings = JSON.stringify([]);
   const args = `--aggregate --findings "${emptyFindings.replace(/"/g, '\\"')}" --output json`;

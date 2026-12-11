@@ -108,7 +108,7 @@ body:
     attributes:
       label: Environment
       description: "OS, Node version, MAIS+ version"
-      placeholder: "Ubuntu 24.04, Node 22, MAIS+ v10.3.2"
+      placeholder: "Ubuntu 24.04, Node 22, MAIS+"
     validations:
       required: true
 

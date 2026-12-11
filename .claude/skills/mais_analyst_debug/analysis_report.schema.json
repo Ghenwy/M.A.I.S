@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": ".claude/core/templates/mais_analyst_debug/analysis_report.json",
+  "$id": ".claude/skills/mais_analyst_debug/analysis_report.schema.json",
   "title": "MAIS+ Analyst Debug Report",
   "description": "Comprehensive project analysis report with issues, smells, bugs, and technical debt detection",
   "type": "object",
@@ -42,7 +42,7 @@
         "analyzer_version": {
           "type": "string",
           "description": "MAIS+ Analyst Debug version",
-          "pattern": "^[0-9]+\\\\.[0-9]+\\\\.[0-9]+$"
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
         },
         "project_path": {
           "type": "string",
@@ -54,7 +54,12 @@
         },
         "analysis_type": {
           "type": "string",
-          "enum": ["full", "quick", "targeted", "reentry"],
+          "enum": [
+            "full",
+            "quick",
+            "targeted",
+            "reentry"
+          ],
           "description": "Type of analysis performed"
         },
         "reentry_count": {
@@ -83,17 +88,34 @@
           "properties": {
             "languages": {
               "type": "array",
-              "items": {"type": "string"},
+              "items": {
+                "type": "string"
+              },
               "description": "Programming languages detected (e.g., [\"TypeScript\", \"Python\"])"
             },
             "frameworks": {
               "type": "array",
-              "items": {"type": "string"},
+              "items": {
+                "type": "string"
+              },
               "description": "Frameworks detected (e.g., [\"React\", \"FastAPI\"])"
             },
             "package_manager": {
               "type": "string",
-              "enum": ["npm", "yarn", "pnpm", "bun", "pip", "poetry", "mvn", "gradle", "cargo", "go", "unknown", "other"],
+              "enum": [
+                "npm",
+                "yarn",
+                "pnpm",
+                "bun",
+                "pip",
+                "poetry",
+                "mvn",
+                "gradle",
+                "cargo",
+                "go",
+                "unknown",
+                "other"
+              ],
               "description": "Detected package manager"
             },
             "build_tool": {
@@ -102,7 +124,9 @@
             },
             "test_framework": {
               "type": "array",
-              "items": {"type": "string"},
+              "items": {
+                "type": "string"
+              },
               "description": "Test frameworks detected"
             }
           }
@@ -125,12 +149,16 @@
             },
             "entry_points": {
               "type": "array",
-              "items": {"type": "string"},
+              "items": {
+                "type": "string"
+              },
               "description": "Detected entry points (e.g., [\"src/index.ts\", \"app.py\"])"
             },
             "config_files": {
               "type": "array",
-              "items": {"type": "string"},
+              "items": {
+                "type": "string"
+              },
               "description": "Configuration files found"
             }
           }
@@ -167,7 +195,13 @@
         },
         "scope": {
           "type": "string",
-          "enum": ["poc", "mvp", "mvp+", "production", "enterprise"],
+          "enum": [
+            "poc",
+            "mvp",
+            "mvp+",
+            "production",
+            "enterprise"
+          ],
           "description": "Detected project scope based on complexity"
         },
         "git_info": {
@@ -199,7 +233,12 @@
       "description": "Analysis phases executed",
       "items": {
         "type": "object",
-        "required": ["phase_id", "name", "status", "started_at"],
+        "required": [
+          "phase_id",
+          "name",
+          "status",
+          "started_at"
+        ],
         "properties": {
           "phase_id": {
             "type": "string",
@@ -215,7 +254,13 @@
           },
           "status": {
             "type": "string",
-            "enum": ["pending", "in_progress", "completed", "skipped", "failed"],
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "skipped",
+              "failed"
+            ],
             "description": "Phase execution status"
           },
           "started_at": {
@@ -245,35 +290,10 @@
       }
     },
     "findings": {
-      "type": "object",
-      "description": "All findings categorized by type",
-      "required": ["critical", "high", "medium", "low", "info"],
-      "properties": {
-        "critical": {
-          "type": "array",
-          "description": "Critical issues requiring immediate attention",
-          "items": {"$ref": "#/definitions/finding"}
-        },
-        "high": {
-          "type": "array",
-          "description": "High priority issues",
-          "items": {"$ref": "#/definitions/finding"}
-        },
-        "medium": {
-          "type": "array",
-          "description": "Medium priority issues",
-          "items": {"$ref": "#/definitions/finding"}
-        },
-        "low": {
-          "type": "array",
-          "description": "Low priority issues",
-          "items": {"$ref": "#/definitions/finding"}
-        },
-        "info": {
-          "type": "array",
-          "description": "Informational findings",
-          "items": {"$ref": "#/definitions/finding"}
-        }
+      "type": "array",
+      "description": "Every finding as one flat list. The scripts that consume the report (findings-aggregator, findings-filter, analysis-resolver) read an array and group by the severity field themselves.",
+      "items": {
+        "$ref": "#/definitions/finding"
       }
     },
     "metrics": {
@@ -336,7 +356,12 @@
             },
             "rating": {
               "type": "string",
-              "enum": ["A", "B", "C", "D"],
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
               "description": "Maintainability rating"
             }
           }
@@ -384,7 +409,12 @@
       "description": "Prioritized recommendations",
       "items": {
         "type": "object",
-        "required": ["id", "title", "priority", "category"],
+        "required": [
+          "id",
+          "title",
+          "priority",
+          "category"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -400,17 +430,36 @@
           },
           "priority": {
             "type": "string",
-            "enum": ["P0", "P1", "P2", "P3"],
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
             "description": "Priority level"
           },
           "category": {
             "type": "string",
-            "enum": ["security", "performance", "maintainability", "reliability", "code-quality", "architecture", "documentation"],
+            "enum": [
+              "security",
+              "performance",
+              "maintainability",
+              "reliability",
+              "code-quality",
+              "architecture",
+              "documentation"
+            ],
             "description": "Recommendation category"
           },
           "effort": {
             "type": "string",
-            "enum": ["trivial", "small", "medium", "large", "x-large"],
+            "enum": [
+              "trivial",
+              "small",
+              "medium",
+              "large",
+              "x-large"
+            ],
             "description": "Estimated effort to implement"
           },
           "impact": {
@@ -419,7 +468,9 @@
           },
           "related_findings": {
             "type": "array",
-            "items": {"type": "string"},
+            "items": {
+              "type": "string"
+            },
             "description": "Related finding IDs"
           }
         }
@@ -431,7 +482,13 @@
       "properties": {
         "overall_health": {
           "type": "string",
-          "enum": ["excellent", "good", "fair", "poor", "critical"],
+          "enum": [
+            "excellent",
+            "good",
+            "fair",
+            "poor",
+            "critical"
+          ],
           "description": "Overall project health assessment"
         },
         "total_issues": {
@@ -448,24 +505,35 @@
             },
             "unit": {
               "type": "string",
-              "enum": ["hours", "days", "story-points", "t-shirt-size"],
+              "enum": [
+                "hours",
+                "days",
+                "story-points",
+                "t-shirt-size"
+              ],
               "description": "Unit of measurement"
             }
           }
         },
         "key_strengths": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Key strengths identified"
         },
         "key_weaknesses": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Key weaknesses identified"
         },
         "next_steps": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Recommended next steps"
         }
       }
@@ -480,7 +548,9 @@
         },
         "pending_loops": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Phase IDs pending loop completion"
         },
         "deep_dive_targets": {
@@ -510,7 +580,13 @@
   "definitions": {
     "finding": {
       "type": "object",
-      "required": ["id", "type", "severity", "title", "location"],
+      "required": [
+        "id",
+        "type",
+        "severity",
+        "title",
+        "location"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -519,8 +595,24 @@
         },
         "type": {
           "type": "string",
-          "enum": ["bug", "smell", "vulnerability", "performance", "maintainability", "security", "architecture", "code-style", "documentation", "dependency", "configuration"],
+          "enum": [
+            "bug",
+            "smell",
+            "vulnerability",
+            "performance",
+            "maintainability",
+            "security",
+            "architecture",
+            "code-style",
+            "documentation",
+            "dependency",
+            "configuration"
+          ],
           "description": "Type of finding"
+        },
+        "category": {
+          "type": "string",
+          "description": "Grouping used by findings-aggregator --categorize (e.g. security, bug, smell, performance, architecture, docs, config)"
         },
         "subtype": {
           "type": "string",
@@ -528,7 +620,13 @@
         },
         "severity": {
           "type": "string",
-          "enum": ["critical", "high", "medium", "low", "info"],
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ],
           "description": "Severity level"
         },
         "confidence": {
@@ -573,7 +671,9 @@
         },
         "evidence": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Code snippets or evidence"
         },
         "suggestion": {
@@ -582,7 +682,9 @@
         },
         "references": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "References to documentation, best practices, etc."
         },
         "occurrences": {
@@ -596,7 +698,9 @@
         },
         "tags": {
           "type": "array",
-          "items": {"type": "string"},
+          "items": {
+            "type": "string"
+          },
           "description": "Additional tags"
         }
       }

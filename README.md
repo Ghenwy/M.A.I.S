@@ -166,12 +166,6 @@ Three-tier persistent memory with TF-IDF semantic search, a sliding-window compr
 
 Auto-learn gate: entry is accepted only when `confidence >= 0.9` AND `structure_score >= 3` AND not duplicate of last 10 entries AND content passes structural validation (WHY/HOW/CONTEXT indicators). Narratives ("Voy a", "Let me", "First") are rejected at the regex level. TF-IDF search indexes all three tiers with an inverted index cached to disk — zero external dependencies.
 
-### Plan Mode v2.0 — Intelligent Planning with Integrity and Autonomy
-
-16 modules across 6 tiers: SHA256 hash validation for tamper detection, a 7-phase reentry detection state machine (so interrupted planning sessions resume exactly where they left off), an agent ranker using `0.60×success_rate + 0.20×speed + 0.20×relevance` against real historical data, a confidence scorer across 5 multifactorial dimensions, a dependency graph optimizer using Kahn's topological sort, and an autonomy engine that decides whether to require human approval or execute automatically.
-
-Autonomy thresholds: `confidence >= 90 AND risk <= 20` triggers `auto_execute` without human intervention. `confidence >= 80 AND risk <= 30` triggers `auto_draft`. Below that: `manual`.
-
 <br>
 
 ## Three-Tier Memory System
@@ -277,9 +271,9 @@ claude
 | `/mais_plan_creator_atdd` | Create ATDD plan (tests-first, Red-Green-Refactor) |
 | `/mais_executor` | Execute plan with deterministic agent dispatch |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
-| `/mais_fixer` | Automated fixer for analysis findings, loop until coverage acceptable |
+| `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
-| `/mais_token_audit` | Token hygiene audit with interactive survey |
+| `/mais_token_audit` | Context cost audit: what skills, commands, agents and memory weigh, with proposed cuts |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |
 
@@ -463,7 +457,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
 ├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
-├── commands/            # 11 Workflow commands
+├── commands/            # Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
 ├── templates/           # Schemas, prompts, shared patterns
 │   └── CLAUDE.md        # Claude Cascade — Templates module
@@ -473,7 +467,6 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 │   ├── scopeMatrix/     # Project scope (PoC -> Enterprise)
 │   ├── scripts/
 │   │   ├── hardening/   # RSI Loop, agent eval, framework health, release gate
-│   │   ├── plan-mode/   # Plan Mode v2.0 (16 modules)
 │   │   ├── context/     # TF-IDF search, compressor, incremental updater
 │   │   ├── preflight/   # Memory Warmup Service (MWS)
 │   │   ├── output-filter/ # 9-stage token compression pipeline
@@ -681,7 +674,6 @@ Yes. MAIS+ Framework is open source under the [Apache License 2.0](LICENSE). You
 
 - **Agent Evaluation**: static scoring and gap diagnosis for the 35 agents, plus an experimental Agent Lab pipeline that patches an agent and keeps the patch only if a re-run scores higher
 - **Persistent Memory**: 3-tier TF-IDF-indexed memory remembers across sessions and learns from mistakes
-- **Plan Mode v2.0**: SHA256 tamper detection, 7-phase reentry, Bellman-scored autonomy engine
 - **Claude Cascade**: Context-routing system loads only relevant modules — no token bloat
 - **Output Filter Engine**: 9-stage pipeline compresses bash output before Claude reads it (30-60% token savings)
 - **WebOS + Agent Lab**: Full browser desktop OS + agent evaluation server

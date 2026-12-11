@@ -2,7 +2,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Session Analyzer - MAIS+ Framework v10.3.2
+ * Session Analyzer - MAIS+ Framework
  *
  * Parses session JSONL files with BRUTAL heuristics to extract:
  * - Knowledge patterns (frameworkMemory)

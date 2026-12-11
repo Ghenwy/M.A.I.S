@@ -1,7 +1,7 @@
 ---
 description: Slash command rules HR-001 (command recognition priority), HR-002 (mandatory Skill tool invocation), HR-003 (no simulation of command output - report exact error and halt)
 ---
-# Slash Command Rules -- MAIS+ v10.3.2
+# Slash Command Rules -- MAIS+
 ## 1. HR-001: Command Recognition Priority
 ```
 IF user_input contains slash command token:
@@ -45,4 +45,4 @@ MANDATORY FORMAT for skill invocation result:
 ```
 
 ---
-*MAIS+ Framework v10.3.2 | Slash Command Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Slash Command Rules | Verified: 2026-03-05*

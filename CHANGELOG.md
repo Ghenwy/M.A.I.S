@@ -57,6 +57,36 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One reader for the framework version, `shared/framework-version.js`, which takes it from the
+  header of `.claude/CLAUDE.md`. It replaces three copies of the same function in the preflight
+  scripts and the hard-coded `10.3.2` in the forensic reports, the session-start notification, the
+  test report and the style guide generator.
+- `js-yaml` 4 to 5 in `.claude/core` and `maisrag`. Version 5 has no default export, so the RAG
+  scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
+  `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
+  every call site already treated both cases as an invalid file.
+- `vitest` and its coverage plugins 4 to 5 in every workspace. Vitest 5 clears mock call history
+  before each test by default (`clearMocks`), so a test that asserts on calls made during setup has
+  to capture them there; one agent-lab test was adapted. It needs Node 22.12 or later.
+- `redis` 4 to 6 in `webos`. The client closes with `close()` instead of the deprecated `quit()`.
+  redis 6 speaks RESP3 by default and needs Node 20 or later.
+- The framework version is no longer repeated in the footers and headers of rules, docs and script
+  comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
+  states it, so a version bump no longer means editing every file. Commands, skills, agents and
+  their templates follow in their own change.
+- `/mais_analyst_debug` and `/mais_fixer` are now skills (`.claude/skills/mais_analyst_debug/`,
+  `.claude/skills/mais_fixer/`) with the same slash names, and their report schemas live next to
+  them. The analyst names a check to run for each phase instead of listing generic categories and
+  writes `findings` as one flat array, which is what the scripts always read (the old template
+  asked for an object keyed by severity). The fixer runs in the main conversation, so its edits
+  stay inside session checkpoints and it can delegate; it requires a clean git tree instead of a
+  `backup/` folder that no script ever created. `.claude/templates/commands/` is gone.
+- `/mais_token_audit` is now a skill (`.claude/skills/mais_token_audit/`); the slash name is the
+  same. It measures what Claude Code really loads (always-listed descriptions, weight of each
+  skill, command and agent, memory and session files) with a new `scripts/context-weight.js`, and
+  reports measured figures only. The survey, the estimated savings, the `.claudeignore` action
+  (Claude Code does not read that file) and the `toon-manager --convert` call (that script has no
+  CLI) are gone, as is `.claude/templates/commands/token-audit/`.
 - `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
   documents the frontmatter fields that actually have an effect, caps descriptions at 300
   characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
@@ -133,9 +163,33 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Preflight scripts print their result again: `ucp.js`, `memory-check.js`, `preflight-cert.js`,
+  `preflight-escalate.js` and `validation/gate-runner.js` ran and exited 0 without writing anything,
+  because a clean-up in March replaced their `console.log` lines with blank lines.
+- 19 failing checks in six framework test suites that the runner reported as passed (the files
+  always exit 0). Eight were the silent preflight scripts and one the silent gate runner; ten
+  checked scripts and hooks removed months ago, or a field `pipeline-init.js` never writes.
+- `ucp.js --print` shows the framework version again (it was dropped by mistake together with the
+  version footers).
+- WebOS Redis client ignored `REDIS_HOST`, `REDIS_PORT` and `REDIS_DB` (and the same values passed
+  in code): the options went in the wrong place and every client connected to `localhost:6379`,
+  database 0. They are now passed as `socket.host`, `socket.port` and `database`.
+- `findings-filter.js --process` accepts `--priority P0..P3` (minimum priority, most severe
+  first). `/mais_fixer` always passed that flag and the script ignored it, so the default "P1 and
+  above" never filtered anything.
+- `findings-aggregator.js` reads a report file with `--path`, and `--dedupe` now uses
+  `location.file`, `location.line` and `title`: with the nested format every finding had the same
+  fingerprint fields empty.
 - The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
   `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
   suites and one suite exercise them.
+- Six gate scripts that the commands call printed nothing, so every check that read their
+  output passed blind: `preflight-protocol.js`, `spec-validator.js`, `compatibility-bridge.js`,
+  `constraint-validator.js`, `phase-checkpoint.js` and `toon-helper.js` (all under
+  `.claude/core/scripts/shared/`). They print their JSON result on stdout again and set the exit
+  code without cutting a piped output short. `preflight-protocol.js` prints a summary (status,
+  errors, warnings, which inputs were found and their size) instead of the contents of the
+  files it loads. A new suite, `cliJsonOutput`, runs each script and parses what it prints.
 - `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
   self-healing and install steps as a full start: `pnpm install`, creating directories, root
   files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
@@ -242,12 +296,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
   runner executed.
+- `.claude/agents/front_master_ext.md`, a sidecar document without agent frontmatter that
+  nothing referenced. Claude Code treats every `.md` in that folder as an agent definition.
 - The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
   carries its delivery gate: install, build, start and tests must run with evidence before a
   council that wrote code can end as done. The command file did not contain the debate it
   announced and called two `batch-runner.js` modes that do not exist.
-- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its scripts under
-  `.claude/core/scripts/plan-mode/` are still in the tree and have no caller.
+- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its 16 scripts under
+  `.claude/core/scripts/plan-mode/`, their 8 test suites, `.claude/templates/plan-mode/` and
+  `.claude/core/data/dbz_words.json` had no other caller and are removed with it. Run history
+  under `.claude/Framework/commands/mais_plan_mode/` is no longer read by anything.
 - `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a

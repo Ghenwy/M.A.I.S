@@ -117,7 +117,8 @@ REQUIRED: cleanCode reference
 | INPUT | `target_path` (any code) |
 | OUTPUT | `mais_analyst_debug/{ANALYSIS_ID}/analysis_report.json` |
 | NAMING | `ANALYST-{PROJECT}-{NNNN}` |
-| AGENT | `mais_technical_excellence` |
+| FORMAT | `findings` is one flat array; see `.claude/skills/mais_analyst_debug/analysis_report.example.json` |
+| AGENT | `mais_tech_excell` (forked skill) |
 
 ---
 
@@ -128,8 +129,8 @@ REQUIRED: cleanCode reference
 | INPUT | `analysis_report.json` (from analyst) |
 | RESOLVER | Auto-detect latest |
 | OUTPUT | `mais_fixer/{FIX_ID}/fix_report.json` |
-| NAMING | `FIX-{ANALYSIS_ID}-{NNNN}` |
-| AGENT | `mais_technical_excellence` |
+| NAMING | `FIX-{HASH}-{NNNN}` |
+| RUNS IN | main conversation (skill `.claude/skills/mais_fixer/`) |
 
 ---
 

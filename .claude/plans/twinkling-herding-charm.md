@@ -1,4 +1,4 @@
-# Plan: Remediacion Quirurgica -- Auditoria de Reglas MAIS+ v10.3.2
+# Plan: Remediacion Quirurgica -- Auditoria de Reglas MAIS+
 
 ## Context
 
@@ -124,13 +124,13 @@ LC_ALL=C grep -Prn '[^\x00-\x7F]' .claude/CLAUDE.md .claude/agents/CLAUDE.md .cl
 
 ### Fix 3.1: `.claude/rules/github-rules.md` -- eliminar footer duplicado L21-22
 
-Eliminar las 2 lineas del primer footer (L21: `---`, L22: `*MAIS+ Framework v10.3.2 | GitHub Rules*`).
+Eliminar las 2 lineas del primer footer (L21: `---`, L22: `*MAIS+ Framework | GitHub Rules*`).
 Mantener solo el footer completo de L24-25 con fecha.
 
 ```
 DELETE lines 21-22:
 ---
-*MAIS+ Framework v10.3.2 | GitHub Rules*
+*MAIS+ Framework | GitHub Rules*
 ```
 
 **LOC**: 25 -> 23

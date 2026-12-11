@@ -17,7 +17,6 @@ Centralized template repository for MAIS+ Framework.
 | `hardening/` | Hardening schemas | Framework health schemas |
 | `html/` | HTML templates and snippets | Analysis tools, usable snippets |
 | `scope/` | Scope criteria templates | PoC through Enterprise |
-| `plan-mode/` | Plan mode templates | Phase guards, prompt injection |
 
 ## Migration Info
 

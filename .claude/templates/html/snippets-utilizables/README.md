@@ -127,4 +127,4 @@ Domain: [product_ui|marketing]
 
 *Generated: 2026-02-18*
 *Updated: 2026-02-18*
-*MAIS+ Framework v10.3.2*
+*MAIS+ Framework*

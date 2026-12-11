@@ -72,4 +72,4 @@ Generar 10 variantes de Dropdowns component m1..m10 standalone HTML/CSS/JS(min) 
 
 ---
 
-*MAIS+ Framework v10.3.2 | Ultra Components Series*
+*MAIS+ Framework | Ultra Components Series*

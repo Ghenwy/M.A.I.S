@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 import { mkdtemp, rm, readFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { existsSync } from 'fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { GenerationService } from '@services/generation-service.js';
 import { NodeFsAdapter } from '@adapters/outbound/node-fs-adapter.js';
 import { JsYamlAdapter } from '@adapters/outbound/js-yaml-adapter.js';

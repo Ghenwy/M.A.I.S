@@ -3,7 +3,7 @@ import { resolve, dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 import { mkdtemp, rm, readFile, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { GenerationService } from '@services/generation-service.js';
 import { HealthService } from '@services/health-service.js';
 import { NodeFsAdapter } from '@adapters/outbound/node-fs-adapter.js';

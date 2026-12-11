@@ -43,4 +43,4 @@ Token estimate: `Math.round(file_content.length / 4)`. Soft warn: +-10% of Recom
 - The task is bounded, atomic, and does not require cross-file reasoning.
 - Speed and token cost are the primary constraints.
 
-*MAIS+ Framework v10.3.2 | Agent Model Decision Matrix | Use with skeleton.md + example*.md*
+*MAIS+ Framework | Agent Model Decision Matrix | Use with skeleton.md + example*.md*

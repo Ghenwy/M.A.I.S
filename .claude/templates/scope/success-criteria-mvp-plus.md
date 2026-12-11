@@ -89,4 +89,4 @@ artifacts:
 
 ---
 
-*MAIS+ Framework v10.3.2 | MVP+ Template*
+*MAIS+ Framework | MVP+ Template*

@@ -745,4 +745,4 @@ Top 10 items with R > 100 first. Everything else batches into subsequent remedia
 | metadata | object | Execution metadata: duration, files_analyzed, phases_completed, coverage |
 
 ---
-*MAIS+ Framework v10.3.2 | op-arch-36 | FULL FORENSIC*
+*MAIS+ Framework | op-arch-36 | FULL FORENSIC*

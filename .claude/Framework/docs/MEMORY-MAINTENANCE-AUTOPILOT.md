@@ -1,5 +1,5 @@
 # MEMORY MAINTENANCE - AUTOPILOT SYSTEM
-**MAIS+ Framework v10.3.2** | **Status**: 100% AUTOMATIC
+**MAIS+ Framework** | **Status**: 100% AUTOMATIC
 
 ---
 
@@ -317,4 +317,4 @@ node .claude/core/scripts/operativa/memory-maintenance-hook.js subagent-stop
 
 ---
 
-*Document created: 2026-02-20 | MAIS+ Framework v10.3.2*
+*Document created: 2026-02-20 | MAIS+ Framework*

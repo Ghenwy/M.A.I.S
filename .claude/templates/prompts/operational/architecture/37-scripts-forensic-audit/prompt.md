@@ -614,4 +614,4 @@ Before closing:
 
 ---
 
-*MAIS+ Framework v10.3.2 | 37-scripts-forensic-audit | GEM-8 | operational/architecture*
+*MAIS+ Framework | 37-scripts-forensic-audit | GEM-8 | operational/architecture*

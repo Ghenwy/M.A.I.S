@@ -266,4 +266,4 @@ node .claude/core/test/hardening/file-age-analyzer.test.js
 
 ---
 
-*MAIS+ Framework v10.3.2 | Token Audit Age Analysis System*
+*MAIS+ Framework | Token Audit Age Analysis System*

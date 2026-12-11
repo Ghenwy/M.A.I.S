@@ -153,6 +153,38 @@ async function executePreflight(commandType, options = {}) {
 
 /**
  * @owner mais_tech_excell
+ * Reduce a preflight result to what a caller needs to decide: status, errors,
+ * warnings and which inputs were found. The file contents stay out of the CLI
+ * output on purpose: they are tens of kilobytes the session already has.
+ *
+ * @param {Object} result - Output of executePreflight
+ * @returns {Object} { status, command, errors, warnings, loaded, mcp }
+ */
+function summarizePreflight(result) {
+  const context = result.context;
+  const skippedKeys = ['commandType', 'loadedAt', 'mcp'];
+  const loaded = {};
+
+  for (const key of Object.keys(context)) {
+    if (skippedKeys.includes(key)) continue;
+    const value = context[key];
+    const found = value !== null && value !== undefined;
+    const serialized = typeof value === 'string' ? value : JSON.stringify(value || '');
+    loaded[key] = { found, bytes: found ? Buffer.byteLength(serialized) : 0 };
+  }
+
+  return {
+    status: result.status,
+    command: context.commandType,
+    errors: result.errors,
+    warnings: result.warnings,
+    loaded,
+    mcp: context.mcp || null
+  };
+}
+
+/**
+ * @owner mais_tech_excell
  * CLI entry point
  */
 async function main() {
@@ -185,9 +217,11 @@ async function main() {
 
   const result = await executePreflight(options.command, options);
 
-  if (options.output === 'json') {
+  const summary = summarizePreflight(result);
+  const payload = JSON.stringify(summary, null, 2);
+  console.log(payload);
 
-  } else {
+  if (options.output !== 'json') {
     if (result.status === 'ERROR') {
       console.error('PREFLIGHT ERRORS:');
       result.errors.forEach(e => console.error('  -', e));
@@ -199,7 +233,8 @@ async function main() {
 
   }
 
-  process.exit(result.status === 'ERROR' ? 1 : 0);
+  // exitCode instead of process.exit(): lets stdout drain when it is a pipe
+  process.exitCode = result.status === 'ERROR' ? 1 : 0;
 }
 
 if (require.main === module) {
@@ -208,6 +243,7 @@ if (require.main === module) {
 
 module.exports = {
   executePreflight,
+  summarizePreflight,
   loadWithContext,
   verifyMCP
 };

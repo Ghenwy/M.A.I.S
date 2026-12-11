@@ -1,7 +1,7 @@
 ---
 description: Backend rules for external calls, persistence, module boundaries, async/concurrency, observability, lifecycle, and config validation across services, libraries, and scripts
 ---
-# Backend Rules -- MAIS+ v10.3.2
+# Backend Rules -- MAIS+
 
 ## External Calls
 - ALL outbound calls (HTTP, gRPC, queue publish): set explicit timeout (connect + read).
@@ -40,4 +40,4 @@ description: Backend rules for external calls, persistence, module boundaries, a
 - Document all required env vars in README or settings.template.json.
 
 ---
-*MAIS+ Framework v10.3.2 | Backend Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Backend Rules | Verified: 2026-03-05*

@@ -287,51 +287,25 @@ async function main() {
   let source = null;
   let target = null;
   let dataPath = null;
-  let outputFormat = 'text';
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--source') source = args[++i];
     else if (args[i] === '--target') target = args[++i];
     else if (args[i] === '--path') dataPath = args[++i];
-    else if (args[i] === '--output') outputFormat = args[++i];
+    else if (args[i] === '--output') i++; // accepted for compatibility: output is always JSON
   }
 
   if (!source || !target || !dataPath) {
-    console.error('Usage: node compatibility-bridge.js --source <prd|plan> --target <plan|executor> --path <spec.json> [--output text|json]');
+    console.error('Usage: node compatibility-bridge.js --source <prd|plan> --target <plan|executor> --path <spec.json>');
     process.exit(1);
   }
 
   const result = await validateCompatibility(source, target, dataPath);
 
-  if (outputFormat === 'json') {
+  const payload = JSON.stringify(result, null, 2);
+  console.log(payload);
 
-  } else {
-
-
-
-
-
-
-
-
-    if (result.errors.length > 0) {
-
-
-    }
-
-    if (result.warnings.length > 0) {
-
-
-    }
-
-    if (result.required_for) {
-
-    }
-
-
-  }
-
-  process.exit(result.valid ? 0 : 1);
+  process.exitCode = result.valid ? 0 : 1;
 }
 
 if (require.main === module) {

@@ -3,7 +3,7 @@
 /**
  * @owner mais_tech_excell
  * ignore-generator.js - .claudeignore File Generator
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Purpose: Generate .claudeignore files with smart defaults
  *

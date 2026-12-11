@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Tier Detection Tests -- MAIS+ Framework v10.3.2
+ * Tier Detection Tests -- MAIS+ Framework
  * Tests: detectTier(), PHASE3_WEIGHTS, TIER_ACTIVE_DIMENSIONS
  * CP1 checkpoint suite.
  */

@@ -1,7 +1,7 @@
 ---
 description: QA testing rules for scope matrix gates (PoC/MVP/Production), minimum coverage gates, excellence targets, test pyramid distribution, mocks, flaky test zero tolerance, and a11y requirements
 ---
-# QA Testing Rules -- MAIS+ v10.3.2
+# QA Testing Rules -- MAIS+
 
 ## Scope Matrix QA Gates
 - PoC:        LINT + BUILD + SMOKE + UNIT (core modules).
@@ -45,4 +45,4 @@ description: QA testing rules for scope matrix gates (PoC/MVP/Production), minim
 - Minimum coverage: keyboard navigation, ARIA roles, contrast ratios (TST-A11Y-001).
 
 ---
-*MAIS+ Framework v10.3.2 | QA Testing Rules | Verified: 2026-03-05*
+*MAIS+ Framework | QA Testing Rules | Verified: 2026-03-05*
