@@ -35,7 +35,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
 | /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
-| /mais_token_audit | **Token hygiene audit** | Interactive + survey |
+| /mais_token_audit | **Context cost audit** | Skill: `.claude/skills/mais_token_audit/` |
 | /tui | Dashboard | Monitor |
 
 **Workflow**: `/mais_start` -> `/mais_prd_gen` -> `/mais_plan_creator` -> `/mais_executor` -> `/mais_analyst_debug` -> `/mais_fixer`

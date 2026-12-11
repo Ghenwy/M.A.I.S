@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-10T21:51:01.847Z",
+  "generated": "2026-12-11T02:12:05.715Z",
   "version": "1.0.0",
-  "totalSkills": 35,
+  "totalSkills": 36,
   "summary": {
     "byCategory": {
       "frontend": 2,
@@ -10,7 +10,7 @@
       "architecture": 3,
       "ops": 2,
       "research": 3,
-      "automation": 21
+      "automation": 22
     }
   },
   "categories": [
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 21
+      "count": 22
     },
     {
       "id": "other",
@@ -428,6 +428,20 @@
         "cli": "/changelog",
         "tool": "Skill",
         "args": "skill: \"changelog\""
+      }
+    },
+    {
+      "name": "mais_token_audit",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE.md, memoria, sesiones acumuladas) y propone recortes con cifras. Solo a peticion: /mais_token_audit [--report-only].",
+      "purpose": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_token_audit",
+        "tool": "Skill",
+        "args": "skill: \"mais_token_audit\""
       }
     },
     {

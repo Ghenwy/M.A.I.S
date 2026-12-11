@@ -273,7 +273,7 @@ claude
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Automated fixer for analysis findings, loop until coverage acceptable |
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
-| `/mais_token_audit` | Token hygiene audit with interactive survey |
+| `/mais_token_audit` | Context cost audit: what skills, commands, agents and memory weigh, with proposed cuts |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |
 
@@ -457,7 +457,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
 ├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
-├── commands/            # 11 Workflow commands
+├── commands/            # Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
 ├── templates/           # Schemas, prompts, shared patterns
 │   └── CLAUDE.md        # Claude Cascade — Templates module

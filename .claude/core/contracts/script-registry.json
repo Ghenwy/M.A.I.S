@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T02:06:50.920Z",
-  "checksum": "f5ae0cfa7156bb97987b4144107ea62c6d6b62b365bc4c5564f61381b2847741",
+  "generated_at": "2026-12-11T02:28:50.312Z",
+  "checksum": "48091b438b629b55584153a0d9816ada751316dd5dedf794e3bfe19affc901b5",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T02:06:50.913Z",
+    "updated_at": "2026-12-11T02:28:50.307Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -402,7 +402,7 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/changelog/release-notes.js",
@@ -2159,7 +2159,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_token_audit.md"
+          ".claude/skills/mais_token_audit/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/hardening/audit-scheduler.test.js",
@@ -2172,7 +2172,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_token_audit.md"
+          ".claude/skills/mais_token_audit/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 272
@@ -2637,7 +2637,7 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
@@ -2680,7 +2680,6 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -2703,7 +2702,6 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -2812,7 +2810,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-core.js",
@@ -2836,7 +2834,7 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-heuristics.js",
@@ -2862,7 +2860,7 @@
           ".claude/core/scripts/operativa/session-core.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-io.js",
@@ -2884,7 +2882,7 @@
         "imported_by": [
           ".claude/core/scripts/operativa/session-analyzer.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-metrics.js",
@@ -2906,7 +2904,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/status-line.js",
@@ -3214,7 +3212,7 @@
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/cli.js",
@@ -5088,7 +5086,7 @@
           ".claude/core/scripts/token-audit/trends/trends-store.js",
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/resolver-base.js",
@@ -5638,7 +5636,7 @@
           ".claude/core/scripts/token-audit/claudeignore/confidence-scorer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
@@ -5664,7 +5662,7 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
@@ -5690,7 +5688,7 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
@@ -5826,7 +5824,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit-score.js",
@@ -5959,7 +5957,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_token_audit.md",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/toon/toon-manager.js"
         ],
@@ -5972,9 +5969,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_token_audit.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/toon/toon-manager.js"

@@ -44,7 +44,6 @@ const COMMAND_DESCRIPTIONS: Record<string, string> = {
   mais_fixer: 'Apply fixes based on findings from analysis or review.',
   mais_dev_team: 'Run the end-to-end development pipeline.',
   mais_change: 'Switch the active AI provider between Claude and GLM.',
-  mais_token_audit: 'Audit token hygiene and usage hotspots.',
   mais_webOS: 'Launch or work with the MAIS WebOS environment.',
   tui: 'Open the TUI dashboard for executor progress.',
 };
