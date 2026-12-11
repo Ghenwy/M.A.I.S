@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T02:28:50.312Z",
-  "checksum": "48091b438b629b55584153a0d9816ada751316dd5dedf794e3bfe19affc901b5",
+  "generated_at": "2026-12-11T02:57:52.690Z",
+  "checksum": "c18891aea65e05f7e9247b62a84560b15a7c3087aa41ff86bd739401e6780eb8",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T02:28:50.307Z",
+    "updated_at": "2026-12-11T02:57:52.684Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -112,7 +112,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 263
+        "age_days": 264
       },
       {
         "path": ".claude/core/scripts/assets/build.js",
@@ -2675,8 +2675,6 @@
           ".claude/agents/README.md",
           ".claude/agents/front_master_ext.md",
           ".claude/agents/shared/memory-save.md",
-          ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
@@ -2697,8 +2695,6 @@
           ".claude/agents/README.md",
           ".claude/agents/front_master_ext.md",
           ".claude/agents/shared/memory-save.md",
-          ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
@@ -2956,7 +2952,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 263
+        "age_days": 264
       },
       {
         "path": ".claude/core/scripts/output-filter/filter-engine.js",
@@ -2980,7 +2976,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 263
+        "age_days": 264
       },
       {
         "path": ".claude/core/scripts/output-filter/hook.js",
@@ -3037,7 +3033,7 @@
           ".claude/skills/mais-playwright/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 263
+        "age_days": 264
       },
       {
         "path": ".claude/core/scripts/planning/complexity-analyzer.js",
@@ -3611,7 +3607,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
@@ -3623,7 +3619,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -3636,7 +3632,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
@@ -3648,10 +3644,10 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/script_analyst/health-scorer.js",
@@ -3661,7 +3657,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
@@ -3673,7 +3669,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -3686,7 +3682,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/analyst/analyst-scripts.test.js",
@@ -3698,7 +3694,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_analyst_debug.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -3993,7 +3989,8 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md",
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/fixer/fixer-scripts.test.js",
@@ -4005,7 +4002,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_analyst_debug/SKILL.md",
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -4018,7 +4016,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/fixer/fixer-scripts.test.js",
@@ -4030,10 +4028,10 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/script_fixer/fix-id-generator.js",
@@ -4043,7 +4041,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/fixer/fixer-scripts.test.js"
@@ -4054,7 +4052,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -4067,7 +4065,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/fixer/fixer-scripts.test.js",
@@ -4079,7 +4077,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_fixer.md"
+          ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 261
@@ -4925,9 +4923,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_analyst_debug.md",
           ".claude/commands/mais_dev_team.md",
-          ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md"
@@ -4941,9 +4937,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_analyst_debug.md",
           ".claude/commands/mais_dev_team.md",
-          ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md"

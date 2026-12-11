@@ -300,11 +300,14 @@ if (fs.existsSync(memoryPath)) {
 const commandsToCheck = [
   { name: 'mais_executor.md', keyword: 'self_healing' },
   { name: 'mais_dev_team.md', keyword: 'retry' },
-  { name: 'mais_fixer.md', keyword: 'fix' }
+  { name: 'mais_fixer.md', keyword: 'fix', skill: 'mais_fixer' }
 ];
 
 for (const cmd of commandsToCheck) {
-  const cmdPath = path.join(PROJECT_ROOT, '.claude/commands', cmd.name);
+  // A command migrated to a skill keeps its slash name; its spec is the skill's SKILL.md.
+  const cmdPath = cmd.skill
+    ? path.join(PROJECT_ROOT, '.claude/skills', cmd.skill, 'SKILL.md')
+    : path.join(PROJECT_ROOT, '.claude/commands', cmd.name);
   if (fs.existsSync(cmdPath)) {
     const content = fs.readFileSync(cmdPath, 'utf8').toLowerCase();
     if (content.includes(cmd.keyword)) {

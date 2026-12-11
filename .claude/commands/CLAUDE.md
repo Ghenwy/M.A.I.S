@@ -30,8 +30,8 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_plan_creator | Plan | From PRD |
 | /mais_plan_creator_atdd | ATDD plan | Tests first |
 | /mais_executor | Execute | Implementation |
-| /mais_analyst_debug | Analysis | Bugs, smells |
-| /mais_fixer | Fixes | From findings |
+| /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
+| /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
 | /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
@@ -86,7 +86,7 @@ REASON: Avoid concurrency conflicts and scope creep.
 
 VERIFY.MD is EXCLUSIVE to mais_dev_team:
   - mais_executor has E3 DoD VERIFY + E7 Final Validation (own logic)
-  - mais_fixer has F5 Verification & Testing (own logic)
+  - mais_fixer has F2 per-fix verification (own logic)
   - Adding verify.md to them would create duplication
 
 WHEN TO SHARE:

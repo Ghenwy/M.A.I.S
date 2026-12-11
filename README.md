@@ -271,7 +271,7 @@ claude
 | `/mais_plan_creator_atdd` | Create ATDD plan (tests-first, Red-Green-Refactor) |
 | `/mais_executor` | Execute plan with deterministic agent dispatch |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
-| `/mais_fixer` | Automated fixer for analysis findings, loop until coverage acceptable |
+| `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
 | `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
 | `/mais_token_audit` | Context cost audit: what skills, commands, agents and memory weigh, with proposed cuts |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |

@@ -67,6 +67,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_analyst_debug` and `/mais_fixer` are now skills (`.claude/skills/mais_analyst_debug/`,
+  `.claude/skills/mais_fixer/`) with the same slash names, and their report schemas live next to
+  them. The analyst names a check to run for each phase instead of listing generic categories and
+  writes `findings` as one flat array, which is what the scripts always read (the old template
+  asked for an object keyed by severity). The fixer runs in the main conversation, so its edits
+  stay inside session checkpoints and it can delegate; it requires a clean git tree instead of a
+  `backup/` folder that no script ever created. `.claude/templates/commands/` is gone.
 - `/mais_token_audit` is now a skill (`.claude/skills/mais_token_audit/`); the slash name is the
   same. It measures what Claude Code really loads (always-listed descriptions, weight of each
   skill, command and agent, memory and session files) with a new `scripts/context-weight.js`, and
@@ -147,6 +154,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS Redis client ignored `REDIS_HOST`, `REDIS_PORT` and `REDIS_DB` (and the same values passed
   in code): the options went in the wrong place and every client connected to `localhost:6379`,
   database 0. They are now passed as `socket.host`, `socket.port` and `database`.
+- `findings-filter.js --process` accepts `--priority P0..P3` (minimum priority, most severe
+  first). `/mais_fixer` always passed that flag and the script ignored it, so the default "P1 and
+  above" never filtered anything.
+- `findings-aggregator.js` reads a report file with `--path`, and `--dedupe` now uses
+  `location.file`, `location.line` and `title`: with the nested format every finding had the same
+  fingerprint fields empty.
 - The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
   `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
   suites and one suite exercise them.

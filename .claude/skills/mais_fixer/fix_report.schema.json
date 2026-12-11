@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": ".claude/core/templates/mais_fixer/fix_report.json",
+  "$id": ".claude/skills/mais_fixer/fix_report.schema.json",
   "title": "MAIS+ Fixer Report",
   "description": "Automated fixing report for issues found by mais_analyst_debug",
   "type": "object",
