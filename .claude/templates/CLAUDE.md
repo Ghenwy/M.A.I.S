@@ -25,7 +25,6 @@ Centralized template repository: schemas, executor, prompts, shared patterns, er
 ```
 .claude/templates/
 |-- schemas/        # JSON schemas (specs/, plans/, progress/)
-|-- executor/       # tui_dashboard.md (/tui)
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
 |-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)

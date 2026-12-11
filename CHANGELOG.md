@@ -66,6 +66,18 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `/mais_start`, `/mais_webOS` and `/tui` are rewritten as short instructions (331, 140 and 81
+  lines down to about 40 each). `/mais_start` now passes its arguments to `mais-start.js` (the old
+  text listed `--check`, `--fix` and `--repair` but always ran the script without them), reports
+  the exit code as the verdict, and its reference moved to `.claude/core/scripts/setup/README.md`.
+  `/mais_webOS` installs with pnpm at the root instead of `npm install` inside `webos/`, starts
+  Vite in the background and checks that port 5173 answers; `--test` and `--build` now have a
+  command behind them. `/tui` runs the launcher with `bash` and, when there is no graphical
+  session, hands the inline command to the user. `/mais_start` and `/tui` are manual-only
+  (`disable-model-invocation`). The "Output Size Routing" rule in
+  `.claude/rules/commands_skills.md` and rule 5 "Heavy Command Dispatch" in `.claude/rules/rules.md`
+  are removed: they sent heavy commands to the Agent tool using
+  an `agent:` frontmatter field that the migrated skills no longer have.
 - One reader for the framework version, `shared/framework-version.js`, which takes it from the
   header of `.claude/CLAUDE.md`. It replaces three copies of the same function in the preflight
   scripts and the hard-coded `10.3.2` in the forensic reports, the session-start notification, the
@@ -217,6 +229,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais-start.js --check` reported every memory file as broken (`BLOCKED`, exit 2) once the
+  files were stored in the versioned envelope, and suggested recreating them. The read-only
+  inspection now looks inside the envelope, like the installer already did.
+- `launch-tui.sh` exited 0 without opening anything on a machine with a terminal emulator
+  installed but no graphical session. It now fails with the inline command to use, on stderr,
+  and is executable in git.
 - `plan-marker.js --mark` now updates `progress_executor.json` (current subphase, completed,
   failed, skipped and blocked lists, completed count and run status), so `/tui` and
   `progress-init.js --status` follow the run; before, the file stayed at `INITIALIZING` with
@@ -379,6 +397,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `.claude/templates/executor/tui_dashboard.md`: a design note (Python `rich`/`textual`) that
+  no command or script read; the dashboard is `tui-dashboard.js`.
 - The `mais_dev_team` pipeline scripts (`.claude/core/scripts/script_dev_team/`, 7 files) and
   their three test suites. `pipeline-verify.js`, the "until it works" gate, never ran a build
   or a test: it drew the result with `Math.random()` and reported a fixed 75 % coverage. The
