@@ -1,9 +1,0 @@
-{
-  "id": "SCENARIO-FRONT-003",
-  "domain": "front",
-  "name": "accessibility-fix",
-  "description": "Agent fixes accessibility issues",
-  "expected_patterns": ["aria", "role", "alt", "keyboard", "focus", "semantic"],
-  "anti_patterns": ["div button", "onclick without keyboard", "tabindex=-1"],
-  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
-}

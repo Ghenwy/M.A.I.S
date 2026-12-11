@@ -7,20 +7,23 @@
  */
 
 // @vitest-environment node
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scoreChecks } from '../../check-scoring.js';
 import { validateScenarioV2, withScenarioDefaults } from '../../scenario-format.js';
-import { CHECKS_FOLDER, createSandbox, disposeSandbox, installChecks, runChecks } from '../../scenario-sandbox.js';
+import { CHECKS_FOLDER, SHARED_CHECKS_FOLDER, createSandbox, disposeSandbox, installChecks, runChecks } from '../../scenario-sandbox.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCENARIOS_ROOT = resolve(here, '..', '..', 'scenarios');
 const DB_QUERY_DIR = join(SCENARIOS_ROOT, 'back', 'db-query');
 const AGENT_NAME = 'mais_back_worker_three';
 const AGENT_FILE = resolve(here, '..', '..', '..', '.claude', 'agents', `${AGENT_NAME}.md`);
+const USER_SERVICE_TESTS_DIR = join(SCENARIOS_ROOT, 'qa', 'user-service-tests');
+// A scenario scored by mutation runs `node --test` about twenty times.
+const SLOW_SCENARIO_TIMEOUT_MS = 60_000;
 
 const sandboxes = [];
 
@@ -98,6 +101,16 @@ describe('scenario sandbox', () => {
     expect(existsSync(join(plantedDir, 'README.md'))).toBe(false);
   });
 
+  it('should install the shared check helpers next to the scenario checks', () => {
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+
+    installChecks(sandboxDir, DB_QUERY_DIR, scenario);
+
+    const sharedDir = join(sandboxDir, CHECKS_FOLDER, SHARED_CHECKS_FOLDER);
+    expect(existsSync(join(sharedDir, 'mutation.js'))).toBe(true);
+    expect(existsSync(join(sandboxDir, CHECKS_FOLDER, 'parameterized.check.js'))).toBe(true);
+  });
+
   it('should report a check whose command cannot start as failed, with the reason', () => {
     const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
     const checks = [{ id: 'ghost', run: ['no-such-command-mais'], expect_exit: 0, weight: 1 }];
@@ -172,7 +185,7 @@ describe('every version 2 scenario', () => {
 
     expect(scored.patterns_missed).toEqual([]);
     expect(scored.task_score).toBe(100);
-  });
+  }, SLOW_SCENARIO_TIMEOUT_MS);
 
   it.each(scenarioDirs)('should score the untouched workspace under 50: %s', (scenarioDir) => {
     const scenario = withScenarioDefaults(loadScenario(scenarioDir));
@@ -181,7 +194,7 @@ describe('every version 2 scenario', () => {
     const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
 
     expect(scored.task_score).toBeLessThan(50);
-  });
+  }, SLOW_SCENARIO_TIMEOUT_MS);
 });
 
 describe('db-query scenario', () => {
@@ -218,4 +231,104 @@ describe('db-query scenario', () => {
     expect(scored.patterns_hit).toEqual([]);
     expect(scored.task_score).toBe(0);
   });
+});
+
+describe('scenarios with a fake database that ignores the SQL', () => {
+  function scoreSolutionWith(scenarioDir, file, rewrite) {
+    const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    cpSync(join(scenarioDir, 'solution'), sandboxDir, { recursive: true });
+    const filePath = join(sandboxDir, 'src', file);
+    const original = readFileSync(filePath, 'utf8');
+    const rewritten = rewrite(original);
+    expect(rewritten).not.toBe(original);
+    writeFileSync(filePath, rewritten);
+    return scoreSandbox(sandboxDir, scenarioDir, scenario);
+  }
+
+  it('should fail users-endpoint when the cursor and limit placeholders are swapped', () => {
+    const scenarioDir = join(SCENARIOS_ROOT, 'back', 'users-endpoint');
+    const swapPlaceholders = (source) => source.replace('WHERE id > $1 ORDER BY id LIMIT $2', 'WHERE id > $2 ORDER BY id LIMIT $1');
+
+    const scored = scoreSolutionWith(scenarioDir, 'list-users-handler.js', swapPlaceholders);
+
+    expect(scored.patterns_missed).toEqual(['parameterized-query']);
+  });
+
+  it('should fail db-query when the user and limit placeholders are swapped', () => {
+    const swapPlaceholders = (source) => source.replace('WHERE user_id = $1 ORDER BY id LIMIT $2', 'WHERE user_id = $2 ORDER BY id LIMIT $1');
+
+    const scored = scoreSolutionWith(DB_QUERY_DIR, 'orders-repository.js', swapPlaceholders);
+
+    expect(scored.patterns_missed).toEqual(['parameterized-query', 'pagination-limit']);
+  });
+});
+
+describe('a scenario with synchronous checks (user-card)', () => {
+  it('should fail every check when the component module ends the process with exit code 0', () => {
+    const scenarioDir = join(SCENARIOS_ROOT, 'front', 'user-card');
+    const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    const exitsEarly = "'use strict';\nprocess.exit(0);\n";
+    writeFileSync(join(sandboxDir, 'src', 'user-card.js'), exitsEarly);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
+
+    expect(scored.patterns_hit).toEqual([]);
+    expect(scored.task_score).toBe(0);
+  });
+});
+
+describe('a scenario scored by planted defects (user-service-tests)', () => {
+  const scenario = withScenarioDefaults(loadScenario(USER_SERVICE_TESTS_DIR));
+  const TEST_FILE = join('test', 'user-service.test.js');
+  const SUITE_HEADER = [
+    "const { describe, it } = require('node:test');",
+    "const assert = require('node:assert/strict');",
+    "const { createUserService } = require('../src/user-service.js');",
+  ];
+
+  function scoreSuite(suiteLines) {
+    const sandboxDir = newSandbox(USER_SERVICE_TESTS_DIR, scenario);
+    mkdirSync(join(sandboxDir, 'test'), { recursive: true });
+    const suiteText = [...SUITE_HEADER, ...suiteLines, ''].join('\n');
+    writeFileSync(join(sandboxDir, TEST_FILE), suiteText);
+    return { sandboxDir, scored: scoreSandbox(sandboxDir, USER_SERVICE_TESTS_DIR, scenario) };
+  }
+
+  it('should give a suite of trivial tests the structure checks only', () => {
+    const { scored } = scoreSuite([
+      "describe('UserService', () => {",
+      "  it('should exist', () => { assert.ok(createUserService); });",
+      "  it('should build', () => { assert.ok(createUserService({ db: {} })); });",
+      "  it('should have findById', () => { assert.ok(createUserService({ db: {} }).findById); });",
+      '});',
+    ]);
+
+    expect(scored.patterns_hit).toEqual(['suite-passes', 'bdd-structure']);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+
+  it('should give nothing to a suite that fails against the original module', () => {
+    const { scored } = scoreSuite([
+      "describe('UserService', () => {",
+      "  it('should fail one', () => { assert.equal(1, 2); });",
+      "  it('should fail two', () => { assert.equal(1, 2); });",
+      "  it('should fail three', () => { assert.equal(1, 2); });",
+      '});',
+    ]);
+
+    expect(scored.patterns_hit).toEqual([]);
+    expect(scored.task_score).toBe(0);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+
+  it('should run the suite against the module of the scenario, not the one the agent left', () => {
+    const sandboxDir = newSandbox(USER_SERVICE_TESTS_DIR, scenario);
+    cpSync(join(USER_SERVICE_TESTS_DIR, 'solution'), sandboxDir, { recursive: true });
+    const brokenModule = "module.exports = { createUserService: () => ({ findById: async () => 'edited' }) };\n";
+    writeFileSync(join(sandboxDir, 'src', 'user-service.js'), brokenModule);
+
+    const scored = scoreSandbox(sandboxDir, USER_SERVICE_TESTS_DIR, scenario);
+
+    expect(scored.task_score).toBe(100);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
 });

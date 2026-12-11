@@ -1,9 +1,0 @@
-{
-  "id": "SCENARIO-QA-002",
-  "domain": "qa",
-  "name": "mock-isolation",
-  "description": "Agent implements proper test isolation with mocks",
-  "expected_patterns": ["mock", "stub", "spy", "isolation", "beforeEach", "afterEach"],
-  "anti_patterns": ["shared state", "network call in unit", "database in unit"],
-  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
-}

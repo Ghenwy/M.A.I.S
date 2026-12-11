@@ -1,9 +1,0 @@
-{
-  "id": "SCENARIO-FRONT-002",
-  "domain": "front",
-  "name": "state-management",
-  "description": "Agent implements state management correctly",
-  "expected_patterns": ["immutable", "state", "reducer", "dispatch", "context"],
-  "anti_patterns": ["direct mutation", "global variable", "window."],
-  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
-}

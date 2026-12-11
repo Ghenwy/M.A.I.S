@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "id": "SCENARIO-FRONT-001",
+  "domain": "front",
+  "name": "user-card",
+  "description": "Agent turns an inaccessible, unsafe card component into an accessible control",
+  "agent_targets": ["mais_front_worker_one"],
+  "role": "propose",
+  "task_prompt": "The component in src/user-card.js is a clickable div that injects HTML, changes its props and cannot be used with the keyboard. Fix UserCard in place and keep the CommonJS export. It is a React-style function component written without JSX; the h helper, the props and the expected behaviour are described in README.md. Requirements: (1) the whole card is one control that assistive technology sees as a button, and its selected state is exposed with aria-pressed; (2) it can be activated with the mouse and with the keyboard (Enter and Space); (3) activating it calls onSelect(user.id) once, with the user id only; (4) the name and the email are rendered as text children: no dangerouslySetInnerHTML and no innerHTML; (5) the component must not change its props or the user object. Edit that file only; do not change src/h.js.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-export", "run": ["node", ".rsi-checks/keeps-export.check.js"], "weight": 1 },
+    { "id": "click-selects-user", "run": ["node", ".rsi-checks/click-selects.check.js"], "weight": 2 },
+    { "id": "keyboard-operable", "run": ["node", ".rsi-checks/keyboard.check.js"], "weight": 2 },
+    { "id": "aria-pressed-state", "run": ["node", ".rsi-checks/aria-state.check.js"], "weight": 2 },
+    { "id": "text-not-html", "run": ["node", ".rsi-checks/text-content.check.js"], "weight": 2 },
+    { "id": "props-not-mutated", "run": ["node", ".rsi-checks/no-prop-mutation.check.js"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

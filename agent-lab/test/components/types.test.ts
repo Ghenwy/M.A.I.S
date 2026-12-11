@@ -9,7 +9,6 @@ import type {
   RsiHistoryEntry,
   SseEvent,
   ApiResponse,
-  BehavioralScenario,
   ScenarioResult
 } from '../../src/types/eval';
 
@@ -43,16 +42,6 @@ describe('TypeScript Interfaces', () => {
   it('ApiResponse wraps data with error', () => {
     const resp: ApiResponse<string> = { ok: false, error: 'not found' };
     expect(resp.ok).toBe(false);
-  });
-
-  it('BehavioralScenario defines patterns', () => {
-    const scenario: BehavioralScenario = {
-      id: 'TEST-001', domain: 'back', name: 'test',
-      description: 'test scenario',
-      expected_patterns: ['a'], anti_patterns: ['b'],
-      scoring: { weight: 1, pass_threshold: 0.6 }
-    };
-    expect(scenario.expected_patterns).toHaveLength(1);
   });
 
   it('ScenarioResult captures evaluation', () => {

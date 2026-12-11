@@ -4,9 +4,8 @@
  * RSI Pipeline: Benchmark Runner
  * Runs the scenarios of the eligible agents and writes eval-real-benchmark.json.
  *
- * Version 1 scenarios score the text of the answer against word patterns.
- * Version 2 scenarios run the agent in a throwaway sandbox and score what it
- * left behind with executable checks.
+ * Each scenario runs the agent in a throwaway sandbox and scores what it left
+ * behind with executable checks.
  *
  * Usage:
  *   node benchmark-runner.js --agent mais_back_worker_one [--output json]
@@ -15,14 +14,13 @@
  *   --samples <n>        Runs per scenario (1-10, default 1). The score is their mean.
  *   --role <split>       propose | holdout | all (default all).
  *   --agent-file <path>  Measure this agent definition instead of the installed one
- *                        (needs --agent; version 2 scenarios only).
+ *                        (needs --agent).
  */
 
 import { readdirSync, readFileSync, existsSync, mkdirSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { runSandboxTask, runTask } from './task-harness.js';
-import { evaluate } from './output-evaluator.js';
+import { runSandboxTask } from './task-harness.js';
 import { readVersionedJsonFile, writeVersionedJsonFile } from './server/versioned-storage.js';
 import {
   averageScore,
@@ -34,7 +32,7 @@ import {
   totalCost
 } from './benchmark-scoring.js';
 import { scoreChecks } from './check-scoring.js';
-import { matchesRole, scenarioVersion, validateScenarioV2, withScenarioDefaults } from './scenario-format.js';
+import { matchesRole, validateScenarioV2, withScenarioDefaults } from './scenario-format.js';
 import { createSandbox, disposeSandbox, installChecks, runChecks } from './scenario-sandbox.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -48,7 +46,7 @@ while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
 
 const SCENARIOS_DIR = resolve(__dirname, 'scenarios');
 const REPORTS_DIR = resolve(projectRoot, '.claude', 'Framework', 'reports', 'agent-eval');
-const V2_SCENARIO_FILE = 'scenario.json';
+const SCENARIO_FILE = 'scenario.json';
 const MAX_SAMPLES = 10;
 const ROLE_CHOICES = ['propose', 'holdout', 'all'];
 
@@ -66,11 +64,6 @@ function loadStaticBenchmark() {
   return readVersionedJsonFile(staticBenchmarkPath);
 }
 
-function isScenarioFile(fileName) {
-  const legacyFile = fileName.startsWith('scenario-') && fileName.endsWith('.json');
-  return legacyFile || fileName === V2_SCENARIO_FILE;
-}
-
 /** Read one scenario file; null (with a note on stderr) when it cannot be used. */
 function loadScenario(fullPath) {
   let scenario;
@@ -80,12 +73,6 @@ function loadScenario(fullPath) {
   } catch (error) {
     process.stderr.write(`[SCENARIO:skipped ${fullPath}: ${error.message}]\n`);
     return null;
-  }
-
-  if (scenarioVersion(scenario) === 1) {
-    // Version 1 files without a task or a target are templates, not scenarios.
-    const runnable = scenario.task_prompt && scenario.agent_targets;
-    return runnable ? { scenario, scenarioDir: dirname(fullPath) } : null;
   }
 
   const problems = validateScenarioV2(scenario);
@@ -107,7 +94,7 @@ function findScenarios(agentFilter, role) {
         scanDir(fullPath);
         continue;
       }
-      if (!isScenarioFile(item.name)) continue;
+      if (item.name !== SCENARIO_FILE) continue;
       const loaded = loadScenario(fullPath);
       if (!loaded || !matchesRole(loaded.scenario, role)) continue;
       for (const agentName of loaded.scenario.agent_targets) {
@@ -145,12 +132,6 @@ function optionProblems(opts) {
   return problems;
 }
 
-function runLegacySample(pair) {
-  const taskResult = runTask(pair.agentName, pair.scenario.task_prompt);
-  const evalResult = isHarnessFailure(taskResult) ? null : evaluate(taskResult.output, pair.scenario);
-  return { taskResult, evalResult };
-}
-
 function runSandboxSample(pair, agentFilePath) {
   const { scenario, scenarioDir, agentName } = pair;
   const sandboxDir = createSandbox({ scenarioDir, scenario, agentName, agentFilePath });
@@ -174,10 +155,9 @@ function runSandboxSample(pair, agentFilePath) {
 function runSamples(pair, sampleCount, agentFileOverride) {
   const installedAgentFile = resolve(projectRoot, '.claude', 'agents', `${pair.agentName}.md`);
   const agentFilePath = agentFileOverride ? resolve(agentFileOverride) : installedAgentFile;
-  const sandboxed = scenarioVersion(pair.scenario) === 2;
   const samples = [];
   for (let index = 0; index < sampleCount; index += 1) {
-    const sample = sandboxed ? runSandboxSample(pair, agentFilePath) : runLegacySample(pair);
+    const sample = runSandboxSample(pair, agentFilePath);
     samples.push(sample);
     // The remaining samples would fail the same way: do not spend them.
     if (isHarnessFailure(sample.taskResult)) break;
