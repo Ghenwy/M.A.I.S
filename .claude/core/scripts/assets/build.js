@@ -13,15 +13,15 @@ const fs     = require('fs');
 const path   = require('path');
 const crypto = require('crypto');
 
-// Resolve deps from .claude/core/node_modules
-const CORE_MODULES = path.resolve(__dirname, '../../node_modules');
+// Both resolve from .claude/core/node_modules by normal lookup. A directory path would bypass
+// the package "exports" map, which svgo 4 needs.
 let optimize, sharp;
 try {
-  const { optimize: svgoOptimize } = require(path.join(CORE_MODULES, 'svgo'));
+  const { optimize: svgoOptimize } = require('svgo');
   optimize = svgoOptimize;
 } catch (e) { console.warn('[WARN] svgo not available -- optimize phase skipped'); }
 try {
-  sharp = require(path.join(CORE_MODULES, 'sharp'));
+  sharp = require('sharp');
 } catch (e) { console.warn('[WARN] sharp not available -- raster phase skipped'); }
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');

@@ -65,6 +65,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `svgo` 3 to 4 in `.claude/core`, with `css-what` overridden to 8.1.0 (svgo 4.1.0 still asks for
+  7, which has three open advisories). `scripts/assets/build.js` loads `svgo` and `sharp` by package
+  name: the directory path it used skipped the `exports` map and svgo 4 did not load. svgo 4 writes
+  hex colours in lower case, so 22 files under `assetsGraficos/dist/optimized` change in letter case
+  only.
 - `@stryker-mutator/*` 9 to 10 in `webos`. Its `minimatch` is overridden to 11 in
   `pnpm-workspace.yaml`, because Stryker 10.1.1 still asks for the 10.x line, which has two open
   advisories.
