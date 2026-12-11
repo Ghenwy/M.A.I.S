@@ -315,12 +315,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   after it was built.
 - `maisMemory` no longer grows without limit: past 60 patterns the oldest are moved whole to
   `maisMemoryLD.json`. The `identity` and `language` sections are never archived.
-- `memory-check.js` prints its report again (it printed nothing) and counts entries inside the
-  versioned envelope.
-- The plan-mode confidence scorer and risk assessor read memory entries where the writers store
-  them; they only understood a layout no writer produces, so every project looked unknown.
-- The `confidence-scorer` test suite no longer overwrites the real `agentMemory.json` and
-  `frameworkMemory.json` with its fixtures; it runs against a temporary project.
+- `memory-check.js` counts the entries inside the versioned envelope and the `maisMemory`
+  patterns; it reported zero for both.
 - The script registry no longer lists a test as covering a script just because the test contains
   the script's bare name (any test with the word `build` or `generate` changed the registry and
   broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads
