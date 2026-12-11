@@ -88,9 +88,9 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | Command | Purpose |
 |---------|---------|
 | /mais_start | Init framework |
-| /mais_prd_gen | PRD/Specs |
-| /mais_plan_creator | Implementation plan |
-| /mais_plan_creator_atdd | ATDD plan |
+| /mais_prd_gen | PRD/Specs (skill) |
+| /mais_plan_creator | Implementation plan (skill) |
+| /mais_plan_creator_atdd | ATDD plan (skill, alias of `--mode=atdd`) |
 | /mais_executor | Execute plans |
 | /mais_analyst_debug | Analysis report (skill) |
 | /mais_fixer | Fixes from the report (skill) |

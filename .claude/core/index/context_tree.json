@@ -350,18 +350,6 @@
       "path": ".claude/commands/mais_start.md"
     },
     {
-      "name": "mais_prd_gen",
-      "path": ".claude/commands/mais_prd_gen.md"
-    },
-    {
-      "name": "mais_plan_creator",
-      "path": ".claude/commands/mais_plan_creator.md"
-    },
-    {
-      "name": "mais_plan_creator_atdd",
-      "path": ".claude/commands/mais_plan_creator_atdd.md"
-    },
-    {
       "name": "mais_executor",
       "path": ".claude/commands/mais_executor.md"
     },

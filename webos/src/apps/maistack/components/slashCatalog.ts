@@ -36,9 +36,6 @@ interface FsReadResponse<T> {
 
 const COMMAND_DESCRIPTIONS: Record<string, string> = {
   mais_start: 'Initialize the MAIS+ framework in the current workspace.',
-  mais_prd_gen: 'Generate a PRD or specification from a user requirement.',
-  mais_plan_creator: 'Create an implementation plan from an existing PRD.',
-  mais_plan_creator_atdd: 'Create an ATDD-first implementation plan with acceptance criteria.',
   mais_executor: 'Execute an approved plan with the MAIS+ executor pipeline.',
   mais_dev_team: 'Run the end-to-end development pipeline.',
   mais_change: 'Switch the active AI provider between Claude and GLM.',

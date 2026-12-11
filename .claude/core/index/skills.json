@@ -1,13 +1,13 @@
 {
-  "generated": "2026-12-11T02:36:55.888Z",
+  "generated": "2026-12-11T03:51:27.886Z",
   "version": "1.0.0",
-  "totalSkills": 38,
+  "totalSkills": 41,
   "summary": {
     "byCategory": {
       "frontend": 2,
       "backend": 1,
       "languages": 3,
-      "architecture": 4,
+      "architecture": 7,
       "ops": 2,
       "research": 3,
       "automation": 23
@@ -92,7 +92,7 @@
         "debt"
       ],
       "weight": 1,
-      "count": 4
+      "count": 7
     },
     {
       "id": "ops",
@@ -288,6 +288,53 @@
         "cli": "/mais_analyst_debug",
         "tool": "Skill",
         "args": "skill: \"mais_analyst_debug\""
+      }
+    },
+    {
+      "name": "mais_plan_creator",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con dependencias, agente por subfase y criterio de hecho, listo para /mais_executor. Con --mode=atdd, plan guiado por tests de aceptacion. Usar cuando pidan planificar la implementacion de una spec.",
+      "purpose": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con...",
+      "useCases": [
+        "pidan planificar la implementacion de una spec"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_plan_creator",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator\""
+      }
+    },
+    {
+      "name": "mais_plan_creator_atdd",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD.",
+      "purpose": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_plan_creator_atdd",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator_atdd\""
+      }
+    },
+    {
+      "name": "mais_prd_gen",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack, casos de uso, arquitectura, contratos, puertas de QA y riesgos, lista para /mais_plan_creator. Usar cuando pidan un PRD, una spec o definir que construir antes de planificar.",
+      "purpose": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack,...",
+      "useCases": [
+        "pidan un PRD",
+        "una spec o definir que construir antes de planificar"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_prd_gen",
+        "tool": "Skill",
+        "args": "skill: \"mais_prd_gen\""
       }
     },
     {
