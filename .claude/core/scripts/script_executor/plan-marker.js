@@ -39,6 +39,19 @@ const PROGRESS_LIST_BY_STATUS = {
 };
 
 /**
+ * True when the plan being marked is the plan the progress file tracks. Both paths are
+ * resolved against the project root, so relative and absolute forms compare equal.
+ */
+function isSamePlan(progressPlanPath, markedPlanPath) {
+  if (!progressPlanPath || !markedPlanPath) {
+    return false;
+  }
+  const trackedPlan = path.resolve(PROJECT_ROOT, progressPlanPath);
+  const markedPlan = path.resolve(PROJECT_ROOT, markedPlanPath);
+  return trackedPlan === markedPlan;
+}
+
+/**
  * Reflect a subphase mark in progress_executor.json, so the progress file (which the TUI
  * and --status read) follows the plan instead of staying at INITIALIZING.
  * Mutates and returns `progress`.
@@ -51,6 +64,11 @@ const PROGRESS_LIST_BY_STATUS = {
 function applySubphaseStatus(progress, phaseId, subphaseId, status) {
   const state = progress.execution_state;
   if (!state) {
+    return progress;
+  }
+  const executionOrder = Array.isArray(state.execution_order) ? state.execution_order : [];
+  if (!executionOrder.includes(subphaseId)) {
+    // Not a subphase of the run this progress file tracks.
     return progress;
   }
 
@@ -76,11 +94,12 @@ function applySubphaseStatus(progress, phaseId, subphaseId, status) {
     progress.hard_rules.minimum_met = completedCount >= progress.hard_rules.minimum_subphases;
   }
 
-  const executionOrder = Array.isArray(state.execution_order) ? state.execution_order : [];
   const closedCount = completedCount + state.skipped_subphases.length;
-  const allClosed = executionOrder.length > 0 && closedCount >= executionOrder.length;
+  const allClosed = closedCount >= executionOrder.length;
+  // Too many skipped subphases leave the run open: it did not meet its minimum.
+  const minimumMet = progress.hard_rules ? progress.hard_rules.minimum_met === true : true;
   const userStopped = progress.status === 'PAUSED' || progress.status === 'ABORTED';
-  if (allClosed) {
+  if (allClosed && minimumMet) {
     progress.status = 'COMPLETED';
   } else if (!userStopped) {
     progress.status = 'RUNNING';
@@ -274,7 +293,10 @@ function markSubphase(options) {
         file: planPath.replace(/\\/g, '/')
       });
 
-      applySubphaseStatus(progress, found.phase.id, subphaseId, status);
+      const markedPlan = planPath.replace(/\\/g, '/');
+      if (isSamePlan(progress.plan_path, markedPlan)) {
+        applySubphaseStatus(progress, found.phase.id, subphaseId, status);
+      }
 
       writeJson(progressPath, progress, true);
     } catch (e) {
@@ -583,5 +605,6 @@ module.exports = {
   getSubphaseStatus,
   getCompletionStats,
   findSubphase,
-  applySubphaseStatus
+  applySubphaseStatus,
+  isSamePlan
 };

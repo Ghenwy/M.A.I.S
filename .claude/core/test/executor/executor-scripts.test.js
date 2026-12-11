@@ -97,8 +97,8 @@ function testPlanMarkerProgressState() {
     fail(`plan-marker: retry state wrong: ${JSON.stringify(progress)}`);
   }
 
-  // [sunny] every subphase completed or skipped closes the run
-  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-02', 'SKIPPED');
+  // [sunny] every subphase completed, with the minimum met, closes the run
+  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-02', 'COMPLETED');
   if (progress.status === 'COMPLETED') {
     pass('plan-marker: all subphases closed sets COMPLETED');
   } else {
@@ -115,6 +115,38 @@ function testPlanMarkerProgressState() {
     pass('plan-marker: BLOCKED is listed and does not override PAUSED');
   } else {
     fail(`plan-marker: blocked state wrong: ${JSON.stringify(blocked)}`);
+  }
+
+  // [rainy] closing every subphase with too many skipped does not report COMPLETED
+  const underMinimum = buildProgressFixture();
+  applySubphaseStatus(underMinimum, 'PHASE-CORE', 'SP-CORE-01', 'COMPLETED');
+  applySubphaseStatus(underMinimum, 'PHASE-CORE', 'SP-CORE-02', 'SKIPPED');
+  if (underMinimum.status === 'RUNNING' && underMinimum.hard_rules.minimum_met === false) {
+    pass('plan-marker: run below its minimum stays open');
+  } else {
+    fail(`plan-marker: run below minimum reported ${underMinimum.status}`);
+  }
+
+  // [crappy] a subphase of another plan does not touch this run
+  const otherPlan = buildProgressFixture();
+  applySubphaseStatus(otherPlan, 'PHASE-QA', 'SP-QA-09', 'COMPLETED');
+  const untouched = otherPlan.status === 'INITIALIZING'
+    && otherPlan.execution_state.completed_subphases.length === 0;
+  if (untouched) {
+    pass('plan-marker: subphase outside the execution order is ignored');
+  } else {
+    fail(`plan-marker: foreign subphase changed the run: ${JSON.stringify(otherPlan)}`);
+  }
+
+  const { isSamePlan } = require(path.join(SCRIPTS_DIR, 'plan-marker.js'));
+  const absolutePlan = path.join(PROJECT_ROOT, '..', 'plans/a/implementation_plan.json');
+  const sameOk = isSamePlan('plans/a/implementation_plan.json', absolutePlan)
+    && !isSamePlan('plans/a/implementation_plan.json', 'plans/b/implementation_plan.json')
+    && !isSamePlan(undefined, 'plans/a/implementation_plan.json');
+  if (sameOk) {
+    pass('plan-marker: progress is only updated for the plan it tracks');
+  } else {
+    fail('plan-marker: isSamePlan compares plan paths wrongly');
   }
 
   // [crappy] a progress file without execution_state is left untouched
