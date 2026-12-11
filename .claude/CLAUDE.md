@@ -94,7 +94,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_executor | Execute plans (skill) |
 | /mais_analyst_debug | Analysis report (skill) |
 | /mais_fixer | Fixes from the report (skill) |
-| /mais_dev_team | Full pipeline |
+| /mais_dev_team | Full pipeline (skill) |
 | /mais_token_audit | Context cost audit (skill) |
 | /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
@@ -148,7 +148,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 77 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
+**Runner**: `node .claude/core/test/runner.js` | 75 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
 
 **Output Filter Engine**: the PreToolUse (Bash) hook `hook.js` is a passthrough since package 0.3: it reads stdin and always answers `{}` (exit 0), never approving or rewriting commands, so only the permission list applies. The filter engine (`run.js`) is for explicit use only. 9 catalog files: 11 filters in 6 of them (git 4, docker 2, grep 2, ls 1, node 1, npm 1); `gh.json`, `npx.json` and `curl.json` are empty (`[]`) since package 0.3. 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
 

@@ -156,7 +156,7 @@ REQUIRED: cleanCode reference
 | mais_analyst_debug | `mais_technical_excellence` | Analyzes code |
 | mais_fixer | `mais_technical_excellence` | Fixes issues |
 | mais-council (skill) | (no fixed agent) | Multi-agent debate |
-| mais_dev_team | `mais_master_orchestrator` | Full pipeline |
+| mais_dev_team | main conversation (skill) | Chains the skills above and checks each output |
 
 **CRITICAL**: `mais_ops_guardian` is for SRE/Ops assessments, NOT for PRD generation.
 
