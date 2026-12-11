@@ -141,6 +141,13 @@ runTest('testMentionsScript needs the file name or a module path, not a bare wor
   assert(testMentionsScript('see .claude/core/scripts/assets/build.js', scriptPath) === true, 'The full path counts');
 });
 
+runTest('testMentionsScript sees a module loaded through path.join', () => {
+  const scriptPath = '.claude/core/scripts/shared/frontmatter-parser.js';
+  const joined = "require(path.join(ROOT, 'scripts', 'shared', 'frontmatter-parser'))";
+  assert(testMentionsScript(joined, scriptPath) === true, 'The last segment of a joined require counts');
+  assert(testMentionsScript("expect(label('frontmatter-parser'))", scriptPath) === false, 'A quoted word outside path.join must not count');
+});
+
 runTest('buildPortfolioReferences keeps references found in the current tree', () => {
   const script = {
     path: 'scripts/a.js',

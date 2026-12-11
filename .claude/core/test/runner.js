@@ -296,6 +296,11 @@ const TEST_SUITES = {
     critical: true,
     timeoutMs: 480000
   },
+  hardeningStdoutContract: {
+    name: 'Hardening: Stdout JSON Contract',
+    path: 'hardening/stdout-json-contract.test.js',
+    critical: true
+  },
   hardeningGateContracts: {
     name: 'Hardening Gate Contracts',
     path: 'hardening/gate-contracts.test.js',
