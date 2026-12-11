@@ -148,7 +148,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 82 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
+**Runner**: `node .claude/core/test/runner.js` | 74 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
 
 **Output Filter Engine**: the PreToolUse (Bash) hook `hook.js` is a passthrough since package 0.3: it reads stdin and always answers `{}` (exit 0), never approving or rewriting commands, so only the permission list applies. The filter engine (`run.js`) is for explicit use only. 9 catalog files: 11 filters in 6 of them (git 4, docker 2, grep 2, ls 1, node 1, npm 1); `gh.json`, `npx.json` and `curl.json` are empty (`[]`) since package 0.3. 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
 
@@ -187,8 +187,6 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev s
 ## Shared Utilities (v10.3.2+)
 
 29 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
-
-**Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
 
 **Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](../CHANGELOG.md).
 

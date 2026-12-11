@@ -376,11 +376,6 @@ const TEST_SUITES = {
     path: 'ops/remote-sync.test.js',
     critical: true
   },
-  planMode: {
-    name: 'Plan Mode (Foundation G-6 + G-2)',
-    path: 'plan-mode/plan-mode.test.js',
-    critical: true
-  },
   hardening_audit_scheduler: {
     name: 'Hardening: Audit Scheduler',
     path: 'hardening/audit-scheduler.test.js',
@@ -424,41 +419,6 @@ const TEST_SUITES = {
   hardening_trends_api_init: {
     name: 'Hardening: Trends API Init',
     path: 'hardening/trends-api-init.test.js',
-    critical: true
-  },
-  plan_mode_scorecard: {
-    name: 'Plan Mode: Agent Scorecard',
-    path: 'plan-mode/agent-scorecard.test.js',
-    critical: true
-  },
-  plan_mode_automation: {
-    name: 'Plan Mode: Automation',
-    path: 'plan-mode/automation.test.js',
-    critical: true
-  },
-  plan_mode_confidence: {
-    name: 'Plan Mode: Confidence Scorer',
-    path: 'plan-mode/confidence-scorer.test.js',
-    critical: true
-  },
-  plan_mode_data_collection: {
-    name: 'Plan Mode: Data Collection',
-    path: 'plan-mode/data-collection.test.js',
-    critical: true
-  },
-  plan_mode_effort_tracker: {
-    name: 'Plan Mode: Effort Tracker',
-    path: 'plan-mode/effort-tracker.test.js',
-    critical: true
-  },
-  plan_mode_intent: {
-    name: 'Plan Mode: Intent Analyzer',
-    path: 'plan-mode/intent-analyzer.test.js',
-    critical: true
-  },
-  plan_mode_progress_emitter: {
-    name: 'Plan Mode: Progress Emitter',
-    path: 'plan-mode/progress-emitter.test.js',
     critical: true
   },
   pipeline_verify_loop: {
