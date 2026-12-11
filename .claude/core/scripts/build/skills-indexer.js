@@ -101,6 +101,7 @@ const MANUAL_OVERRIDES = {
   'mais_plan_creator': { primary: 'architecture', secondary: null },
   'mais_plan_creator_atdd': { primary: 'architecture', secondary: null },
   'mais_executor': { primary: 'automation', secondary: null },
+  'mais_dev_team': { primary: 'automation', secondary: null },
   'mais-ui-a11y-tools': { primary: 'architecture', secondary: 'frontend' },
   'mais-ops-reliability': { primary: 'ops', secondary: null },
   'mais-ops-tools': { primary: 'ops', secondary: null },

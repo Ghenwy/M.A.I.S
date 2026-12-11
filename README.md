@@ -272,7 +272,7 @@ claude
 | `/mais_executor` | Execute a plan subphase by subphase: dispatches each to its agent, verifies its DoD, resumable |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
-| `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
+| `/mais_dev_team` | **Full pipeline**: chains PRD, plan, executor, real build/test verification, analysis and fixes; resumable with `--from` |
 | `/mais_token_audit` | Context cost audit: what skills, commands, agents and memory weigh, with proposed cuts |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |

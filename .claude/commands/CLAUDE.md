@@ -25,18 +25,18 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 | Command | Purpose | When |
 |---------|---------|------|
-| /mais_start | **Init framework** | After clone |
+| /mais_start | **Init framework** | After clone; manual only. Reference: `.claude/core/scripts/setup/README.md` |
 | /mais_prd_gen | PRD/Specs | Skill: `.claude/skills/mais_prd_gen/` |
 | /mais_plan_creator | Plan | Skill: `.claude/skills/mais_plan_creator/` |
 | /mais_plan_creator_atdd | ATDD plan | Skill: alias of `/mais_plan_creator --mode=atdd` |
 | /mais_executor | Execute | Skill: `.claude/skills/mais_executor/` |
 | /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
 | /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |
-| /mais_dev_team | **Full pipeline** | End-to-end dev |
+| /mais_dev_team | **Full pipeline** | Skill: `.claude/skills/mais_dev_team/` |
 | /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
 | /mais_token_audit | **Context cost audit** | Skill: `.claude/skills/mais_token_audit/` |
-| /tui | Dashboard | Monitor |
+| /tui | Dashboard | Monitor `/mais_executor`; manual only |
 
 **Workflow**: `/mais_start` -> `/mais_prd_gen` -> `/mais_plan_creator` -> `/mais_executor` -> `/mais_analyst_debug` -> `/mais_fixer`
 
@@ -45,25 +45,10 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 - **Inputs**: Defined requirements
 - **Outputs**: Structured artifacts
 - **Error Codes**: EXEC-*, PLAN-*, PRD-*, ANALYST-*, FIXER-*
-- **Dispatch**: Heavy commands (>10K output) via Agent tool, not Skill tool. See `rules.md` Operation Rule 5.
 
 ---
 
 ## Shared Templates Index
-
-### Executor Templates (`templates/executor/`)
-
-| Template | Purpose | Used By |
-|----------|---------|---------|
-| `tui_dashboard.md` | Terminal UI | /tui |
-| `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
-
-### Pipeline Templates (`templates/pipeline/`)
-
-| Template | Purpose | Used By |
-|----------|---------|---------|
-| `pipeline_context_template.json` | State persistence schema | mais_dev_team |
-| `mais_dev_team_reference.md` | States, errors, DoD, loop format | mais_dev_team |
 
 ### Shared Configs (`templates/shared/`)
 
@@ -78,10 +63,10 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 RULE: Commands DO NOT share execution templates unless explicitly documented.
 REASON: Avoid concurrency conflicts and scope creep.
 
-VERIFY.MD is EXCLUSIVE to mais_dev_team:
-  - mais_executor verifies each subphase DoD and runs a final check (own logic)
-  - mais_fixer has F2 per-fix verification (own logic)
-  - Adding verify.md to them would create duplication
+VERIFICATION stays inside each skill:
+  - mais_executor verifies each subphase DoD and runs a final check
+  - mais_fixer verifies each fix
+  - mais_dev_team runs the project's own build, lint and test commands
 
 WHEN TO SHARE:
   - Reference metadata (error codes, state diagrams) -> OK to share

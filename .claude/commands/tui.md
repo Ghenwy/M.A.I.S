@@ -1,81 +1,40 @@
 ---
 name: tui
-description: "Open TUI Dashboard in new terminal window for real-time executor progress monitoring. Cross-platform (Windows/Linux/macOS/WSL)."
+description: "Abre el panel TUI que sigue en vivo el avance de /mais_executor (progress_executor.json). Solo manual: /tui [project_id]."
+argument-hint: "[project_id]"
+disable-model-invocation: true
 ---
 
-# TUI Dashboard Command
+# /tui
 
-Opens the MAIS+ TUI Dashboard in a new terminal window. The dashboard automatically monitors `progress_executor.json` and updates every 500ms.
+Abre el panel en una ventana de terminal nueva. El panel lee `.claude/Framework/commands/mais_executor/progress_executor.json` (o el de `<project_id>` si se indica) cada 500 ms; sin ese fichero no hay nada que mostrar.
 
-## Usage
-
-```
-/tui
-```
-
-## Behavior
-
-**Default**: Opens dashboard in NEW terminal window (detached mode)
-- Main terminal stays free for other work
-- Dashboard auto-detects and reads progress file
-- Press `q` to close dashboard
-
-**Inline mode**: Opens in current terminal (blocks)
-```
-MAIS_TUI_INLINE=1 /tui
-```
-
-## Keybindings (Inside Dashboard)
-
-- `q` - Quit dashboard
-- `p` - Pause/resume updates
-- `h` - Show help
-- `Ctrl+C` - Force quit
-
-## Requirements
-
-- Node.js installed and in PATH
-- `progress_executor.json` must exist in `.claude/Framework/commands/mais_executor/`
-
-## Platform Support
-
-**Cross-platform launcher** (launch-tui.sh / launch-tui.ps1):
-- **Windows**: Opens new PowerShell window
-- **Linux**: Opens new terminal (xterm/gnome-terminal/konsole)
-- **macOS**: Opens new Terminal.app window
-- **WSL**: Inherits Windows terminal behavior
-
-## Manual Execution
+1. Comprueba que hay progreso que seguir:
 
 ```bash
-# New window (detached) - Unix
-.claude/core/scripts/executor/launch-tui.sh
-
-# New window (detached) - Windows PowerShell
-.claude\core\scripts\executor\launch-tui.ps1
-
-# Inline mode (current terminal)
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
+node .claude/core/scripts/script_executor/progress-init.js --status --output json
 ```
 
-## Examples
+Si no existe, dilo y para: el panel se abre cuando `/mais_executor` ha empezado.
 
-```
-# Monitor executor progress
-/tui
+2. Lanza el panel segun el sistema:
 
-# Force inline mode
-MAIS_TUI_INLINE=1 /tui
-
-# Windows PowerShell manual
-.claude\core\scripts\executor\launch-tui.ps1
-
-# Unix manual
-MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
+```bash
+# Linux, macOS, WSL
+bash .claude/core/scripts/executor/launch-tui.sh
 ```
 
-## Related Commands
+```powershell
+# Windows
+powershell -File .claude\core\scripts\executor\launch-tui.ps1
+```
 
-- `/mais_executor` - Execute implementation plan (when implemented)
-- `/mais_plan_creator` - Create implementation plan
-- `/mais_prd_gen` - Generate PRD from requirements
+3. Si el lanzador termina con `No suitable terminal emulator found` (sesion remota, contenedor, sin escritorio), no hay ventana que abrir y el panel no puede dibujarse dentro de esta conversacion. Da al usuario el comando para su propia terminal:
+
+```bash
+node .claude/core/scripts/executor/tui-dashboard.js --inline
+```
+
+Con `<project_id>`: anade `--project=<project_id>` a ese comando. Teclas dentro del panel: `q` salir, `p` pausar, `h` ayuda.
+
+Di que has hecho: ventana abierta, o comando entregado y por que.

@@ -297,7 +297,7 @@ if (fs.existsSync(memoryPath)) {
 
 const commandsToCheck = [
   { name: 'mais_executor.md', keyword: 'secondary_agent', skill: 'mais_executor' },
-  { name: 'mais_dev_team.md', keyword: 'retry' },
+  { name: 'mais_dev_team.md', keyword: 'max-loops', skill: 'mais_dev_team' },
   { name: 'mais_fixer.md', keyword: 'fix', skill: 'mais_fixer' }
 ];
 
