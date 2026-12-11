@@ -74,7 +74,7 @@ MAIS_TUI_INLINE=1 node .claude/core/scripts/executor/tui-dashboard.js --inline
 ```
 
 ## Anti-Patterns (Session-Proven)
-- **Agent frontmatter**: ONLY 8 canonical fields — name/description/model/color/memory/background/tools/skills. Any extra field silently breaks agent loading
+- **Agent frontmatter**: only fields from the official sub-agents documentation (list in `agent-eval-lib-config.js`); `agent-eval-autopilot.js` rejects any other
 - **Hook scripts**: verify the script file EXISTS on disk before adding an entry to `settings.*.json`. A missing hook is a session startup error
 - **Inventario** (`Framework/inventario/`): historical snapshot, NOT live state. Never trust its counts — verify with grep/ls
 - **Backup drift** (`.claude/Memory/*.backup.*`): never read by any script. Delete on sight

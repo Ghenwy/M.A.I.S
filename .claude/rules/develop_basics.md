@@ -52,13 +52,11 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Source files: UTF-8. Operational output and rules: ASCII 7-bit.
 - No BOM, no smart quotes, no invisible characters in frontmatter or metadata.
 
-## Agent File Token Budgets (source: decision-matrix.md + agent-eval-lib.js TOKEN_BUDGETS)
+## Agent File Budget (source: agent-eval-lib-config.js)
 - Applies ONLY to agent .md files, NOT to code modules.
-- challenger: 1300-1500 tokens | master: 1100-1350 | diamond: 1100-1300 | emerald: 950-1100
-- Estimate: estimated_tokens = Math.round(file_content.length / 4)
-- Soft warn: +-10% of range. Hard block: outside TOKEN_HARD_BLOCK by tier.
-- Gate: agent-eval-autopilot.js penalizes SC if tokens are out of range; blocks on hard-block.
-- Verify before commit: node -e "const fs=require('fs'); const t=fs.readFileSync('.claude/agents/<agent>.md','utf8'); console.log(Math.round(t.length/4)+' tokens');"
+- Description: 50-400 characters (it is loaded in every session). Body: at most 1500 tokens; blocked over 2500. No minimum.
+- Estimate: estimated_tokens = Math.round(body.length / 4)
+- Gate: node .claude/core/scripts/hardening/agent-eval-autopilot.js --agent <name> --output text
 - The 650 LOC limit above applies ONLY to source-code files (.js/.ts/.py).
 
 ---

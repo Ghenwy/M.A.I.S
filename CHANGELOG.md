@@ -66,6 +66,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The static agent evaluator (`agent-eval-autopilot.js` and `agent-eval-lib*.js`) is rewritten. It
+  used to score conformance to the four-tier template (section names, model and color per tier,
+  minimum token and line counts, heartbeat and escalation strings). It now checks what is
+  verifiable: frontmatter fields from the official sub-agents documentation, `name` equal to the
+  file name, description of 50-400 characters, valid tools, a read-only description that keeps
+  no write tool, a body ceiling of 1500 tokens with no minimum, no retired mechanisms, and that
+  every `.claude/` path, agent, skill and command cited exists. The CLI, the report files and the
+  `eval-benchmark.json` rows (`agent`, `tier`, `sc`, `cq`, `td`, `total`) are unchanged; the `op`
+  score is gone. The `mais_rag_*` agents are evaluated too. Its four test suites use fixtures
+  instead of the agents of this repository. The current 40 agents score 75 on average with 18
+  critical findings (retired mechanisms and descriptions over 400 characters); they are replaced
+  in the next change. The copy of the old evaluator inside `mais-agent-studiov2/runtime/` is
+  untouched.
 - `/mais_start`, `/mais_webOS` and `/tui` are rewritten as short instructions (331, 140 and 81
   lines down to about 40 each). `/mais_start` now passes its arguments to `mais-start.js` (the old
   text listed `--check`, `--fix` and `--repair` but always ran the script without them), reports

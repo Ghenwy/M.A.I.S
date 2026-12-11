@@ -1,49 +1,62 @@
 'use strict';
 // @owner mais_back_one | @module agent-eval-lib | @domain hardening
-// Pure functions library for MAIS+ Agent Evaluation. No I/O. ASCII 7-bit output only.
+// Pure functions for the static evaluation of .claude/agents/*.md. No I/O: callers pass
+// file-existence predicates and name sets. ASCII 7-bit output only.
+//
+// What it checks is what breaks an agent in practice: frontmatter Claude Code accepts,
+// a description short enough to live in every conversation, a prompt under a token
+// ceiling, read-only claims backed by the tool list, and references (paths, agents,
+// skills, mechanisms) that exist. It does not score section names or prompt length minimums.
 
 const {
   REQUIRED_FM_FIELDS,
-  CONDITIONAL_FM_FIELDS,
-  ALL_CANONICAL_FM_FIELDS,
+  SUPPORTED_FM_FIELDS,
   VALID_TOOLS,
-  REQUIRED_SECTIONS,
-  SECTION_OVERRIDES,
+  WRITE_TOOLS,
+  MCP_TOOL_PREFIX,
+  MODEL_ALIASES,
+  MODEL_ID_PATTERN,
+  VALID_COLORS,
+  VALID_MEMORY_SCOPES,
+  VALID_EFFORT_LEVELS,
+  VALID_PERMISSION_MODES,
+  DESCRIPTION_LIMITS,
+  BODY_TOKEN_LIMITS,
+  READ_ONLY_CLAIMS,
+  PHANTOM_MECHANISMS,
+  MAIS_MCP_TOOLS,
   SKILL_SCOPED_AGENT_PREFIXES,
-  NEW_REQUIRED_SECTIONS,
-  TIER_MODEL,
-  TIER_COLOR,
-  TIER_BACKGROUND,
-  TOKEN_BUDGETS,
-  TOKEN_SOFT_WARN,
-  TOKEN_HARD_BLOCK,
-  LOC_BUDGETS,
-  LOC_TOLERANCE,
   SCORING_WEIGHTS,
-  PHASE3_WEIGHTS,
-  ALL_PHASE3_DIMENSIONS,
-  TIER_ACTIVE_DIMENSIONS,
   GRADE_THRESHOLDS,
   CLASSIFICATION_THRESHOLDS,
-  SPANISH_SECTION_NAMES,
-  DOMAIN_AP_CODES,
-  DOMAIN_KEYWORDS
+  PHASE3_WEIGHTS,
+  ALL_PHASE3_DIMENSIONS,
+  TIER_ACTIVE_DIMENSIONS
 } = require('./agent-eval-lib-config');
 const {
   computeSpecComplianceScore,
   computeContentQualityScore,
   computeTechnicalDepthScore,
-  computeOperationabilityScore,
   computeDimensionScores,
   computeGrade,
   classifyAgent
 } = require('./agent-eval-lib-scoring');
+
+const LIST_FIELDS = ['tools', 'disallowedTools', 'skills'];
+const BOOLEAN_FIELDS = ['background', 'omitClaudeMd'];
+const DESCRIPTION_BOILERPLATE = /MUST BE USED|NEVER USE FOR|DELEGATE Always|Do NOT use for/;
+const SHOUT_WORDS = /^(?:MUST|NEVER|ALWAYS|ONLY|MANDATORY|CRITICAL|NOT|DO)[:.,]?$/;
+const CLAUDE_PATH_PATTERN = /\.claude\/[A-Za-z0-9_\-./]+/g;
+const PLACEHOLDER_NEIGHBOURS = ['<', '{', '*', '['];
+const AGENT_TOKEN_PATTERN = /\bmais_[a-z0-9_]+\b/g;
 
 function isSkillScopedAgent(agentName) {
   if (!agentName || typeof agentName !== 'string') return false;
   return SKILL_SCOPED_AGENT_PREFIXES.some((prefix) => agentName.startsWith(prefix));
 }
 
+// Tier labels of the pre-consolidation hierarchy. Kept for the behavioural benchmark
+// (agent-benchmark-runner.js), which picks its dimension weights by tier.
 function detectTier(agentName) {
   if (!agentName || typeof agentName !== 'string') return 'emerald';
   if (agentName === 'mais_cto') return 'challenger';
@@ -55,62 +68,40 @@ function detectTier(agentName) {
   return 'emerald';
 }
 
+function toList(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter((item) => item.length > 0);
+  }
+  if (typeof value === 'string') {
+    return value.split(',').map((item) => item.trim()).filter((item) => item.length > 0);
+  }
+  return [];
+}
+
+function toBoolean(value) {
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return value;
+}
+
+/**
+ * Normalize parsed frontmatter: comma-separated lists become arrays, "true"/"false" become booleans.
+ * `declared` keeps which list fields were present, because an omitted `tools` (inherit everything)
+ * and an empty one mean different things.
+ */
 function normalizeFrontmatter(fm) {
   if (fm === null || fm === undefined) return null;
   const result = Object.assign({}, fm);
-  if (typeof result.tools === 'string') {
-    result.tools = result.tools.split(',').map(s => s.trim()).filter(s => s.length > 0);
-  } else if (!Array.isArray(result.tools)) {
-    result.tools = [];
+  const declared = {};
+  for (const field of LIST_FIELDS) {
+    declared[field] = fm[field] !== undefined && fm[field] !== null;
+    result[field] = toList(fm[field]);
   }
-  if (typeof result.skills === 'string') {
-    result.skills = result.skills.split(',').map(s => s.trim()).filter(s => s.length > 0);
-  } else if (!Array.isArray(result.skills)) {
-    result.skills = [];
+  for (const field of BOOLEAN_FIELDS) {
+    if (result[field] !== undefined) result[field] = toBoolean(result[field]);
   }
-  if (result.background === 'true') result.background = true;
-  else if (result.background === 'false') result.background = false;
+  Object.defineProperty(result, 'declared', { value: declared, enumerable: false });
   return result;
-}
-
-function extractSections(body) {
-  if (!body) return [];
-  const regex = /# === SECTION: (\w+) ===/g;
-  const sections = [];
-  let match;
-  while ((match = regex.exec(body)) !== null) sections.push(match[1]);
-  return sections;
-}
-
-function countBodyLines(body) {
-  if (!body) return 0;
-  let count = 0;
-  for (const line of body.split('\n')) {
-    const t = line.trim();
-    if (t.length > 0 && !/^# === SECTION: \w+ ===$/.test(t)) count++;
-  }
-  return count;
-}
-
-function detectFormat(body) {
-  if (!body) return 'unknown';
-  return /=== SECTION:/.test(body) ? 'legacy' : 'new';
-}
-
-function extractNewSections(body) {
-  if (!body) return [];
-  const sections = [];
-  for (const line of body.split('\n')) {
-    const m = line.match(/^##\s+(.+)$/);
-    if (m) sections.push(m[1].trim());
-  }
-  if (!sections.includes('Goal') && /^Goal:\s+/m.test(body)) {
-    sections.unshift('Goal');
-  }
-  if (!sections.includes('Memory Behavior') && /(?:^|\n)\s*(?:[-*]\s+)?Memory:\s+/m.test(body)) {
-    sections.push('Memory Behavior');
-  }
-  return sections;
 }
 
 function countBodyTokens(content) {
@@ -118,513 +109,253 @@ function countBodyTokens(content) {
   return Math.round(content.length / 4);
 }
 
-function getSectionAliases(sectionName) {
-  return {
-    PREFLIGHT: ['PREFLIGHT', 'Task Flow'],
-    HARDRULES: ['HARDRULES', 'Must'],
-    GATES: ['GATES', 'Task Flow', 'Output Expectations'],
-    MEMORY: ['Memory Behavior'],
-    VERSION: ['Version'],
-    ERROR_CLASS: ['Error Classification']
-  }[sectionName] || [sectionName];
+function toolBaseName(tool) {
+  const parenIndex = tool.indexOf('(');
+  return parenIndex === -1 ? tool : tool.slice(0, parenIndex);
 }
 
-function readLegacySection(lines, sectionName) {
-  const header = new RegExp(`^# === SECTION: ${sectionName} ===$`);
-  const anySection = /^# === SECTION: \w+ ===/;
-  let inSection = false;
-  const content = [];
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (header.test(trimmed)) {
-      inSection = true;
-      continue;
-    }
-    if (!inSection) {
-      continue;
-    }
-    if (anySection.test(trimmed)) {
-      break;
-    }
-    if (trimmed.length > 0) {
-      content.push(trimmed);
-    }
-  }
-  return content;
+function isKnownTool(tool) {
+  const base = toolBaseName(tool);
+  return VALID_TOOLS.includes(base) || base.startsWith(MCP_TOOL_PREFIX);
 }
 
-function readSkeletonSection(lines, aliases) {
-  const anyNewSection = /^##\s+.+$/;
-  for (const alias of aliases) {
-    const header = new RegExp(`^##\\s+${alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
-    let inSection = false;
-    const content = [];
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (header.test(trimmed)) {
-        inSection = true;
-        continue;
-      }
-      if (!inSection) {
-        continue;
-      }
-      if (anyNewSection.test(trimmed)) {
-        break;
-      }
-      if (trimmed.length > 0) {
-        content.push(trimmed);
-      }
-    }
-    if (content.length > 0) {
-      return content;
-    }
-  }
-  return [];
-}
-
-function readInlineSection(lines, sectionName) {
-  const pattern = sectionName === 'MEMORY'
-    ? /^(?:[-*]\s+)?Memory:\s+/i
-    : /^(?:[-*]\s+)?Version:\s+/i;
-  return lines.map(line => line.trim()).filter(line => pattern.test(line));
-}
-
-function getSectionContent(body, sectionName) {
-  if (!body) return [];
-  const lines = body.split('\n');
-  const legacyContent = readLegacySection(lines, sectionName);
-  if (legacyContent.length > 0) {
-    return legacyContent;
-  }
-  const skeletonContent = readSkeletonSection(lines, getSectionAliases(sectionName));
-  if (skeletonContent.length > 0) {
-    return skeletonContent;
-  }
-  if (sectionName === 'MEMORY' || sectionName === 'VERSION') {
-    return readInlineSection(lines, sectionName);
-  }
-  return [];
-}
-
-function validateRequiredFrontmatter(fm, tier, errors) {
+function validateRequiredFields(fm, errors) {
   for (const field of REQUIRED_FM_FIELDS) {
-    if (fm[field] === undefined || fm[field] === null || fm[field] === '') {
+    const value = fm[field];
+    if (value === undefined || value === null || value === '') {
       errors.push(`Required field "${field}" is missing or empty`);
     }
   }
-  if (CONDITIONAL_FM_FIELDS.memory.required.includes(tier) && !fm.memory) {
-    errors.push(`Field "memory" is required for tier "${tier}"`);
-  }
 }
 
-function validateCanonicalFrontmatterKeys(fm, errors) {
+function validateSupportedFields(fm, errors) {
   for (const key of Object.keys(fm)) {
-    if (!ALL_CANONICAL_FM_FIELDS.includes(key)) {
-      errors.push(`Extra non-canonical field "${key}" found`);
+    if (!SUPPORTED_FM_FIELDS.includes(key)) {
+      errors.push(`Unsupported frontmatter field "${key}" (Claude Code ignores it)`);
     }
   }
 }
 
 function validateNameField(fm, agentName, errors) {
   if (fm.name !== undefined && fm.name !== agentName) {
-    errors.push(`name "${fm.name}" does not match agent "${agentName}"`);
+    errors.push(`name "${fm.name}" does not match file "${agentName}.md"`);
   }
 }
 
 function validateDescriptionField(fm, errors) {
-  if (fm.description === undefined) {
+  if (fm.description === undefined || fm.description === null || fm.description === '') {
     return;
   }
   if (typeof fm.description !== 'string') {
     errors.push('description must be a string');
     return;
   }
-  if (fm.description.length < 50 || fm.description.length > 2500) {
-    errors.push(`description length ${fm.description.length} out of range [50,2500]`);
+  const length = fm.description.length;
+  if (length < DESCRIPTION_LIMITS.min || length > DESCRIPTION_LIMITS.max) {
+    errors.push(`description length ${length} out of range [${DESCRIPTION_LIMITS.min},${DESCRIPTION_LIMITS.max}]`);
   }
 }
 
-function validateModelField(fm, tier, errors, warnings) {
-  if (fm.model === undefined) {
-    return;
-  }
-  const expected = TIER_MODEL[tier];
-  if (!expected) {
-    warnings.push(`Unknown tier "${tier}" - cannot validate model`);
-    return;
-  }
-  if (fm.model !== expected) {
-    errors.push(`model "${fm.model}" expected "${expected}" for tier "${tier}"`);
+function validateEnumField(fm, field, allowed, errors) {
+  const value = fm[field];
+  if (value === undefined) return;
+  if (!allowed.includes(value)) {
+    errors.push(`${field} "${value}" is not one of: ${allowed.join(', ')}`);
   }
 }
 
-function validateColorField(fm, tier, errors) {
-  if (fm.color === undefined) {
-    return;
-  }
-  const expected = TIER_COLOR[tier];
-  if (expected && fm.color !== expected) {
-    errors.push(`color "${fm.color}" expected "${expected}"`);
-  }
-}
-
-function validateBackgroundField(fm, tier, errors) {
-  if (fm.background === undefined) {
-    return;
-  }
-  if (typeof fm.background !== 'boolean') {
-    errors.push(`background must be boolean, got ${typeof fm.background}`);
-    return;
-  }
-  const expected = TIER_BACKGROUND[tier];
-  if (expected !== undefined && fm.background !== expected) {
-    errors.push(`background ${fm.background} expected ${expected} for tier "${tier}"`);
+function validateModelField(fm, errors) {
+  if (fm.model === undefined) return;
+  const model = String(fm.model);
+  const known = MODEL_ALIASES.includes(model) || MODEL_ID_PATTERN.test(model);
+  if (!known) {
+    errors.push(`model "${model}" is not an alias (${MODEL_ALIASES.join(', ')}) or a claude-* model id`);
   }
 }
 
-function validateTierAlignedFrontmatter(fm, tier, agentName, errors, warnings) {
-  validateNameField(fm, agentName, errors);
-  validateDescriptionField(fm, errors);
-  validateModelField(fm, tier, errors, warnings);
-  validateColorField(fm, tier, errors);
-  validateBackgroundField(fm, tier, errors);
-}
-
-function validateToolsField(fm, errors) {
-  if (fm.tools === undefined) {
-    return;
-  }
-  if (!Array.isArray(fm.tools)) {
-    errors.push('tools must be an array');
-    return;
-  }
-  for (const tool of fm.tools) {
-    if (!VALID_TOOLS.includes(tool)) {
-      errors.push(`Invalid tool "${tool}"`);
+function validateBooleanFields(fm, errors) {
+  for (const field of BOOLEAN_FIELDS) {
+    if (fm[field] !== undefined && typeof fm[field] !== 'boolean') {
+      errors.push(`${field} must be boolean, got "${fm[field]}"`);
     }
   }
 }
 
-function validateSkillsField(fm, errors, warnings) {
-  if (fm.skills === undefined) {
-    return;
-  }
-  if (!Array.isArray(fm.skills)) {
-    errors.push('skills must be an array');
-  } else if (fm.skills.length === 0) {
-    warnings.push('skills array is empty');
+function validateMaxTurns(fm, errors) {
+  if (fm.maxTurns === undefined) return;
+  const turns = Number(fm.maxTurns);
+  if (!Number.isInteger(turns) || turns <= 0) {
+    errors.push(`maxTurns must be a positive integer, got "${fm.maxTurns}"`);
   }
 }
 
-function validateFrontmatter(fm, tier, agentName) {
+function validateToolLists(fm, errors) {
+  for (const field of ['tools', 'disallowedTools']) {
+    for (const tool of fm[field] || []) {
+      if (!isKnownTool(tool)) errors.push(`Invalid tool "${tool}" in ${field}`);
+    }
+  }
+}
+
+/**
+ * Validate frontmatter against what Claude Code accepts for a subagent.
+ * @param {Object|null} fm - output of normalizeFrontmatter
+ * @param {string} agentName - file name without .md
+ * @returns {{valid: boolean, errors: string[], warnings: string[]}}
+ */
+function validateFrontmatter(fm, agentName) {
   const errors = [];
   const warnings = [];
-  if (!fm) return { valid: false, errors: ['Frontmatter missing or unparseable'], warnings: [] };
-  validateRequiredFrontmatter(fm, tier, errors);
-  validateCanonicalFrontmatterKeys(fm, errors);
-  validateTierAlignedFrontmatter(fm, tier, agentName, errors, warnings);
-  validateToolsField(fm, errors);
-  validateSkillsField(fm, errors, warnings);
-
+  if (!fm) return { valid: false, errors: ['Frontmatter missing or unparseable'], warnings };
+  validateRequiredFields(fm, errors);
+  validateSupportedFields(fm, errors);
+  validateNameField(fm, agentName, errors);
+  validateDescriptionField(fm, errors);
+  validateModelField(fm, errors);
+  validateEnumField(fm, 'color', VALID_COLORS, errors);
+  validateEnumField(fm, 'memory', VALID_MEMORY_SCOPES, errors);
+  validateEnumField(fm, 'effort', VALID_EFFORT_LEVELS, errors);
+  validateEnumField(fm, 'permissionMode', VALID_PERMISSION_MODES, errors);
+  validateBooleanFields(fm, errors);
+  validateMaxTurns(fm, errors);
+  validateToolLists(fm, errors);
+  if ((fm.skills || []).length > 0) {
+    warnings.push(`skills preloads ${fm.skills.length} skill(s) in full at every start`);
+  }
   return { valid: errors.length === 0, errors, warnings };
-}
-
-function validateSections(body, tier, agentName) {
-  const format = detectFormat(body);
-
-  if (format === 'legacy') {
-    const required = SECTION_OVERRIDES[agentName] || REQUIRED_SECTIONS[tier] || [];
-    const found = extractSections(body);
-    const counts = {};
-    for (const s of found) counts[s] = (counts[s] || 0) + 1;
-    const duplicates = Object.keys(counts).filter(s => counts[s] > 1);
-    const foundSet = new Set(found);
-    const missing = required.filter(s => !foundSet.has(s));
-    const empty = found.filter(s => getSectionContent(body, s).length < 3);
-    return { valid: missing.length === 0, found, missing, duplicates, empty, format };
-  }
-
-  // New skeleton format (mais-agent-studio template)
-  const required = NEW_REQUIRED_SECTIONS[tier] || NEW_REQUIRED_SECTIONS.emerald;
-  const found = extractNewSections(body);
-  const foundSet = new Set(found);
-  const missing = required.filter(s => !foundSet.has(s));
-  return { valid: missing.length === 0, found, missing, duplicates: [], empty: [], format };
-}
-
-function validateTokenBudget(content, tier) {
-  const actual = countBodyTokens(content);
-  const budget  = TOKEN_BUDGETS[tier]    || TOKEN_BUDGETS.emerald;
-  const hardLim = TOKEN_HARD_BLOCK[tier] || TOKEN_HARD_BLOCK.emerald;
-  const blocked = actual < hardLim.min || actual > hardLim.max;
-  const valid   = actual >= budget.min && actual <= budget.max;
-  const softMin = Math.round(budget.min * (1 - TOKEN_SOFT_WARN));
-  const softMax = Math.round(budget.max * (1 + TOKEN_SOFT_WARN));
-  const withinTolerance = actual >= softMin && actual <= softMax;
-  const delta   = actual - Math.round((budget.min + budget.max) / 2);
-  const percent = Math.round((Math.abs(delta) / ((budget.max - budget.min) / 2)) * 100);
-  return { valid, blocked, withinTolerance, actual, budgetMin: budget.min, budgetMax: budget.max, delta, percent };
-}
-
-function validateLOCBudget(actualLOC, tier) {
-  const budget = LOC_BUDGETS[tier] || 160;
-  const delta = actualLOC - budget;
-  const percent = delta / budget;
-  const withinTolerance = delta <= 0 || percent <= LOC_TOLERANCE;
-  return { valid: delta <= 0, delta, percent: Math.round(percent * 100), withinTolerance, budget, actual: actualLOC };
-}
-
-function validateHierarchy(agentName, metadata) {
-  const errors = [];
-  const entry = metadata[agentName];
-  if (!entry) return { parentOk: false, childrenOk: false, errors: [`Agent "${agentName}" not in metadata`] };
-
-  let parentOk = false;
-  if (agentName === 'mais_cto') {
-    parentOk = entry.parent === 'null' || entry.parent === null;
-    if (!parentOk) errors.push(`mais_cto parent should be "null", got "${entry.parent}"`);
-  } else {
-    const p = entry.parent;
-    if (!p || !metadata[p]) errors.push(`Parent "${p}" not in metadata`);
-    else parentOk = true;
-  }
-
-  let childrenOk = true;
-  for (const child of (entry.children || [])) {
-    if (!metadata[child]) { errors.push(`Child "${child}" not in metadata`); childrenOk = false; }
-  }
-
-  return { parentOk, childrenOk, errors };
 }
 
 function validateSkills(skills, skillsIndex) {
   const validIds = new Set();
   if (skillsIndex && Array.isArray(skillsIndex.skills)) {
-    for (const s of skillsIndex.skills) {
-      if (s.id) validIds.add(s.id);
-      if (s.name) validIds.add(s.name);
+    for (const skill of skillsIndex.skills) {
+      if (skill.id) validIds.add(skill.id);
+      if (skill.name) validIds.add(skill.name);
     }
   }
-  const invalid = (skills || []).filter(s => !validIds.has(s));
+  const invalid = (skills || []).filter((skill) => !validIds.has(skill));
   return { valid: invalid.length === 0, invalid };
 }
 
-function validateCrossSourceConsistency(agentName, metadata, agentsIdx) {
-  const meta = metadata[agentName];
-  if (!meta) return { consistent: false, mismatches: [`Agent "${agentName}" not in metadata`] };
-  const agentsList = (agentsIdx && Array.isArray(agentsIdx.agents)) ? agentsIdx.agents : [];
-  const idx = agentsList.find(a => a.name === agentName);
-  if (!idx) return { consistent: false, mismatches: [`Agent "${agentName}" not in agents.json`] };
-  const mismatches = [];
-  if (meta.tier !== idx.tier) mismatches.push(`tier: metadata="${meta.tier}" agents.json="${idx.tier}"`);
-  if (meta.parent !== idx.parent) mismatches.push(`parent: metadata="${meta.parent}" agents.json="${idx.parent}"`);
-  if (meta.domain !== idx.domain) mismatches.push(`domain: metadata="${meta.domain}" agents.json="${idx.domain}"`);
-  return { consistent: mismatches.length === 0, mismatches };
+/** Prompt size against a ceiling. There is no minimum. */
+function validateBodyBudget(body) {
+  const actual = countBodyTokens(body);
+  const valid = actual <= BODY_TOKEN_LIMITS.max;
+  const blocked = actual > BODY_TOKEN_LIMITS.hardMax;
+  return { valid, blocked, actual, max: BODY_TOKEN_LIMITS.max, hardMax: BODY_TOKEN_LIMITS.hardMax };
 }
 
-function validateVersionSection(body, tier, agentName, metadata) {
-  if (detectFormat(body) === 'new') return { valid: true, skipped: true };
-  const normalizedTier = typeof tier === 'string' ? tier.toLowerCase() : detectTier(agentName);
-  const content = getSectionContent(body, 'VERSION').join(' ').toLowerCase();
-  const meta = metadata[agentName] || {};
-  const codename = (meta.codename || '').toLowerCase();
-  const model = (TIER_MODEL[normalizedTier] || '').toLowerCase();
-  const hasVersionContent = content.length > 0;
-  const hasTier = hasVersionContent && content.includes(normalizedTier);
-  const hasCodename = codename ? content.includes(codename) : false;
-  const hasModel = model ? content.includes(model) : false;
-  const hasAgentName = hasVersionContent && content.includes(agentName.toLowerCase());
-  const valid = hasVersionContent && hasTier && hasAgentName && hasModel;
-  let reason = null;
-  if (!hasVersionContent) reason = 'missing VERSION/Version content';
-  else if (!hasTier) reason = 'tier missing';
-  else if (!hasAgentName) reason = 'agent name missing';
-  else if (!hasModel) reason = 'model missing';
-  else if (codename && !hasCodename) reason = 'codename missing';
-  return { valid, hasTier, hasCodename, hasModel, hasAgentName, reason };
+function listEffectiveWriteTools(fm) {
+  const disallowed = new Set((fm.disallowedTools || []).map(toolBaseName));
+  const inheritsAll = !(fm.declared && fm.declared.tools);
+  const granted = inheritsAll ? WRITE_TOOLS : (fm.tools || []).map(toolBaseName);
+  const writeTools = granted.filter((tool) => WRITE_TOOLS.includes(tool) && !disallowed.has(tool));
+  return [...new Set(writeTools)];
 }
 
-function checkPreflightProtocol(body, tier) {
-  const content = getSectionContent(body, 'PREFLIGHT').join('\n');
-  const isFullTier = tier === 'challenger' || tier === 'master';
-  const stepsRequired = isFullTier ? 6 : (tier === 'diamond' ? 5 : 3);
-  const level = isFullTier ? 'FULL' : (tier === 'diamond' ? 'STANDARD' : 'MINIMAL');
-
-  const stepMatches = new Set((content.match(/STEP-\d+/g) || []));
-  let stepsFound;
-  if (stepMatches.size > 0) {
-    stepsFound = stepMatches.size;
-  } else {
-    const dotNumberMatches = (content.match(/^\d+\./gm) || []).map(s => s.slice(0, -1));
-    const parenNumberMatches = (content.match(/\(\d+\)/g) || []).map(s => s.slice(1, -1));
-    const uniqueNumbers = new Set([...dotNumberMatches, ...parenNumberMatches]);
-    stepsFound = uniqueNumbers.size;
-  }
-
-  return { level, stepsFound, stepsRequired, complete: stepsFound >= stepsRequired };
+/**
+ * A description that promises a read-only agent must be backed by the tool list:
+ * no Edit/Write granted (or inherited) unless disallowedTools removes them.
+ * `memory` re-enables Read, Write and Edit, so it is reported too.
+ */
+function checkReadOnlyConsistency(fm) {
+  if (!fm) return { claimsReadOnly: false, writeTools: [], memoryEnabled: false, consistent: true };
+  const description = typeof fm.description === 'string' ? fm.description : '';
+  const claimsReadOnly = READ_ONLY_CLAIMS.some((pattern) => pattern.test(description));
+  if (!claimsReadOnly) return { claimsReadOnly, writeTools: [], memoryEnabled: false, consistent: true };
+  const writeTools = listEffectiveWriteTools(fm);
+  const memoryEnabled = Boolean(fm.memory);
+  const consistent = writeTools.length === 0 && !memoryEnabled;
+  return { claimsReadOnly, writeTools, memoryEnabled, consistent };
 }
 
-function checkOutputFormatContract(body, tier) {
-  const map = { challenger: ['session_id'], master: ['domain-health'], diamond: ['gate_results', 'gates'], emerald: ['error_type'] };
-  const keywords = map[tier] || [];
-  const bodyLower = (body || '').toLowerCase();
-  const found = keywords.filter(k => bodyLower.includes(k.toLowerCase()));
-  const missing = keywords.filter(k => !bodyLower.includes(k.toLowerCase()));
-  const present = tier === 'diamond' ? found.length > 0 : (missing.length === 0 && keywords.length > 0);
-  return { present, fields: found, missing };
-}
-
-function checkMemorySaveProtocol(body, tier) {
-  const content = [
-    ...getSectionContent(body, 'MEMORY'),
-    ...getSectionContent(body, 'Context Discipline')
-  ].join('\n').toLowerCase();
-  const patterns = {
-    challenger: ['agent-heartbeat.jsonl', 'memory-bank-writer'],
-    master:     ['agent-heartbeat.jsonl', 'memory-bank-writer'],
-    diamond:    ['agent-heartbeat.jsonl'],
-    emerald:    ['agent-heartbeat.jsonl']
-  }[tier] || ['agent-heartbeat.jsonl'];
-  const found = patterns.filter(p => content.includes(p));
-  const missing = patterns.filter(p => !content.includes(p));
-  return { present: content.length > 0 && found.length > 0, tierFields: found, missing };
-}
-
-function checkErrorClassification(body, tier) {
-  if (tier !== 'emerald') return { required: false, present: false, types: [] };
-  const content = getSectionContent(body, 'ERROR_CLASS').join('\n');
-  const types = ['SYNTAX', 'LOGIC', 'SCOPE', 'AMBIGUITY', 'UNKNOWN'].filter(t => content.includes(t));
-  return { required: true, present: types.length === 5, types };
-}
-
-function checkDiamondGates(body, tier) {
-  if (tier !== 'diamond') return { required: false, present: false, stages: [] };
-  const content = getSectionContent(body, 'GATES').join('\n').toLowerCase();
-  const stagePatterns = ['pre-impl', 'post-impl', 'pre-report', 'gate-1', 'gate-2', 'gate-3',
-    'pre-research', 'post-research', 'go/no-go', 'pre-', 'post-'];
-  const stages = stagePatterns.filter(p => content.includes(p));
-  const hasPrePhase = content.includes('pre-');
-  const hasPostPhase = content.includes('post-') || content.includes('gate-');
-  return { required: true, present: stages.length >= 2 && (hasPrePhase || hasPostPhase), stages };
-}
-
-function checkHardRulesDomain(body, domain, antiPatterns) {
-  const content = getSectionContent(body, 'HARDRULES').join('\n');
-  const codes = antiPatterns || DOMAIN_AP_CODES[domain] || [];
-  const referenced = codes.filter(c => content.includes(c));
-  const missing = codes.filter(c => !content.includes(c));
-  return { referenced, missing };
-}
-
-function checkHeartbeatFormat(body, agentName) {
-  const content = [
-    ...getSectionContent(body, 'MEMORY'),
-    ...getSectionContent(body, 'Context Discipline')
-  ].join('\n');
-  const present = /heartbeat|echo.*\{|agent-heartbeat/i.test(content);
-  if (!present) return { present: false, validJson: false, hasRequiredFields: false };
-  const m = content.match(/\{[^}]+\}/);
-  let validJson = false;
-  let hasRequiredFields = content.includes('"agent"') && content.includes('"timestamp"');
-  if (m) {
-    try { const p = JSON.parse(m[0]); validJson = true; hasRequiredFields = p.agent !== undefined || p.timestamp !== undefined; }
-    catch (e) { validJson = false; }
-  }
-  return { present: true, validJson, hasRequiredFields };
-}
-
-function checkLintGatePresence(body, tier) {
-  const required = tier === 'diamond' || tier === 'emerald';
-  const b = (body || '').toLowerCase();
-  const present = b.includes('lint gate') || b.includes('eslint') || b.includes('lint:') || b.includes('lint clean');
-  return { required, present };
-}
-
-function checkPeerReviewRole(body, agentName) {
-  const isReviewer = agentName.includes('worker_two');
-  if (!isReviewer) return { isReviewer: false, mentionsTarget: false, correct: true };
-  const b = (body || '').toLowerCase();
-  const mentionsTarget = b.includes('worker_one') || (b.includes('peer review') || (b.includes('review') && b.includes('worker')));
-  return { isReviewer, mentionsTarget, correct: mentionsTarget };
-}
-
-function checkEscalationTarget(body, agentName, metadata) {
-  const entry = metadata[agentName];
-  if (!entry) return { mentions: false, targetCorrect: false, errors: [`Agent "${agentName}" not in metadata`] };
-  const parent = entry.parent;
-  if (!parent || parent === 'null') return { mentions: true, targetCorrect: true, errors: [] };
-  const mentions = (body || '').toLowerCase().includes(parent.toLowerCase());
-  return { mentions, targetCorrect: mentions, errors: [] };
-}
-
-function scoreDescriptionQuality(description) {
-  const desc = description || '';
-  const triggers = /MUST BE USED/i.test(desc);
-  const doNotUse = /Do NOT use for/i.test(desc);
-  const hasCaps = /CAPABILITIES/i.test(desc);
-  const delegate = /DELEGATE Always/i.test(desc);
-  const words = desc.split(/\s+/);
-  const capsWords = words.filter(w => /^[A-Z]{2,}$/.test(w) && !['MUST', 'NOT', 'CAPABILITIES', 'DELEGATE', 'ALWAYS', 'USE', 'DO', 'BE', 'USED', 'FOR', 'ONLY', 'WHEN', 'IF', 'AND', 'OR'].includes(w));
-  const caps = words.length > 0 ? (capsWords.length / words.length) < 0.30 : true;
-  let score = 0;
-  if (triggers) score += 20;
-  if (doNotUse) score += 20;
-  if (hasCaps) score += 20;
-  if (delegate) score += 20;
-  if (caps) score += 10;
-  if (desc.length >= 150 && desc.length <= 2500) score += 10;
-  return { score: Math.min(100, score), triggers, doNotUse, caps, delegate };
-}
-
-function scoreSpecializationDepth(body, domain) {
-  const keywords = DOMAIN_KEYWORDS[domain] || DOMAIN_KEYWORDS['back'];
-  const b = (body || '').toLowerCase();
-  let found = 0;
-  for (const kw of keywords) if (b.includes(kw.toLowerCase())) found++;
-  const minRequired = Math.min(5, keywords.length);
-  const score = Math.min(100, Math.round((found / minRequired) * 100));
-  return { score, keywordsFound: found, density: Math.round(keywords.length > 0 ? found / keywords.length * 100 : 0) / 100 };
-}
-
-function checkCrossReferences(body, agentsDir) {
-  if (!body) return { total: 0, valid: 0, broken: [] };
-  const fs = require('fs');
-  const path = require('path');
-  const unique = [...new Set(body.match(/mais_\w+/g) || [])];
-  const broken = unique.filter(ref => !fs.existsSync(path.join(agentsDir, `${ref}.md`)));
-  return { total: unique.length, valid: unique.length - broken.length, broken };
-}
-
-function scoreAntiPatternCoverage(body, domain) {
-  const codes = DOMAIN_AP_CODES[domain] || [];
-  if (codes.length === 0) return { score: 50, found: [], missing: [] };
-  const found = codes.filter(c => body && body.includes(c));
-  const missing = codes.filter(c => !body || !body.includes(c));
-  return { score: Math.round((found.length / codes.length) * 100), found, missing };
-}
-
-function checkSpanishSectionRegression(body) {
-  const found = SPANISH_SECTION_NAMES.filter(n => body && new RegExp(`# === SECTION: ${n} ===`).test(body));
+/** Mechanisms the prompt relies on that nothing in the framework implements. */
+function checkPhantomMechanisms(body) {
+  const text = body || '';
+  const found = PHANTOM_MECHANISMS.filter((entry) => entry.pattern.test(text)).map((entry) => entry.id);
   return { clean: found.length === 0, found };
 }
 
-function validateCodenameConsistency(body, metadata, agentName) {
-  const meta = metadata[agentName] || {};
-  const metaCodename = meta.codename || null;
-  const vContent = getSectionContent(body, 'VERSION').join(' ');
-  const bodyCodename = (metaCodename && vContent.toLowerCase().includes(metaCodename.toLowerCase())) ? metaCodename : null;
-  return { match: metaCodename !== null && bodyCodename !== null, bodyCodename, metaCodename };
+function isConcretePath(body, match) {
+  const end = match.index + match[0].length;
+  const next = body.charAt(end);
+  return !PLACEHOLDER_NEIGHBOURS.includes(next);
+}
+
+function cleanPathReference(raw) {
+  return raw.replace(/[.,;:)]+$/, '');
+}
+
+/**
+ * `.claude/...` paths cited in the prompt must exist. Paths followed by a placeholder
+ * (`<name>`, `{id}`, `*`) are templates and are skipped.
+ * @param {string} body
+ * @param {(relativePath: string) => boolean} pathExists
+ */
+function checkPathReferences(body, pathExists) {
+  const text = body || '';
+  const references = new Set();
+  for (const match of text.matchAll(CLAUDE_PATH_PATTERN)) {
+    if (isConcretePath(text, match)) references.add(cleanPathReference(match[0]));
+  }
+  const unique = [...references];
+  const broken = unique.filter((reference) => !pathExists(reference));
+  return { total: unique.length, valid: unique.length - broken.length, broken };
+}
+
+/**
+ * `mais_*` names in the prompt must be something that exists: an agent, a skill,
+ * a command or an MCP tool. `knownNames` is built by the caller.
+ */
+function checkAgentReferences(body, agentName, knownNames) {
+  const text = body || '';
+  const tokens = new Set(text.match(AGENT_TOKEN_PATTERN) || []);
+  tokens.delete(agentName);
+  const unique = [...tokens];
+  const broken = unique.filter((token) => !knownNames.has(token));
+  return { total: unique.length, valid: unique.length - broken.length, broken };
+}
+
+function computeShoutRatio(description) {
+  const words = description.split(/\s+/).filter((word) => word.length > 0);
+  if (words.length === 0) return 0;
+  // Only emphasis words count: acronyms such as API or WCAG are ordinary vocabulary.
+  const shouted = words.filter((word) => SHOUT_WORDS.test(word));
+  return shouted.length / words.length;
+}
+
+/**
+ * Description quality: says when to delegate, in a length that fits the always-loaded
+ * agent list, without capitalised boilerplate.
+ */
+function scoreDescriptionQuality(description) {
+  const text = typeof description === 'string' ? description : '';
+  const length = text.length;
+  const withinLimits = length >= DESCRIPTION_LIMITS.min && length <= DESCRIPTION_LIMITS.max;
+  const boilerplate = DESCRIPTION_BOILERPLATE.test(text);
+  const shoutRatio = computeShoutRatio(text);
+  const calm = shoutRatio < 0.05;
+  let score = 0;
+  if (withinLimits) score += 50;
+  if (!boilerplate && length > 0) score += 25;
+  if (calm && length > 0) score += 25;
+  return { score, length, withinLimits, boilerplate, calm };
 }
 
 function detectRegression(currentScores, baselineScores) {
   const baselineMap = {};
-  for (const b of (baselineScores || [])) baselineMap[b.agent] = b.total;
-  const regressions = [], improvements = [], stable = [];
-  for (const cur of (currentScores || [])) {
-    const baseline = baselineMap[cur.agent];
-    if (baseline === undefined) { stable.push({ agent: cur.agent, current: cur.total, baseline: null, delta: null }); continue; }
-    const delta = cur.total - baseline;
-    const entry = { agent: cur.agent, current: cur.total, baseline, delta };
+  for (const baseline of (baselineScores || [])) baselineMap[baseline.agent] = baseline.total;
+  const regressions = [];
+  const improvements = [];
+  const stable = [];
+  for (const current of (currentScores || [])) {
+    const baseline = baselineMap[current.agent];
+    if (baseline === undefined) {
+      stable.push({ agent: current.agent, current: current.total, baseline: null, delta: null });
+      continue;
+    }
+    const delta = current.total - baseline;
+    const entry = { agent: current.agent, current: current.total, baseline, delta };
     if (delta < -10) regressions.push(entry);
     else if (delta > 5) improvements.push(entry);
     else stable.push(entry);
@@ -632,53 +363,46 @@ function detectRegression(currentScores, baselineScores) {
   return { regressions, improvements, stable };
 }
 
-function aggregateByTier(scores, metadata) {
-  const groups = { challenger: [], master: [], diamond: [], emerald: [] };
-  for (const s of (scores || [])) {
-    const tier = metadata[s.agent] ? metadata[s.agent].tier : null;
-    if (tier && groups[tier]) groups[tier].push(s.total);
-  }
+function averageGroups(groups) {
   const result = {};
-  for (const [tier, totals] of Object.entries(groups)) {
-    const avg = totals.length > 0 ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0;
-    result[tier] = { avg, count: totals.length };
+  for (const [key, totals] of Object.entries(groups)) {
+    const sum = totals.reduce((accumulator, total) => accumulator + total, 0);
+    const avg = totals.length > 0 ? Math.round(sum / totals.length) : 0;
+    result[key] = { avg, count: totals.length };
   }
   return result;
+}
+
+function aggregateBy(scores, keyOf) {
+  const groups = {};
+  for (const score of (scores || [])) {
+    const key = keyOf(score) || 'unknown';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(score.total);
+  }
+  return averageGroups(groups);
+}
+
+function aggregateByTier(scores) {
+  return aggregateBy(scores, (score) => score.tier);
 }
 
 function aggregateByDomain(scores, metadata) {
-  const groups = {};
-  for (const s of (scores || [])) {
-    const domain = metadata[s.agent] ? metadata[s.agent].domain : 'unknown';
-    if (!groups[domain]) groups[domain] = [];
-    groups[domain].push(s.total);
-  }
-  const result = {};
-  for (const [domain, totals] of Object.entries(groups)) {
-    const avg = totals.length > 0 ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0;
-    result[domain] = { avg, count: totals.length };
-  }
-  return result;
+  const index = metadata || {};
+  return aggregateBy(scores, (score) => (index[score.agent] ? index[score.agent].domain : null));
 }
 
 module.exports = {
-  normalizeFrontmatter, extractSections, extractNewSections, countBodyLines, countBodyTokens,
-  getSectionContent,
-  detectFormat,
-  validateFrontmatter, validateSections, validateTokenBudget, validateLOCBudget,
-  validateHierarchy, validateSkills, validateCrossSourceConsistency,
-  validateVersionSection,
-  checkPreflightProtocol, checkOutputFormatContract, checkMemorySaveProtocol,
-  checkErrorClassification, checkDiamondGates, checkHardRulesDomain,
-  checkHeartbeatFormat, checkLintGatePresence, checkPeerReviewRole,
-  checkEscalationTarget,
-  scoreDescriptionQuality, scoreSpecializationDepth, checkCrossReferences,
-  scoreAntiPatternCoverage, checkSpanishSectionRegression, validateCodenameConsistency,
-  computeDimensionScores, computeGrade, classifyAgent, detectRegression, aggregateByTier, aggregateByDomain,
-  REQUIRED_FM_FIELDS, ALL_CANONICAL_FM_FIELDS, VALID_TOOLS, REQUIRED_SECTIONS, NEW_REQUIRED_SECTIONS,
-  SECTION_OVERRIDES, TIER_MODEL, TIER_COLOR, TIER_BACKGROUND,
-  TOKEN_BUDGETS, TOKEN_SOFT_WARN, TOKEN_HARD_BLOCK,
-  LOC_BUDGETS, SCORING_WEIGHTS, GRADE_THRESHOLDS,
-  CLASSIFICATION_THRESHOLDS, SPANISH_SECTION_NAMES, CONDITIONAL_FM_FIELDS,
-  detectTier, isSkillScopedAgent, SKILL_SCOPED_AGENT_PREFIXES, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
+  normalizeFrontmatter, countBodyTokens,
+  validateFrontmatter, validateSkills, validateBodyBudget,
+  checkReadOnlyConsistency, checkPhantomMechanisms, checkPathReferences, checkAgentReferences,
+  scoreDescriptionQuality,
+  computeSpecComplianceScore, computeContentQualityScore, computeTechnicalDepthScore,
+  computeDimensionScores, computeGrade, classifyAgent,
+  detectRegression, aggregateByTier, aggregateByDomain,
+  detectTier, isSkillScopedAgent,
+  REQUIRED_FM_FIELDS, SUPPORTED_FM_FIELDS, VALID_TOOLS, WRITE_TOOLS,
+  DESCRIPTION_LIMITS, BODY_TOKEN_LIMITS, PHANTOM_MECHANISMS, MAIS_MCP_TOOLS,
+  SCORING_WEIGHTS, GRADE_THRESHOLDS, CLASSIFICATION_THRESHOLDS,
+  SKILL_SCOPED_AGENT_PREFIXES, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
 };

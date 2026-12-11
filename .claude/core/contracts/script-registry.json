@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T18:29:49.329Z",
-  "checksum": "4668d752190c17bca1fa4f9cc083297d6c92dade337d15b081d6f06e8f79cbfc",
+  "generated_at": "2026-12-11T19:02:07.843Z",
+  "checksum": "5be2c520f5c61a432bf121d9bb493a04534022933cbe3ce8ed7abe126b8ef1eb",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T18:29:49.314Z",
+    "updated_at": "2026-12-11T19:02:07.831Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1437,11 +1437,13 @@
         "surface": "archived",
         "public_contract": true,
         "consumers": [
+          ".claude/rules/develop_basics.md",
           ".claude/skills/mais-agent-studio/SKILL.md",
           ".claude/skills/mais-agent-studio/references/format-migration-map.md",
           ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
         ],
         "tests": [
+          ".claude/core/test/agents/agent-eval-benchmark.test.js",
           "agent-lab/test/server/scriptExecution.unit.test.js"
         ],
         "implementation_status": "archived",
@@ -1450,6 +1452,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/rules/develop_basics.md",
           ".claude/skills/mais-agent-studio/SKILL.md",
           ".claude/skills/mais-agent-studio/references/format-migration-map.md",
           ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
@@ -1518,9 +1521,6 @@
         ],
         "tests": [
           ".claude/core/test/agents/agent-eval-benchmark.test.js",
-          ".claude/core/test/agents/agent-eval-contracts.test.js",
-          ".claude/core/test/agents/agent-eval-quality.test.js",
-          ".claude/core/test/agents/agent-eval-static.test.js",
           ".claude/core/test/hardening/agent-benchmark-runner.test.js",
           ".claude/core/test/hardening/benchmark-integration.test.js",
           ".claude/core/test/hardening/tier-detection.test.js"
@@ -4224,6 +4224,7 @@
           ".claude/commands/mais_start.md"
         ],
         "tests": [
+          ".claude/core/test/agents/agent-eval-quality.test.js",
           ".claude/core/test/integration/integration.test.js",
           ".claude/core/test/scripts/scripts.test.js",
           ".claude/core/test/setup/mais-start.test.js",
@@ -4236,6 +4237,7 @@
         "compatibility_test": null,
         "direct_references": [
           ".claude/commands/mais_start.md",
+          ".claude/core/test/agents/agent-eval-quality.test.js",
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
@@ -4598,10 +4600,6 @@
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
         "tests": [
-          ".claude/core/test/agents/agent-eval-benchmark.test.js",
-          ".claude/core/test/agents/agent-eval-contracts.test.js",
-          ".claude/core/test/agents/agent-eval-quality.test.js",
-          ".claude/core/test/agents/agent-eval-static.test.js",
           ".claude/core/test/hardening/gate-contracts.test.js"
         ],
         "implementation_status": "implemented",
