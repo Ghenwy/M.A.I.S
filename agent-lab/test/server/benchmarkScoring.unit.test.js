@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   averageScore,
   buildBenchmarkRow,
+  buildSampledRow,
   computeGrade,
   findDocScore,
   harnessUnavailable,
@@ -181,5 +182,55 @@ describe('averageScore and computeGrade', () => {
     expect(computeGrade(70)).toBe('C');
     expect(computeGrade(60)).toBe('D');
     expect(computeGrade(59)).toBe('F');
+  });
+});
+
+describe('buildSampledRow', () => {
+  const scenario = { id: 'SCENARIO-BACK-002', role: 'holdout', version: 2 };
+
+  function sample(taskScore, cost) {
+    const taskResult = { output: 'done', elapsed_ms: 10, exit_code: 0, error: null, cost_usd: cost, num_turns: 2 };
+    const evalResult = { task_score: taskScore, patterns_hit: [`hit-${taskScore}`], patterns_missed: [`miss-${taskScore}`], anti_found: [], evidence: `evidence ${taskScore}` };
+    return { taskResult, evalResult };
+  }
+
+  it('should score the mean of the samples and show the evidence of the weakest one', () => {
+    const samples = [sample(90, 0.01), sample(60, 0.02), sample(70, 0.03)];
+
+    const row = buildSampledRow({ agentName: 'mais_back_worker_two', tier: 'emerald', scenario, samples, docScore: null });
+
+    expect(row.mode).toBe('REAL');
+    expect(row.task_score).toBe(73);
+    expect(row.combined).toBe(73);
+    expect(row.sample_scores).toEqual([90, 60, 70]);
+    expect(row.task_score_spread).toBe(30);
+    expect(row.cost_usd).toBeCloseTo(0.06, 10);
+    expect(row.task_evidence.evidence).toBe('evidence 60');
+    expect(row.task_evidence.patterns_missed).toEqual(['miss-60']);
+    expect(row.scenario_id).toBe('SCENARIO-BACK-002');
+    expect(row.role).toBe('holdout');
+    expect(row.scoring).toBe('checks');
+  });
+
+  it('should mark the whole row not run when one sample could not run', () => {
+    const failedTask = { output: '', elapsed_ms: 5, exit_code: 0, error: 'HARNESS_UNAVAILABLE: timed out after 300000ms', cost_usd: null, num_turns: null };
+    const samples = [sample(90, 0.01), { taskResult: failedTask, evalResult: null }];
+
+    const row = buildSampledRow({ agentName: 'mais_back_worker_two', tier: 'emerald', scenario, samples, docScore: 78 });
+
+    expect(row.mode).toBe('DOC_ONLY');
+    expect(row.task_score).toBeNull();
+    expect(row.harness_error).toBe('HARNESS_UNAVAILABLE: timed out after 300000ms');
+    expect(row.sample_scores).toEqual([]);
+    expect(row.task_score_spread).toBeNull();
+    expect(row.cost_usd).toBe(0.01);
+  });
+
+  it('should label a version 1 scenario as scored by patterns in the propose split', () => {
+    const row = buildSampledRow({ agentName: 'a', tier: 'emerald', scenario: { id: 'SCENARIO-BACK-001' }, samples: [sample(50, null)], docScore: null });
+
+    expect(row.scoring).toBe('patterns');
+    expect(row.role).toBe('propose');
+    expect(row.cost_usd).toBeNull();
   });
 });

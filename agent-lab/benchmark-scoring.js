@@ -7,6 +7,8 @@
  * can "fix" the agent for something the agent never did.
  */
 
+import { summarizeSamples } from './check-scoring.js';
+
 export const HARNESS_ERROR_PREFIX = 'HARNESS_UNAVAILABLE';
 const TASK_WEIGHT = 0.6;
 const DOC_WEIGHT = 0.4;
@@ -139,6 +141,44 @@ export function buildBenchmarkRow({ agentName, tier, taskResult, evalResult, doc
       elapsed_ms: elapsedMs
     }
   };
+}
+
+function weakestSample(samples) {
+  const byScore = [...samples].sort((a, b) => a.evalResult.task_score - b.evalResult.task_score);
+  return byScore[0];
+}
+
+/**
+ * Build one report row from the samples of one agent on one scenario.
+ *
+ * The task score is the mean of the samples and the evidence shown is the one
+ * of the weakest sample. If any sample could not run, the whole row is not run:
+ * a mean over fewer samples than asked for would not be comparable.
+ *
+ * @param {{agentName: string, tier: string, scenario: {id: string, role?: string, version?: number}, samples: Array<{taskResult: object, evalResult: object|null}>, docScore: number|null}} input
+ * @returns {object} Row of eval-real-benchmark.json.
+ */
+export function buildSampledRow({ agentName, tier, scenario, samples, docScore }) {
+  const sampleCosts = samples.map((sample) => sample.taskResult.cost_usd ?? null);
+  const scenarioFields = {
+    scenario_id: scenario.id,
+    role: scenario.role ?? 'propose',
+    scoring: scenario.version === 2 ? 'checks' : 'patterns',
+    cost_usd: totalCost(sampleCosts),
+  };
+
+  const failedSample = samples.find((sample) => isHarnessFailure(sample.taskResult));
+  if (failedSample) {
+    const notRunRow = buildBenchmarkRow({ agentName, tier, taskResult: failedSample.taskResult, evalResult: null, docScore });
+    return { ...notRunRow, ...scenarioFields, sample_scores: [], task_score_spread: null };
+  }
+
+  const sampleScores = samples.map((sample) => sample.evalResult.task_score);
+  const summary = summarizeSamples(sampleScores);
+  const weakest = weakestSample(samples);
+  const meanEval = { ...weakest.evalResult, task_score: summary.mean };
+  const row = buildBenchmarkRow({ agentName, tier, taskResult: weakest.taskResult, evalResult: meanEval, docScore });
+  return { ...row, ...scenarioFields, sample_scores: sampleScores, task_score_spread: summary.spread };
 }
 
 /**
