@@ -169,8 +169,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   the vulnerability counts.
 - Dependencies: vitest 4 and zod 4 across the workspace, sharp 0.35 in `.claude/core`.
 - WebOS: TypeScript strict fixes across the code base and a lint-debt cleanup.
-- CI: WebOS E2E runs on `ubuntu-24.04`; the framework test jobs enable unprivileged user
-  namespaces, which the Output Filter suite needs for its isolated environment.
+- CI: the framework test jobs enable unprivileged user namespaces, which the Output Filter suite
+  needs for its isolated environment. The E2E jobs run on `ubuntu-latest` again: the pin to
+  `ubuntu-24.04` dates from Playwright 1.58, which had no Chromium build for the newer image.
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
