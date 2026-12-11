@@ -67,6 +67,9 @@ const SKILL_SCOPED_AGENT_PREFIXES = ['mais_rag_'];
 const SCORING_WEIGHTS = { sc: 0.40, cq: 0.30, td: 0.30 };
 const GRADE_THRESHOLDS = { 'S+': 95, S: 90, A: 85, B: 80, C: 75, D: 70 };
 const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 90, PROFESSIONAL: 75 };
+// A blocking defect (body over the hard ceiling, read-only claim with write tools) keeps the
+// total under the critical threshold of 70 whatever the rest scores.
+const BLOCKED_TOTAL_CAP = 69;
 
 // Behavioural benchmark (agent-grader.js, agent-benchmark-runner.js, grade-report-bridge.js).
 // Not used by the static evaluation.
@@ -105,6 +108,7 @@ module.exports = {
   SCORING_WEIGHTS,
   GRADE_THRESHOLDS,
   CLASSIFICATION_THRESHOLDS,
+  BLOCKED_TOTAL_CAP,
   PHASE3_WEIGHTS,
   ALL_PHASE3_DIMENSIONS,
   TIER_ACTIVE_DIMENSIONS

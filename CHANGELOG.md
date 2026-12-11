@@ -83,9 +83,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   every `.claude/` path, agent, skill and command cited exists. The CLI, the report files and the
   `eval-benchmark.json` rows (`agent`, `tier`, `sc`, `cq`, `td`, `total`) are unchanged; the `op`
   score is gone. The `mais_rag_*` agents are evaluated too. Its four test suites use fixtures
-  instead of the agents of this repository. The current 40 agents score 75 on average with 18
-  critical findings (retired mechanisms and descriptions over 400 characters); they are replaced
-  in the next change. The copy of the old evaluator inside `mais-agent-studiov2/runtime/` is
+  instead of the agents of this repository. A body over the hard ceiling or a read-only claim
+  with write tools caps the total below 70, so it counts as critical. The current 40 agents score
+  75 on average and 7 are critical (retired mechanisms, over-long descriptions, read-only claims
+  with write tools); they are replaced in the next change. The copy of the old evaluator inside `mais-agent-studiov2/runtime/` is
   untouched.
 - `/mais_start`, `/mais_webOS` and `/tui` are rewritten as short instructions (331, 140 and 81
   lines down to about 40 each). `/mais_start` now passes its arguments to `mais-start.js` (the old

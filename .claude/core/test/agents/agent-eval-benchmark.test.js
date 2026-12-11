@@ -56,6 +56,18 @@ check(Object.keys(perfect).sort().join(',') === 'cq,sc,td,total', 'scores expose
 const empty = lib.computeDimensionScores({}, {}, {});
 check(empty.total === 0, 'missing results score 0, not a default pass', JSON.stringify(empty));
 
+const overCeiling = perfectInputs();
+overCeiling.staticResult.budget = { valid: false, blocked: true };
+check(scoreOf(overCeiling).total < 70, 'a body over the hard ceiling is critical whatever the rest scores', JSON.stringify(scoreOf(overCeiling)));
+
+const falseReadOnly = perfectInputs();
+falseReadOnly.consistencyResult.readOnly = { consistent: false };
+check(scoreOf(falseReadOnly).total < 70, 'a read-only claim with write tools is critical', JSON.stringify(scoreOf(falseReadOnly)));
+
+const overSoftCeiling = perfectInputs();
+overSoftCeiling.staticResult.budget = { valid: false, blocked: false };
+check(scoreOf(overSoftCeiling).total >= 70, 'a body over the soft ceiling only loses points');
+
 const badFrontmatter = perfectInputs();
 badFrontmatter.staticResult.fm = { valid: false, errors: ['a', 'b'] };
 check(scoreOf(badFrontmatter).sc === 70, 'two frontmatter errors cost 30 points of sc');

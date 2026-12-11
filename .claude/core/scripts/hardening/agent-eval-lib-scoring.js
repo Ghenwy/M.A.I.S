@@ -8,7 +8,7 @@
 const {
   SCORING_WEIGHTS,
   GRADE_THRESHOLDS,
-  CLASSIFICATION_THRESHOLDS
+  CLASSIFICATION_THRESHOLDS, BLOCKED_TOTAL_CAP
 } = require('./agent-eval-lib-config');
 
 const FRONTMATTER_POINTS = 60;
@@ -93,7 +93,18 @@ function computeDimensionScores(staticResult, consistencyResult, qualityResult) 
   const cq = Math.round(computeContentQualityScore(staticResult, qualityResult));
   const td = Math.round(computeTechnicalDepthScore(consistencyResult, qualityResult));
   const weighted = sc * SCORING_WEIGHTS.sc + cq * SCORING_WEIGHTS.cq + td * SCORING_WEIGHTS.td;
-  return { sc, cq, td, total: Math.round(weighted) };
+  const rounded = Math.round(weighted);
+  const blocked = hasBlockingDefect(staticResult, consistencyResult);
+  const total = blocked ? Math.min(rounded, BLOCKED_TOTAL_CAP) : rounded;
+  return { sc, cq, td, total };
+}
+
+function hasBlockingDefect(staticResult, consistencyResult) {
+  const budget = (staticResult && staticResult.budget) || {};
+  const readOnly = (consistencyResult && consistencyResult.readOnly) || {};
+  const overHardCeiling = budget.blocked === true;
+  const falseReadOnlyClaim = readOnly.consistent === false;
+  return overHardCeiling || falseReadOnlyClaim;
 }
 
 function computeGrade(score) {
