@@ -219,6 +219,11 @@ const TEST_SUITES = {
     path: 'suites/project-root-safety.js',
     critical: true
   },
+  runnerStrict: {
+    name: 'Runner Strictness',
+    path: 'suites/runner-strict.js',
+    critical: true
+  },
   scope: {
     name: 'Scope Matrix v2.0',
     path: 'scope/scope.test.js',
@@ -578,6 +583,21 @@ function runTestFile(testPath, timeoutMs = 60000, options = {}) {
     // Parse test counts from output
     const testCounts = parseTestOutput(output);
 
+    // A file that prints [FAIL] but exits 0 is a failed suite, not a passed one.
+    const hiddenFailures = testCounts.failedTests;
+    if (hiddenFailures > 0) {
+      return {
+        status: 'fail',
+        message: `${hiddenFailures} check(s) reported [FAIL] although the test file exited 0`,
+        passed: 0,
+        failed: 1,
+        skipped: 0,
+        duration,
+        output,
+        ...testCounts
+      };
+    }
+
     return {
       status: 'pass',
       message: `Completed in ${duration}ms`,
@@ -849,4 +869,4 @@ if (require.main === module) {
   process.exit(success ? 0 : 1);
 }
 
-module.exports = { runAllTests, TEST_SUITES };
+module.exports = { runAllTests, runTestFile, TEST_SUITES };
