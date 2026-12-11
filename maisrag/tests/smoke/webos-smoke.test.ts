@@ -13,7 +13,7 @@ import { mkdtemp, rm, readFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { existsSync } from 'fs';
 import { createRequire } from 'module';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { GenerationService } from '@services/generation-service.js';
 import { RetrievalService } from '@services/retrieval-service.js';
 import { HealthService } from '@services/health-service.js';

@@ -1,4 +1,4 @@
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import fsPromises from 'fs/promises';
 import type { YamlReaderPort, ParsedYaml, YamlLevel } from '../../ports/outbound/YamlReaderPort.js';
 import type { YamlWriterPort } from '../../ports/outbound/YamlWriterPort.js';

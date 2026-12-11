@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import fs from 'fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import path from 'path';
 
 const InputSchema = z.object({

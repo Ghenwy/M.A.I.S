@@ -57,6 +57,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `js-yaml` 4 to 5 in `.claude/core` and `maisrag`. Version 5 has no default export, so the RAG
+  scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
+  `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
+  every call site already treated both cases as an invalid file.
 - `redis` 4 to 6 in `webos`. The client closes with `close()` instead of the deprecated `quit()`.
   redis 6 speaks RESP3 by default and needs Node 20 or later.
 - The framework version is no longer repeated in the footers and headers of rules, docs and script
