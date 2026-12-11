@@ -8,7 +8,7 @@ export function mountStaticApp(app, distDir) {
   }
 
   app.use(express.static(distDir));
-  app.get('*', (_req, res) => {
+  app.get('/{*splat}', (_req, res) => {
     res.sendFile(resolve(distDir, 'index.html'));
   });
 }

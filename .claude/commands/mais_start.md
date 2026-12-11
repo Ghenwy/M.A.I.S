@@ -185,7 +185,7 @@ Generates audit trail certificate via `preflight-cert.js`.
 | Mode | Flag | Behavior |
 |------|------|----------|
 | Full | (default) | Self-heal + all steps + validation + certificate |
-| Check | `--check` | All steps except validation tests and certificate |
+| Check | `--check` | Read-only: reports what is missing or broken; installs, creates and repairs nothing, sends no notification |
 | Fix | `--fix` | Same as full (all steps + validation + certificate) |
 | Repair | `--repair <component>` | Target specific component for repair |
 | Wizard | `--wizard` | Interactive step-by-step with prompts |

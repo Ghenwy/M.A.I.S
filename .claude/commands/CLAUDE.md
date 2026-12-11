@@ -29,12 +29,10 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_prd_gen | PRD/Specs | From requirements |
 | /mais_plan_creator | Plan | From PRD |
 | /mais_plan_creator_atdd | ATDD plan | Tests first |
-| /mais_plan_mode | **Interactive plan mode** | Plan + survey |
 | /mais_executor | Execute | Implementation |
 | /mais_analyst_debug | Analysis | Bugs, smells |
 | /mais_fixer | Fixes | From findings |
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
-| /mais_council | **Multi-agent council** | Debate + consensus |
 | /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
 | /mais_token_audit | **Token hygiene audit** | Interactive + survey |

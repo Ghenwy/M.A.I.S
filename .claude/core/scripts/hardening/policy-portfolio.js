@@ -90,7 +90,13 @@ function testMentionsScript(content, scriptPath) {
   }
   const moduleName = path.basename(scriptPath, '.js');
   const quotes = ["'", '"', '`'];
-  return quotes.some((quote) => content.includes(`/${moduleName}${quote}`));
+  if (quotes.some((quote) => content.includes(`/${moduleName}${quote}`))) {
+    return true;
+  }
+  // require(path.join(..., 'module-name')): the module is the last segment of a joined path.
+  const escapedModuleName = moduleName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const joinedPathPattern = new RegExp(`path\\.join\\([^;\\n]*['"\`]${escapedModuleName}['"\`]\\s*\\)\\s*\\)`);
+  return joinedPathPattern.test(content);
 }
 
 function buildTestReferenceMap(scriptPaths, testFiles) {

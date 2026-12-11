@@ -11,7 +11,7 @@ const MOCK_SKILLS_JSON = JSON.stringify({
 
 const MOCK_CONTEXT_TREE_JSON = JSON.stringify({
   commands: [
-    { name: 'mais_council' },
+    { name: 'mais_dev_team' },
     { name: 'mais_executor' },
   ],
 });
@@ -71,11 +71,11 @@ describe('slashCatalog', () => {
       expect(names).toContain('compact');
     });
 
-    it('mais_council command is present in the full catalog', async () => {
+    it('mais_dev_team command is present in the full catalog', async () => {
       const fetchMock = makeFetchMock();
       const items = await loadSlashCatalog(fetchMock, true);
       const names = items.map((i) => i.name);
-      expect(names).toContain('mais_council');
+      expect(names).toContain('mais_dev_team');
     });
   });
 

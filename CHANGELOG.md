@@ -16,6 +16,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- ESLint in `agent-lab` (`pnpm --filter ./agent-lab run lint`, same rules as `webos`), run in CI by
+  the Agent Lab Quality Gates job. The 15 `any` it found in three service tests are now typed.
+- `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
+  places and neither existed.
+- CI reports three coverage figures, each with its scope, in the job summary: the webos client
+  (gated, as before), the webos server (`src/server`, excluded from the gated run until now;
+  `pnpm run test:coverage:server`) and agent-lab (`pnpm run test:coverage`). The last two are
+  measured, not gated. First measurements: webos server 38% of lines, agent-lab 61%.
 - **MaiStack**, an AI IDE chat inside WebOS: Claude and GLM providers, session manager with
   continuity across reloads, SSE heartbeat with connection-loss detection and retry, batch
   listing, rate limiting, queue persistence, native plan mode and permission modes persisted to
@@ -49,6 +57,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
+  documents the frontmatter fields that actually have an effect, caps descriptions at 300
+  characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
+  error codes, requires every cited script and path to exist, and makes the trigger eval
+  (`trigger-eval.js` with `evals/trigger-eval.json`) part of creating or improving a skill.
+- The root `CLAUDE.md` is 92 lines (was 146) and states one current state: no "active branch"
+  or issue tracker lines (the branches named did not exist and the issue was closed), commands
+  use pnpm and Node 24, and the output rule is one that can be met: in `core/scripts`, stdout
+  carries only the JSON payload and diagnostics go to stderr or the logger
+  (`.claude/rules/develop_basics.md` says the same). `webos` CLAUDE.md files use `pnpm run`.
 - One commit message format: Conventional Commits, `type(scope): description`. The root
   `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
   `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
@@ -110,9 +128,20 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   nobody imported are gone (`@stryker-mutator/typescript`, `@types/dompurify`, `devalue`,
   `axe-core`, `@axe-core/playwright`, root `jsdom` and coverage plugin), `@types/node` matches
   Node 24 and every package declares the same `engines` range (`>=24.11 <25`).
+- Agent Lab uses Express 5 and xterm 6, the major versions WebOS already used, so the workspace
+  has a single major of each.
 
 ### Fixed
 
+- The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
+  `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
+  suites and one suite exercise them.
+- `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
+  self-healing and install steps as a full start: `pnpm install`, creating directories, root
+  files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
+  repairing MaisRag skill files and sending a Telegram notification. It now reports each of
+  those as a warning or error and leaves the disk untouched. A corrupt memory file is an error
+  in `--check`, not something silently replaced.
 - `.claude/commands/CLAUDE.md` and `.claude/commands/README.md` no longer register as the
   commands `/CLAUDE` and `/README`: both carry `user-invocable: false` and
   `disable-model-invocation: true`, so they stay out of the `/` menu and of the model's command
@@ -211,6 +240,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
+  runner executed.
+- The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
+  carries its delivery gate: install, build, start and tests must run with evidence before a
+  council that wrote code can end as done. The command file did not contain the debate it
+  announced and called two `batch-runner.js` modes that do not exist.
+- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its scripts under
+  `.claude/core/scripts/plan-mode/` are still in the tree and have no caller.
+- `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a
   generated changelog automatically.

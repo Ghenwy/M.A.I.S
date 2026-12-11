@@ -7,12 +7,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Run from `webos/` (the workspace root):
 
 ```bash
-npm run dev          # Vite dev server (port 5173) — also starts Express API server
-npm run build        # Production build
-npm run check        # svelte-check TypeScript validation
-npm run test         # Vitest watch mode
-npm run test:run     # Vitest single run
-npm run test:coverage # Coverage report (thresholds: lines 80%, functions 75%, branches 50%)
+pnpm run dev          # Vite dev server (port 5173) — also starts Express API server
+pnpm run build        # Production build
+pnpm run check        # svelte-check TypeScript validation
+pnpm run test         # Vitest watch mode
+pnpm run test:run     # Vitest single run
+pnpm run test:coverage # Coverage report (thresholds: lines 80%, functions 75%, branches 50%)
 ```
 
 Run a single test file:

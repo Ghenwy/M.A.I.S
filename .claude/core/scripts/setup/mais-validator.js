@@ -116,6 +116,13 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       return;
     }
 
+    if (this.readOnly) {
+      this.warnings.push(
+        `MCP servers missing: ${missing.join(', ')}. Run: node .claude/core/scripts/setup/mcp-setup.js --install`
+      );
+      return;
+    }
+
     // Auto-install missing MCPs (idempotent, safe to run multiple times)
     this.log('warn', `MCP servers missing: ${missing.join(', ')} -- auto-installing...`);
     if (fs.existsSync(mcpSetupPath)) {

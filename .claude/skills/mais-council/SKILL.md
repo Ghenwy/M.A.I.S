@@ -167,6 +167,17 @@ IF iteration == 3 AND open_blockers: ERROR MCA-IMPL-BLOCKED
 
 Gate: all tests pass + smoke test + zero TODO/FIXME/HACK in outputs/.
 
+### Delivery gate (only when Phase 3 produced code)
+
+After the loop and before Phase 4, the orchestrator runs these itself, with the commands of the detected stack (`.claude/templates/shared/stack-commands.md`):
+
+1. Install dependencies.
+2. Build or compile.
+3. Start the project and confirm it comes up without errors.
+4. Run the existing tests.
+
+Record command, cwd and the last lines of output for each step in `summary.md`. If a step fails or cannot be run in this environment, the council ends as `BLOCKED` with `MCA-IMPL-BLOCKED`; a `RUNNABILITY_GAP` is never reported as `DONE`. Failing tests can only be waived by the user, and the waiver goes in `summary.md`. A project with no tests states that in `summary.md` as an accepted risk.
+
 ---
 
 ## Phase 4 — Summary

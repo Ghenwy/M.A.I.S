@@ -8,7 +8,7 @@ All commands run from `webos/` (the Vite workspace root).
 
 ```bash
 # Dev server (WebOS full environment — port 5173)
-npm run dev              # or: /mais_webOS
+pnpm run dev              # or: /mais_webOS
 
 # Run all unit tests
 npx vitest run

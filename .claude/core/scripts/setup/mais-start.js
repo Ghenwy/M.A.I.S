@@ -310,17 +310,13 @@ class MaisInitializer {
     mode = mode || 'full';
     const startTime = Date.now();
 
-    const healed = this.healIssues();
-    if (healed.length > 0) {
-      this.log('info', `Self-healed ${healed.length} issue(s)`);
-      healed.forEach(h => this.log('ok', h));
+    // --check is read-only: it reports what is missing and writes nothing.
+    this.readOnly = mode === 'check';
+    if (this.readOnly) {
+      this.inspectInstallState();
+    } else {
+      this._installAndHeal();
     }
-
-    this.ensureRootFiles();
-    this.ensureAllDependencies();
-    this.ensureDirectories();
-    this.ensureMemoryFiles();
-    this.ensureSettingsFile();
     this.checkCascadeCLAUDEFiles();
     this.checkCascadeIntegrity();
     this.checkSettingsHooksDrift();
@@ -342,8 +338,23 @@ class MaisInitializer {
     this.log('info', `Startup completed in ${elapsed}s`);
 
     this._printPostInitNotices();
-    await this._notifyTelegram(health);
+    if (!this.readOnly) {
+      await this._notifyTelegram(health);
+    }
     return exitCode;
+  }
+
+  _installAndHeal() {
+    const healed = this.healIssues();
+    if (healed.length > 0) {
+      this.log('info', `Self-healed ${healed.length} issue(s)`);
+      healed.forEach(h => this.log('ok', h));
+    }
+    this.ensureRootFiles();
+    this.ensureAllDependencies();
+    this.ensureDirectories();
+    this.ensureMemoryFiles();
+    this.ensureSettingsFile();
   }
 
   _printPostInitNotices() {
@@ -479,7 +490,7 @@ Run after cloning or updating MAIS+ Framework.
 
   // Auto-detect first run (TTY only)
   const isFirstRun = !fs.existsSync(path.join(CLAUDE_DIR, 'settings.local.json'));
-  if (isFirstRun && process.stdin.isTTY) {
+  if (isFirstRun && process.stdin.isTTY && !args.includes('--check')) {
     initializer.log('info', 'First run detected. Launching wizard...');
     const code = await initializer.runWizard();
     process.exit(code);
