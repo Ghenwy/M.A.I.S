@@ -1,3 +1,5 @@
+import { normalizeClaudeResult } from '../../../claude-runner.js';
+
 /**
  * @param {(data: string) => void} broadcastTerminal
  */
@@ -38,8 +40,12 @@ export function createEventsGateway(broadcastTerminal) {
         }
         return parts.join('') || null;
       }
-      if (obj.type === 'result' && obj.subtype === 'success') {
-        const cost = obj.cost_usd != null ? ` ($${Number(obj.cost_usd).toFixed(4)})` : '';
+      if (obj.type === 'result') {
+        const outcome = normalizeClaudeResult(obj);
+        const cost = outcome.cost_usd !== null ? ` ($${outcome.cost_usd.toFixed(4)})` : '';
+        if (!outcome.ok) {
+          return `\r\n[CLAUDE ERROR] ${outcome.failure}${cost}\r\n`;
+        }
         return `\r\n[CLAUDE DONE]${cost}\r\n`;
       }
     } catch {
@@ -100,6 +106,11 @@ export function createEventsGateway(broadcastTerminal) {
 
     child.stderr.on('data', (chunk) => {
       broadcastTerminal(`\r\n[STDERR] ${chunk.toString().trim()}\r\n`);
+    });
+
+    // Without this listener a claude binary that cannot start takes the server down.
+    child.on('error', (error) => {
+      broadcastTerminal(`\r\n[CLAUDE ERROR] claude could not start: ${error.message}\r\n`);
     });
 
     child.on('close', (code) => {

@@ -96,9 +96,9 @@ OPTIONAL: sections [constraints, cleanCode, qa, risks, checkpoints]
 |-------|-------|
 | INPUT | `implementation_plan.json` OR `implementation_plan_atdd.json` |
 | RESOLVER | `plan-resolver.js --resolve` |
-| VALIDATION | `spec-validator.js --spec plan` |
-| OUTPUT | `mais_executor/progress_executor.json` + `snapshots/` |
-| AGENT | `mais_master_orchestrator` |
+| VALIDATION | `plan-resolver.js --resolve` + `compatibility-bridge.js --source plan --target executor` |
+| OUTPUT | subphase `status` in the plan (`plan-marker.js`), `mais_executor/progress_executor.json` + `snapshots/` |
+| SPEC | `.claude/skills/mais_executor/SKILL.md` (main conversation; one agent per subphase) |
 
 **Input Validation Contract**:
 ```
@@ -152,7 +152,7 @@ REQUIRED: cleanCode reference
 |---------|-------|---------|
 | mais_prd_gen | main conversation (skill) | Generates JSON PRD specs |
 | mais_plan_creator | main conversation (skill) | Creates implementation plans, traditional or ATDD |
-| mais_executor | `mais_master_orchestrator` | Executes plans |
+| mais_executor | main conversation (skill), one agent per subphase | Executes plans |
 | mais_analyst_debug | `mais_technical_excellence` | Analyzes code |
 | mais_fixer | `mais_technical_excellence` | Fixes issues |
 | mais-council (skill) | (no fixed agent) | Multi-agent debate |

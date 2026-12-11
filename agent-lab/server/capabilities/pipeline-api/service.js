@@ -1,6 +1,7 @@
 import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { appendHistory, loadPipelineHistory, persistPipelineRun } from '../history-repository/service.js';
+import { collectStreamResult, resolveBudgetUsd, spawnClaudeStream } from '../../../claude-runner.js';
 
 function runBenchmarkJson(runtime, agent) {
   return new Promise((resolve, reject) => {
@@ -167,16 +168,24 @@ export async function runPipeline(runtime, eventsGateway, terminalGateway, agent
         evidence: evidence.slice(0, 1200),
       });
 
-      await new Promise((resolveChild) => {
-        const child = spawn(runtime.claudeBin, [
-          '-p', fullPrompt,
-          '--allowed-tools', 'Read,Edit,Write,Bash',
-          '--output-format', 'stream-json',
-          '--verbose',
-        ], { cwd: runtime.projectRoot, env: runtime.cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-        child.on('close', resolveChild);
-        eventsGateway.streamToTerminalAndParseIter(child, false);
+      const child = spawnClaudeStream({
+        claudeBin: runtime.claudeBin,
+        prompt: fullPrompt,
+        allowedTools: ['Read', 'Edit', 'Write', 'Bash'],
+        cwd: runtime.projectRoot,
+        env: runtime.cleanEnv,
+        maxBudgetUsd: resolveBudgetUsd(runtime.cleanEnv),
       });
+      const patchOutcomePromise = collectStreamResult(child);
+      eventsGateway.streamToTerminalAndParseIter(child, false);
+      const patchOutcome = await patchOutcomePromise;
+
+      if (!patchOutcome.ok) {
+        // The patch step itself failed: whatever it left behind is not a measured patch.
+        restoreAgent(runtime, terminalGateway, agentFilePath, agentBackup, `PATCH STEP FAILED: ${patchOutcome.failure}`);
+        abortPipeline(eventsGateway, terminalGateway, agent, loop, `patch step did not complete: ${patchOutcome.failure}`);
+        return;
+      }
     } else {
       terminalGateway.broadcastTerminal('[PIPELINE:3] No patterns missed — skipping RSI patch\r\n');
     }

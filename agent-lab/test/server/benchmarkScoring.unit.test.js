@@ -3,73 +3,65 @@ import { describe, expect, it } from 'vitest';
 import {
   averageScore,
   buildBenchmarkRow,
-  classifyHarnessResult,
   computeGrade,
   findDocScore,
+  harnessUnavailable,
   isHarnessFailure,
   resolveReportMode,
+  toHarnessResult,
+  totalCost,
 } from '../../benchmark-scoring.js';
 
-const TIMEOUT_MS = 90_000;
+function okRun(overrides = {}) {
+  return { ok: true, output: 'const a = 1;\n', failure: null, exit_code: 0, elapsed_ms: 1200, cost_usd: 0.0123, num_turns: 2, ...overrides };
+}
 
-describe('classifyHarnessResult', () => {
-  it('should return the agent output when claude exits 0 with text', () => {
-    const result = classifyHarnessResult({ status: 0, stdout: 'const a = 1;\n', stderr: '' }, 1200, TIMEOUT_MS);
+describe('toHarnessResult', () => {
+  it('should pass the answer, the cost and the turns of a successful run', () => {
+    const result = toHarnessResult(okRun());
 
-    expect(result).toEqual({ output: 'const a = 1;\n', elapsed_ms: 1200, exit_code: 0, error: null });
+    expect(result).toEqual({ output: 'const a = 1;\n', elapsed_ms: 1200, exit_code: 0, error: null, cost_usd: 0.0123, num_turns: 2 });
     expect(isHarnessFailure(result)).toBe(false);
   });
 
-  it('should keep stderr as a plain warning when the run succeeded', () => {
-    const result = classifyHarnessResult({ status: 0, stdout: 'answer', stderr: ' deprecation notice \n' }, 5, TIMEOUT_MS);
+  it('should mark a failed run as a harness failure and drop any text', () => {
+    const failedRun = okRun({ ok: false, output: 'ignored', failure: 'claude reported an error (api_error): Authentication error' });
 
-    expect(result.error).toBe('deprecation notice');
-    expect(isHarnessFailure(result)).toBe(false);
-  });
-
-  it('should treat a non-zero exit as a harness failure and drop the printed text', () => {
-    const spawnResult = { status: 1, stdout: 'Authentication error · not signed in\n', stderr: '' };
-
-    const result = classifyHarnessResult(spawnResult, 1031, TIMEOUT_MS);
+    const result = toHarnessResult(failedRun);
 
     expect(result.output).toBe('');
-    expect(result.exit_code).toBe(1);
-    expect(result.error).toBe('HARNESS_UNAVAILABLE: claude exited with status 1: Authentication error · not signed in');
+    expect(result.error).toBe('HARNESS_UNAVAILABLE: claude reported an error (api_error): Authentication error');
+    expect(result.cost_usd).toBe(0.0123);
     expect(isHarnessFailure(result)).toBe(true);
   });
 
-  it('should truncate the failure detail to 200 characters', () => {
-    const longText = 'x'.repeat(500);
+  it('should report unknown cost and turns as null', () => {
+    const result = toHarnessResult({ ok: true, output: 'x', failure: null, exit_code: 0, elapsed_ms: 1 });
 
-    const result = classifyHarnessResult({ status: 2, stdout: '', stderr: longText }, 1, TIMEOUT_MS);
-
-    const expectedDetail = 'x'.repeat(200);
-    expect(result.error).toBe(`HARNESS_UNAVAILABLE: claude exited with status 2: ${expectedDetail}`);
+    expect(result.cost_usd).toBeNull();
+    expect(result.num_turns).toBeNull();
   });
+});
 
-  it('should report a timeout as a harness failure', () => {
-    const spawnResult = { error: { code: 'ETIMEDOUT', message: 'spawnSync claude ETIMEDOUT' }, status: null, stdout: '' };
+describe('harnessUnavailable', () => {
+  it('should build a harness failure for a run that was never attempted', () => {
+    const result = harnessUnavailable('claude binary not found', 127);
 
-    const result = classifyHarnessResult(spawnResult, 90_001, TIMEOUT_MS);
-
-    expect(result.error).toBe('HARNESS_UNAVAILABLE: timed out after 90000ms');
-    expect(result.exit_code).toBe(1);
-    expect(result.output).toBe('');
-  });
-
-  it('should report a spawn error with its message', () => {
-    const spawnResult = { error: { code: 'ENOENT', message: 'spawnSync claude ENOENT' }, status: null };
-
-    const result = classifyHarnessResult(spawnResult, 3, TIMEOUT_MS);
-
-    expect(result.error).toBe('HARNESS_UNAVAILABLE: spawnSync claude ENOENT');
-  });
-
-  it('should treat empty output with exit 0 as a harness failure', () => {
-    const result = classifyHarnessResult({ status: 0, stdout: '  \n', stderr: '' }, 10, TIMEOUT_MS);
-
-    expect(result.error).toBe('HARNESS_UNAVAILABLE: claude returned empty output');
+    expect(result).toEqual({ output: '', elapsed_ms: 0, exit_code: 127, error: 'HARNESS_UNAVAILABLE: claude binary not found', cost_usd: null, num_turns: null });
     expect(isHarnessFailure(result)).toBe(true);
+  });
+});
+
+describe('totalCost', () => {
+  it('should add the known costs and skip the unknown ones', () => {
+    const total = totalCost([0.5, null, 0.25]);
+
+    expect(total).toBe(0.75);
+  });
+
+  it('should return null when no run reported a cost', () => {
+    expect(totalCost([null, null])).toBeNull();
+    expect(totalCost([])).toBeNull();
   });
 });
 

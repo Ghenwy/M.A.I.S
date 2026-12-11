@@ -7,7 +7,7 @@ Centralized template repository for MAIS+ Framework.
 | Directory | Purpose | Contents |
 |-----------|---------|----------|
 | `schemas/` | JSON schemas and templates | `specs/`, `plans/`, `progress/` |
-| `executor/` | Executor templates (E10-E13) | Error codes, verify, self-healing, predictive |
+| `executor/` | TUI dashboard and verify protocol | `tui_dashboard.md`, `verify.md` |
 | `pipeline/` | Pipeline templates | dev_team context, pipeline schemas |
 | `commands/` | Per-command templates | `analyst/`, `fixer/` |
 | `memory/` | Memory system templates | `agent/`, `framework/`, `mais/` |
@@ -29,7 +29,7 @@ Centralized template repository for MAIS+ Framework.
 
 Templates are referenced by various MAIS+ components:
 - Commands use shared patterns from `shared/`
-- Executor uses templates from `executor/`
+- `/tui` and `mais_dev_team` use templates from `executor/`; the executor skill is self-contained
 - Memory system uses templates from `memory/`
 - Tests validate templates in their respective directories
 

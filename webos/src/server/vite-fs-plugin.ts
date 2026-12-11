@@ -133,7 +133,7 @@ function handleAgentEvalSummary(maisRoot: string) {
  * Security headers middleware (WEBOS-FIND-003).
  * CSP strict-dynamic allows script hashes + nonces; CSP-compliant browsers ignore fallback.
  * HSTS enabled only in production (not localhost/127.0.0.1).
- * Permissions-Policy restricts sensitive device access (helmet 8.x lacks this, added manually).
+ * Permissions-Policy restricts sensitive device access (helmet does not set it, added manually).
  * X-Frame-Options: DENY prevents clickjacking; Referrer-Policy limits leakage.
  */
 function createSecurityMiddleware() {
@@ -170,7 +170,7 @@ function createSecurityMiddleware() {
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
   });
 
-  // Helmet 8.x doesn't include Permissions-Policy middleware; add manually
+  // Helmet has no Permissions-Policy middleware; add manually
   type HelmetRequest = Parameters<typeof helmetMiddleware>[0];
   type HelmetResponse = Parameters<typeof helmetMiddleware>[1];
   type HelmetNext = Parameters<typeof helmetMiddleware>[2];

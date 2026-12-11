@@ -198,6 +198,10 @@ export interface AgentTaskScore {
   mode: 'REAL' | 'DOC_ONLY';
   /** Why the task did not run (only on DOC_ONLY rows). */
   harness_error?: string;
+  /** Cost of the run as reported by the claude CLI; null when it reported none. */
+  cost_usd?: number | null;
+  /** Turns the run took, as reported by the claude CLI. */
+  num_turns?: number | null;
   task_evidence: TaskEvidence;
 }
 
@@ -206,6 +210,8 @@ export interface RealBenchmarkResult {
   generated: string;
   /** REAL only when every row ran for real; MIXED when some did not. */
   mode: 'REAL' | 'DOC_ONLY' | 'MIXED';
+  /** Sum of the reported run costs; null when no run reported one. */
+  total_cost_usd?: number | null;
   agents: AgentTaskScore[];
 }
 

@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const spawnMock = vi.hoisted(() => vi.fn());
 
-vi.mock('child_process', () => ({ spawn: spawnMock }));
+vi.mock('child_process', () => ({ spawn: spawnMock, spawnSync: vi.fn() }));
 vi.mock('../../server/capabilities/history-repository/service.js', () => ({
   appendHistory: vi.fn(),
   loadPipelineHistory: vi.fn(),
@@ -60,11 +60,14 @@ function fakeChild(stdoutText) {
   return child;
 }
 
+const PATCH_OK = `${JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'patched', total_cost_usd: 0.01, num_turns: 3 })}\n`;
+const PATCH_NOT_SIGNED_IN = `${JSON.stringify({ type: 'result', subtype: 'success', is_error: true, terminal_reason: 'api_error', result: 'Authentication error', total_cost_usd: 0, num_turns: 1 })}\n`;
+
 /** Queue one benchmark report per benchmark run; any other spawn is the claude patcher. */
-function queueBenchmarkRows(rows) {
+function queueBenchmarkRows(rows, patchStdout = PATCH_OK) {
   const pending = [...rows];
   spawnMock.mockImplementation((command) => {
-    if (command !== 'node') return fakeChild('');
+    if (command !== 'node') return fakeChild(patchStdout);
     const row = pending.shift();
     const report = JSON.stringify({ agents: [row] });
     return fakeChild(report);
@@ -162,5 +165,32 @@ describe('runPipeline with harness failures', () => {
     const persisted = persistPipelineRun.mock.calls[0][0];
     expect(persisted.status).toBe('NO_IMPROVEMENT');
     expect(persisted.delta).toBe(-28);
+  });
+
+  it('should revert and stop when the patch step itself reports an error', async () => {
+    const { runtime, eventsGateway, terminalGateway } = createHarness();
+    queueBenchmarkRows([realRow(58, ['timeout']), realRow(100, [])], PATCH_NOT_SIGNED_IN);
+
+    await runPipeline(runtime, eventsGateway, terminalGateway, AGENT);
+
+    expect(claudeSpawnCount()).toBe(1);
+    expect(runtime.writeTextFile).toHaveBeenCalledWith(AGENT_FILE, ORIGINAL_AGENT);
+    expect(persistPipelineRun).not.toHaveBeenCalled();
+    const done = doneEvent(eventsGateway);
+    expect(done.data.status).toBe('NO_IMPROVEMENT');
+    expect(done.data.reason).toBe('patch step did not complete: claude reported an error (api_error): Authentication error');
+    const benchmarkRuns = spawnMock.mock.calls.filter(([command]) => command === 'node').length;
+    expect(benchmarkRuns).toBe(1);
+  });
+
+  it('should revert and stop when the patch step ends without a result', async () => {
+    const { runtime, eventsGateway, terminalGateway } = createHarness();
+    queueBenchmarkRows([realRow(58, ['timeout'])], '');
+
+    await runPipeline(runtime, eventsGateway, terminalGateway, AGENT);
+
+    const done = doneEvent(eventsGateway);
+    expect(done.data.reason).toBe('patch step did not complete: claude exited with status 0 without a result');
+    expect(runtime.writeTextFile).toHaveBeenCalledWith(AGENT_FILE, ORIGINAL_AGENT);
   });
 });

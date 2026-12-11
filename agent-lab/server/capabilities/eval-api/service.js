@@ -1,7 +1,7 @@
-import { spawn } from 'child_process';
 import { resolve } from 'path';
 import { loadEvalBaseline, loadEvalBenchmark, loadEvalReport, appendHistory } from '../history-repository/service.js';
 import { runNodeScript } from '../../runtime.js';
+import { resolveBudgetUsd, spawnClaudeStream } from '../../../claude-runner.js';
 
 export function getEvalBenchmark() {
   const data = loadEvalBenchmark();
@@ -34,12 +34,14 @@ export function startEvalRun(runtime, eventsGateway, terminalGateway) {
   const promptTemplate = runtime.readTextFile(promptPath) ?? 'Evaluate MAIS+ agents.';
   const fullPrompt = `${promptTemplate}\n\nSTATIC DATA:\n${staticData}`;
 
-  const child = spawn(runtime.claudeBin, [
-    '-p', fullPrompt,
-    '--allowed-tools', 'Read,Edit,Write',
-    '--output-format', 'stream-json',
-    '--verbose',
-  ], { cwd: runtime.projectRoot, env: runtime.cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawnClaudeStream({
+    claudeBin: runtime.claudeBin,
+    prompt: fullPrompt,
+    allowedTools: ['Read', 'Edit', 'Write'],
+    cwd: runtime.projectRoot,
+    env: runtime.cleanEnv,
+    maxBudgetUsd: resolveBudgetUsd(runtime.cleanEnv),
+  });
 
   terminalGateway.broadcastTerminal('\r\n[EVAL] Claude evaluation started...\r\n');
   eventsGateway.streamToTerminalAndParseIter(child, true);

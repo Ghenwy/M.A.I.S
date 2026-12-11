@@ -98,6 +98,21 @@ ignores it anyway if it is reached without going through startup.
 | GET | /api/eval/stream | SSE stream for real-time eval progress |
 | WS | /ws/terminal | WebSocket terminal for live log output |
 
+## Calls to the `claude` CLI
+
+Every call to the model goes through `claude-runner.js`. A run counts only when its result
+message says so: with `--output-format json` the CLI exits 0 even when it is not signed in and
+reports the failure as `is_error: true`, so the exit code alone is not trusted. A failed run is
+reported as not run (`HARNESS_UNAVAILABLE: <reason>`), never scored.
+
+| Variable | Effect |
+|----------|--------|
+| `CLAUDE_BIN` | Path of the `claude` binary. Default: `~/.local/bin/claude` |
+| `AGENT_LAB_MAX_BUDGET_USD` | Spending cap per run, passed as `--max-budget-usd`. Unset: no cap. A value that is not a positive number stops the run with an error |
+
+`eval-real-benchmark.json` records what the CLI reported for each run (`cost_usd`, `num_turns`)
+and their sum (`total_cost_usd`); `null` means the CLI reported none.
+
 ## RSI CLI Commands
 
 ```bash

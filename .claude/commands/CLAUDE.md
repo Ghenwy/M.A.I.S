@@ -29,7 +29,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | /mais_prd_gen | PRD/Specs | Skill: `.claude/skills/mais_prd_gen/` |
 | /mais_plan_creator | Plan | Skill: `.claude/skills/mais_plan_creator/` |
 | /mais_plan_creator_atdd | ATDD plan | Skill: alias of `/mais_plan_creator --mode=atdd` |
-| /mais_executor | Execute | Implementation |
+| /mais_executor | Execute | Skill: `.claude/skills/mais_executor/` |
 | /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
 | /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
@@ -55,13 +55,7 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 
 | Template | Purpose | Used By |
 |----------|---------|---------|
-| `output_formatting.md` | ANSI colors, ETA, progress bar | mais_executor |
-| `memory_bank.md` | E12 structure, agent memory | mais_executor |
-| `self_healing.md` | E11 auto-retry, patches | mais_executor |
-| `predictive.md` | E10 risk detection | mais_executor |
-| `tui_dashboard.md` | E13 terminal UI | mais_executor |
-| `post_execution_hook.md` | E14 post-execution learning hook contract | mais_executor |
-| `error_codes.md` | EXEC-* codes reference | mais_executor |
+| `tui_dashboard.md` | Terminal UI | /tui |
 | `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
 
 ### Pipeline Templates (`templates/pipeline/`)
@@ -85,7 +79,7 @@ RULE: Commands DO NOT share execution templates unless explicitly documented.
 REASON: Avoid concurrency conflicts and scope creep.
 
 VERIFY.MD is EXCLUSIVE to mais_dev_team:
-  - mais_executor has E3 DoD VERIFY + E7 Final Validation (own logic)
+  - mais_executor verifies each subphase DoD and runs a final check (own logic)
   - mais_fixer has F2 per-fix verification (own logic)
   - Adding verify.md to them would create duplication
 

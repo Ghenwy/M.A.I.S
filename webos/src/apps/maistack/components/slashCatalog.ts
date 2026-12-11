@@ -36,7 +36,6 @@ interface FsReadResponse<T> {
 
 const COMMAND_DESCRIPTIONS: Record<string, string> = {
   mais_start: 'Initialize the MAIS+ framework in the current workspace.',
-  mais_executor: 'Execute an approved plan with the MAIS+ executor pipeline.',
   mais_dev_team: 'Run the end-to-end development pipeline.',
   mais_change: 'Switch the active AI provider between Claude and GLM.',
   mais_webOS: 'Launch or work with the MAIS WebOS environment.',

@@ -65,6 +65,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `marked` 17 to 18 and `helmet` 8 to 9 in `webos`, `chokidar` 5 to 6 in `maisrag`. No code change
+  was needed: the HTML that `marked` renders, the response headers that `helmet` sets with the
+  options `webos` passes and the file events that `chokidar` emits are the same as before.
 - `svgo` 3 to 4 in `.claude/core`, with `css-what` overridden to 8.1.0 (svgo 4.1.0 still asks for
   7, which has three open advisories). `scripts/assets/build.js` loads `svgo` and `sharp` by package
   name: the directory path it used skipped the `exports` map and svgo 4 did not load. svgo 4 writes
@@ -86,6 +89,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_executor` is now a skill (`.claude/skills/mais_executor/`) with the same slash name. It
+  runs in the main conversation and dispatches each subphase to its agent, instead of running as
+  a forked `mais_cto` in the background: edits stay inside session checkpoints, a blocked subphase
+  asks the user (retry, skip or stop) and a run can be resumed from the plan. Every step names
+  the script call it needs; the old text said "resolve the plan" or "mark the subphase" without
+  one. A subphase is closed only after its DoD checks are run by the coordinator, and the run is
+  finished only when every subphase is completed or skipped. Six templates that the command only
+  cited (`self_healing`, `predictive`, `memory_bank`, `output_formatting`, `post_execution_hook`,
+  `error_codes`) are removed from `.claude/templates/executor/`.
 - `/mais_prd_gen`, `/mais_plan_creator` and `/mais_plan_creator_atdd` are now skills
   (`.claude/skills/mais_prd_gen/`, `.claude/skills/mais_plan_creator/`) with the same slash names.
   Both run in the main conversation instead of a forked agent, so they can ask the user and their
@@ -164,6 +176,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
   The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
   learning and autonomous improvement of 35 agents were removed.
+- Agent Lab calls the `claude` CLI through one adapter (`agent-lab/claude-runner.js`) instead of
+  five separate `spawn` calls. The task harness asks for `--output-format json`, so each benchmark
+  row now carries `cost_usd` and `num_turns`, the report carries `total_cost_usd`, and the
+  evidence pane shows the cost. Setting `AGENT_LAB_MAX_BUDGET_USD` passes `--max-budget-usd` to
+  every call; a value that is not a positive number stops the run with an error.
 - CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
   tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
   integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
@@ -181,6 +198,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `plan-marker.js --mark` now updates `progress_executor.json` (current subphase, completed,
+  failed, skipped and blocked lists, completed count and run status), so `/tui` and
+  `progress-init.js --status` follow the run; before, the file stayed at `INITIALIZING` with
+  zero completed. Marking `IN_PROGRESS` writes `started_at` instead of `completed_at`, and
+  options that were not passed are no longer written as `null`.
+- `spec-validator.js --spec plan` accepts phases named with `id`, as the plan schema defines
+  them; it reported "Phase missing 'phase' field" for every phase of a valid plan.
+- The executor called the post-execution hook with `--session-id`, which the hook read as a
+  file name and failed (`ENOENT`). The skill passes a session file.
 - `pnpm --filter ./webos run test:mutation` works again. Stryker could not find its Vitest runner
   under pnpm ("no TestRunner plugins were loaded") and the type checker was configured under a key
   Stryker does not read. The config now lists both plugins and uses `checkers`.
@@ -293,6 +319,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
   otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
   hard-coded 80 (`null` when it was never measured).
+- Agent Lab decided whether a `claude` run had failed from its exit code. The CLI exits 0 when it
+  is not signed in or runs out of budget and reports the failure in its JSON result
+  (`is_error: true`), so those runs counted as valid output. Failure is now read from the result
+  itself. The pipeline also waits for the patch step and, if it fails, restores the agent file
+  and stops instead of re-evaluating an unpatched agent. The live log printed `[CLAUDE DONE]` for
+  failed runs and never showed the cost (it read a field the CLI does not send), and a `claude`
+  binary that could not start could take the Agent Lab server down.
 - Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
   now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
   stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the

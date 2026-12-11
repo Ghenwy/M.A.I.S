@@ -198,64 +198,26 @@ for (const script of hookScripts) {
 
 // Test 8: Post-execution hook (mais_executor integration)
 
-const executorPath = path.join(PROJECT_ROOT, '.claude/commands/mais_executor.md');
+const executorPath = path.join(PROJECT_ROOT, '.claude/skills/mais_executor/SKILL.md');
 if (fs.existsSync(executorPath)) {
   const executorContent = fs.readFileSync(executorPath, 'utf8');
 
-  // Check for E14 reference
-  if (executorContent.includes('E14') || executorContent.includes('post-execution')) {
-    pass('E14/Post-execution referenced in mais_executor');
+  if (executorContent.includes('.claude/hooks/post-execution.js')) {
+    pass('Post-execution hook referenced in mais_executor');
   } else {
-    fail('E14/Post-execution not referenced in mais_executor');
+    fail('Post-execution hook not referenced in mais_executor');
   }
 
-  // Check for hook execution command
-  if (executorContent.includes('post-execution.js')) {
-    pass('Hook execution command present');
+  // The session file the skill asks for must carry what the hook reads
+  const sessionFields = ['session_id', 'errors_encountered', 'corrections_applied'];
+  const missingFields = sessionFields.filter((field) => !executorContent.includes(field));
+  if (missingFields.length === 0) {
+    pass('Executor names the session fields the hook reads');
   } else {
-    warn('Hook execution command may be missing');
-  }
-
-  // Check for post_execution_hook template
-  if (executorContent.includes('post_execution_hook')) {
-    pass('Post-execution hook template referenced');
-  } else {
-    warn('Post-execution hook template may be missing');
+    fail(`Executor omits session fields: ${missingFields.join(', ')}`);
   }
 } else {
-  fail('mais_executor.md not found');
-}
-
-// Test 9: Post-execution hook template
-
-const hookTemplatePath = path.join(PROJECT_ROOT, '.claude/templates/executor/post_execution_hook.md');
-if (fs.existsSync(hookTemplatePath)) {
-  pass('post_execution_hook.md template exists');
-
-  const templateContent = fs.readFileSync(hookTemplatePath, 'utf8');
-
-  // Check for E14 reference
-  if (templateContent.includes('E14')) {
-    pass('E14 protocol defined in template');
-  } else {
-    fail('E14 protocol not defined in template');
-  }
-
-  // Check for buildSessionFromProgress
-  if (templateContent.includes('buildSessionFromProgress')) {
-    pass('Session builder helper defined');
-  } else {
-    warn('Session builder helper may be missing');
-  }
-
-  // Check for non-blocking behavior
-  if (templateContent.includes('non-blocking') || templateContent.includes('Non-Blocking')) {
-    pass('Non-blocking behavior documented');
-  } else {
-    warn('Non-blocking behavior not documented');
-  }
-} else {
-  fail('post_execution_hook.md template not found');
+  fail('mais_executor skill not found');
 }
 
 // Test 10: Post-execution hook script
