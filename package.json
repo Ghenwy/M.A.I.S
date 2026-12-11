@@ -21,7 +21,7 @@
     "better-sqlite3": "12.11.1"
   },
   "devDependencies": {
-    "vitest": "^4.1.0"
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.23.0",
   "engines": {

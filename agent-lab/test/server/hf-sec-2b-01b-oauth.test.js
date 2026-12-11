@@ -57,6 +57,8 @@ const saved = Object.fromEntries([...OAUTH_VARS, 'AGENT_LAB_API_KEY', 'AGENT_LAB
 const localToken = randomBytes(32).toString('hex');
 let server;
 let port = 0;
+// Captured in beforeAll: vitest 5 clears mock history before every test (clearMocks defaults to true).
+let loadConfigResultsAtStartup = [];
 
 function request(method, urlPath, headers = {}, body) {
   return new Promise((resolve, reject) => {
@@ -93,6 +95,7 @@ beforeAll(async () => {
   delete process.env.AGENT_LAB_ALLOWED_ORIGINS;
   const mod = await import('../../server.js');
   if (typeof mod.startAgentLab === 'function') mod.startAgentLab();
+  loadConfigResultsAtStartup = [...h.oauth.loadOAuthConfig.mock.results];
   server = h.servers[0];
   if (!server.listening) await new Promise((resolve) => server.once('listening', resolve));
   port = server.address().port;
@@ -117,8 +120,9 @@ const calls = (name) => h.oauth[name].mock.calls.length;
 
 describe('HF-SEC-2b-01b · OAuth configurado (variables falsas, proveedor simulado)', () => {
   it('la configuración OAuth falsa se ha cargado (el router no está en modo 503)', () => {
-    expect(h.oauth.loadOAuthConfig).toHaveBeenCalled();
-    expect(h.oauth.loadOAuthConfig.mock.results.at(-1).type).toBe('return');
+    expect(loadConfigResultsAtStartup.length).toBeGreaterThan(0);
+    const lastLoadResult = loadConfigResultsAtStartup.at(-1);
+    expect(lastLoadResult.type).toBe('return');
   });
 
   it.each(ENDPOINTS)('POST %s con Origin ajeno (localhost:9999) → 403, sin ACAO y sin ejecutar el manejador', async (route, handler) => {
