@@ -157,6 +157,30 @@ function longDetails(label) {
   }
 }
 
+{
+  const root = makeRoot();
+  try {
+    const { buildMemoryDigest } = require(path.join(CLAUDE_DIR, 'core', 'context', 'memory-digest.js'));
+    const identityIds = [];
+    for (let index = 1; index <= 14; index += 1) {
+      const written = memoryWriters.writeMaisMemory(root, 'positive', longDetails(`identity rule number ${index} with enough text to fill its digest line completely`), `identity-${index}`, `always apply identity rule ${index}`, {}, 'identity');
+      identityIds.push(written.pattern_id);
+    }
+    const language = memoryWriters.writeMaisMemory(root, 'positive', longDetails('the language preference'), 'language', 'answer in the stored language', {}, 'language');
+    const technical = memoryWriters.writeMaisMemory(root, 'negative', longDetails('a technical mistake'), 'technical', 'avoid it', {}, 'technical');
+    const digest = buildMemoryDigest(root);
+    const missingIdentity = identityIds.filter((id) => !digest.includes(`[${id}]`));
+    assert(missingIdentity.length === 0, 'the digest keeps every identity pattern when they exceed the budget');
+    assert(digest.includes(`[${language.pattern_id}]`), 'the digest keeps language patterns when identity fills the budget');
+    assert(!digest.includes(`[${technical.pattern_id}]`), 'non-protected patterns give way when protected ones use the budget');
+    assert(digest.includes('mais_memory_search'), 'the digest keeps its search hint when the budget is used up');
+  } catch (error) {
+    assert(false, `protected digest tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // SubagentStop records what the subagent did, from the fields it really sends
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 /**
  * Memory digest for hook context.
  *
- * Builds a short, bounded text summary of the three memory files so that a
+ * Builds a short text summary of the three memory files so that a
  * session or a subagent starts with the stored patterns and knowledge without
  * reading the JSON files. Never throws: a hook must not fail because memory is
  * missing or unreadable.
@@ -92,13 +92,13 @@ function buildSections(root) {
     const avoid = newestFirst(patterns.negative).slice(0, DIGEST_LIMITS.maxNegative);
     const repeat = newestFirst(patterns.positive).slice(0, DIGEST_LIMITS.maxPositive);
     if (patterns.always.length > 0) {
-      sections.push(['Identity and language (always apply):', patterns.always.map(describeEntry)]);
+      sections.push({ title: 'Identity and language (always apply):', entries: patterns.always.map(describeEntry), isProtected: true });
     }
     if (avoid.length > 0) {
-      sections.push(['Avoid (learned mistakes, newest first):', avoid.map(describeEntry)]);
+      sections.push({ title: 'Avoid (learned mistakes, newest first):', entries: avoid.map(describeEntry), isProtected: false });
     }
     if (repeat.length > 0) {
-      sections.push(['Repeat (what worked, newest first):', repeat.map(describeEntry)]);
+      sections.push({ title: 'Repeat (what worked, newest first):', entries: repeat.map(describeEntry), isProtected: false });
     }
   }
 
@@ -107,11 +107,45 @@ function buildSections(root) {
     const knowledge = listFrameworkMemoryEntries(frameworkMemory);
     const recent = newestFirst(knowledge).slice(0, DIGEST_LIMITS.maxKnowledge);
     if (recent.length > 0) {
-      sections.push(['Project knowledge (newest first):', recent.map(describeEntry)]);
+      sections.push({ title: 'Project knowledge (newest first):', entries: recent.map(describeEntry), isProtected: false });
     }
   }
 
   return sections;
+}
+
+/**
+ * Lines of one section that fit in the remaining budget. A protected section
+ * (identity, language) is never cut: those patterns are never archived and
+ * must always reach the session. The others give up their last entries.
+ */
+function fitSection(section, remainingChars) {
+  if (section.isProtected) {
+    return [section.title, ...section.entries, ''];
+  }
+  const lines = [section.title];
+  let used = section.title.length + 1;
+  for (const entry of section.entries) {
+    const cost = entry.length + 1;
+    if (used + cost > remainingChars) {
+      break;
+    }
+    lines.push(entry);
+    used += cost;
+  }
+  if (lines.length === 1) {
+    return [];
+  }
+  lines.push('');
+  return lines;
+}
+
+function countChars(lines) {
+  let total = 0;
+  for (const line of lines) {
+    total += line.length + 1;
+  }
+  return total;
 }
 
 /**
@@ -124,18 +158,20 @@ function buildMemoryDigest(root) {
     if (sections.length === 0) {
       return '';
     }
-    const lines = ['**MAIS+ Memory digest** (stored patterns and knowledge; do not read the memory JSON files)', ''];
-    for (const [title, entries] of sections) {
-      lines.push(title, ...entries, '');
+    const header = ['**MAIS+ Memory digest** (stored patterns and knowledge; do not read the memory JSON files)', ''];
+    const footer = [
+      'More: search with the `mais_memory_search` MCP tool or `node .claude/core/scripts/context/tfidf-search.js "<query>"`.',
+      'Save a learning: `/mais-learn`, or `node .claude/core/scripts/operativa/memory-bank-writer.js --framework|--mais`.'
+    ];
+    const body = [];
+    let remainingChars = DIGEST_LIMITS.maxChars - countChars(header) - countChars(footer);
+    for (const section of sections) {
+      const sectionLines = fitSection(section, remainingChars);
+      body.push(...sectionLines);
+      remainingChars -= countChars(sectionLines);
     }
-    lines.push('More: search with the `mais_memory_search` MCP tool or `node .claude/core/scripts/context/tfidf-search.js "<query>"`.');
-    lines.push('Save a learning: `/mais-learn`, or `node .claude/core/scripts/operativa/memory-bank-writer.js --framework|--mais`.');
-    const digest = lines.join('\n');
-    if (digest.length <= DIGEST_LIMITS.maxChars) {
-      return digest;
-    }
-    const cut = digest.slice(0, DIGEST_LIMITS.maxChars - 16);
-    return `${cut}\n[digest cut]`;
+    const lines = [...header, ...body, ...footer];
+    return lines.join('\n');
   } catch (_error) {
     // A hook must not fail because memory is unreadable; the session starts without the digest
     return '';
