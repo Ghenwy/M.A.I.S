@@ -4,23 +4,26 @@ Used by Phase 3 to determine which agent handles each plan domain.
 
 ## Domain → Agent Assignment
 
-| Domain | Agent | Tier | Model |
-|--------|-------|------|-------|
-| Frontend / UI | `mais_front_one` | Diamond | sonnet |
-| Backend / APIs | `mais_back_one` | Diamond | sonnet |
-| QA / Testing | `mais_qa_one` | Diamond | sonnet |
-| Security audit | `mais_sec_one` | Diamond | sonnet |
-| Tech architecture | `mais_tech_one` | Diamond | sonnet |
-| Final validation | `mais_cto` | Challenger | opus |
+| Domain | Agent |
+|--------|-------|
+| Frontend / UI | `mais_frontend` |
+| Styles / design tokens | `mais_styles` |
+| Backend / APIs / database | `mais_backend` |
+| QA / Testing | `mais_qa` |
+| Security | `mais_security` |
+| Refactor / code quality | `mais_tech_quality` |
+| Docs / CI / deployment | `mais_ops_docs` |
+| Read-only review of the result | `mais_reviewer` |
 
-## Debate Masters (Phase 1)
+## Position Papers (Phase 1)
 
-| Role | Agent | Writes |
-|------|-------|--------|
-| Frontend perspective | `mais_front_master` | ## Frontend Position |
-| Backend perspective | `mais_back_master` | ## Backend Position |
-| Tech excellence | `mais_tech_excell` | ## Tech Excellence Position |
-| Synthesis + validation | `mais_cto` | [CONSENSO] / [DIVERGENCIA] / [DECISION] |
+| Perspective | Agent | Returns |
+|-------------|-------|---------|
+| Frontend | `mais_frontend` | ## Frontend Position |
+| Backend | `mais_backend` | ## Backend Position |
+| Technical quality | `mais_tech_quality` | ## Tech Quality Position |
+
+Synthesis, plan and summary are written by the main conversation.
 
 ## Test Runner Selection (Phase 3 loop)
 
@@ -30,7 +33,3 @@ Used by Phase 3 to determine which agent handles each plan domain.
 | Node.js API | `npm test` |
 | Python | `pytest` |
 | General | smoke test: start app + verify main route responds |
-
----
-
-*mais-council v1.0 - references/agents.md*

@@ -138,13 +138,13 @@ so editing it in the workspace changes nothing.
 
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
-node benchmark-runner.js --agent mais_back_worker_three --samples 3 --output json
+node benchmark-runner.js --agent mais_backend --samples 3 --output json
 
 # Only the scenarios kept apart for accepting a patch
-node benchmark-runner.js --agent mais_back_worker_three --role holdout --output json
+node benchmark-runner.js --agent mais_backend --role holdout --output json
 
 # Measure a candidate agent definition without touching the installed one
-node benchmark-runner.js --agent mais_back_worker_three --agent-file /tmp/candidate.md --output json
+node benchmark-runner.js --agent mais_backend --agent-file /tmp/candidate.md --output json
 ```
 
 To add a scenario, copy an existing folder: the tests (`test/server/scenarioSandbox.test.js`) pick
@@ -165,13 +165,13 @@ node .claude/core/scripts/hardening/rsi-loop.js --diagnose-only
 # The commands below run phases 4-6, which are not operational (see the playbook)
 
 # Full cycle for single agent
-node .claude/core/scripts/hardening/rsi-loop.js --agent mais_back_worker_one
+node .claude/core/scripts/hardening/rsi-loop.js --agent mais_backend
 
 # Full cycle for all eligible (grade B/C/D/CR)
 node .claude/core/scripts/hardening/rsi-loop.js --all-eligible
 
 # Behavioral eval (ITER-5)
-node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_cto
+node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_backend
 
 # Full pipeline (ITER 1-6)
 node .claude/core/scripts/hardening/rsi-eval-pipeline.js --full

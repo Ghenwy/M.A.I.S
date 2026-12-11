@@ -9,7 +9,7 @@ Referencia tecnica completa de las 17 fases. Usar cuando SKILL.md no tenga sufic
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agente | `mais_security_master` |
+| Agente | `mais_security` |
 | Cuando | Antes de `mais_plan_creator` — threat model en PRD, no al final |
 | Metodologia | STRIDE: Spoofing / Tampering / Repudiation / InfoDisclosure / DoS / Elevation |
 | Entregable | `threat-model.md`: attack surface + trust boundaries + amenazas + mitigaciones |
@@ -25,7 +25,7 @@ Referencia tecnica completa de las 17 fases. Usar cuando SKILL.md no tenga sufic
 | Campo | Valor |
 |-------|-------|
 | Scope | Todas |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 | Tools | `framework-health.js` / `drift-detector.js` / `ucp.js` |
 | Gate | PASS/BLOCK — bloquea todo el pipeline si falla |
 | Valida | Stack detectado, config validada al inicio (GEN-CONFIG-001), sin drift de framework, rutas canonicas OK |
@@ -38,7 +38,7 @@ Referencia tecnica completa de las 17 fases. Usar cuando SKILL.md no tenga sufic
 | Campo | Valor |
 |-------|-------|
 | Scope | Todas |
-| Agentes | `mais_tech_excell` -> `tech_one` -> `tech_worker_one` |
+| Agentes | `mais_tech_quality` |
 | Tools | `gate-runner.js` + 27 perfiles YAML + `mais-cleancode-enforcement` skill |
 | Perfiles disponibles | angular, astro, dart, django, dotnet, express, fastapi, flask, flutter, general, go, html5, java, javascript, mcp, nodejs, php, python, react, rust, springboot, typescript, vue + svelte |
 
@@ -72,7 +72,7 @@ Anti-patrones F1:
 | Campo | Valor |
 |-------|-------|
 | Scope | Todas |
-| Agentes | `mais_security_master` -> `sec_one` -> `sec_worker_one/two` |
+| Agentes | `mais_security` |
 | Tools | `mais-security-tools` skill / eslint-plugin-security / grep OWASP A01-A10 |
 
 OWASP coverage por anti-patron:
@@ -98,7 +98,7 @@ AC F2: HTTPS en toda llamada saliente. Explicit timeout (connect + read) en todo
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agentes | `mais_sec_two` -> `sec_worker_one` |
+| Agentes | `mais_security` |
 | Tools | gitleaks (preferido) / trufflehog / grep en git log |
 | Gap activo | GAP-G — no integrado en CI actual |
 
@@ -111,7 +111,7 @@ Por que el estado actual puede estar limpio pero el historial no: tokens comprom
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP / Prod / Entpr |
-| Agente | `mais_sec_two` |
+| Agente | `mais_security` |
 | Tools | npm audit / pip-audit / Trivy / cdxgen / syft / license-checker |
 | Gap activo | GAP-F (SBOM generation sin script) |
 
@@ -126,7 +126,7 @@ License compliance: verificar GPL contagio en deps transitivas (LGPL puede reque
 | Campo | Valor |
 |-------|-------|
 | Scope | Todas |
-| Agentes | `mais_qa_master` -> `qa_one` -> `qa_worker_one/two` |
+| Agentes | `mais_qa` |
 | Tools | jest / vitest / pytest + stryker (mutation) |
 | Distribucion | 60-70% del total de tests |
 | Formato | BDD: `describe('context') + it('should behavior')`. AAA: Arrange/Act/Assert |
@@ -150,7 +150,7 @@ Nota: mutation >= 10% es floor minimo. Para modulos de negocio criticos, 20%+ es
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agentes | `mais_qa_one` -> `qa_worker_three` |
+| Agentes | `mais_qa` |
 | Distribucion | 20-30% del total |
 | Regla | Infra real o testcontainers — NUNCA mocks de DB en integration |
 | Cubre | API boundaries, DB integration, service borders, external service mocking |
@@ -162,7 +162,7 @@ Nota: mutation >= 10% es floor minimo. Para modulos de negocio criticos, 20%+ es
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agente | `mais_back_two` |
+| Agente | `mais_backend` |
 | Tools | Pact.io (consumer-driven) / openapi-diff (schema drift) |
 | Gap activo | GAP-H — Pact no integrado |
 | Cubre | REST contracts, event schema (Kafka/queues), gRPC protobuf drift |
@@ -176,7 +176,7 @@ Por que importa: el backend puede cambiar un campo y todos los unit tests pasan.
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agentes | `mais_sec_one` -> `sec_worker_two` |
+| Agentes | `mais_security` |
 | Gap activo | GAP-I — sin protocolo ni script |
 | Cubre | OWASP A01:2021 Broken Access Control (el #1 en OWASP Top 10) |
 
@@ -190,7 +190,7 @@ Vectores a verificar: JWT algorithm confusion (HS256 vs RS256), alg:none bypass,
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agente | `mais_sec_two` |
+| Agente | `mais_security` |
 | Tools | OWASP ZAP `zap-full-scan.py` / Nikto (alternativa ligera) |
 | Gap activo | GAP-C — ZAP no en pipeline CI actual |
 | Cubre | Inyeccion activa, XSS reflejado/almacenado, CORS misconfiguration, subdomain takeover, certificate expiry, rate limiting bajo carga |
@@ -204,7 +204,7 @@ Diferencia DAST vs SAST: DAST envia trafico real al sistema en ejecucion. Detect
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agente | `mais_sec_one` |
+| Agente | `mais_security` |
 | Gap activo | GAP-D — no completamente automatizable |
 | Cubre | Workflow bypass (saltar pasos), race conditions TOCTOU, IDOR, mass assignment |
 
@@ -221,7 +221,7 @@ Checklist minimo:
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agente | `mais_qa_one` + skill `mais-playwright` |
+| Agente | `mais_qa` + skill `mais-playwright` |
 | Distribucion | 10% del total (solo flujos criticos) |
 | Cada test | loading state + error state + empty state |
 | AP | RCT-BUNDLE-001: bundle <=700KB JS / <=200KB CSS |
@@ -236,7 +236,7 @@ NO E2E para happy-path trivial — solo casos donde un fallo tendria impacto de 
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agentes | `mais_back_master` (load) + `mais_ops_docs_master` (SLO) |
+| Agentes | `mais_backend` (load) + `mais_ops_docs` (SLO) |
 | Tools | k6 / Artillery (alternativa) / `.claude/core/scripts/forensic/reliability-forensics.js` |
 | Gaps activos | GAP-A (k6 skill) + GAP-B (chaos engineering) |
 
@@ -253,7 +253,7 @@ Chaos (GAP-B, Enterprise): pod failures, network partitions, dependency timeouts
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP+ / Prod / Entpr |
-| Agente | `mais_front_two` + skill `mais-ui-a11y-tools` |
+| Agente | `mais_frontend` + skill `mais-ui-a11y-tools` |
 | Tools | axe-core / Colour Contrast Analyser / NVDA o VoiceOver |
 | Standard | WCAG 2.1 AA |
 
@@ -274,7 +274,7 @@ axe-core detecta ~35% de issues. Screen reader real necesario para cobertura com
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 | Gap activo | GAP-J — `environment-diff.js` no existe |
 
 Config drift es la causa #1 de "funciona en staging, falla en prod".
@@ -287,7 +287,7 @@ Verificar: runtime versions (Node/Python/DB), env vars presentes (no valores), f
 | Campo | Valor |
 |-------|-------|
 | Scope | MVP / Prod / Entpr |
-| Agente | `mais_ops_docs_master` |
+| Agente | `mais_ops_docs` |
 | Tools | `release-gate.js` / `dod-verify.js` / `generate.js` |
 | Gate | PASS obligatorio — BLOCK = deploy prohibido sin excepcion |
 
@@ -300,7 +300,7 @@ Valida todo: todos los APs previos pasados, entrada en CHANGELOG.md para los cam
 | Campo | Valor |
 |-------|-------|
 | Scope | Prod / Entpr |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 | Canary | 5-10% trafico, 15min de observacion, auto-rollback si error rate > threshold |
 
 Incident protocol:
@@ -316,7 +316,7 @@ Incident protocol:
 | Campo | Valor |
 |-------|-------|
 | Scope | Enterprise |
-| Agentes | `mais_back_two` + `mais_ops_docs_one` |
+| Agentes | `mais_backend` + `mais_ops_docs` |
 | Tools | `.claude/core/scripts/forensic/observability-blueprint.js` / Jaeger / OpenTelemetry |
 | Gaps activos | GAP-L (canary analyzer) + GAP-M (alert matrix) + GAP-N (DORA tracking) |
 

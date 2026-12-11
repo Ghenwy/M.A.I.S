@@ -97,44 +97,15 @@ function friendlyAgentType(agentType) {
     'Explore': 'Explorer',
     'Plan': 'Planner',
     'general-purpose': 'General',
-    // v2.1.1 Challenger
-    'mais_cto': 'CTO',
-    // v2.1.1 Masters
-    'mais_tech_excell': 'Tech Excellence',
-    'mais_front_master': 'Frontend Master',
-    'mais_back_master': 'Backend Master',
-    'mais_qa_master': 'QA Master',
-    'mais_security_master': 'Security Master',
-    'mais_ops_docs_master': 'Ops/Docs Master',
-    'mais_styles_master': 'Styles Master',
-    // v2.1.1 Diamonds
-    'mais_tech_one': 'Tech Diamond',
-    'mais_front_one': 'Frontend Diamond',
-    'mais_front_two': 'Frontend Diamond 2',
-    'mais_back_one': 'Backend Diamond',
-    'mais_back_two': 'Backend Diamond 2',
-    'mais_qa_one': 'QA Diamond',
-    'mais_qa_two': 'QA Diamond 2',
-    'mais_sec_one': 'Security Diamond',
-    'mais_sec_two': 'Security Diamond 2',
-    'mais_ops_docs_one': 'Ops/Docs Diamond',
-    'mais_styles_one': 'Styles Diamond',
+    'mais_backend': 'Backend',
+    'mais_frontend': 'Frontend',
+    'mais_qa': 'QA',
+    'mais_security': 'Security',
+    'mais_ops_docs': 'Ops/Docs',
+    'mais_styles': 'Styles',
+    'mais_tech_quality': 'Tech Quality',
     'mais_researcher': 'Researcher',
-    // v2.1.1 Emeralds
-    'mais_front_worker_one': 'Front Worker 1',
-    'mais_front_worker_two': 'Front Worker 2',
-    'mais_front_worker_three': 'Front Worker 3',
-    'mais_back_worker_one': 'Back Worker 1',
-    'mais_back_worker_two': 'Back Worker 2',
-    'mais_back_worker_three': 'Back Worker 3',
-    'mais_qa_worker_one': 'QA Worker 1',
-    'mais_qa_worker_two': 'QA Worker 2',
-    'mais_qa_worker_three': 'QA Worker 3',
-    'mais_sec_worker_one': 'Sec Worker 1',
-    'mais_sec_worker_two': 'Sec Worker 2',
-    'mais_tech_worker_one': 'Tech Worker 1',
-    'mais_styles_worker_one': 'Styles Worker 1',
-    'mais_ops_docs_worker_one': 'Ops Worker 1'
+    'mais_reviewer': 'Reviewer'
   };
   if (MAP[agentType]) return MAP[agentType];
   return agentType;

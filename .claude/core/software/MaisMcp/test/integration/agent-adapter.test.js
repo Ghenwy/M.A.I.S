@@ -14,7 +14,7 @@ describe('AgentAdapter', function () {
   it('should return backend agents when domain filter is back', async function () {
     // Arrange
     const adapter = new AgentAdapter();
-    const filters = { domain: 'back' };
+    const filters = { domain: 'backend' };
 
     // Act
     const result = await adapter.queryAgents(filters);
@@ -36,7 +36,7 @@ describe('AgentAdapter', function () {
     // Assert: at least one backend agent must exist in agents.json
     assert.ok(
       result.total > 0,
-      `Expected at least one backend agent with domain "back", got ${result.total}`
+      `Expected at least one backend agent with domain "backend", got ${result.total}`
     );
     assert.equal(
       result.total,

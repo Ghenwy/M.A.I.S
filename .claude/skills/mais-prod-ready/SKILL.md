@@ -87,7 +87,7 @@ Fases dentro de un bloque marcadas con [P] pueden ir en paralelo usando `mais-di
 
 ### BLOCK-0: PRE-PIPELINE [Prod/Entpr — antes de todo]
 
-**F-1 SHIFT-LEFT** | Agente: `mais_security_master`
+**F-1 SHIFT-LEFT** | Agente: `mais_security`
 
 Threat model STRIDE antes de `mais_plan_creator`. Genera `threat-model.md` con:
 - Attack surface: entrypoints, data stores, trust boundaries
@@ -101,7 +101,7 @@ Gate: `threat-model.md` firmado OR declarar RUNNABILITY_GAP con justificacion.
 
 ### BLOCK-1: PREFLIGHT [todas las scopes — BLOQUEA TODO si falla]
 
-**F0 PREFLIGHT** | Agente: `mais_ops_docs_one`
+**F0 PREFLIGHT** | Agente: `mais_ops_docs`
 
 ```bash
 node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict
@@ -116,19 +116,19 @@ Valida: stack detectado, config validada (GEN-CONFIG-001), sin drift, rutas cano
 
 ### BLOCK-2: STATIC ANALYSIS [todas las scopes — F1 y F2 en PARALELO]
 
-**F1 CLEANCODE** [P] | Agente: `mais_tech_excell` -> `tech_one` -> `tech_worker_one`
+**F1 CLEANCODE** [P] | Agente: `mais_tech_quality`
 
 ```bash
 node .claude/core/scripts/hardening/gate-runner.js --profile typescript --output json
 node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js \
-  --mode full --target <target> --agent mais_tech_one --output json
+  --mode full --target <target> --agent mais_tech_quality --output json
 ```
 
 Gates: CCN<=15, fn<=125 LOC, mod<=650 LOC, nesting<=5, TS any<=15%
 APs zero-tolerance: GEN-COMPLEXITY-001, GEN-SIZE-001, GEN-ERRORS-001
 Complementar con: `node .claude/skills/mais-code-analysis/scripts/invoke.js --tool findDeadCode --target <target>` y `--tool findDuplicateCode --target <target>` (unused exports, unreachable code, source duplication).
 
-**F2 SECURITY STATIC** [P] | Agente: `mais_security_master` -> `sec_one` -> `sec_worker_one/two`
+**F2 SECURITY STATIC** [P] | Agente: `mais_security`
 
 ```bash
 # OWASP grep scan
@@ -151,7 +151,7 @@ Gates: 0 CRITICAL/HIGH AP-SEC-001 a AP-SEC-007 sin mitigar. HTTPS + explicit tim
 
 ### BLOCK-3: SUPPLY CHAIN [MVP+/Prod/Entpr — F3 y F4 en PARALELO]
 
-**F3 SECRET HISTORY** [P] | Agente: `mais_sec_two` -> `sec_worker_one`
+**F3 SECRET HISTORY** [P] | Agente: `mais_security`
 
 ```bash
 # Si gitleaks disponible (preferido):
@@ -165,7 +165,7 @@ git log --all -E -G "AKIA|ghp_|-----BEGIN.*PRIVATE" --format="%H %s" | head -20
 
 Gates: 0 leaks historicos. Si se encuentra: rotacion de credencial + audit de exposicion obligatorio.
 
-**F4 SUPPLY CHAIN** [P] | Agente: `mais_sec_two`
+**F4 SUPPLY CHAIN** [P] | Agente: `mais_security`
 
 ```bash
 npm audit --audit-level=high --json > .claude/Framework/temp/npm-audit.json
@@ -181,7 +181,7 @@ Gates: 0 CVE CRITICAL sin patch. Lock files commiteados y consistentes. Sin lice
 
 ### BLOCK-4: TESTING [todas las scopes — SECUENCIAL: F5 -> F6 -> F7]
 
-**F5 UNIT TESTS** | Agente: `mais_qa_master` -> `qa_one` -> `qa_worker_one/two`
+**F5 UNIT TESTS** | Agente: `mais_qa`
 
 ```bash
 npx jest --coverage \
@@ -195,7 +195,7 @@ Excelencia (modulos criticos): lines>=70%, branches>=50%, mutation>=20%.
 APs: TST-TRIV-001 (no trivial asserts), TST-FLK-001 (cero flaky = BLOCK), TST-MOCK-001 (mocks solo I/O externo).
 Complementar con: `/mais-quality-tools --tool=analyzePyramid` (distribucion test pyramid) y `--tool=calculateQualityScore` (score agregado de calidad).
 
-**F6 INTEGRATION** (MVP+/Prod) | Agente: `mais_qa_one` -> `qa_worker_three`
+**F6 INTEGRATION** (MVP+/Prod) | Agente: `mais_qa`
 
 ```bash
 node .claude/core/test/runner.js --suite=integration --verbose --strict
@@ -203,7 +203,7 @@ node .claude/core/test/runner.js --suite=integration --verbose --strict
 
 Gates: API boundaries verificados, no mocks de DB, queries parametrizadas.
 
-**F7 CONTRACT TESTING** (MVP+/Prod) | Agente: `mais_back_two`
+**F7 CONTRACT TESTING** (MVP+/Prod) | Agente: `mais_backend`
 
 GAP-H activo. Workaround disponible:
 ```bash
@@ -218,13 +218,13 @@ Gates: 0 breaking changes sin version bump documentado. Consumers notificados.
 
 ### BLOCK-5: DYNAMIC SECURITY [Prod/Entpr — F8 y F9 en PARALELO, F10 manual]
 
-**F8 AUTH MATRIX** [P] | Agente: `mais_sec_one` -> `sec_worker_two`
+**F8 AUTH MATRIX** [P] | Agente: `mais_security`
 
 GAP-I activo. Ejecutar checklist manual de [references/gap-workarounds.md](references/gap-workarounds.md) seccion GAP-I.
 Cubre OWASP A01:2021 (Broken Access Control, el #1). JWT algorithm confusion, alg:none bypass, session fixation.
 Gates: Toda combinacion prohibida (rol x endpoint) retorna 401/403 verificado.
 
-**F9 DAST** [P] | Agente: `mais_sec_two`
+**F9 DAST** [P] | Agente: `mais_security`
 
 GAP-C activo. Si Docker disponible:
 ```bash
@@ -236,7 +236,7 @@ Declarar RUNNABILITY_GAP si Docker/ZAP no disponible. Nikto como alternativa lig
 Complemento: `/mais-security-tools --tool=executePentest --target=<target_url>` para scan automatizado con CVSS scoring.
 Gates: 0 HIGH sin mitigar en staging antes de promover a prod.
 
-**F10 BUSINESS LOGIC SECURITY** (manual) | Agente: `mais_sec_one`
+**F10 BUSINESS LOGIC SECURITY** (manual) | Agente: `mais_security`
 
 GAP-D activo. No completamente automatizable. Ejecutar:
 - Checklist workflow bypass (saltar pasos de flujo)
@@ -250,13 +250,13 @@ Gates: checklist firmado. Tests concurrentes ejecutados donde aplica.
 
 ### BLOCK-6: QA EXTENDED [MVP+/Prod — F11 + F12 + F13 en PARALELO]
 
-**F11 E2E** [P] | Agente: `mais_qa_one` + skill `mais-playwright`
+**F11 E2E** [P] | Agente: `mais_qa` + skill `mais-playwright`
 
 Solo flujos criticos (10% del total de tests). No happy-path-only.
 Cada test: loading state + error state + empty state.
 Gates: 0 flaky. Bundle <=700KB JS / <=200KB CSS (RCT-BUNDLE-001). Cancel requests on component unmount.
 
-**F12 PERFORMANCE** [P] | Agente: `mais_back_master` (load) + `mais_ops_docs_master` (SLO)
+**F12 PERFORMANCE** [P] | Agente: `mais_backend` (load) + `mais_ops_docs` (SLO)
 
 GAP-A activo. Si k6 disponible:
 ```bash
@@ -268,7 +268,7 @@ SLO/SLI: burn rate alerts 14.4x = P0 / 6x = P1.
 Complementar con: `node .claude/skills/mais-code-analysis/scripts/invoke.js --tool detectMemoryLeaks --target <target>` (setInterval sin clear, goroutine leaks, static collection growth).
 Gates: P95 < SLO definido. Error rate < 1% bajo carga nominal. Graceful shutdown en SIGTERM.
 
-**F13 A11Y** [P] | Agente: `mais_front_two` + skill `mais-ui-a11y-tools`
+**F13 A11Y** [P] | Agente: `mais_frontend` + skill `mais-ui-a11y-tools`
 
 ```bash
 npx axe-cli <target_url> --rules wcag2a,wcag2aa --format json \
@@ -281,7 +281,7 @@ Gates: 0 violations AA. Contraste 4.5:1. Todo alcanzable por teclado. Labels exp
 
 ### BLOCK-7: RELEASE GATE [Prod/Entpr — SECUENCIAL: F14 -> F15]
 
-**F14 ENVIRONMENT PARITY** | Agente: `mais_ops_docs_one`
+**F14 ENVIRONMENT PARITY** | Agente: `mais_ops_docs`
 
 GAP-J activo. Manual hasta que exista `environment-diff.js`:
 ```bash
@@ -294,7 +294,7 @@ grep -rn "featureFlag\|feature_flag" <target>/src | grep -v "test" | wc -l
 ```
 Gates: 0 divergencias criticas documentadas sin justificacion. Feature flags stale eliminados.
 
-**F15 RELEASE GATE** | Agente: `mais_ops_docs_master`
+**F15 RELEASE GATE** | Agente: `mais_ops_docs`
 
 ```bash
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
@@ -308,7 +308,7 @@ Gates: PASS obligatorio. BLOCK = deploy prohibido hasta resolver. CHANGELOG.md c
 
 ### BLOCK-8: POST-DEPLOY [Prod/Entpr — ejecutar despues del deploy]
 
-**F16 POST-DEPLOY** | Agente: `mais_ops_docs_one`
+**F16 POST-DEPLOY** | Agente: `mais_ops_docs`
 
 Smoke suite en entorno destino. Completar en <5min post-deploy.
 Si smoke falla: rollback inmediato automatico.
@@ -316,7 +316,7 @@ Canary: 5-10% trafico, comparar metricas 15min. Auto-rollback si error rate > th
 Incident protocol: T+0 detectar / T+5 P0 abierto / T+15 rollback ejecutado / T+48h post-mortem.
 Gates: smoke verde antes de promover trafico completo. Cada SLO tiene exactamente 1 alert + 1 runbook.
 
-**F17 OBSERVABILITY** (Enterprise) | Agente: `mais_back_two` + `mais_ops_docs_one`
+**F17 OBSERVABILITY** (Enterprise) | Agente: `mais_backend` + `mais_ops_docs`
 
 Verificar: tracing completeness (todos los service calls trazados), alert coverage matrix (SLO->alert->runbook), RUM/Core Web Vitals, DORA metrics baseline.
 GAPs activos: GAP-L (canary analyzer), GAP-M (alert matrix), GAP-N (DORA tracking).

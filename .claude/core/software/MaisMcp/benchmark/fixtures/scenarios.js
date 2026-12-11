@@ -43,7 +43,7 @@ module.exports = {
       description: 'Query agents for backend domain',
       // SIN MCP: Read agents.json + parse + filter = 3 tool calls
       without_mcp_tool_calls: 3,
-      with_mcp_tool_call: { name: 'mais_agent_lookup', arguments: { operation: 'query', domain: 'back' } }
+      with_mcp_tool_call: { name: 'mais_agent_lookup', arguments: { operation: 'query', domain: 'backend' } }
     }
   ]
 };

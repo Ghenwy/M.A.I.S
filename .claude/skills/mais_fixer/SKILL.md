@@ -44,7 +44,7 @@ Para cada hallazgo de la cola:
 1. Abre `location.file` en `location.line` y comprueba que el problema sigue ahi. Si el codigo ya no coincide con `evidence`, anotalo en `fixes_remaining` con `reason: "blocked"` y sigue.
 2. Aplica el cambio mas pequeno que lo resuelve, siguiendo `.claude/rules/develop_basics.md` y, segun el caso, `security.md`, `frontend.md` o `backend.md`. No refactorices alrededor.
 3. Verifica (F2) antes de pasar al siguiente.
-4. Si el arreglo exige una decision de diseno, cambia un contrato publico o no lo ves claro, no lo fuerces: `fixes_remaining` con `reason: "requires_human"` o `"risky"` y una `suggestion` concreta. Para un hallazgo de seguridad, frontend o backend que supere el arreglo puntual puedes delegarlo con la herramienta Agent en `mais_sec_one`, `mais_front_one` o `mais_back_one`, pasandole el hallazgo completo y el fichero.
+4. Si el arreglo exige una decision de diseno, cambia un contrato publico o no lo ves claro, no lo fuerces: `fixes_remaining` con `reason: "requires_human"` o `"risky"` y una `suggestion` concreta. Para un hallazgo de seguridad, frontend o backend que supere el arreglo puntual puedes delegarlo con la herramienta Agent en `mais_security`, `mais_frontend` o `mais_backend`, pasandole el hallazgo completo y el fichero.
 
 Diez fallos seguidos: para y pasa a F3 con lo que haya.
 

@@ -62,7 +62,7 @@ function createGate(gate) {
   return {
     gate,
     required: true,
-    owner: gate.includes('SECURITY') ? 'mais_sec_one' : 'mais_qa_one'
+    owner: gate.includes('SECURITY') ? 'mais_security' : 'mais_qa'
   };
 }
 

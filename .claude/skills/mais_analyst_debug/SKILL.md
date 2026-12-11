@@ -2,7 +2,6 @@
 name: mais_analyst_debug
 description: "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento, deuda y smells, y deja un informe JSON con cada hallazgo localizado (fichero y linea) que /mais_fixer consume. Solo lectura. Usar cuando pidan diagnosticar o auditar codigo."
 argument-hint: "[ruta|auto] [--quick] [--phase=P1..P8] [--reentry]"
-agent: mais_tech_excell
 context: fork
 background: false
 ---

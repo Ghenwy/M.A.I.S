@@ -19,7 +19,7 @@ import { CHECKS_FOLDER, SHARED_CHECKS_FOLDER, createSandbox, disposeSandbox, ins
 const here = dirname(fileURLToPath(import.meta.url));
 const SCENARIOS_ROOT = resolve(here, '..', '..', 'scenarios');
 const DB_QUERY_DIR = join(SCENARIOS_ROOT, 'back', 'db-query');
-const AGENT_NAME = 'mais_back_worker_three';
+const AGENT_NAME = 'mais_backend';
 const AGENT_FILE = resolve(here, '..', '..', '..', '.claude', 'agents', `${AGENT_NAME}.md`);
 const USER_SERVICE_TESTS_DIR = join(SCENARIOS_ROOT, 'qa', 'user-service-tests');
 // A scenario scored by mutation runs `node --test` about twenty times.

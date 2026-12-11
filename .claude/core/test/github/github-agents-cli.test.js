@@ -137,11 +137,10 @@ runTest('detectDomains with Svelte file returns frontend', () => {
   assert(domains.includes('frontend'), 'Svelte file must yield frontend domain');
 });
 
-runTest('selectAgent with single frontend domain returns mais_frontend_one', () => {
+runTest('selectAgent with a single frontend domain returns the reviewer', () => {
   const { selectAgent } = require(path.join(GH_DIR, 'pr-reviewer.js'));
   const agent = selectAgent(['frontend'], 0);
-  assert(typeof agent === 'string', 'agent must be a string');
-  assert(agent.startsWith('mais_'), `agent "${agent}" must start with mais_`);
+  assert(agent === 'mais_reviewer', `agent "${agent}" must be mais_reviewer`);
 });
 
 runTest('computeDORA is an async function', () => {

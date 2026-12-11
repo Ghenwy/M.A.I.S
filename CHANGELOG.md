@@ -77,6 +77,36 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- **Agents: 40 become 14.** The four-tier hierarchy (1 Challenger, 7 Masters, 12 Diamonds,
+  14 Emeralds and one cross-domain reviewer) is replaced by nine specialists dispatched from the
+  main conversation: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`,
+  `mais_tech_quality`, `mais_ops_docs`, `mais_researcher` and `mais_reviewer`. The last two are
+  read-only for real (no write tool, `disallowedTools: Write, Edit`). The five `mais_rag_*` agents
+  are unchanged. The hierarchy could not work as written: a subagent cannot dispatch another
+  subagent, so escalation, peer review and heartbeats were text with no mechanism behind them.
+  Removed with it: `.claude/agents/{shared,tiers,domains,agent-heartbeat}/`,
+  `escalation-matrix.json` and `core/index/agents-metadata.json`.
+  **Migration:** replace any `mais_*_master`, `mais_*_one`, `mais_*_two` or `mais_*_worker_*`
+  name with the specialist of its domain; `mais_cto` has no successor (the main conversation
+  coordinates); `mais_tech_excell` is `mais_tech_quality`; review-only roles are `mais_reviewer`.
+- `agents.json` (version 4.0.0) is built only from the agent files: `name`, `description`, `tier`
+  (`specialist` or `skill-scoped`), `domain` (`backend`, `frontend`, ...), `model`, `tools`,
+  `disallowedTools`, `readOnly` and `invocation`. `codename`, `parent`, `children`, `loc_budget`,
+  `scope`, `useCases`, `isLegion` and `isOrchestrator` are gone. `mais_agent_lookup` filters by the
+  new domain names; its `escalation` operation now always answers that there is no path.
+- `/mais-council`: positions come from `mais_frontend`, `mais_backend` and `mais_tech_quality`,
+  which return them instead of writing the same file at once; synthesis, plan and summary are
+  written by the main conversation.
+- `agent-mapper.js` (plan creator) maps to the new agents and lists one agent per domain for
+  any multi-domain stack instead of sending three or more domains to `mais_cto`.
+  `secondary_agent` is now `null`: with one specialist per domain no other agent can take over
+  the same work, so `/mais_executor` stops and asks after the assigned agent fails twice.
+  `pr-reviewer.js` selects `mais_reviewer`, or `mais_security` for a security-heavy change (it
+  used to build names such as `mais_backend_one`, which never existed).
+- MaiStack no longer starts the Claude CLI with `--agent mais_cto`; it runs the default
+  conversation, which dispatches the specialists.
+- `/mais_analyst_debug` runs in a general-purpose fork instead of `mais_tech_excell`.
+- Agent Lab scenarios target `mais_backend`, `mais_qa` and `mais_frontend`.
 - The static agent evaluator (`agent-eval-autopilot.js` and `agent-eval-lib*.js`) is rewritten. It
   used to score conformance to the four-tier template (section names, model and color per tier,
   minimum token and line counts, heartbeat and escalation strings). It now checks what is

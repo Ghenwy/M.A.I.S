@@ -370,14 +370,14 @@ runTest('detectDomains should detect domain from file extension/path', () => {
   assert(domains.length > 0, 'Should detect at least one domain from .js files');
 });
 
-runTest('selectAgent should return mais_cto for 3+ domains', () => {
-  const agent = selectAgent(['backend', 'frontend', 'database'], 0);
-  assertEqual(agent, 'mais_cto', '3 domains -> mais_cto');
+runTest('selectAgent should return the reviewer whatever the domains', () => {
+  assertEqual(selectAgent(['backend', 'frontend', 'database'], 0), 'mais_reviewer', '3 domains -> mais_reviewer');
+  assertEqual(selectAgent(['backend'], 0), 'mais_reviewer', '1 domain -> mais_reviewer');
+  assertEqual(selectAgent(undefined, 0), 'mais_reviewer', 'no domains -> mais_reviewer');
 });
 
-runTest('selectAgent should return domain-specific agent for 1 domain', () => {
-  const agent = selectAgent(['backend'], 0);
-  assert(agent.includes('back'), `Single backend domain should map to back agent, got: ${agent}`);
+runTest('selectAgent should return the security agent for a security-heavy change', () => {
+  assertEqual(selectAgent(['backend'], 99), 'mais_security', 'many sensitive files -> mais_security');
 });
 
 // ============================================

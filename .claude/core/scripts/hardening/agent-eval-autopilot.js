@@ -37,13 +37,17 @@ const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', '
 // ============================================================
 
 function loadMetadata() {
-  const metaPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents-metadata.json');
   const agentsPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents.json');
   const skillsPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'skills.json');
 
-  const metadata = readJson(metaPath, {});
   const agentsIdx = readJson(agentsPath, { agents: [] });
   const skillsIndex = readJson(skillsPath, { skills: [] });
+  // Tier and domain of each agent come from the generated index (agent-indexer.js).
+  const metadata = {};
+  const indexed = Array.isArray(agentsIdx.agents) ? agentsIdx.agents : [];
+  for (const entry of indexed) {
+    if (entry.name) metadata[entry.name] = { tier: entry.tier || null, domain: entry.domain || null };
+  }
 
   return { metadata, agentsIdx, skillsIndex };
 }
