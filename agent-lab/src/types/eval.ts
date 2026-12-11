@@ -5,7 +5,6 @@ export interface AgentScore {
   sc: number;
   cq: number;
   td: number;
-  op: number;
   total: number;
   grade: string;
   classification: string;

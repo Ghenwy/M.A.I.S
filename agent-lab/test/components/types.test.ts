@@ -15,7 +15,7 @@ import type {
 describe('TypeScript Interfaces', () => {
   it('AgentScore has required fields', () => {
     const score: AgentScore = {
-      agent: 'test', tier: 'emerald', sc: 80, cq: 85, td: 70, op: 90, total: 81, grade: 'B', classification: 'PROFESSIONAL'
+      agent: 'test', tier: 'emerald', sc: 80, cq: 85, td: 70, total: 81, grade: 'B', classification: 'PROFESSIONAL'
     };
     expect(score.agent).toBe('test');
     expect(score.total).toBe(81);

@@ -428,6 +428,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Agent Lab: the "Operations" bar of the agent detail pane and the `op` field of `AgentScore`.
+  The static evaluator stopped producing that score, so the bar was always empty.
 - Agent Lab: the old scenario format, where a scenario was a `scenario-<name>.json` file and the
   score was the share of its `expected_patterns` found in the text of the answer. Removed with it:
   `output-evaluator.js` (the word matcher, which also ran eslint through a shell),

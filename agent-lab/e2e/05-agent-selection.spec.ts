@@ -35,15 +35,16 @@ test.describe('05 - Agent selection', () => {
     await expect(detail.locator('.grade')).toBeVisible();
   });
 
-  test('should display dimension bars (sc, cq, td, op) in the detail pane', async ({ page }) => {
-    // Arrange: select an agent with all four dimension scores
+  test('should display the three dimension bars (sc, cq, td) in the detail pane', async ({ page }) => {
+    // Arrange: select an agent with the three dimension scores
     await page.locator(SEL.agentRow('mais_cto')).click();
     const detail = page.locator(SEL.agentDetail);
     // Assert: each dimension label appears in the pane (AgentDetailPane renders full label names)
     await expect(detail).toContainText('Structure');
     await expect(detail).toContainText('Content Quality');
     await expect(detail).toContainText('Tech Depth');
-    await expect(detail).toContainText('Operations');
+    // The static evaluator no longer produces an Operations score.
+    await expect(detail).not.toContainText('Operations');
   });
 
   test('should show mais_cto name and S+ grade in the detail pane after clicking that row', async ({ page }) => {
