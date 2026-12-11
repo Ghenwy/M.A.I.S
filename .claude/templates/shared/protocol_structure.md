@@ -408,8 +408,8 @@ Commands follow semantic versioning:
 
 ### See Existing Commands
 
-- `mais_prd_gen.md` - PRD generation
-- `mais_plan_creator.md` - Plan creation
+- `.claude/skills/mais_prd_gen/SKILL.md` - PRD generation
+- `.claude/skills/mais_plan_creator/SKILL.md` - Plan creation
 - `mais_executor.md` - Plan execution
 
 ---
