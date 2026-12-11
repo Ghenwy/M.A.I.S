@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { EventEmitter } from 'events';
 import { describe, expect, it, vi } from 'vitest';
 import { createEventsGateway } from '../../server/capabilities/events-gateway/service.js';
 
@@ -31,5 +32,35 @@ describe('events gateway', () => {
     }));
     expect(writes[0]).toContain('"connected"');
     expect(req.on).toHaveBeenCalledWith('close', expect.any(Function));
+  });
+
+  it('should print the cost when a run ends with a successful result', () => {
+    const gateway = createEventsGateway(() => {});
+    const line = JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result: 'done', total_cost_usd: 0.0421 });
+
+    expect(gateway.parseClaudeStreamLine(line)).toBe('\r\n[CLAUDE DONE] ($0.0421)\r\n');
+  });
+
+  it('should print an error, not DONE, when the result carries is_error with subtype success', () => {
+    const gateway = createEventsGateway(() => {});
+    const line = JSON.stringify({ type: 'result', subtype: 'success', is_error: true, terminal_reason: 'api_error', result: 'Authentication error', total_cost_usd: 0 });
+
+    const text = gateway.parseClaudeStreamLine(line);
+
+    expect(text).toBe('\r\n[CLAUDE ERROR] claude reported an error (api_error): Authentication error ($0.0000)\r\n');
+  });
+
+  it('should report a claude that cannot start instead of throwing', () => {
+    const terminal = [];
+    const gateway = createEventsGateway((text) => terminal.push(text));
+    const child = new EventEmitter();
+    child.stdout = new EventEmitter();
+    child.stderr = new EventEmitter();
+    gateway.streamToTerminalAndParseIter(child, false);
+
+    const emitError = () => child.emit('error', new Error('spawn /nope/claude ENOENT'));
+
+    expect(emitError).not.toThrow();
+    expect(terminal.join('')).toContain('[CLAUDE ERROR] claude could not start: spawn /nope/claude ENOENT');
   });
 });

@@ -164,6 +164,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
   The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
   learning and autonomous improvement of 35 agents were removed.
+- Agent Lab calls the `claude` CLI through one adapter (`agent-lab/claude-runner.js`) instead of
+  five separate `spawn` calls. The task harness asks for `--output-format json`, so each benchmark
+  row now carries `cost_usd` and `num_turns`, the report carries `total_cost_usd`, and the
+  evidence pane shows the cost. Setting `AGENT_LAB_MAX_BUDGET_USD` passes `--max-budget-usd` to
+  every call; a value that is not a positive number stops the run with an error.
 - CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
   tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
   integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
@@ -293,6 +298,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
   otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
   hard-coded 80 (`null` when it was never measured).
+- Agent Lab decided whether a `claude` run had failed from its exit code. The CLI exits 0 when it
+  is not signed in or runs out of budget and reports the failure in its JSON result
+  (`is_error: true`), so those runs counted as valid output. Failure is now read from the result
+  itself. The pipeline also waits for the patch step and, if it fails, restores the agent file
+  and stops instead of re-evaluating an unpatched agent. The live log printed `[CLAUDE DONE]` for
+  failed runs and never showed the cost (it read a field the CLI does not send), and a `claude`
+  binary that could not start could take the Agent Lab server down.
 - Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
   now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
   stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the

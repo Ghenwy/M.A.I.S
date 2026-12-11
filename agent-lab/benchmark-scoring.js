@@ -1,8 +1,8 @@
 /**
  * Pure scoring helpers for the real benchmark (no I/O).
  *
- * A harness failure (claude binary missing, not signed in, timeout, non-zero
- * exit, empty output) is NOT an agent result: the row is marked DOC_ONLY, it
+ * A harness failure (claude binary missing, not signed in, timeout, an error
+ * result, empty output) is NOT an agent result: the row is marked DOC_ONLY, it
  * gets no task score and it reports no missed patterns, so nothing downstream
  * can "fix" the agent for something the agent never did.
  */
@@ -10,50 +10,40 @@
 export const HARNESS_ERROR_PREFIX = 'HARNESS_UNAVAILABLE';
 const TASK_WEIGHT = 0.6;
 const DOC_WEIGHT = 0.4;
-const MAX_DETAIL_CHARS = 200;
 
 /**
- * Turn a spawnSync result into the harness contract.
+ * Turn a claude-runner outcome into the harness contract.
  *
- * @param {{error?: {code?: string, message?: string}, status?: number|null, stdout?: string, stderr?: string}} spawnResult
- * @param {number} elapsedMs - Wall time of the run.
- * @param {number} timeoutMs - Timeout the run was given.
- * @returns {{output: string, elapsed_ms: number, exit_code: number, error: string|null}}
+ * @param {{ok: boolean, output: string, failure: string|null, exit_code: number, elapsed_ms: number, cost_usd: number|null, num_turns: number|null}} run
+ * @returns {{output: string, elapsed_ms: number, exit_code: number, error: string|null, cost_usd: number|null, num_turns: number|null}}
  */
-export function classifyHarnessResult(spawnResult, elapsedMs, timeoutMs) {
-  const stdout = spawnResult.stdout || '';
-  const stderr = (spawnResult.stderr || '').trim();
-
-  if (spawnResult.error) {
-    const timedOut = spawnResult.error.code === 'ETIMEDOUT';
-    const reason = timedOut ? `timed out after ${timeoutMs}ms` : spawnResult.error.message;
-    const exitCode = spawnResult.status ?? 1;
-    return failedRun(elapsedMs, exitCode, reason);
-  }
-
-  const exitCode = spawnResult.status ?? 0;
-  if (exitCode !== 0) {
-    const detailSource = stderr || stdout.trim();
-    const detail = detailSource.slice(0, MAX_DETAIL_CHARS);
-    const reason = detail
-      ? `claude exited with status ${exitCode}: ${detail}`
-      : `claude exited with status ${exitCode}`;
-    return failedRun(elapsedMs, exitCode, reason);
-  }
-
-  if (stdout.trim() === '') {
-    return failedRun(elapsedMs, exitCode, 'claude returned empty output');
-  }
-
-  return { output: stdout, elapsed_ms: elapsedMs, exit_code: exitCode, error: stderr || null };
+export function toHarnessResult(run) {
+  const error = run.ok ? null : `${HARNESS_ERROR_PREFIX}: ${run.failure}`;
+  return {
+    output: run.ok ? run.output : '',
+    elapsed_ms: run.elapsed_ms,
+    exit_code: run.exit_code,
+    error,
+    cost_usd: run.cost_usd ?? null,
+    num_turns: run.num_turns ?? null
+  };
 }
 
-function failedRun(elapsedMs, exitCode, reason) {
+/**
+ * Harness result for a run that could not even be attempted.
+ *
+ * @param {string} reason
+ * @param {number} exitCode
+ * @returns {{output: string, elapsed_ms: number, exit_code: number, error: string, cost_usd: null, num_turns: null}}
+ */
+export function harnessUnavailable(reason, exitCode) {
   return {
     output: '',
-    elapsed_ms: elapsedMs,
+    elapsed_ms: 0,
     exit_code: exitCode,
-    error: `${HARNESS_ERROR_PREFIX}: ${reason}`
+    error: `${HARNESS_ERROR_PREFIX}: ${reason}`,
+    cost_usd: null,
+    num_turns: null
   };
 }
 
@@ -118,6 +108,8 @@ export function buildBenchmarkRow({ agentName, tier, taskResult, evalResult, doc
       grade: computeGrade(docScore),
       mode: 'DOC_ONLY',
       harness_error: taskResult.error,
+      cost_usd: taskResult.cost_usd ?? null,
+      num_turns: taskResult.num_turns ?? null,
       task_evidence: {
         patterns_hit: [],
         patterns_missed: [],
@@ -137,6 +129,8 @@ export function buildBenchmarkRow({ agentName, tier, taskResult, evalResult, doc
     combined,
     grade: computeGrade(combined),
     mode: 'REAL',
+    cost_usd: taskResult.cost_usd ?? null,
+    num_turns: taskResult.num_turns ?? null,
     task_evidence: {
       patterns_hit: evalResult.patterns_hit,
       patterns_missed: evalResult.patterns_missed,
@@ -171,4 +165,16 @@ export function averageScore(values) {
   if (numeric.length === 0) return null;
   const sum = numeric.reduce((acc, value) => acc + value, 0);
   return Math.round(sum / numeric.length);
+}
+
+/**
+ * Sum of the known costs; null when no row reported one.
+ *
+ * @param {Array<number|null>} values
+ * @returns {number|null}
+ */
+export function totalCost(values) {
+  const numeric = values.filter((value) => typeof value === 'number');
+  if (numeric.length === 0) return null;
+  return numeric.reduce((acc, value) => acc + value, 0);
 }
