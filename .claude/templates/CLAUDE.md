@@ -1,6 +1,6 @@
 # TEMPLATES - MAIS+ Framework v10.3.2
 
-Centralized template repository: schemas, executor, pipeline, prompts, shared patterns, error codes.
+Centralized template repository: schemas, executor, prompts, shared patterns, error codes.
 
 ---
 
@@ -25,8 +25,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 ```
 .claude/templates/
 |-- schemas/        # JSON schemas (specs/, plans/, progress/)
-|-- executor/       # tui_dashboard.md (/tui), verify.md (mais_dev_team)
-|-- pipeline/       # Pipeline state + dev_team reference
+|-- executor/       # tui_dashboard.md (/tui)
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
 |-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)
@@ -60,8 +59,7 @@ Two domains separated by purpose:
 | Template | Path | Used By |
 |----------|------|---------|
 | Error codes | `errors/errors.md` | All commands |
-| TUI and verify protocol | `executor/` | /tui, mais_dev_team |
-| Pipeline context | `pipeline/` | mais_dev_team |
+| TUI dashboard | `executor/` | /tui |
 | Shared configs | `shared/` | mais_dev_team |
 | Acceptance criteria | `prompts/_standard.md` | Ultra prompts (12 files) |
 

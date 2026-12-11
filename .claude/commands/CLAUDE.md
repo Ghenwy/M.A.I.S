@@ -56,14 +56,6 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | Template | Purpose | Used By |
 |----------|---------|---------|
 | `tui_dashboard.md` | Terminal UI | /tui |
-| `verify.md` | V0-V5 build/test protocol | **mais_dev_team only** |
-
-### Pipeline Templates (`templates/pipeline/`)
-
-| Template | Purpose | Used By |
-|----------|---------|---------|
-| `pipeline_context_template.json` | State persistence schema | mais_dev_team |
-| `mais_dev_team_reference.md` | States, errors, DoD, loop format | mais_dev_team |
 
 ### Shared Configs (`templates/shared/`)
 
@@ -78,10 +70,10 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 RULE: Commands DO NOT share execution templates unless explicitly documented.
 REASON: Avoid concurrency conflicts and scope creep.
 
-VERIFY.MD is EXCLUSIVE to mais_dev_team:
-  - mais_executor verifies each subphase DoD and runs a final check (own logic)
-  - mais_fixer has F2 per-fix verification (own logic)
-  - Adding verify.md to them would create duplication
+VERIFICATION stays inside each skill:
+  - mais_executor verifies each subphase DoD and runs a final check
+  - mais_fixer verifies each fix
+  - mais_dev_team runs the project's own build, lint and test commands
 
 WHEN TO SHARE:
   - Reference metadata (error codes, state diagrams) -> OK to share

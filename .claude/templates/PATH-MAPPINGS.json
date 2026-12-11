@@ -11,7 +11,6 @@
     {"from": ".claude/core/templates/plans/", "to": ".claude/templates/schemas/plans/"},
     {"from": ".claude/core/templates/progress/", "to": ".claude/templates/schemas/progress/"},
     {"from": ".claude/core/templates/executor/", "to": ".claude/templates/executor/"},
-    {"from": ".claude/core/templates/pipeline/", "to": ".claude/templates/pipeline/"},
     {"from": ".claude/core/templates/mais_analyst_debug/", "to": ".claude/skills/mais_analyst_debug/"},
     {"from": ".claude/core/templates/mais_fixer/", "to": ".claude/skills/mais_fixer/"},
     {"from": ".claude/core/templates/agentMemory/", "to": ".claude/templates/memory/agent/"},

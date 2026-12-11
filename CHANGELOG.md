@@ -89,6 +89,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_dev_team` is now a skill (`.claude/skills/mais_dev_team/`) with the same slash name, and
+  a thin one: it invokes `/mais_prd_gen`, `/mais_plan_creator`, `/mais_executor`,
+  `/mais_analyst_debug` and `/mais_fixer` from the main conversation, checks that each one left
+  its output file, and verifies the result by running the generated project's own build, lint
+  and test commands. `--from=<step>` resumes from existing files and `--mode=atdd` reaches the
+  plan creator (the old `--plan_mode` flag was passed to a command that did not know it). The
+  quality loop stops after `--max-loops` rounds or when a round stops improving.
 - `/mais_executor` is now a skill (`.claude/skills/mais_executor/`) with the same slash name. It
   runs in the main conversation and dispatches each subphase to its agent, instead of running as
   a forked `mais_cto` in the background: edits stay inside session checkpoints, a blocked subphase
@@ -349,6 +356,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- The `mais_dev_team` pipeline scripts (`.claude/core/scripts/script_dev_team/`, 7 files) and
+  their three test suites. `pipeline-verify.js`, the "until it works" gate, never ran a build
+  or a test: it drew the result with `Math.random()` and reported a fixed 75 % coverage. The
+  command also passed `pipeline-convergence.js` and `pipeline-artifacts.js` arguments they
+  rejected, and named five orchestrator scripts that never existed. Also removed:
+  `.claude/templates/pipeline/` and `.claude/templates/executor/verify.md`, which only that
+  command used. The runner has 74 suites.
 - `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
   runner executed.
 - `.claude/agents/front_master_ext.md`, a sidecar document without agent frontmatter that
