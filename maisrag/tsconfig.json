@@ -15,12 +15,11 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true,
     "types": ["node", "vitest/globals"],
-    "baseUrl": ".",
     "paths": {
-      "@domain/*": ["src/domain/*"],
-      "@ports/*": ["src/ports/*"],
-      "@adapters/*": ["src/adapters/*"],
-      "@services/*": ["src/services/*"]
+      "@domain/*": ["./src/domain/*"],
+      "@ports/*": ["./src/ports/*"],
+      "@adapters/*": ["./src/adapters/*"],
+      "@services/*": ["./src/services/*"]
     }
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"],
