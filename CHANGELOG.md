@@ -65,6 +65,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `vitest` and its coverage plugins 4 to 5 in every workspace. Vitest 5 clears mock call history
+  before each test by default (`clearMocks`), so a test that asserts on calls made during setup has
+  to capture them there; one agent-lab test was adapted. It needs Node 22.12 or later.
 - `redis` 4 to 6 in `webos`. The client closes with `close()` instead of the deprecated `quit()`.
   redis 6 speaks RESP3 by default and needs Node 20 or later.
 - The framework version is no longer repeated in the footers and headers of rules, docs and script
