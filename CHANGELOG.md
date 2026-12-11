@@ -74,6 +74,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `marked` 17 to 18 and `helmet` 8 to 9 in `webos`, `chokidar` 5 to 6 in `maisrag`. No code change
+  was needed: the HTML that `marked` renders, the response headers that `helmet` sets with the
+  options `webos` passes and the file events that `chokidar` emits are the same as before.
 - `svgo` 3 to 4 in `.claude/core`, with `css-what` overridden to 8.1.0 (svgo 4.1.0 still asks for
   7, which has three open advisories). `scripts/assets/build.js` loads `svgo` and `sharp` by package
   name: the directory path it used skipped the `exports` map and svgo 4 did not load. svgo 4 writes
