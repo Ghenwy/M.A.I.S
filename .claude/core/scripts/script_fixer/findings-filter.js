@@ -41,6 +41,37 @@ function processFindings(report, severity) {
   return report.findings.filter(f => (f.severity || 'low').toLowerCase() === severity.toLowerCase());
 }
 
+const PRIORITY_TO_SEVERITIES = {
+  P0: ['critical'],
+  P1: ['critical', 'high'],
+  P2: ['critical', 'high', 'medium'],
+  P3: ['critical', 'high', 'medium', 'low']
+};
+
+/**
+ * @owner mais_tech_one
+ * Keep the findings at or above a minimum priority (P0 = critical only ... P3 = everything
+ * down to low), most severe first.
+ * @param {Object} report - Report object with findings array
+ * @param {string} priority - P0 | P1 | P2 | P3
+ * @returns {Array|null} Filtered and sorted findings, or null when the priority is unknown
+ */
+function filterByPriority(report, priority) {
+  const priorityKey = String(priority || '').toUpperCase();
+  const allowed = PRIORITY_TO_SEVERITIES[priorityKey];
+  if (!allowed) {
+    return null;
+  }
+  if (!report || !Array.isArray(report.findings)) {
+    return [];
+  }
+  const kept = report.findings.filter((finding) => {
+    const severity = (finding.severity || 'low').toLowerCase();
+    return allowed.includes(severity);
+  });
+  return sortFindings(kept);
+}
+
 /**
  * @owner mais_tech_one
  * Count findings by severity
@@ -98,7 +129,7 @@ MAIS+ Findings Filter - Process and filter findings from analysis reports
 
 Usage:
   node findings-filter.js --help
-  node findings-filter.js --process --path <path> [--severity <level>]
+  node findings-filter.js --process --path <path> [--severity <level> | --priority <P0-P3>]
   node findings-filter.js --count --path <path>
   node findings-filter.js --sort --path <path>
 
@@ -110,6 +141,8 @@ Commands:
 Options:
   --path          Path to findings report JSON file (REQUIRED)
   --severity      Severity filter: critical, high, medium, low (optional for --process)
+  --priority      Minimum priority for --process: P0 (critical), P1 (+high), P2 (+medium),
+                  P3 (+low). Result is sorted, most severe first
   --output json   Output as JSON (default)
   --output text   Output as human-readable text
 
@@ -124,6 +157,7 @@ function parseArgs(args) {
     command: null,
     path: null,
     severity: null,
+    priority: null,
     output: 'json'
   };
 
@@ -144,6 +178,9 @@ function parseArgs(args) {
         break;
       case '--severity':
         result.severity = args[++i];
+        break;
+      case '--priority':
+        result.priority = args[++i];
         break;
       case '--output':
         result.output = args[++i];
@@ -185,11 +222,21 @@ if (require.main === module) {
       } else {
         try {
           const report = readJson(args.path);
-          const findings = processFindings(report, args.severity);
-          result = {
-            success: true,
-            findings: findings
-          };
+          const findings = args.priority
+            ? filterByPriority(report, args.priority)
+            : processFindings(report, args.severity);
+          if (findings === null) {
+            result = {
+              success: false,
+              error: 'INVALID_PRIORITY',
+              message: `--priority must be P0, P1, P2 or P3 (got ${args.priority})`
+            };
+          } else {
+            result = {
+              success: true,
+              findings: findings
+            };
+          }
         } catch (e) {
           result = {
             success: false,
@@ -285,6 +332,7 @@ if (require.main === module) {
 
 module.exports = {
   processFindings,
+  filterByPriority,
   countFindings,
   sortFindings
 };

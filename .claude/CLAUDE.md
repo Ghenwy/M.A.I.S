@@ -92,8 +92,8 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_plan_creator | Implementation plan |
 | /mais_plan_creator_atdd | ATDD plan |
 | /mais_executor | Execute plans |
-| /mais_analyst_debug | Analysis |
-| /mais_fixer | Fixes |
+| /mais_analyst_debug | Analysis report (skill) |
+| /mais_fixer | Fixes from the report (skill) |
 | /mais_dev_team | Full pipeline |
 | /mais_token_audit | Context cost audit (skill) |
 | /mais_change | Switch AI provider (Claude/GLM) |

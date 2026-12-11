@@ -339,6 +339,47 @@ function testFindingsFilter() {
     }
   });
 
+  test('--process --priority P1 keeps critical and high only, most severe first', () => {
+    const tmpPath = getTempFile('priority-findings.json');
+    const report = {
+      findings: [
+        { severity: 'low', id: 'FIND-0001' },
+        { severity: 'high', id: 'FIND-0002' },
+        { severity: 'medium', id: 'FIND-0003' },
+        { severity: 'critical', id: 'FIND-0004' }
+      ]
+    };
+    fs.writeFileSync(tmpPath, JSON.stringify(report));
+    const output = runScript('findings-filter.js', `--process --path ${tmpPath} --priority P1`);
+    const result = parseJsonOutput(output);
+    const ids = result.findings.map((finding) => finding.id);
+    if (ids.join(',') !== 'FIND-0004,FIND-0002') {
+      throw new Error(`Expected FIND-0004,FIND-0002, got ${ids.join(',')}`);
+    }
+  });
+
+  test('[rainy] --process with an unknown --priority fails with INVALID_PRIORITY', () => {
+    const tmpPath = getTempFile('priority-invalid.json');
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'FIND-0001' }] }));
+    const output = runScript('findings-filter.js', `--process --path ${tmpPath} --priority P9`);
+    const result = parseJsonOutput(output);
+    if (result.success !== false || result.error !== 'INVALID_PRIORITY') {
+      throw new Error(`Expected INVALID_PRIORITY, got ${JSON.stringify(result)}`);
+    }
+  });
+
+  test('the example report shipped with mais_analyst_debug passes --validate', () => {
+    const examplePath = path.join(PROJECT_ROOT, '.claude/skills/mais_analyst_debug/analysis_report.example.json');
+    const output = runScript('analysis-resolver.js', `--validate --path ${examplePath}`);
+    const result = parseJsonOutput(output);
+    if (result.valid !== true) {
+      throw new Error(`Example report is not valid: ${JSON.stringify(result)}`);
+    }
+    if (result.findings_count !== 2) {
+      throw new Error(`Expected 2 findings, got ${result.findings_count}`);
+    }
+  });
+
   test('[rainy] --process with invalid severity filter returns empty findings, no crash', () => {
     const tmpPath = getTempFile('process-findings.json');
     fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'critical', id: 'F-001' }] }));

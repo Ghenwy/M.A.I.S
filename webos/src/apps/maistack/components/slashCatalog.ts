@@ -40,8 +40,6 @@ const COMMAND_DESCRIPTIONS: Record<string, string> = {
   mais_plan_creator: 'Create an implementation plan from an existing PRD.',
   mais_plan_creator_atdd: 'Create an ATDD-first implementation plan with acceptance criteria.',
   mais_executor: 'Execute an approved plan with the MAIS+ executor pipeline.',
-  mais_analyst_debug: 'Analyze bugs, regressions, and code smells in depth.',
-  mais_fixer: 'Apply fixes based on findings from analysis or review.',
   mais_dev_team: 'Run the end-to-end development pipeline.',
   mais_change: 'Switch the active AI provider between Claude and GLM.',
   mais_webOS: 'Launch or work with the MAIS WebOS environment.',

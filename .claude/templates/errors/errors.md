@@ -156,7 +156,7 @@ REQUIRED: [What needs to be done]
 |------|-------------|----------|
 | `FIXER-NO-ANALYSIS` | No analysis_report.json found | Run mais_analyst_debug first |
 | `FIXER-INVALID-INPUT` | analysis_report.json fails validation | Re-run analysis or check JSON |
-| `FIXER-BACKUP-FAIL` | Cannot create backup directory | Check permissions |
+| `FIXER-DIRTY-TREE` | Uncommitted changes in git | Commit or stash, then run again |
 | `FIXER-APPLY-FAIL` | Fix cannot be applied | Review finding, manual fix needed |
 | `FIXER-VERIFICATION-FAIL` | Fix applied but verification failed | Revert, try alternative approach |
 

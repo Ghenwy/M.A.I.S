@@ -366,14 +366,6 @@
       "path": ".claude/commands/mais_executor.md"
     },
     {
-      "name": "mais_analyst_debug",
-      "path": ".claude/commands/mais_analyst_debug.md"
-    },
-    {
-      "name": "mais_fixer",
-      "path": ".claude/commands/mais_fixer.md"
-    },
-    {
       "name": "mais_dev_team",
       "path": ".claude/commands/mais_dev_team.md"
     },
