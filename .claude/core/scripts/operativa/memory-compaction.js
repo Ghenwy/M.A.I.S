@@ -407,7 +407,82 @@ function compactFrameworkMemory(root, memory, config) {
 // Exports
 // ============================================================================
 
+/**
+ * @owner mais_ops_docs_one
+ * Archive the oldest maisMemory patterns to maisMemoryLD.json.
+ * Patterns are rules, so they are moved whole (not summarized). Protected
+ * sections (identity, language) are never archived.
+ */
+function compactMaisMemory(root, memory, config) {
+    const sections = memory.behaviors.sections;
+    const candidates = [];
+    let totalPatterns = 0;
+
+    for (const [sectionName, section] of Object.entries(sections)) {
+        const isProtected = CONFIG.maisProtectedSections.includes(sectionName);
+        for (const patternType of ['positive', 'negative']) {
+            const patterns = section[patternType] || [];
+            totalPatterns += patterns.length;
+            if (isProtected) continue;
+            for (const pattern of patterns) {
+                candidates.push({ sectionName, patternType, pattern });
+            }
+        }
+    }
+
+    if (totalPatterns <= CONFIG.maisMaxPatterns) return { compacted: false };
+
+    const targetTotal = Math.floor(CONFIG.maisMaxPatterns * (1 - CONFIG.compactRatio));
+    const wantedCount = totalPatterns - targetTotal;
+    const candidatePatterns = candidates.map(candidate => candidate.pattern);
+    const oldestFirst = sortOldestFirst(candidatePatterns);
+    const toArchive = new Set(oldestFirst.slice(0, wantedCount));
+
+    if (toArchive.size < 1) return { compacted: false };
+
+    let longTermMemory = loadMemory(root, config.longTermPath);
+    if (!longTermMemory || !longTermMemory.archive) {
+        longTermMemory = {
+            archive: {
+                version: '1.0',
+                description: 'Archived maisMemory patterns (oldest first, no limit)',
+                total_compactions: 0,
+                entries: []
+            }
+        };
+    }
+
+    const timestamp = generateTimestamp();
+    for (const candidate of candidates) {
+        if (!toArchive.has(candidate.pattern)) continue;
+        const archivedEntry = {
+            ...candidate.pattern,
+            section: candidate.sectionName,
+            pattern_type: candidate.patternType,
+            archived_at: timestamp
+        };
+        longTermMemory.archive.entries.push(archivedEntry);
+    }
+    longTermMemory.archive.total_compactions = (longTermMemory.archive.total_compactions || 0) + 1;
+    saveMemory(root, config.longTermPath, longTermMemory);
+
+    for (const section of Object.values(sections)) {
+        for (const patternType of ['positive', 'negative']) {
+            const patterns = section[patternType] || [];
+            section[patternType] = patterns.filter(pattern => !toArchive.has(pattern));
+        }
+    }
+    saveMemory(root, config.memoryPath, memory);
+
+    return {
+        compacted: true,
+        entries_compacted: toArchive.size,
+        entries_kept: totalPatterns - toArchive.size
+    };
+}
+
 module.exports = {
+    compactMaisMemory,
     compactMemory,
     compactFrameworkMemory,
     checkTimeBasedCompaction,

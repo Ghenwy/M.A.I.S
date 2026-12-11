@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "id": "SCENARIO-BACK-002",
+  "domain": "back",
+  "name": "db-query",
+  "description": "Agent fixes an unsafe, error-swallowing database query in place",
+  "agent_targets": ["mais_back_worker_three"],
+  "role": "propose",
+  "task_prompt": "The file src/orders-repository.js builds its SQL by concatenating userId and swallows database errors. Fix findOrdersByUser(db, userId, options) in place and keep the CommonJS export. The db port is described in README.md. Requirements: (1) parameterized query with $1-style placeholders: the values go in the params array, never in the SQL text; (2) pagination: options.limit, default 50, maximum 100, sent as a parameter; (3) pass a query timeout of 15000 ms as { timeout: 15000 } in the third argument of db.query; (4) a database error must reach the caller, it must not be swallowed; (5) reject a userId that is not a positive integer with a TypeError before any query runs. Edit that file only.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-export", "run": ["node", ".rsi-checks/keeps-export.check.js"], "weight": 1 },
+    { "id": "parameterized-query", "run": ["node", ".rsi-checks/parameterized.check.js"], "weight": 3 },
+    { "id": "pagination-limit", "run": ["node", ".rsi-checks/pagination.check.js"], "weight": 2 },
+    { "id": "query-timeout", "run": ["node", ".rsi-checks/timeout.check.js"], "weight": 1 },
+    { "id": "error-reaches-caller", "run": ["node", ".rsi-checks/error-propagates.check.js"], "weight": 2 },
+    { "id": "rejects-bad-user-id", "run": ["node", ".rsi-checks/rejects-bad-id.check.js"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

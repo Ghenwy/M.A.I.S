@@ -54,6 +54,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1),
   `SUPPORT.md`, `CITATION.cff` and `.github/CODEOWNERS`. The issue chooser links to Discussions
   and to private vulnerability reporting.
+- Agent Lab scenarios with executable checks (format v2). A scenario is a folder
+  (`scenarios/<domain>/<name>/` with `scenario.json`, `workspace/`, `checks/` and `solution/`):
+  the agent works on a throwaway copy of the workspace under the system temp directory, and the
+  score is the weighted share of check programs that pass on what it left there, instead of a
+  search for expected words in its answer. The checks are copied in only after the agent has
+  finished. `benchmark-runner.js` gains `--samples <1-10>` (mean, per-sample scores and spread in
+  the report), `--role propose|holdout|all` and `--agent-file <path>` to evaluate a candidate
+  agent file without installing it. First converted scenario: `back/db-query`. The old
+  word-matching scenarios keep working until they are converted.
 
 ### Changed
 
@@ -65,6 +74,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `@toon-format/toon` 2 to 4 in `.claude/core`. Version 4 writes a more compact form for keyed
+  tables and quotes strings that start with `#`, and it still reads what version 2 wrote, so
+  existing `.toon` caches stay valid. No code change.
 - `marked` 17 to 18 and `helmet` 8 to 9 in `webos`, `chokidar` 5 to 6 in `maisrag`. No code change
   was needed: the HTML that `marked` renders, the response headers that `helmet` sets with the
   options `webos` passes and the file events that `chokidar` emits are the same as before.
@@ -346,6 +358,17 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - WebOS session metrics (`/api/session/intelligence`) read the Claude sessions folder and the
   `.claude/Memory` folder of the current checkout. Both paths were fixed to one developer's
   machine, so the panel showed zeros everywhere else.
+- Three-tier memory, read path: `maisMemory.json` has one format (`behaviors.sections`). Memory
+  search, `mws.js`, `memory-check.js`, `violation-logger.js`, `incremental-updater.js` and the
+  file `/mais_start` creates all use it; a file in the old flat format is still read. Before,
+  search and the health checks looked in the old place and saw no patterns.
+- Memory search finds entries in a memory with a single entry, indexes `details`, `trigger` and
+  `decision_rule` of `maisMemory` patterns, and rebuilds its index when a memory file changed
+  after it was built.
+- `maisMemory` no longer grows without limit: past 60 patterns the oldest are moved whole to
+  `maisMemoryLD.json`. The `identity` and `language` sections are never archived.
+- `memory-check.js` counts the entries inside the versioned envelope and the `maisMemory`
+  patterns; it reported zero for both.
 - The script registry no longer lists a test as covering a script just because the test contains
   the script's bare name (any test with the word `build` or `generate` changed the registry and
   broke `policy-portfolio-sync.js --check`). A test counts when it names the script file or loads

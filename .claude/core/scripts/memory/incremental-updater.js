@@ -16,6 +16,8 @@
 
 const fs = require('fs');
 const path = require('path');
+const { readJson, writeJson } = require('../shared/file-utils');
+const { normalizeMaisMemory } = require('../shared/memory-normalizers');
 
 const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
@@ -130,8 +132,8 @@ function loadMemoryFile(type) {
     throw new Error(`Memory file not found: ${filePath}`);
   }
 
-  const raw = fs.readFileSync(filePath, 'utf8');
-  return JSON.parse(raw);
+  // readJson unwraps the versioned envelope the writers produce
+  return readJson(filePath);
 }
 
 /**
@@ -141,7 +143,7 @@ function loadMemoryFile(type) {
 function saveMemoryFile(type, data) {
   const filename = CONFIG.memory_files[type];
   const filePath = path.join(MEMORY_DIR, filename);
-  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf8');
+  writeJson(filePath, data);
 }
 
 /**
@@ -171,14 +173,13 @@ function mergeEntry(data, type, entry) {
     if (!data.knowledge_base.entries) data.knowledge_base.entries = [];
     data.knowledge_base.entries.push(entry);
   } else if (type === 'mais') {
-    // maisMemory has behaviors.positive and behaviors.negative
-    if (!data.behaviors) data.behaviors = { positive: [], negative: [] };
-    if (entry.category === 'positive') {
-      if (!data.behaviors.positive) data.behaviors.positive = [];
-      data.behaviors.positive.push(entry);
-    } else if (entry.category === 'negative') {
-      if (!data.behaviors.negative) data.behaviors.negative = [];
-      data.behaviors.negative.push(entry);
+    // maisMemory keeps patterns in behaviors.sections.<name>.{positive,negative}
+    const isPatternType = entry.category === 'positive' || entry.category === 'negative';
+    if (isPatternType) {
+      const normalized = normalizeMaisMemory(data);
+      const sectionName = normalized.behaviors.sections[entry.section] ? entry.section : 'technical';
+      normalized.behaviors.sections[sectionName][entry.category].push(entry);
+      data.behaviors = normalized.behaviors;
     }
   }
 

@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T18:05:08.618Z",
-  "checksum": "9474ee1bba5d187e4f5e3da6d0230ca71d764298ba2ae574b8b828bcfd795b4d",
+  "generated_at": "2026-12-11T18:01:14.270Z",
+  "checksum": "b0a3d34527cb39af78897049b56c0b3b2bb811c459dea5b53c1bd9f5b5c01187",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T18:05:08.608Z",
+    "updated_at": "2026-12-11T18:01:14.264Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -465,7 +465,8 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "tests": [
-          ".claude/core/test/context/context.test.js"
+          ".claude/core/test/context/context.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -478,7 +479,7 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
@@ -2284,7 +2285,8 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "tests": [
-          ".claude/core/test/context/context.test.js"
+          ".claude/core/test/context/context.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2296,7 +2298,7 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 273
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/notifications/bot-bridge-hook.js",
@@ -2650,7 +2652,8 @@
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
         "tests": [
-          ".claude/core/test/notifications/templates.test.js"
+          ".claude/core/test/notifications/templates.test.js",
+          ".claude/core/test/pipeline/verify-loop.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2734,7 +2737,8 @@
           ".claude/core/scripts/operativa/session-metrics.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2763,7 +2767,8 @@
           ".claude/core/scripts/operativa/memory-bank-writer.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -3081,6 +3086,7 @@
           ".claude/settings.template.json"
         ],
         "tests": [
+          ".claude/core/test/memory/memory-readers.test.js",
           ".claude/core/test/preflight/preflight.test.js"
         ],
         "implementation_status": "implemented",
@@ -3119,7 +3125,7 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 273
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-cert.js",
@@ -3302,6 +3308,7 @@
           ".claude/core/test/context/context.test.js",
           ".claude/core/test/hardening/trends-store-native-binding.test.js",
           ".claude/core/test/integration/integration.test.js",
+          ".claude/core/test/memory/memory-readers.test.js",
           "webos/src/apps/mais-dashboard/components/plan/__tests__/usePlans.test.ts",
           "webos/src/apps/text-editor/__tests__/TabManager.test.ts",
           "webos/src/services/__tests__/LauncherService.test.ts"
@@ -3552,7 +3559,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/scope/scope-calculator.js",
@@ -3709,6 +3716,173 @@
         "age_days": 273
       },
       {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+        "owner": "mais_cto",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "public",
+        "public_contract": true,
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+        "owner": "mais_cto",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "public",
+        "public_contract": true,
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+        "owner": "mais_cto",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "public",
+        "public_contract": true,
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-init.js",
+        "owner": "mais_cto",
+        "status": "ORPHAN",
+        "lifecycle": "archived",
+        "surface": "archived",
+        "public_contract": true,
+        "consumers": [],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "archived",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+        "owner": "mais_cto",
+        "status": "ORPHAN",
+        "lifecycle": "archived",
+        "surface": "archived",
+        "public_contract": true,
+        "consumers": [],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "archived",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-state.js",
+        "owner": "mais_cto",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "public",
+        "public_contract": true,
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "imported_by": [],
+        "age_days": 261
+      },
+      {
+        "path": ".claude/core/scripts/script_dev_team/pipeline-verify.js",
+        "owner": "mais_cto",
+        "status": "ACTIVE",
+        "lifecycle": "active",
+        "surface": "public",
+        "public_contract": true,
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "tests": [
+          ".claude/core/test/dev_team/dev-team-scripts.test.js",
+          ".claude/core/test/hardening/stdout-json-contract.test.js"
+        ],
+        "implementation_status": "implemented",
+        "replacement": null,
+        "deprecated_at": null,
+        "remove_after": null,
+        "compatibility_test": null,
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
+        "imported_by": [],
+        "age_days": 0
+      },
+      {
         "path": ".claude/core/scripts/script_executor/plan-marker.js",
         "owner": "mais_cto",
         "status": "ORPHAN",
@@ -3716,7 +3890,6 @@
         "surface": "archived",
         "public_contract": true,
         "consumers": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "tests": [
@@ -3729,7 +3902,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
@@ -3743,7 +3915,6 @@
         "surface": "archived",
         "public_contract": true,
         "consumers": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "tests": [
@@ -3756,7 +3927,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
@@ -3996,7 +4166,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "tests": [
@@ -4009,7 +4178,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/skills/mais_dev_team/SKILL.md",
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "imported_by": [],
@@ -4424,8 +4592,10 @@
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
+          ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
@@ -4436,6 +4606,12 @@
           ".claude/core/scripts/rules/validators/frontmatter-validator.js",
           ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/script_analyst/analysis-id-generator.js",
+          ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+          ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+          ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+          ".claude/core/scripts/script_dev_team/pipeline-init.js",
+          ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+          ".claude/core/scripts/script_dev_team/pipeline-state.js",
           ".claude/core/scripts/script_executor/plan-marker.js",
           ".claude/core/scripts/script_executor/plan-resolver.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -4489,8 +4665,10 @@
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/planning/learning-prd-engine.js",
+          ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
@@ -4501,6 +4679,12 @@
           ".claude/core/scripts/rules/validators/frontmatter-validator.js",
           ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/script_analyst/analysis-id-generator.js",
+          ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+          ".claude/core/scripts/script_dev_team/pipeline-convergence.js",
+          ".claude/core/scripts/script_dev_team/pipeline-finalize.js",
+          ".claude/core/scripts/script_dev_team/pipeline-init.js",
+          ".claude/core/scripts/script_dev_team/pipeline-resume.js",
+          ".claude/core/scripts/script_dev_team/pipeline-state.js",
           ".claude/core/scripts/script_executor/plan-marker.js",
           ".claude/core/scripts/script_executor/plan-resolver.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -4645,17 +4829,22 @@
         "surface": "internal",
         "public_contract": false,
         "consumers": [
+          ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
           ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
+          ".claude/core/scripts/preflight/memory-check.js",
+          ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
+          ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -4664,12 +4853,16 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
+          ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
           ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/learning/memory-sync.js",
+          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
+          ".claude/core/scripts/preflight/memory-check.js",
+          ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
         "age_days": 273
@@ -4777,7 +4970,9 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [],
+        "consumers": [
+          ".claude/commands/mais_dev_team.md"
+        ],
         "tests": [
           ".claude/core/test/scripts/cli-json-output.test.js"
         ],
@@ -4786,7 +4981,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/commands/mais_dev_team.md"
+        ],
         "imported_by": [],
         "age_days": 0
       },
@@ -4831,6 +5028,9 @@
           ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/script_analyst/target-resolver.js",
           ".claude/core/scripts/script_council/dod-verify.js",
+          ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+          ".claude/core/scripts/script_dev_team/pipeline-init.js",
+          ".claude/core/scripts/script_dev_team/pipeline-resume.js",
           ".claude/core/scripts/script_executor/plan-marker.js",
           ".claude/core/scripts/script_executor/plan-resolver.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -4889,6 +5089,9 @@
           ".claude/core/scripts/remote-sync.js",
           ".claude/core/scripts/script_analyst/target-resolver.js",
           ".claude/core/scripts/script_council/dod-verify.js",
+          ".claude/core/scripts/script_dev_team/pipeline-artifacts.js",
+          ".claude/core/scripts/script_dev_team/pipeline-init.js",
+          ".claude/core/scripts/script_dev_team/pipeline-resume.js",
           ".claude/core/scripts/script_executor/plan-marker.js",
           ".claude/core/scripts/script_executor/plan-resolver.js",
           ".claude/core/scripts/script_executor/progress-init.js",
