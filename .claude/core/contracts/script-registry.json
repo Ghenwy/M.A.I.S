@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T01:43:11.313Z",
-  "checksum": "f2b9010bfe1c241d79a0db4ee1b8c59b355848cda0541706440a54e2c7e40a12",
+  "generated_at": "2026-12-11T02:06:50.920Z",
+  "checksum": "f5ae0cfa7156bb97987b4144107ea62c6d6b62b365bc4c5564f61381b2847741",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T01:43:11.307Z",
+    "updated_at": "2026-12-11T02:06:50.913Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -4536,7 +4536,9 @@
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -4548,7 +4550,7 @@
           ".claude/commands/mais_prd_gen.md"
         ],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/constraint-validator.js",
@@ -4560,7 +4562,9 @@
         "consumers": [
           ".claude/commands/mais_prd_gen.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -4570,7 +4574,7 @@
           ".claude/commands/mais_prd_gen.md"
         ],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/file-utils.js",
@@ -4877,7 +4881,9 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/core/scripts/shared/pipeline-context-sync.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -4889,7 +4895,7 @@
         "imported_by": [
           ".claude/core/scripts/shared/pipeline-context-sync.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/pipeline-context-sync.js",
@@ -4928,7 +4934,9 @@
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -4943,7 +4951,7 @@
           ".claude/commands/mais_prd_gen.md"
         ],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/progress-indicator.js",
@@ -5162,7 +5170,9 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -5173,7 +5183,7 @@
           ".claude/commands/mais_plan_creator_atdd.md"
         ],
         "imported_by": [],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/state-bridge.js",
@@ -5224,7 +5234,9 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/scripts/cli-json-output.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -5236,7 +5248,7 @@
         "imported_by": [
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 274
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-config.js",

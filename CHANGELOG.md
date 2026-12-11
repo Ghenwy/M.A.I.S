@@ -135,6 +135,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
   `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
   suites and one suite exercise them.
+- Six gate scripts that the commands call printed nothing, so every check that read their
+  output passed blind: `preflight-protocol.js`, `spec-validator.js`, `compatibility-bridge.js`,
+  `constraint-validator.js`, `phase-checkpoint.js` and `toon-helper.js` (all under
+  `.claude/core/scripts/shared/`). They print their JSON result on stdout again and set the exit
+  code without cutting a piped output short. `preflight-protocol.js` prints a summary (status,
+  errors, warnings, which inputs were found and their size) instead of the contents of the
+  files it loads. A new suite, `cliJsonOutput`, runs each script and parses what it prints.
 - `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
   self-healing and install steps as a full start: `pnpm install`, creating directories, root
   files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,

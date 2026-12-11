@@ -179,6 +179,11 @@ const TEST_SUITES = {
     path: 'scripts/scripts.test.js',
     critical: true
   },
+  cliJsonOutput: {
+    name: 'CLI JSON Output Contract',
+    path: 'scripts/cli-json-output.test.js',
+    critical: true
+  },
   outputFilter: {
     name: 'Output Filter Engine',
     path: 'scripts/output-filter.test.js',
