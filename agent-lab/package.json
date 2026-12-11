@@ -22,7 +22,7 @@
     "check": "pnpm run check:types && pnpm run check:svelte",
     "check:types": "tsc --noEmit",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json",
-    "lint": "eslint src/ test/"
+    "lint": "eslint ."
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

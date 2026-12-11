@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 // Mock the history-repository service before importing rsi-api service
 vi.mock('../../server/capabilities/history-repository/service.js', () => ({

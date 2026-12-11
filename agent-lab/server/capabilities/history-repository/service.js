@@ -1,6 +1,6 @@
 import { existsSync } from 'fs';
 import { resolve } from 'path';
-import { ensureDir, appendTextLine, readJsonFile, readTextFile, writeJsonFile } from '../../runtime.js';
+import { ensureDir, readJsonFile, readTextFile, writeJsonFile } from '../../runtime.js';
 import { RUNTIME } from '../../runtime.js';
 import {
   appendVersionedJsonl,

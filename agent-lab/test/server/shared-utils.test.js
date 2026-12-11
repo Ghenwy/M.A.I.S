@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { ok, err } from '../../server/capabilities/_shared/result.js';
 import { capabilityError } from '../../server/capabilities/_shared/errors.js';
