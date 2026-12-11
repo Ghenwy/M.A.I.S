@@ -52,9 +52,9 @@ Diez fallos seguidos: para y pasa a F3 con lo que haya.
 
 Ejecuta lo que el proyecto tenga, en este orden, y limita el alcance al fichero o paquete tocado cuando la herramienta lo permita: linter, comprobador de tipos, tests del modulo.
 
-- Todo pasa: `status: "verified"`, con el comando y su resultado en `verification`.
-- Falla por tu cambio: revierte ese fichero (`git checkout -- <fichero>`), intenta una alternativa una vez y, si vuelve a fallar, `fixes_remaining` con `reason: "failed"`.
-- No hay forma de verificar (sin tests ni linter): `status: "applied"` y dilo en el cierre. No lo llames verificado.
+- Todo pasa: `status: "verified"`, con el comando y su resultado en `verification`, y `git add <ficheros tocados>`. Ese stage es el punto de retorno del siguiente arreglo; no es un commit.
+- Falla por tu cambio: `git checkout -- <fichero>` devuelve el fichero a lo ultimo que esta en stage, es decir, deshace solo este arreglo y conserva los anteriores ya verificados del mismo fichero (por eso cada arreglo verificado se anade al stage antes de empezar el siguiente). Intenta una alternativa una vez y, si vuelve a fallar, `fixes_remaining` con `reason: "failed"`.
+- No hay forma de verificar (sin tests ni linter): `status: "applied"` y dilo en el cierre. No lo llames verificado. Anadelo tambien al stage.
 
 ## F3. Medir y escribir el informe
 
@@ -66,7 +66,7 @@ node .claude/core/scripts/script_fixer/fix-metrics.js --check-gates --rates '<ra
 - `severity-counts` son los del informe de entrada; `fixes-applied`, los que quedaron `verified` o `applied`.
 - Puertas que comprueba el script: critical 100 %, high 90 %, global 60 %. Si `passed` es false, dilo en el cierre con las puertas que fallan; no repitas el ciclo por tu cuenta mas de una vez.
 - Escribe `fix_report.json`: `metadata` (`fix_id`, `timestamp`, `fixer_version`, `target_analysis_id`), `input_analysis`, `fixes_applied`, `fixes_remaining`, `metrics.fix_rate` con los `rates`, `summary` y `reentry_data` (`pending_fixes`, `failed_fixes`).
-- No hagas commit: lo decide el usuario (`/mais-git-sync`).
+- No hagas commit: lo decide el usuario (`/mais-git-sync`). Los arreglos quedan en stage.
 
 ## Cierre
 
