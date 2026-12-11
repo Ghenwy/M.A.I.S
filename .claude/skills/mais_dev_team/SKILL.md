@@ -57,7 +57,8 @@ Con `--from=<paso>`, localiza la entrada de ese paso en lugar de regenerarla y d
 
 - `plan`: el PRD mas reciente (`node .claude/core/scripts/script_plan_creator/prd-detector.js --output json`).
 - `exec`: el plan mas reciente (`node .claude/core/scripts/script_executor/plan-resolver.js --resolve --output json`); el executor retoma las subfases que falten.
-- `verify`, `analyze`, `fix`: el plan mas reciente y, para `fix`, el ultimo `analysis_report.json`.
+- `verify`, `analyze`: el plan mas reciente.
+- `fix`: el plan mas reciente y el ultimo `analysis_report.json`, solo si su `metadata.project_path` es la ruta (o contiene los ficheros) que ese plan implementa. Si apunta a otro sitio o no puedes asegurarlo, no lo uses: repite antes el paso 5 sobre el proyecto del plan. El fixer edita los ficheros que cita el informe, sean del plan o no.
 
 Si falta el fichero que el paso necesita, para (`PIPELINE-PRD-MISSING` o `PIPELINE-PLAN-MISSING`) y di que paso anterior hay que ejecutar.
 
