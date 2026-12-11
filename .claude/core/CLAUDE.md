@@ -31,7 +31,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 |-- playBooks/           # Operational guides (VERIFIED)
 |-- scopeMatrix/         # Project scope definitions
 |-- scripts/
-|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 29 utils, see below
+|   |-- shared/          # SHARED UTILITIES (v10.3.2+) - 30 utils, see below
 |   `-- build/ changelog/ github/ hardening/ executor/ notifications/
 |       operativa/ output-filter/ planning/ preflight/ research/ setup/ toon/
 |-- software/
@@ -84,9 +84,9 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 
 ---
 
-## Shared Utilities (29)
+## Shared Utilities (30)
 
-All 29 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication. Core: `file-utils.js`, `project-root.js`, `settings-loader.js`, `yaml-loader.js`. Pipeline: `pipeline-context-sync.js`. State: `state-sync.js`, `state-bridge.js`. Persistence: 6 versioned-persistence*.js modules. Others: arg-parser, batch-runner, compatibility-bridge, constraint-validator, frontmatter-parser, gate-emitter, memory-normalizers, minimum-subphases, output-chunker, phase-checkpoint, preflight-protocol, progress-indicator, resolver-base, sequence-manager, spec-validator, toon-helper. See directory for details.
+All 30 utilities in `.claude/core/scripts/shared/` -- use these to eliminate code duplication. Core: `file-utils.js`, `project-root.js`, `framework-version.js`, `settings-loader.js`, `yaml-loader.js`. Pipeline: `pipeline-context-sync.js`. State: `state-sync.js`, `state-bridge.js`. Persistence: 6 versioned-persistence*.js modules. Others: arg-parser, batch-runner, compatibility-bridge, constraint-validator, frontmatter-parser, gate-emitter, memory-normalizers, minimum-subphases, output-chunker, phase-checkpoint, preflight-protocol, progress-indicator, resolver-base, sequence-manager, spec-validator, toon-helper. See directory for details.
 
 ---
 *MAIS+ Framework v10.3.2 | Core Module*

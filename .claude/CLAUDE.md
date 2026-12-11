@@ -186,7 +186,7 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev s
 
 ## Shared Utilities (v10.3.2+)
 
-29 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
+30 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](../CHANGELOG.md).
 

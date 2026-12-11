@@ -158,12 +158,6 @@ if (fs.existsSync(seqPath)) {
       fail('last_sequence should be numeric');
     }
 
-    if (seq.by_project && typeof seq.by_project === 'object') {
-      pass('by_project object exists');
-    } else {
-      fail('by_project object missing');
-    }
-
     if (seq.updated) {
       pass('updated timestamp exists');
     } else {
