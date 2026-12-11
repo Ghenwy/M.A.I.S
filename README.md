@@ -147,7 +147,7 @@ RSI is two separate pieces today. One scores and diagnoses the agent definitions
 
 | Piece | What it does today | Status |
 |-------|--------------------|--------|
-| Static scoring (`agent-eval-autopilot.js`) | Lints the 35 agent `.md` files (frontmatter, sections, keywords) into four scores (`sc`, `cq`, `td`, `op`), a total and a grade | Works. It measures the document, not how the agent behaves |
+| Static scoring (`agent-eval-autopilot.js`) | Validates the agent `.md` files (supported frontmatter, tools, read-only claims, prompt size, and that every path, agent and skill cited exists) into three scores (`sc`, `cq`, `td`), a total and a grade | Works. It measures the document, not how the agent behaves |
 | Diagnosis (`rsi-loop.js --diagnose-only`) | Lists the agents graded B or lower and the gap of each score to its target | Works. Needs the static scoring to have run first |
 | Agent Lab pipeline (`POST /api/v2/pipeline/run`) | ANALYZE (run a scenario through the `claude` CLI and score the output against regex patterns) -> DIAGNOSE -> RSI (Claude edits the agent `.md`) -> RE-EVAL -> GATE. The agent file is restored when the re-run scores lower or cannot run | Works end to end with a simulated model; not yet verified against a real one. 6 of 35 agents have a scenario, one each, one sample per measurement |
 | CLI phases WRITE, VERIFY and LEARN (`rsi-loop.js` without `--diagnose-only`) | Meant to patch agent memory, re-evaluate, revert on regression and learn patterns across agents | Not operational: nothing is verified, reverted or learned. Being redesigned |
