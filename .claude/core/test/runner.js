@@ -586,9 +586,12 @@ function runTestFile(testPath, timeoutMs = 60000, options = {}) {
     // A file that prints [FAIL] but exits 0 is a failed suite, not a passed one.
     const hiddenFailures = testCounts.failedTests;
     if (hiddenFailures > 0) {
+      const outputLines = output.split('\n');
+      const failedLines = outputLines.filter(line => line.includes('[FAIL]'));
+      const failedDetail = failedLines.join('\n');
       return {
         status: 'fail',
-        message: `${hiddenFailures} check(s) reported [FAIL] although the test file exited 0`,
+        message: `${hiddenFailures} check(s) reported [FAIL] although the test file exited 0\n${failedDetail}`,
         passed: 0,
         failed: 1,
         skipped: 0,

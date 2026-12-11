@@ -24,6 +24,7 @@ check(hidden.status === 'fail', 'a file that reports a failed check and exits 0 
 check(hidden.failed === 1, 'that suite counts as one failed suite');
 check(hidden.failedTests === 1, 'its failed check is counted');
 check(hidden.passedTests === 1, 'its passed check is still counted');
+check(hidden.message.includes('second check is broken'), 'the message names the failed check');
 
 const clean = runTestFile('fixtures/runner-strict/clean.fixture.js');
 check(clean.status === 'pass', 'a file with no failed check is a passed suite');
