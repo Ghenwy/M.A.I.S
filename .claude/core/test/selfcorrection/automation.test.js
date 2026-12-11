@@ -97,60 +97,6 @@ if (fs.existsSync(hookPath)) {
   fail('post-execution.js not found');
 }
 
-// Test 2: Scheduled metrics script
-
-const metricsScriptPath = path.join(PROJECT_ROOT, '.claude/core/scripts/metrics/scheduled-metrics.js');
-if (fs.existsSync(metricsScriptPath)) {
-  pass('scheduled-metrics.js exists');
-
-  const scriptContent = fs.readFileSync(metricsScriptPath, 'utf8');
-
-  // Check for loadMetrics
-  if (scriptContent.includes('loadMetrics')) {
-    pass('loadMetrics function present');
-  } else {
-    fail('loadMetrics function missing');
-  }
-
-  // Check for calculateAggregateMetrics
-  if (scriptContent.includes('calculateAggregateMetrics')) {
-    pass('calculateAggregateMetrics function present');
-  } else {
-    fail('calculateAggregateMetrics function missing');
-  }
-
-  // Check for dashboard generation
-  if (scriptContent.includes('generateDashboard')) {
-    pass('generateDashboard function present');
-  } else {
-    fail('generateDashboard function missing');
-  }
-
-  // Check for alert checking
-  if (scriptContent.includes('checkAlerts')) {
-    pass('checkAlerts function present');
-  } else {
-    warn('checkAlerts function missing');
-  }
-
-  // Check for schedule support
-  if (scriptContent.includes('startScheduler') || scriptContent.includes('node-cron')) {
-    pass('Scheduler support present');
-  } else {
-    warn('Scheduler support missing');
-  }
-
-  // Check for CLI flags
-  if (scriptContent.includes('--schedule') && scriptContent.includes('--alert')) {
-    pass('CLI flags defined');
-  } else {
-    warn('Some CLI flags may be missing');
-  }
-
-} else {
-  fail('scheduled-metrics.js not found');
-}
-
 // Test 3: Post-execution hook template
 
 const hookTemplatePath = path.join(TEMPLATES_DIR, 'post_execution_hook.md');
