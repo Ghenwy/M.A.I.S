@@ -16,6 +16,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- ESLint in `agent-lab` (`pnpm --filter ./agent-lab run lint`, same rules as `webos`), run in CI by
+  the Agent Lab Quality Gates job. The 15 `any` it found in three service tests are now typed.
 - `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
   places and neither existed.
 - CI reports three coverage figures, each with its scope, in the job summary: the webos client

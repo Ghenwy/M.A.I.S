@@ -271,12 +271,24 @@ importers:
       '@tsconfig/svelte':
         specifier: ^5.0.0
         version: 5.0.9
+      '@typescript-eslint/eslint-plugin':
+        specifier: ^8.0.0
+        version: 8.74.0(@typescript-eslint/parser@8.74.0(eslint@9.39.5(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3))(eslint@9.39.5(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
+      '@typescript-eslint/parser':
+        specifier: ^8.0.0
+        version: 8.74.0(eslint@9.39.5(supports-color@11.0.0))(supports-color@11.0.0)(typescript@5.9.3)
       '@vitest/coverage-v8':
         specifier: ^4.1.0
         version: 4.1.12(@types/node@25.9.12)(@vitest/coverage-istanbul@4.1.12)(vite@6.4.6(@types/node@25.9.12))(vitest@4.1.12)
       concurrently:
         specifier: ^10.1.0
         version: 10.1.0
+      eslint:
+        specifier: ^9.0.0
+        version: 9.39.5(supports-color@11.0.0)
+      eslint-plugin-jsx-a11y:
+        specifier: ^6.10.2
+        version: 6.10.2(eslint@9.39.5(supports-color@11.0.0))
       jsdom:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@1.8.0)
@@ -286,6 +298,9 @@ importers:
       svelte-check:
         specifier: ^4.0.0
         version: 4.7.8(picomatch@4.0.7)(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@5.9.3)
+      svelte-eslint-parser:
+        specifier: ^1.6.0
+        version: 1.12.0(svelte@5.59.2(@typescript-eslint/types@8.74.0))
       typescript:
         specifier: ^5.6.0
         version: 5.9.3
@@ -2955,10 +2970,6 @@ packages:
     resolution: {integrity: sha512-GGZfWn3zoRfFgA8C/jQuw2NYC9NRF8T9NpQARab2t1QDZg5zTnfOMtq/1RzIVv0/L5AAdtEZOguGVfQYCws6bQ==}
     engines: {node: 20 || >=22}
 
-  minimatch@11.0.9:
-    resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
-    engines: {node: 20 || >=22}
-
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
 
@@ -5045,7 +5056,7 @@ snapshots:
       '@typescript-eslint/types': 8.74.0
       '@typescript-eslint/visitor-keys': 8.74.0
       debug: 4.4.3(supports-color@11.0.0)
-      minimatch: 11.0.9
+      minimatch: 11.0.11
       semver: 7.8.6
       tinyglobby: 0.2.17
       ts-api-utils: 2.5.0(typescript@5.9.3)
@@ -6578,11 +6589,6 @@ snapshots:
       brace-expansion: 5.1.0
 
   minimatch@11.0.11:
-    dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.0
-
-  minimatch@11.0.9:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.0
