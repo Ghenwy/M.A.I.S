@@ -65,6 +65,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `eslint` 9 to 10 in `webos`, `agent-lab` and `maisrag`. `eslint-plugin-jsx-a11y` is gone from
+  `webos` and `agent-lab`: its rules only read JSX and never reported anything on `.svelte` files.
+  Accessibility of Svelte markup is still reported by `svelte-check` (`pnpm run check`). The unused
+  `eslint-plugin-svelte` leaves `webos`.
 - `vitest` and its coverage plugins 4 to 5 in every workspace. Vitest 5 clears mock call history
   before each test by default (`clearMocks`), so a test that asserts on calls made during setup has
   to capture them there; one agent-lab test was adapted. It needs Node 22.12 or later.
