@@ -269,4 +269,4 @@ For issues or questions:
 
 ---
 
-*MAIS+ Framework v10.3.2 | Token Hygiene Optimization*
+*MAIS+ Framework | Token Hygiene Optimization*

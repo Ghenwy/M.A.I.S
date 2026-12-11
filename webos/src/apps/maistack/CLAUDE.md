@@ -84,4 +84,4 @@ User message is appended optimistically; `engine.sendMessage()` is called after.
 All mutating API calls (`/api/fs/write`, `/api/shell/stream`, etc.) use `fetchWithCsrf()` from `../../../../services/CsrfService`. Never use raw `fetch()` for POST/DELETE to the WebOS server.
 
 ---
-*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*
+*MAIS+ Framework | Verified: 2026-03-24*

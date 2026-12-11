@@ -106,4 +106,4 @@ Fixtures are **not permanent** — they are threshold-gated:
 
 ---
 
-*MAIS+ Framework v10.3.2 | WebOS Dashboard | feature/dashboard*
+*MAIS+ Framework | WebOS Dashboard | feature/dashboard*

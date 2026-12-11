@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Session Heuristics - MAIS+ Framework v10.3.2
+ * Session Heuristics - MAIS+ Framework
  *
  * Configuration and heuristic arrays for session analysis.
  * Extracted from session-analyzer.js for modular architecture.

@@ -1,7 +1,7 @@
 ---
 description: Auto-commit rules for committing after verified changes (multi-file edits, feature completion, bug fixes, refactors), pre-commit gates (validation, evidence), no push by default, no broken state commits
 ---
-# Auto-Commit Rules -- MAIS+ v10.3.2
+# Auto-Commit Rules -- MAIS+
 ## Principle
 Commit locally after every verified change set. Never accumulate untracked work.
 
@@ -39,4 +39,4 @@ A commit MUST be created when ANY of the following occur:
 - Secrets or credentials (`.env`, `settings.local.json`)
 
 ---
-*MAIS+ Framework v10.3.2 | Auto-Commit Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Auto-Commit Rules | Verified: 2026-03-05*

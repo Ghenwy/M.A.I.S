@@ -1,7 +1,7 @@
 ---
 description: Playbooks rules for canonical location (.claude/core/playBooks/), minimum structure (header + STEP-NNN steps + verification), three ways (prevention/detection/recovery), and maintenance (90-day re-verification)
 ---
-# Playbooks Rules -- MAIS+ v10.3.2
+# Playbooks Rules -- MAIS+
 
 ## Canonical Location
 - All playbooks: .claude/core/playBooks/ (singular canonical path).
@@ -38,4 +38,4 @@ description: Playbooks rules for canonical location (.claude/core/playBooks/), m
 - Playbooks unverified >90 days: mark DRAFT until re-verified.
 
 ---
-*MAIS+ Framework v10.3.2 | Playbooks Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Playbooks Rules | Verified: 2026-03-05*

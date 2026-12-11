@@ -780,6 +780,6 @@ kubectl get secrets -n prod -l app=service-x
 
 ---
 
-*Service X HTTP 500 Runbook | MAIS+ Framework v10.3.2*
+*Service X HTTP 500 Runbook | MAIS+ Framework*
 *STEP-001 through STEP-010 for diagnosis | STEP-101 through STEP-105 for rollback*
 *Last Verified: 2026-03-12 | SLA: 15 minutes to resolution*

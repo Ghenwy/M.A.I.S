@@ -1,5 +1,5 @@
 # Framework Context Sync Playbook
-**MAIS+ Framework v10.3.2**
+**MAIS+ Framework**
 
 > Procedimiento de sincronizacion atomica y verificable del sistema de contexto completo.
 
@@ -9,7 +9,7 @@
 
 ```
 Title:        Framework Context Sync Playbook
-Version:      1.0.0 | MAIS+ v10.3.2
+Version:      1.0.0 | MAIS+
 Actor:        Human operator / AI agent (dual -- Path C)
 Scope:        CLAUDE.md Network + Cascade v2.1 + TreeRAG + Indexes + Inventory
 Out-of-scope: Contenido de entries en Memory JSONs (agentMemory/frameworkMemory/maisMemory)
@@ -569,4 +569,4 @@ PASO 12: /mais-git-sync commit "chore(context): sync framework context system [t
 
 ---
 
-*Framework Context Sync Playbook v1.0.0 | MAIS+ v10.3.2 | Verified: 2026-03-09*
+*Framework Context Sync Playbook v1.0.0 | MAIS+ | Verified: 2026-03-09*

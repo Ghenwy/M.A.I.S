@@ -1,7 +1,7 @@
 ---
 description: Actualization rules for context sync (framework-context-sync.md playbook after entity changes), framework health check (framework-health.js), release gate (release-gate.js), changelog generation, and memory updates (/mais-learn)
 ---
-# Actualization Rules -- MAIS+ v10.3.2
+# Actualization Rules -- MAIS+
 
 ## Context Sync
 - After adding/removing any entity (agent, skill, command, playbook):
@@ -38,4 +38,4 @@ description: Actualization rules for context sync (framework-context-sync.md pla
 - Verify .claude/core/index/agents.json and skills.json reflect current state.
 
 ---
-*MAIS+ Framework v10.3.2 | Actualization Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Actualization Rules | Verified: 2026-03-05*

@@ -75,4 +75,4 @@ Spec: `.claude/templates/prompts/operational/design/28-defDashboard/prompt.md`
 
 ---
 
-*MAIS+ Framework v10.3.2 | Fase B v2.0 | 28-defDashboard | Generated: 2026-03-05*
+*MAIS+ Framework | Fase B v2.0 | 28-defDashboard | Generated: 2026-03-05*

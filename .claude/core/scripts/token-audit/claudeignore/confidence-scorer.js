@@ -3,7 +3,7 @@
 /**
  * @owner mais_tech_excell
  * confidence-scorer.js - Pattern Confidence Scoring
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Purpose: Score patterns based on reliability and usefulness
  *

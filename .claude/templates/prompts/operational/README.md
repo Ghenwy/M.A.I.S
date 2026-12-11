@@ -29,4 +29,4 @@ Prompt #24 (Cost Optimization Audit) has placeholder content -- original not fou
 
 ---
 
-*MAIS+ Framework v10.3.2*
+*MAIS+ Framework*

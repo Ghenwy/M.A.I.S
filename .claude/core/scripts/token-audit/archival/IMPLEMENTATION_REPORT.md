@@ -240,5 +240,5 @@ The Smart Session Archival System has been successfully implemented with:
 ---
 
 **Implementation by**: mais_back_one (Backend Diamond)
-**Framework**: MAIS+ v10.3.2
+**Framework**: MAIS+
 **Date**: 2025-03-09

@@ -3,7 +3,7 @@
 /**
  * @owner mais_tech_excell
  * claudeignore-generator.test.js - Test Suite for Smart .claudeignore Generator
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Comprehensive test suite for pattern detection, confidence scoring, and file generation.
  *

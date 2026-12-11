@@ -57,6 +57,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The framework version is no longer repeated in the footers and headers of rules, docs and script
+  comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
+  states it, so a version bump no longer means editing every file. Commands, skills, agents and
+  their templates follow in their own change.
 - `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
   documents the frontmatter fields that actually have an effect, caps descriptions at 300
   characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented

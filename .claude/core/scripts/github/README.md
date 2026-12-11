@@ -128,4 +128,4 @@ Cache: in-memory Map, 5-minute TTL. SEC-TOKEN-001: token never in responses.
 
 ---
 
-*MAIS+ Framework v10.3.2 | GitHub Module | 28 files*
+*MAIS+ Framework | GitHub Module | 28 files*

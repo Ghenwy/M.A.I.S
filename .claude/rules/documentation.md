@@ -1,7 +1,7 @@
 ---
 description: Documentation rules for language selection, ASCII 7-bit operational output, code comments (WHY not WHAT), ADRs, changelog, API contracts, and evidence requirements
 ---
-# Documentation Rules -- MAIS+ v10.3.2
+# Documentation Rules -- MAIS+
 
 ## Language and Encoding
 - Use the dominant language of the target module or artifact. Do not mix languages inside one file unless required by the source material or interface.
@@ -43,4 +43,4 @@ description: Documentation rules for language selection, ASCII 7-bit operational
 - No unverified statements. Declare ASSUMPTION[] with impact if unverifiable.
 
 ---
-*MAIS+ Framework v10.3.2 | Documentation Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Documentation Rules | Verified: 2026-03-05*

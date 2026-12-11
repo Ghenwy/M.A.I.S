@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Grade Report Bridge Tests -- MAIS+ Framework v10.3.2
+ * Grade Report Bridge Tests -- MAIS+ Framework
  * Tests: validateTaskGrading(), computeTaskScore(), buildTaskResultFromLLM(),
  *        computeCompositeScore(), computeGrade(), assembleBenchmarkReport()
  */

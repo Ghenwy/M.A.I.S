@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Session Metrics - MAIS+ Framework v10.3.2
+ * Session Metrics - MAIS+ Framework
  *
  * Telemetry system for memory extraction effectiveness monitoring.
  * Tracks pattern usage, acceptance rates, and confidence distribution.

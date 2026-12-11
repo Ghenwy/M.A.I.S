@@ -1,7 +1,7 @@
 ---
 description: MCP rules for when to use mais and playwright MCP tools instead of classic tools, error fallback, memory boundary, and the RAG-first protocol
 ---
-# MCP Rules -- MAIS+ v10.3.2
+# MCP Rules -- MAIS+
 
 ## Scope
 Applies when `mcp__mais__*` tools are available (visible in deferred tools list).
@@ -98,4 +98,4 @@ Verified 2026-03-25: 13 classic tool calls -> 5 MCP calls for 5 standard scenari
 62% reduction. Grade S. Report: `.claude/core/software/MaisMcp/benchmark/reports/`
 
 ---
-*MAIS+ Framework v10.3.2 | MCP Rules | Verified: 2026-03-27*
+*MAIS+ Framework | MCP Rules | Verified: 2026-03-27*

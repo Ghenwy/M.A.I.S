@@ -243,4 +243,4 @@ Unit tests: `webos/src/apps/mais-audit/__tests__/unit/`
 ## Constraints: Hexagonal, ATDD, Svelte 5 runes, fetchWithCsrf, TS strict, ASCII 7-bit, Conventional Commits.
 
 ---
-*MAIS+ Framework v10.3.2 | Plan: MAIS Audit Remediation | Created: 2026-03-23*
+*MAIS+ Framework | Plan: MAIS Audit Remediation | Created: 2026-03-23*

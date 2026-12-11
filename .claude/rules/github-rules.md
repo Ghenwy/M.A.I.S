@@ -1,7 +1,7 @@
 ---
 description: GitHub operations rules for mandatory /mais-git-sync skill usage (no raw gh CLI), issue sync protocol (detect branch pattern feature/issue-N-*, post progress comment), and playbook reference
 ---
-# GitHub Operations Rules -- MAIS+ v10.3.2
+# GitHub Operations Rules -- MAIS+
 ## 1. Mandatory Skill Usage
 - **ALL GitHub operations** (commit, push, issue comments, PRs) MUST use `/mais-git-sync` skill.
 - **NEVER** use raw `gh` CLI or direct API calls for operations covered by the skill.
@@ -15,4 +15,4 @@ description: GitHub operations rules for mandatory /mais-git-sync skill usage (n
 - **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
 
 ---
-*MAIS+ Framework v10.3.2 | GitHub Operations Rules | Verified: 2026-03-05*
+*MAIS+ Framework | GitHub Operations Rules | Verified: 2026-03-05*

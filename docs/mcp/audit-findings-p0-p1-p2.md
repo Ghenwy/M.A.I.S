@@ -743,4 +743,4 @@ Los hand-rolled mocks usan `_lastQuery`, `_lastOptions` etc. Solo el ultimo call
 
 ---
 
-*Generado por auditoria MAIS+ v10.3.2 | mais_tech_one + mais_qa_two | 2026-03-30*
+*Generado por auditoria MAIS+ | mais_tech_one + mais_qa_two | 2026-03-30*
