@@ -165,13 +165,13 @@ node .claude/core/scripts/hardening/rsi-loop.js --diagnose-only
 # The commands below run phases 4-6, which are not operational (see the playbook)
 
 # Full cycle for single agent
-node .claude/core/scripts/hardening/rsi-loop.js --agent mais_back_worker_one
+node .claude/core/scripts/hardening/rsi-loop.js --agent mais_backend
 
 # Full cycle for all eligible (grade B/C/D/CR)
 node .claude/core/scripts/hardening/rsi-loop.js --all-eligible
 
 # Behavioral eval (ITER-5)
-node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_cto
+node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_backend
 
 # Full pipeline (ITER 1-6)
 node .claude/core/scripts/hardening/rsi-eval-pipeline.js --full
