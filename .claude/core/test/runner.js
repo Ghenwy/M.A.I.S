@@ -184,6 +184,11 @@ const TEST_SUITES = {
     path: 'scripts/cli-json-output.test.js',
     critical: true
   },
+  contextWeight: {
+    name: 'Context Weight (mais_token_audit skill)',
+    path: 'scripts/context-weight.test.js',
+    critical: false
+  },
   outputFilter: {
     name: 'Output Filter Engine',
     path: 'scripts/output-filter.test.js',

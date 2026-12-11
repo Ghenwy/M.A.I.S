@@ -382,10 +382,6 @@
       "path": ".claude/commands/mais_change.md"
     },
     {
-      "name": "mais_token_audit",
-      "path": ".claude/commands/mais_token_audit.md"
-    },
-    {
       "name": "mais_webOS",
       "path": ".claude/commands/mais_webOS.md"
     },

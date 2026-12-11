@@ -94,6 +94,7 @@ const MANUAL_OVERRIDES = {
   'mais-design-system-intelligence': { primary: 'architecture', secondary: 'frontend' },
   'mais-docs': { primary: 'automation', secondary: null },
   'mais-telegram': { primary: 'automation', secondary: null },
+  'mais_token_audit': { primary: 'automation', secondary: null },
   'mais-ui-a11y-tools': { primary: 'architecture', secondary: 'frontend' },
   'mais-ops-reliability': { primary: 'ops', secondary: null },
   'mais-ops-tools': { primary: 'ops', secondary: null },
