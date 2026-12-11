@@ -16,6 +16,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
+  places and neither existed.
 - **MaiStack**, an AI IDE chat inside WebOS: Claude and GLM providers, session manager with
   continuity across reloads, SSE heartbeat with connection-loss detection and retry, batch
   listing, rate limiting, queue persistence, native plan mode and permission modes persisted to
@@ -49,6 +51,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The root `CLAUDE.md` is 92 lines (was 146) and states one current state: no "active branch"
+  or issue tracker lines (the branches named did not exist and the issue was closed), commands
+  use pnpm and Node 24, and the output rule is one that can be met: in `core/scripts`, stdout
+  carries only the JSON payload and diagnostics go to stderr or the logger
+  (`.claude/rules/develop_basics.md` says the same). `webos` CLAUDE.md files use `pnpm run`.
 - One commit message format: Conventional Commits, `type(scope): description`. The root
   `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
   `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
