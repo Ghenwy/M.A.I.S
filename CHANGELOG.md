@@ -65,6 +65,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- `@toon-format/toon` 2 to 4 in `.claude/core`. Version 4 writes a more compact form for keyed
+  tables and quotes strings that start with `#`, and it still reads what version 2 wrote, so
+  existing `.toon` caches stay valid. No code change.
 - `marked` 17 to 18 and `helmet` 8 to 9 in `webos`, `chokidar` 5 to 6 in `maisrag`. No code change
   was needed: the HTML that `marked` renders, the response headers that `helmet` sets with the
   options `webos` passes and the file events that `chokidar` emits are the same as before.
