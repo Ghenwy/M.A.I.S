@@ -258,44 +258,24 @@ async function main() {
 
   let specType = null;
   let specPath = null;
-  let outputFormat = 'text';
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--spec') specType = args[++i];
     else if (args[i] === '--path') specPath = args[++i];
-    else if (args[i] === '--output') outputFormat = args[++i];
+    else if (args[i] === '--output') i++; // accepted for compatibility: output is always JSON
   }
 
   if (!specType || !specPath) {
-    console.error('Usage: node spec-validator.js --spec <prd|plan> --path <spec.json> [--output text|json]');
+    console.error('Usage: node spec-validator.js --spec <prd|plan> --path <spec.json>');
     process.exit(1);
   }
 
   const result = await validateSpec(specType, specPath);
 
-  if (outputFormat === 'json') {
+  const payload = JSON.stringify(result, null, 2);
+  console.log(payload);
 
-  } else {
-
-
-
-
-
-
-    if (result.errors.length > 0) {
-
-
-    }
-
-    if (result.warnings.length > 0) {
-
-
-    }
-
-
-  }
-
-  process.exit(result.valid ? 0 : 1);
+  process.exitCode = result.valid ? 0 : 1;
 }
 
 if (require.main === module) {
