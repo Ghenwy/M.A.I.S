@@ -66,6 +66,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `qa/user-service-tests` and `qa/price-client-tests`. Where the task is to write tests, the suite
   is scored by the planted defects it catches (`scenarios/_lib/mutation.js`): it has to pass
   against the original module and fail against each copy with one defect.
+  Each scenario targets an agent whose role is to do that task (`mais_back_worker_one`,
+  `mais_back_worker_three`, `mais_front_worker_one`, `mais_qa_worker_one`); reviewer agents such
+  as `mais_back_worker_two` and `mais_qa_worker_two` have no scenario until one scores the review
+  itself. A check fails when the code under test never finishes or ends the process
+  (`scenarios/_lib/run-check.js`).
 
 ### Changed
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const { runCheck } = require('./_lib/run-check.js');
 
 const USER = { id: 'u-17', name: 'Ada Lovelace', email: 'ada@example.test' };
 
@@ -54,16 +55,6 @@ function findControl(tree) {
 
 function keyEvent(key) {
   return { key, code: key === ' ' ? 'Space' : key, preventDefault() {}, stopPropagation() {} };
-}
-
-/** Run a check; any thrown error or failed assertion ends with exit code 1. */
-function runCheck(check) {
-  try {
-    check();
-  } catch (error) {
-    process.stderr.write(`${error && error.message ? error.message : error}\n`);
-    process.exitCode = 1;
-  }
 }
 
 module.exports = { USER, allElements, findControl, keyEvent, loadComponent, render, resolveTree, runCheck, textOf };

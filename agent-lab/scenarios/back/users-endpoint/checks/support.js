@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const { runCheck } = require('./_lib/run-check.js');
 
 function makeUsers(count, firstId = 1) {
   const users = [];
@@ -68,14 +69,6 @@ async function callHandler({ query = {}, rows, failWith }) {
 function numericParams(call) {
   const params = Array.isArray(call.params) ? call.params : [];
   return params.map((value) => Number(value));
-}
-
-/** Run an async check; any thrown error or failed assertion ends with exit code 1. */
-function runCheck(check) {
-  check().catch((error) => {
-    process.stderr.write(`${error && error.message ? error.message : error}\n`);
-    process.exitCode = 1;
-  });
 }
 
 module.exports = { callHandler, loadFactory, makeUsers, numericParams, runCheck };

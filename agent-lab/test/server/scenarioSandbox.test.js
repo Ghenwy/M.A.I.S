@@ -233,6 +233,21 @@ describe('db-query scenario', () => {
   });
 });
 
+describe('a scenario with synchronous checks (user-card)', () => {
+  it('should fail every check when the component module ends the process with exit code 0', () => {
+    const scenarioDir = join(SCENARIOS_ROOT, 'front', 'user-card');
+    const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    const exitsEarly = "'use strict';\nprocess.exit(0);\n";
+    writeFileSync(join(sandboxDir, 'src', 'user-card.js'), exitsEarly);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
+
+    expect(scored.patterns_hit).toEqual([]);
+    expect(scored.task_score).toBe(0);
+  });
+});
+
 describe('a scenario scored by planted defects (user-service-tests)', () => {
   const scenario = withScenarioDefaults(loadScenario(USER_SERVICE_TESTS_DIR));
   const TEST_FILE = join('test', 'user-service.test.js');

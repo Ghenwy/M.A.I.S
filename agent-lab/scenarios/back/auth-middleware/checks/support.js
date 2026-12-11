@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('path');
+const { runCheck } = require('./_lib/run-check.js');
 
 const TOKEN = 'abc.def.ghi';
 const PAYLOAD = { sub: 'user-42', role: 'editor' };
@@ -65,14 +66,6 @@ function assertRejected(assert, outcome, expectedCode) {
   assert.strictEqual(error.code, expectedCode, `error.code must be ${expectedCode}`);
   assert.strictEqual(typeof error.message, 'string', 'error.message must be a string');
   assert.strictEqual(outcome.req.user, undefined, 'req.user must stay unset');
-}
-
-/** Run an async check; any thrown error or failed assertion ends with exit code 1. */
-function runCheck(check) {
-  check().catch((error) => {
-    process.stderr.write(`${error && error.message ? error.message : error}\n`);
-    process.exitCode = 1;
-  });
 }
 
 module.exports = { TOKEN, PAYLOAD, assertRejected, loadFactory, runCheck, runMiddleware };
