@@ -138,13 +138,13 @@ failed ones as misses.
 
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
-node benchmark-runner.js --agent mais_back_worker_two --samples 3 --output json
+node benchmark-runner.js --agent mais_back_worker_three --samples 3 --output json
 
 # Only the scenarios kept apart for accepting a patch
-node benchmark-runner.js --agent mais_back_worker_two --role holdout --output json
+node benchmark-runner.js --agent mais_back_worker_three --role holdout --output json
 
 # Measure a candidate agent definition without touching the installed one (version 2 only)
-node benchmark-runner.js --agent mais_back_worker_two --agent-file /tmp/candidate.md --output json
+node benchmark-runner.js --agent mais_back_worker_three --agent-file /tmp/candidate.md --output json
 ```
 
 If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox

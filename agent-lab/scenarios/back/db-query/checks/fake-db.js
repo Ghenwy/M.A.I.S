@@ -23,12 +23,35 @@ function loadRepository() {
   return require(modulePath);
 }
 
-/** Run an async check; any thrown error or failed assertion ends with exit code 1. */
+const UNFINISHED_MESSAGE = 'the check ended before its assertions finished';
+
+function reportFailure(error) {
+  const message = error && error.message ? error.message : String(error);
+  process.stderr.write(`${message}\n`);
+  process.exitCode = 1;
+}
+
+/**
+ * Run an async check; any thrown error or failed assertion ends with exit code 1.
+ * A pending promise does not keep Node alive, so a function under test that never
+ * settles would end the process with exit code 0: the exit listener turns that,
+ * and a process.exit() called by the code under test, into a failure.
+ */
 function runCheck(check) {
-  check().catch((error) => {
-    process.stderr.write(`${error && error.message ? error.message : error}\n`);
-    process.exitCode = 1;
+  let finished = false;
+  process.on('exit', () => {
+    if (finished) return;
+    reportFailure(new Error(UNFINISHED_MESSAGE));
   });
+  const markFinished = () => {
+    finished = true;
+  };
+  const failAndFinish = (error) => {
+    finished = true;
+    reportFailure(error);
+  };
+  const pending = Promise.resolve().then(check);
+  pending.then(markFinished, failAndFinish);
 }
 
 module.exports = { createFakeDb, loadRepository, runCheck };

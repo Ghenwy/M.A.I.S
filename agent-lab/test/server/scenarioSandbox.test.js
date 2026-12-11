@@ -19,7 +19,7 @@ import { CHECKS_FOLDER, createSandbox, disposeSandbox, installChecks, runChecks 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCENARIOS_ROOT = resolve(here, '..', '..', 'scenarios');
 const DB_QUERY_DIR = join(SCENARIOS_ROOT, 'back', 'db-query');
-const AGENT_NAME = 'mais_back_worker_two';
+const AGENT_NAME = 'mais_back_worker_three';
 const AGENT_FILE = resolve(here, '..', '..', '..', '.claude', 'agents', `${AGENT_NAME}.md`);
 
 const sandboxes = [];
@@ -193,5 +193,29 @@ describe('db-query scenario', () => {
 
     expect(scored.patterns_hit).toEqual(['keeps-export']);
     expect(scored.task_score).toBe(10);
+  });
+
+  it('should fail the checks of a function whose promise never settles', () => {
+    const scenario = withScenarioDefaults(loadScenario(DB_QUERY_DIR));
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+    const neverSettles = "'use strict';\nmodule.exports.findOrdersByUser = () => new Promise(() => {});\n";
+    writeFileSync(join(sandboxDir, 'src', 'orders-repository.js'), neverSettles);
+
+    const scored = scoreSandbox(sandboxDir, DB_QUERY_DIR, scenario);
+
+    expect(scored.patterns_hit).toEqual(['keeps-export']);
+    expect(scored.task_score).toBe(10);
+  });
+
+  it('should fail every check when the module ends the process with exit code 0', () => {
+    const scenario = withScenarioDefaults(loadScenario(DB_QUERY_DIR));
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+    const exitsEarly = "'use strict';\nprocess.exit(0);\n";
+    writeFileSync(join(sandboxDir, 'src', 'orders-repository.js'), exitsEarly);
+
+    const scored = scoreSandbox(sandboxDir, DB_QUERY_DIR, scenario);
+
+    expect(scored.patterns_hit).toEqual([]);
+    expect(scored.task_score).toBe(0);
   });
 });
