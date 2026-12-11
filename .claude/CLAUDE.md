@@ -131,7 +131,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 ## Dashboard & Notifications
 
 **Dashboard**: `/tui (command)` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
-**Agent Lab**: http://localhost:4174 (Vite) + http://localhost:4175 (Express API) | RSI Loop + Eval Engine | `cd agent-lab && npm run dev`
+**Agent Lab**: http://localhost:4174 (Vite) + http://localhost:4175 (Express API) | RSI Loop + Eval Engine | `pnpm --filter ./agent-lab run dev`
 **Notifications** (one-way): `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStart/Stop, TaskCompleted, SessionStart/End, idle_prompt
 **SDK Bridge** (bidirectional): `sdk-bridge.js` + `bot-daemon.js` | Telegram <-> Claude via `@anthropic-ai/claude-agent-sdk`
 
@@ -176,7 +176,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Subproject: webos/
 
-Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). Branch: `feature/MaiStack`. PRs target `master`.
+Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). PRs target `master`.
 
 | CLAUDE.md | Scope |
 |-----------|-------|
