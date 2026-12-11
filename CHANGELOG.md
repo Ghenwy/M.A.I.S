@@ -18,6 +18,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
   places and neither existed.
+- CI reports three coverage figures, each with its scope, in the job summary: the webos client
+  (gated, as before), the webos server (`src/server`, excluded from the gated run until now;
+  `pnpm run test:coverage:server`) and agent-lab (`pnpm run test:coverage`). The last two are
+  measured, not gated. First measurements: webos server 38% of lines, agent-lab 61%.
 - **MaiStack**, an AI IDE chat inside WebOS: Claude and GLM providers, session manager with
   continuity across reloads, SSE heartbeat with connection-loss detection and retry, batch
   listing, rate limiting, queue persistence, native plan mode and permission modes persisted to
@@ -122,6 +126,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
+  `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
+  suites and one suite exercise them.
 - `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
   self-healing and install steps as a full start: `pnpm install`, creating directories, root
   files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
@@ -219,6 +226,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
+  runner executed.
 - The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
   carries its delivery gate: install, build, start and tests must run with evidence before a
   council that wrote code can end as done. The command file did not contain the debate it

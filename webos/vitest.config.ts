@@ -3,6 +3,19 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
 
+// COVERAGE_SCOPE=server measures src/server on its own (the default run excludes it): its tests only,
+// its own report directory, no thresholds. See the script test:coverage:server.
+const serverScope = process.env.COVERAGE_SCOPE === 'server';
+const serverCoverage = {
+  provider: 'istanbul' as const,
+  reporter: ['text-summary', 'json-summary'],
+  reportsDirectory: './coverage-server',
+  include: ['src/server/**/*.ts'],
+  exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/server/**/__tests__/**'],
+  reportOnFailure: true,
+  all: true,
+};
+
 export default defineConfig({
   plugins: [svelte({ hot: false })],
   resolve: {
@@ -24,9 +37,9 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['src/__tests__/setup/vitest.setup.ts'],
-    coverage: {
+    coverage: serverScope ? serverCoverage : {
       provider: 'istanbul',
-      reporter: ['text', 'html', 'lcov', 'json'],
+      reporter: ['text', 'html', 'lcov', 'json', 'json-summary'],
       reportsDirectory: './coverage',
       include: ['src/**/*.ts'],
       exclude: [

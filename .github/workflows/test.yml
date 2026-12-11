@@ -122,6 +122,19 @@ jobs:
         env:
           NODE_ENV: test
 
+      - name: Measure server coverage (not gated)
+        # src/server is excluded from the gated run above; this measures it on its own, with its own tests.
+        run: pnpm run test:coverage:server --pool=forks --testTimeout=10000
+        working-directory: webos
+        env:
+          NODE_ENV: test
+
+      - name: Publish coverage figures
+        if: always()
+        run: |
+          node .github/scripts/coverage-summary.mjs "webos client (src, without src/server; gated)" webos/coverage/coverage-summary.json
+          node .github/scripts/coverage-summary.mjs "webos server (src/server, its own tests; not gated)" webos/coverage-server/coverage-summary.json
+
   e2e-tests:
     name: WebOS E2E Tests (Playwright)
     runs-on: ubuntu-24.04
@@ -237,9 +250,13 @@ jobs:
         run: pnpm run check
         working-directory: agent-lab
 
-      - name: Run agent-lab tests
-        run: pnpm test
+      - name: Run agent-lab tests (coverage measured, not gated)
+        run: pnpm run test:coverage
         working-directory: agent-lab
+
+      - name: Publish coverage figure
+        if: always()
+        run: node .github/scripts/coverage-summary.mjs "agent-lab (server, root scripts and src/*.ts; not gated)" agent-lab/coverage/coverage-summary.json
 
   agent-lab-e2e:
     name: Agent Lab E2E Tests
