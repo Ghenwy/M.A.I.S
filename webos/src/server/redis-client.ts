@@ -53,7 +53,7 @@ const DEFAULT_CONFIG: RedisClientConfig = {
 interface RawRedisClient {
   on(event: string, listener: (arg?: unknown) => void): this;
   connect(): Promise<void>;
-  quit(): Promise<void>;
+  close(): Promise<void>;
   eval(script: string, opts: { keys: string[] }): Promise<unknown>;
   setEx(key: string, seconds: number, value: string): Promise<void>;
   get(key: string): Promise<string | null>;
@@ -87,10 +87,10 @@ export class RedisClientImpl implements RedisClient {
       const redis = await import('redis') as { createClient: (opts: Record<string, unknown>) => unknown };
 
       const options: Record<string, unknown> = {
-        host: this.config.host,
-        port: this.config.port,
-        db: this.config.db,
+        database: this.config.db,
         socket: {
+          host: this.config.host,
+          port: this.config.port,
           reconnectStrategy: (retries: number) => {
             if (retries > 10) return new Error('Exceeded max retries');
             return Math.min(retries * 50, 500);
@@ -127,7 +127,7 @@ export class RedisClientImpl implements RedisClient {
    */
   async disconnect(): Promise<void> {
     if (this.client) {
-      await this.client.quit();
+      await this.client.close();
       this.connected = false;
     }
   }

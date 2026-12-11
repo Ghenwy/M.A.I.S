@@ -57,6 +57,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `redis` 4 to 6 in `webos`. The client closes with `close()` instead of the deprecated `quit()`.
+  redis 6 speaks RESP3 by default and needs Node 20 or later.
 - The framework version is no longer repeated in the footers and headers of rules, docs and script
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
@@ -132,6 +134,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- WebOS Redis client ignored `REDIS_HOST`, `REDIS_PORT` and `REDIS_DB` (and the same values passed
+  in code): the options went in the wrong place and every client connected to `localhost:6379`,
+  database 0. They are now passed as `socket.host`, `socket.port` and `database`.
 - The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
   `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
   suites and one suite exercise them.
