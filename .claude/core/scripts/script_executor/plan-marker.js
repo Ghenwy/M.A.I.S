@@ -21,6 +21,73 @@ const { getProjectRoot } = require('../shared/project-root');
 // Project root detection (using centralized resolver)
 const PROJECT_ROOT = getProjectRoot();
 
+// Which plan field receives the timestamp of a mark. PENDING resets and gets none.
+const TIMESTAMP_FIELD_BY_STATUS = {
+  IN_PROGRESS: 'started_at',
+  COMPLETED: 'completed_at',
+  FAILED: 'completed_at',
+  SKIPPED: 'completed_at',
+  BLOCKED: 'blocked_at'
+};
+
+// Progress list that holds a subphase in each final state.
+const PROGRESS_LIST_BY_STATUS = {
+  COMPLETED: 'completed_subphases',
+  FAILED: 'failed_subphases',
+  SKIPPED: 'skipped_subphases',
+  BLOCKED: 'blocked_subphases'
+};
+
+/**
+ * Reflect a subphase mark in progress_executor.json, so the progress file (which the TUI
+ * and --status read) follows the plan instead of staying at INITIALIZING.
+ * Mutates and returns `progress`.
+ * @param {Object} progress - Content of progress_executor.json
+ * @param {string} phaseId - Phase that owns the subphase
+ * @param {string} subphaseId - Subphase ID
+ * @param {string} status - New subphase status
+ * @returns {Object} The same progress object
+ */
+function applySubphaseStatus(progress, phaseId, subphaseId, status) {
+  const state = progress.execution_state;
+  if (!state) {
+    return progress;
+  }
+
+  for (const listName of Object.values(PROGRESS_LIST_BY_STATUS)) {
+    const currentList = Array.isArray(state[listName]) ? state[listName] : [];
+    state[listName] = currentList.filter((id) => id !== subphaseId);
+  }
+  const targetList = PROGRESS_LIST_BY_STATUS[status];
+  if (targetList) {
+    state[targetList].push(subphaseId);
+  }
+
+  if (status === 'IN_PROGRESS') {
+    state.current_subphase = subphaseId;
+    state.current_phase = phaseId || null;
+  } else if (state.current_subphase === subphaseId) {
+    state.current_subphase = null;
+  }
+
+  const completedCount = state.completed_subphases.length;
+  if (progress.hard_rules) {
+    progress.hard_rules.completed_count = completedCount;
+    progress.hard_rules.minimum_met = completedCount >= progress.hard_rules.minimum_subphases;
+  }
+
+  const executionOrder = Array.isArray(state.execution_order) ? state.execution_order : [];
+  const closedCount = completedCount + state.skipped_subphases.length;
+  const allClosed = executionOrder.length > 0 && closedCount >= executionOrder.length;
+  const userStopped = progress.status === 'PAUSED' || progress.status === 'ABORTED';
+  if (allClosed) {
+    progress.status = 'COMPLETED';
+  } else if (!userStopped) {
+    progress.status = 'RUNNING';
+  }
+  return progress;
+}
+
 /**
  * @owner mais_ops_docs_one
  * Find subphase in plan structure
@@ -149,14 +216,15 @@ function markSubphase(options) {
     fieldsUpdated.push('status');
   }
 
-  if (completedBy !== undefined && subphase.completed_by !== completedBy) {
+  if (completedBy != null && subphase.completed_by !== completedBy) {
     subphase.completed_by = completedBy;
     fieldsUpdated.push('completed_by');
   }
 
-  if (subphase.completed_at !== timestamp) {
-    subphase.completed_at = timestamp;
-    fieldsUpdated.push('completed_at');
+  const timestampField = TIMESTAMP_FIELD_BY_STATUS[status];
+  if (timestampField) {
+    subphase[timestampField] = timestamp;
+    fieldsUpdated.push(timestampField);
   }
 
   if (notes && subphase.notes !== notes) {
@@ -164,12 +232,12 @@ function markSubphase(options) {
     fieldsUpdated.push('notes');
   }
 
-  if (actualTimeMinutes !== undefined && subphase.actual_time_minutes !== actualTimeMinutes) {
+  if (actualTimeMinutes != null && subphase.actual_time_minutes !== actualTimeMinutes) {
     subphase.actual_time_minutes = actualTimeMinutes;
     fieldsUpdated.push('actual_time_minutes');
   }
 
-  if (result !== undefined) {
+  if (result != null) {
     subphase.result = result;
     fieldsUpdated.push('result');
   }
@@ -205,6 +273,8 @@ function markSubphase(options) {
         fields_updated: fieldsUpdated,
         file: planPath.replace(/\\/g, '/')
       });
+
+      applySubphaseStatus(progress, found.phase.id, subphaseId, status);
 
       writeJson(progressPath, progress, true);
     } catch (e) {
@@ -512,5 +582,6 @@ module.exports = {
   markSubphase,
   getSubphaseStatus,
   getCompletionStats,
-  findSubphase
+  findSubphase,
+  applySubphaseStatus
 };

@@ -29,7 +29,6 @@ let passed = 0, failed = 0, warnings = 0;
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const HOOKS_DIR = path.join(PROJECT_ROOT, '.claude/hooks');
 const METRICS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
-const TEMPLATES_DIR = path.join(PROJECT_ROOT, '.claude/templates/executor');
 
 
 
@@ -97,39 +96,6 @@ if (fs.existsSync(hookPath)) {
   fail('post-execution.js not found');
 }
 
-// Test 3: Post-execution hook template
-
-const hookTemplatePath = path.join(TEMPLATES_DIR, 'post_execution_hook.md');
-if (fs.existsSync(hookTemplatePath)) {
-  pass('post_execution_hook.md template exists');
-
-  const templateContent = fs.readFileSync(hookTemplatePath, 'utf8');
-
-  // Check for E14 reference
-  if (templateContent.includes('E14')) {
-    pass('E14 protocol defined');
-  } else {
-    fail('E14 protocol not defined');
-  }
-
-  // Check for session builder
-  if (templateContent.includes('buildSessionFromProgress')) {
-    pass('Session builder helper defined');
-  } else {
-    warn('Session builder helper may be missing');
-  }
-
-  // Check for non-blocking behavior
-  if (templateContent.includes('non-blocking') || templateContent.includes('Non-Blocking')) {
-    pass('Non-blocking behavior documented');
-  } else {
-    warn('Non-blocking behavior not documented');
-  }
-
-} else {
-  fail('post_execution_hook.md template not found');
-}
-
 // Test 4: Metrics directory
 
 if (fs.existsSync(METRICS_DIR)) {
@@ -146,34 +112,26 @@ if (fs.existsSync(METRICS_DIR)) {
   warn('metrics output directory not found (will be created on first run)');
 }
 
-// Test 5: Integration with mais_executor
+// Test 5: Integration with mais_executor (a skill since the commands migration)
 
-const executorPath = path.join(PROJECT_ROOT, '.claude/commands/mais_executor.md');
+const executorPath = path.join(PROJECT_ROOT, '.claude/skills/mais_executor/SKILL.md');
 if (fs.existsSync(executorPath)) {
   const executorContent = fs.readFileSync(executorPath, 'utf8');
 
-  // Check for E14 reference
-  if (executorContent.includes('E14') || executorContent.includes('post-execution')) {
-    pass('E14/Post-execution referenced in executor');
+  // The hook takes a session file as its only argument; a flag is read as a file name
+  if (/node \.claude\/hooks\/post-execution\.js <[^>]+>/.test(executorContent)) {
+    pass('Executor calls the post-execution hook with a session file');
   } else {
-    fail('E14/Post-execution not referenced in executor');
+    fail('Executor does not call post-execution.js with a session file');
   }
 
-  // Check for hook execution
-  if (executorContent.includes('post-execution.js')) {
-    pass('Hook execution command present');
+  if (executorContent.includes('post-execution.js --')) {
+    fail('Executor passes a flag to post-execution.js (it only accepts a file path)');
   } else {
-    warn('Hook execution command may be missing');
-  }
-
-  // Check for template reference
-  if (executorContent.includes('post_execution_hook.md')) {
-    pass('Template reference present');
-  } else {
-    warn('Template reference may be missing');
+    pass('Executor passes no flags to the hook');
   }
 } else {
-  fail('mais_executor.md not found');
+  fail('mais_executor skill not found');
 }
 
 // Test 6: Learning scripts

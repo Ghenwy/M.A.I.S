@@ -45,7 +45,7 @@ context: fork
 | Decision | F7 | Analysis, validation |
 | Output | F8 | Finalization, artifacts, reporting |
 
-**Executor uses E prefix instead of F** (E0-E9 + extended E10-E14)
+**Executor uses E prefix instead of F** (E0-E5)
 
 ---
 
@@ -410,7 +410,7 @@ Commands follow semantic versioning:
 
 - `.claude/skills/mais_prd_gen/SKILL.md` - PRD generation
 - `.claude/skills/mais_plan_creator/SKILL.md` - Plan creation
-- `mais_executor.md` - Plan execution
+- `.claude/skills/mais_executor/SKILL.md` - Plan execution
 
 ---
 

@@ -91,7 +91,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | /mais_prd_gen | PRD/Specs (skill) |
 | /mais_plan_creator | Implementation plan (skill) |
 | /mais_plan_creator_atdd | ATDD plan (skill, alias of `--mode=atdd`) |
-| /mais_executor | Execute plans |
+| /mais_executor | Execute plans (skill) |
 | /mais_analyst_debug | Analysis report (skill) |
 | /mais_fixer | Fixes from the report (skill) |
 | /mais_dev_team | Full pipeline |

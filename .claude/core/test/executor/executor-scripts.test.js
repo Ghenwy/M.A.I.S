@@ -49,6 +49,86 @@ function runScript(scriptName, args = '') {
 }
 
 /**
+ * plan-marker: a mark is reflected in the progress state (pure function, no files)
+ */
+function buildProgressFixture() {
+  return {
+    status: 'INITIALIZING',
+    hard_rules: { minimum_subphases: 2, completed_count: 0, minimum_met: false },
+    execution_state: {
+      current_phase: null,
+      current_subphase: null,
+      execution_order: ['SP-CORE-01', 'SP-CORE-02'],
+      completed_subphases: [],
+      failed_subphases: [],
+      skipped_subphases: [],
+      blocked_subphases: []
+    }
+  };
+}
+
+function testPlanMarkerProgressState() {
+  info('Testing plan-marker applySubphaseStatus');
+  const { applySubphaseStatus } = require(path.join(SCRIPTS_DIR, 'plan-marker.js'));
+
+  // [sunny] IN_PROGRESS sets the current subphase and moves the run to RUNNING
+  const progress = buildProgressFixture();
+  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-01', 'IN_PROGRESS');
+  const runningOk = progress.status === 'RUNNING'
+    && progress.execution_state.current_subphase === 'SP-CORE-01'
+    && progress.execution_state.current_phase === 'PHASE-CORE';
+  if (runningOk) {
+    pass('plan-marker: IN_PROGRESS sets current subphase and RUNNING');
+  } else {
+    fail(`plan-marker: IN_PROGRESS state wrong: ${JSON.stringify(progress)}`);
+  }
+
+  // [rainy] a FAILED subphase that is later COMPLETED must leave the failed list
+  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-01', 'FAILED');
+  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-01', 'COMPLETED');
+  const movedOk = progress.execution_state.failed_subphases.length === 0
+    && progress.execution_state.completed_subphases.join(',') === 'SP-CORE-01'
+    && progress.execution_state.current_subphase === null
+    && progress.hard_rules.completed_count === 1
+    && progress.hard_rules.minimum_met === false;
+  if (movedOk) {
+    pass('plan-marker: retry after failure moves the subphase to completed once');
+  } else {
+    fail(`plan-marker: retry state wrong: ${JSON.stringify(progress)}`);
+  }
+
+  // [sunny] every subphase completed or skipped closes the run
+  applySubphaseStatus(progress, 'PHASE-CORE', 'SP-CORE-02', 'SKIPPED');
+  if (progress.status === 'COMPLETED') {
+    pass('plan-marker: all subphases closed sets COMPLETED');
+  } else {
+    fail(`plan-marker: expected COMPLETED, got ${progress.status}`);
+  }
+
+  // [crappy] a blocked subphase keeps the run open and a paused run stays paused
+  const blocked = buildProgressFixture();
+  blocked.status = 'PAUSED';
+  applySubphaseStatus(blocked, 'PHASE-CORE', 'SP-CORE-01', 'BLOCKED');
+  const blockedOk = blocked.status === 'PAUSED'
+    && blocked.execution_state.blocked_subphases.join(',') === 'SP-CORE-01';
+  if (blockedOk) {
+    pass('plan-marker: BLOCKED is listed and does not override PAUSED');
+  } else {
+    fail(`plan-marker: blocked state wrong: ${JSON.stringify(blocked)}`);
+  }
+
+  // [crappy] a progress file without execution_state is left untouched
+  const legacy = { status: 'INITIALIZING' };
+  applySubphaseStatus(legacy, 'PHASE-CORE', 'SP-CORE-01', 'COMPLETED');
+  if (legacy.status === 'INITIALIZING') {
+    pass('plan-marker: progress without execution_state is not modified');
+  } else {
+    fail('plan-marker: progress without execution_state was modified');
+  }
+}
+
+
+/**
  * Parse JSON from output
  */
 function parseJsonOutput(output) {
@@ -471,6 +551,8 @@ testPlanMarkerHelp();
 testPlanMarkerMissingPlanPath();
 testPlanMarkerInvalidStatus();
 testPlanMarkerStatsNonExistent();
+
+testPlanMarkerProgressState();
 
 // Integration tests
 

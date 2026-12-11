@@ -78,6 +78,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_executor` is now a skill (`.claude/skills/mais_executor/`) with the same slash name. It
+  runs in the main conversation and dispatches each subphase to its agent, instead of running as
+  a forked `mais_cto` in the background: edits stay inside session checkpoints, a blocked subphase
+  asks the user (retry, skip or stop) and a run can be resumed from the plan. Every step names
+  the script call it needs; the old text said "resolve the plan" or "mark the subphase" without
+  one. A subphase is closed only after its DoD checks are run by the coordinator, and the run is
+  finished only when every subphase is completed or skipped. Six templates that the command only
+  cited (`self_healing`, `predictive`, `memory_bank`, `output_formatting`, `post_execution_hook`,
+  `error_codes`) are removed from `.claude/templates/executor/`.
 - `/mais_prd_gen`, `/mais_plan_creator` and `/mais_plan_creator_atdd` are now skills
   (`.claude/skills/mais_prd_gen/`, `.claude/skills/mais_plan_creator/`) with the same slash names.
   Both run in the main conversation instead of a forked agent, so they can ask the user and their
@@ -173,6 +182,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `plan-marker.js --mark` now updates `progress_executor.json` (current subphase, completed,
+  failed, skipped and blocked lists, completed count and run status), so `/tui` and
+  `progress-init.js --status` follow the run; before, the file stayed at `INITIALIZING` with
+  zero completed. Marking `IN_PROGRESS` writes `started_at` instead of `completed_at`, and
+  options that were not passed are no longer written as `null`.
+- `spec-validator.js --spec plan` accepts phases named with `id`, as the plan schema defines
+  them; it reported "Phase missing 'phase' field" for every phase of a valid plan.
+- The executor called the post-execution hook with `--session-id`, which the hook read as a
+  file name and failed (`ENOENT`). The skill passes a session file.
 - `agent-mapper.js` recognises framework names (`express`, `fastify`, `nestjs`, `django`,
   `fastapi`, `angular`, `sveltekit`, `tailwind` and others): a stack such as `react,express` was
   mapped as frontend only. A stack that spans frontend and backend now returns

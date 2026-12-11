@@ -350,10 +350,6 @@
       "path": ".claude/commands/mais_start.md"
     },
     {
-      "name": "mais_executor",
-      "path": ".claude/commands/mais_executor.md"
-    },
-    {
       "name": "mais_dev_team",
       "path": ".claude/commands/mais_dev_team.md"
     },

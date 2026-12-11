@@ -25,7 +25,7 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 ```
 .claude/templates/
 |-- schemas/        # JSON schemas (specs/, plans/, progress/)
-|-- executor/       # Executor templates E10-E14
+|-- executor/       # tui_dashboard.md (/tui), verify.md (mais_dev_team)
 |-- pipeline/       # Pipeline state + dev_team reference
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
@@ -60,7 +60,7 @@ Two domains separated by purpose:
 | Template | Path | Used By |
 |----------|------|---------|
 | Error codes | `errors/errors.md` | All commands |
-| Executor E10-E14 | `executor/` | mais_executor |
+| TUI and verify protocol | `executor/` | /tui, mais_dev_team |
 | Pipeline context | `pipeline/` | mais_dev_team |
 | Shared configs | `shared/` | mais_dev_team |
 | Acceptance criteria | `prompts/_standard.md` | Ultra prompts (12 files) |

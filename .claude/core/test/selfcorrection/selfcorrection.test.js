@@ -296,7 +296,7 @@ if (fs.existsSync(memoryPath)) {
 // Test 7: Integration with existing commands
 
 const commandsToCheck = [
-  { name: 'mais_executor.md', keyword: 'self_healing' },
+  { name: 'mais_executor.md', keyword: 'secondary_agent', skill: 'mais_executor' },
   { name: 'mais_dev_team.md', keyword: 'retry' },
   { name: 'mais_fixer.md', keyword: 'fix', skill: 'mais_fixer' }
 ];

@@ -102,6 +102,30 @@ runTest('should print the spec-validator result when the spec is invalid', () =>
   assert(result.status === (payload.valid ? 0 : 1), 'exit code must follow valid');
 });
 
+runTest('should accept plan phases named with id, as the plan schema defines them', () => {
+  const planPath = path.join(TEMP_DIR, 'plan-with-phase-ids.json');
+  const phaseNames = ['SETUP', 'CORE', 'QA', 'DOCS', 'RELEASE'];
+  const phases = phaseNames.map((phaseName) => ({
+    id: `PHASE-${phaseName}`,
+    name: phaseName,
+    subphases: [{ id: `SP-${phaseName}-01` }]
+  }));
+  fs.writeFileSync(planPath, JSON.stringify({ phases }));
+  const result = runScript('spec-validator.js', ['--spec', 'plan', '--path', planPath, '--output', 'json']);
+  const payload = parseStdout(result, 'spec-validator plan');
+  const phaseErrors = payload.errors.filter((message) => message.startsWith('Phase missing'));
+  assert(phaseErrors.length === 0, `phases with id must not be reported: ${phaseErrors.join('; ')}`);
+});
+
+runTest('should report a plan phase that has neither id nor phase', () => {
+  const planPath = path.join(TEMP_DIR, 'plan-without-phase-ids.json');
+  fs.writeFileSync(planPath, JSON.stringify({ phases: [{ name: 'CORE', subphases: [] }] }));
+  const result = runScript('spec-validator.js', ['--spec', 'plan', '--path', planPath, '--output', 'json']);
+  const payload = parseStdout(result, 'spec-validator plan');
+  assert(payload.valid === false, 'valid must be false');
+  assert(payload.errors.includes("Phase missing 'id' field"), 'the unnamed phase must be reported');
+});
+
 runTest('should print the compatibility-bridge result when the spec is incompatible', () => {
   const result = runScript('compatibility-bridge.js', ['--source', 'prd', '--target', 'plan', '--path', SPEC_PATH, '--output', 'json']);
   const payload = parseStdout(result, 'compatibility-bridge');
