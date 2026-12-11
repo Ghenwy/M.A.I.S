@@ -109,7 +109,7 @@ function buildNextActions(verdict, summary, coverageGaps) {
     actions.push('Treat coverage gaps as real limitations; do not claim full profile compliance.');
   }
   if (verdict === 'ESCALATE') {
-    actions.push('Escalate to mais_tech_one or mais_tech_excell with the report path and unresolved coverage gaps.');
+    actions.push('Hand to mais_tech_quality with the report path and unresolved coverage gaps.');
   }
   if (actions.length === 0) {
     actions.push('No blocking findings detected for the evaluated scope.');

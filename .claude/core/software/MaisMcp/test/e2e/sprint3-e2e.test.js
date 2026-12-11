@@ -227,7 +227,7 @@ describe('MCP stdio E2E -- Sprint 3', function () {
       method: 'tools/call',
       params: {
         name: 'mais_agent_lookup',
-        arguments: { operation: 'query', domain: 'back' }
+        arguments: { operation: 'query', domain: 'backend' }
       }
     };
 
@@ -265,7 +265,7 @@ describe('MCP stdio E2E -- Sprint 3', function () {
     );
     assert.ok(
       parsed.total > 0,
-      'At least one backend agent must be returned for domain "back". Got total: ' + parsed.total
+      'At least one backend agent must be returned for domain "backend". Got total: ' + parsed.total
     );
   });
 

@@ -721,7 +721,7 @@ describe('mais_agent_lookup', function () {
     child = null;
   });
 
-  it('should return backend agents when queried by domain "back"', async function () {
+  it('should return backend agents when queried by domain "backend"', async function () {
     // Arrange
     child = spawnServer();
     await initializeServer(child, 1);
@@ -729,7 +729,7 @@ describe('mais_agent_lookup', function () {
     // Act
     const callMsg = buildToolCall(2, 'mais_agent_lookup', {
       operation: 'query',
-      domain: 'back'
+      domain: 'backend'
     });
     const response = await sendMessage(child, callMsg);
 
@@ -746,7 +746,7 @@ describe('mais_agent_lookup', function () {
     );
     assert.ok(
       payload.total > 0,
-      'At least one backend agent must be returned for domain "back". Got total: ' + payload.total
+      'At least one backend agent must be returned for domain "backend". Got total: ' + payload.total
     );
   });
 
@@ -758,8 +758,8 @@ describe('mais_agent_lookup', function () {
     // Act
     const callMsg = buildToolCall(2, 'mais_agent_lookup', {
       operation: 'escalation',
-      from: 'mais_front_one',
-      to: 'mais_back_one'
+      from: 'mais_frontend',
+      to: 'mais_backend'
     });
     const response = await sendMessage(child, callMsg);
 

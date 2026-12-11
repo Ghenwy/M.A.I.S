@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T19:17:06.207Z",
-  "checksum": "2dada0e5551ef8e736e19a6ec98e2c147c6f571c48fd23ac803cdad6e063b5af",
+  "generated_at": "2026-12-11T19:38:23.874Z",
+  "checksum": "3ea79e3e5888602525207488cff92f9c73dcae90576afcc01af66f3a3e3c2a29",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T19:17:06.199Z",
+    "updated_at": "2026-12-11T19:38:23.865Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -256,18 +256,18 @@
         "surface": "archived",
         "public_contract": false,
         "consumers": [
+          ".claude/agents/CLAUDE.md",
           ".claude/rules/actualization.md",
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
-        "tests": [
-          ".claude/core/test/agents/agent-v2-structure.test.js"
-        ],
+        "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/agents/CLAUDE.md",
           ".claude/rules/actualization.md",
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
@@ -450,7 +450,7 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/context/tfidf-search.js",
@@ -791,7 +791,7 @@
           ".claude/skills/mais-github-actions/references/operational-guide.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/github/github-agents.js",
@@ -817,7 +817,7 @@
           ".claude/skills/mais-github-actions/references/advanced-commands.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/github/github-branches.js",
@@ -1437,6 +1437,7 @@
         "surface": "archived",
         "public_contract": true,
         "consumers": [
+          ".claude/agents/CLAUDE.md",
           ".claude/rules/develop_basics.md",
           ".claude/skills/mais-agent-studio/SKILL.md",
           ".claude/skills/mais-agent-studio/references/format-migration-map.md",
@@ -1452,6 +1453,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/agents/CLAUDE.md",
           ".claude/rules/develop_basics.md",
           ".claude/skills/mais-agent-studio/SKILL.md",
           ".claude/skills/mais-agent-studio/references/format-migration-map.md",
@@ -1521,6 +1523,7 @@
         ],
         "tests": [
           ".claude/core/test/agents/agent-eval-benchmark.test.js",
+          ".claude/core/test/agents/agent-v2-structure.test.js",
           ".claude/core/test/hardening/agent-benchmark-runner.test.js",
           ".claude/core/test/hardening/benchmark-integration.test.js",
           ".claude/core/test/hardening/tier-detection.test.js"
@@ -1678,7 +1681,7 @@
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-health-checks.js",
@@ -1700,7 +1703,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/framework-health.js"
         ],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-health-core.js",
@@ -1944,7 +1947,7 @@
           ".github/workflows/test.yml"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/hardening/policy-portfolio.js",
@@ -2271,7 +2274,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/memory/incremental-updater.js",
@@ -2674,7 +2677,6 @@
         "public_contract": true,
         "consumers": [
           ".claude/agents/README.md",
-          ".claude/agents/shared/memory-save.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -2689,8 +2691,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/agents/README.md",
-          ".claude/agents/shared/memory-save.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -3500,7 +3500,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/rules/rules-drift-detector.js",
@@ -3588,7 +3588,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_analyst/analysis-id-generator.js",
@@ -3613,7 +3613,7 @@
           ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_analyst/findings-aggregator.js",
@@ -3663,7 +3663,7 @@
           ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_analyst/target-resolver.js",
@@ -3688,7 +3688,7 @@
           ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_council/dod-verify.js",
@@ -3766,7 +3766,7 @@
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_executor/progress-init.js",
@@ -3844,7 +3844,7 @@
           ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_fixer/findings-filter.js",
@@ -3893,7 +3893,7 @@
           ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_fixer/fix-metrics.js",
@@ -3918,7 +3918,7 @@
           ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
@@ -3944,7 +3944,7 @@
           ".claude/skills/mais_plan_creator/atdd.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_plan_creator/agent-mapper.js",
@@ -4021,7 +4021,7 @@
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/id-generator.js",
@@ -4048,7 +4048,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/qa-gates-mapper.js",
@@ -4097,7 +4097,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/setup/mais-cascade-checker.js",
@@ -4122,7 +4122,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/setup/mais-installer.js",
@@ -4211,7 +4211,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/setup/mais-start.js",
@@ -4600,6 +4600,7 @@
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
         "tests": [
+          ".claude/core/test/agents/agent-v2-structure.test.js",
           ".claude/core/test/hardening/gate-contracts.test.js"
         ],
         "implementation_status": "implemented",
@@ -5317,7 +5318,7 @@
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/token-audit/age/file-age-analyzer.js",

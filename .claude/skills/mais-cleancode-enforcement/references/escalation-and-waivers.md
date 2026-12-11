@@ -9,11 +9,9 @@
 
 ## Default Routing
 
-- `mais_tech_worker_one`
-  For single-file, behavior-preserving reductions in CCN, LOC, `any`, or `@ts-ignore`.
-- `mais_tech_one`
-  For multi-file audits, structured evidence, or remediation plans.
-- `mais_tech_excell`
+- `mais_tech_quality`
+  For behavior-preserving reductions in CCN, LOC, `any`, or `@ts-ignore`, multi-file audits and remediation plans.
+- The user
   For policy decisions, waivers, threshold disputes, or cross-domain quality gates.
 
 ## Temporary Waiver Format
@@ -27,7 +25,7 @@ Minimum fields:
   "rule_id": "TS-ANY-001",
   "scope": "webos/src/server/example.ts",
   "reason": "blocking migration in phased refactor",
-  "owner": "mais_tech_excell",
+  "owner": "<person who accepts the risk>",
   "expires_at": "2026-04-15",
   "compensating_controls": [
     "targeted tests pass",

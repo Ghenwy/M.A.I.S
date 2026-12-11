@@ -25,13 +25,11 @@ const {
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');
 const RULES_DIR = path.join(PROJECT_ROOT, '.claude', 'rules');
-const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude', 'agents');
 const CANONICAL_FILE = path.join(RULES_DIR, 'rules.md');
 const GATE_ID = 'rules-drift';
-const TARGET_SCOPE = '.claude/rules/behaviour.md + .claude/agents/shared/rules.md';
+const TARGET_SCOPE = '.claude/rules/behaviour.md';
 
 const COPY_TARGETS = [
-  path.join(AGENTS_DIR, 'shared', 'rules.md'),
   path.join(RULES_DIR, 'behaviour.md')
 ];
 
@@ -44,25 +42,6 @@ const SUMMARY_CHECKS = new Map([
         expected_lines: [
           '- Never simulate results. If you cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY.',
           '- Never claim "production/enterprise ready" without executable evidence (commands + output + verifiable paths).'
-        ]
-      }
-    ]
-  ],
-  [
-    path.join(AGENTS_DIR, 'shared', 'rules.md'),
-    [
-      {
-        label: 'No simulation/fabrication',
-        expected_lines: [
-          '- Never simulate results. If you cannot execute/verify, declare `RUNNABILITY_GAP` and DO NOT mark OK/READY.',
-          '- Never claim "production/enterprise ready" without executable evidence (commands + output + verifiable paths).'
-        ]
-      },
-      {
-        label: 'ASCII 7-bit',
-        expected_lines: [
-          '- **In specs** (agents/commands/skills): keep output/snippets in ASCII 7-bit (PowerShell/Windows compatibility).',
-          '- **In rules** (`.claude/rules/*.md`): ASCII 7-bit (no accents/Unicode).'
         ]
       }
     ]

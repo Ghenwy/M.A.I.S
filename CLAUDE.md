@@ -52,13 +52,17 @@ Cascade: `.claude/{agents,commands,core,Framework,Memory,skills,templates}/CLAUD
 ## Task → Agent / Command
 | Task | Route |
 |------|-------|
-| Feature (multi-domain / 3+ steps) | `mais_dev_team` or `/mais-council` |
-| Frontend component / UI | `mais_front_one` → `mais_front_worker_*` |
-| Backend API / DB | `mais_back_one` → `mais_back_worker_*` |
+| Feature (multi-domain / 3+ steps) | `/mais_dev_team` or `/mais-council` |
+| Frontend component / UI | `mais_frontend` (styles and tokens: `mais_styles`) |
+| Backend API / DB | `mais_backend` |
 | Debug / bug hunt | `/mais_analyst_debug` → `/mais_fixer` |
 | Plan from PRD | `/mais_plan_creator` or `_atdd` |
-| Security audit | `mais_sec_one` → `mais_sec_worker_*` |
-| QA / test strategy | `mais_qa_one` → `mais_qa_worker_*` |
+| Security audit | `mais_security` |
+| QA / tests | `mais_qa` |
+| Refactor / code quality | `mais_tech_quality` |
+| Docs / CI / runbooks | `mais_ops_docs` |
+| Review of a diff (read-only) | `mais_reviewer` |
+| Web research | `mais_researcher` |
 | WebOS (Svelte/Vite/TS) | `/mais_webOS` (port 5173) |
 
 ## Key Scripts

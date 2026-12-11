@@ -73,13 +73,13 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ## Agents (35) -- v2.1.1 Hierarchy
 
-**Breakdown**: 1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds + 1 Cross-Domain (mais_qa_back_reviewer)
+**Specialists (9)**, dispatched from the main conversation with the Agent tool: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`, `mais_tech_quality`, `mais_ops_docs`, `mais_researcher` (read-only), `mais_reviewer` (read-only).
 
-**Escalation**: `.claude/agents/escalation-matrix.json` (56 entries)
+**Skill-scoped (5)**: `mais_rag_*`, used only by the `mais-rag-*` skills.
 
-Key tiers: `mais_cto` (Challenger/Vicente) | `mais_*_master` (7 Masters, opus) | `mais_*_one/two` (12 Diamonds, sonnet) | `mais_*_worker_*` (14 Emeralds, haiku)
+No hierarchy and no orchestrator agent: the main conversation coordinates and verifies.
 
-See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
+See `.claude/agents/CLAUDE.md` for the routing table and maintenance commands.
 
 ---
 

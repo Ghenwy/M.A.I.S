@@ -36,7 +36,7 @@
     "should_trigger": false
   },
   {
-    "query": "Benchmarkea el agente mais_front_one ejecutando 5 tareas reales y midiendo calidad de output, adherencia a reglas, y token efficiency",
+    "query": "Benchmarkea el agente mais_frontend ejecutando 5 tareas reales y midiendo calidad de output, adherencia a reglas, y token efficiency",
     "should_trigger": false
   }
 ]

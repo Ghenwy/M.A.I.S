@@ -159,7 +159,6 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
     const permFlags = getCliFlags(opts?.permissionMode ?? getDefaultMode());
     const args: string[] = [
       ...permFlags,
-      '--agent', 'mais_cto',
       '--output-format', 'stream-json',
       '--verbose',
       '--print',

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T17:59:31.409Z",
+  "generated": "2026-12-11T19:24:57.295Z",
   "version": "1.0.0",
   "totalSkills": 43,
   "summary": {
@@ -634,8 +634,8 @@
       "name": "mais-council",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
-      "purpose": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests",
+      "description": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en la sesion principal, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
+      "purpose": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en...",
       "useCases": [],
       "capabilities": [
         "multi-dominio. Solo desde la sesion principal."

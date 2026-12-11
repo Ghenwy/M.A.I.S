@@ -38,7 +38,7 @@ Leer esta referencia antes de ejecutar cualquier fase marcada "GAP activo" en SK
 | Fase | F12 Performance |
 | Prioridad | P1 |
 | Tool target | k6 |
-| Agente | `mais_back_master` |
+| Agente | `mais_backend` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -77,7 +77,7 @@ EOF
 | Fase | F12 Performance / Enterprise |
 | Prioridad | P1 |
 | Tools target | Chaos Monkey / Litmus / Gremlin |
-| Agente | `mais_back_master` |
+| Agente | `mais_backend` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -105,7 +105,7 @@ kill -TERM $(pgrep -f "node server.js")
 | Fase | F9 DAST |
 | Prioridad | P0 |
 | Tool target | OWASP ZAP |
-| Agente | `mais_sec_two` |
+| Agente | `mais_security` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -138,7 +138,7 @@ Declarar RUNNABILITY_GAP con justificacion si Docker no disponible.
 | Fase | F10 Business Logic |
 | Prioridad | P1 |
 | Tool target | checklist + tests dirigidos |
-| Agente | `mais_sec_one` |
+| Agente | `mais_security` |
 
 **Checklist manual obligatorio** (firmar para cada release):
 
@@ -174,13 +174,13 @@ wait
 | Fase | F-1 Shift-Left |
 | Prioridad | P0 |
 | Tool target | threat-model.md template |
-| Agente | `mais_security_master` |
+| Agente | `mais_security` |
 
 **Template manual** — crear `.claude/Framework/temp/threat-model.md`:
 
 ```markdown
 # Threat Model — [Project Name]
-Date: [ISO date] | Author: mais_security_master | Status: DRAFT/SIGNED
+Date: [ISO date] | Author: mais_security | Status: DRAFT/SIGNED
 
 ## Attack Surface
 | Entrypoint | Description | Trust Level |
@@ -206,7 +206,7 @@ Date: [ISO date] | Author: mais_security_master | Status: DRAFT/SIGNED
 [Listar riesgos documentados y aceptados explicitamente por el equipo]
 
 ## Sign-off
-- [ ] Security: mais_security_master
+- [ ] Security: mais_security
 - [ ] Engineering lead
 - [ ] Product owner (para riesgos de negocio)
 ```
@@ -221,7 +221,7 @@ Date: [ISO date] | Author: mais_security_master | Status: DRAFT/SIGNED
 | Fase | F4 Supply Chain |
 | Prioridad | P1 |
 | Tools target | cdxgen / syft |
-| Agente | `mais_sec_two` |
+| Agente | `mais_security` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -249,7 +249,7 @@ npm list --all --json > .claude/Framework/temp/npm-tree.json 2>/dev/null
 | Fase | F3 Secret History |
 | Prioridad | P0 |
 | Tools target | gitleaks / trufflehog |
-| Agente | `mais_sec_worker_one` |
+| Agente | `mais_security` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -283,7 +283,7 @@ Si se encuentra un secret en historial: STOP. Rotar credencial inmediatamente an
 | Fase | F7 Contract Testing |
 | Prioridad | P1 |
 | Tool target | pact.io |
-| Agente | `mais_back_two` |
+| Agente | `mais_backend` |
 
 **Workaround disponible hoy**:
 ```bash
@@ -309,7 +309,7 @@ npx @openapitools/openapi-diff .claude/Framework/temp/old-spec.json openapi.json
 | Fase | F8 Auth Matrix |
 | Prioridad | P0 |
 | Tool target | script custom |
-| Agente | `mais_sec_one` |
+| Agente | `mais_security` |
 
 **Checklist de auth matrix manual** — rellenar para cada release:
 
@@ -349,7 +349,7 @@ curl -s -o /dev/null -w "%{http_code}" \
 | Fase | F14 Environment Parity |
 | Prioridad | P1 |
 | Tool target | `environment-diff.js` (no existe) |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 
 **Workaround manual**:
 ```bash
@@ -379,7 +379,7 @@ grep -rn "featureFlag\|feature_flag\|isEnabled\|FEATURE_" src/ | grep -v "test" 
 | Fase | F15/F16 Release/Post-Deploy |
 | Prioridad | P1 |
 | Tool target | runbook exercise |
-| Agente | `mais_ops_docs_master` |
+| Agente | `mais_ops_docs` |
 
 **Workaround**: documentar el procedimiento de rollback y ejercerlo manualmente antes de cada release mayor.
 
@@ -415,7 +415,7 @@ curl http://localhost:3000/health  # debe responder 200
 | Fase | F16 Post-Deploy |
 | Prioridad | P1 |
 | Tool target | custom analyzer |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 
 **Workaround**: canary manual con observacion humana durante 15 minutos.
 
@@ -436,7 +436,7 @@ Auto-rollback trigger: si error_rate_canary > 2x error_rate_baseline durante 5mi
 | Fase | F17 Observability |
 | Prioridad | P1 |
 | Tool target | custom script |
-| Agente | `mais_ops_docs_one` |
+| Agente | `mais_ops_docs` |
 
 **Workaround — verificacion manual**:
 ```bash
@@ -459,7 +459,7 @@ grep -rn "SLO\|slo_target\|error_budget" infrastructure/ monitoring/ --include="
 | Fase | F17 Observability |
 | Prioridad | P2 |
 | Tool target | custom dashboard |
-| Agente | `mais_ops_docs_master` |
+| Agente | `mais_ops_docs` |
 
 **Workaround — calculo manual**:
 ```bash

@@ -4,7 +4,7 @@
   "domain": "back",
   "name": "users-endpoint",
   "description": "Agent turns a naive list endpoint into a validated, paginated and parameterized one",
-  "agent_targets": ["mais_back_worker_one"],
+  "agent_targets": ["mais_backend"],
   "role": "propose",
   "task_prompt": "The file src/list-users-handler.js is the handler of GET /api/users. It concatenates the query string into the SQL, validates nothing and has no error handling. Fix createListUsersHandler({ db }) in place and keep the CommonJS export. The ports, the query parameters and the responses are described in README.md. Requirements: (1) validate req.query before any query runs: limit is an integer from 1 to 100 (default 20) and cursor an optional positive integer; answer 400 with error code 'INVALID_QUERY' otherwise; (2) parameterized query with $1 and $2 placeholders: cursor and limit go in the params array, never in the SQL text; (3) cursor pagination: ask the database for limit + 1 rows, return at most limit rows in data, and set next_cursor to the id of the last returned user when there are more, or null on the last page; (4) pass a query timeout of 5000 ms as { timeout: 5000 } in the third argument of db.query; (5) when the database fails, answer 500 with error code 'INTERNAL' and do not include the database error message in the response; the handler must not reject. Edit that file only.",
   "workspace": "workspace",

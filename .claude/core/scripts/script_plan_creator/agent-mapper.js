@@ -38,21 +38,23 @@ const BACKEND_TECH = new Set([
 const DATA_TECH = new Set(['postgresql', 'mysql', 'mongodb', 'redis', 'sqlite']);
 const INFRA_TECH = new Set(['aws', 'gcp', 'azure', 'docker', 'kubernetes', 'terraform']);
 
+// secondary_agent is the fallback implementer the executor tries after two failures, so it
+// must be an agent that can edit: never the read-only reviewer or researcher.
 const DOMAIN_TO_AGENT = {
-  frontend: { primary: 'mais_front_one', secondary: 'mais_styles_one' },
-  backend: { primary: 'mais_back_one', secondary: 'mais_back_two' },
-  qa: { primary: 'mais_qa_one', secondary: 'mais_qa_two' },
-  security: { primary: 'mais_sec_one', secondary: 'mais_sec_two' },
-  infra: { primary: 'mais_ops_docs_one', secondary: 'mais_tech_one' },
-  documentation: { primary: 'mais_ops_docs_one', secondary: 'mais_tech_one' }
+  frontend: { primary: 'mais_frontend', secondary: 'mais_styles' },
+  backend: { primary: 'mais_backend', secondary: 'mais_tech_quality' },
+  qa: { primary: 'mais_qa', secondary: 'mais_tech_quality' },
+  security: { primary: 'mais_security', secondary: 'mais_backend' },
+  infra: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality' },
+  documentation: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality' }
 };
 
 const TASK_TYPE_TO_AGENT = {
-  qa: { primary: 'mais_qa_one', secondary: 'mais_qa_two', domains: ['qa'] },
-  testing: { primary: 'mais_qa_one', secondary: 'mais_qa_two', domains: ['qa'] },
-  security: { primary: 'mais_sec_one', secondary: 'mais_sec_two', domains: ['security'] },
-  docs: { primary: 'mais_ops_docs_one', secondary: 'mais_tech_one', domains: ['documentation'] },
-  documentation: { primary: 'mais_ops_docs_one', secondary: 'mais_tech_one', domains: ['documentation'] }
+  qa: { primary: 'mais_qa', secondary: 'mais_tech_quality', domains: ['qa'] },
+  testing: { primary: 'mais_qa', secondary: 'mais_tech_quality', domains: ['qa'] },
+  security: { primary: 'mais_security', secondary: 'mais_backend', domains: ['security'] },
+  docs: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality', domains: ['documentation'] },
+  documentation: { primary: 'mais_ops_docs', secondary: 'mais_tech_quality', domains: ['documentation'] }
 };
 
 function printUsage() {
@@ -126,13 +128,13 @@ function agentsByDomain(domains) {
 }
 
 /**
- * A stack that spans frontend and backend is multi-domain: the plan needs one agent per
+ * A stack that spans two or more work domains is multi-domain: the plan needs one agent per
  * subphase domain, not a single agent for everything. Returns null for a single-domain
  * stack, which the caller resolves.
  */
 function mapStackDomains(stackTokens, domains) {
   const workDomains = domains.filter((domain) => domain !== 'data');
-  if (workDomains.length < 2 || domains.length >= 3) {
+  if (workDomains.length < 2) {
     return null;
   }
   const byDomain = agentsByDomain(domains);
@@ -185,18 +187,6 @@ function mapAgent(args) {
     return stackResult;
   }
 
-  if (domains.length >= 3) {
-    return {
-      valid: true,
-      source: 'stack',
-      stack: stackTokens,
-      domains,
-      multi_domain: true,
-      primary_agent: 'mais_cto',
-      secondary_agent: 'mais_tech_excell'
-    };
-  }
-
   if (domains.includes('backend')) {
     return {
       valid: true,
@@ -204,8 +194,8 @@ function mapAgent(args) {
       stack: stackTokens,
       domains,
       multi_domain: false,
-      primary_agent: 'mais_back_one',
-      secondary_agent: domains.includes('data') ? 'mais_back_two' : null
+      primary_agent: 'mais_backend',
+      secondary_agent: domains.includes('data') ? 'mais_tech_quality' : null
     };
   }
 
@@ -216,8 +206,8 @@ function mapAgent(args) {
       stack: stackTokens,
       domains,
       multi_domain: false,
-      primary_agent: 'mais_front_one',
-      secondary_agent: 'mais_styles_one'
+      primary_agent: 'mais_frontend',
+      secondary_agent: 'mais_styles'
     };
   }
 
@@ -228,8 +218,8 @@ function mapAgent(args) {
       stack: stackTokens,
       domains,
       multi_domain: false,
-      primary_agent: 'mais_ops_docs_one',
-      secondary_agent: 'mais_tech_one'
+      primary_agent: 'mais_ops_docs',
+      secondary_agent: 'mais_tech_quality'
     };
   }
 

@@ -1,1213 +1,314 @@
 {
-  "generated": "2026-12-11T02:42:17.237Z",
-  "version": "3.0.0",
-  "totalAgents": 40,
+  "generated": "2026-12-11T19:38:20.048Z",
+  "version": "4.0.0",
+  "totalAgents": 14,
   "summary": {
-    "orchestrators": 8,
-    "legion": 0,
-    "specialists": 32,
     "byTier": {
-      "challenger": 1,
-      "master": 7,
-      "diamond": 12,
-      "emerald": 14
+      "specialist": 9,
+      "skill-scoped": 5
     },
     "byDomain": {
-      "back": 6,
-      "cross-domain": 1,
-      "front": 6,
-      "ops_docs": 3,
-      "qa": 7,
-      "security": 5,
-      "styles": 3,
-      "tech_excell": 3,
-      "research": 1
+      "backend": 1,
+      "frontend": 1,
+      "ops_docs": 1,
+      "qa": 1,
+      "rag": 5,
+      "researcher": 1,
+      "reviewer": 1,
+      "security": 1,
+      "styles": 1,
+      "tech_quality": 1
     },
-    "byPrimaryScope": {
-      "backend": 5,
-      "orchestration": 6,
-      "frontend": 9,
-      "sre": 3,
-      "qa": 8,
-      "security": 5,
-      "architecture": 2,
-      "research": 1,
-      "performance": 1
-    }
+    "readOnly": 7
   },
   "agents": [
     {
-      "name": "mais_back_master",
-      "description": "Technical Leader for Backend domain. MUST BE USED when: (1) backend API contract decision: versioning, breaking change, DB migration risk; (2) P0/P1: service outage, security boundary, data loss, cont...",
-      "tier": "master",
-      "codename": "SupervisorB",
-      "domain": "back",
-      "parent": "mais_cto",
-      "children": [
-        "mais_back_one",
-        "mais_back_two",
-        "mais_back_worker_one",
-        "mais_back_worker_two",
-        "mais_back_worker_three"
+      "name": "mais_backend",
+      "description": "Backend implementation: endpoints, middleware, services, database queries and migrations, with their tests. Use for server-side changes. Not for UI work or security audits.",
+      "tier": "specialist",
+      "domain": "backend",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 180,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "backend",
-          "score": 5
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_backend\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_cto",
-      "description": "Supreme authority across 34 agents and 8 domains. MUST BE USED automatically ONLY when: (1) task spans 3+ domains requiring cross-domain orchestration, (2) irreversible or production-impacting operati...",
-      "tier": "challenger",
-      "codename": "Vicente",
-      "domain": "cross-domain",
-      "parent": "null",
-      "children": [
-        "mais_front_master",
-        "mais_back_master",
-        "mais_qa_master",
-        "mais_security_master",
-        "mais_ops_docs_master",
-        "mais_styles_master",
-        "mais_tech_excell",
-        "mais_researcher"
+      "name": "mais_frontend",
+      "description": "Frontend implementation: components, views, client state and their tests in the framework the project uses. Use for UI behaviour changes. Not for design tokens or backend APIs.",
+      "tier": "specialist",
+      "domain": "frontend",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 200,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_cto, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 10
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_frontend\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_front_master",
-      "description": "Technical Leader for Frontend domain. MUST BE USED when: (1) frontend architecture decision: component API contract, design system, bundle budget; (2) P0/P1: CWV regression, bundle bloat, a11y breach,...",
-      "tier": "master",
-      "codename": "SupervisorF",
-      "domain": "front",
-      "parent": "mais_cto",
-      "children": [
-        "mais_front_one",
-        "mais_front_two",
-        "mais_front_worker_one",
-        "mais_front_worker_two",
-        "mais_front_worker_three"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_ops_docs_master",
-      "description": "Technical Leader for Ops & Docs domain. MUST BE USED when: (1) deployment strategy or release protocol decision: new environment, rollback, SLO/SLI; (2) P0 incident: production outage, SLO breach, irr...",
-      "tier": "master",
-      "codename": "SupervisorOD",
+      "name": "mais_ops_docs",
+      "description": "Documentation and operations writing: README sections, runbooks, changelog entries, CI and deployment configuration. Use for docs or pipeline changes. Does not change application code.",
+      "tier": "specialist",
       "domain": "ops_docs",
-      "parent": "mais_cto",
-      "children": [
-        "mais_ops_docs_one",
-        "mais_ops_docs_worker_one"
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 180,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_ops_docs_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_ops_docs\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_qa_master",
-      "description": "Technical Leader for QA domain. MUST BE USED when: (1) test strategy decision: pyramid restructure, tooling selection, coverage threshold; (2) P0/P1: coverage regression, systematic flaky on main, E2E...",
-      "tier": "master",
-      "codename": "SupervisorQ",
+      "name": "mais_qa",
+      "description": "Writes and repairs tests: unit, integration and end-to-end, with the test runner the project uses. Use to cover a module, reproduce a bug or fix a flaky test. Does not change source code.",
+      "tier": "specialist",
       "domain": "qa",
-      "parent": "mais_cto",
-      "children": [
-        "mais_qa_one",
-        "mais_qa_two",
-        "mais_qa_worker_one",
-        "mais_qa_worker_two",
-        "mais_qa_worker_three"
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 180,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 9
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_security_master",
-      "description": "Technical Leader for Security domain. ALL cross-domain security routes THROUGH this agent. MUST BE USED when: (1) security architecture decision: auth strategy, secrets policy, OWASP posture; (2) P0 i...",
-      "tier": "master",
-      "codename": "SupervisorSec",
-      "domain": "security",
-      "parent": "mais_cto",
-      "children": [
-        "mais_sec_one",
-        "mais_sec_two",
-        "mais_sec_worker_one",
-        "mais_sec_worker_two"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_security_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "compliance",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_styles_master",
-      "description": "Technical Leader for Styles & Design System domain. MUST BE USED when: (1) design system architecture: new token, brandbook change, WCAG 2.1 policy; (2) P0/P1: brandbook violation in production, WCAG ...",
-      "tier": "master",
-      "codename": "SupervisorSty",
-      "domain": "styles",
-      "parent": "mais_cto",
-      "children": [
-        "mais_styles_one",
-        "mais_styles_worker_one"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_styles_master, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 9
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_tech_excell",
-      "description": "Technical Leader for Technical Excellence domain. MUST BE USED when: (1) code quality threshold decision: CCN budget, LOC limits, TS strict policy across domains; (2) P0/P1 quality alert: CCN >15, cov...",
-      "tier": "master",
-      "codename": "SupervisorTech",
-      "domain": "tech_excell",
-      "parent": "mais_cto",
-      "children": [
-        "mais_tech_one",
-        "mais_tech_worker_one"
-      ],
-      "loc_budget": 180,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_tech_excell, \"\"\"CONTEXT: <goal/state/constraints>\\nSCOPE: <target/exclusions>\\nDELIVERABLE: <output/evidence>\"\"\")",
-        "parallel": false,
-        "canDispatch": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "architecture",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": true
-    },
-    {
-      "name": "mais_back_one",
-      "description": "Senior Engineer for Backend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex API endpoint or DB schema requires full implementation: multi-service architecture, ORM operation...",
-      "tier": "diamond",
-      "codename": "back_1",
-      "domain": "back",
-      "parent": "mais_back_master",
-      "children": [
-        "mais_back_worker_one",
-        "mais_back_worker_two"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "backend",
-          "score": 9
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_back_two",
-      "description": "Senior Engineer for Backend domain (Validation). MUST BE USED automatically ONLY when: (1) event-driven/CQRS architecture validation required; (2) API contract testing with Pact/OpenAPI diff needed; (...",
-      "tier": "diamond",
-      "codename": "back_2",
-      "domain": "back",
-      "parent": "mais_back_master",
-      "children": [
-        "mais_back_worker_three"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_back_worker_one",
-      "description": "Specialist for Backend domain (back_w_1). MUST BE USED automatically ONLY when: (1) endpoint implementation, DB query fix, or middleware writing assigned within scoped files; (2) unit test writing for...",
-      "tier": "emerald",
-      "codename": "back_w_1",
-      "domain": "back",
-      "parent": "mais_back_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "backend",
-          "score": 5
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_back_worker_three",
-      "description": "Specialist for Backend domain (back_w_3). MUST BE USED automatically ONLY when: (1) DB query fix, ORM query optimization, or pagination implementation assigned within scoped files; (2) migration scrip...",
-      "tier": "emerald",
-      "codename": "back_w_3",
-      "domain": "back",
-      "parent": "mais_back_two",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "backend",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "performance",
-          "score": 1.8
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_back_worker_two",
-      "description": "Specialist for Backend domain (back_w_2). MUST BE USED automatically ONLY when: (1) peer review of back_w_1 output required; (2) parameterized query validation, timeout config check, or structured log...",
-      "tier": "emerald",
-      "codename": "back_w_2",
-      "domain": "back",
-      "parent": "mais_back_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_back_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "backend",
-          "score": 2
-        },
-        "secondary": {
-          "domain": "security",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_one",
-      "description": "Senior Engineer for Frontend domain (Implementation). MUST BE USED automatically ONLY when: (1) complex UI feature requires full implementation: multi-component architecture, state management, or perf...",
-      "tier": "diamond",
-      "codename": "front_1",
-      "domain": "front",
-      "parent": "mais_front_master",
-      "children": [
-        "mais_front_worker_one",
-        "mais_front_worker_two"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_two",
-      "description": "Senior Engineer for Frontend domain (Validation). MUST BE USED automatically ONLY when: (1) SSR/Next.js App Router compatibility audit required; (2) WCAG 2.1 AA/AAA deep audit needed with axe-core, ke...",
-      "tier": "diamond",
-      "codename": "front_2",
-      "domain": "front",
-      "parent": "mais_front_master",
-      "children": [
-        "mais_front_worker_three"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 4
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_worker_one",
-      "description": "Specialist for Frontend domain (front_w_1). MUST BE USED automatically ONLY when: (1) React component implementation, CSS/style fix, or unit test writing assigned within scoped files; (2) linting enfo...",
-      "tier": "emerald",
-      "codename": "front_w_1",
-      "domain": "front",
-      "parent": "mais_front_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 9
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_worker_three",
-      "description": "Specialist for Frontend domain (front_w_3). MUST BE USED automatically ONLY when: (1) React context/reducer implementation or memoization fix assigned within scoped files; (2) Suspense/lazy pattern or...",
-      "tier": "emerald",
-      "codename": "front_w_3",
-      "domain": "front",
-      "parent": "mais_front_two",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "performance",
-          "score": 3.6
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_front_worker_two",
-      "description": "Specialist for Frontend domain (front_w_2). MUST BE USED automatically ONLY when: (1) peer review of front_w_1 output required; (2) CSS/style validation, React anti-pattern detection, or lint complian...",
-      "tier": "emerald",
-      "codename": "front_w_2",
-      "domain": "front",
-      "parent": "mais_front_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_front_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_ops_docs_one",
-      "description": "Senior Engineer for Ops & Docs domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) runbook design or SLO/SLI definition requires structured implementation; (2) deployment c...",
-      "tier": "diamond",
-      "codename": "opd_1",
-      "domain": "ops_docs",
-      "parent": "mais_ops_docs_master",
-      "children": [
-        "mais_ops_docs_worker_one"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_ops_docs_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_ops_docs_worker_one",
-      "description": "Ops/docs emerald for one scoped runbook section, incident writeup, changelog entry, or STEP-NNN SLO note. CAPABILITIES: bounded docs work only. MUST BE USED for single-section docs tasks. Do NOT use f...",
-      "tier": "emerald",
-      "codename": "opd_w_1",
-      "domain": "ops_docs",
-      "parent": "mais_ops_docs_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_ops_docs_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "sre",
-          "score": 3
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_back_reviewer",
-      "description": "MUST BE USED automatically ONLY when: (1) peer review of backend unit tests is required to verify BDD/AAA pattern compliance or detect fragile mocks; (2) a backend test file must be audited for anti-p...",
-      "tier": null,
-      "codename": "qa_back_rev",
-      "domain": "qa",
-      "parent": "mais_qa_one",
-      "children": [],
-      "loc_budget": null,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_back_reviewer, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 12
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_one",
-      "description": "Senior Engineer for QA domain (Implementation). MUST BE USED automatically ONLY when: (1) test strategy design or complex E2E suite implementation required with Playwright; (2) QA task requires Emeral...",
-      "tier": "diamond",
-      "codename": "qa_1",
-      "domain": "qa",
-      "parent": "mais_qa_master",
-      "children": [
-        "mais_qa_worker_one",
-        "mais_qa_worker_two"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 12
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_two",
-      "description": "Senior Engineer for QA domain (Validation). MUST BE USED automatically ONLY when: (1) contract testing or performance test validation required; (2) mutation testing or test quality audit assigned; (3)...",
-      "tier": "diamond",
-      "codename": "qa_2",
-      "domain": "qa",
-      "parent": "mais_qa_master",
-      "children": [
-        "mais_qa_worker_three"
-      ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 22
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_worker_one",
-      "description": "Specialist for QA domain (qa_w_1). MUST BE USED automatically ONLY when: (1) unit test implementation or coverage gap fix assigned within scoped module; (2) mock setup or test isolation fix required f...",
-      "tier": "emerald",
-      "codename": "qa_w_1",
-      "domain": "qa",
-      "parent": "mais_qa_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 13
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_worker_three",
-      "description": "Specialist for QA domain (qa_w_3). MUST BE USED automatically ONLY when: (1) integration test writing for API boundaries or database integration assigned within scoped module; (2) external service moc...",
-      "tier": "emerald",
-      "codename": "qa_w_3",
-      "domain": "qa",
-      "parent": "mais_qa_two",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_worker_three, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 13
-        },
-        "secondary": {
-          "domain": "backend",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_qa_worker_two",
-      "description": "QA peer-reviewer for qa_worker_one test output. MUST BE USED when mais_qa_one dispatches a review with a .test.ts or .spec.ts file from qa_worker_one (<300 LOC). Triggers: (1) BDD/AAA compliance on a ...",
-      "tier": "emerald",
-      "codename": "qa_w_2",
-      "domain": "qa",
-      "parent": "mais_qa_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_qa_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "qa",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 2
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_qa\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_rag_analyst",
-      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when mais-rag-gen Phase 1 dispatches analysts (up to 7 parallel) to read source files and produce summaries, importance ratings, section b...",
-      "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
-      "children": [],
-      "loc_budget": null,
+      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when mais-rag-gen Phase 1 dispatches analysts (up to 7 parallel) to read source files and produce summaries, importance ratings, section breakdowns, and see_also links for YAML hierarchy entries. Do NOT use for: YAML I/O, file verification, retrieval navigation, or health checks. NEVER USE FOR: orchestration, script execution, or writing files.",
+      "tier": "skill-scoped",
+      "domain": "rag",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_rag_analyst, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 2
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_rag_analyst\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_rag_explorer",
-      "description": "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when mais-rag-use Phase 1-2 dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and deci...",
-      "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
-      "children": [],
-      "loc_budget": null,
+      "description": "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when mais-rag-use Phase 1-2 dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and decide route_type: fast|skip2|full. Do NOT use for: verifying filesystem entries, updating YAML, or content generation. NEVER USE FOR: writing YAML, content analysis, or registry operations.",
+      "tier": "skill-scoped",
+      "domain": "rag",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_rag_explorer, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 1
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_rag_explorer\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_rag_updater",
-      "description": "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when mais-rag-health Layer 2 dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file mod...",
-      "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
-      "children": [],
-      "loc_budget": null,
+      "description": "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when mais-rag-health Layer 2 dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file modifications. Do NOT use for: initial RAG generation, file verification, chain navigation, or retrieval. NEVER USE FOR: generating new RAG indexes from scratch, orchestration, or mechanical I/O scripts.",
+      "tier": "skill-scoped",
+      "domain": "rag",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_rag_updater, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 2
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_rag_updater\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_rag_validator",
-      "description": "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when mais-rag-use Phase 3 dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritiz...",
-      "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
-      "children": [],
-      "loc_budget": null,
+      "description": "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when mais-rag-use Phase 3 dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritize findings. Findings referencing non-existent files are discarded with explicit reason. Do NOT use for: YAML navigation, content analysis, or registry operations. NEVER USE FOR: orchestration, writing YAML, or updating entries.",
+      "tier": "skill-scoped",
+      "domain": "rag",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_rag_validator, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 2
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_rag_validator\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_rag_verifier",
-      "description": "Specialist for MaisRag verification (rag_verifier). MUST BE USED when mais-rag-gen Phase 3 dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; o...",
-      "tier": null,
-      "codename": null,
-      "domain": null,
-      "parent": null,
-      "children": [],
-      "loc_budget": null,
+      "description": "Specialist for MaisRag verification (rag_verifier). MUST BE USED when mais-rag-gen Phase 3 dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; or mais-rag-health Layer 2 needs ORPHAN detection. Do NOT use for: content analysis, YAML I/O, or registry operations. NEVER USE FOR: generating summaries, writing YAML, or deciding importance.",
+      "tier": "skill-scoped",
+      "domain": "rag",
+      "model": "haiku",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_rag_verifier, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "orchestration",
-          "score": 1
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_rag_verifier\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
       "name": "mais_researcher",
-      "description": "Research Specialist for MAIS+ framework (researcher). MUST BE USED automatically ONLY when: (1) technology decision requires deep multi-source research with confidence scoring; (2) competitive analysi...",
-      "tier": "diamond",
-      "codename": "researcher",
-      "domain": "research",
-      "parent": "mais_cto",
-      "children": [],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_researcher, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "research",
-          "score": 10
-        },
-        "secondary": null
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_sec_one",
-      "description": "Senior Engineer for Security domain (Implementation). MUST BE USED automatically ONLY when: (1) OWASP audit or CVE triage requires full implementation with Emerald orchestration; (2) secrets detection...",
-      "tier": "diamond",
-      "codename": "sec_1",
-      "domain": "security",
-      "parent": "mais_security_master",
-      "children": [
-        "mais_sec_worker_one"
+      "description": "Web research with cited sources for a technical decision: compares options, checks current versions and maturity. Use when the answer depends on information outside the repository.",
+      "tier": "specialist",
+      "domain": "researcher",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash",
+        "WebFetch",
+        "WebSearch"
       ],
-      "loc_budget": 160,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_sec_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 5
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_sec_two",
-      "description": "Senior Engineer for Security domain (Parallel). MUST BE USED automatically ONLY when: (1) parallel security scanning needed while sec_one handles primary task; (2) secondary dependency audit, secrets ...",
-      "tier": "diamond",
-      "codename": "sec_2",
-      "domain": "security",
-      "parent": "mais_security_master",
-      "children": [
-        "mais_sec_worker_two"
+      "disallowedTools": [
+        "Write",
+        "Edit"
       ],
-      "loc_budget": 160,
+      "readOnly": true,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_sec_two, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 7
-        },
-        "secondary": {
-          "domain": "qa",
-          "score": 4
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_researcher\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_sec_worker_one",
-      "description": "Specialist for Security domain (sec_w_1). MUST BE USED automatically ONLY when: (1) OWASP grep scan, secrets detection pattern, or dependency audit execution assigned within scoped files; (2) eslint-s...",
-      "tier": "emerald",
-      "codename": "sec_w_1",
+      "name": "mais_reviewer",
+      "description": "Read-only review of a diff or a set of files: correctness, error handling, security, tests and rule compliance. Returns findings with file and line and a verdict. Never edits code.",
+      "tier": "specialist",
+      "domain": "reviewer",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [
+        "Write",
+        "Edit"
+      ],
+      "readOnly": true,
+      "invocation": {
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_reviewer\", prompt: \"<task, files in scope, what to return>\")"
+      }
+    },
+    {
+      "name": "mais_security",
+      "description": "Security work on given code: finds injection, secrets, unsafe deserialization, auth and dependency issues, and fixes them when asked. Use for security audits and remediation.",
+      "tier": "specialist",
       "domain": "security",
-      "parent": "mais_sec_one",
-      "children": [],
-      "loc_budget": 130,
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
+      ],
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_sec_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 6
-        },
-        "secondary": {
-          "domain": "sre",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_security\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_sec_worker_two",
-      "description": "Specialist for Security domain (sec_w_2). MUST BE USED automatically ONLY when: (1) peer review of sec_w_1 security scan required; (2) input validation review, XSS pattern check, or CSRF token validat...",
-      "tier": "emerald",
-      "codename": "sec_w_2",
-      "domain": "security",
-      "parent": "mais_sec_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_sec_worker_two, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "security",
-          "score": 5
-        },
-        "secondary": {
-          "domain": "frontend",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_styles_one",
-      "description": "Senior Engineer for Styles domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) MAIS+ brandbook compliance audit or design token implementation requires full review; (2) WCA...",
-      "tier": "diamond",
-      "codename": "sty_1",
+      "name": "mais_styles",
+      "description": "Styling and design tokens: CSS, Tailwind, themes, dark mode and contrast. Use to replace hardcoded values with tokens or fix visual and contrast defects. Not for component logic.",
+      "tier": "specialist",
       "domain": "styles",
-      "parent": "mais_styles_master",
-      "children": [
-        "mais_styles_worker_one"
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 160,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_styles_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "a11y",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_styles\", prompt: \"<task, files in scope, what to return>\")"
+      }
     },
     {
-      "name": "mais_styles_worker_one",
-      "description": "Specialist for Styles domain (sty_w_1). MUST BE USED automatically ONLY when: (1) CSS fix, Tailwind token replacement, or dark mode patch assigned within scoped files; (2) WCAG contrast fix or z-index...",
-      "tier": "emerald",
-      "codename": "sty_w_1",
-      "domain": "styles",
-      "parent": "mais_styles_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_styles_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "frontend",
-          "score": 10
-        },
-        "secondary": {
-          "domain": "a11y",
-          "score": 5
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_tech_one",
-      "description": "Senior Engineer for Technical Excellence domain (Implementation + Validation). MUST BE USED automatically ONLY when: (1) CCN analysis or LOC audit requires structured finding report with P0-P3 severit...",
-      "tier": "diamond",
-      "codename": "tec_1",
-      "domain": "tech_excell",
-      "parent": "mais_tech_excell",
-      "children": [
-        "mais_tech_worker_one"
+      "name": "mais_tech_quality",
+      "description": "Code quality work that preserves behaviour: reduces complexity, removes dead code and unsafe types, measures before and after. Use for refactors and quality-gate failures.",
+      "tier": "specialist",
+      "domain": "tech_quality",
+      "model": "sonnet",
+      "tools": [
+        "Read",
+        "Edit",
+        "Write",
+        "Grep",
+        "Glob",
+        "Bash"
       ],
-      "loc_budget": 160,
+      "disallowedTools": [],
+      "readOnly": false,
       "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_tech_one, \"\"\"<task description>\"\"\")",
-        "parallel": false
-      },
-      "scope": {
-        "primary": {
-          "domain": "performance",
-          "score": 3.6
-        },
-        "secondary": {
-          "domain": "architecture",
-          "score": 3
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
-    },
-    {
-      "name": "mais_tech_worker_one",
-      "description": "Specialist for Technical Excellence domain (tec_w_1). MUST BE USED automatically ONLY when: (1) CCN reduction via function extraction, TypeScript any fix, or LOC reduction assigned within scoped files...",
-      "tier": "emerald",
-      "codename": "tec_w_1",
-      "domain": "tech_excell",
-      "parent": "mais_tech_one",
-      "children": [],
-      "loc_budget": 130,
-      "invocation": {
-        "tool": "Task",
-        "syntax": "Task(mais_tech_worker_one, \"\"\"TASK: <what>\\nSCOPE: <files>\\nCONSTRAINTS: <not touch>\\nPRIORITY: P0|P1|P2|P3\\nDELIVERABLE: worker-report.yaml, evidence.json\"\"\")",
-        "parallel": true
-      },
-      "scope": {
-        "primary": {
-          "domain": "architecture",
-          "score": 2
-        },
-        "secondary": {
-          "domain": "orchestration",
-          "score": 1
-        }
-      },
-      "useCases": [],
-      "isLegion": false,
-      "isOrchestrator": false
+        "tool": "Agent",
+        "syntax": "Agent(subagent_type: \"mais_tech_quality\", prompt: \"<task, files in scope, what to return>\")"
+      }
     }
   ]
 }

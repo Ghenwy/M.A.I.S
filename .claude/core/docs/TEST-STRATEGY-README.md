@@ -224,9 +224,9 @@ Apply fix without forbidden patterns
 
 ### Escalation
 ```
-Diagnosis > 30 min → mais_qa_one
-Affects > 3 tests → mais_qa_two
-Critical path → mais_qa_master
+Diagnosis > 30 min → mais_qa
+Affects > 3 tests → mais_qa
+Critical path → mais_qa
 ```
 
 See `.claude/core/playBooks/flaky-test-remediation.md` for full protocol.
@@ -407,7 +407,7 @@ Action:
 
 ### QA Rules
 - QA testing rules: `.claude/rules/QA_testing.md`
-- Integration test rules: `mais_qa_worker_three.md` (AP-QA-INT-001 through 009)
+- Integration test rules: `mais_qa.md` (AP-QA-INT-001 through 009)
 
 ---
 
@@ -454,11 +454,11 @@ Before marking test strategy COMPLETE, verify:
 
 | Scenario | Owner | Escalate To |
 |----------|-------|-------------|
-| Test strategy design | mais_qa_two | mais_qa_master |
-| Single integration test writing | mais_qa_worker_three | mais_qa_one (if flaky) |
-| CI/CD configuration | mais_ops_docs | mais_cto (if structural change) |
-| Flaky test diagnosis (> 30 min) | mais_qa_worker_three | mais_qa_one |
-| Architecture change (affects > 3 tests) | mais_qa_one | mais_qa_master |
+| Test strategy design | mais_qa | mais_qa |
+| Single integration test writing | mais_qa | mais_qa (if flaky) |
+| CI/CD configuration | mais_ops_docs | the user (if structural change) |
+| Flaky test diagnosis (> 30 min) | mais_qa | mais_qa |
+| Architecture change (affects > 3 tests) | mais_qa | mais_qa |
 
 ---
 

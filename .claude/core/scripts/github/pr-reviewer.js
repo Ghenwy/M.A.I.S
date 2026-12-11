@@ -94,38 +94,21 @@ function countSecuritySensitiveFiles(files) {
 }
 
 /**
- * Select the appropriate MAIS+ agent based on detected domains.
+ * Select the agent that reviews a pull request.
  *
- * Rules:
- *   1 domain                              -> mais_${domain}_one
- *   2 domains                             -> mais_back_master or mais_front_master
- *   3+ domains OR security-sensitive >2   -> mais_cto
- *   default                               -> mais_back_one
+ * A pull request is reviewed by the read-only reviewer whatever domains it touches;
+ * one with more security-sensitive files than the threshold goes to the security agent.
  *
  * @param {string[]} domains
  * @param {number} [securityFileCount=0]
  * @returns {string}
  */
 function selectAgent(domains, securityFileCount) {
-  if (!Array.isArray(domains)) return 'mais_back_one';
-
   const secCount = (typeof securityFileCount === 'number') ? securityFileCount : 0;
-
-  if (domains.length === 0) return 'mais_back_one';
-
-  if (domains.length >= 3 || secCount > SECURITY_SENSITIVE_THRESHOLD) {
-    return 'mais_cto';
+  if (secCount > SECURITY_SENSITIVE_THRESHOLD) {
+    return 'mais_security';
   }
-
-  if (domains.length === 1) {
-    return 'mais_' + domains[0] + '_one';
-  }
-
-  // 2 domains: pick the more specific master
-  if (domains.indexOf('backend') !== -1) return 'mais_back_master';
-  if (domains.indexOf('frontend') !== -1) return 'mais_front_master';
-
-  return 'mais_back_master';
+  return 'mais_reviewer';
 }
 
 /**
