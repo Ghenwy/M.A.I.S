@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T01:06:07.770Z",
-  "checksum": "aeeae74e7e94af245a2afb30f9ce66717237b3e3a422e9993d23fd71e0f74cc0",
+  "generated_at": "2026-12-11T01:26:45.375Z",
+  "checksum": "52611e6fcbdbc962f894854d3e8d89a74bfd0ac85260424efbf15400b6ecba37",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T01:06:07.761Z",
+    "updated_at": "2026-12-11T01:26:45.370Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -602,7 +602,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/README.md",
           ".claude/commands/tui.md",
           "CLAUDE.md"
         ],
@@ -615,7 +614,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/README.md",
           ".claude/commands/tui.md",
           ".claude/core/test/dashboard/dashboard.test.js",
           "CLAUDE.md"
@@ -1456,7 +1454,7 @@
           ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
@@ -1538,7 +1536,7 @@
           ".claude/core/scripts/hardening/agent-grader.js",
           ".claude/core/scripts/hardening/grade-report-bridge.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/agent-grader.js",
@@ -2678,11 +2676,9 @@
           ".claude/agents/front_master_ext.md",
           ".claude/agents/shared/memory-save.md",
           ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_council.md",
           ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md",
           ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
@@ -2703,11 +2699,9 @@
           ".claude/agents/front_master_ext.md",
           ".claude/agents/shared/memory-save.md",
           ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_council.md",
           ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md",
           ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
@@ -3100,7 +3094,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_plan_mode.md",
           ".claude/core/scripts/plan-mode/exit-plan-mode.js"
         ],
         "tests": [
@@ -3111,9 +3104,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/plan-mode/exit-plan-mode.js"
         ],
@@ -3126,9 +3117,7 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "consumers": [],
         "tests": [
           ".claude/core/test/hardening/claudeignore-generator.test.js",
           ".claude/core/test/plan-mode/confidence-scorer.test.js"
@@ -3138,9 +3127,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -3222,9 +3209,7 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "consumers": [],
         "tests": [
           ".claude/core/test/plan-mode/intent-analyzer.test.js"
         ],
@@ -3233,9 +3218,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -3264,18 +3247,14 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -3287,7 +3266,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_plan_mode.md",
           ".claude/core/scripts/plan-mode/executor-bridge.js"
         ],
         "tests": [
@@ -3298,9 +3276,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/plan-mode/executor-bridge.js"
         ],
@@ -3313,18 +3289,14 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -3381,18 +3353,14 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -3404,7 +3372,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_plan_mode.md",
           ".claude/core/scripts/plan-mode/autonomy-engine.js"
         ],
         "tests": [
@@ -3415,9 +3382,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_plan_mode.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/plan-mode/autonomy-engine.js"
         ],
@@ -4095,7 +4060,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_council.md",
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "tests": [
@@ -4107,7 +4071,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_council.md",
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
@@ -4888,7 +4851,7 @@
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 279
+        "age_days": 280
       },
       {
         "path": ".claude/core/scripts/shared/batch-runner.js",
@@ -4897,18 +4860,14 @@
         "lifecycle": "active",
         "surface": "public",
         "public_contract": true,
-        "consumers": [
-          ".claude/commands/mais_council.md"
-        ],
+        "consumers": [],
         "tests": [],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_council.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 276
       },
@@ -5343,12 +5302,10 @@
         "public_contract": true,
         "consumers": [
           ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_council.md",
           ".claude/commands/mais_dev_team.md",
           ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md"
         ],
         "tests": [],
@@ -5359,12 +5316,10 @@
         "compatibility_test": null,
         "direct_references": [
           ".claude/commands/mais_analyst_debug.md",
-          ".claude/commands/mais_council.md",
           ".claude/commands/mais_dev_team.md",
           ".claude/commands/mais_fixer.md",
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
-          ".claude/commands/mais_plan_mode.md",
           ".claude/commands/mais_prd_gen.md"
         ],
         "imported_by": [],
@@ -5561,7 +5516,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_council.md",
           ".claude/core/scripts/rules/rules-drift-detector.js",
           ".claude/core/scripts/script_fixer/fix-id-generator.js",
           ".claude/core/scripts/script_prd_gen/id-generator.js"
@@ -5572,9 +5526,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_council.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/script_fixer/fix-id-generator.js",
           ".claude/core/scripts/script_prd_gen/id-generator.js"

@@ -228,6 +228,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
   runner executed.
+- The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
+  carries its delivery gate: install, build, start and tests must run with evidence before a
+  council that wrote code can end as done. The command file did not contain the debate it
+  announced and called two `batch-runner.js` modes that do not exist.
+- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its scripts under
+  `.claude/core/scripts/plan-mode/` are still in the tree and have no caller.
+- `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a
   generated changelog automatically.

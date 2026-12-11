@@ -2,11 +2,11 @@
   "schema": "deprecations-ledger.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T01:06:07.773Z",
-  "checksum": "a11e59ae70b505875494e0d8680cb8725e38070f60d6395c14169d6400b60dcd",
+  "generated_at": "2026-12-11T01:26:45.377Z",
+  "checksum": "4f20fea73d12955959a7c7132aa2da45c27646eb8a70e735dd4d2f33224c9305",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T01:06:07.761Z",
+    "updated_at": "2026-12-11T01:26:45.370Z",
     "deprecations": []
   }
 }
