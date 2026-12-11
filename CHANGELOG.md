@@ -126,6 +126,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
+  `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
+  suites and one suite exercise them.
 - `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
   self-healing and install steps as a full start: `pnpm install`, creating directories, root
   files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
