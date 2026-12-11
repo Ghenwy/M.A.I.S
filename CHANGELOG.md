@@ -55,6 +55,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
+  documents the frontmatter fields that actually have an effect, caps descriptions at 300
+  characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
+  error codes, requires every cited script and path to exist, and makes the trigger eval
+  (`trigger-eval.js` with `evals/trigger-eval.json`) part of creating or improving a skill.
 - The root `CLAUDE.md` is 92 lines (was 146) and states one current state: no "active branch"
   or issue tracker lines (the branches named did not exist and the issue was closed), commands
   use pnpm and Node 24, and the output rule is one that can be met: in `core/scripts`, stdout

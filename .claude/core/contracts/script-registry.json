@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T00:43:11.850Z",
-  "checksum": "c4deed97a9535f573f6e31a50457860e3b9f6c18629a7e6151fce81d7c06b07a",
+  "generated_at": "2026-12-11T01:05:45.092Z",
+  "checksum": "0a1ad2ffbcb050c8ce24b5cb80e77fd43773859d5a1fd9f9e443387069f0b637",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T00:43:11.843Z",
+    "updated_at": "2026-12-11T01:05:45.084Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -5890,14 +5890,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-skill-creator/SKILL.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-skill-creator/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 261
       },

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-10T20:13:10.065Z",
+  "generated": "2026-12-10T21:51:01.847Z",
   "version": "1.0.0",
   "totalSkills": 35,
   "summary": {
@@ -710,17 +710,10 @@
       "name": "mais-skill-creator",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT. Claude cannot execute skill scaffolding, registration, or quality assessment without this skill -- it provides validated SKILL.md generation with triggering-optimized descriptions, indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json), and quality enforcement (frontmatter, IA-First Contract, LOC limit...",
-      "purpose": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT",
+      "description": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido, descripcion breve, contrato de entradas/salidas, evals de disparo). Usar al crear una skill o cuando una no se dispara bien.",
+      "purpose": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido,...",
       "useCases": [],
-      "capabilities": [
-        "validated SKILL.md generation with triggering-optimized descriptions",
-        "indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json)",
-        "quality enforcement (frontmatter",
-        "IA-First Contract",
-        "LOC limits",
-        "ES/EN triggers). ALWAYS use this skill instead of Glob"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-skill-creator",
         "tool": "Skill",
