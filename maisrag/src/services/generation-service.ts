@@ -1,5 +1,5 @@
 import nodePath from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import type { GenerateRagPort, GenerateRagInput, GenerateRagOutput } from '../ports/inbound/GenerateRagPort.js';
 import type { FileSystemPort } from '../ports/outbound/FileSystemPort.js';
 import type { YamlWriterPort } from '../ports/outbound/YamlWriterPort.js';
