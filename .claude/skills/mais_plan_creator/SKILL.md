@@ -49,11 +49,11 @@ Cada caso de uso CORE del PRD debe quedar cubierto por al menos una subfase; NIC
 
 Cada subfase lleva:
 
-- `id` (`<fase>.<n>`, por ejemplo `2.3`), `name`, `objective` (una frase con el resultado, no la actividad).
+- `id` con formato `SP-<FASE>-<NN>` (por ejemplo `SP-CORE-01`: letras mayusculas y dos digitos; la fase es `PHASE-CORE`). `plan-marker` y `snapshot-creator` rechazan cualquier otro formato. `name`, `objective` (una frase con el resultado, no la actividad; maximo 300 caracteres).
 - `tasks`: pasos concretos, cada uno sobre ficheros o modulos nombrados.
 - `agent` y `assigned_agent` (el mismo valor; el ejecutor lee el segundo), `secondary_agent` si lo hay.
-- `dependencies`: ids de subfases que deben terminar antes. `parallel: true` solo si no comparte ficheros con las de su grupo.
-- `dod`: comprobaciones ejecutables (comando y resultado esperado), tomadas de `qa.gates` y de los criterios de aceptacion del PRD. "Funciona" no es un criterio.
+- `dependencies`: ids de subfases que deben terminar antes. `parallel` (obligatorio, `true` o `false`): `true` solo si no comparte ficheros con las de su grupo.
+- `dod`: lista de textos con comprobaciones ejecutables (comando y resultado esperado), tomadas de `qa.gates` y de los criterios de aceptacion del PRD. "Funciona" no es un criterio.
 - `evidence`: que debe adjuntar quien la ejecute. `estimated_time_minutes`.
 
 Minimos que exige el ejecutor: 4 fases y 5 subfases. Tamano orientativo de subfase: lo que un agente termina y verifica en una sesion (30 a 90 minutos); parte las mayores.
@@ -67,11 +67,11 @@ node .claude/core/scripts/script_plan_creator/dag-validator.js --file <deps.json
 ```
 
 - `valid: false`: hay un ciclo (`PLAN-DEPENDENCY-CYCLE`); corrige las dependencias y repite.
-- `topological_order` va a `dependency_graph.execution_order` y `parallel_groups` a `dependency_graph.parallel_groups`, tal cual.
+- `topological_order` va tal cual a `dependency_graph.execution_order`. Cada lista de `parallel_groups` pasa a `dependency_graph.parallel_groups` como objeto `{ "group_id": "PG-01", "subphases": [...], "can_execute_together": true }`.
 
 ## 5. Escribir y validar el plan
 
-Rellena las claves obligatorias del esquema: `metadata` (`plan_id` con formato `IMPL-<AAAAMMDDHHMMSS>`, `project_id`, `created`, `framework_version`, totales), `complexity_assessment`, `source_prd` (`path`, `project_id`, `scope`, `stack`), `phases`, `dependency_graph`, `execution` (`timeline`, `agent_assignments`), `checkpoints` (uno por fase, con `criteria` comprobables y `after_subphases`), `risks`.
+Rellena las claves obligatorias del esquema: `metadata` (`plan_id` con formato `IMPL-<AAAAMMDDHHMMSS>`, `project_id`, `created`, `framework_version`, totales), `complexity_assessment`, `source_prd` (`path`, `project_id`, `scope`, `stack`), `phases`, `dependency_graph`, `execution` (`timeline`, `agent_assignments`), `checkpoints` (uno por fase: `id` `CHK-01`..., `name`, `criteria` comprobables y `after_subphases`), `risks` (`id` `RISK-01`...). Cada fase: `id` `PHASE-<NOMBRE>` en mayusculas, `name`, `weight` (porcentaje del trabajo) y `subphases`.
 
 ```bash
 node .claude/core/scripts/shared/compatibility-bridge.js --source plan --target executor --path <plan> --output json
