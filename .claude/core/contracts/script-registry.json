@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T02:52:51.865Z",
-  "checksum": "ba2aaa37f39b7597c50fd5efe053f9e270ee59bd92f67f9deafafb76f76fb326",
+  "generated_at": "2026-12-11T03:04:20.339Z",
+  "checksum": "7b4411007b0957f5bd1b4f310c63097bee068b185d3a1866e94d573d5fdf8ca0",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T02:52:51.860Z",
+    "updated_at": "2026-12-11T03:04:20.331Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -196,7 +196,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
-        "age_days": 280
+        "age_days": 281
       },
       {
         "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
@@ -220,7 +220,7 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/style-guide-generator.js"
         ],
-        "age_days": 280
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/assets/generators/tailwind-generator.js",
@@ -246,7 +246,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
-        "age_days": 280
+        "age_days": 281
       },
       {
         "path": ".claude/core/scripts/build/agent-indexer.js",
@@ -663,7 +663,7 @@
           ".claude/skills/mais-prod-ready/references/phase-matrix.md"
         ],
         "imported_by": [],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/forensic/reliability-forensics.js",
@@ -685,7 +685,7 @@
           ".claude/skills/mais-prod-ready/references/phase-matrix.md"
         ],
         "imported_by": [],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/github/board-sync.js",
@@ -2159,7 +2159,7 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_token_audit.md"
+          ".claude/skills/mais_token_audit/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/hardening/audit-scheduler.test.js",
@@ -2172,7 +2172,7 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/commands/mais_token_audit.md"
+          ".claude/skills/mais_token_audit/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 273
@@ -2680,7 +2680,6 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -2703,7 +2702,6 @@
           ".claude/commands/mais_plan_creator.md",
           ".claude/commands/mais_plan_creator_atdd.md",
           ".claude/commands/mais_prd_gen.md",
-          ".claude/commands/mais_token_audit.md",
           ".claude/rules/mcp-rules.md",
           ".claude/skills/mais-learn/SKILL.md"
         ],
@@ -3113,7 +3111,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/mws.js",
@@ -5195,7 +5193,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-config.js"
         ],
-        "age_days": 280
+        "age_days": 281
       },
       {
         "path": ".claude/core/scripts/shared/spec-validator.js",
@@ -5997,7 +5995,6 @@
         "surface": "public",
         "public_contract": true,
         "consumers": [
-          ".claude/commands/mais_token_audit.md",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/toon/toon-manager.js"
         ],
@@ -6010,9 +6007,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/commands/mais_token_audit.md"
-        ],
+        "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/toon/toon-manager.js"
@@ -6059,7 +6054,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 0
       }
     ]
   }

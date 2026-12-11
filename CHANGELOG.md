@@ -71,6 +71,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_token_audit` is now a skill (`.claude/skills/mais_token_audit/`); the slash name is the
+  same. It measures what Claude Code really loads (always-listed descriptions, weight of each
+  skill, command and agent, memory and session files) with a new `scripts/context-weight.js`, and
+  reports measured figures only. The survey, the estimated savings, the `.claudeignore` action
+  (Claude Code does not read that file) and the `toon-manager --convert` call (that script has no
+  CLI) are gone, as is `.claude/templates/commands/token-audit/`.
 - `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
   documents the frontmatter fields that actually have an effect, caps descriptions at 300
   characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
