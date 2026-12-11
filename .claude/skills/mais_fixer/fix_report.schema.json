@@ -1,0 +1,271 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": ".claude/skills/mais_fixer/fix_report.schema.json",
+  "title": "MAIS+ Fixer Report",
+  "description": "Automated fixing report for issues found by mais_analyst_debug",
+  "type": "object",
+  "required": ["metadata", "input_analysis", "fixes_applied", "fixes_remaining", "metrics", "summary"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Fix execution metadata",
+      "required": ["fix_id", "timestamp", "fixer_version", "target_analysis_id"],
+      "properties": {
+        "fix_id": {
+          "type": "string",
+          "description": "Unique fix identifier (FIX-{ANALYSIS_ID}-{NNNN})",
+          "pattern": "^FIX-[A-Z0-9]+-[0-9]{4}$"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when fixing started"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when fixing completed"
+        },
+        "fixer_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "target_analysis_id": {
+          "type": "string",
+          "description": "Analysis ID being fixed"
+        },
+        "loops_completed": {
+          "type": "integer",
+          "default": 1
+        },
+        "reentry_count": {
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "input_analysis": {
+      "type": "object",
+      "description": "Reference to analysis being fixed",
+      "properties": {
+        "analysis_id": {
+          "type": "string"
+        },
+        "analysis_path": {
+          "type": "string",
+          "description": "Path to analysis_report.json"
+        },
+        "total_findings": {
+          "type": "integer",
+          "description": "Total findings in input analysis"
+        },
+        "breakdown": {
+          "type": "object",
+          "properties": {
+            "critical": {"type": "integer"},
+            "high": {"type": "integer"},
+            "medium": {"type": "integer"},
+            "low": {"type": "integer"}
+          }
+        }
+      }
+    },
+    "fixes_applied": {
+      "type": "array",
+      "description": "Fixes successfully applied",
+      "items": {
+        "type": "object",
+        "required": ["id", "finding_id", "type", "severity", "status", "changes"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^FIX-[0-9]{4}$"
+          },
+          "finding_id": {
+            "type": "string",
+            "description": "Original finding ID from analysis"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["bug", "smell", "vulnerability", "performance", "security", "code-style"]
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["critical", "high", "medium", "low"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["applied", "verified", "failed", "skipped", "partial"]
+          },
+          "changes": {
+            "type": "array",
+            "description": "Files changed",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": ["modified", "created", "deleted"]
+                },
+                "lines_changed": {
+                  "type": "integer"
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "verification": {
+            "type": "object",
+            "description": "How fix was verified",
+            "properties": {
+              "method": {
+                "type": "string",
+                "enum": ["test", "lint", "manual", "automated"]
+              },
+              "result": {
+                "type": "string",
+                "enum": ["passed", "failed", "warning"]
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          },
+          "time_taken_ms": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "fixes_remaining": {
+      "type": "array",
+      "description": "Findings that could not be fixed",
+      "items": {
+        "type": "object",
+        "properties": {
+          "finding_id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["requires_human", "risky", "blocked", "not_implemented", "failed"]
+          },
+          "suggestion": {
+            "type": "string",
+            "description": "Human intervention suggestion"
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "fix_rate": {
+          "type": "object",
+          "properties": {
+            "overall": {
+              "type": "number",
+              "description": "Percentage of findings fixed"
+            },
+            "by_priority": {
+              "type": "object",
+              "properties": {
+                "critical": {"type": "number"},
+                "high": {"type": "number"},
+                "medium": {"type": "number"},
+                "low": {"type": "number"}
+              }
+            }
+          }
+        },
+        "files_modified": {
+          "type": "integer"
+        },
+        "lines_changed": {
+          "type": "integer"
+        },
+        "tests_run": {
+          "type": "integer"
+        },
+        "tests_passed": {
+          "type": "integer"
+        },
+        "coverage_before": {
+          "type": "number"
+        },
+        "coverage_after": {
+          "type": "number"
+        },
+        "complexity_before": {
+          "type": "object",
+          "properties": {
+            "avg": {"type": "number"},
+            "max": {"type": "integer"}
+          }
+        },
+        "complexity_after": {
+          "type": "object",
+          "properties": {
+            "avg": {"type": "number"},
+            "max": {"type": "integer"}
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "fix_success": {
+          "type": "string",
+          "enum": ["excellent", "good", "fair", "poor"]
+        },
+        "critical_resolved": {
+          "type": "integer"
+        },
+        "high_resolved": {
+          "type": "integer"
+        },
+        "remaining_risk": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "reentry_data": {
+      "type": "object",
+      "properties": {
+        "pending_fixes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "failed_fixes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "target_loops": {
+          "type": "integer",
+          "description": "Suggested loops for next run"
+        }
+      }
+    }
+  }
+}

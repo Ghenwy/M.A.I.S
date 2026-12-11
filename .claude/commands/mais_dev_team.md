@@ -167,7 +167,7 @@ BEFORE:
 EXECUTE:
   PRINT: "{CYAN}[STEP 2/6]{RESET} Creating Implementation Plan..."
   VERIFY command_exists: /mais_plan_creator ELSE ERROR PIPELINE-COMMAND-NOT-FOUND
-  INVOKE: /mais_plan_creator with artifacts.prd_path --plan_mode={options.plan_mode|traditional}
+  INVOKE: /mais_plan_creator with artifacts.prd_path --mode={options.plan_mode|traditional}
 
   # The agent executes plan creation
   # This creates: .claude/Framework/commands/mais_plan_creator/{project_id}/implementation_plan.json

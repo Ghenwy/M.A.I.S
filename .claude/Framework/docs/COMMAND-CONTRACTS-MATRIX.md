@@ -27,7 +27,7 @@ USER INPUT
     |              /mais_fixer -------------> fix_report.json + FIXES
     |
     v
-/mais_council (standalone) -> outputs/ + reports/ + pokedex-javier/
+/mais-council (skill, standalone) -> outputs/ + reports/ + pokedex-javier/
 ```
 
 ---
@@ -41,8 +41,8 @@ USER INPUT
 | PRIMARY | `{project_id}.json` | `^[a-z]+-[a-z0-9-]+-[0-9]{4}$` |
 | PATH | `.claude/Framework/commands/mais_prd_gen/` | - |
 | FORMAT | JSON | Schema: `spec_plan.json` |
-| TEMPLATE | `spec_plan.json` | `.claude/core/templates/specs/` |
-| AGENT | `mais_technical_excellence` | Architecture/Planning |
+| TEMPLATE | `spec_plan.json` | `.claude/templates/schemas/specs/` |
+| SPEC | `.claude/skills/mais_prd_gen/SKILL.md` | Runs in the main conversation |
 
 **Required Sections**:
 ```json
@@ -68,7 +68,7 @@ USER INPUT
 | INPUT | `mais_prd_gen/{project_id}.json` |
 | OUTPUT | `mais_plan_creator/{project_id}/implementation_plan.json` |
 | VALIDATION | `spec-validator.js --spec prd` |
-| AGENT | `mais_technical_excellence` |
+| SPEC | `.claude/skills/mais_plan_creator/SKILL.md` |
 
 **Input Validation Contract**:
 ```
@@ -79,14 +79,14 @@ OPTIONAL: sections [constraints, cleanCode, qa, risks, checkpoints]
 
 ---
 
-### 3. mais_plan_creator_atdd INPUT/OUTPUT
+### 3. mais_plan_creator --mode=atdd (alias: mais_plan_creator_atdd) INPUT/OUTPUT
 
 | Field | Value |
 |-------|-------|
 | INPUT | `mais_prd_gen/{project_id}.json` |
-| OUTPUT | `mais_plan_creator_atdd/{project_id}/implementation_plan_atdd.json` |
+| OUTPUT | `mais_plan_creator/{project_id}/implementation_plan_atdd.json` (plans already written under `mais_plan_creator_atdd/` are still resolved) |
 | VALIDATION | Same as plan_creator |
-| AGENT | `mais_technical_excellence` |
+| SPEC | `.claude/skills/mais_plan_creator/atdd.md` |
 
 ---
 
@@ -117,7 +117,8 @@ REQUIRED: cleanCode reference
 | INPUT | `target_path` (any code) |
 | OUTPUT | `mais_analyst_debug/{ANALYSIS_ID}/analysis_report.json` |
 | NAMING | `ANALYST-{PROJECT}-{NNNN}` |
-| AGENT | `mais_technical_excellence` |
+| FORMAT | `findings` is one flat array; see `.claude/skills/mais_analyst_debug/analysis_report.example.json` |
+| AGENT | `mais_tech_excell` (forked skill) |
 
 ---
 
@@ -128,8 +129,8 @@ REQUIRED: cleanCode reference
 | INPUT | `analysis_report.json` (from analyst) |
 | RESOLVER | Auto-detect latest |
 | OUTPUT | `mais_fixer/{FIX_ID}/fix_report.json` |
-| NAMING | `FIX-{ANALYSIS_ID}-{NNNN}` |
-| AGENT | `mais_technical_excellence` |
+| NAMING | `FIX-{HASH}-{NNNN}` |
+| RUNS IN | main conversation (skill `.claude/skills/mais_fixer/`) |
 
 ---
 
@@ -149,13 +150,12 @@ REQUIRED: cleanCode reference
 
 | Command | Agent | Purpose |
 |---------|-------|---------|
-| mais_prd_gen | `mais_technical_excellence` | Generates JSON PRD specs |
-| mais_plan_creator | `mais_technical_excellence` | Creates implementation plans |
-| mais_plan_creator_atdd | `mais_technical_excellence` | Creates ATDD plans |
+| mais_prd_gen | main conversation (skill) | Generates JSON PRD specs |
+| mais_plan_creator | main conversation (skill) | Creates implementation plans, traditional or ATDD |
 | mais_executor | `mais_master_orchestrator` | Executes plans |
 | mais_analyst_debug | `mais_technical_excellence` | Analyzes code |
 | mais_fixer | `mais_technical_excellence` | Fixes issues |
-| mais_council | (no fixed agent) | Multi-agent debate |
+| mais-council (skill) | (no fixed agent) | Multi-agent debate |
 | mais_dev_team | `mais_master_orchestrator` | Full pipeline |
 
 **CRITICAL**: `mais_ops_guardian` is for SRE/Ops assessments, NOT for PRD generation.

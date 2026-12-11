@@ -1,7 +1,7 @@
 /**
  * @owner mais_qa_one
  * token-audit.test.js - Token Audit Test Suite
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Three Ways Pattern:
  * 1. Happy Path - Normal operation, expected outputs

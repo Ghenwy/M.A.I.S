@@ -1,24 +1,35 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { WsTerminal } from '../../src/services/WsTerminal';
 
+type SocketHandler = ((event: unknown) => void) | null;
+
+interface MockSocket {
+  readyState: number;
+  send: ReturnType<typeof vi.fn>;
+  close: ReturnType<typeof vi.fn>;
+  onmessage: SocketHandler;
+  onclose: SocketHandler;
+  onerror: SocketHandler;
+}
+
 describe('WsTerminal', () => {
-  let mockWs: any;
+  let mockWs: MockSocket;
 
   beforeEach(() => {
     mockWs = {
       readyState: 1, // OPEN
       send: vi.fn(),
       close: vi.fn(),
-      onmessage: null as any,
-      onclose: null as any,
-      onerror: null as any
+      onmessage: null,
+      onclose: null,
+      onerror: null
     };
     // Con `new`, vitest 4 exige una funcion normal: una flecha no es constructor.
     const webSocketConstructor = vi.fn().mockImplementation(function () {
       return mockWs;
     });
-    globalThis.WebSocket = webSocketConstructor as any;
-    (globalThis.WebSocket as any).OPEN = 1;
+    globalThis.WebSocket = webSocketConstructor as unknown as typeof WebSocket;
+    Object.assign(globalThis.WebSocket, { OPEN: 1 });
   });
 
   it('creates WebSocket connection', () => {

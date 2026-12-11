@@ -428,6 +428,37 @@ if (ucpFallback.success) {
   pass('UCP handles project detection gracefully');
 }
 
+// Shared framework version reader (used by ucp, preflight-cert and preflight-escalate)
+const { getFrameworkVersion } = require('../../scripts/shared/framework-version');
+const os = require('os');
+
+const claudeMdHeader = fs.readFileSync(path.join(PROJECT_ROOT, '.claude/CLAUDE.md'), 'utf8').split('\n')[0];
+const headerVersionMatch = claudeMdHeader.match(/v(\d+\.\d+\.\d+)/);
+const readVersion = getFrameworkVersion(PROJECT_ROOT);
+if (headerVersionMatch && readVersion === headerVersionMatch[1]) {
+  pass('getFrameworkVersion returns the version in the CLAUDE.md header');
+} else {
+  fail('getFrameworkVersion returns the version in the CLAUDE.md header', `got ${readVersion}`);
+}
+
+const versionScratchRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-version-'));
+const missingFileVersion = getFrameworkVersion(versionScratchRoot);
+if (missingFileVersion === '0.0.0') {
+  pass('getFrameworkVersion falls back to 0.0.0 when CLAUDE.md is missing');
+} else {
+  fail('getFrameworkVersion falls back to 0.0.0 when CLAUDE.md is missing', `got ${missingFileVersion}`);
+}
+
+fs.mkdirSync(path.join(versionScratchRoot, '.claude'));
+fs.writeFileSync(path.join(versionScratchRoot, '.claude', 'CLAUDE.md'), '# CLAUDE.md without a version\n');
+const noVersionStated = getFrameworkVersion(versionScratchRoot);
+if (noVersionStated === '0.0.0') {
+  pass('getFrameworkVersion falls back to 0.0.0 when no version is stated');
+} else {
+  fail('getFrameworkVersion falls back to 0.0.0 when no version is stated', `got ${noVersionStated}`);
+}
+fs.rmSync(versionScratchRoot, { recursive: true, force: true });
+
 // Summary
 
 

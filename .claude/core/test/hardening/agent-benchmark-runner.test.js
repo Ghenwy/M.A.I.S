@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Agent Benchmark Runner Tests -- MAIS+ Framework v10.3.2
+ * Agent Benchmark Runner Tests -- MAIS+ Framework
  * Tests: loadTasks, filterTasks, aggregateResults, detectDomain, executeTask,
  *        runBenchmark, generateReport, TIER_TIMEOUTS
  * 25 assertions.

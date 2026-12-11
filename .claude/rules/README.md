@@ -1,7 +1,7 @@
 ---
 description: Rules module index and structural guide listing all 16 rule files with their categories, rule-to-agent matrix, and key concepts (RUNNABILITY_GAP, ASCII 7-bit, canonical paths, evidence required, DevFamily trio)
 ---
-# RULES - MAIS+ Framework v10.3.2
+# RULES - MAIS+ Framework
 
 Base rules (AI-first) for all MAIS+ operations. Non-negotiable constraints.
 
@@ -93,4 +93,4 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 
 ---
 
-*MAIS+ Framework v10.3.2 | Rules Module | Verified: 2026-03-05*
+*MAIS+ Framework | Rules Module | Verified: 2026-03-05*

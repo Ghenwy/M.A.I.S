@@ -208,9 +208,9 @@ function main() {
 
   // stdout is this CLI's result: one JSON document, or the text report
   if (args.includes('--json')) {
-    process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    console.log(JSON.stringify(report, null, 2));
   } else {
-    process.stdout.write(`${formatOutput(report, showFixes)}\n`);
+    console.log(formatOutput(report, showFixes));
   }
 
   // CI mode: exit with error code if unhealthy

@@ -9,6 +9,10 @@
  *   node findings-aggregator.js --aggregate --findings '[...]'
  *   node findings-aggregator.js --dedupe --findings '[...]'
  *   node findings-aggregator.js --categorize --findings '[...]'
+ *   node findings-aggregator.js --aggregate --path <analysis_report.json>
+ *
+ * --path reads the `findings` array of a report file, so a long list does not have to
+ * travel on the command line.
  *
  * Output: JSON { success, total, severity_counts, ... }
  */
@@ -17,6 +21,22 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const logger = require('../../utils/logger');
+
+/**
+ * @owner mais_tech_one
+ * Read the findings array of a report file. An unreadable file or a report without a
+ * findings array yields null, which every mode rejects as INVALID-INPUT.
+ */
+function readFindingsFromReport(reportPath) {
+  try {
+    const raw = fs.readFileSync(reportPath, 'utf8');
+    const report = JSON.parse(raw);
+    return Array.isArray(report.findings) ? report.findings : null;
+  } catch (error) {
+    process.stderr.write(`[findings-aggregator] cannot read ${reportPath}: ${error.message}\n`);
+    return null;
+  }
+}
 
 /**
  * @owner mais_tech_one
@@ -45,6 +65,8 @@ function parseArgs() {
       } catch (e) {
         result.findings = [];
       }
+    } else if (arg === '--path' && args[i + 1]) {
+      result.findings = readFindingsFromReport(args[++i]);
     } else if (arg === '--output' && args[i + 1]) {
       result.output = args[++i];
     }
@@ -81,12 +103,13 @@ function countBySeverity(findings) {
  * Generate finding fingerprint for deduplication
  */
 function generateFingerprint(finding) {
+  const location = finding.location || {};
   const canonical = {
     category: finding.category || '',
     type: finding.type || '',
-    file: finding.file || '',
-    line: finding.line || '',
-    message: finding.message || ''
+    file: finding.file || location.file || '',
+    line: finding.line || location.line || '',
+    message: finding.message || finding.title || ''
   };
   const str = JSON.stringify(canonical);
   return crypto.createHash('sha256').update(str).digest('hex');

@@ -7,11 +7,11 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS.
 ## Commands
 
 ```bash
-npm run dev          # Vite dev server -- port 5173
-npm run build        # Production bundle
-npm run check        # Svelte type-check + TypeScript validation
-npm run test:run     # Vitest single run
-npm run test:coverage # Coverage: lines 80%, functions 75%, branches 50%
+pnpm run dev          # Vite dev server -- port 5173
+pnpm run build        # Production bundle
+pnpm run check        # Svelte type-check + TypeScript validation
+pnpm run test:run     # Vitest single run
+pnpm run test:coverage # Coverage: lines 80%, functions 75%, branches 50%
 npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 ```
 
@@ -96,4 +96,4 @@ Path aliases (`@wm`, `@vfs`, `@ipc`, `@shell`, `@apps`, `@components`, `@service
 - `src/apps/maistack/CLAUDE.md` -- AI IDE chat (Claude OAuth, SessionManager)
 
 ---
-*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*
+*MAIS+ Framework | Verified: 2026-03-24*

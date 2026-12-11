@@ -136,4 +136,4 @@ IF MCP tool NOT available:
 See `.claude/rules/README.md` for the full index of domain-specific rule files.
 
 ---
-*MAIS+ Framework v10.3.2 | Base Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Base Rules | Verified: 2026-03-05*

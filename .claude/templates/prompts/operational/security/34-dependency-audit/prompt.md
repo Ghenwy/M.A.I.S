@@ -150,4 +150,4 @@ Before closing:
 
 ---
 
-*MAIS+ Framework v10.3.2 | 34-dependency-audit | GEM-8 | operational/security*
+*MAIS+ Framework | 34-dependency-audit | GEM-8 | operational/security*

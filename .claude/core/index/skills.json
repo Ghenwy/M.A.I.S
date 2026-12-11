@@ -1,16 +1,16 @@
 {
-  "generated": "2026-12-10T20:13:10.065Z",
+  "generated": "2026-12-11T03:51:27.886Z",
   "version": "1.0.0",
-  "totalSkills": 35,
+  "totalSkills": 41,
   "summary": {
     "byCategory": {
       "frontend": 2,
       "backend": 1,
       "languages": 3,
-      "architecture": 3,
+      "architecture": 7,
       "ops": 2,
       "research": 3,
-      "automation": 21
+      "automation": 23
     }
   },
   "categories": [
@@ -92,7 +92,7 @@
         "debt"
       ],
       "weight": 1,
-      "count": 3
+      "count": 7
     },
     {
       "id": "ops",
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 21
+      "count": 23
     },
     {
       "id": "other",
@@ -272,6 +272,69 @@
         "cli": "/mais-typescript",
         "tool": "Skill",
         "args": "skill: \"mais-typescript\""
+      }
+    },
+    {
+      "name": "mais_analyst_debug",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento, deuda y smells, y deja un informe JSON con cada hallazgo localizado (fichero y linea) que /mais_fixer consume. Solo lectura. Usar cuando pidan diagnosticar o auditar codigo.",
+      "purpose": "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento,...",
+      "useCases": [
+        "pidan diagnosticar o auditar codigo"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_analyst_debug",
+        "tool": "Skill",
+        "args": "skill: \"mais_analyst_debug\""
+      }
+    },
+    {
+      "name": "mais_plan_creator",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con dependencias, agente por subfase y criterio de hecho, listo para /mais_executor. Con --mode=atdd, plan guiado por tests de aceptacion. Usar cuando pidan planificar la implementacion de una spec.",
+      "purpose": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con...",
+      "useCases": [
+        "pidan planificar la implementacion de una spec"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_plan_creator",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator\""
+      }
+    },
+    {
+      "name": "mais_plan_creator_atdd",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD.",
+      "purpose": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_plan_creator_atdd",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator_atdd\""
+      }
+    },
+    {
+      "name": "mais_prd_gen",
+      "category": "architecture",
+      "secondaryCategory": null,
+      "description": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack, casos de uso, arquitectura, contratos, puertas de QA y riesgos, lista para /mais_plan_creator. Usar cuando pidan un PRD, una spec o definir que construir antes de planificar.",
+      "purpose": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack,...",
+      "useCases": [
+        "pidan un PRD",
+        "una spec o definir que construir antes de planificar"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_prd_gen",
+        "tool": "Skill",
+        "args": "skill: \"mais_prd_gen\""
       }
     },
     {
@@ -428,6 +491,34 @@
         "cli": "/changelog",
         "tool": "Skill",
         "args": "skill: \"changelog\""
+      }
+    },
+    {
+      "name": "mais_fixer",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Corrige los hallazgos de un informe de /mais_analyst_debug, de mas a menos grave, verificando cada arreglo con lint, tipos y tests, y deja fix_report.json con lo arreglado y lo pendiente. Modifica codigo: exige arbol git limpio. Usar tras un analisis o cuando pidan arreglar sus hallazgos.",
+      "purpose": "Corrige los hallazgos de un informe de /mais_analyst_debug, de mas a menos grave, verificando cada arreglo con lint, tipos y tests, y deja fix_report",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_fixer",
+        "tool": "Skill",
+        "args": "skill: \"mais_fixer\""
+      }
+    },
+    {
+      "name": "mais_token_audit",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE.md, memoria, sesiones acumuladas) y propone recortes con cifras. Solo a peticion: /mais_token_audit [--report-only].",
+      "purpose": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_token_audit",
+        "tool": "Skill",
+        "args": "skill: \"mais_token_audit\""
       }
     },
     {
@@ -710,17 +801,10 @@
       "name": "mais-skill-creator",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT. Claude cannot execute skill scaffolding, registration, or quality assessment without this skill -- it provides validated SKILL.md generation with triggering-optimized descriptions, indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json), and quality enforcement (frontmatter, IA-First Contract, LOC limit...",
-      "purpose": "MANDATORY skill for ALL skill lifecycle operations: CREATE, IMPROVE, and AUDIT",
+      "description": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido, descripcion breve, contrato de entradas/salidas, evals de disparo). Usar al crear una skill o cuando una no se dispara bien.",
+      "purpose": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido,...",
       "useCases": [],
-      "capabilities": [
-        "validated SKILL.md generation with triggering-optimized descriptions",
-        "indexer registration (skills-indexer.js MANUAL_OVERRIDES + skills.json)",
-        "quality enforcement (frontmatter",
-        "IA-First Contract",
-        "LOC limits",
-        "ES/EN triggers). ALWAYS use this skill instead of Glob"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-skill-creator",
         "tool": "Skill",

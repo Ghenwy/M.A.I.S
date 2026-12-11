@@ -1,4 +1,3 @@
-import jsxA11y from 'eslint-plugin-jsx-a11y';
 import svelteParser from 'svelte-eslint-parser';
 import tsPlugin from '@typescript-eslint/eslint-plugin';
 import tsParser from '@typescript-eslint/parser';
@@ -38,22 +37,13 @@ export default [
       }
     },
     plugins: {
-      '@typescript-eslint': tsPlugin,
-      'jsx-a11y': jsxA11y
+      '@typescript-eslint': tsPlugin
     },
+    // Accessibility of Svelte markup is reported by the Svelte compiler through svelte-check
+    // (`pnpm run check`), not here: eslint-plugin-jsx-a11y only understands JSX nodes.
     rules: {
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'warn',
-      // A11y rules: role-has-required-aria-props and aria-props upgraded to error.
-      'jsx-a11y/click-events-have-key-events': 'warn',
-      'jsx-a11y/no-static-element-interactions': 'warn',
-      'jsx-a11y/role-has-required-aria-props': 'error',
-      'jsx-a11y/aria-props': 'error',
-      'jsx-a11y/aria-proptypes': 'warn',
-      'jsx-a11y/aria-unsupported-elements': 'error',
-      'jsx-a11y/role-supports-aria-props': 'warn',
-      'jsx-a11y/interactive-supports-focus': 'warn',
-      'jsx-a11y/no-noninteractive-element-interactions': 'warn',
     }
   }
 ];

@@ -1,4 +1,4 @@
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import type { HealthCheckPort, HealthCheckInput, HealthCheckOutput, HealthIssue } from '../ports/inbound/HealthCheckPort.js';
 import type { FileSystemPort } from '../ports/outbound/FileSystemPort.js';
 import type { YamlReaderPort } from '../ports/outbound/YamlReaderPort.js';

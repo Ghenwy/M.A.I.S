@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "analysis_id": "ANALYST-demo-0001",
+    "timestamp": "2026-01-15T10:00:00.000Z",
+    "completed_at": "2026-01-15T10:12:00.000Z",
+    "analyzer_version": "2.0.0",
+    "project_path": "src/billing",
+    "analysis_type": "full",
+    "reentry_count": 0,
+    "loops_completed": 2
+  },
+  "project_context": {
+    "stack": { "languages": ["TypeScript"] }
+  },
+  "analysis_phases": [
+    { "phase_id": "P2", "name": "Bugs", "status": "completed", "started_at": "2026-01-15T10:02:00.000Z" },
+    { "phase_id": "P6", "name": "Architecture", "status": "skipped", "started_at": "2026-01-15T10:08:00.000Z", "description": "madge not installed" }
+  ],
+  "findings": [
+    {
+      "id": "FIND-0001",
+      "type": "security",
+      "category": "security",
+      "severity": "critical",
+      "confidence": 0.9,
+      "title": "SQL built by string concatenation with request input",
+      "location": { "file": "src/billing/invoice-repo.ts", "line": 42 },
+      "evidence": ["const sql = \"SELECT * FROM invoices WHERE id = \" + req.params.id"],
+      "suggestion": "Use a parameterized query",
+      "phase_detected": "P4"
+    },
+    {
+      "id": "FIND-0002",
+      "type": "bug",
+      "category": "bug",
+      "severity": "medium",
+      "confidence": 0.8,
+      "title": "Promise not awaited, errors are lost",
+      "location": { "file": "src/billing/export.ts", "line": 17 },
+      "evidence": ["writeReport(rows)"],
+      "suggestion": "await the call or handle the rejection",
+      "phase_detected": "P2"
+    }
+  ],
+  "metrics": {},
+  "recommendations": [
+    { "id": "REC-0001", "title": "Parameterize the queries in invoice-repo.ts", "priority": "P0", "category": "security" }
+  ],
+  "summary": {
+    "overall_health": "poor",
+    "total_issues": 2,
+    "key_weaknesses": ["Raw SQL built from request input"],
+    "next_steps": ["Run /mais_fixer on this report"]
+  },
+  "reentry_data": {
+    "last_phase_completed": "P8",
+    "deep_dive_targets": [{ "path": "src/billing/invoice-repo.ts", "reason": "critical finding" }]
+  }
+}

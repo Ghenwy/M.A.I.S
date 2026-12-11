@@ -3,7 +3,10 @@ version: 2
 updates:
   # Workflow actions are pinned by commit SHA; Dependabot moves the SHA and the version comment together.
   - package-ecosystem: github-actions
-    directory: /
+    # "/" covers .github/workflows; the local composite action has to be listed.
+    directories:
+      - /
+      - /.github/actions/setup-workspace
     schedule:
       interval: weekly
     groups:
@@ -19,3 +22,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Pinned on purpose: the Bash permission-rule model under .claude/core/test/scripts/lib and
+      # sdk-init-smoke.test.js were verified against this exact SDK binary. Bump it by hand, with that check.
+      - dependency-name: "@anthropic-ai/claude-agent-sdk"

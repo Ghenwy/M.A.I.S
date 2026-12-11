@@ -2,7 +2,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Memory Bank Writer - MAIS+ Framework v10.3.2
+ * Memory Bank Writer - MAIS+ Framework
  *
  * Writes entries to the three-tier memory system using templates.
  * Modes: --agent (default), --framework, --mais --type positive|negative

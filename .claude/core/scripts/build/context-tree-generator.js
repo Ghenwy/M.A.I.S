@@ -6,7 +6,7 @@
 
 /**
  * context-tree-generator.js
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * Generates hierarchical context tree from cascade CLAUDE.md files.
  * Output: .claude/core/context/context_tree.json

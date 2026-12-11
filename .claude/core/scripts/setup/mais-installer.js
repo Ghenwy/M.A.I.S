@@ -253,6 +253,93 @@ function applyTo(instance, {
     return healed;
   };
 
+  /**
+   * Read-only counterpart of healIssues + ensure*: reports what an install
+   * would create or repair, and writes nothing. Used by --check.
+   */
+  instance._inspectMemoryFile = function _inspectMemoryFile(filename) {
+    const filePath = path.join(CLAUDE_DIR, 'Memory', filename);
+    if (!fs.existsSync(filePath)) {
+      this.warnings.push(`Memory file missing: ${filename} (run /mais_start to create it)`);
+      return;
+    }
+    try {
+      const raw = fs.readFileSync(filePath, 'utf8');
+      const content = JSON.parse(raw);
+      const hasMemoryRoot = Boolean(content && (content.knowledge_base || content.behaviors || content.memory_bank));
+      if (!hasMemoryRoot) {
+        this.errors.push(`Memory file has no knowledge_base, behaviors or memory_bank root: ${filename} (run /mais_start to recreate it; the current file is backed up)`);
+        return;
+      }
+      this.results.files.existing.push(filename);
+    } catch (error) {
+      this.errors.push(`Memory file is not valid JSON: ${filename} (${error.message})`);
+    }
+  };
+
+  instance._inspectWebOSDependencies = function _inspectWebOSDependencies() {
+    const webosPath = path.join(PROJECT_ROOT, 'webos');
+    if (!fs.existsSync(path.join(webosPath, 'package.json'))) {
+      return;
+    }
+    if (fs.existsSync(path.join(webosPath, 'node_modules'))) {
+      this.results.checks.passed.push('WebOS: node_modules OK');
+      return;
+    }
+    this.warnings.push('WebOS dependencies not installed: webos/node_modules missing (run /mais_start to install)');
+  };
+
+  instance._inspectDependencies = function _inspectDependencies() {
+    const nodeModulesPath = path.join(FRAMEWORK_DEPS_DIR, 'node_modules');
+    const rootModulesPath = path.join(PROJECT_ROOT, 'node_modules');
+    const missingPackages = CORE_PACKAGES.filter(pkg => {
+      const inCore = fs.existsSync(path.join(nodeModulesPath, pkg));
+      const inRoot = fs.existsSync(path.join(rootModulesPath, pkg));
+      return !inCore && !inRoot;
+    });
+    if (missingPackages.length > 0) {
+      this.warnings.push(`Dependencies not installed: ${missingPackages.join(', ')} (run /mais_start to install)`);
+      return;
+    }
+    this.results.npm.skipped.push('all (already installed)');
+    this.results.checks.passed.push('npm dependencies: OK');
+  };
+
+  instance.inspectInstallState = function inspectInstallState() {
+    this.log('step', 'Inspecting installation (read-only)...');
+    for (const rootFile of ['package.json', '.claudeignore', '.gitignore', 'CLAUDE.md']) {
+      if (fs.existsSync(path.join(PROJECT_ROOT, rootFile))) {
+        this.results.checks.passed.push(`${rootFile}: OK`);
+      } else {
+        this.warnings.push(`Root file missing: ${rootFile} (run /mais_start to create it)`);
+      }
+    }
+    this._inspectDependencies();
+    this._inspectWebOSDependencies();
+    for (const dir of REQUIRED_DIRS) {
+      if (fs.existsSync(path.join(PROJECT_ROOT, dir))) {
+        this.results.dirs.existing.push(dir);
+      } else {
+        this.warnings.push(`Directory missing: ${dir} (run /mais_start to create it)`);
+      }
+    }
+    for (const filename of Object.keys(MEMORY_TEMPLATES)) {
+      this._inspectMemoryFile(filename);
+    }
+    for (const settingsFile of ['settings.template.json', 'settings.local.json']) {
+      if (!fs.existsSync(path.join(CLAUDE_DIR, settingsFile))) {
+        this.warnings.push(`${settingsFile} missing (run /mais_start to create it)`);
+      }
+    }
+    const gitignorePath = path.join(PROJECT_ROOT, '.gitignore');
+    if (fs.existsSync(gitignorePath)) {
+      const content = fs.readFileSync(gitignorePath, 'utf8');
+      if (!content.includes('settings.local.json')) {
+        this.errors.push('.gitignore does not exclude settings.local.json (secrets could be committed)');
+      }
+    }
+  };
+
   instance.detectPackageManager = function detectPackageManager() {
     try {
       const versionOutput = execSync('pnpm --version', { stdio: 'pipe', timeout: 5000 });

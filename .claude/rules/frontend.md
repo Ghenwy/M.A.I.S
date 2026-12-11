@@ -1,7 +1,7 @@
 ---
 description: Frontend rules for DOM security, small view/component boundaries, local state, async UI, accessibility, and framework-agnostic performance constraints
 ---
-# Frontend Rules -- MAIS+ v10.3.2
+# Frontend Rules -- MAIS+
 
 ## DOM Security
 - NEVER use innerHTML= directly. Use textContent or sanitize with DOMPurify (JS-DOMXSS-001).
@@ -42,4 +42,4 @@ description: Frontend rules for DOM security, small view/component boundaries, l
 - Framework-specific profiles may tighten these rules, but must not contradict them.
 
 ---
-*MAIS+ Framework v10.3.2 | Frontend Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Frontend Rules | Verified: 2026-03-05*

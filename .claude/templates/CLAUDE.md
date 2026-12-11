@@ -27,15 +27,13 @@ Centralized template repository: schemas, executor, pipeline, prompts, shared pa
 |-- schemas/        # JSON schemas (specs/, plans/, progress/)
 |-- executor/       # Executor templates E10-E14
 |-- pipeline/       # Pipeline state + dev_team reference
-|-- commands/       # Per-command templates (analyst/, fixer/)
 |-- memory/         # Memory system templates (agent/, framework/, mais/)
 |-- shared/         # TOON patterns, DoD, contracts, schemas
 |-- errors/         # Error codes catalog (ANALYST-*, EXEC-*, etc.)
 |-- prompts/        # Generation + Operational prompts (2 domains, 187 prompts)
 |-- hardening/      # Framework health schemas
 |-- html/           # Analysis tools, usable snippets
-|-- scope/          # PoC through Enterprise criteria
-`-- plan-mode/      # Phase guards, prompt injection
+`-- scope/          # PoC through Enterprise criteria
 ```
 
 ---

@@ -3,7 +3,7 @@
 /**
  * @owner mais_tech_excell
  * token-audit-integration.js - Integration for Smart .claudeignore Generator
- * MAIS+ Framework v10.3.2
+ * MAIS+ Framework
  *
  * This module provides the integration layer for the smart .claudeignore generator.
  * It's designed to be imported by token-audit.js to add the generate-ignore subcommand.

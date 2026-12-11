@@ -1,7 +1,7 @@
 ---
 description: Development basics for CleanCode gates (CCN <=15, function <=125 LOC, module <=650 LOC, nesting <=5), deterministic architecture/method selection (Spec-Driven, TDD, ATDD, Hexagonal, Clean), error handling, and file/path rules
 ---
-# Develop Basics Rules -- MAIS+ v10.3.2
+# Develop Basics Rules -- MAIS+
 
 ## CleanCode Gates (source: general.yaml)
 - CCN per function: <= 15 (cyclomatic complexity).
@@ -39,8 +39,8 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Log structured (correlation-id + cause) before re-raise or mapping.
 
 ## Observability & Logging
-- Console Pollution: `console.log` and `console.error` MUST ONLY be used to output functional JSON payloads for inter-process communication.
-- Diagnostic Tracing: For human-readable logs (`[INFO]`, `[OK]`, `[ERROR]`), you MUST import and use `const logger = require('path/to/utils/logger')` so traces are routed to `.claude/logs/mais-execution.log` in NDJSON format. Never pollute `stdout` with plain text.
+- Stdout contract: in CLI scripts, `stdout` carries ONLY the functional JSON payload for inter-process communication. Never mix plain text into it.
+- Diagnostics: human-readable traces (`[INFO]`, `[OK]`, `[ERROR]`) go to `stderr` or, preferably, to `const logger = require('path/to/utils/logger')`, which routes them to `.claude/logs/mais-execution.log` in NDJSON format.
 
 ## File and Path Rules
 - Search before create: verify no existing file satisfies the need.
@@ -62,4 +62,4 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - The 650 LOC limit above applies ONLY to source-code files (.js/.ts/.py).
 
 ---
-*MAIS+ Framework v10.3.2 | Develop Basics Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Develop Basics Rules | Verified: 2026-03-05*

@@ -20,8 +20,12 @@ allowBuilds:
 # Pines de seguridad para dependencias transitivas (pnpm audit, 2026-12-10).
 # cross-spawn llega por @stryker-mutator/core (execa) y por
 # @anthropic-ai/claude-agent-sdk (@modelcontextprotocol/sdk); qs por
-# @stryker-mutator/core (typed-rest-client). Retirar cada pin cuando esos
+# @stryker-mutator/core (typed-rest-client); minimatch por @stryker-mutator/core,
+# que en la 10.1.1 aun pide ~10.2.4 (sin parche en la rama 10); css-what por svgo 4.1.0
+# y css-select 6, que piden ^7 (el parche solo esta en la 8.1.0). Retirar cada pin cuando esos
 # paquetes publiquen una version que ya traiga la corregida.
 overrides:
   cross-spawn: ^7.1.1
   qs: ^6.16.1
+  '@stryker-mutator/core>minimatch': ^11.0.8
+  css-what: ^8.1.0

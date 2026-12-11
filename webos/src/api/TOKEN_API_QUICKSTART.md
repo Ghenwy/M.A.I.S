@@ -247,4 +247,4 @@ Initial release with complete REST API, client library, and documentation.
 
 ---
 
-*Token Audit API | MAIS+ Framework v10.3.2 | WebOS Development Server*
+*Token Audit API | MAIS+ Framework | WebOS Development Server*

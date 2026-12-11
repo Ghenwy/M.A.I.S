@@ -217,8 +217,18 @@ const coreCommands = [
   'tui'
 ];
 
+// A workflow command lives either in .claude/commands/<name>.md or, once migrated,
+// in .claude/skills/<name>/SKILL.md (same slash name).
+function resolveCommandSpec(cmd) {
+  const commandPath = path.join(COMMANDS_DIR, `${cmd}.md`);
+  if (fs.existsSync(commandPath)) {
+    return commandPath;
+  }
+  return path.join(PROJECT_ROOT, '.claude/skills', cmd, 'SKILL.md');
+}
+
 for (const cmd of coreCommands) {
-  const cmdPath = path.join(COMMANDS_DIR, `${cmd}.md`);
+  const cmdPath = resolveCommandSpec(cmd);
   if (!fs.existsSync(cmdPath)) {
     // [crappy] command spec file missing
     fail(`Command missing: /${cmd}`);

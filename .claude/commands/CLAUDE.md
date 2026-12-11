@@ -26,18 +26,16 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | Command | Purpose | When |
 |---------|---------|------|
 | /mais_start | **Init framework** | After clone |
-| /mais_prd_gen | PRD/Specs | From requirements |
-| /mais_plan_creator | Plan | From PRD |
-| /mais_plan_creator_atdd | ATDD plan | Tests first |
-| /mais_plan_mode | **Interactive plan mode** | Plan + survey |
+| /mais_prd_gen | PRD/Specs | Skill: `.claude/skills/mais_prd_gen/` |
+| /mais_plan_creator | Plan | Skill: `.claude/skills/mais_plan_creator/` |
+| /mais_plan_creator_atdd | ATDD plan | Skill: alias of `/mais_plan_creator --mode=atdd` |
 | /mais_executor | Execute | Implementation |
-| /mais_analyst_debug | Analysis | Bugs, smells |
-| /mais_fixer | Fixes | From findings |
+| /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
+| /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |
 | /mais_dev_team | **Full pipeline** | End-to-end dev |
-| /mais_council | **Multi-agent council** | Debate + consensus |
 | /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
-| /mais_token_audit | **Token hygiene audit** | Interactive + survey |
+| /mais_token_audit | **Context cost audit** | Skill: `.claude/skills/mais_token_audit/` |
 | /tui | Dashboard | Monitor |
 
 **Workflow**: `/mais_start` -> `/mais_prd_gen` -> `/mais_plan_creator` -> `/mais_executor` -> `/mais_analyst_debug` -> `/mais_fixer`
@@ -88,7 +86,7 @@ REASON: Avoid concurrency conflicts and scope creep.
 
 VERIFY.MD is EXCLUSIVE to mais_dev_team:
   - mais_executor has E3 DoD VERIFY + E7 Final Validation (own logic)
-  - mais_fixer has F5 Verification & Testing (own logic)
+  - mais_fixer has F2 per-fix verification (own logic)
   - Adding verify.md to them would create duplication
 
 WHEN TO SHARE:

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * @owner mais_ops_docs_one
- * Session IO - MAIS+ Framework v10.3.2
+ * Session IO - MAIS+ Framework
  *
  * File system operations and main analysis orchestration for session analysis.
  * Extracted from session-analyzer.js for modular architecture.

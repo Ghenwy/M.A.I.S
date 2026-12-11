@@ -43,7 +43,7 @@ describe('RsiClient', () => {
     });
     const { runFullCycle } = await import('../../src/services/RsiClient');
     await runFullCycle();
-    const callBody = JSON.parse((globalThis.fetch as any).mock.calls[0][1].body);
+    const callBody = JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[0][1]?.body));
     expect(callBody.allEligible).toBe(true);
   });
 
@@ -54,7 +54,7 @@ describe('RsiClient', () => {
     });
     const { runDiagnosis } = await import('../../src/services/RsiClient');
     await runDiagnosis('mais_back_one');
-    const callBody = JSON.parse((globalThis.fetch as any).mock.calls[0][1].body);
+    const callBody = JSON.parse(String(vi.mocked(globalThis.fetch).mock.calls[0][1]?.body));
     expect(callBody.agent).toBe('mais_back_one');
   });
 });

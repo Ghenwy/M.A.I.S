@@ -9,7 +9,10 @@ module.exports = {
     'src/apps/maistack/domain/chat/EngineEventProcessor.ts',
     'src/apps/maistack/domain/providers/CliBackgroundWatcher.ts'
   ],
-  mutators: ['typescript-checker'],
+  // pnpm does not hoist packages, so Stryker cannot discover its plugins by itself.
+  plugins: ['@stryker-mutator/vitest-runner', '@stryker-mutator/typescript-checker'],
+  checkers: ['typescript'],
+  tsconfigFile: 'tsconfig.json',
   reporters: ['clear-text'],
   vitestConfigFile: './vitest.config.ts',
   timeoutMS: 60000,

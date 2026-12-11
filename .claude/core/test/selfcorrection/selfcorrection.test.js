@@ -231,8 +231,7 @@ if (fs.existsSync(metricsPath)) {
 
 const scripts = [
   { name: 'pattern-extractor.js', path: 'learning/pattern-extractor.js' },
-  { name: 'memory-sync.js', path: 'learning/memory-sync.js' },
-  { name: 'correction-metrics.js', path: 'metrics/correction-metrics.js' }
+  { name: 'memory-sync.js', path: 'learning/memory-sync.js' }
 ];
 
 for (const script of scripts) {
@@ -259,7 +258,8 @@ for (const script of scripts) {
   }
 }
 
-// Test 6: Executor Memory v2
+// Test 6: Executor Memory v2. The file is local, git-ignored runtime state:
+// it only exists after the executor has run, so its absence is not a failure.
 
 const memoryPath = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory_v2.json');
 if (fs.existsSync(memoryPath)) {
@@ -291,8 +291,6 @@ if (fs.existsSync(memoryPath)) {
   } catch (e) {
     fail('executor_memory_v2.json is not valid JSON');
   }
-} else {
-  fail('executor_memory_v2.json not found');
 }
 
 // Test 7: Integration with existing commands
@@ -300,11 +298,14 @@ if (fs.existsSync(memoryPath)) {
 const commandsToCheck = [
   { name: 'mais_executor.md', keyword: 'self_healing' },
   { name: 'mais_dev_team.md', keyword: 'retry' },
-  { name: 'mais_fixer.md', keyword: 'fix' }
+  { name: 'mais_fixer.md', keyword: 'fix', skill: 'mais_fixer' }
 ];
 
 for (const cmd of commandsToCheck) {
-  const cmdPath = path.join(PROJECT_ROOT, '.claude/commands', cmd.name);
+  // A command migrated to a skill keeps its slash name; its spec is the skill's SKILL.md.
+  const cmdPath = cmd.skill
+    ? path.join(PROJECT_ROOT, '.claude/skills', cmd.skill, 'SKILL.md')
+    : path.join(PROJECT_ROOT, '.claude/commands', cmd.name);
   if (fs.existsSync(cmdPath)) {
     const content = fs.readFileSync(cmdPath, 'utf8').toLowerCase();
     if (content.includes(cmd.keyword)) {

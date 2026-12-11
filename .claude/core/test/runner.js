@@ -184,6 +184,16 @@ const TEST_SUITES = {
     path: 'scripts/scripts.test.js',
     critical: true
   },
+  cliJsonOutput: {
+    name: 'CLI JSON Output Contract',
+    path: 'scripts/cli-json-output.test.js',
+    critical: true
+  },
+  contextWeight: {
+    name: 'Context Weight (mais_token_audit skill)',
+    path: 'scripts/context-weight.test.js',
+    critical: false
+  },
   outputFilter: {
     name: 'Output Filter Engine',
     path: 'scripts/output-filter.test.js',
@@ -212,6 +222,11 @@ const TEST_SUITES = {
   projectRootSafety: {
     name: 'Project Root Safety',
     path: 'suites/project-root-safety.js',
+    critical: true
+  },
+  runnerStrict: {
+    name: 'Runner Strictness',
+    path: 'suites/runner-strict.js',
     critical: true
   },
   scope: {
@@ -301,6 +316,11 @@ const TEST_SUITES = {
     critical: true,
     timeoutMs: 480000
   },
+  hardeningStdoutContract: {
+    name: 'Hardening: Stdout JSON Contract',
+    path: 'hardening/stdout-json-contract.test.js',
+    critical: true
+  },
   hardeningGateContracts: {
     name: 'Hardening Gate Contracts',
     path: 'hardening/gate-contracts.test.js',
@@ -376,11 +396,6 @@ const TEST_SUITES = {
     path: 'ops/remote-sync.test.js',
     critical: true
   },
-  planMode: {
-    name: 'Plan Mode (Foundation G-6 + G-2)',
-    path: 'plan-mode/plan-mode.test.js',
-    critical: true
-  },
   hardening_audit_scheduler: {
     name: 'Hardening: Audit Scheduler',
     path: 'hardening/audit-scheduler.test.js',
@@ -424,41 +439,6 @@ const TEST_SUITES = {
   hardening_trends_api_init: {
     name: 'Hardening: Trends API Init',
     path: 'hardening/trends-api-init.test.js',
-    critical: true
-  },
-  plan_mode_scorecard: {
-    name: 'Plan Mode: Agent Scorecard',
-    path: 'plan-mode/agent-scorecard.test.js',
-    critical: true
-  },
-  plan_mode_automation: {
-    name: 'Plan Mode: Automation',
-    path: 'plan-mode/automation.test.js',
-    critical: true
-  },
-  plan_mode_confidence: {
-    name: 'Plan Mode: Confidence Scorer',
-    path: 'plan-mode/confidence-scorer.test.js',
-    critical: true
-  },
-  plan_mode_data_collection: {
-    name: 'Plan Mode: Data Collection',
-    path: 'plan-mode/data-collection.test.js',
-    critical: true
-  },
-  plan_mode_effort_tracker: {
-    name: 'Plan Mode: Effort Tracker',
-    path: 'plan-mode/effort-tracker.test.js',
-    critical: true
-  },
-  plan_mode_intent: {
-    name: 'Plan Mode: Intent Analyzer',
-    path: 'plan-mode/intent-analyzer.test.js',
-    critical: true
-  },
-  plan_mode_progress_emitter: {
-    name: 'Plan Mode: Progress Emitter',
-    path: 'plan-mode/progress-emitter.test.js',
     critical: true
   },
   pipeline_verify_loop: {
@@ -607,6 +587,24 @@ function runTestFile(testPath, timeoutMs = 60000, options = {}) {
 
     // Parse test counts from output
     const testCounts = parseTestOutput(output);
+
+    // A file that prints [FAIL] but exits 0 is a failed suite, not a passed one.
+    const hiddenFailures = testCounts.failedTests;
+    if (hiddenFailures > 0) {
+      const outputLines = output.split('\n');
+      const failedLines = outputLines.filter(line => line.includes('[FAIL]'));
+      const failedDetail = failedLines.join('\n');
+      return {
+        status: 'fail',
+        message: `${hiddenFailures} check(s) reported [FAIL] although the test file exited 0\n${failedDetail}`,
+        passed: 0,
+        failed: 1,
+        skipped: 0,
+        duration,
+        output,
+        ...testCounts
+      };
+    }
 
     return {
       status: 'pass',
@@ -879,4 +877,4 @@ if (require.main === module) {
   process.exit(success ? 0 : 1);
 }
 
-module.exports = { runAllTests, TEST_SUITES };
+module.exports = { runAllTests, runTestFile, TEST_SUITES };

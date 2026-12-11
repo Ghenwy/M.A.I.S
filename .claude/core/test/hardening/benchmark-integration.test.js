@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Benchmark Integration Tests -- MAIS+ Framework v10.3.2
+ * Benchmark Integration Tests -- MAIS+ Framework
  * End-to-end validation of tier-aware benchmark system.
  * CP9 checkpoint suite.
  */

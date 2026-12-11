@@ -36,17 +36,9 @@ interface FsReadResponse<T> {
 
 const COMMAND_DESCRIPTIONS: Record<string, string> = {
   mais_start: 'Initialize the MAIS+ framework in the current workspace.',
-  mais_prd_gen: 'Generate a PRD or specification from a user requirement.',
-  mais_plan_creator: 'Create an implementation plan from an existing PRD.',
-  mais_plan_creator_atdd: 'Create an ATDD-first implementation plan with acceptance criteria.',
-  mais_plan_mode: 'Open the interactive planning workflow.',
   mais_executor: 'Execute an approved plan with the MAIS+ executor pipeline.',
-  mais_analyst_debug: 'Analyze bugs, regressions, and code smells in depth.',
-  mais_fixer: 'Apply fixes based on findings from analysis or review.',
   mais_dev_team: 'Run the end-to-end development pipeline.',
-  mais_council: 'Launch a multi-agent council for debate and consensus.',
   mais_change: 'Switch the active AI provider between Claude and GLM.',
-  mais_token_audit: 'Audit token hygiene and usage hotspots.',
   mais_webOS: 'Launch or work with the MAIS WebOS environment.',
   tui: 'Open the TUI dashboard for executor progress.',
 };

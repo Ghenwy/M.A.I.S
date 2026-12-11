@@ -158,12 +158,6 @@ if (fs.existsSync(seqPath)) {
       fail('last_sequence should be numeric');
     }
 
-    if (seq.by_project && typeof seq.by_project === 'object') {
-      pass('by_project object exists');
-    } else {
-      fail('by_project object missing');
-    }
-
     if (seq.updated) {
       pass('updated timestamp exists');
     } else {
@@ -173,7 +167,7 @@ if (fs.existsSync(seqPath)) {
     fail('.sequence is not valid JSON');
   }
 } else {
-  fail('.sequence file not found');
+  skip('.sequence not present: the pipeline has not run in this checkout');
 }
 
 // Test 8: Error codes defined

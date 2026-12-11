@@ -1,4 +1,4 @@
-# FRAMEWORK - MAIS+ Framework v10.3.2
+# FRAMEWORK - MAIS+ Framework
 
 Runtime outputs and generated artifacts. NOT for source files.
 
@@ -95,4 +95,4 @@ Runtime outputs and generated artifacts. NOT for source files.
 | `webos/src/apps/maistack/CLAUDE.md` | MaiStack AI IDE: providers, sessions, CSRF, IPC |
 
 ---
-*MAIS+ Framework v10.3.2 | Framework Runtime*
+*MAIS+ Framework | Framework Runtime*

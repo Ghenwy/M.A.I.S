@@ -8,7 +8,7 @@ All commands run from `webos/` (the Vite workspace root).
 
 ```bash
 # Dev server (WebOS full environment — port 5173)
-npm run dev              # or: /mais_webOS
+pnpm run dev              # or: /mais_webOS
 
 # Run all unit tests
 npx vitest run
@@ -97,4 +97,4 @@ Tests live in `__tests__/`. They run under `jsdom`. Svelte components are **not 
 Svelte 5 with runes (`$state`, `$derived`, `$effect`, `$props`). Do not use Svelte 4 `export let` / `$:` patterns.
 
 ---
-*MAIS+ Framework v10.3.2 | Verified: 2026-03-24*
+*MAIS+ Framework | Verified: 2026-03-24*

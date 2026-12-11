@@ -88,21 +88,19 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 | Command | Purpose |
 |---------|---------|
 | /mais_start | Init framework |
-| /mais_prd_gen | PRD/Specs |
-| /mais_plan_creator | Implementation plan |
-| /mais_plan_creator_atdd | ATDD plan |
-| /mais_plan_mode | Interactive plan mode (Claude Code pattern) |
+| /mais_prd_gen | PRD/Specs (skill) |
+| /mais_plan_creator | Implementation plan (skill) |
+| /mais_plan_creator_atdd | ATDD plan (skill, alias of `--mode=atdd`) |
 | /mais_executor | Execute plans |
-| /mais_analyst_debug | Analysis |
-| /mais_fixer | Fixes |
+| /mais_analyst_debug | Analysis report (skill) |
+| /mais_fixer | Fixes from the report (skill) |
 | /mais_dev_team | Full pipeline |
-| /mais_council | Multi-agent council (debate + consensus) |
-| /mais_token_audit | Token hygiene audit with interactive survey |
+| /mais_token_audit | Context cost audit (skill) |
 | /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
 
-**Workflow**: Start -> PRD -> Plan (or Plan Mode) -> Executor -> Analyst -> Fixer
+**Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
 
 ---
 
@@ -131,7 +129,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 ## Dashboard & Notifications
 
 **Dashboard**: `/tui (command)` | **Web**: http://localhost:3333 | **TUI**: `tui-dashboard.js --inline`
-**Agent Lab**: http://localhost:4174 (Vite) + http://localhost:4175 (Express API) | RSI Loop + Eval Engine | `cd agent-lab && npm run dev`
+**Agent Lab**: http://localhost:4174 (Vite) + http://localhost:4175 (Express API) | RSI Loop + Eval Engine | `pnpm --filter ./agent-lab run dev`
 **Notifications** (one-way): `.claude/core/scripts/notifications/` | Telegram via hooks: SubagentStart/Stop, TaskCompleted, SessionStart/End, idle_prompt
 **SDK Bridge** (bidirectional): `sdk-bridge.js` + `bot-daemon.js` | Telegram <-> Claude via `@anthropic-ai/claude-agent-sdk`
 
@@ -150,7 +148,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Test Framework
 
-**Runner**: `node .claude/core/test/runner.js` | 80 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
+**Runner**: `node .claude/core/test/runner.js` | 77 suites | Usage: `--suite=name --verbose` | Groups: `--group=rsi-scripts` `--group=agent-lab`
 
 **Output Filter Engine**: the PreToolUse (Bash) hook `hook.js` is a passthrough since package 0.3: it reads stdin and always answers `{}` (exit 0), never approving or rewriting commands, so only the permission list applies. The filter engine (`run.js`) is for explicit use only. 9 catalog files: 11 filters in 6 of them (git 4, docker 2, grep 2, ls 1, node 1, npm 1); `gh.json`, `npx.json` and `curl.json` are empty (`[]`) since package 0.3. 9-stage pipeline. Stats: `node .claude/core/scripts/output-filter/analytics.js`
 
@@ -176,7 +174,7 @@ See `.claude/agents/CLAUDE.md` for full tier/domain breakdown.
 
 ## Subproject: webos/
 
-Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). Branch: `feature/MaiStack`. PRs target `master`.
+Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev server: `/mais_webOS` (port 5173). PRs target `master`.
 
 | CLAUDE.md | Scope |
 |-----------|-------|
@@ -188,9 +186,7 @@ Vite 6 + TypeScript 5.6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev s
 
 ## Shared Utilities (v10.3.2+)
 
-29 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
-
-**Plan Mode Utilities (v2.0+)** in `.claude/core/scripts/plan-mode/`: `exit-plan-mode.js` / `reentry-detector.js` / `hash-validator.js` / `executor-bridge.js`
+30 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](../CHANGELOG.md).
 

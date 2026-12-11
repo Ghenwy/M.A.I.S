@@ -255,7 +255,7 @@ async function main() {
   switch (operation) {
     case 'read':
       const data = toonRead(targetPath);
-
+      console.log(JSON.stringify(data, null, 2));
       break;
 
     case 'write':
@@ -264,16 +264,14 @@ async function main() {
 
     case 'delete':
       const delResult = toonDelete(targetPath);
-
+      console.log(JSON.stringify(delResult, null, 2));
       break;
 
     case 'stats':
       const stats = toonStats(targetPath);
-
+      console.log(JSON.stringify(stats, null, 2));
       break;
   }
-
-  process.exit(0);
 }
 
 if (require.main === module) {

@@ -362,26 +362,10 @@ if (require.main === module) {
       }
   }
 
-  if (args.output === 'json') {
+  const payload = JSON.stringify(result, null, 2);
+  console.log(payload);
 
-  } else {
-    if (result.success === false) {
-
-
-    } else if (result.valid === false) {
-
-      for (const c of result.conflicts) {
-
-
-
-      }
-    } else {
-
-
-    }
-  }
-
-  process.exit(result.success === false ? 2 : (result.valid === false ? 1 : 0));
+  process.exitCode = result.success === false ? 2 : (result.valid === false ? 1 : 0);
 }
 
 module.exports = {

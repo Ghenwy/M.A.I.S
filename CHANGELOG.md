@@ -16,6 +16,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- ESLint in `agent-lab` (`pnpm --filter ./agent-lab run lint`, same rules as `webos`), run in CI by
+  the Agent Lab Quality Gates job. The 15 `any` it found in three service tests are now typed.
+- `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
+  places and neither existed.
+- CI reports three coverage figures, each with its scope, in the job summary: the webos client
+  (gated, as before), the webos server (`src/server`, excluded from the gated run until now;
+  `pnpm run test:coverage:server`) and agent-lab (`pnpm run test:coverage`). The last two are
+  measured, not gated. First measurements: webos server 38% of lines, agent-lab 61%.
 - **MaiStack**, an AI IDE chat inside WebOS: Claude and GLM providers, session manager with
   continuity across reloads, SSE heartbeat with connection-loss detection and retry, batch
   listing, rate limiting, queue persistence, native plan mode and permission modes persisted to
@@ -49,6 +57,69 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- One reader for the framework version, `shared/framework-version.js`, which takes it from the
+  header of `.claude/CLAUDE.md`. It replaces three copies of the same function in the preflight
+  scripts and the hard-coded `10.3.2` in the forensic reports, the session-start notification, the
+  test report and the style guide generator.
+- `js-yaml` 4 to 5 in `.claude/core` and `maisrag`. Version 5 has no default export, so the RAG
+  scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
+  `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
+  every call site already treated both cases as an invalid file.
+- `svgo` 3 to 4 in `.claude/core`, with `css-what` overridden to 8.1.0 (svgo 4.1.0 still asks for
+  7, which has three open advisories). `scripts/assets/build.js` loads `svgo` and `sharp` by package
+  name: the directory path it used skipped the `exports` map and svgo 4 did not load. svgo 4 writes
+  hex colours in lower case, so 22 files under `assetsGraficos/dist/optimized` change in letter case
+  only.
+- `@stryker-mutator/*` 9 to 10 in `webos`. Its `minimatch` is overridden to 11 in
+  `pnpm-workspace.yaml`, because Stryker 10.1.1 still asks for the 10.x line, which has two open
+  advisories.
+- `eslint` 9 to 10 in `webos`, `agent-lab` and `maisrag`. `eslint-plugin-jsx-a11y` is gone from
+  `webos` and `agent-lab`: its rules only read JSX and never reported anything on `.svelte` files.
+  Accessibility of Svelte markup is still reported by `svelte-check` (`pnpm run check`). The unused
+  `eslint-plugin-svelte` leaves `webos`.
+- `vitest` and its coverage plugins 4 to 5 in every workspace. Vitest 5 clears mock call history
+  before each test by default (`clearMocks`), so a test that asserts on calls made during setup has
+  to capture them there; one agent-lab test was adapted. It needs Node 22.12 or later.
+- `redis` 4 to 6 in `webos`. The client closes with `close()` instead of the deprecated `quit()`.
+  redis 6 speaks RESP3 by default and needs Node 20 or later.
+- The framework version is no longer repeated in the footers and headers of rules, docs and script
+  comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
+  states it, so a version bump no longer means editing every file. Commands, skills, agents and
+  their templates follow in their own change.
+- `/mais_prd_gen`, `/mais_plan_creator` and `/mais_plan_creator_atdd` are now skills
+  (`.claude/skills/mais_prd_gen/`, `.claude/skills/mais_plan_creator/`) with the same slash names.
+  Both run in the main conversation instead of a forked agent, so they can ask the user and their
+  output is no longer cut by the skill output limit. ATDD is a mode of the plan creator
+  (`--mode=atdd`, extra rules in `atdd.md`); `/mais_plan_creator_atdd` stays as a short alias and
+  writes `implementation_plan_atdd.json` next to the traditional plan, in
+  `mais_plan_creator/<project_id>/`. Every step names a script call that was run and checked; the
+  calls to scripts with no CLI (`sequence-manager`, `toon-manager`), to pipeline-only flags of
+  `phase-checkpoint` and to `dag-validator --init-progress` (it crashes) are gone, as are the
+  brainstorm step and the memory write that a hook already does. The plan schemas stay in
+  `.claude/templates/schemas/`, where the scripts read them.
+- `/mais_analyst_debug` and `/mais_fixer` are now skills (`.claude/skills/mais_analyst_debug/`,
+  `.claude/skills/mais_fixer/`) with the same slash names, and their report schemas live next to
+  them. The analyst names a check to run for each phase instead of listing generic categories and
+  writes `findings` as one flat array, which is what the scripts always read (the old template
+  asked for an object keyed by severity). The fixer runs in the main conversation, so its edits
+  stay inside session checkpoints and it can delegate; it requires a clean git tree instead of a
+  `backup/` folder that no script ever created. `.claude/templates/commands/` is gone.
+- `/mais_token_audit` is now a skill (`.claude/skills/mais_token_audit/`); the slash name is the
+  same. It measures what Claude Code really loads (always-listed descriptions, weight of each
+  skill, command and agent, memory and session files) with a new `scripts/context-weight.js`, and
+  reports measured figures only. The survey, the estimated savings, the `.claudeignore` action
+  (Claude Code does not read that file) and the `toon-manager --convert` call (that script has no
+  CLI) are gone, as is `.claude/templates/commands/token-audit/`.
+- `mais-skill-creator` is rewritten against the current Claude Code skill format. It now
+  documents the frontmatter fields that actually have an effect, caps descriptions at 300
+  characters, drops the "be pushy, add ES/EN keyword lists" guidance and the mandatory invented
+  error codes, requires every cited script and path to exist, and makes the trigger eval
+  (`trigger-eval.js` with `evals/trigger-eval.json`) part of creating or improving a skill.
+- The root `CLAUDE.md` is 92 lines (was 146) and states one current state: no "active branch"
+  or issue tracker lines (the branches named did not exist and the issue was closed), commands
+  use pnpm and Node 24, and the output rule is one that can be met: in `core/scripts`, stdout
+  carries only the JSON payload and diagnostics go to stderr or the logger
+  (`.claude/rules/develop_basics.md` says the same). `webos` CLAUDE.md files use `pnpm run`.
 - One commit message format: Conventional Commits, `type(scope): description`. The root
   `CLAUDE.md` and `CONTRIBUTING.md` asked for `[scope] type: description`, while the rules, the
   `mais-git-sync` skill and the repo's own validator (`commit-quality-gate.js`) already asked
@@ -88,6 +159,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
+- RSI documentation now states what runs: the README, the `rsi-loop.md` playbook and the Agent
+  Lab README describe static scoring and diagnosis as working, the Agent Lab pipeline as
+  experimental, and the CLI phases WRITE, VERIFY and LEARN as not operational pending a redesign.
+  The claims about 10 scoring dimensions, automatic revert in the CLI loop, cross-agent pattern
+  learning and autonomous improvement of 35 agents were removed.
 - CI: one workflow (`test.yml`) instead of two that repeated jobs. It now also runs the MaisMcp
   tests, MaisRag typecheck, lint and tests, the MaisRag skills link check, the auth-service
   integration test, the WebOS server type check (`pnpm --filter ./webos run check:server`) and
@@ -95,9 +171,60 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   dirty. It runs on pull requests and on pushes to `master`.
 - `pnpm test` at the repository root runs every test suite (framework, MaisMcp, MaisRag, WebOS
   and Agent Lab), not only WebOS.
+- Dependencies are declared once: the root `package.json` no longer repeats what `.claude/core`
+  declares (`better-sqlite3` stays at the root, where its integrity check expects it). Packages
+  nobody imported are gone (`@stryker-mutator/typescript`, `@types/dompurify`, `devalue`,
+  `axe-core`, `@axe-core/playwright`, root `jsdom` and coverage plugin), `@types/node` matches
+  Node 24 and every package declares the same `engines` range (`>=24.11 <25`).
+- Agent Lab uses Express 5 and xterm 6, the major versions WebOS already used, so the workspace
+  has a single major of each.
 
 ### Fixed
 
+- `pnpm --filter ./webos run test:mutation` works again. Stryker could not find its Vitest runner
+  under pnpm ("no TestRunner plugins were loaded") and the type checker was configured under a key
+  Stryker does not read. The config now lists both plugins and uses `checkers`.
+- `agent-mapper.js` recognises framework names (`express`, `fastify`, `nestjs`, `django`,
+  `fastapi`, `angular`, `sveltekit`, `tailwind` and others): a stack such as `react,express` was
+  mapped as frontend only. A stack that spans frontend and backend now returns
+  `multi_domain: true` with `agents_by_domain`, so a plan assigns one agent per subphase domain,
+  and a database on its own maps to the backend agent.
+- The framework test runner fails a suite whose file reports a failed check (`[FAIL]`) even when that
+  file exits 0. Until now such a suite counted as passed and the run only needed 90 % of the checks,
+  which hid 64 failed checks in 8 suites. A new suite, Runner Strictness, covers it.
+- Preflight scripts print their result again: `ucp.js`, `memory-check.js`, `preflight-cert.js`,
+  `preflight-escalate.js` and `validation/gate-runner.js` ran and exited 0 without writing anything,
+  because a clean-up in March replaced their `console.log` lines with blank lines.
+- 19 failing checks in six framework test suites that the runner reported as passed (the files
+  always exit 0). Eight were the silent preflight scripts and one the silent gate runner; ten
+  checked scripts and hooks removed months ago, or a field `pipeline-init.js` never writes.
+- `ucp.js --print` shows the framework version again (it was dropped by mistake together with the
+  version footers).
+- WebOS Redis client ignored `REDIS_HOST`, `REDIS_PORT` and `REDIS_DB` (and the same values passed
+  in code): the options went in the wrong place and every client connected to `localhost:6379`,
+  database 0. They are now passed as `socket.host`, `socket.port` and `database`.
+- `findings-filter.js --process` accepts `--priority P0..P3` (minimum priority, most severe
+  first). `/mais_fixer` always passed that flag and the script ignored it, so the default "P1 and
+  above" never filtered anything.
+- `findings-aggregator.js` reads a report file with `--path`, and `--dedupe` now uses
+  `location.file`, `location.line` and `title`: with the nested format every finding had the same
+  fingerprint fields empty.
+- The script registry counts a test that loads its script with `require(path.join(..., 'name'))`.
+  `frontmatter-parser.js` and `trends-aggregator.js` were listed without tests although five
+  suites and one suite exercise them.
+- Six gate scripts that the commands call printed nothing, so every check that read their
+  output passed blind: `preflight-protocol.js`, `spec-validator.js`, `compatibility-bridge.js`,
+  `constraint-validator.js`, `phase-checkpoint.js` and `toon-helper.js` (all under
+  `.claude/core/scripts/shared/`). They print their JSON result on stdout again and set the exit
+  code without cutting a piped output short. `preflight-protocol.js` prints a summary (status,
+  errors, warnings, which inputs were found and their size) instead of the contents of the
+  files it loads. A new suite, `cliJsonOutput`, runs each script and parses what it prints.
+- `mais-start.js --check` (and `/mais_start --check`) is now read-only. It used to run the same
+  self-healing and install steps as a full start: `pnpm install`, creating directories, root
+  files and `settings.local.json`, rewriting corrupt memory files, auto-installing MCP servers,
+  repairing MaisRag skill files and sending a Telegram notification. It now reports each of
+  those as a warning or error and leaves the disk untouched. A corrupt memory file is an error
+  in `--check`, not something silently replaced.
 - `.claude/commands/CLAUDE.md` and `.claude/commands/README.md` no longer register as the
   commands `/CLAUDE` and `/README`: both carry `user-invocable: false` and
   `disable-model-invocation: true`, so they stay out of the `/` menu and of the model's command
@@ -158,6 +285,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   block, 15 s request timeout); `remote-sync.js` copies the project to a server over rsync/SSH
   (target from `MAIS_REMOTE_*` or `secrets.remote_server`), runs every program without a shell,
   validates its configuration and never copies `settings.local.json`.
+- Agent Lab scored a failed `claude` run as a bad agent. When the CLI was missing, not signed in,
+  timed out or exited with an error, the benchmark gave the agent a task score of 30 with every
+  pattern "missed", and the pipeline then asked Claude to patch the agent for it. Those runs are
+  now reported as not run (`DOC_ONLY` row with `harness_error`, no task score, no missed
+  patterns), the pipeline stops without patching, and a patch whose re-evaluation cannot run is
+  reverted. The report-level `mode` is `REAL` only when every row ran (`MIXED` or `DOC_ONLY`
+  otherwise), and `doc_score` is the agent's static score from `eval-benchmark.json` instead of a
+  hard-coded 80 (`null` when it was never measured).
 - Three-tier memory, write path: `memory-bank-writer.js --framework` and `--mais --type positive|negative`
   now write to `frameworkMemory.json` and `maisMemory.json`. Before, the CLI ignored the mode and
   stored every call as a junk entry in `agentMemory.json`. The CLI prints one JSON line with the
@@ -196,6 +331,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
+  runner executed.
+- `.claude/agents/front_master_ext.md`, a sidecar document without agent frontmatter that
+  nothing referenced. Claude Code treats every `.md` in that folder as an agent definition.
+- The `/mais_council` command. The `mais-council` skill (`/mais-council`) replaces it and now
+  carries its delivery gate: install, build, start and tests must run with evidence before a
+  council that wrote code can end as done. The command file did not contain the debate it
+  announced and called two `batch-runner.js` modes that do not exist.
+- The `/mais_plan_mode` command; use Claude Code's native plan mode. Its 16 scripts under
+  `.claude/core/scripts/plan-mode/`, their 8 test suites, `.claude/templates/plan-mode/` and
+  `.claude/core/data/dbz_words.json` had no other caller and are removed with it. Run history
+  under `.claude/Framework/commands/mais_plan_mode/` is no longer read by anything.
+- `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a
   generated changelog automatically.

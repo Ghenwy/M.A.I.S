@@ -9,6 +9,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { getFrameworkVersion } = require('../../shared/framework-version');
+
+const FRAMEWORK_VERSION = getFrameworkVersion();
 
 /**
  * @owner mais_tech_one
@@ -247,7 +250,7 @@ function buildHtmlDocument(body, logoDataUri, tokens) {
     ${body}
   </main>
   <footer style="text-align:center;padding:32px;border-top:1px solid #E8E8E8;font-family:'DM Sans',sans-serif;font-size:12px;color:#9E9E9E;">
-    MAIS+ Framework v10.3.2 | Generated from tokens.json SOT | DO NOT EDIT DIRECTLY
+    MAIS+ Framework v${FRAMEWORK_VERSION} | Generated from tokens.json SOT | DO NOT EDIT DIRECTLY
   </footer>
   <script>${toggleScript}</script>
 </body>

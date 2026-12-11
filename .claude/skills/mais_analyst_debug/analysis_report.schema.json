@@ -1,0 +1,709 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": ".claude/skills/mais_analyst_debug/analysis_report.schema.json",
+  "title": "MAIS+ Analyst Debug Report",
+  "description": "Comprehensive project analysis report with issues, smells, bugs, and technical debt detection",
+  "type": "object",
+  "required": [
+    "metadata",
+    "project_context",
+    "analysis_phases",
+    "findings",
+    "metrics",
+    "recommendations"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Analysis metadata",
+      "required": [
+        "analysis_id",
+        "timestamp",
+        "analyzer_version",
+        "project_path",
+        "analysis_type"
+      ],
+      "properties": {
+        "analysis_id": {
+          "type": "string",
+          "description": "Unique analysis identifier (PREFIX-SUBPREFIX-NNNN)",
+          "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9]+-[0-9]{4}$"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when analysis started"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when analysis completed"
+        },
+        "analyzer_version": {
+          "type": "string",
+          "description": "MAIS+ Analyst Debug version",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "project_path": {
+          "type": "string",
+          "description": "Absolute or relative path to analyzed project"
+        },
+        "project_name": {
+          "type": "string",
+          "description": "Detected project name from package.json/pom.xml/etc"
+        },
+        "analysis_type": {
+          "type": "string",
+          "enum": [
+            "full",
+            "quick",
+            "targeted",
+            "reentry"
+          ],
+          "description": "Type of analysis performed"
+        },
+        "reentry_count": {
+          "type": "integer",
+          "description": "Number of times this analysis has been re-entered",
+          "default": 0
+        },
+        "previous_analysis_id": {
+          "type": "string",
+          "description": "Previous analysis ID if this is a reentry"
+        },
+        "loops_completed": {
+          "type": "integer",
+          "description": "Number of analysis loops completed",
+          "default": 1
+        }
+      }
+    },
+    "project_context": {
+      "type": "object",
+      "description": "Detected project information",
+      "properties": {
+        "stack": {
+          "type": "object",
+          "description": "Technology stack detected",
+          "properties": {
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Programming languages detected (e.g., [\"TypeScript\", \"Python\"])"
+            },
+            "frameworks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Frameworks detected (e.g., [\"React\", \"FastAPI\"])"
+            },
+            "package_manager": {
+              "type": "string",
+              "enum": [
+                "npm",
+                "yarn",
+                "pnpm",
+                "bun",
+                "pip",
+                "poetry",
+                "mvn",
+                "gradle",
+                "cargo",
+                "go",
+                "unknown",
+                "other"
+              ],
+              "description": "Detected package manager"
+            },
+            "build_tool": {
+              "type": "string",
+              "description": "Build tool (e.g., \"webpack\", \"vite\", \"maven\")"
+            },
+            "test_framework": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Test frameworks detected"
+            }
+          }
+        },
+        "structure": {
+          "type": "object",
+          "description": "Project structure analysis",
+          "properties": {
+            "total_files": {
+              "type": "integer",
+              "description": "Total number of files analyzed"
+            },
+            "total_lines": {
+              "type": "integer",
+              "description": "Total lines of code"
+            },
+            "directories": {
+              "type": "integer",
+              "description": "Total number of directories"
+            },
+            "entry_points": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Detected entry points (e.g., [\"src/index.ts\", \"app.py\"])"
+            },
+            "config_files": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Configuration files found"
+            }
+          }
+        },
+        "dependencies": {
+          "type": "object",
+          "description": "Dependency analysis",
+          "properties": {
+            "total": {
+              "type": "integer",
+              "description": "Total number of dependencies"
+            },
+            "production": {
+              "type": "integer",
+              "description": "Production dependencies"
+            },
+            "development": {
+              "type": "integer",
+              "description": "Development dependencies"
+            },
+            "outdated": {
+              "type": "integer",
+              "description": "Number of outdated dependencies"
+            },
+            "vulnerable": {
+              "type": "integer",
+              "description": "Number of vulnerable dependencies detected"
+            },
+            "unknown": {
+              "type": "integer",
+              "description": "Dependencies without clear version"
+            }
+          }
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "poc",
+            "mvp",
+            "mvp+",
+            "production",
+            "enterprise"
+          ],
+          "description": "Detected project scope based on complexity"
+        },
+        "git_info": {
+          "type": "object",
+          "description": "Git repository information if available",
+          "properties": {
+            "branch": {
+              "type": "string",
+              "description": "Current git branch"
+            },
+            "commit": {
+              "type": "string",
+              "description": "Current commit hash"
+            },
+            "commits_ahead": {
+              "type": "integer",
+              "description": "Commits ahead of main branch"
+            },
+            "uncommitted_changes": {
+              "type": "boolean",
+              "description": "Whether there are uncommitted changes"
+            }
+          }
+        }
+      }
+    },
+    "analysis_phases": {
+      "type": "array",
+      "description": "Analysis phases executed",
+      "items": {
+        "type": "object",
+        "required": [
+          "phase_id",
+          "name",
+          "status",
+          "started_at"
+        ],
+        "properties": {
+          "phase_id": {
+            "type": "string",
+            "description": "Phase identifier (e.g., \"P1\", \"P2\")"
+          },
+          "name": {
+            "type": "string",
+            "description": "Phase name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Phase description"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "in_progress",
+              "completed",
+              "skipped",
+              "failed"
+            ],
+            "description": "Phase execution status"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp when phase started"
+          },
+          "completed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601 timestamp when phase completed"
+          },
+          "findings_count": {
+            "type": "integer",
+            "description": "Number of findings in this phase"
+          },
+          "loops": {
+            "type": "integer",
+            "description": "Number of loops performed in this phase",
+            "default": 1
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes about phase execution"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Every finding as one flat list. The scripts that consume the report (findings-aggregator, findings-filter, analysis-resolver) read an array and group by the severity field themselves.",
+      "items": {
+        "$ref": "#/definitions/finding"
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Quantitative metrics about code quality",
+      "properties": {
+        "complexity": {
+          "type": "object",
+          "description": "Code complexity metrics",
+          "properties": {
+            "avg_cyclomatic": {
+              "type": "number",
+              "description": "Average cyclomatic complexity"
+            },
+            "max_cyclomatic": {
+              "type": "integer",
+              "description": "Maximum cyclomatic complexity found"
+            },
+            "high_complexity_functions": {
+              "type": "integer",
+              "description": "Number of functions with CCN > 15"
+            }
+          }
+        },
+        "duplication": {
+          "type": "object",
+          "description": "Code duplication metrics",
+          "properties": {
+            "duplicate_lines": {
+              "type": "integer",
+              "description": "Number of duplicate lines"
+            },
+            "duplicate_percentage": {
+              "type": "number",
+              "description": "Percentage of duplicated code"
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "description": "Test coverage metrics if available",
+          "properties": {
+            "line_coverage": {
+              "type": "number",
+              "description": "Line coverage percentage"
+            },
+            "branch_coverage": {
+              "type": "number",
+              "description": "Branch coverage percentage"
+            }
+          }
+        },
+        "maintainability": {
+          "type": "object",
+          "description": "Maintainability index",
+          "properties": {
+            "score": {
+              "type": "number",
+              "description": "Maintainability score (0-100)"
+            },
+            "rating": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "description": "Maintainability rating"
+            }
+          }
+        },
+        "security": {
+          "type": "object",
+          "description": "Security metrics",
+          "properties": {
+            "vulnerabilities": {
+              "type": "integer",
+              "description": "Number of security vulnerabilities"
+            },
+            "secrets_detected": {
+              "type": "integer",
+              "description": "Number of potential secrets found"
+            },
+            "insecure_dependencies": {
+              "type": "integer",
+              "description": "Number of dependencies with known vulnerabilities"
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "description": "Performance metrics",
+          "properties": {
+            "bundle_size": {
+              "type": "string",
+              "description": "Estimated bundle size"
+            },
+            "large_files": {
+              "type": "integer",
+              "description": "Number of files > 650 LOC"
+            },
+            "deep_nesting": {
+              "type": "integer",
+              "description": "Number of code blocks with nesting > 5 levels"
+            }
+          }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "description": "Prioritized recommendations",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "priority",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Recommendation ID (REC-NNNN), separate from priority level"
+          },
+          "title": {
+            "type": "string",
+            "description": "Short title"
+          },
+          "description": {
+            "type": "string",
+            "description": "Detailed description"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ],
+            "description": "Priority level"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "security",
+              "performance",
+              "maintainability",
+              "reliability",
+              "code-quality",
+              "architecture",
+              "documentation"
+            ],
+            "description": "Recommendation category"
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "trivial",
+              "small",
+              "medium",
+              "large",
+              "x-large"
+            ],
+            "description": "Estimated effort to implement"
+          },
+          "impact": {
+            "type": "string",
+            "description": "Expected impact"
+          },
+          "related_findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Related finding IDs"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "Executive summary",
+      "properties": {
+        "overall_health": {
+          "type": "string",
+          "enum": [
+            "excellent",
+            "good",
+            "fair",
+            "poor",
+            "critical"
+          ],
+          "description": "Overall project health assessment"
+        },
+        "total_issues": {
+          "type": "integer",
+          "description": "Total number of issues found"
+        },
+        "technical_debt_estimate": {
+          "type": "object",
+          "description": "Estimated technical debt",
+          "properties": {
+            "amount": {
+              "type": "number",
+              "description": "Estimated amount (e.g., hours, days, points)"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "hours",
+                "days",
+                "story-points",
+                "t-shirt-size"
+              ],
+              "description": "Unit of measurement"
+            }
+          }
+        },
+        "key_strengths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Key strengths identified"
+        },
+        "key_weaknesses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Key weaknesses identified"
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Recommended next steps"
+        }
+      }
+    },
+    "reentry_data": {
+      "type": "object",
+      "description": "Data for reentry into analysis",
+      "properties": {
+        "last_phase_completed": {
+          "type": "string",
+          "description": "Last phase ID completed"
+        },
+        "pending_loops": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Phase IDs pending loop completion"
+        },
+        "deep_dive_targets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File or directory path for deep dive"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this target needs deep dive"
+              }
+            }
+          },
+          "description": "Targets requiring deeper analysis"
+        },
+        "checkpoint": {
+          "type": "object",
+          "description": "Checkpoint data for resuming analysis (JSON object, not string)"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "severity",
+        "title",
+        "location"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique finding ID (e.g., \"FIND-0001\")",
+          "pattern": "^FIND-[0-9]{4}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "bug",
+            "smell",
+            "vulnerability",
+            "performance",
+            "maintainability",
+            "security",
+            "architecture",
+            "code-style",
+            "documentation",
+            "dependency",
+            "configuration"
+          ],
+          "description": "Type of finding"
+        },
+        "category": {
+          "type": "string",
+          "description": "Grouping used by findings-aggregator --categorize (e.g. security, bug, smell, performance, architecture, docs, config)"
+        },
+        "subtype": {
+          "type": "string",
+          "description": "Subtype for more specific classification"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info"
+          ],
+          "description": "Severity level"
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Confidence score (0-1)"
+        },
+        "title": {
+          "type": "string",
+          "description": "Short title"
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed description"
+        },
+        "location": {
+          "type": "object",
+          "description": "Location of the finding",
+          "properties": {
+            "file": {
+              "type": "string",
+              "description": "File path"
+            },
+            "line": {
+              "type": "integer",
+              "description": "Line number"
+            },
+            "column": {
+              "type": "integer",
+              "description": "Column number"
+            },
+            "function": {
+              "type": "string",
+              "description": "Function name"
+            },
+            "module": {
+              "type": "string",
+              "description": "Module/class name"
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Code snippets or evidence"
+        },
+        "suggestion": {
+          "type": "string",
+          "description": "Suggested fix or improvement"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "References to documentation, best practices, etc."
+        },
+        "occurrences": {
+          "type": "integer",
+          "description": "Number of times this issue occurs",
+          "default": 1
+        },
+        "phase_detected": {
+          "type": "string",
+          "description": "Phase ID where this was detected"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Additional tags"
+        }
+      }
+    }
+  }
+}

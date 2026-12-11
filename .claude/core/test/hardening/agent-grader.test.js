@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Agent Grader Tests -- MAIS+ Framework v10.3.2
+ * Agent Grader Tests -- MAIS+ Framework
  * Tests: gradeTask(), applyAntiInflation(), classifyDefects(), dimension scorers
  * CP6 checkpoint suite.
  */
