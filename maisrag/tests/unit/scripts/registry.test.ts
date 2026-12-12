@@ -5,7 +5,7 @@ import { existsSync, unlinkSync, writeFileSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const REGISTRY_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-gen/scripts/registry.js');
+const REGISTRY_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/registry.js');
 
 describe('registry', () => {
   const tmpSettings = resolve(FIXTURES_ROOT, 'tmp-registry-settings.json');

@@ -1,6 +1,6 @@
 ---
 name: mais_rag_validator
-description: "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when mais-rag-use Phase 3 dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritize findings. Findings referencing non-existent files are discarded with explicit reason. Do NOT use for: YAML navigation, content analysis, or registry operations. NEVER USE FOR: orchestration, writing YAML, or updating entries."
+description: "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when /mais-rag use dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritize findings. Findings referencing non-existent files are discarded with explicit reason. Do NOT use for: YAML navigation, content analysis, or registry operations. NEVER USE FOR: orchestration, writing YAML, or updating entries."
 model: haiku
 color: green
 memory: project
@@ -65,11 +65,11 @@ Validate findings from explorer agents: confirm file existence, extract 3-5 actu
 
 ## Escalation
 
-Escalate to mais-rag-use dispatcher when:
+Escalate to the /mais-rag dispatcher when:
 - 100% of findings are discarded (VALIDATOR_ALL_DISCARDED).
 - File read errors on all findings, no extracts possible (VALIDATOR_FS_ERROR).
 
-Format: `ESCALATE mais-rag-use: [reason=Y] [discarded=N]`
+Format: `ESCALATE mais-rag: [reason=Y] [discarded=N]`
 
 ## Output Expectations
 

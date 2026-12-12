@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- `mais-rag` scripts `build.js` and `query.cjs` (`.claude/skills/mais-rag/scripts/`). `build.js`
+  turns the JSON an analyst agent returns into a validated index (`_index.yaml` per domain and at
+  the root, `_changelog.yaml`) and registers it; it rejects files that do not exist, are empty,
+  sit outside the project or carry a summary under eight words, and fits line ranges to the real
+  file. `query.cjs "<question>"` runs the same lookup as the MCP tool `mais_rag_query` without an
+  MCP client. Until now nothing could write an index outside the tests.
 - `.claude/skills/mais-ui-a11y-tools/scripts/a11y.js`: `contrast --fg --bg [--level] [--large]`
   (WCAG ratio, truncated, never rounded up), `rtl <dir>` (physical CSS properties) and
   `focus <dir>` (outline removed in files without `:focus-visible`). JSON on stdout, exit 0/1/2.
@@ -81,6 +87,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- MaisRag is one skill, `/mais-rag gen|use|health` (90 lines, only commands that run), instead of
+  `mais-rag-gen`, `mais-rag-use` and `mais-rag-health`. Its scripts live in one folder and
+  validate against `schemas.js`, a plain JavaScript mirror of the TypeScript schemas guarded by a
+  parity test. Indexes go to `.claude/Framework/rag/<name>` by default (not versioned) and file
+  locations are written relative to the project root.
+  **Migration:** replace `/mais-rag-gen`, `/mais-rag-use` and `/mais-rag-health` with
+  `/mais-rag gen`, `/mais-rag use` and `/mais-rag health`.
+- `mais-start.js --rag` only checks that the MaisRag agents, skill, scripts and their dependencies
+  are present. `--rag-output`, `--source` and the interactive survey are gone: there is nothing
+  left to install, the assets ship in `.claude/`.
 - Four skills trimmed to what can be followed and checked:
   - `changelog` (174 lines to about 60): four modes (`entry`, `report`, `notes <version>`,
     `validate`) with the real flags of `generate.js`. Release notes are now the version's own
@@ -376,6 +392,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais_rag_query` (MaisMcp) found nothing in any generated index: it read `entries[].path` while
+  the generator writes `children[].location`. It reads the generated shape now (and still accepts
+  the old one), and resolves registry and index paths from the project root.
+- MaisRag `health-scanner.js` reported every entry as `ORPHAN` because it resolved file locations
+  from the index folder instead of the project root.
+- MaisRag `registry.js` in `.claude/skills` did not write the `index` field the MCP adapter needs,
+  and `yaml-io.js` imported TypeScript schemas that Node cannot load outside the test runner.
 - `github-actions.js` reads the repository from `git config --get remote.origin.url` instead of
   opening `.git/config`, which is a file, not a directory, inside a git worktree: every command
   printed "Failed to parse .git/config" there and fell back to the default repository.
@@ -576,6 +599,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `maisrag/.claude/` (a second, diverged copy of the MaisRag skills and agents in the old agent
+  format) and `core/scripts/setup/mais-maisrag-installer.js`, which copied it into `.claude/`.
+  `ragOutputPath` and `sourcePaths` leave `settings.template.json`: nothing read them.
 - `core/scripts/changelog/release-notes.js`: a 61-line stub that printed two fixed lines
   ("Release notes generated automatically", "See CHANGELOG.md for detailed changes") whatever
   the arguments; the skill and the scripts README documented flags it never read.

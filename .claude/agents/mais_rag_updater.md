@@ -1,6 +1,6 @@
 ---
 name: mais_rag_updater
-description: "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when mais-rag-health Layer 2 dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file modifications. Do NOT use for: initial RAG generation, file verification, chain navigation, or retrieval. NEVER USE FOR: generating new RAG indexes from scratch, orchestration, or mechanical I/O scripts."
+description: "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when /mais-rag health dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file modifications. Do NOT use for: initial RAG generation, file verification, chain navigation, or retrieval. NEVER USE FOR: generating new RAG indexes from scratch, orchestration, or mechanical I/O scripts."
 model: haiku
 color: green
 memory: project
@@ -65,11 +65,11 @@ Rewrite stale YAML entries for modified source files: update summaries, section 
 
 ## Escalation
 
-Escalate to mais-rag-health dispatcher when:
+Escalate to the /mais-rag dispatcher when:
 - Source file no longer exists at location (entry is now ORPHAN: UPDATER_FILE_GONE).
 - File changed so drastically that summary quality gate cannot be met (UPDATER_QUALITY_FAIL).
 
-Format: `ESCALATE mais-rag-health: [location=X] [reason=Y]`
+Format: `ESCALATE mais-rag: [location=X] [reason=Y]`
 
 ## Output Expectations
 

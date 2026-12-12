@@ -5,8 +5,8 @@
  * reads hierarchical YAML indexes, scores domains+entries against query terms,
  * and returns top-N findings with exact file paths and line ranges.
  *
- * Architecture: MCP fast path (0 agents). Full agentic path -> /mais-rag-use skill.
- * Fallback condition: findings.length === 0 -> agent invokes /mais-rag-use.
+ * Architecture: summary lookup with 0 agents. When findings.length === 0 the caller
+ * falls back to /mais-rag use (reads the domain indexes by hand).
  * Pattern: health-adapter.js (spawnWithTimeout + lazy loader).
  */
 
@@ -44,7 +44,7 @@ const INTENT_ROUTER_SCRIPT = path.join(
   FRAMEWORK_ROOT,
   '.claude',
   'skills',
-  'mais-rag-use',
+  'mais-rag',
   'scripts',
   'intent-router.js'
 );
@@ -53,7 +53,7 @@ const STALENESS_SCRIPT = path.join(
   FRAMEWORK_ROOT,
   '.claude',
   'skills',
-  'mais-rag-use',
+  'mais-rag',
   'scripts',
   'staleness.js'
 );
@@ -224,6 +224,68 @@ function mapFinding(entry) {
   };
 }
 
+/**
+ * Resolve a registry or index path. Relative paths are relative to the project root,
+ * so a registration written from the project root works whatever the server's cwd is.
+ *
+ * @param {string} targetPath
+ * @returns {string} Absolute path
+ */
+function resolveFromRoot(targetPath) {
+  if (path.isAbsolute(targetPath)) {
+    return targetPath;
+  }
+  return path.join(FRAMEWORK_ROOT, targetPath);
+}
+
+/**
+ * Resolve the index file of a domain inside the RAG root.
+ * The index is normally relative to the RAG root (`<domain>/_index.yaml`); indexes written by
+ * the maisrag generation service carry the full path instead. Both are accepted, and a path
+ * that falls outside the RAG root is rejected (traversal guard).
+ *
+ * @param {string} ragRoot - Absolute RAG root
+ * @param {object} domain - Domain reference from the root index
+ * @returns {string|null} Absolute path inside ragRoot, or null
+ */
+function resolveDomainIndexPath(ragRoot, domain) {
+  const declared = domain.index || path.join(domain.path || '', '_index.yaml');
+  const relativeToRag = path.resolve(ragRoot, declared);
+  const relativeToRoot = resolveFromRoot(declared);
+  const candidates = [relativeToRag, relativeToRoot];
+  const insideRag = candidates.filter(function isInside(candidate) {
+    return candidate.startsWith(ragRoot + path.sep);
+  });
+  const existing = insideRag.find(function exists(candidate) {
+    return fs.existsSync(candidate);
+  });
+  return existing || insideRag[0] || null;
+}
+
+/**
+ * Read the file entries of a domain index as scoring entries.
+ * The index schema (level 2) stores them in `children`, each with `location`;
+ * `entries` with `path` is the shape older hand-written indexes used.
+ *
+ * @param {object|null} domainIndex - Parsed domain _index.yaml
+ * @returns {Array<object>|null} Entries with a `path` field, or null when there are none
+ */
+function readDomainEntries(domainIndex) {
+  if (!domainIndex) {
+    return null;
+  }
+  if (Array.isArray(domainIndex.children)) {
+    return domainIndex.children.map(function toEntry(child) {
+      const filePath = child.location || child.path || '';
+      return Object.assign({}, child, { path: filePath });
+    });
+  }
+  if (Array.isArray(domainIndex.entries)) {
+    return domainIndex.entries;
+  }
+  return null;
+}
+
 // ─── adapter class ────────────────────────────────────────────────────────────
 
 class RagAdapter {
@@ -356,15 +418,11 @@ class RagAdapter {
       scoredDomains = domains;
     }
 
+    const ragRootNormalized = path.resolve(ragPath);
     for (let i = 0; i < scoredDomains.length; i++) {
       const domain = scoredDomains[i];
-      const domainIndexRelative = domain.index || path.join(domain.path, '_index.yaml');
-      const domainIndexPath = path.join(ragPath, domainIndexRelative);
-
-      const ragRootNormalized = path.resolve(ragPath);
-      const resolvedPath = path.resolve(domainIndexPath);
-      const pathSeparator = path.sep;
-      if (!resolvedPath.startsWith(ragRootNormalized + pathSeparator)) {
+      const resolvedPath = resolveDomainIndexPath(ragRootNormalized, domain);
+      if (!resolvedPath) {
         continue;
       }
 
@@ -376,12 +434,13 @@ class RagAdapter {
         }
       }
 
-      if (!domainIndex || !Array.isArray(domainIndex.entries)) {
+      const domainEntries = readDomainEntries(domainIndex);
+      if (!domainEntries) {
         continue;
       }
 
-      totalEntriesEvaluated += domainIndex.entries.length;
-      const scored = scoreEntries(domainIndex.entries, queryTerms, domain.name);
+      totalEntriesEvaluated += domainEntries.length;
+      const scored = scoreEntries(domainEntries, queryTerms, domain.name);
       allScoredEntries = allScoredEntries.concat(scored);
     }
 
@@ -390,7 +449,7 @@ class RagAdapter {
 
   /**
    * Query RAG via fast YAML traversal. Zero agents, zero grep/glob.
-   * Returns findings: [] when no terms match -- agent should fallback to /mais-rag-use.
+   * Returns findings: [] when no terms match -- caller falls back to /mais-rag use.
    *
    * @param {string} queryText - User query
    * @param {string|undefined} ragName - Optional RAG name to target
@@ -415,7 +474,9 @@ class RagAdapter {
     const targetRag = ragResolution.targetRag;
 
     const yamlLoader = loadYamlModule();
-    const rootIndex = yamlLoader.loadYaml(targetRag.index);
+    const rootIndexPath = resolveFromRoot(targetRag.index);
+    const ragRootPath = resolveFromRoot(targetRag.path);
+    const rootIndex = yamlLoader.loadYaml(rootIndexPath);
 
     if (!rootIndex || !Array.isArray(rootIndex.domains)) {
       throw createAdapterError('RAG root index unreadable or missing domains: ' + targetRag.index);
@@ -443,7 +504,7 @@ class RagAdapter {
       rootIndex.domains,
       queryTerms,
       keyAreas,
-      targetRag.path
+      ragRootPath
     );
 
     const allScoredEntries = scoringResults.allScoredEntries;
@@ -484,6 +545,8 @@ module.exports = {
   scoreDomains,
   scoreEntries,
   mapFinding,
+  readDomainEntries,
+  resolveDomainIndexPath,
   MAX_DOMAINS,
   MAX_FINDINGS,
   CACHE_MAX_SIZE,

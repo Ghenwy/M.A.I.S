@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const WATCHER_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-health/scripts/watcher.js');
+const WATCHER_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/watcher.js');
 
 describe('watcher', () => {
   let createWatcher: (paths: string[], debounceMs?: number) => { stop: () => Promise<void> };

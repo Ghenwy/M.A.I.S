@@ -1,6 +1,6 @@
 ---
 name: mais_rag_explorer
-description: "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when mais-rag-use Phase 1-2 dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and decide route_type: fast|skip2|full. Do NOT use for: verifying filesystem entries, updating YAML, or content generation. NEVER USE FOR: writing YAML, content analysis, or registry operations."
+description: "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when /mais-rag use dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and decide route_type: fast|skip2|full. Do NOT use for: verifying filesystem entries, updating YAML, or content generation. NEVER USE FOR: writing YAML, content analysis, or registry operations."
 model: haiku
 color: green
 memory: project
@@ -65,12 +65,12 @@ Navigate the YAML hierarchy to find entries relevant to a query. Decide semantic
 
 ## Escalation
 
-Escalate to mais-rag-use dispatcher when:
+Escalate to the /mais-rag dispatcher when:
 - Root _index.yaml missing or unreadable (EXPLORER_ROOT_MISSING).
 - Query has zero relevance to any domain summary (EXPLORER_NO_MATCH).
 - Child index referenced in YAML does not exist (EXPLORER_BROKEN_LINK).
 
-Format: `ESCALATE mais-rag-use: [query=X] [reason=Y]`
+Format: `ESCALATE mais-rag: [query=X] [reason=Y]`
 
 ## Output Expectations
 

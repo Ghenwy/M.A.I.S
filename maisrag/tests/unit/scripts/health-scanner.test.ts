@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const HEALTH_SCANNER_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-health/scripts/health-scanner.js');
+const HEALTH_SCANNER_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/health-scanner.js');
 
 type HealthIssue = { type: string; yamlPath: string; entryKey: string; location: string; evidence: string };
 type ScanResult = { issues: HealthIssue[] };

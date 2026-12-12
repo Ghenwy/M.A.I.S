@@ -148,16 +148,8 @@
       "path": ".claude/skills/mais-prod-ready/SKILL.md"
     },
     {
-      "name": "mais-rag-gen",
-      "path": ".claude/skills/mais-rag-gen/SKILL.md"
-    },
-    {
-      "name": "mais-rag-health",
-      "path": ".claude/skills/mais-rag-health/SKILL.md"
-    },
-    {
-      "name": "mais-rag-use",
-      "path": ".claude/skills/mais-rag-use/SKILL.md"
+      "name": "mais-rag",
+      "path": ".claude/skills/mais-rag/SKILL.md"
     },
     {
       "name": "mais-security-tools",

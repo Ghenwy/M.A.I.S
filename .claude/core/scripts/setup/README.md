@@ -14,7 +14,7 @@ node .claude/core/scripts/setup/mais-start.js [--check | --fix | --repair <compo
 | `mais-installer.js` | Dependencies, directories, memory files, settings, root files, self-heal, read-only inspection |
 | `mais-validator.js` | Preflight checks, health score, validation tests, MCP registration |
 | `mais-cascade-checker.js` | CLAUDE.md cascade, `context_tree.json`, hook drift and reconciliation |
-| `mais-maisrag-checker.js`, `mais-maisrag-installer.js` | MaisRag detection and install |
+| `mais-maisrag-checker.js` | MaisRag asset check (agents, `mais-rag` skill, scripts, dependencies); read-only |
 | `mais-project-analyzer.js` | Project analysis used by the MaisRag survey |
 | `mcp-setup.js` | MCP servers (`--install`, idempotent) |
 
@@ -26,7 +26,7 @@ node .claude/core/scripts/setup/mais-start.js [--check | --fix | --repair <compo
 | `--check` | No | Reports what an install would create or repair. Installs nothing, sends no notification |
 | `--repair <component>` | Yes | One of `npm`, `dirs`, `memory`, `settings`, `webos`, `cascade`, `hooks`, `root-files`, `all` |
 | `--wizard` | Yes | Interactive (needs a TTY). Also starts by itself on a first run: no `settings.local.json` and a TTY |
-| `--rag` | Yes | MaisRag only. Interactive unless `--rag-output <dir> --source <p1,p2>` is given |
+| `--rag` | No | MaisRag asset check only |
 
 ## Dependencies
 
@@ -45,7 +45,7 @@ node .claude/core/scripts/setup/mais-start.js [--check | --fix | --repair <compo
 | 2 | BLOCKED | Errors, health >= 50 |
 | 3 | FAILED | Errors, health < 50; or Node/npm gate failed |
 
-`--rag` exits 0 when the MaisRag score is >= 70 and 1 otherwise; 2 when `--rag-output` is a file.
+`--rag` exits 0 when the MaisRag score is >= 70 and 1 otherwise.
 
 ## What gets created
 

@@ -3,7 +3,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PATH_RESOLVER_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-health/scripts/path-resolver.js');
+const PATH_RESOLVER_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/path-resolver.js');
 
 type ResolveResult = { resolved: string; method: 'alias' | 'fallback' };
 

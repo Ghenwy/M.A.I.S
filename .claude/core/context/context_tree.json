@@ -62,7 +62,7 @@
         "file": ".claude/agents/CLAUDE.md",
         "start_line": 1,
         "end_line": 62,
-        "summary": "14 agents: 9 specialists dispatched from the main conversation (backend, frontend, styles, qa, security, tech_quality, ops_docs, researcher, reviewer) and 5 MaisRag agents used by the mais-rag skills. No hierarchy.",
+        "summary": "14 agents: 9 specialists dispatched from the main conversation (backend, frontend, styles, qa, security, tech_quality, ops_docs, researcher, reviewer) and 5 MaisRag agents used by the mais-rag skill. No hierarchy.",
         "children": [
           {
             "node_id": "AGENTS-INDEX",
