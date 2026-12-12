@@ -36,9 +36,11 @@
 
   const TIER_COLORS: Record<string, string> = {
     specialist: 'var(--mais-blue)', 'skill-scoped': 'var(--mais-green)',
+    // Labels the behavioural benchmark reports still carry (agent-benchmark-runner.js).
+    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
 
-  const TIER_ORDER = ['specialist', 'skill-scoped'];
+  const TIER_ORDER = ['specialist', 'skill-scoped', 'challenger', 'master', 'diamond', 'emerald'];
 
   function gradeForScore(score: number): string {
     if (score >= 95) return 'S+';
@@ -82,6 +84,14 @@
       result[tier] = { avg: Math.round(sum / count), count };
     }
     return result;
+  })());
+
+  // Known tiers first, then any other label a report carries, so no group is ever hidden.
+  const tierList = $derived((() => {
+    const present = Object.keys(byTier);
+    const known = TIER_ORDER.filter(tier => present.includes(tier));
+    const other = present.filter(tier => !TIER_ORDER.includes(tier));
+    return [...known, ...other];
   })());
 
   const gradeCounts = $derived((() => {
@@ -160,7 +170,7 @@
       <section aria-labelledby="tier-title">
         <h3 id="tier-title" class="section-label">By Tier</h3>
         <div class="tier-cards">
-          {#each TIER_ORDER as tier}
+          {#each tierList as tier}
             {@const stat = byTier[tier]}
             {#if stat}
               <div class="tier-card"

@@ -22,6 +22,8 @@
 
   const TIER_COLORS: Record<string, string> = {
     specialist: 'var(--mais-blue)', 'skill-scoped': 'var(--mais-green)',
+    // Labels the behavioural benchmark reports still carry (agent-benchmark-runner.js).
+    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
   };
 
   const totalPages = $derived(getTotalScoreboardPages(agents, SCOREBOARD_PAGE_SIZE));
