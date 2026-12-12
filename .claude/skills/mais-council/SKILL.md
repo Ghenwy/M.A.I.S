@@ -1,11 +1,11 @@
 ---
 name: mais-council
-description: "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal."
+description: "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en la sesion principal, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal."
 ---
 
 # mais-council
 
-Orchestrates a multi-agent council: three Masters debate in parallel via structured position papers → mais_cto synthesizes and stress-tests → produces an implementation plan → assigned Diamonds implement with a self-healing test loop. Use when collective intelligence reduces risk — complex features, architecture decisions, technology selection, or design choices that would otherwise rest on a single perspective.
+Runs a council from the main conversation: three specialists (`mais_frontend`, `mais_backend`, `mais_tech_quality`) write position papers in parallel, you synthesize and stress-test them, write an implementation plan, and the assigned specialists implement with a test loop. Use it when several perspectives reduce risk: complex features, architecture decisions, technology selection. There is no orchestrator agent: synthesis, plan and summary are your work, because subagents cannot dispatch other subagents.
 
 ---
 
@@ -33,20 +33,20 @@ Before dispatching any agent:
    mkdir -p .claude/Framework/commands/mais_council/{council_id}/
    ```
    Gate: verify dir exists (`ls .claude/Framework/commands/mais_council/{council_id}/`). If creation fails, halt and report.
-4. **Codebase snapshot**: scan the codebase for files relevant to the topic. Extract a 10-20 line summary of key findings (existing implementations, related patterns, tech constraints). Pass this snapshot to all Masters so they ground their positions in actual code, not assumptions.
+4. **Codebase snapshot**: scan the codebase for files relevant to the topic. Extract a 10-20 line summary of key findings (existing implementations, related patterns, tech constraints). Pass this snapshot to the three specialists so they ground their positions in actual code, not assumptions.
    ```bash
    grep -r "{topic-keywords}" src/ --include="*.ts" --include="*.svelte" -l | head -20
    ```
-5. Scope check: is topic single-domain? If purely frontend or purely backend, skip irrelevant Masters to reduce cost and sharpen focus.
+5. Scope check: is topic single-domain? If purely frontend or purely backend, skip the specialists that do not apply to reduce cost and sharpen focus.
 
 ---
 
 ## Phase 1 — Position Papers (Parallel)
 
-Dispatch all three Masters simultaneously — parallel avoids anchoring bias where the first agent's framing dominates:
+Dispatch the three specialists in one message with the Agent tool. Parallel avoids anchoring bias where the first agent's framing dominates. Each one returns its position in its reply and edits nothing; you write the three positions to `{council_id}/discussion.md` (three agents writing the same file at once overwrite each other):
 
 ```
-Task(mais_front_master, "TOPIC: {topic}.
+Agent(mais_frontend, "TOPIC: {topic}.
   CODEBASE CONTEXT: {codebase_snapshot}
 
   Before writing your position, scan for additional relevant frontend files:
@@ -59,9 +59,9 @@ Task(mais_front_master, "TOPIC: {topic}.
   3. Proposed approach with key design choices.
   4. Top 3 risks in your domain and mitigations.
   5. Where do you see tension with backend or architecture?
-  WRITE ## Frontend Position to {council_id}/discussion.md.")
+  RETURN your position under the heading ## Frontend Position. Do not edit any file.")
 
-Task(mais_back_master, "TOPIC: {topic}.
+Agent(mais_backend, "TOPIC: {topic}.
   CODEBASE CONTEXT: {codebase_snapshot}
 
   Before writing your position, scan for additional relevant backend files:
@@ -74,9 +74,9 @@ Task(mais_back_master, "TOPIC: {topic}.
   3. Proposed approach with key design choices.
   4. Top 3 risks in your domain and mitigations.
   5. Where do you see tension with frontend or architecture?
-  WRITE ## Backend Position to {council_id}/discussion.md.")
+  RETURN your position under the heading ## Backend Position. Do not edit any file.")
 
-Task(mais_tech_excell, "TOPIC: {topic}.
+Agent(mais_tech_quality, "TOPIC: {topic}.
   CODEBASE CONTEXT: {codebase_snapshot}
 
   Before writing your position, scan for architecture patterns and tech debt:
@@ -89,41 +89,43 @@ Task(mais_tech_excell, "TOPIC: {topic}.
   3. Proposed approach with key design choices.
   4. Top 3 risks: maintainability, scalability, testability.
   5. Where do you see tension between the other domains?
-  WRITE ## Tech Excellence Position to {council_id}/discussion.md.")
+  RETURN your position under the heading ## Tech Quality Position. Do not edit any file.")
 ```
 
-Wait for all 3. Then synthesize:
+Wait for all 3 and write their positions to `discussion.md`. Then synthesize yourself:
+
+1. Build the agreement matrix: every point the three share.
+2. Map conflicts: for each divergence, why did each one choose differently?
+3. Evaluate each conflict against the project's rules (`.claude/rules/develop_basics.md`): architecture, testability, cost of change.
+4. Commit to the path with the lowest integration risk and the best long-term value.
+
+Append to `discussion.md`:
 
 ```
-Task(mais_cto, "READ {council_id}/discussion.md.
-  Reason before writing:
-  1. Build agreement matrix: every point all 3 share.
-  2. Map conflicts: for each divergence, WHY did each agent choose differently?
-  3. Evaluate each conflict against MAIS+ principles (clean arch, testability, DX).
-  4. Commit: choose path with lowest integration risk + best long-term value.
-  APPEND to discussion.md:
-    ## [CONSENSO]    — shared facts, constraints, non-negotiables
-    ## [DIVERGENCIA] — conflicts with trade-off analysis per option
-    ## [DECISION]    — chosen path + explicit rationale + rejected alternatives")
+## [CONSENSO]    — shared facts, constraints, non-negotiables
+## [DIVERGENCIA] — conflicts with trade-off analysis per option
+## [DECISION]    — chosen path + explicit rationale + rejected alternatives
 ```
 
 Gate: `MCA-DEBATE-INCOMPLETE` if any section missing.
 
 ---
 
-## Phase 2 — Challenger Validation + Plan
+## Phase 2 — Stress Test + Plan
+
+Stress-test `[DECISION]` before committing to a plan:
+
+1. What fails first if this decision is wrong?
+2. Are there hidden dependencies between the tasks of different agents?
+3. What must be sequenced and what can safely run in parallel?
+
+Write `{council_id}/plan.md` with these sections:
 
 ```
-Task(mais_cto, "READ {council_id}/discussion.md.
-  Stress-test [DECISION] before committing to a plan:
-  1. What fails first if this decision is wrong?
-  2. Are there hidden dependencies between agent tasks?
-  3. What must be sequenced vs safely parallelized?
-  WRITE {council_id}/plan.md with mandatory sections:
-    ## Decisiones Tecnicas  — min 3 decisions with rationale
-    ## Arquitectura         — ASCII diagram + data/control flow
-    ## Asignacion de Agentes — agent: files + tasks + observable DoD
-    ## Riesgos              — risks + mitigations + trigger conditions")
+## Decisiones Tecnicas   — min 3 decisions with rationale
+## Arquitectura          — ASCII diagram + data/control flow
+## Asignacion de Agentes — agent: files + tasks + observable DoD
+## Riesgos               — risks + mitigations + trigger conditions
 ```
 
 Gate: `MCA-PLAN-INVALID` if any section missing or DoD absent per agent task.
@@ -138,7 +140,7 @@ Read `{council_id}/plan.md` agent assignments. For domain→agent mapping, read 
 Dispatch assigned agents in parallel:
 
 ```
-Task({agent}, "READ {council_id}/plan.md — your assignment.
+Agent({agent}, "READ {council_id}/plan.md — your assignment.
   Before coding:
     1. List all integration points with other agents' work.
     2. Resolve any DoD ambiguities against plan.md rationale.
@@ -158,7 +160,7 @@ WHILE open_blockers AND iteration < 3:
     General → smoke: start app + verify main route responds 200
   SCAN outputs/ for TODO/FIXME/HACK — any found = open blocker
   IF failures OR blockers:
-    Task({responsible_agent}, "FIX: {failures}. Re-run tests. Report new status.")
+    Agent({responsible_agent}, "FIX: {failures}. Re-run tests. Report new status.")
     iteration++
   ELSE: BREAK
 
@@ -182,15 +184,15 @@ Record command, cwd and the last lines of output for each step in `summary.md`. 
 
 ## Phase 4 — Summary
 
+Read `{council_id}/outputs/` and the agents' reports, and write `{council_id}/summary.md`:
+
 ```
-Task(mais_cto, "READ {council_id}/outputs/.
-  WRITE {council_id}/summary.md:
-    ## Topic        — original topic
-    ## Decisions    — final choices from [DECISION]
-    ## Agents       — agent: what they built + DoD met Y/N
-    ## Artifacts    — file list with purpose
-    ## Test Results — suite name + pass/fail counts
-    ## Status       — DONE | BLOCKED (reason)")
+## Topic        — original topic
+## Decisions    — final choices from [DECISION]
+## Agents       — agent: what they built + DoD met Y/N
+## Artifacts    — file list with purpose
+## Test Results — suite name + pass/fail counts
+## Status       — DONE | BLOCKED (reason)
 ```
 
 Print summary.md. Council complete.
@@ -204,12 +206,7 @@ Print summary.md. Council complete.
 **Output**:
 ```
 discussion.md  → 3 positions + [CONSENSO] PKCE mandatory + [DECISION] backend-first + token rotation
-plan.md        → mais_back_one: auth service · mais_front_one: login UI + PKCE flow · mais_qa_one: auth tests
+plan.md        → mais_backend: auth service · mais_frontend: login UI + PKCE flow · mais_qa: auth tests
 outputs/       → auth-service/ + login-component/ + tests/
 summary.md     → Status: DONE · 31 tests passing · 0 open blockers
 ```
-
----
-
-*mais-council v2.2 - MAIS+ Framework*
-*v2.1 changes: Pre-Flight dir creation is now MANDATORY with explicit bash command + gate. Masters receive codebase_snapshot from orchestrator and scan additional files before reasoning. Fixes council_id dir assertion failure (eval-1 iteration-1).*

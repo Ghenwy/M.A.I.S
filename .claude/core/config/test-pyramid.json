@@ -253,7 +253,7 @@
     },
     "escalation": {
       "diagnosis_timeout_sec": 1800,
-      "escalate_to": "mais_qa_one",
+      "escalate_to": "mais_qa",
       "escalate_to_master_if": "affects > 3 tests or critical path"
     }
   },

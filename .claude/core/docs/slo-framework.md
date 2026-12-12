@@ -2,7 +2,7 @@
 
 **Version**: v1.0.0
 **Date**: 2026-03-12
-**Owner**: mais_ops_docs_worker_one
+**Owner**: mais_ops_docs
 **Status**: Active
 
 ---

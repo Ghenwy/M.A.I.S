@@ -78,7 +78,7 @@ Verdict: PASS
 
 ### F1 — CleanCode
 ```
-Command: node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target webos/src --agent mais_tech_one
+Command: node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target webos/src --agent mais_tech_quality
 Cwd: /home/eco-user/projects/M.A.I.S
 Exit code: 0
 Output:
@@ -121,11 +121,11 @@ Si el veredicto es BLOCK, listar aqui:
 
 | Role | Nombre | Status | Fecha |
 |------|--------|--------|-------|
-| CleanCode | mais_tech_excell | APPROVED / PENDING | |
-| Security | mais_security_master | APPROVED / PENDING | |
-| QA | mais_qa_master | APPROVED / PENDING | |
-| Ops | mais_ops_docs_master | APPROVED / PENDING | |
-| Release Gate | mais_ops_docs_master | PASS / BLOCK | |
+| CleanCode | mais_tech_quality | APPROVED / PENDING | |
+| Security | mais_security | APPROVED / PENDING | |
+| QA | mais_qa | APPROVED / PENDING | |
+| Ops | mais_ops_docs | APPROVED / PENDING | |
+| Release Gate | mais_ops_docs | PASS / BLOCK | |
 
 ## Next Action
 

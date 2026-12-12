@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-11T04:52:50.831Z",
+  "generated": "2026-12-11T19:24:57.295Z",
   "version": "1.0.0",
-  "totalSkills": 42,
+  "totalSkills": 43,
   "summary": {
     "byCategory": {
       "frontend": 2,
@@ -10,7 +10,7 @@
       "architecture": 7,
       "ops": 2,
       "research": 3,
-      "automation": 24
+      "automation": 25
     }
   },
   "categories": [
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 24
+      "count": 25
     },
     {
       "id": "other",
@@ -494,6 +494,22 @@
       }
     },
     {
+      "name": "mais_dev_team",
+      "category": "automation",
+      "secondaryCategory": null,
+      "description": "Lleva un requisito de principio a fin encadenando /mais_prd_gen, /mais_plan_creator, /mais_executor, verificacion real de build y tests, /mais_analyst_debug y /mais_fixer, con reanudacion desde cualquier paso. Modifica codigo. Usar cuando pidan construir una funcionalidad completa de una vez.",
+      "purpose": "Lleva un requisito de principio a fin encadenando /mais_prd_gen, /mais_plan_creator,...",
+      "useCases": [
+        "pidan construir una funcionalidad completa de una vez"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais_dev_team",
+        "tool": "Skill",
+        "args": "skill: \"mais_dev_team\""
+      }
+    },
+    {
       "name": "mais_executor",
       "category": "automation",
       "secondaryCategory": null,
@@ -618,8 +634,8 @@
       "name": "mais-council",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
-      "purpose": "Debate entre tres agentes Master (frontend, backend, arquitectura) con sintesis y plan de mais_cto, y opcionalmente implementacion con bucle de tests",
+      "description": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en la sesion principal, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
+      "purpose": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en...",
       "useCases": [],
       "capabilities": [
         "multi-dominio. Solo desde la sesion principal."

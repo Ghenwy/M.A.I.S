@@ -20,16 +20,15 @@
     "verbatimModuleSyntax": true,
     "importHelpers": true,
     "noEmitHelpers": true,
-    "baseUrl": ".",
     "paths": {
-      "@wm/*": ["src/wm/*"],
-      "@vfs/*": ["src/vfs/*"],
-      "@ipc/*": ["src/ipc/*"],
-      "@shell/*": ["src/shell/*"],
-      "@apps/*": ["src/apps/*"],
-      "@components/*": ["src/components/*"],
-      "@services/*": ["src/services/*"],
-      "@tokens/*": ["src/tokens/*"]
+      "@wm/*": ["./src/wm/*"],
+      "@vfs/*": ["./src/vfs/*"],
+      "@ipc/*": ["./src/ipc/*"],
+      "@shell/*": ["./src/shell/*"],
+      "@apps/*": ["./src/apps/*"],
+      "@components/*": ["./src/components/*"],
+      "@services/*": ["./src/services/*"],
+      "@tokens/*": ["./src/tokens/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],

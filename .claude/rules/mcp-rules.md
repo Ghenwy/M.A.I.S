@@ -20,7 +20,7 @@ If unavailable: fall back to classic Bash/Read equivalents without error.
 | Buscar modulos/archivos por contexto | `mcp__mais__mais_context_search` | `Glob + Grep` en cascada |
 | Leer/escribir estado de comandos | `mcp__mais__mais_state_sync` | `Read/Write(state-sync.js output)` |
 | Leer settings (con secrets redactados) | `mcp__mais__mais_settings` | `Read(settings.local.json)` |
-| Buscar agentes o escalation paths | `mcp__mais__mais_agent_lookup` | `Read(agents.json) + Read(escalation-matrix.json)` |
+| Buscar agentes | `mcp__mais__mais_agent_lookup` | `Read(agents.json)` |
 | Consultar RAG registrado via YAML traversal | `mcp__mais__mais_rag_query` | `/mais-rag-use skill (agentic F0-F4 when MCP findings empty)` — condicion: `mais_rag.registrations.length > 0` |
 
 ---

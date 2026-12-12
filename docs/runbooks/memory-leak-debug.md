@@ -3,7 +3,7 @@
 **Service**: WebOS browser application (agent-lab, mais-dashboard, webos)
 **Severity**: P3 Medium
 **MTTR Target**: < 2 hours
-**Owner**: mais_front_one (frontend domain)
+**Owner**: mais_frontend (frontend domain)
 **Status**: VERIFIED (2026-03-12)
 **Last Verified**: 2026-03-12
 

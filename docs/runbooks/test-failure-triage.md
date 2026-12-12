@@ -3,7 +3,7 @@
 **Service**: All MAIS+ services (webos, agent-lab, framework)
 **Severity**: P2 Medium (CI pipeline blocked)
 **MTTR Target**: < 2 hours
-**Owner**: mais_qa_one (QA domain)
+**Owner**: mais_qa (QA domain)
 **Status**: VERIFIED (2026-03-12)
 **Last Verified**: 2026-03-12
 

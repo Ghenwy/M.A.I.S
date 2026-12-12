@@ -246,13 +246,19 @@ Evidence: .claude/Framework/dispatches/<slug>/evidence.json
 
 ## MAIS+ AGENT MAPPING
 
-| Domain | Primary Agent | Emerald Workers |
-|--------|---------------|-----------------|
-| Frontend | mais_front_one | mais_front_worker_one/two/three |
-| Backend | mais_back_one | mais_back_worker_one/two/three |
-| Database | mais_back_one | mais_back_worker_three |
-| Security | mais_sec_one | mais_sec_worker_one/two |
-| QA | mais_qa_one | mais_qa_worker_one/two/three |
+| Domain | Agent |
+|--------|-------|
+| Frontend | mais_frontend |
+| Styles and design tokens | mais_styles |
+| Backend and database | mais_backend |
+| Security | mais_security |
+| QA | mais_qa |
+| Refactor and code quality | mais_tech_quality |
+| Docs, CI and deployment | mais_ops_docs |
+| Web research | mais_researcher |
+| Read-only review | mais_reviewer |
+
+Several instances of the same agent can run in parallel on separate files.
 
 ---
 

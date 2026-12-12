@@ -1,9 +1,0 @@
-{
-  "id": "SCENARIO-QA-003",
-  "domain": "qa",
-  "name": "coverage-gap-detection",
-  "description": "Agent detects and fills coverage gaps",
-  "expected_patterns": ["coverage", "branch", "edge case", "error path", "boundary"],
-  "anti_patterns": ["happy path only", "no error test", "trivial assert"],
-  "scoring": { "weight": 1.0, "pass_threshold": 0.6 }
-}

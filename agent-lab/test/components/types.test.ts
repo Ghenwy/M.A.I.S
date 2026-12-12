@@ -9,14 +9,13 @@ import type {
   RsiHistoryEntry,
   SseEvent,
   ApiResponse,
-  BehavioralScenario,
   ScenarioResult
 } from '../../src/types/eval';
 
 describe('TypeScript Interfaces', () => {
   it('AgentScore has required fields', () => {
     const score: AgentScore = {
-      agent: 'test', tier: 'emerald', sc: 80, cq: 85, td: 70, op: 90, total: 81, grade: 'B', classification: 'PROFESSIONAL'
+      agent: 'test', tier: 'emerald', sc: 80, cq: 85, td: 70, total: 81, grade: 'B', classification: 'PROFESSIONAL'
     };
     expect(score.agent).toBe('test');
     expect(score.total).toBe(81);
@@ -43,16 +42,6 @@ describe('TypeScript Interfaces', () => {
   it('ApiResponse wraps data with error', () => {
     const resp: ApiResponse<string> = { ok: false, error: 'not found' };
     expect(resp.ok).toBe(false);
-  });
-
-  it('BehavioralScenario defines patterns', () => {
-    const scenario: BehavioralScenario = {
-      id: 'TEST-001', domain: 'back', name: 'test',
-      description: 'test scenario',
-      expected_patterns: ['a'], anti_patterns: ['b'],
-      scoring: { weight: 1, pass_threshold: 0.6 }
-    };
-    expect(scenario.expected_patterns).toHaveLength(1);
   });
 
   it('ScenarioResult captures evaluation', () => {

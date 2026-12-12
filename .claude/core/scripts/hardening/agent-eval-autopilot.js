@@ -6,8 +6,9 @@
  * @domain hardening
  *
  * MAIS+ Agent Evaluation Orchestrator.
- * Runs 4 evaluation iterations: static analysis, contract compliance,
- * content quality, and benchmark/regression detection.
+ * Runs 4 evaluation iterations: static analysis (frontmatter, skills, prompt size),
+ * consistency (read-only claims, phantom mechanisms), content quality (description,
+ * references that exist) and scoring with regression detection.
  * ASCII 7-bit output only. No external npm dependencies.
  */
 
@@ -25,7 +26,9 @@ const logger = require('../../utils/logger');
 // CONSTANTS
 // ============================================================
 
-const PROJECT_ROOT = getProjectRoot();
+// FRAMEWORK_ROOT lets tests evaluate a fixture tree instead of this repository.
+const rootOverride = process.env.FRAMEWORK_ROOT;
+const PROJECT_ROOT = rootOverride ? path.resolve(rootOverride) : getProjectRoot();
 const AGENTS_DIR = path.join(PROJECT_ROOT, '.claude', 'agents');
 const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', 'agent-eval');
 
@@ -34,13 +37,17 @@ const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'reports', '
 // ============================================================
 
 function loadMetadata() {
-  const metaPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents-metadata.json');
   const agentsPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents.json');
   const skillsPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'skills.json');
 
-  const metadata = readJson(metaPath, {});
   const agentsIdx = readJson(agentsPath, { agents: [] });
   const skillsIndex = readJson(skillsPath, { skills: [] });
+  // Tier and domain of each agent come from the generated index (agent-indexer.js).
+  const metadata = {};
+  const indexed = Array.isArray(agentsIdx.agents) ? agentsIdx.agents : [];
+  for (const entry of indexed) {
+    if (entry.name) metadata[entry.name] = { tier: entry.tier || null, domain: entry.domain || null };
+  }
 
   return { metadata, agentsIdx, skillsIndex };
 }
@@ -71,9 +78,6 @@ function loadAgents() {
       const { frontmatter, body } = parseFrontmatter(content);
       const normalizedFm = lib.normalizeFrontmatter(frontmatter);
       const agentName = file.replace(/\.md$/, '');
-      // Skill-scoped agents are outside the tier hierarchy this evaluation scores.
-      if (lib.isSkillScopedAgent(agentName)) continue;
-
       agents.push({ name: agentName, file, filePath, content, frontmatter, normalizedFm, body });
     } catch (err) {
       console.warn('[WARN] Failed to load agent ' + file + ': ' + err.message);
@@ -83,30 +87,54 @@ function loadAgents() {
   return agents;
 }
 
+function listCommandNames() {
+  const commandsDir = path.join(PROJECT_ROOT, '.claude', 'commands');
+  if (!fs.existsSync(commandsDir)) return [];
+  const files = fs.readdirSync(commandsDir).filter(file => file.endsWith('.md'));
+  return files.map(file => file.replace(/\.md$/, ''));
+}
+
+/**
+ * Every mais_* name a prompt may legitimately cite: agents, skills, commands and MCP tools.
+ */
+function buildKnownNames(agents, skillsIndex) {
+  const known = new Set(lib.MAIS_MCP_TOOLS);
+  for (const agent of agents) known.add(agent.name);
+  for (const command of listCommandNames()) known.add(command);
+  const skills = (skillsIndex && Array.isArray(skillsIndex.skills)) ? skillsIndex.skills : [];
+  for (const skill of skills) {
+    if (skill.id) known.add(skill.id);
+    if (skill.name) known.add(skill.name);
+  }
+  return known;
+}
+
+function pathExistsInProject(relativePath) {
+  return fs.existsSync(path.join(PROJECT_ROOT, relativePath));
+}
+
+function resolveTier(name, metadata, tierMap) {
+  if (lib.isSkillScopedAgent(name)) return 'skill-scoped';
+  return tierMap[name] || (metadata[name] && metadata[name].tier) || 'specialist';
+}
+
 // ============================================================
-// ITERATION 1: STATIC ANALYSIS
+// ITERATION 1: STATIC ANALYSIS (frontmatter, skills, prompt size)
 // ============================================================
 
 function runIteration1(agents, metadata, agentsIdx, skillsIndex) {
   const results = [];
+  const tierMap = agentsIdx._tierMap || {};
 
   for (const agent of agents) {
     try {
       const { name, normalizedFm, body } = agent;
-      const { agentTierMap } = agentsIdx._tierMap || {};
-      const tier = (agentsIdx._tierMap && agentsIdx._tierMap[name]) ||
-        (metadata[name] && metadata[name].tier) || 'emerald';
+      const tier = resolveTier(name, metadata, tierMap);
+      const fm = lib.validateFrontmatter(normalizedFm, name);
+      const skills = lib.validateSkills(normalizedFm ? normalizedFm.skills : [], skillsIndex);
+      const budget = lib.validateBodyBudget(body);
 
-      const fm = lib.validateFrontmatter(normalizedFm, tier, name);
-      const sections = lib.validateSections(body, tier, name);
-      const loc = lib.validateTokenBudget(agent.content, tier);
-      const hierarchy = lib.validateHierarchy(name, metadata);
-      const skills = lib.validateSkills(normalizedFm ? (normalizedFm.skills || []) : [], skillsIndex);
-      const crossSource = lib.validateCrossSourceConsistency(name, metadata, agentsIdx);
-      const version = lib.validateVersionSection(body, tier, name, metadata);
-      const spanishRegression = lib.checkSpanishSectionRegression(body);
-
-      results.push({ name, tier, fm, sections, loc, hierarchy, skills, crossSource, version, spanishRegression });
+      results.push({ name, tier, fm, skills, budget });
     } catch (err) {
       console.warn('[WARN] Iteration 1 error for ' + agent.name + ': ' + err.message);
       results.push({ name: agent.name, tier: 'unknown', error: err.message });
@@ -117,7 +145,7 @@ function runIteration1(agents, metadata, agentsIdx, skillsIndex) {
 }
 
 // ============================================================
-// ITERATION 2: CONTRACT COMPLIANCE
+// ITERATION 2: CONSISTENCY (read-only claims, phantom mechanisms)
 // ============================================================
 
 function runIteration2(agents, metadata, tierMap) {
@@ -126,25 +154,11 @@ function runIteration2(agents, metadata, tierMap) {
   for (const agent of agents) {
     try {
       const { name, normalizedFm, body } = agent;
-      const tier = tierMap[name] || (metadata[name] && metadata[name].tier) || 'emerald';
-      const domain = (metadata[name] && metadata[name].domain) || 'back';
+      const tier = resolveTier(name, metadata, tierMap);
+      const readOnly = lib.checkReadOnlyConsistency(normalizedFm);
+      const phantoms = lib.checkPhantomMechanisms(body);
 
-      const preflight = lib.checkPreflightProtocol(body, tier);
-      const outputFormat = lib.checkOutputFormatContract(body, tier);
-      const memoryProtocol = lib.checkMemorySaveProtocol(body, tier);
-      const errorClass = lib.checkErrorClassification(body, tier);
-      const diamondGates = lib.checkDiamondGates(body, tier);
-      const heartbeat = lib.checkHeartbeatFormat(body, name);
-      const lintGate = lib.checkLintGatePresence(body, tier);
-      const peerReview = lib.checkPeerReviewRole(body, name);
-      const escalation = lib.checkEscalationTarget(body, name, metadata);
-      const hardRules = lib.checkHardRulesDomain(body, domain);
-
-      results.push({
-        name, tier,
-        preflight, outputFormat, memoryProtocol, errorClass,
-        diamondGates, heartbeat, lintGate, peerReview, escalation, hardRules
-      });
+      results.push({ name, tier, readOnly, phantoms });
     } catch (err) {
       console.warn('[WARN] Iteration 2 error for ' + agent.name + ': ' + err.message);
       results.push({ name: agent.name, tier: 'unknown', error: err.message });
@@ -155,26 +169,21 @@ function runIteration2(agents, metadata, tierMap) {
 }
 
 // ============================================================
-// ITERATION 3: CONTENT QUALITY
+// ITERATION 3: CONTENT QUALITY (description, references that exist)
 // ============================================================
 
-function runIteration3(agents, metadata, tierMap) {
+function runIteration3(agents, metadata, tierMap, knownNames) {
   const results = [];
 
   for (const agent of agents) {
     try {
       const { name, normalizedFm, body } = agent;
-      const tier = tierMap[name] || (metadata[name] && metadata[name].tier) || 'emerald';
-      const metaDomain = metadata[name] && metadata[name].domain;
-      const domain = tier === 'challenger' ? 'cross-domain' : (metaDomain || 'back');
+      const tier = resolveTier(name, metadata, tierMap);
+      const description = lib.scoreDescriptionQuality(normalizedFm ? normalizedFm.description : '');
+      const paths = lib.checkPathReferences(body, pathExistsInProject);
+      const names = lib.checkAgentReferences(body, name, knownNames);
 
-      const description = lib.scoreDescriptionQuality(normalizedFm ? (normalizedFm.description || '') : '');
-      const specialization = lib.scoreSpecializationDepth(body, domain);
-      const crossrefs = lib.checkCrossReferences(body, AGENTS_DIR);
-      const antipatterns = lib.scoreAntiPatternCoverage(body, metaDomain || 'back');
-      const codenameCheck = lib.validateCodenameConsistency(body, metadata, name);
-
-      results.push({ name, tier, description, specialization, crossrefs, antipatterns, codenameCheck });
+      results.push({ name, tier, description, paths, names });
     } catch (err) {
       console.warn('[WARN] Iteration 3 error for ' + agent.name + ': ' + err.message);
       results.push({ name: agent.name, tier: 'unknown', error: err.message });
@@ -192,46 +201,14 @@ function findAgentResult(results, name) {
   return results.find(result => result.name === name) || {};
 }
 
-function buildStaticScoreInput(result) {
-  return {
-    fm: result.fm || {},
-    sections: result.sections || {},
-    loc: result.loc || {},
-    hierarchy: result.hierarchy || {},
-    skills: result.skills || {},
-    version: result.version || {}
-  };
-}
-
-function buildContractScoreInput(result) {
-  return {
-    preflight: result.preflight || {},
-    outputFormat: result.outputFormat || {},
-    memoryProtocol: result.memoryProtocol || {},
-    diamondGates: result.diamondGates || {},
-    hardRules: result.hardRules || {},
-    heartbeat: result.heartbeat || {},
-    escalation: result.escalation || {}
-  };
-}
-
-function buildQualityScoreInput(result) {
-  return {
-    description: result.description || {},
-    specialization: result.specialization || {},
-    crossrefs: result.crossrefs || {},
-    antipatterns: result.antipatterns || {}
-  };
-}
-
 function buildAgentScore(agentName, iter1, iter2, iter3, metadata, tierMap) {
-  const staticResult = buildStaticScoreInput(findAgentResult(iter1, agentName));
-  const contractResult = buildContractScoreInput(findAgentResult(iter2, agentName));
-  const qualityResult = buildQualityScoreInput(findAgentResult(iter3, agentName));
-  const scores = lib.computeDimensionScores(staticResult, contractResult, qualityResult);
+  const staticResult = findAgentResult(iter1, agentName);
+  const consistencyResult = findAgentResult(iter2, agentName);
+  const qualityResult = findAgentResult(iter3, agentName);
+  const scores = lib.computeDimensionScores(staticResult, consistencyResult, qualityResult);
   const grade = lib.computeGrade(scores.total);
   const classification = lib.classifyAgent(scores.total);
-  const tier = tierMap[agentName] || (metadata[agentName] && metadata[agentName].tier) || 'unknown';
+  const tier = resolveTier(agentName, metadata, tierMap);
   return { agent: agentName, tier, ...scores, grade, classification };
 }
 
@@ -277,7 +254,7 @@ function runIteration4(agents, iter1, iter2, iter3, metadata, tierMap, updateBas
   const scoresList = buildScoreList(agents, iter1, iter2, iter3, metadata, tierMap);
   const { baselinePath, baseline, baselineScores } = loadBaselineScores();
   const regression = lib.detectRegression(scoresList, baselineScores);
-  const byTier = lib.aggregateByTier(scoresList, metadata);
+  const byTier = lib.aggregateByTier(scoresList);
   const byDomain = lib.aggregateByDomain(scoresList, metadata);
   writeBaselineIfNeeded(baselinePath, baseline, updateBaseline, scoresList);
 
@@ -455,7 +432,7 @@ function runSelectedIteration3(context) {
   if (context.onlyIteration && context.onlyIteration !== 3) {
     return [];
   }
-  const iter3 = runIteration3(context.agents, context.metadata, context.tierMap);
+  const iter3 = runIteration3(context.agents, context.metadata, context.tierMap, context.knownNames);
   writeEvalReport('eval-quality.json', { generated: context.generated, iteration: 3, agents: iter3 }, 'eval-quality.v1');
   return iter3;
 }
@@ -551,7 +528,8 @@ function main() {
   attachTierMap(agentsIdx, tierMap);
 
   const generated = nowIso();
-  const context = { agents, metadata, agentsIdx, skillsIndex, tierMap, generated, onlyIteration, updateBaseline };
+  const knownNames = buildKnownNames(loadAgents(), skillsIndex);
+  const context = { agents, metadata, agentsIdx, skillsIndex, tierMap, knownNames, generated, onlyIteration, updateBaseline };
   const iter1 = runSelectedIteration1(context);
   const iter2 = runSelectedIteration2(context);
   const iter3 = runSelectedIteration3(context);

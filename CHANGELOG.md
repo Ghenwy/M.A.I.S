@@ -18,6 +18,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - ESLint in `agent-lab` (`pnpm --filter ./agent-lab run lint`, same rules as `webos`), run in CI by
   the Agent Lab Quality Gates job. The 15 `any` it found in three service tests are now typed.
+  It also covers the server, the root scripts and their tests (plain JavaScript): eval family,
+  unused variables and a few correctness rules. `scenarios/` stays out on purpose, its fixtures
+  carry deliberately bad code.
 - `tasks/todo.md` and `tasks/lessons.md`, minimal templates. `CLAUDE.md` required both in seven
   places and neither existed.
 - CI reports three coverage figures, each with its scope, in the job summary: the webos client
@@ -54,9 +57,82 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Community files: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1),
   `SUPPORT.md`, `CITATION.cff` and `.github/CODEOWNERS`. The issue chooser links to Discussions
   and to private vulnerability reporting.
+- Agent Lab scenarios with executable checks (format v2). A scenario is a folder
+  (`scenarios/<domain>/<name>/` with `scenario.json`, `workspace/`, `checks/` and `solution/`):
+  the agent works on a throwaway copy of the workspace under the system temp directory, and the
+  score is the weighted share of check programs that pass on what it left there, instead of a
+  search for expected words in its answer. The checks are copied in only after the agent has
+  finished. `benchmark-runner.js` gains `--samples <1-10>` (mean, per-sample scores and spread in
+  the report), `--role propose|holdout|all` and `--agent-file <path>` to evaluate a candidate
+  agent file without installing it. The six scenarios that had a task are in this format:
+  `back/users-endpoint`, `back/db-query`, `back/auth-middleware`, `front/user-card`,
+  `qa/user-service-tests` and `qa/price-client-tests`. Where the task is to write tests, the suite
+  is scored by the planted defects it catches (`scenarios/_lib/mutation.js`): it has to pass
+  against the original module and fail against each copy with one defect.
+  Each scenario targets an agent whose role is to do that task (`mais_back_worker_one`,
+  `mais_back_worker_three`, `mais_front_worker_one`, `mais_qa_worker_one`); reviewer agents such
+  as `mais_back_worker_two` and `mais_qa_worker_two` have no scenario until one scores the review
+  itself. A check fails when the code under test never finishes or ends the process
+  (`scenarios/_lib/run-check.js`).
 
 ### Changed
 
+- **Agents: 40 become 14.** The four-tier hierarchy (1 Challenger, 7 Masters, 12 Diamonds,
+  14 Emeralds and one cross-domain reviewer) is replaced by nine specialists dispatched from the
+  main conversation: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`,
+  `mais_tech_quality`, `mais_ops_docs`, `mais_researcher` and `mais_reviewer`. The last two are
+  read-only for real (no write tool, `disallowedTools: Write, Edit`). The five `mais_rag_*` agents
+  are unchanged. The hierarchy could not work as written: a subagent cannot dispatch another
+  subagent, so escalation, peer review and heartbeats were text with no mechanism behind them.
+  Removed with it: `.claude/agents/{shared,tiers,domains,agent-heartbeat}/`,
+  `escalation-matrix.json` and `core/index/agents-metadata.json`.
+  **Migration:** replace any `mais_*_master`, `mais_*_one`, `mais_*_two` or `mais_*_worker_*`
+  name with the specialist of its domain; `mais_cto` has no successor (the main conversation
+  coordinates); `mais_tech_excell` is `mais_tech_quality`; review-only roles are `mais_reviewer`.
+- `agents.json` (version 4.0.0) is built only from the agent files: `name`, `description`, `tier`
+  (`specialist` or `skill-scoped`), `domain` (`backend`, `frontend`, ...), `model`, `tools`,
+  `disallowedTools`, `readOnly` and `invocation`. `codename`, `parent`, `children`, `loc_budget`,
+  `scope`, `useCases`, `isLegion` and `isOrchestrator` are gone. `mais_agent_lookup` filters by the
+  new domain names; its `escalation` operation now always answers that there is no path.
+- `/mais-council`: positions come from `mais_frontend`, `mais_backend` and `mais_tech_quality`,
+  which return them instead of writing the same file at once; synthesis, plan and summary are
+  written by the main conversation.
+- `agent-mapper.js` (plan creator) maps to the new agents and lists one agent per domain for
+  any multi-domain stack instead of sending three or more domains to `mais_cto`.
+  `secondary_agent` is now `null`: with one specialist per domain no other agent can take over
+  the same work, so `/mais_executor` stops and asks after the assigned agent fails twice.
+  `pr-reviewer.js` selects `mais_reviewer`, or `mais_security` for a security-heavy change (it
+  used to build names such as `mais_backend_one`, which never existed).
+- MaiStack no longer starts the Claude CLI with `--agent mais_cto`; it runs the default
+  conversation, which dispatches the specialists.
+- `/mais_analyst_debug` runs in a general-purpose fork instead of `mais_tech_excell`.
+- Agent Lab scenarios target `mais_backend`, `mais_qa` and `mais_frontend`.
+- The static agent evaluator (`agent-eval-autopilot.js` and `agent-eval-lib*.js`) is rewritten. It
+  used to score conformance to the four-tier template (section names, model and color per tier,
+  minimum token and line counts, heartbeat and escalation strings). It now checks what is
+  verifiable: frontmatter fields from the official sub-agents documentation, `name` equal to the
+  file name, description of 50-400 characters, valid tools, a read-only description that keeps
+  no write tool, a body ceiling of 1500 tokens with no minimum, no retired mechanisms, and that
+  every `.claude/` path, agent, skill and command cited exists. The CLI, the report files and the
+  `eval-benchmark.json` rows (`agent`, `tier`, `sc`, `cq`, `td`, `total`) are unchanged; the `op`
+  score is gone. The `mais_rag_*` agents are evaluated too. Its four test suites use fixtures
+  instead of the agents of this repository. A body over the hard ceiling or a read-only claim
+  with write tools caps the total below 70, so it counts as critical. The current 40 agents score
+  75 on average and 7 are critical (retired mechanisms, over-long descriptions, read-only claims
+  with write tools); they are replaced in the next change. The copy of the old evaluator inside `mais-agent-studiov2/runtime/` is
+  untouched.
+- `/mais_start`, `/mais_webOS` and `/tui` are rewritten as short instructions (331, 140 and 81
+  lines down to about 40 each). `/mais_start` now passes its arguments to `mais-start.js` (the old
+  text listed `--check`, `--fix` and `--repair` but always ran the script without them), reports
+  the exit code as the verdict, and its reference moved to `.claude/core/scripts/setup/README.md`.
+  `/mais_webOS` installs with pnpm at the root instead of `npm install` inside `webos/`, starts
+  Vite in the background and checks that port 5173 answers; `--test` and `--build` now have a
+  command behind them. `/tui` runs the launcher with `bash` and, when there is no graphical
+  session, hands the inline command to the user. `/mais_start` and `/tui` are manual-only
+  (`disable-model-invocation`). The "Output Size Routing" rule in
+  `.claude/rules/commands_skills.md` and rule 5 "Heavy Command Dispatch" in `.claude/rules/rules.md`
+  are removed: they sent heavy commands to the Agent tool using
+  an `agent:` frontmatter field that the migrated skills no longer have.
 - One reader for the framework version, `shared/framework-version.js`, which takes it from the
   header of `.claude/CLAUDE.md`. It replaces three copies of the same function in the preflight
   scripts and the hard-coded `10.3.2` in the forensic reports, the session-start notification, the
@@ -65,6 +141,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- TypeScript 5.9 to 6.0 in `webos`, `agent-lab` and `maisrag`. `baseUrl` is deprecated in
+  TypeScript 6, so the three `tsconfig.json` drop it and write their `paths` relative to the file.
+  `agent-lab` gains `src/vite-env.d.ts`: TypeScript 6 checks side-effect imports and its three CSS
+  imports had no declaration. TypeScript 7 stays out of reach until `svelte-check` and
+  `typescript-eslint` accept it.
 - `@toon-format/toon` 2 to 4 in `.claude/core`. Version 4 writes a more compact form for keyed
   tables and quotes strings that start with `#`, and it still reads what version 2 wrote, so
   existing `.toon` caches stay valid. No code change.
@@ -92,6 +173,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   comments (173 files said `v10.3.2` or `v10.0.0`). `.claude/CLAUDE.md` stays the single place that
   states it, so a version bump no longer means editing every file. Commands, skills, agents and
   their templates follow in their own change.
+- `/mais_dev_team` is now a skill (`.claude/skills/mais_dev_team/`) with the same slash name, and
+  a thin one: it invokes `/mais_prd_gen`, `/mais_plan_creator`, `/mais_executor`,
+  `/mais_analyst_debug` and `/mais_fixer` from the main conversation, checks that each one left
+  its output file, and verifies the result by running the generated project's own build, lint
+  and test commands. `--from=<step>` resumes from existing files and `--mode=atdd` reaches the
+  plan creator (the old `--plan_mode` flag was passed to a command that did not know it). The
+  quality loop stops after `--max-loops` rounds or when a round stops improving.
 - `/mais_executor` is now a skill (`.claude/skills/mais_executor/`) with the same slash name. It
   runs in the main conversation and dispatches each subphase to its agent, instead of running as
   a forked `mais_cto` in the background: edits stay inside session checkpoints, a blocked subphase
@@ -169,8 +257,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   the vulnerability counts.
 - Dependencies: vitest 4 and zod 4 across the workspace, sharp 0.35 in `.claude/core`.
 - WebOS: TypeScript strict fixes across the code base and a lint-debt cleanup.
-- CI: WebOS E2E runs on `ubuntu-24.04`; the framework test jobs enable unprivileged user
-  namespaces, which the Output Filter suite needs for its isolated environment.
+- CI: the framework test jobs enable unprivileged user namespaces, which the Output Filter suite
+  needs for its isolated environment. The E2E jobs run on `ubuntu-latest` again: the pin to
+  `ubuntu-24.04` dates from Playwright 1.58, which had no Chromium build for the newer image.
 - `README.md` rewritten for v10.3.2 (cascade network, context tree and inventory systems).
 - Changelog: this file is hand-written per version. `changelog/generate.js` now writes an
   activity report to `.claude/Framework/reports/changelog/` and never touches `CHANGELOG.md`.
@@ -201,6 +290,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais-start.js --check` reported every memory file as broken (`BLOCKED`, exit 2) once the
+  files were stored in the versioned envelope, and suggested recreating them. The read-only
+  inspection now looks inside the envelope, like the installer already did.
+- `launch-tui.sh` exited 0 without opening anything on a machine with a terminal emulator
+  installed but no graphical session. It now fails with the inline command to use, on stderr,
+  and is executable in git.
 - `plan-marker.js --mark` now updates `progress_executor.json` (current subphase, completed,
   failed, skipped and blocked lists, completed count and run status), so `/tui` and
   `progress-init.js --status` follow the run; before, the file stayed at `INITIALIZING` with
@@ -375,6 +470,27 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Agent Lab: the "Operations" bar of the agent detail pane and the `op` field of `AgentScore`.
+  The static evaluator stopped producing that score, so the bar was always empty.
+- Agent Lab: the old scenario format, where a scenario was a `scenario-<name>.json` file and the
+  score was the share of its `expected_patterns` found in the text of the answer. Removed with it:
+  `output-evaluator.js` (the word matcher, which also ran eslint through a shell),
+  `create-scenario.js` and `scenarios/scenarios-schema.json` (they produced and described
+  templates in that format), four scenario files that never had a task or a target agent
+  (`front/scenario-a11y-fix`, `front/scenario-state-management`, `qa/scenario-coverage-gap`,
+  `qa/scenario-mock-isolation`), the four half-filled `scenarios/custom/SCENARIO-CUSTOM-*`
+  templates and the `task-harness.js` command line. To add a scenario, copy an existing folder.
+  `rsi-eval-pipeline.js`, which matched those word patterns against the agent definition, now
+  finds no scenarios.
+- `.claude/templates/executor/tui_dashboard.md`: a design note (Python `rich`/`textual`) that
+  no command or script read; the dashboard is `tui-dashboard.js`.
+- The `mais_dev_team` pipeline scripts (`.claude/core/scripts/script_dev_team/`, 7 files) and
+  their three test suites. `pipeline-verify.js`, the "until it works" gate, never ran a build
+  or a test: it drew the result with `Math.random()` and reported a fixed 75 % coverage. The
+  command also passed `pipeline-convergence.js` and `pipeline-artifacts.js` arguments they
+  rejected, and named five orchestrator scripts that never existed. Also removed:
+  `.claude/templates/pipeline/` and `.claude/templates/executor/verify.md`, which only that
+  command used. The runner has 74 suites.
 - `agent-lab/routes/__tests__/oauth.test.js`: an older copy of `test/routes/oauth.test.js` that no
   runner executed.
 - `.claude/agents/front_master_ext.md`, a sidecar document without agent frontmatter that

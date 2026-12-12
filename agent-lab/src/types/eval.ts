@@ -5,7 +5,6 @@ export interface AgentScore {
   sc: number;
   cq: number;
   td: number;
-  op: number;
   total: number;
   grade: string;
   classification: string;
@@ -151,20 +150,6 @@ export interface ApiResponse<T> {
   error?: string;
 }
 
-/** Behavioral scenario definition */
-export interface BehavioralScenario {
-  id: string;
-  domain: string;
-  name: string;
-  description: string;
-  expected_patterns: string[];
-  anti_patterns: string[];
-  scoring: {
-    weight: number;
-    pass_threshold: number;
-  };
-}
-
 /** Scenario evaluation result */
 export interface ScenarioResult {
   scenario_id: string;
@@ -202,6 +187,16 @@ export interface AgentTaskScore {
   cost_usd?: number | null;
   /** Turns the run took, as reported by the claude CLI. */
   num_turns?: number | null;
+  /** Scenario this row measured. */
+  scenario_id?: string;
+  /** Split of the scenario: a patch is proposed with "propose" and accepted with "holdout". */
+  role?: 'propose' | 'holdout';
+  /** "checks": executable checks on what the agent left behind; "patterns": words in its answer. */
+  scoring?: 'checks' | 'patterns';
+  /** One task score per sample; task_score is their mean. Empty when the row did not run. */
+  sample_scores?: number[];
+  /** Highest minus lowest sample score; null when the row did not run. */
+  task_score_spread?: number | null;
   task_evidence: TaskEvidence;
 }
 
@@ -212,6 +207,8 @@ export interface RealBenchmarkResult {
   mode: 'REAL' | 'DOC_ONLY' | 'MIXED';
   /** Sum of the reported run costs; null when no run reported one. */
   total_cost_usd?: number | null;
+  /** Runs asked for per scenario. */
+  samples_per_scenario?: number;
   agents: AgentTaskScore[];
 }
 

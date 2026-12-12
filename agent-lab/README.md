@@ -6,8 +6,9 @@ Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Only 6 of the 35 agents have a benchmark scenario, one each, and each measurement is a
-> single sample scored with regex patterns. The CLI loop (`rsi-loop.js`) is operational for
+> path). Only 6 of the 35 agents have a benchmark scenario, one each, all scored with executable
+> checks (backend: `users-endpoint`, `db-query`, `auth-middleware`; QA: `user-service-tests`,
+> `price-client-tests`; frontend: `user-card`), one sample by default. The CLI loop (`rsi-loop.js`) is operational for
 > `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
 
 ## Quick Start
@@ -113,6 +114,48 @@ reported as not run (`HARNESS_UNAVAILABLE: <reason>`), never scored.
 `eval-real-benchmark.json` records what the CLI reported for each run (`cost_usd`, `num_turns`)
 and their sum (`total_cost_usd`); `null` means the CLI reported none.
 
+## Scenarios
+
+A scenario is one task for one or more agents: a folder `scenarios/<domain>/<name>/` with:
+
+| Entry | Purpose |
+|-------|---------|
+| `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
+| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them |
+| `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
+
+Each check is a command given as an argument array (never a shell string) and the exit code it
+must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
+weighted share of checks that passed. In the report, passed check ids are listed as hits and
+failed ones as misses.
+
+When the task is to write tests, the checks score the suite by the defects it catches
+(`scenarios/_lib/mutation.js`, installed with every scenario as `.rsi-checks/_lib/`): the suite must
+pass against the original module, and for each planted defect (`checks/mutants/<name>.js`) it must
+fail against a copy of the module with that defect. The module always comes from the checks folder,
+so editing it in the workspace changes nothing.
+
+```bash
+# 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
+node benchmark-runner.js --agent mais_backend --samples 3 --output json
+
+# Only the scenarios kept apart for accepting a patch
+node benchmark-runner.js --agent mais_backend --role holdout --output json
+
+# Measure a candidate agent definition without touching the installed one
+node benchmark-runner.js --agent mais_backend --agent-file /tmp/candidate.md --output json
+```
+
+To add a scenario, copy an existing folder: the tests (`test/server/scenarioSandbox.test.js`) pick
+up every `scenario.json` and require that its reference solution scores 100 and its untouched
+workspace under 50. The earlier format (`scenario-<name>.json` files whose word patterns were
+looked for in the answer) is no longer read.
+
+If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox
+has not been exercised with a real model yet: only with the test stand-in
+(`test/fixtures/fake-claude.mjs`).
+
 ## RSI CLI Commands
 
 ```bash
@@ -122,13 +165,13 @@ node .claude/core/scripts/hardening/rsi-loop.js --diagnose-only
 # The commands below run phases 4-6, which are not operational (see the playbook)
 
 # Full cycle for single agent
-node .claude/core/scripts/hardening/rsi-loop.js --agent mais_back_worker_one
+node .claude/core/scripts/hardening/rsi-loop.js --agent mais_backend
 
 # Full cycle for all eligible (grade B/C/D/CR)
 node .claude/core/scripts/hardening/rsi-loop.js --all-eligible
 
 # Behavioral eval (ITER-5)
-node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_cto
+node .claude/core/scripts/hardening/rsi-eval-pipeline.js --iteration 5 --agent mais_backend
 
 # Full pipeline (ITER 1-6)
 node .claude/core/scripts/hardening/rsi-eval-pipeline.js --full

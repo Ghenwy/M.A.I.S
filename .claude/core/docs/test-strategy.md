@@ -377,9 +377,9 @@ await waitFor(() => expect(element).toBeVisible(), { timeout: 5000 });
 ### 5.4 Escalation
 
 If a test:
-- Cannot be diagnosed within 30 min → escalate to `mais_qa_one`
-- Affects > 3 tests → escalate to `mais_qa_two` (architecture fix required)
-- Is in critical path → escalate to `mais_qa_master` (SLA violation risk)
+- Cannot be diagnosed within 30 min → escalate to `mais_qa`
+- Affects > 3 tests → escalate to `mais_qa` (architecture fix required)
+- Is in critical path → escalate to `mais_qa` (SLA violation risk)
 
 ---
 

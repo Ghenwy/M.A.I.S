@@ -53,6 +53,14 @@ describe('buildClaudeArgs', () => {
   });
 });
 
+describe('buildClaudeArgs for an agent run', () => {
+  it('should run the session as the agent with the given permission mode', () => {
+    const args = buildClaudeArgs({ prompt: 'fix it', agent: 'mais_back_worker_two', permissionMode: 'acceptEdits', allowedTools: ['Read', 'Edit'] });
+
+    expect(args).toEqual(['-p', 'fix it', '--allowed-tools', 'Read,Edit', '--output-format', 'json', '--agent', 'mais_back_worker_two', '--permission-mode', 'acceptEdits']);
+  });
+});
+
 describe('normalizeClaudeResult', () => {
   it('should return the answer with its cost and turns', () => {
     const outcome = normalizeClaudeResult({ type: 'result', subtype: 'success', is_error: false, result: 'answer', total_cost_usd: 0.02, num_turns: 2 });

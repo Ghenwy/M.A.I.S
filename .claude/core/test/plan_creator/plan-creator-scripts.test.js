@@ -263,16 +263,16 @@ if (hasAgentMapper) {
       fail('frontend domain should be valid');
     }
 
-    if (data.primary_agent === 'mais_front_one') {
-      pass('frontend -> mais_front_one');
+    if (data.primary_agent === 'mais_frontend') {
+      pass('frontend -> mais_frontend');
     } else {
-      fail(`frontend should map to mais_front_one, got ${data.primary_agent}`);
+      fail(`frontend should map to mais_frontend, got ${data.primary_agent}`);
     }
 
-    if (data.secondary_agent === 'mais_styles_one') {
-      pass('secondary agent: mais_styles_one');
+    if (data.secondary_agent === null) {
+      pass('no secondary agent: one specialist per domain');
     } else {
-      fail(`Secondary should be mais_styles_one, got ${data.secondary_agent}`);
+      fail(`Secondary should be null, got ${data.secondary_agent}`);
     }
 
   } catch (e) {
@@ -296,10 +296,10 @@ if (hasAgentMapper) {
     );
     const backend = JSON.parse(backendResult);
 
-    if (backend.primary_agent === 'mais_back_one') {
-      pass('nodejs,postgresql -> mais_back_one');
+    if (backend.primary_agent === 'mais_backend') {
+      pass('nodejs,postgresql -> mais_backend');
     } else {
-      fail(`Backend stack should map to mais_back_one, got ${backend.primary_agent}`);
+      fail(`Backend stack should map to mais_backend, got ${backend.primary_agent}`);
     }
 
     // Test mobile stack
@@ -309,10 +309,10 @@ if (hasAgentMapper) {
     );
     const mobile = JSON.parse(mobileResult);
 
-    if (mobile.primary_agent === 'mais_front_one') {
-      pass('react-native -> mais_front_one');
+    if (mobile.primary_agent === 'mais_frontend') {
+      pass('react-native -> mais_frontend');
     } else {
-      fail(`Mobile stack should map to mais_front_one, got ${mobile.primary_agent}`);
+      fail(`Mobile stack should map to mais_frontend, got ${mobile.primary_agent}`);
     }
 
   } catch (e) {
@@ -341,10 +341,10 @@ if (hasAgentMapper) {
       fail('4 domains should trigger multi-domain mode');
     }
 
-    if (data.primary_agent === 'mais_cto') {
-      pass('Multi-domain -> mais_cto');
+    if (data.primary_agent === 'mais_backend' && data.agents_by_domain !== undefined) {
+      pass('Multi-domain -> backend leads, one agent per domain');
     } else {
-      fail(`Multi-domain should use orchestrator, got ${data.primary_agent}`);
+      fail(`Multi-domain should list agents per domain, got ${data.primary_agent}`);
     }
 
     if (data.domains.length >= 3) {
@@ -374,10 +374,10 @@ if (hasAgentMapper) {
     );
     const qa = JSON.parse(qaResult);
 
-    if (qa.primary_agent === 'mais_qa_one') {
-      pass('task-type qa -> mais_qa_one');
+    if (qa.primary_agent === 'mais_qa') {
+      pass('task-type qa -> mais_qa');
     } else {
-      fail(`QA should map to mais_qa_one, got ${qa.primary_agent}`);
+      fail(`QA should map to mais_qa, got ${qa.primary_agent}`);
     }
 
     // Security task type
@@ -387,10 +387,10 @@ if (hasAgentMapper) {
     );
     const sec = JSON.parse(secResult);
 
-    if (sec.primary_agent === 'mais_sec_one') {
-      pass('task-type security -> mais_sec_one');
+    if (sec.primary_agent === 'mais_security') {
+      pass('task-type security -> mais_security');
     } else {
-      fail(`Security should map to mais_sec_one, got ${sec.primary_agent}`);
+      fail(`Security should map to mais_security, got ${sec.primary_agent}`);
     }
 
   } catch (e) {
@@ -739,34 +739,35 @@ if (hasAgentMapper) {
     } else {
       fail('react,express should report multi_domain with agents_by_domain for frontend and backend');
     }
-    if (frontendAgents && frontendAgents.primary === 'mais_front_one' && backendAgents.primary === 'mais_back_one') {
+    if (frontendAgents && frontendAgents.primary === 'mais_frontend' && backendAgents.primary === 'mais_backend') {
       pass('react,express maps each domain to its own Diamond');
     } else {
-      fail('react,express should map frontend to mais_front_one and backend to mais_back_one');
+      fail('react,express should map frontend to mais_frontend and backend to mais_backend');
     }
 
     // [rainy] a framework name alone must resolve its domain (it used to fall through)
     const backendFramework = runAgentMapperStack('express,postgresql');
-    if (backendFramework.primary_agent === 'mais_back_one' && backendFramework.multi_domain !== true) {
-      pass('express,postgresql maps to mais_back_one, single domain');
+    if (backendFramework.primary_agent === 'mais_backend' && backendFramework.multi_domain !== true) {
+      pass('express,postgresql maps to mais_backend, single domain');
     } else {
-      fail(`express,postgresql should map to mais_back_one (got ${backendFramework.primary_agent})`);
+      fail(`express,postgresql should map to mais_backend (got ${backendFramework.primary_agent})`);
     }
 
     // [rainy] a database on its own is backend work
     const dataOnly = runAgentMapperStack('postgresql');
-    if (dataOnly.primary_agent === 'mais_back_one') {
-      pass('postgresql alone maps to mais_back_one');
+    if (dataOnly.primary_agent === 'mais_backend') {
+      pass('postgresql alone maps to mais_backend');
     } else {
-      fail(`postgresql alone should map to mais_back_one (got ${dataOnly.primary_agent})`);
+      fail(`postgresql alone should map to mais_backend (got ${dataOnly.primary_agent})`);
     }
 
-    // [crappy] three or more domains still escalate to the orchestrator
+    // [crappy] three or more domains: no orchestrator agent, one agent per domain
     const wideStack = runAgentMapperStack('react,express,postgresql,aws');
-    if (wideStack.primary_agent === 'mais_cto' && wideStack.agents_by_domain === undefined) {
-      pass('react,express,postgresql,aws escalates to mais_cto');
+    const wideAgents = wideStack.agents_by_domain || {};
+    if (wideStack.primary_agent === 'mais_backend' && wideAgents.infra && wideAgents.infra.primary === 'mais_ops_docs') {
+      pass('react,express,postgresql,aws lists one agent per domain');
     } else {
-      fail(`4-domain stack should escalate to mais_cto (got ${wideStack.primary_agent})`);
+      fail(`4-domain stack should list agents per domain (got ${wideStack.primary_agent})`);
     }
   } catch (e) {
     fail(`Agent mapper multi-domain error: ${e.message}`);

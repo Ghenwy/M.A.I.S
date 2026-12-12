@@ -494,6 +494,33 @@ try {
 }
 
 // -------------------------------------------------------
+// TEST 26b: --check accepts a memory file stored in the versioned envelope
+// -------------------------------------------------------
+const envelopeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-check-envelope-'));
+try {
+  const envelopeMemoryDir = path.join(envelopeRoot, '.claude', 'Memory');
+  fs.mkdirSync(envelopeMemoryDir, { recursive: true });
+  const envelopeDocument = {
+    schema: 'framework-memory.v1',
+    version: '1.0.0',
+    data: { knowledge_base: { entries: [] } }
+  };
+  const envelopeText = JSON.stringify(envelopeDocument);
+  fs.writeFileSync(path.join(envelopeMemoryDir, 'frameworkMemory.json'), envelopeText);
+  const fakeEnvelope = buildFakeInitializer(envelopeRoot);
+  fakeEnvelope.inspectInstallState();
+  const flaggedEnvelope = fakeEnvelope.errors.some(e => e.includes('frameworkMemory.json'));
+  const countedExisting = fakeEnvelope.results.files.existing.includes('frameworkMemory.json');
+  if (!flaggedEnvelope && countedExisting) {
+    pass('inspectInstallState accepts a memory file wrapped in the versioned envelope');
+  } else {
+    fail(`enveloped memory file reported as broken: ${JSON.stringify(fakeEnvelope.errors)}`);
+  }
+} finally {
+  fs.rmSync(envelopeRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
 // TEST 27: run('check') routes to the read-only path
 // -------------------------------------------------------
 const runBlock = source.match(/async run\(mode\) \{[\s\S]*?\n  \}\n/);

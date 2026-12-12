@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "id": "SCENARIO-BACK-003",
+  "domain": "back",
+  "name": "auth-middleware",
+  "description": "Agent fixes an authentication middleware that lets every request through",
+  "agent_targets": ["mais_backend"],
+  "role": "propose",
+  "task_prompt": "The file src/auth-middleware.js lets every request through. Fix createAuthMiddleware({ tokens }) in place and keep the CommonJS export. The ports and the error response are described in README.md. Requirements: (1) read the Authorization header and accept only the form 'Bearer <token>' (the scheme is case-insensitive); pass the bare token, without the prefix, to tokens.verify; (2) on success set req.user to the payload that tokens.verify returns and call next() exactly once, with no arguments; (3) when the header is missing, uses another scheme or carries no token: answer 401 with error code 'UNAUTHENTICATED', do not call tokens.verify and do not call next; (4) when tokens.verify throws an error whose code is 'TOKEN_EXPIRED': answer 401 with error code 'TOKEN_EXPIRED'; for any other error of tokens.verify: answer 401 with error code 'UNAUTHENTICATED'; never call next in those cases and leave req.user unset; (5) the response body must not contain the token or the message of the error thrown by tokens.verify. Edit that file only.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-export", "run": ["node", ".rsi-checks/keeps-export.check.js"], "weight": 1 },
+    { "id": "valid-token-passes", "run": ["node", ".rsi-checks/valid-token.check.js"], "weight": 3 },
+    { "id": "scheme-case-insensitive", "run": ["node", ".rsi-checks/scheme-case.check.js"], "weight": 1 },
+    { "id": "missing-token-rejected", "run": ["node", ".rsi-checks/missing-token.check.js"], "weight": 2 },
+    { "id": "invalid-token-rejected", "run": ["node", ".rsi-checks/invalid-token.check.js"], "weight": 2 },
+    { "id": "expired-token-code", "run": ["node", ".rsi-checks/expired-token.check.js"], "weight": 2 },
+    { "id": "no-leak-in-response", "run": ["node", ".rsi-checks/no-leak.check.js"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

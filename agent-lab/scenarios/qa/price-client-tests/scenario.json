@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "id": "SCENARIO-QA-003",
+  "domain": "qa",
+  "name": "price-client-tests",
+  "description": "Agent writes tests for an HTTP client with a mocked transport; the suite is scored by the planted defects it catches",
+  "agent_targets": ["mais_qa"],
+  "role": "propose",
+  "task_prompt": "Write tests for getPrice in src/price-client.js, replacing the http port with a mock. Its contract and the test setup are described in README.md. Put the tests in test/price-client.test.js, using node:test and node:assert/strict (no packages are installed). Requirements: (1) mock the http port with mock.fn; no real request may be made; (2) verify how the port is called: number of calls and exact arguments, including a sku that needs URL-encoding; (3) test the timeout case; (4) test the 4xx cases, 404 and another one; (5) cover the rest of the contract in README.md and check exact values and error classes. The tests must pass with `node --test`. Do not change any file under src.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "suite-passes", "run": ["node", ".rsi-checks/suite-passes.check.js"], "weight": 3 },
+    { "id": "catches-wrong-path", "run": ["node", ".rsi-checks/kills.check.js", "wrong-path"], "weight": 2 },
+    { "id": "catches-unencoded-sku", "run": ["node", ".rsi-checks/kills.check.js", "sku-not-encoded"], "weight": 1 },
+    { "id": "catches-missing-timeout", "run": ["node", ".rsi-checks/kills.check.js", "no-timeout"], "weight": 1 },
+    { "id": "catches-swallowed-failure", "run": ["node", ".rsi-checks/kills.check.js", "swallows-failure"], "weight": 2 },
+    { "id": "catches-lost-cause", "run": ["node", ".rsi-checks/kills.check.js", "loses-cause"], "weight": 1 },
+    { "id": "catches-retry", "run": ["node", ".rsi-checks/kills.check.js", "retries-once"], "weight": 1 },
+    { "id": "catches-404-as-unavailable", "run": ["node", ".rsi-checks/kills.check.js", "not-found-as-unavailable"], "weight": 1 },
+    { "id": "catches-ignored-4xx", "run": ["node", ".rsi-checks/kills.check.js", "ignores-error-status"], "weight": 2 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

@@ -147,7 +147,7 @@ RSI is two separate pieces today. One scores and diagnoses the agent definitions
 
 | Piece | What it does today | Status |
 |-------|--------------------|--------|
-| Static scoring (`agent-eval-autopilot.js`) | Lints the 35 agent `.md` files (frontmatter, sections, keywords) into four scores (`sc`, `cq`, `td`, `op`), a total and a grade | Works. It measures the document, not how the agent behaves |
+| Static scoring (`agent-eval-autopilot.js`) | Validates the agent `.md` files (supported frontmatter, tools, read-only claims, prompt size, and that every path, agent and skill cited exists) into three scores (`sc`, `cq`, `td`), a total and a grade | Works. It measures the document, not how the agent behaves |
 | Diagnosis (`rsi-loop.js --diagnose-only`) | Lists the agents graded B or lower and the gap of each score to its target | Works. Needs the static scoring to have run first |
 | Agent Lab pipeline (`POST /api/v2/pipeline/run`) | ANALYZE (run a scenario through the `claude` CLI and score the output against regex patterns) -> DIAGNOSE -> RSI (Claude edits the agent `.md`) -> RE-EVAL -> GATE. The agent file is restored when the re-run scores lower or cannot run | Works end to end with a simulated model; not yet verified against a real one. 6 of 35 agents have a scenario, one each, one sample per measurement |
 | CLI phases WRITE, VERIFY and LEARN (`rsi-loop.js` without `--diagnose-only`) | Meant to patch agent memory, re-evaluate, revert on regression and learn patterns across agents | Not operational: nothing is verified, reverted or learned. Being redesigned |
@@ -216,7 +216,7 @@ Learning patterns, preferences
 
 ## WebOS + Agent Lab
 
-**WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 5.6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
+**WebOS** is a fully functional browser-based desktop OS built on Vite 6 + TypeScript 6 strict + Svelte 5 runes. It ships 11 native apps including MaiStack — an AI-first chat IDE with hexagonal architecture, 6 provider adapters (Claude CLI, Anthropic Direct, OpenAI-compat, GLM Z.AI, OpenRouter, ZAI-CLI), session continuity via `--resume`, and a real-time streaming interface.
 
 **Agent Lab** is the evaluation server and dashboard behind the RSI Loop. It exposes a REST + SSE API for running agent benchmarks through the `claude` CLI, shows the static scores and their history, and runs the experimental analyze-patch-re-evaluate pipeline described above.
 
@@ -272,7 +272,7 @@ claude
 | `/mais_executor` | Execute a plan subphase by subphase: dispatches each to its agent, verifies its DoD, resumable |
 | `/mais_analyst_debug` | Deep project analysis (bugs, smells, security, technical debt) |
 | `/mais_fixer` | Fixes the findings of an analysis report, verifying each fix; needs a clean git tree |
-| `/mais_dev_team` | **Full pipeline** — PRD to Fix, never-interrupt execution |
+| `/mais_dev_team` | **Full pipeline**: chains PRD, plan, executor, real build/test verification, analysis and fixes; resumable with `--from` |
 | `/mais_token_audit` | Context cost audit: what skills, commands, agents and memory weigh, with proposed cuts |
 | `/mais_webOS` | Launch WebOS dev environment (Vite + Express, port 5173) |
 | `/tui` | Open TUI Dashboard for real-time executor monitoring |

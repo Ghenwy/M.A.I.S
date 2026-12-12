@@ -145,7 +145,7 @@ test: {
 
 ## STEP-003: Root Cause Diagnosis
 
-**Owner**: QA Agent (mais_qa_worker_three if < 30 min, else mais_qa_one)
+**Owner**: QA Agent (mais_qa if < 30 min, else mais_qa)
 
 **Precondition**: Test quarantined.
 
@@ -204,7 +204,7 @@ VERIFY: Check SELECT COUNT post-afterEach = 0
 
 **On Success**: Proceed to STEP-004 (Fix Implementation).
 
-**On Timeout (> 30 min)**: Escalate to mais_qa_one with diagnostic summary.
+**On Timeout (> 30 min)**: Escalate to mais_qa with diagnostic summary.
 
 ---
 
@@ -350,17 +350,17 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 **Escalation Path**:
 ```
-mais_qa_worker_three (diagnosis start)
+mais_qa (diagnosis start)
   ↓ (timeout 30 min)
-mais_qa_one (specialist review, architecture fix?)
+mais_qa (specialist review, architecture fix?)
   ↓ (if critical path affected)
-mais_qa_master (SLA violation risk)
+mais_qa (SLA violation risk)
 ```
 
 **Escalation Format**:
 ```
-ESCALATE mais_qa_one:
-  [agent=mais_qa_worker_three]
+ESCALATE mais_qa:
+  [agent=mais_qa]
   [file={testFile}]
   [reason={diagnosis-timeout|architecture-issue|critical-path}]
   [issue={github-issue-number}]

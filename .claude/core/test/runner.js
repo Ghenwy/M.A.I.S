@@ -244,11 +244,6 @@ const TEST_SUITES = {
     path: 'dashboard/dashboard.test.js',
     critical: true
   },
-  pipeline: {
-    name: 'Pipeline Command',
-    path: 'pipeline/pipeline.test.js',
-    critical: true
-  },
   selfcorrection: {
     name: 'Self-Correction System',
     path: 'selfcorrection/selfcorrection.test.js',
@@ -308,11 +303,6 @@ const TEST_SUITES = {
   analystScripts: {
     name: 'Analyst Scripts',
     path: 'analyst/analyst-scripts.test.js',
-    critical: true
-  },
-  devTeamScripts: {
-    name: 'Dev Team Scripts',
-    path: 'dev_team/dev-team-scripts.test.js',
     critical: true
   },
   hardeningScripts: {
@@ -444,11 +434,6 @@ const TEST_SUITES = {
   hardening_trends_api_init: {
     name: 'Hardening: Trends API Init',
     path: 'hardening/trends-api-init.test.js',
-    critical: true
-  },
-  pipeline_verify_loop: {
-    name: 'Pipeline: Verify Loop',
-    path: 'pipeline/verify-loop.test.js',
     critical: true
   },
   agentEvalStatic: {

@@ -3,7 +3,7 @@
 **Service**: All MAIS+ services (webos, agent-lab, framework)
 **Severity**: P1 High (CRITICAL/HIGH CVE) | P2 Medium (MEDIUM CVE)
 **MTTR Target**: < 4 hours for CRITICAL, < 24 hours for HIGH
-**Owner**: mais_sec_one (security domain)
+**Owner**: mais_security (security domain)
 **Status**: VERIFIED (2026-03-12)
 **Last Verified**: 2026-03-12
 
@@ -49,7 +49,7 @@ grep -r "require.*<package>" webos/src/ || grep -r "import.*<package>" webos/src
 
 **Expected**: Clear indication whether vulnerable package is imported in production code paths.
 
-**On Failure**: If grep returns no results, package may be a transitive dependency. Check `npm ls <package>` to see dependency chain. If code path is production-critical, escalate to mais_sec_one immediately.
+**On Failure**: If grep returns no results, package may be a transitive dependency. Check `npm ls <package>` to see dependency chain. If code path is production-critical, escalate to mais_security immediately.
 
 ---
 
@@ -65,7 +65,7 @@ npm install <package>@latest
 
 **Expected**: Package updated to patched version.
 
-**On Failure**: If no patch available, consider alternative package or add to `overrides` in package.json. If no alternative exists, declare RUNNABILITY_GAP and escalate to mais_security_master.
+**On Failure**: If no patch available, consider alternative package or add to `overrides` in package.json. If no alternative exists, declare RUNNABILITY_GAP and escalate to mais_security.
 
 ---
 
@@ -106,8 +106,8 @@ If no patch available: notify security master via Slack #security-alerts.
 
 | Severity | ERT | Escalation Path |
 |----------|-----|-----------------|
-| CRITICAL | < 4h | mais_sec_one -> mais_security_master |
-| HIGH | < 24h | mais_sec_one |
+| CRITICAL | < 4h | mais_security -> mais_security |
+| HIGH | < 24h | mais_security |
 | MEDIUM | < 1 week | Scheduled sprint item |
 
 ---

@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
+const { unwrapVersionedDocument } = require(path.join(__dirname, '../shared/versioned-persistence'));
 
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
 
@@ -265,7 +266,9 @@ function applyTo(instance, {
     }
     try {
       const raw = fs.readFileSync(filePath, 'utf8');
-      const content = JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      // Memory writers store the payload inside a versioned envelope ({schema, version, data}).
+      const content = unwrapVersionedDocument(parsed);
       const hasMemoryRoot = Boolean(content && (content.knowledge_base || content.behaviors || content.memory_bank));
       if (!hasMemoryRoot) {
         this.errors.push(`Memory file has no knowledge_base, behaviors or memory_bank root: ${filename} (run /mais_start to recreate it; the current file is backed up)`);

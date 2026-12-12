@@ -66,7 +66,7 @@ node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.
 node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js \
   --mode full \
   --target webos/src/server \
-  --agent mais_tech_one
+  --agent mais_tech_quality
 
 # Explicit profile override
 node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js \

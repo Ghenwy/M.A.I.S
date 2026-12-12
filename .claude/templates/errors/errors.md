@@ -45,7 +45,7 @@ block_release: true | false
 
 ## Agent-Specific Decision Triggers
 
-### Backend (mais_back_one)
+### Backend (mais_backend)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |
@@ -54,7 +54,7 @@ block_release: true | false
 | Behavior-change with uncertain impact | AT_RISK | No |
 | High lock risk without mitigation | AT_RISK | No |
 
-### Technical Excellence (mais_tech_excell)
+### Technical Excellence (mais_tech_quality)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | P0 correctness/security bug unresolved | CRITICAL | Yes |
@@ -64,7 +64,7 @@ block_release: true | false
 | SLA/SLO cannot be met | AT_RISK | No |
 | p95/error-rate violates hard budget | AT_RISK | No |
 
-### Quality Assurance (mais_qa_one)
+### Quality Assurance (mais_qa)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical SLO violation AND no mitigation | CRITICAL | Yes |
@@ -75,7 +75,7 @@ block_release: true | false
 | High-severity code issues unresolved | AT_RISK | No |
 | Regression risk identified | AT_RISK | No |
 
-### Frontend (mais_front_one)
+### Frontend (mais_frontend)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Critical a11y violations AND no mitigation | CRITICAL | Yes |
@@ -85,7 +85,7 @@ block_release: true | false
 | Missing error boundaries for P0 flows | AT_RISK | No |
 | TypeScript errors in components | AT_RISK | No |
 
-### Ops & Docs (mais_ops_docs_one)
+### Ops & Docs (mais_ops_docs)
 | Condition | Status | Block Release |
 |-----------|--------|--------------|
 | Breaking change AND no deprecation path | CRITICAL | Yes |
@@ -162,31 +162,14 @@ REQUIRED: [What needs to be done]
 
 | Code | Description | Recovery |
 |------|-------------|----------|
-| `PIPELINE-CORE-SKIP-NOT-ALLOWED` | Cannot skip prd, plan, or exec steps | Remove from skip_steps |
-| `PIPELINE-NOT-RESUMABLE` | Pipeline in terminal state (COMPLETE/ABORTED) | Start new pipeline |
-| `PIPELINE-PRD-NO-OUTPUT` | PRD generation produced no output file | Check mais_prd_gen logs |
-| `PIPELINE-STATE-BRIDGE-FAILED` | State-bridge manifest apply failed after forked command | Check manifest and re-run apply-state-bridge |
-| `PIPELINE-PRD-MISSING` | PRD file not found for plan step | Re-run PRD step first |
-| `PIPELINE-PRD-FAILED` | PRD generation failed after max retries | Check error details, fix root cause |
-| `PIPELINE-PLAN-NO-OUTPUT` | Plan creation produced no output file | Check mais_plan_creator logs |
-| `PIPELINE-PLAN-MISSING` | Plan file not found for exec step | Re-run plan step first |
-| `PIPELINE-PLAN-FAILED` | Plan creation failed after max retries | Check error details, fix root cause |
-| `PIPELINE-EXEC-NO-OUTPUT` | Executor produced no progress file | Check mais_executor logs |
-| `PIPELINE-EXEC-FAILED` | Execution failed after max retries | Check error details, fix root cause |
-| `PIPELINE-TARGET-MISSING` | Target directory for analyst not found | Verify exec output directory |
-| `PIPELINE-ANALYST-NO-OUTPUT` | Analyst produced no report file | Check mais_analyst_debug logs |
-| `PIPELINE-ANALYST-FAILED` | Analysis failed after max retries | Check error details, fix root cause |
-| `PIPELINE-ANALYSIS-MISSING` | Analysis report not found for fixer step | Re-run analyst step first |
-| `PIPELINE-FIXER-NO-OUTPUT` | Fixer produced no report file | Check mais_fixer logs |
-| `PIPELINE-FIXER-FAILED` | Fixing failed after max retries | Check error details, manual fix needed |
-| `PIPELINE-VERIFY-NO-TARGET` | No target path for verification | Check exec_output_dir in context |
-| `PIPELINE-VERIFY-TARGET-NOT-FOUND` | Target directory does not exist | Verify executor created files |
-| `PIPELINE-VERIFY-UNKNOWN-STACK` | Cannot detect project stack for verification | Specify stack manually |
-| `PIPELINE-VERIFY-CHECKS-FAILED` | Build or tests failed | Check verify results, loop to analyst |
-| `PIPELINE-VERIFY-STAGNATION` | No progress after stagnation_threshold iterations | Manual intervention required |
-| `PIPELINE-VERIFY-MAX-ITERATIONS` | Max loop iterations reached without success | Review convergence metrics |
-| `PIPELINE-VERIFY-TIMEOUT` | Verification exceeded time limit | Increase timeout or optimize |
-| `PIPELINE-FAILED` | Pipeline failed (generic/unknown) | Check errors array in pipeline_context.json |
+| `PIPELINE-PRD-NO-OUTPUT` | `/mais_prd_gen` left no PRD file | Run the PRD step again |
+| `PIPELINE-PRD-MISSING` | `--from=plan` without a PRD | Run the PRD step first |
+| `PIPELINE-PLAN-NO-OUTPUT` | `/mais_plan_creator` left no plan file | Run the plan step again |
+| `PIPELINE-PLAN-MISSING` | `--from=exec` or later without a plan | Run the plan step first |
+| `PIPELINE-EXEC-FAILED` | Subphases left pending, failed or blocked | Resume with `--from=exec` |
+| `PIPELINE-ANALYST-NO-OUTPUT` | Analyst produced no report file | Run the analysis again |
+| `PIPELINE-FIXER-FAILED` | Fixer left no `fix_report.json` | Review its error, fix by hand |
+| `PIPELINE-NOT-CONVERGING` | The verify, analyze, fix loop ran out or stopped improving | Review what is left open |
 
 **Retry Behavior**:
 | Error Type | Retryable | Max Retries |

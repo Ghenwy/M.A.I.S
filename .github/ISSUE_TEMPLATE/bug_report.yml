@@ -14,7 +14,7 @@ body:
     attributes:
       label: Scope / Affected module
       description: "Component where the bug occurs"
-      placeholder: "e.g.: mais_start, agents/mais_cto, core/scripts/hardening"
+      placeholder: "e.g.: mais_start, agents/mais_backend, core/scripts/hardening"
     validations:
       required: true
 

@@ -4,6 +4,34 @@ import tsParser from '@typescript-eslint/parser';
 
 export default [
   {
+    // Scenario fixtures are CommonJS copied to a temp dir, with deliberately bad code in them.
+    ignores: ['scenarios/**', 'dist/**', 'coverage/**']
+  },
+  {
+    // Server, root scripts and their tests: plain JavaScript (ES modules).
+    files: ['**/*.js', '**/*.mjs', '**/*.cjs'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+    rules: {
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+      // `const { secret: _omitted, ...rest } = obj` is how the server drops a key.
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true }],
+      'no-empty': 'error',
+      'no-unreachable': 'error',
+      'no-dupe-keys': 'error',
+      'no-redeclare': 'error',
+      'no-cond-assign': 'error',
+      'no-fallthrough': 'error',
+      'no-unsafe-finally': 'error',
+      'no-async-promise-executor': 'error',
+      'no-var': 'error',
+    }
+  },
+  {
     files: ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts"],
     languageOptions: {
       parser: tsParser,

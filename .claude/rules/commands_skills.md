@@ -13,11 +13,6 @@ description: Commands and skills rules for contracts (inputs/outputs/error_codes
 - NEVER respond with narrative when a skill invocation is required.
 - NEVER ask for clarification when command and args are unambiguous.
 
-## Output Size Routing
-- Output < 10K tokens: Skill tool invocation.
-- Output >= 10K tokens: Agent tool with correct subagent_type from command frontmatter.
-- NEVER increase CLAUDE_CODE_MAX_OUTPUT_TOKENS globally to compensate.
-
 ## Error Reporting
 - On failure: report exact error code + description + corrective action.
 - NEVER continue with simulated behavior after skill invocation fails (HR-003).
