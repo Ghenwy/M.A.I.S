@@ -41,7 +41,7 @@
     { name: 'mais-deepresearch',      count: 18, color: 'var(--mais-green)' },
     { name: 'mais-github-actions',    count: 14, color: 'var(--mais-cyan)' },
     { name: 'changelog',              count: 12, color: 'var(--mais-sky)' },
-    { name: 'mais-quality-tools',     count: 9,  color: 'var(--mais-lime)' },
+    { name: 'mais-prod-ready',        count: 9,  color: 'var(--mais-lime)' },
   ];
 
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback

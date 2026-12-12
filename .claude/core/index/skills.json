@@ -1,16 +1,16 @@
 {
-  "generated": "2026-12-12T10:54:53.534Z",
+  "generated": "2026-12-12T11:22:52.129Z",
   "version": "1.0.0",
-  "totalSkills": 39,
+  "totalSkills": 38,
   "summary": {
     "byCategory": {
-      "frontend": 1,
+      "frontend": 2,
       "backend": 1,
       "languages": 2,
       "architecture": 7,
       "ops": 2,
       "research": 2,
-      "automation": 24
+      "automation": 22
     }
   },
   "categories": [
@@ -36,7 +36,7 @@
         "accessibility"
       ],
       "weight": 1,
-      "count": 1
+      "count": 2
     },
     {
       "id": "backend",
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 24
+      "count": 22
     },
     {
       "id": "other",
@@ -188,6 +188,20 @@
         "cli": "/mais-frontend-design-patterns",
         "tool": "Skill",
         "args": "skill: \"mais-frontend-design-patterns\""
+      }
+    },
+    {
+      "name": "mais-prod-ready",
+      "category": "frontend",
+      "secondaryCategory": null,
+      "description": "Comprobacion previa a publicar: ejecuta en orden las puertas que el proyecto tiene de verdad (lint, tipos, build, clean code, secretos, dependencias, tests, e2e, release gate) y emite un informe con evidencia y veredicto. Usar antes de una release o para un go/no-go.",
+      "purpose": "Comprobacion previa a publicar: ejecuta en orden las puertas que el proyecto tiene de verdad (lint,...",
+      "useCases": [],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-prod-ready",
+        "tool": "Skill",
+        "args": "skill: \"mais-prod-ready\""
       }
     },
     {
@@ -673,41 +687,6 @@
         "cli": "/mais-learn",
         "tool": "Skill",
         "args": "skill: \"mais-learn\""
-      }
-    },
-    {
-      "name": "mais-prod-ready",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "MANDATORY 18-phase production readiness pipeline. Claude cannot execute the full production readiness protocol without this skill's structured gate sequence. ALWAYS use -- NEVER skip -- for ANY query about: releasing to production, deploy readiness, go/no-go decisions, QA iterations, full quality audits, finding all bugs, zero defects, or making code work 100%. Orchestrates 18 quality phases acros...",
-      "purpose": "MANDATORY 18-phase production readiness pipeline",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-prod-ready",
-        "tool": "Skill",
-        "args": "skill: \"mais-prod-ready\""
-      }
-    },
-    {
-      "name": "mais-quality-tools",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects. Runs the FULL 18-phase quality pipeline (quality-pipeline-complete.md) by default at Production scope — CleanCode + Security + QA + Contracts + A11y + Performance + Release Gate — delegating to mais-security-tools, mais-cleancode-enforcement, mais-ui-a11y-tools, mais-playwright, and standalone scripts. Also provides 9 direct...",
-      "purpose": "MANDATORY comprehensive quality pipeline orchestrator for MAIS+ projects",
-      "useCases": [],
-      "capabilities": [
-        "9 direct QA tools: test generation",
-        "flaky detection",
-        "mutation testing",
-        "coverage trends",
-        "pyramid analysis",
-        "bug patterns"
-      ],
-      "invocation": {
-        "cli": "/mais-quality-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-quality-tools\""
       }
     },
     {

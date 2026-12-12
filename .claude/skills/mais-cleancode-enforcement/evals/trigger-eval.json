@@ -36,7 +36,7 @@
     "should_trigger": false
   },
   {
-    "query": "necesito que mais-quality-tools genere un reporte de cobertura de tests para todo el directorio webos/src/ con thresholds de lines 70% y branches 50%",
+    "query": "necesito un reporte de cobertura de tests para todo el directorio webos/src/ con thresholds de lines 70% y branches 50%",
     "should_trigger": false
   }
 ]
