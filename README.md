@@ -307,7 +307,7 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-deepresearch` | Deep multi-source research with citations and confidence scoring |
+| `mais-deepresearch` | Cited web research for technical decisions: decision matrix, gaps, recommendations |
 | `mais-game-changing-features` | 10x product opportunities, strategic roadmap, competitive analysis |
 | `mais-council` | Multi-agent debate before implementation, consensus-driven design |
 
@@ -340,7 +340,7 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-git-sync` | Safe git commit, push, sync with team protection + GitHub issue sync |
+| `mais-git-sync` | Local commit with staged-file and secret checks; pushes only on request |
 | `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
 | `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |

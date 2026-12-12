@@ -24,7 +24,7 @@
             "file": ".claude/rules/github-rules.md",
             "start_line": 1,
             "end_line": 18,
-            "summary": "Mandatory /mais-git-sync usage, issue sync protocol, playbook reference.",
+            "summary": "Commit and push via /mais-git-sync, PRs and issues via /mais-github-actions, issue comments only on request.",
             "children": []
           },
           {

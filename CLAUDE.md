@@ -36,7 +36,7 @@ Cascade: `.claude/{agents,commands,core,Framework,Memory,skills,templates}/CLAUD
 - Root cause, not symptoms. If CI is red, unblock it without being told how
 
 ## Git & Commit Rules
-- ALL commits / push / PR via `/mais-git-sync` — NEVER raw git for those operations
+- ALL commits and pushes via `/mais-git-sync`; PRs, issues and CI via `/mais-github-actions` — NEVER raw git for those operations
 - Auto-commit after every verified change set: 2+ files, feature complete, or bug confirmed fixed
 - Local only — push only when the user explicitly requests it
 - `CHANGELOG.md` is written by hand: add an entry under `[Unreleased]` for user-facing changes. NEVER overwrite it with generated output

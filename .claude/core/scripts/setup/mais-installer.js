@@ -564,7 +564,7 @@ function applyTo(instance, {
       '## Workflow Anchors',
       '',
       '- **Subagent dispatch**: Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent.',
-      '- **Git ops**: ALL commits/push/PR via `/mais-git-sync`. NEVER raw git.',
+      '- **Git ops**: commits and pushes via `/mais-git-sync`; PRs and issues via `/mais-github-actions`. NEVER raw git.',
       '- **Done criteria**: Evidence required (command + cwd + output).',
       '',
       '*MAIS+ Framework v10.3.2*'

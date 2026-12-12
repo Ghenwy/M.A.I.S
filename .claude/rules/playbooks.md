@@ -8,14 +8,14 @@ description: Playbooks rules for canonical location (.claude/core/playBooks/), m
 - NEVER create playbooks elsewhere without updating index entries.
 
 ## Active Playbooks
-- github.md: GitHub API operations. Verified 2026-03-02. Use via /mais-git-sync.
+- github.md: GitHub API operations. Verified 2026-03-02. Use via /mais-github-actions.
 - framework-context-sync.md: Context sync after entity changes. Verified 2026-03-02.
 - gitlab.md: GitLab API v4 read operations, any instance. DRAFT (rewritten 2026-12-10). Use via /mais-gitlab-actions.
 
 ## GitHub Operations
-- ALL git/GitHub ops (commit, push, PR, issue): use /mais-git-sync skill.
-- NEVER use raw gh CLI for operations covered by the skill.
-- Issue sync: detect branch pattern feature/issue-N-*, post progress comment.
+- Commit and push: /mais-git-sync skill. PRs, issues and CI: /mais-github-actions skill.
+- NEVER use raw gh CLI for operations covered by those skills.
+- Issue comments: only when asked. See github-rules.md.
 
 ## Minimum Playbook Structure
 - Header: name, trigger conditions, scope, owner.

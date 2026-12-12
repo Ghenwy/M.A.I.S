@@ -47,7 +47,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | Operation | AI-first work mode, Evidence required, Canonical locations, No duplicates, Directory verification | Quality |
 | Spec | Contextual language, DevFamily trio (P0-P3/CRITICAL-LOW/NOW-LATER) | Consistency |
 | MCP | mais+playwright MCP triggering matrix, memory boundary (3 systems), fallback rules | Infrastructure |
-| GitHub | Mandatory `/mais-git-sync` usage, issue sync protocol | Operations |
+| GitHub | Commit/push via `/mais-git-sync`, PRs and issues via `/mais-github-actions` | Operations |
 | Slash | HR-001 recognition, HR-002 invocation, HR-003 no simulation | Command handling |
 | Auto-Commit | Commit after verified changes, pre-commit evidence gate, no push by default | Workflow |
 | Behaviour | AI-first mode, evidence, memory reading, response format | Consistency |

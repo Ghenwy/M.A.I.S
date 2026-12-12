@@ -71,16 +71,13 @@ Each skill defines:
 
 ---
 
-### mais-deepresearch v2.0
+### mais-deepresearch
 
 **Capabilities**:
-- Multi-Agent Research Dispatcher
-- Source Credibility Scoring (Tier 1-4)
-- Consensus & Contradiction Analysis
-- Citation Manager (APA, MLA, Chicago, IEEE)
-- Gap Analyzer
+- Web research for a technical decision at three depths (`quick`, `standard`, `deep`)
+- Source levels A-D, agreement, contradictions and gaps stated explicitly
 
-**Output**: `research-bible.md`, `research-bible.html`, `research-meta.json`, `consensus-matrix.json`, `citation-index.json`
+**Output**: `.claude/Framework/research/<slug>/research-bible.md` (local, not versioned)
 
 ---
 
@@ -89,7 +86,7 @@ Each skill defines:
 | Skill | Notable Features |
 |-------|------------------|
 | `senior-architect` | Architecture review with real commands, ADRs in `docs/adr/` |
-| `mais-deepresearch` | Multi-source with credibility scoring |
+| `mais-deepresearch` | Cited web research, report with decision matrix and gaps |
 | `changelog` | Zero dependencies, Windows compatible |
 
 ---

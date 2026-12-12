@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T17:15:13.030Z",
-  "checksum": "a60feadbd9f65c621449ce717da1335dcc10245d183807b20ae9695fca8212ab",
+  "generated_at": "2026-12-12T17:32:02.141Z",
+  "checksum": "afa0dbc89280686e37f70502d5909a8d971e51437681d96d5f33f2c5e9080732",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T17:15:13.021Z",
+    "updated_at": "2026-12-12T17:32:02.133Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -331,7 +331,8 @@
         "surface": "archived",
         "public_contract": false,
         "consumers": [
-          ".claude/skills/changelog/SKILL.md"
+          ".claude/skills/changelog/SKILL.md",
+          ".claude/skills/mais-git-sync/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/changelog/changelog.test.js",
@@ -343,7 +344,8 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/skills/changelog/SKILL.md"
+          ".claude/skills/changelog/SKILL.md",
+          ".claude/skills/mais-git-sync/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 276
@@ -3877,7 +3879,6 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
-          ".claude/skills/mais-git-sync/SKILL.md",
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "imported_by": [],

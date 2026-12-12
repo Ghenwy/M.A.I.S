@@ -81,6 +81,20 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-git-sync` rewritten (745 lines to about 130) as seven steps that run in order: state and
+  branch, stage named paths, three blocking checks on what is staged (never-versioned files,
+  credential patterns, files over 1 MB), CHANGELOG, message validated with
+  `commit-quality-gate.js`, commit, and push only when asked (fetch first, then
+  `pull --rebase --autostash` if the remote moved). The `no_verify` input is gone, plain
+  `--force` is never used, a commit on `master` starts a branch first, and an issue comment is
+  posted only with `issue <n>` (it used to be posted whenever the branch name carried a number).
+  `rules/github-rules.md`, `rules/playbooks.md` and the root `CLAUDE.md` now say what is true:
+  commits and pushes go through `mais-git-sync`, PRs, issues and CI through `mais-github-actions`.
+- `mais-deepresearch` rewritten (262 lines to about 120): five steps with relative recency
+  ("last 18 months" instead of fixed years), source levels A-D, an explicit rule that a figure
+  without an opened source stays out of the report, and one output file in
+  `.claude/Framework/research/<slug>/`. The interactive prior-research menu is replaced by
+  listing that folder.
 - `mais-agent-studio` is now the only agent studio skill (66 lines): `create`, `fix` and
   `measure`. It uses the static evaluator (`agent-eval-autopilot.js --agent <name> --strict`),
   regenerates the agent index and, for behaviour, points to the Agent Lab benchmark. It no
@@ -543,6 +557,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `mais-deepresearch/modules/` (six files, about 55 KB), `data/` and `PLAYBOOK.md`: the modules
+  only exported functions, had no CLI and no caller, so the "knowledge graph" phase could not be
+  run by following the skill; the playbook pointed to a command file and a memory path that do
+  not exist. With them go `.claude/Memory/researchGraph.json` and `researchGraphLD.json`: the
+  graph held only sample and test nodes with placeholder hashes and unsourced figures, versioned as if
+  they were prior research.
 - The tier-based behavioural benchmark for agents: `agent-grader.js`, `agent-benchmark-runner.js`
   and `grade-report-bridge.js` in `core/scripts/hardening/`, their five test suites, the runner
   groups `benchmark-v2` and `mais-agent-studio`, and `detectTier` with its per-tier weights in
