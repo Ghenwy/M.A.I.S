@@ -315,8 +315,7 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-agent-studiov2` | Contract kernel, semantic linting, smoke benchmarks, confidence scoring |
-| `mais-agent-studio` | Standard agent creation, correction, migration, benchmarking |
+| `mais-agent-studio` | Create, fix and evaluate agents: static evaluator and behaviour measured with Agent Lab scenarios |
 | `mais-skill-creator` | Skill lifecycle — create, improve, audit, benchmark |
 | `mais-learn` | Session learning extraction, persist to 3-tier memory |
 | `mais-context` | Context and memory management (MWS, TF-IDF search, incremental updater) |

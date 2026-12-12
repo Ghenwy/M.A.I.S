@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-12T17:07:18.025Z",
+  "generated": "2026-12-12T17:15:09.145Z",
   "version": "1.0.0",
-  "totalSkills": 36,
+  "totalSkills": 35,
   "summary": {
     "byCategory": {
       "frontend": 2,
@@ -9,7 +9,7 @@
       "architecture": 6,
       "ops": 2,
       "research": 2,
-      "automation": 22
+      "automation": 21
     }
   },
   "categories": [
@@ -150,7 +150,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 22
+      "count": 21
     },
     {
       "id": "other",
@@ -451,35 +451,14 @@
       "name": "mais-agent-studio",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MAIS+ Agent Studio v1 — the ORIGINAL studio for creating, correcting, migrating, and benchmarking agents. ALWAYS use this v1 for standard agent ops WITHOUT v2 contract kernel, semantic linting, or confidence scoring. For v2 features (hardening, adversarial benchmarks, antifragile loop) use mais-agent-studiov2. Claude cannot create valid MAIS+ agents without this skill's skeleton, decision-matrix, ...",
-      "purpose": "MAIS+ Agent Studio v1 — the ORIGINAL studio for creating, correcting, migrating, and benchmarking agents",
+      "description": "Crea, corrige y evalua agentes de .claude/agents/: frontmatter valido, prompt corto, evaluador estatico y, si hay escenarios, medicion de comportamiento con Agent Lab. Usar al crear un agente, reescribir su prompt o medir su calidad. No sirve para skills.",
+      "purpose": "Crea, corrige y evalua agentes de",
       "useCases": [],
-      "capabilities": [
-        "(hardening",
-        "adversarial benchmarks",
-        "decision-matrix",
-        "token budget gates. NEVER skip. MUST invoke for: new agent creation",
-        "agent correction/refactor",
-        "legacy migration"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-agent-studio",
         "tool": "Skill",
         "args": "skill: \"mais-agent-studio\""
-      }
-    },
-    {
-      "name": "mais-agent-studiov2",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "MAIS+ Agent Studio v2 -- the ADVANCED studio with contract kernel, semantic linting, smoke benchmarks, confidence scoring, and antifragile learning loop. ALWAYS use v2 when requesting: contract-driven validation, semantic agent linting, confidence-scored benchmarks, adversarial tasks, differential diagnosis, or intent fingerprint preservation. MUST BE USED for: (1) creating agents with full valida...",
-      "purpose": "MAIS+ Agent Studio v2 -- the ADVANCED studio with contract kernel, semantic linting, smoke...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-agent-studiov2",
-        "tool": "Skill",
-        "args": "skill: \"mais-agent-studiov2\""
       }
     },
     {

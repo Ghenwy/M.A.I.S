@@ -28,10 +28,7 @@ const {
   SKILL_SCOPED_AGENT_PREFIXES,
   SCORING_WEIGHTS,
   GRADE_THRESHOLDS,
-  CLASSIFICATION_THRESHOLDS,
-  PHASE3_WEIGHTS,
-  ALL_PHASE3_DIMENSIONS,
-  TIER_ACTIVE_DIMENSIONS
+  CLASSIFICATION_THRESHOLDS
 } = require('./agent-eval-lib-config');
 const {
   computeSpecComplianceScore,
@@ -53,19 +50,6 @@ const AGENT_TOKEN_PATTERN = /\bmais_[a-z0-9_]+\b/g;
 function isSkillScopedAgent(agentName) {
   if (!agentName || typeof agentName !== 'string') return false;
   return SKILL_SCOPED_AGENT_PREFIXES.some((prefix) => agentName.startsWith(prefix));
-}
-
-// Tier labels of the pre-consolidation hierarchy. Kept for the behavioural benchmark
-// (agent-benchmark-runner.js), which picks its dimension weights by tier.
-function detectTier(agentName) {
-  if (!agentName || typeof agentName !== 'string') return 'emerald';
-  if (agentName === 'mais_cto') return 'challenger';
-  if (agentName === 'mais_tech_excell') return 'master';
-  if (agentName.includes('_master')) return 'master';
-  if (agentName.includes('_worker_')) return 'emerald';
-  if (agentName.endsWith('_one') || agentName.endsWith('_two')) return 'diamond';
-  if (agentName === 'mais_researcher') return 'diamond';
-  return 'emerald';
 }
 
 function toList(value) {
@@ -400,9 +384,9 @@ module.exports = {
   computeSpecComplianceScore, computeContentQualityScore, computeTechnicalDepthScore,
   computeDimensionScores, computeGrade, classifyAgent,
   detectRegression, aggregateByTier, aggregateByDomain,
-  detectTier, isSkillScopedAgent,
+  isSkillScopedAgent,
   REQUIRED_FM_FIELDS, SUPPORTED_FM_FIELDS, VALID_TOOLS, WRITE_TOOLS,
   DESCRIPTION_LIMITS, BODY_TOKEN_LIMITS, PHANTOM_MECHANISMS, MAIS_MCP_TOOLS,
   SCORING_WEIGHTS, GRADE_THRESHOLDS, CLASSIFICATION_THRESHOLDS,
-  SKILL_SCOPED_AGENT_PREFIXES, PHASE3_WEIGHTS, ALL_PHASE3_DIMENSIONS, TIER_ACTIVE_DIMENSIONS
+  SKILL_SCOPED_AGENT_PREFIXES
 };

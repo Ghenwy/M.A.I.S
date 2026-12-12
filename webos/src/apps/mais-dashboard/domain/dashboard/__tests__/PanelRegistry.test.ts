@@ -3,12 +3,12 @@ import { PANEL_LOADERS, getPanelIdsForTab } from '../PanelRegistry';
 
 describe('PanelRegistry', () => {
   describe('PANEL_LOADERS', () => {
-    it('should have exactly 19 panels registered', () => {
+    it('should have exactly 17 panels registered', () => {
       // Arrange & Act
       const panelCount = Object.keys(PANEL_LOADERS).length;
 
       // Assert
-      expect(panelCount).toBe(19);
+      expect(panelCount).toBe(17);
     });
 
     it('should have overview-observatory loader as a function', () => {
@@ -57,9 +57,9 @@ describe('PanelRegistry', () => {
       });
     });
 
-    it('should have all 3 quality tab panels as functions', () => {
+    it('should have the quality tab panel as a function', () => {
       // Arrange
-      const qualityPanels = ['quality-cleancode', 'quality-benchmark', 'quality-studio'];
+      const qualityPanels = ['quality-cleancode'];
 
       // Act & Assert
       qualityPanels.forEach((id) => {
@@ -178,7 +178,7 @@ describe('PanelRegistry', () => {
       const result = getPanelIdsForTab('quality');
 
       // Assert
-      expect(result).toEqual(['quality-cleancode', 'quality-benchmark', 'quality-studio']);
+      expect(result).toEqual(['quality-cleancode']);
     });
 
     it('should return all tools panels for tools tab', () => {

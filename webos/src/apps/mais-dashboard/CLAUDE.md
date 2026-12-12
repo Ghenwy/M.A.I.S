@@ -65,7 +65,6 @@ GET /api/system/metrics                  — CPU/RAM metrics (3s poll)
 GET /api/github/runs|issues|prs          — GitHub CI/issues/PRs
 GET /api/cleancode/health|profiles       — CleanCode gate results
 GET /api/plan/list|analytics|workload    — Plan files
-GET /api/agent-studio/summary            — Agent eval workspaces (v1/v2)
 GET /api/token/usage-trends?period=<Nd>  — Token usage trends
 GET /api/csrf-token                      — CSRF token (cached after first fetch)
 ```
@@ -73,8 +72,6 @@ GET /api/csrf-token                      — CSRF token (cached after first fetc
 ### Pure modules (no Svelte dep — testable without jsdom)
 
 - `report-mappers.ts` — maps `HealthFinding[]` from framework-health reports to `RemediationIssue[]`. Normalises severity to `CRITICAL|HIGH|MEDIUM|LOW`. Exported: `mapHealthFindingsToRemediationIssues`.
-- `studio-panel-model.ts` — view-model builder for `AgentStudioPanel`. Transforms `AgentStudioSummaryPayload` → `StudioPanelModel`. All format helpers are local pure functions.
-- `benchmark-scoreboard-pagination.ts` — pagination math for `BenchmarkScoreboard`. `SCOREBOARD_PAGE_SIZE = 5`. Exported: `getTotalScoreboardPages`, `clampScoreboardPage`, `getScoreboardPageRows`.
 
 ### Design tokens
 

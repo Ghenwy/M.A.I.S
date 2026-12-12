@@ -35,8 +35,6 @@ export const PANEL_LOADERS: Record<string, PanelLoader> = {
 
   // Quality tab
   'quality-cleancode': () => import('../../components/CleanCodePanel.svelte'),
-  'quality-benchmark': () => import('../../components/AgentBenchmarkPanel.svelte'),
-  'quality-studio': () => import('../../components/AgentStudioPanel.svelte'),
 
   // Tools tab
   'tools-terminal': () => import('../../components/TerminalOverlay.svelte'),
@@ -59,7 +57,7 @@ export function getPanelIdsForTab(activePanel: string): string[] {
     'agents': ['agents-roster', 'agents-insights', 'agents-activity'],
     'plans': ['plans-analytics'],
     'intelligence': ['intel-engine', 'intel-remediation', 'intel-session', 'intel-report'],
-    'quality': ['quality-cleancode', 'quality-benchmark', 'quality-studio'],
+    'quality': ['quality-cleancode'],
     'tools': ['tools-terminal', 'tools-telegram', 'tools-alerts'],
     'github': ['github-panel'],
   };

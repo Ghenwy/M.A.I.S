@@ -490,36 +490,6 @@ const TEST_SUITES = {
     name: 'RSI Eval Pipeline',
     path: 'agents/rsi-eval-pipeline.test.js',
     critical: true
-  },
-  agentBenchmarkRunner: {
-    name: 'Agent Benchmark Runner',
-    path: 'hardening/agent-benchmark-runner.test.js',
-    critical: true
-  },
-  tierDetection: {
-    name: 'Tier Detection',
-    path: 'hardening/tier-detection.test.js',
-    critical: true
-  },
-  agentGrader: {
-    name: 'Agent Grader',
-    path: 'hardening/agent-grader.test.js',
-    critical: true
-  },
-  benchmarkIntegration: {
-    name: 'Benchmark Integration',
-    path: 'hardening/benchmark-integration.test.js',
-    critical: true
-  },
-  gradeReportBridge: {
-    name: 'Grade Report Bridge',
-    path: 'hardening/grade-report-bridge.test.js',
-    critical: true
-  },
-  agentStudioDashboard: {
-    name: 'Agent Studio Dashboard',
-    path: 'mais-agent-studio/dashboard-gen.test.js',
-    critical: false
   }
 };
 
@@ -650,12 +620,10 @@ function runTestFile(testPath, timeoutMs = 60000, options = {}) {
  */
 const GROUP_PRESETS = {
   'framework-health': Object.keys(TEST_SUITES).filter(key => key !== 'hardeningScripts'),
-  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration'],
-  'benchmark-v2': ['tierDetection', 'agentGrader', 'agentBenchmarkRunner', 'benchmarkIntegration', 'gradeReportBridge'],
+  'agent-eval': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark'],
   'rsi-scripts': ['rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
   'agent-lab': ['agentEvalStatic', 'agentEvalContracts', 'agentEvalQuality', 'agentEvalBenchmark', 'rsiDomain', 'rsiDiagnostician', 'rsiPatcher', 'rsiMemoryPruner', 'rsiLoop', 'rsiEvalPipeline'],
-  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' },
-  'mais-agent-studio': ['agentStudioDashboard']
+  'agent-lab-e2e': { command: 'npx playwright test', cwd: path.resolve(PROJECT_ROOT, 'agent-lab'), type: 'playwright' }
 };
 
 function runAllTests(options = {}) {

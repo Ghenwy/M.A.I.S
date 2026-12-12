@@ -81,6 +81,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-agent-studio` is now the only agent studio skill (66 lines): `create`, `fix` and
+  `measure`. It uses the static evaluator (`agent-eval-autopilot.js --agent <name> --strict`),
+  regenerates the agent index and, for behaviour, points to the Agent Lab benchmark. It no
+  longer enforces "exactly 8 frontmatter fields", token minimums per tier or the
+  "MUST BE USED / NEVER USE FOR" description pattern.
 - `mais-design-system-intelligence` rewritten (435 lines to about 65): it reads tokens from
   `.claude/core/brandBook/tokens.json` instead of carrying a hand-copied scale that no longer
   matched it (and whose semantic colours failed the 4.5:1 contrast the skill itself required),
@@ -538,6 +543,18 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- The tier-based behavioural benchmark for agents: `agent-grader.js`, `agent-benchmark-runner.js`
+  and `grade-report-bridge.js` in `core/scripts/hardening/`, their five test suites, the runner
+  groups `benchmark-v2` and `mais-agent-studio`, and `detectTier` with its per-tier weights in
+  `agent-eval-lib`. Its scores were written by an LLM reading a prose protocol, and it chose
+  tasks and weights by the four tiers that no longer exist: after the consolidation it treated
+  13 of the 14 agents as `emerald`. Behaviour is measured with the Agent Lab scenarios
+  (`agent-lab/benchmark-runner.js`), which score with executable checks.
+- Skill `mais-agent-studiov2` and the references, dashboard scripts and tests of
+  `mais-agent-studio` (about 15,000 lines, including a third copy of the old evaluator).
+- WebOS: the Agent Studio and Benchmark panels of the MAIS dashboard (Quality tab), the
+  endpoints `/api/agent-studio/summary` and `/api/agent-eval/summary` and the `agent-studio`
+  server capability. They read workspaces and reports nothing produces any more.
 - Skills `mais-backend-mastery` and `mais-frontend-design-patterns`. Both were generic textbook
   material (Express, pg, React and Next.js snippets, several of them wrong) for stacks this
   repository does not use, and they contradicted the rule files: the frontend one allowed the

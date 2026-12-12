@@ -84,10 +84,6 @@
       "path": ".claude/skills/mais-agent-studio/SKILL.md"
     },
     {
-      "name": "mais-agent-studiov2",
-      "path": ".claude/skills/mais-agent-studiov2/SKILL.md"
-    },
-    {
       "name": "mais-cleancode-enforcement",
       "path": ".claude/skills/mais-cleancode-enforcement/SKILL.md"
     },

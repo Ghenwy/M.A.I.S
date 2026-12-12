@@ -128,10 +128,8 @@ check(regression.improvements.length === 1 && regression.improvements[0].agent =
 check(regression.stable.length === 2, 'small changes and agents without baseline are stable');
 check(lib.detectRegression(current, null).regressions.length === 0, 'no baseline, no regressions');
 
-// --- Tier labels for the behavioural benchmark ---
-check(lib.detectTier('mais_cto') === 'challenger', 'detectTier keeps the legacy labels the benchmark weights use');
+// --- Skill-scoped agents ---
 check(lib.isSkillScopedAgent('mais_rag_explorer') && !lib.isSkillScopedAgent('mais_backend'), 'skill-scoped agents are recognised by prefix');
-check(Boolean(lib.PHASE3_WEIGHTS.emerald) && Boolean(lib.TIER_ACTIVE_DIMENSIONS.emerald), 'benchmark weights stay exported');
 
 // --- Autopilot CLI contract (read by agent-lab and framework-health) ---
 function writeFixtureAgent(agentsDir, name, frontmatterLines, body) {

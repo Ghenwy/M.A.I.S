@@ -107,10 +107,7 @@ export default defineConfig({
           }
 
           // Quality tab
-          if (
-            id.includes('mais-dashboard/components/CleanCodePanel') ||
-            id.includes('mais-dashboard/components/AgentBenchmarkPanel')
-          ) {
+          if (id.includes('mais-dashboard/components/CleanCodePanel')) {
             return 'dashboard-quality';
           }
 

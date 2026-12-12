@@ -59,8 +59,6 @@
       case 'quality':
         return [
           { id: 'quality-cleancode', col: 'col-full', label: 'Loading CleanCode Panel...', error: 'Failed to load CleanCode Panel.' },
-          { id: 'quality-benchmark', col: 'col-full', label: 'Loading Benchmark Panel...', error: 'Failed to load Benchmark Panel.' },
-          { id: 'quality-studio', col: 'col-full', label: 'Loading Agent Studio Panel...', error: 'Failed to load Agent Studio Panel.' },
         ];
       case 'tools':
         return [
