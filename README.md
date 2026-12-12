@@ -291,7 +291,7 @@ claude
 |-------|--------------|
 | `mais-frontend-design-patterns` | React/Next.js App Router, hooks, state management, a11y |
 | `mais-design-system-intelligence` | Brandbook compliance, design token audits, visual QA |
-| `mais-ui-a11y-tools` | Automated contrast checks, RTL detection, focus audits |
+| `mais-ui-a11y-tools` | Script-based checks: WCAG contrast ratio, physical CSS properties (RTL), removed focus outline |
 
 ### Backend & Languages
 
@@ -303,7 +303,7 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `senior-architect` | C4 architecture maps, ADRs, debt tracking, anti-pattern detection |
+| `senior-architect` | Architecture review (circular dependencies, module limits, dependency direction) and ADRs |
 | `mais-cleancode-enforcement` | CCN gates, LOC limits, TS any%, quality scores 0-100 |
 | `mais-prod-ready` | Runs the quality gates the project really has and reports a verdict with evidence |
 | `mais-code-analysis` | Dead code, memory leak detection, duplicate code analysis |
@@ -332,9 +332,9 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-security-tools` | Pentest executor, secrets scanner, CVE prioritizer, HTTP headers, SOC2 evidence |
+| `mais-security-tools` | Secrets in tree and history, dependency audit, HTTP headers, file permissions, forbidden patterns |
 | `mais-ops-reliability` | SRE, SLO/SLI, incident response, rollback validation |
-| `mais-playwright` | E2E tests, browser automation, MAIS+ viewport standards |
+| `mais-playwright` | Browser-test conventions: Playwright MCP vs project E2E suite, evidence naming and path |
 
 ### RAG
 

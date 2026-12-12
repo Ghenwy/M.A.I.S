@@ -50,10 +50,11 @@ Fases marcadas como exigidas por F0 que el proyecto no puede ejecutar (por ejemp
 
 ### Secretos
 
-Si `gitleaks` esta instalado:
+Si `gitleaks` esta instalado, dos pasadas (`detect` solo mira commits; `--no-git` mira los ficheros del directorio, incluidos los no commiteados). `PASS` solo si las dos salen con codigo 0:
 
 ```bash
 gitleaks detect --source . --no-banner --redact
+gitleaks detect --source . --no-git --no-banner --redact
 ```
 
 Si no lo esta, busca en todo el historial tres formatos comunes. Es una comprobacion parcial: anotala como `PARTIAL`, no como `PASS`, y di que falta gitleaks.

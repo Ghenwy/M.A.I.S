@@ -12,7 +12,7 @@
     "should_trigger": true
   },
   {
-    "query": "Quantify the technical debt in the webos codebase: identify coupling hotspots, missing abstractions, violated boundaries, and recommend a prioritized remediation plan",
+    "query": "Check the webos/src/services module for circular dependencies and for imports that cross from domain code into infrastructure, and report file and line for each violation",
     "should_trigger": true
   },
   {

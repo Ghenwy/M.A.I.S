@@ -77,21 +77,11 @@ Each skill defines:
 
 ---
 
-### senior-architect v2.0
+### senior-architect
 
 **Capabilities**:
-- Living Architecture Oracle (C4 maps)
-- Architecture Debt Tracker (credit score 300-850)
-- ADL Auto-Generator
-- Architecture Review Bot
-- Anti-Pattern Library
-- Template Library
-- Refactor Estimator
-- Risk Heatmap
-- Pattern Recommender
-- Tech Stack Compatibility Matrix
-
-**Error Codes**: `ARCH-NO-STRUCTURE-DETECTED`, `ARCH-DEBT-TOO-HIGH`, `ARCH-CIRCULAR-DEPENDENCY`, `ARCH-GOD-CLASS`
+- Architecture review of a module or PR: circular dependencies (madge), module size and complexity against the repo limits, dependency direction, contracts
+- ADR authoring in `docs/adr/` following the existing format
 
 ---
 
@@ -113,7 +103,7 @@ Each skill defines:
 | Skill | Notable Features |
 |-------|------------------|
 | `mais-backend-mastery` | OWASP 2025, OAuth 2.1, Argon2id |
-| `senior-architect` | 10 capabilities including debt tracker |
+| `senior-architect` | Architecture review with real commands, ADRs in `docs/adr/` |
 | `mais-deepresearch` | Multi-source with credibility scoring |
 | `changelog` | Zero dependencies, Windows compatible |
 
