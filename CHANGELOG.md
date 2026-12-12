@@ -77,6 +77,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-prod-ready` rewritten (383 lines to about 95) and merged with `mais-quality-tools`. It
+  runs only the gates a project really has (lint, types, build, clean code, secrets,
+  dependencies, tests, e2e, and the framework gates in this repo) and records command, exit code
+  and output for each. Verdicts are `PROD_READY`, `NOT_READY` and `INCOMPLETE`: a gate with no
+  tool is `NOT_RUN` and can no longer count towards a pass. The secrets fallback used
+  `git log -S` with a regex, which searches a literal string and never matched; it now uses
+  `-G` and reports as `PARTIAL` when gitleaks is missing.
+
 - `core/index/context_tree.json` lists the 39 skills on disk (it missed the 11 that came from
   commands and MaisRag).
 
@@ -309,6 +317,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `hardening/gate-runner.js` printed nothing: its output calls had been stripped. It prints the
+  gates of the scope again (JSON on stdout, or one text line) and no longer reports `pass: true`
+  for gates it does not run. The quality playbook called it with flags it never had.
+
 - Agent Lab showed the wrong tier for the nine specialists and the skill-scoped agents: the
   real benchmark (`benchmark-runner.js`) guessed the tier from the agent name and wrote
   `unknown`, and the agent list labelled every one of them `EMR`. The runner now reads the tier
@@ -501,6 +513,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   formats, hooks and commands).
 
 ### Removed
+
+- Skill `mais-quality-tools`: its nine "tools" were TypeScript snippets inside the markdown, with
+  nothing to execute, and its quality score filled unmeasured dimensions with invented defaults.
+  The pipeline part lives in `mais-prod-ready`. Also removed `mais-prod-ready/references/`
+  `phase-matrix.md` and `gap-workarounds.md` (phases with no tool behind them).
 
 - Skills `mais-typescript`, `mais-tailwind-complete`, `mais-dispatching-parallel-agents` and
   `mais-deepresearchmicro`. The first was a generic TypeScript tutorial; the second advertised

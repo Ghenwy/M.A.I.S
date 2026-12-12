@@ -1,6 +1,7 @@
 # Quality Pipeline — MAIS+
 > Pipeline completo: CleanCode + Seguridad + QA + Contrato + Observabilidad + Performance + Resiliencia + Release.
 > Aplica a: app, API, microservicio, frontend, CLI, libreria.
+> Version ejecutable (solo las fases con herramienta en el repo): skill `/mais-prod-ready`.
 
 ---
 
@@ -30,7 +31,7 @@
 
 ```bash
 node .claude/core/scripts/scope/scope-calculator.js --scope=<poc|mvp|mvp+|production|enterprise>
-node .claude/core/scripts/hardening/gate-runner.js --scope=<scope> --output=json
+node .claude/core/scripts/hardening/gate-runner.js --scope <PoC|MVP|MVP+|Production|Enterprise> --output json
 ```
 
 ---
@@ -240,14 +241,14 @@ node .claude/core/scripts/hardening/framework-health.js --check all --output jso
 node .claude/core/scripts/hardening/release-gate.js --profile production --output json --strict
 node .claude/core/scripts/script_council/dod-verify.js --scope=<scope> --output=json
 
-# CleanCode por stack
-node .claude/core/scripts/hardening/gate-runner.js --profile typescript --output json
+# CleanCode
+node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target <ruta> --output json
 
 # Informe de actividad de git (no versionado; CHANGELOG.md se escribe a mano)
 node .claude/core/scripts/changelog/generate.js
 
-# Cobertura + mutation
-npx jest --coverage --coverageThreshold='{"global":{"lines":40,"branches":25}}'
+# Cobertura (webos)
+pnpm --filter ./webos run test:coverage
 ```
 
 ---

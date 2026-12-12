@@ -3,14 +3,8 @@
 /**
  * @owner mais_tech_excell
  * MAIS+ Gate Runner
- * Validates QA gates for a given scope level.
+ * Lists the QA gates that apply to a scope level. It does not run them.
  */
-
-const path = require('path');
-const { writeJson } = require('../shared/file-utils');
-const { getProjectRoot } = require('../shared/project-root');
-
-const PROJECT_ROOT = getProjectRoot();
 
 const SCOPE_GATES = {
   PoC: ['LINT', 'BUILD', 'SMOKE', 'UNIT'],
@@ -57,8 +51,7 @@ function getGatesForScope(scope) {
   if (!gates) return null;
   return gates.map(name => ({
     name,
-    status: 'REQUIRED',
-    available: false
+    status: 'REQUIRED'
   }));
 }
 
@@ -86,23 +79,17 @@ function main() {
     scope: args.scope,
     gates,
     total_gates: gates.length,
-    pass: true,
-    note: 'Gate execution is manual. This report lists applicable gates for the scope.',
+    note: 'This report lists the gates that apply to the scope. It does not run them.',
     timestamp_utc: new Date().toISOString()
   };
 
   if (args.output === 'text') {
-
-
-
-
-    for (const gate of gates) {
-
-    }
-
-
+    const gateNames = gates.map(gate => gate.name);
+    const textLine = `${args.scope}: ${gateNames.join(', ')}`;
+    process.stdout.write(textLine + '\n');
   } else {
-
+    const payload = JSON.stringify(report, null, 2);
+    process.stdout.write(payload + '\n');
   }
 
   process.exit(0);

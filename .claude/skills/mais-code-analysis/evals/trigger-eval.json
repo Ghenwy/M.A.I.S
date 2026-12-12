@@ -20,7 +20,7 @@
     "should_trigger": true
   },
   {
-    "query": "necesito que mais-quality-tools genere tests para cubrir los edge cases del SessionManager.ts en maistack, especialmente timeout y reconexion",
+    "query": "necesito que se generen tests para cubrir los edge cases del SessionManager.ts en maistack, especialmente timeout y reconexion",
     "should_trigger": false
   },
   {

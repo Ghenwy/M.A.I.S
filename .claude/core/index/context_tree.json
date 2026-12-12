@@ -160,10 +160,6 @@
       "path": ".claude/skills/mais-prod-ready/SKILL.md"
     },
     {
-      "name": "mais-quality-tools",
-      "path": ".claude/skills/mais-quality-tools/SKILL.md"
-    },
-    {
       "name": "mais-rag-gen",
       "path": ".claude/skills/mais-rag-gen/SKILL.md"
     },

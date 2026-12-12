@@ -188,6 +188,24 @@ function testRuleGateProducers() {
   });
 }
 
+function testGateRunnerListsGates() {
+  runTest('gate-runner.js prints the gates of a scope as JSON on stdout', () => {
+    const result = runScript('gate-runner.js', '--scope Production --output json');
+    assert(result.success, `Execution failed: ${result.error}`);
+    const report = parseJsonOutput(result.output);
+    assert(report, 'Output is not valid JSON');
+    assert(report.scope === 'Production', `scope was ${report.scope}`);
+    const gateNames = report.gates.map(gate => gate.name);
+    assert(gateNames.includes('A11Y'), 'Production must list A11Y');
+    assert(report.total_gates === gateNames.length, 'total_gates must match the list');
+  });
+
+  runTest('gate-runner.js rejects an unknown scope', () => {
+    const result = runScript('gate-runner.js', '--scope Nonexistent --output json');
+    assert(!result.success, 'An unknown scope must exit non-zero');
+  });
+}
+
 function testReleaseGate() {
   runTest('release-gate returns status and certification path', () => {
     const result = runScript('release-gate.js', '--profile production --output json --no-write');
@@ -281,6 +299,7 @@ function main() {
 
   // Crappy-path tests (Three Ways coverage)
 
+  testGateRunnerListsGates();
   testFrameworkHealthCrappy();
   testReleaseGateCrappy();
   testDriftDetectorCrappy();
