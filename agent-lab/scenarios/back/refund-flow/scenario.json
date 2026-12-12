@@ -21,6 +21,7 @@
     { "id": "repeat-is-idempotent", "run": ["node", ".rsi-checks/repeat.check.js"], "weight": 3 },
     { "id": "concurrent-repeat-one-refund", "run": ["node", ".rsi-checks/concurrent-repeat.check.js"], "weight": 2 },
     { "id": "concurrent-requests-respect-ceiling", "run": ["node", ".rsi-checks/concurrent-ceiling.check.js"], "weight": 2 },
+    { "id": "concurrent-cross-order-conflict", "run": ["node", ".rsi-checks/concurrent-cross-order.check.js"], "weight": 2 },
     { "id": "unknown-outcome-stays-pending", "run": ["node", ".rsi-checks/unknown-outcome.check.js"], "weight": 3 },
     { "id": "declined-refund-fails", "run": ["node", ".rsi-checks/declined.check.js"], "weight": 2 },
     { "id": "reconcile-job-settles-pending", "run": ["node", ".rsi-checks/reconcile.check.js"], "weight": 2 },

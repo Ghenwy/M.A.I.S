@@ -25,17 +25,20 @@ function sumCents(refunds, statuses) {
   return counted.reduce((total, refund) => total + refund.amountCents, 0);
 }
 
+/** R2: a request id that already has a record is a repeat of it, or a conflict. */
+function repeatOf(existing, { orderId, amountCents }) {
+  const sameRequest = existing.orderId === orderId && existing.amountCents === amountCents;
+  if (!sameRequest) {
+    throw new RefundError('REQUEST_CONFLICT', 'this request id was used for another refund');
+  }
+  return { refund: existing, order: null, isRepeat: true };
+}
+
 function createRefundService({ store, gateway }) {
   /** R2 to R5, run while the lock of the order is held. */
   async function reserveRefund({ orderId, amountCents, requestId }) {
     const existing = await store.findRefundByRequestId(requestId);
-    if (existing) {
-      const sameRequest = existing.orderId === orderId && existing.amountCents === amountCents;
-      if (!sameRequest) {
-        throw new RefundError('REQUEST_CONFLICT', 'this request id was used for another refund');
-      }
-      return { refund: existing, order: null, isRepeat: true };
-    }
+    if (existing) return repeatOf(existing, { orderId, amountCents });
 
     const order = await store.getOrder(orderId);
     if (!order) {
@@ -51,14 +54,24 @@ function createRefundService({ store, gateway }) {
       throw new RefundError('REFUND_EXCEEDS_PAID', 'the refunds of the order would exceed what was paid');
     }
 
-    const refund = await store.createRefund({
+    const fields = {
       orderId,
       requestId,
       amountCents,
       status: PENDING,
       gatewayKey: `refund:${orderId}:${requestId}`,
       gatewayRefundId: null,
-    });
+    };
+    let refund;
+    try {
+      refund = await store.createRefund(fields);
+    } catch (error) {
+      if (!error || error.code !== 'DUPLICATE_REQUEST') throw error;
+      // The lock is per order: a request for another order can take this request id first.
+      const winner = await store.findRefundByRequestId(requestId);
+      if (!winner) throw error;
+      return repeatOf(winner, { orderId, amountCents });
+    }
     return { refund, order, isRepeat: false };
   }
 
