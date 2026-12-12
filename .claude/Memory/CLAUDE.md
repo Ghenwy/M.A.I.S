@@ -20,35 +20,43 @@ Three-tier memory system for learning and context persistence.
 
 ---
 
-## Memory Files (10)
+## Memory Files
+
+All of them are local data (gitignored); only the `*.template.json` files are versioned.
 
 | File | Purpose |
 |------|---------|
-| agentMemory.json | Agent logs (MB-XXXXXX entries) |
-| agentMemoryLD.json | Agent memory long-duration archive |
+| agentMemory.json | Agent activity log (MB-XXXXXX entries) |
+| agentMemoryLD.json | Archive of compacted agent entries |
 | frameworkMemory.json | Knowledge base (K-XXXXXX entries) |
-| frameworkMemoryLD.json | Framework memory long-duration archive |
-| maisMemory.json | Behavioral patterns (P/N-XXXXXX entries) |
-| auto-learn-events.json | Auto-learning event records (triggered/written/path) |
+| frameworkMemoryLD.json | Archive of compacted knowledge |
+| maisMemory.json | Behavioral patterns (P/N-XXXXXX) in `behaviors.sections` |
+| maisMemoryLD.json | Archive of the oldest patterns (moved whole) |
+| auto-learn-events.json | Auto-learning event log |
+| metrics.json | Session extraction metrics |
 | executor_memory.json | Pipeline patterns + graph optimization |
-| metrics.json | Session extraction metrics (acceptance rates, patterns) |
-| researchGraph.json | Knowledge graph for deep research (nodes/topics/sources) |
-| researchGraphLD.json | Research graph long-duration archive |
 
-## Agent Memory (Per-Agent)
+`researchGraph.json` and `researchGraphLD.json` (deep research graph) are versioned.
 
-Location: `.claude/agent-memory/` (35 agents)
+Limits: agentMemory and frameworkMemory compact the oldest 60% at 30 entries;
+maisMemory archives its oldest patterns past 60 (never `identity` or `language`).
 
-All 35 agents have domain-specific `MEMORY.md` for knowledge persistence. Run `ls .claude/agent-memory/` for the full directory listing.
+## How memory reaches the model
+
+- Session and subagent start: `cascade-hook.js` injects a bounded digest of
+  stored patterns and knowledge. Do NOT read the JSON files whole.
+- Anything else: `mais_memory_search` (MCP) or `tfidf-search.js "<query>"`.
+- Native Claude Code memory still applies: nested `CLAUDE.md`, `.claude/rules/`,
+  and `.claude/agent-memory/<agent>/MEMORY.md` for agents with `memory: project`.
 
 ---
 
 ## Entry Schema
 
 ```json
-// frameworkMemory: K-XXXXXX, timestamp, details, trigger, decision_rule
-// maisMemory: P/N-XXXXXX, pattern, result, confidence
-// agentMemory: MB-XXXXXX, agent, scope, metrics.status, notes
+// frameworkMemory: K-XXXXXX, timestamp, details, trigger, decision_rule, evidence
+// maisMemory:      P/N-XXXXXX, timestamp, details, trigger, decision_rule, evidence
+// agentMemory:     MB-XXXXXX, timestamp, agent, scope, metrics.status, notes
 ```
 
 ---
@@ -56,8 +64,13 @@ All 35 agents have domain-specific `MEMORY.md` for knowledge persistence. Run `l
 ## Commands
 
 ```bash
-# Write to memory
+# Write (prints one JSON line; exit 1 when the quality gate rejects the entry)
 node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "status:ok" "<refs>" "<notes>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "<trigger>" "<decision_rule>" "" "<details>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<decision_rule>" "" "<details>"
+
+# Search
+node .claude/core/scripts/context/tfidf-search.js "<query>" [--type=agent|framework|mais]
 
 # Health check
 node .claude/core/scripts/preflight/memory-check.js

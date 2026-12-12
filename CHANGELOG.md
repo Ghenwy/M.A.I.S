@@ -476,8 +476,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   instead of reading the JSON files whole.
 - `SessionEnd` hooks also run on a normal exit (`prompt_input_exit`, `other`), not only on
   `/clear` and logout.
+- The `PreCompact` hook (`pattern-extractor.js --from-session`) no longer prints its log lines
+  to stdout, where Claude Code read them as compaction instructions.
 - The `agentMemory` row written when a subagent stops describes what it did (its closing
   message) instead of the fixed text "Agent execution" with a duration of 0.
+- The session analyzer behind `/mais-learn` matches whole words. Its patterns matched inside
+  longer words ("no" in "another", "ole" in "console"), so neutral text produced findings.
+- `.claude/Memory/auto-learn-events.json` and `metrics.json` are no longer versioned: the scripts
+  rewrite them on every run, which left changes in `git status`. They are created on first use.
+- `.claude/Memory/CLAUDE.md` and `README.md` describe the memory system as it works now (limits,
+  formats, hooks and commands).
 
 ### Removed
 

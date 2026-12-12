@@ -27,12 +27,66 @@ const {
 // Analyzer Core
 // ============================================================================
 
+const globalPatternCache = new Map();
+const WORD_CHARACTER = /[\p{L}\p{N}_]/u;
+
+function toGlobalPattern(pattern) {
+    const cached = globalPatternCache.get(pattern);
+    if (cached) return cached;
+
+    const flags = pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`;
+    const globalPattern = new RegExp(pattern.source, flags);
+    globalPatternCache.set(pattern, globalPattern);
+    return globalPattern;
+}
+
+function isWordCharacter(character) {
+    if (!character) return false;
+    return WORD_CHARACTER.test(character);
+}
+
+/**
+ * A match edge that is a word character must not continue into a longer word.
+ * An edge that is whitespace or punctuation ("decided ", ".yaml", "GET /") is
+ * already a boundary and is accepted as it is.
+ */
+function isWholeWordMatch(content, matchStart, matchEnd) {
+    if (matchEnd === matchStart) return true;
+
+    const firstCharacter = content[matchStart];
+    const previousCharacter = content[matchStart - 1];
+    const startsInsideWord = isWordCharacter(firstCharacter) && isWordCharacter(previousCharacter);
+    if (startsInsideWord) return false;
+
+    const lastCharacter = content[matchEnd - 1];
+    const nextCharacter = content[matchEnd];
+    const endsInsideWord = isWordCharacter(lastCharacter) && isWordCharacter(nextCharacter);
+    return !endsInsideWord;
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * First match of the pattern that is not part of a longer word. The heuristics
+ * are written as bare alternations ("no", "ole", "mal"), which matched inside
+ * longer words ("another", "console", "normal") and produced false findings.
+ * Word characters are Unicode-aware so accented Spanish words count as words.
+ * @returns {RegExpMatchArray|null}
+ */
+function findWholeWordMatch(content, pattern) {
+    const globalPattern = toGlobalPattern(pattern);
+    for (const match of content.matchAll(globalPattern)) {
+        const matchEnd = match.index + match[0].length;
+        if (isWholeWordMatch(content, match.index, matchEnd)) return match;
+    }
+    return null;
+}
+
 function matchPatterns(content, type, heuristics, line, lineNumber, parsed) {
     const findings = [];
 
     for (const heuristic of heuristics) {
         for (const pattern of heuristic.patterns) {
-            const match = content.match(pattern);
+            const match = findWholeWordMatch(content, pattern);
             if (!match) continue;
 
             const matchStart = match.index;
@@ -387,6 +441,7 @@ function generateModelPrompt(findings, stats) {
 }
 
 module.exports = {
+    findWholeWordMatch,
     extractContent,
     truncate,
     analyzeLine,

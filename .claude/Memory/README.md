@@ -44,7 +44,7 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 {
   "id": "MB-000001",
   "timestamp": "2026-02-16T12:00:00.000Z",
-  "agent": "mais_master_orchestrator",
+  "agent": "mais_backend",
   "scope": "orchestration/task",
   "metrics": {
     "status": "ok",
@@ -58,7 +58,7 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 }
 ```
 
-**FIFO Compaction**: When reaching 100 entries, 75% (75) oldest entries are compacted to `agentMemoryLD.json`.
+**FIFO Compaction**: When reaching 30 entries, the oldest 60% are compacted to `agentMemoryLD.json`.
 
 ---
 
@@ -86,7 +86,7 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 
 **Source**: Session analysis + manual entry
 
-**FIFO Compaction**: When reaching 100 entries, 75% (75) oldest entries are compacted to `frameworkMemoryLD.json` with detailed summaries (triggers, decision rules, key knowledge snippets).
+**FIFO Compaction**: When reaching 30 entries, the oldest 60% are compacted to `frameworkMemoryLD.json` with detailed summaries (triggers, decision rules, key knowledge snippets).
 
 ---
 
@@ -152,7 +152,9 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 
 **Source**: Session analysis + manual entry
 
-**FIFO**: No (unlimited entries, but organized by sections for efficient access)
+**Archive**: past 60 patterns (all sections together) the oldest are moved whole, not summarized, to `maisMemoryLD.json`. The `identity` and `language` sections are never archived.
+
+**Legacy format**: a file with flat `behaviors.positive` / `behaviors.negative` arrays is still read; its patterns are placed in the `technical` section the next time the file is written.
 
 ---
 
@@ -172,26 +174,26 @@ Memory is read at the **same level** as rules.md and CLAUDE.md for all agents.
 ```
 agentMemory.json (ST)              agentMemoryLD.json (LT)
      |                                      |
-     +-- entries >= 100                     |
+     +-- entries >= 30                      |
      |                                      |
-     +-- Move 75% oldest ----------> CMPCT-MB-XXXXXX batch
-     |    (75 MB-XXXXXX)             (summary ONLY, no original_entries)
+     +-- Move 60% oldest ----------> CMPCT-MB-XXXXXX batch
+     |    (18 MB-XXXXXX)             (summary ONLY, no original_entries)
      |                                      |
-     +-- Keep 25% newest                    |
-     |    (25 MB-XXXXXX)                    |
+     +-- Keep 40% newest                    |
+     |    (12 MB-XXXXXX)                    |
      |                                      |
      v                                      v
    Clean ST                              LT Archive
 
 frameworkMemory.json (ST)         frameworkMemoryLD.json (LT)
      |                                      |
-     +-- entries >= 100                     |
+     +-- entries >= 30                      |
      |                                      |
-     +-- Move 75% oldest ----------> CMPCT-K-XXXXXX batch
-     |    (75 K-XXXXXX)              (detailed summary with triggers,
+     +-- Move 60% oldest ----------> CMPCT-K-XXXXXX batch
+     |    (18 K-XXXXXX)              (detailed summary with triggers,
      |                                      decision rules, key knowledge)
-     +-- Keep 25% newest                    |
-     |    (25 K-XXXXXX)                     |
+     +-- Keep 40% newest                    |
+     |    (12 K-XXXXXX)                     |
      |                                      |
      v                                      v
    Clean ST                              LT Archive
@@ -200,8 +202,10 @@ frameworkMemory.json (ST)         frameworkMemoryLD.json (LT)
 ### Configuration
 
 ```javascript
-maxEntries: 100,        // Trigger threshold
-compactRatio: 0.75,     // Compact 75% of oldest
+// .claude/core/scripts/operativa/memory-utils.js (CONFIG)
+maxEntries: 30,         // agentMemory / frameworkMemory trigger threshold
+compactRatio: 0.6,      // Compact the oldest 60%
+maisMaxPatterns: 60,    // maisMemory: patterns before the oldest are archived
 ```
 
 ---
@@ -225,7 +229,7 @@ node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive
 
 | Param | Description | Example |
 |-------|-------------|---------|
-| agent | Agent identifier | `mais_master_orchestrator` |
+| agent | Agent identifier | `mais_backend` |
 | scope | Context path | `orchestration/task` |
 | metrics | Key:value pairs | `status:ok,severity:info` |
 | refs | Artifact paths | `report.yaml,evidence.json` |
@@ -243,26 +247,37 @@ node .claude/core/scripts/preflight/mws.js --status
 ## Hook Integration
 
 ```
+SessionStart / SubagentStart
+     |
+     +--> core/context/cascade-hook.js
+          prints hookSpecificOutput.additionalContext with:
+          - the Cascade read list
+          - a bounded memory digest (core/context/memory-digest.js):
+            identity/language patterns, newest "avoid" and "repeat"
+            patterns, newest framework knowledge
+
 SubagentStop
      |
-     +--> memory-bank-writer.js (agentMemory)
-     |    writes execution log
-     |
-     v
-agentMemory.json
+     +--> notifications/notification-hook.js subagent-stop
+          - adds one activity row to agentMemory.json
+            (scope and notes come from the subagent's closing message)
+          - auto-learn: a closing message with enough structure is
+            written to frameworkMemory.json through the canonical writer
 
 TaskCompleted
      |
-     +--> session-analyzer.js
-     |    parses JSONL with heuristics
-     |    outputs categorized findings
-     |
-     +--> Model reviews findings
-     |    decides categorization
-     |
-     +--> memory-bank-writer.js
-          writes frameworkMemory / maisMemory
+     +--> notifications/notification-hook.js task-completed
+          auto-learn on the task description, same gate as above
 ```
+
+The model is not asked to read the three JSON files. It gets the digest, and
+looks up anything else with the `mais_memory_search` MCP tool or
+`node .claude/core/scripts/context/tfidf-search.js "<query>"`. Learnings are saved
+with `/mais-learn` or the writer CLI above.
+
+`SessionStart` and `SubagentStart` do not support `prompt` hooks in Claude Code;
+context can only be added by a command hook through
+`hookSpecificOutput.additionalContext`.
 
 ---
 
