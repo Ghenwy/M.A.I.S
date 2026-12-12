@@ -360,6 +360,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- The GitHub CLI (`.claude/core/scripts/github/github-actions.js`) prints its results again. A cleanup in March
+  blanked 99 output lines, so `runs`, `issues`, `prs`, `health`, `vitality`, `triage`, `pr-review` and the rest ran and
+  showed nothing, and their `--json` modes were gone. Errors now reach the terminal with their message, and `token`
+  prints `[OK]` or `[FAIL]`.
 - `hardening/gate-runner.js` printed nothing: its output calls had been stripped. It prints the
   gates of the scope again (JSON on stdout, or one text line) and no longer reports `pass: true`
   for gates it does not run. The quality playbook called it with flags it never had.

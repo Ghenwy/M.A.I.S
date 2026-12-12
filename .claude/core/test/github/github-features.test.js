@@ -340,15 +340,190 @@ runTest('should export computeCommitFrequency from velocity-calculator', () => {
 });
 
 // ============================================
+// 12. Phase 2 CLI handlers print their result (13 tests)
+// ============================================
+
+const { buildPhase2Handlers } = require(path.join(GH_DIR, 'github-phase2-handlers.js'));
+
+function fakeDeps(overrides) {
+  const base = {
+    ghHeader: title => console.log(`[GH] ${title}:`),
+    requireGHArg: value => {
+      if (!value) throw new Error('missing argument');
+    },
+    computeVitalityScore: async () => ({ score: 80, breakdown: { issues: 20 } }),
+    scoreToGrade: () => 'B',
+    compareBranches: async () => ({ aheadBy: 2, behindBy: 1, files: ['a', 'b', 'c'] }),
+    computeConflictRisk: () => 40,
+    detectStack: () => 'nodejs',
+    renderTemplate: (stack, type) => `yaml:${stack}:${type}`,
+    generateReusableWorkflow: stack => `reusable:${stack}`,
+    fetchIssueGraph: async () => ({ ascii: 'A -> B' }),
+    verifyPlaybook: () => ({ valid: true, stepCount: 4 }),
+    listPlaybooks: () => ['/x/github.md', '/x/gitlab.md'],
+    fetchMemoryReport: async () => ({ pulse: 'pulse text' }),
+    syncLabels: async () => ({ created: 1, updated: 2 }),
+    batchLabel: async (owner, repo, numbers) => ({ count: numbers.length }),
+    getLatestRelease: async () => ({ tag_name: 'v1', name: 'One', published_at: 'day', html_url: 'url' }),
+    updateReadmeRelease: () => ({ updated: true, newVersion: 'v1' }),
+    linkCommitToIssue: async () => ({ ok: true }),
+    parseRunnerOutput: () => ({ suite: 'runner' }),
+    buildReport: suites => ({ suites }),
+    toJUnit: () => '<testsuites/>',
+    reportToJSON: report => JSON.stringify(report),
+    triageIssue: () => ({ priority: 'P1', suggestedLabels: ['bug'], confidence: 90, reason: 'why' }),
+    scoreIssue: () => 70,
+    reviewPR: async () => ({ domains: ['backend'], agent: 'mais_backend', confidence: 75, safetyCheck: { allowed: true }, commented: false }),
+    listIssues: async () => [{ number: 7, title: 'Seven' }],
+    githubRequest: async () => ({ data: { title: 'Five' } })
+  };
+  return { ...base, ...overrides };
+}
+
+// Captures what a handler prints; console.log is restored even when it throws.
+async function runHandler(command, args, overrides) {
+  const deps = fakeDeps(overrides);
+  const handlers = buildPhase2Handlers(deps);
+  const printed = [];
+  const originalLog = console.log;
+  console.log = text => printed.push(String(text));
+  try {
+    await handlers[command]([command, ...args], 'owner', 'repo');
+  } finally {
+    console.log = originalLog;
+  }
+  return printed.join('\n');
+}
+
+async function runAsyncTest(name, fn) {
+  testsRun++;
+  try {
+    await fn();
+    testsPassed++;
+  } catch (e) {
+    testsFailed++;
+    failures.push({ name, error: e.message });
+  }
+}
+
+async function runPhase2HandlerTests() {
+  await runAsyncTest('should print the vitality score and its breakdown', async () => {
+    const out = await runHandler('vitality', []);
+    assert(out.includes('Vitality Score: 80/100 (B)'), `header missing: ${out}`);
+    assert(out.includes('  issues: 20'), `breakdown missing: ${out}`);
+  });
+
+  await runAsyncTest('should print only JSON for vitality --json', async () => {
+    const out = await runHandler('vitality', ['--json']);
+    const parsed = JSON.parse(out);
+    assertEqual(parsed.score, 80, 'score');
+  });
+
+  await runAsyncTest('should print conflict risk and file count for compare', async () => {
+    const out = await runHandler('compare', ['feature']);
+    assert(out.includes('Branch Comparison: feature vs master'), `header missing: ${out}`);
+    assert(out.includes('Conflict risk: 40/100 | Ahead: 2 | Behind: 1'), `risk line missing: ${out}`);
+    assert(out.includes('Files changed: 3'), `files line missing: ${out}`);
+  });
+
+  await runAsyncTest('should print the generated workflow', async () => {
+    const out = await runHandler('workflow-gen', ['nodejs', 'ci']);
+    assert(out.includes('yaml:nodejs:ci'), `yaml missing: ${out}`);
+    const reusable = await runHandler('workflow-gen', ['nodejs', '--reusable']);
+    assert(reusable.includes('reusable:nodejs'), `reusable yaml missing: ${reusable}`);
+  });
+
+  await runAsyncTest('should print the issue graph or a fallback', async () => {
+    const out = await runHandler('issue-graph', []);
+    assert(out.includes('A -> B'), `graph missing: ${out}`);
+    const empty = await runHandler('issue-graph', [], { fetchIssueGraph: async () => ({}) });
+    assert(empty.includes('[No relationships found]'), `fallback missing: ${empty}`);
+  });
+
+  await runAsyncTest('should list playbooks and report a verification', async () => {
+    const list = await runHandler('playbook', ['list']);
+    assert(list.includes('- github') && list.includes('- gitlab'), `list missing: ${list}`);
+    const ok = await runHandler('playbook', ['verify', 'github']);
+    assert(ok.includes('[OK] github verified (4 steps)'), `verify OK missing: ${ok}`);
+    const bad = await runHandler('playbook', ['verify', 'github'], { verifyPlaybook: () => ({ valid: false, issues: ['no steps', 'no owner'] }) });
+    assert(bad.includes('[FAIL] no steps; no owner'), `verify FAIL missing: ${bad}`);
+  });
+
+  await runAsyncTest('should print the memory pulse', async () => {
+    const out = await runHandler('memory', []);
+    assert(out.includes('pulse text'), `pulse missing: ${out}`);
+  });
+
+  await runAsyncTest('should report label sync and batch results', async () => {
+    const sync = await runHandler('labels', ['sync']);
+    assert(sync.includes('[OK] Labels synced: 1 created, 2 updated'), `sync missing: ${sync}`);
+    const batch = await runHandler('labels', ['batch', '1, 2,3', 'bug']);
+    assert(batch.includes('[OK] Labelled 3 issue(s) with "bug"'), `batch missing: ${batch}`);
+  });
+
+  await runAsyncTest('should print the latest release and a missing one', async () => {
+    const out = await runHandler('release', ['latest']);
+    assert(out.includes('Latest Release: v1'), `header missing: ${out}`);
+    assert(out.includes('URL:       url'), `url missing: ${out}`);
+    const none = await runHandler('release', ['update-readme'], { getLatestRelease: async () => null });
+    assert(none.includes('[FAIL] No release found'), `missing release not reported: ${none}`);
+    const updated = await runHandler('release', ['update-readme']);
+    assert(updated.includes('[OK] README updated: v1'), `update missing: ${updated}`);
+  });
+
+  await runAsyncTest('should report a commit link and its failure reason', async () => {
+    const ok = await runHandler('commit-link', ['abcdef1234', '9']);
+    assert(ok.includes('[OK] Commit abcdef1 linked to #9'), `OK missing: ${ok}`);
+    const bad = await runHandler('commit-link', ['abcdef1234', '9'], { linkCommitToIssue: async () => ({ ok: false, reason: 'closed' }) });
+    assert(bad.includes('[FAIL] closed'), `FAIL missing: ${bad}`);
+  });
+
+  await runAsyncTest('should print the test report as JSON or JUnit', async () => {
+    const json = await runHandler('test-report', []);
+    const parsed = JSON.parse(json);
+    assertEqual(parsed.suites.length, 1, 'suites');
+    const junit = await runHandler('test-report', ['junit']);
+    assertEqual(junit, '<testsuites/>', 'junit output');
+  });
+
+  await runAsyncTest('should print triage for one issue and for the open list', async () => {
+    const one = await runHandler('triage', ['5']);
+    assert(one.includes('Issue Triage: #5 -- Five'), `header missing: ${one}`);
+    assert(one.includes('Priority:   P1') && one.includes('Score:      70/100'), `fields missing: ${one}`);
+    const list = await runHandler('triage', []);
+    assert(list.includes('#7 | P1 | score:70 | Seven'), `row missing: ${list}`);
+    const asJson = await runHandler('triage', ['--json']);
+    const parsed = JSON.parse(asJson);
+    assertEqual(parsed[0].number, 7, 'json row');
+  });
+
+  await runAsyncTest('should print the PR review summary', async () => {
+    const out = await runHandler('pr-review', ['12', '--dry-run']);
+    assert(out.includes('PR Review: #12'), `header missing: ${out}`);
+    assert(out.includes('Agent:      mais_backend'), `agent missing: ${out}`);
+    assert(out.includes('Safety:     allowed'), `safety missing: ${out}`);
+    assert(out.includes('Commented:  dry-run (skipped)'), `commented missing: ${out}`);
+  });
+}
+
+// ============================================
 // SUMMARY
 // ============================================
 
-
-
-if (failures.length > 0) {
-
-
+function printSummary() {
+  console.log(`\n${testsPassed}/${testsRun} passed, ${testsFailed} failed`);
+  for (const failure of failures) {
+    console.log(`[FAIL] ${failure.name}: ${failure.error}`);
+  }
 }
 
+async function finish() {
+  await runPhase2HandlerTests();
+  printSummary();
+  process.exit(testsFailed > 0 ? 1 : 0);
+}
 
-process.exit(testsFailed > 0 ? 1 : 0);
+finish().catch(error => {
+  console.error(`[FAIL] Unexpected error: ${error.message}`);
+  process.exit(1);
+});
