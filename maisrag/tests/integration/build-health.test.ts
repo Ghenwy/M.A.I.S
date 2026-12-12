@@ -19,6 +19,7 @@ type BuildResult = {
   domains: Array<{ name: string; index: string; files: number }>;
   filesIndexed: number;
   rejected: Rejected[];
+  removed: string[];
   registered?: boolean;
 };
 type BuildFn = (options: Record<string, unknown>) => Promise<BuildResult>;
@@ -68,11 +69,11 @@ describe('mais-rag build.js + health-scanner.js', () => {
     await rm(projectRoot, { recursive: true, force: true });
   });
 
-  function runBuild(domains: Array<Record<string, unknown>>): Promise<BuildResult> {
+  function runBuild(domains: Array<Record<string, unknown>>, remove: string[] = []): Promise<BuildResult> {
     return build({
       name: 'test-rag',
       output: 'rag-out',
-      analysis: { domains },
+      analysis: { domains, remove },
       projectRoot,
       settings: settingsPath,
       now: NOW,
@@ -143,6 +144,44 @@ describe('mais-rag build.js + health-scanner.js', () => {
     const rootDoc = yaml.load(rootRaw) as Level0Doc;
     const names = rootDoc.domains.map(domain => domain.name);
     expect(names).toEqual(['shell', 'services']);
+  });
+
+  it('drops a domain named in remove: index file deleted, root reference gone, other domains kept', async () => {
+    await mkdir(join(projectRoot, 'src/services'), { recursive: true });
+    await writeFile(join(projectRoot, 'src/services/api.ts'), TEN_LINES, 'utf8');
+    const servicesDomain = {
+      name: 'services',
+      source_path: 'src/services',
+      summary: 'HTTP services used by the shell.',
+      files: [{ path: 'src/services/api.ts', summary: 'Typed client for the backend HTTP API with retries.', importance: 'medium' }],
+    };
+    await runBuild([shellDomain([DOCK_FILE]), servicesDomain]);
+    await rm(join(projectRoot, 'src/shell/dock.ts'));
+
+    const result = await runBuild([], ['shell', 'never-indexed']);
+
+    expect(result.written).toBe(true);
+    expect(result.removed).toEqual(['shell']);
+    const rootRaw = await readFile(join(projectRoot, 'rag-out/_index.yaml'), 'utf8');
+    const rootDoc = yaml.load(rootRaw) as Level0Doc;
+    const names = rootDoc.domains.map(domain => domain.name);
+    expect(names).toEqual(['services']);
+    await expect(readFile(join(projectRoot, 'rag-out/shell/_index.yaml'), 'utf8')).rejects.toThrow();
+    const health = await scanHealth({ ragRootPath: join(projectRoot, 'rag-out'), projectRoot });
+    expect(health.issues).toEqual([]);
+  });
+
+  it('leaves an existing domain untouched when a regeneration rejects all of its files', async () => {
+    await runBuild([shellDomain([DOCK_FILE])]);
+
+    const result = await runBuild([shellDomain([
+      { path: 'src/shell/typo.ts', summary: 'A wrong path must not wipe the domain that is already indexed.', importance: 'low' },
+    ])]);
+
+    expect(result.written).toBe(false);
+    const domainRaw = await readFile(join(projectRoot, 'rag-out/shell/_index.yaml'), 'utf8');
+    const domainDoc = yaml.load(domainRaw) as Level2Doc;
+    expect(domainDoc.children[0].location).toBe('src/shell/dock.ts');
   });
 
   it('reports a freshly built index as healthy, then LINE_DRIFT and ORPHAN as files change', async () => {

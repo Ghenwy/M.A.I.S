@@ -19,8 +19,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `mais-rag` scripts `build.js` and `query.cjs` (`.claude/skills/mais-rag/scripts/`). `build.js`
   turns the JSON an analyst agent returns into a validated index (`_index.yaml` per domain and at
   the root, `_changelog.yaml`) and registers it; it rejects files that do not exist, are empty,
-  sit outside the project or carry a summary under eight words, and fits line ranges to the real
-  file. `query.cjs "<question>"` runs the same lookup as the MCP tool `mais_rag_query` without an
+  sit outside the project or carry a summary under eight words, fits line ranges to the real
+  file, and drops a domain named in `remove`. `query.cjs "<question>"` runs the same lookup as the MCP tool `mais_rag_query` without an
   MCP client. Until now nothing could write an index outside the tests.
 - `.claude/skills/mais-ui-a11y-tools/scripts/a11y.js`: `contrast --fg --bg [--level] [--large]`
   (WCAG ratio, truncated, never rounded up), `rtl <dir>` (physical CSS properties) and

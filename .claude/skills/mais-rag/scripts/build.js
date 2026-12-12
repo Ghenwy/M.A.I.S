@@ -7,6 +7,8 @@
 //             lines?: {start,end}, sections?: [{name, lines, summary}], see_also?: [] }] }] }
 // Paths are relative to the current directory (the project root). Run again with more domains
 // to extend an index: domains with the same name are replaced, the rest are kept.
+// A domain whose files are all gone is dropped with { "remove": ["<domain>"] } (alone or next to
+// "domains"): its index file is deleted and it leaves the root index.
 // Exit: 0 index written | 1 nothing written | 2 bad usage or unreadable analysis.
 import fs from 'fs';
 import path from 'path';
@@ -36,7 +38,10 @@ const AnalysisInput = z.object({
     source_path: z.string().min(1),
     summary: z.string().min(1),
     files: z.array(FileInput).min(1),
-  })).min(1),
+  })).default([]),
+  remove: z.array(z.string().regex(DOMAIN_NAME_PATTERN)).default([]),
+}).refine(input => input.domains.length + input.remove.length > 0, {
+  message: 'analysis needs at least one domain to write or one name in remove',
 });
 
 function parseArgs(argv) {
@@ -146,6 +151,16 @@ function buildDomain(domain, projectRoot, now) {
   return { level2, rejected };
 }
 
+function removeDomainIndex(ragRoot, domainName) {
+  const domainDir = path.join(ragRoot, domainName);
+  const domainIndexPath = path.join(domainDir, '_index.yaml');
+  fs.rmSync(domainIndexPath, { force: true });
+  const isEmptyDir = fs.existsSync(domainDir) && fs.readdirSync(domainDir).length === 0;
+  if (isEmptyDir) {
+    fs.rmdirSync(domainDir);
+  }
+}
+
 async function readExistingDomains(rootIndexPath) {
   if (!fs.existsSync(rootIndexPath)) return { domains: [], generatedAt: null };
   const existing = await readYaml(rootIndexPath, 0);
@@ -190,13 +205,21 @@ export async function build(options) {
     });
   }
 
-  if (written.length === 0) {
-    return { written: false, ragRoot: toPosix(path.relative(projectRoot, ragRoot)), domains: [], filesIndexed: 0, rejected };
+  const existing = await readExistingDomains(rootIndexPath);
+  const writtenNames = new Set(newRefs.map(ref => ref.name));
+  const existingNames = new Set(existing.domains.map(ref => ref.name));
+  // A domain just written wins over a request to remove it.
+  const removed = analysis.remove.filter(name => existingNames.has(name) && !writtenNames.has(name));
+
+  if (written.length === 0 && removed.length === 0) {
+    return { written: false, ragRoot: toPosix(path.relative(projectRoot, ragRoot)), domains: [], filesIndexed: 0, rejected, removed };
   }
 
-  const existing = await readExistingDomains(rootIndexPath);
-  const newNames = new Set(newRefs.map(ref => ref.name));
-  const keptRefs = existing.domains.filter(ref => !newNames.has(ref.name));
+  for (const domainName of removed) {
+    removeDomainIndex(ragRoot, domainName);
+  }
+  const droppedNames = new Set([...writtenNames, ...removed]);
+  const keptRefs = existing.domains.filter(ref => !droppedNames.has(ref.name));
   const level0 = {
     rag_meta: {
       rag_version: RAG_VERSION,
@@ -214,7 +237,7 @@ export async function build(options) {
     timestamp: now,
     action: existing.generatedAt ? 'update' : 'generate',
     rag_name: options.name,
-    details: { domains: written.map(domain => domain.name), files_indexed: filesIndexed, rejected: rejected.length },
+    details: { domains: written.map(domain => domain.name), files_indexed: filesIndexed, rejected: rejected.length, removed },
   });
 
   const relativeRoot = toPosix(path.relative(projectRoot, ragRoot));
@@ -223,7 +246,7 @@ export async function build(options) {
     await register(relativeRoot, options.name, options.settings);
     registered = true;
   }
-  return { written: true, ragRoot: relativeRoot, rootIndex: `${relativeRoot}/_index.yaml`, domains: written, filesIndexed, rejected, registered };
+  return { written: true, ragRoot: relativeRoot, rootIndex: `${relativeRoot}/_index.yaml`, domains: written, filesIndexed, rejected, removed, registered };
 }
 
 function fail(message, code, exitCode) {

@@ -81,6 +81,8 @@ Los scripts devuelven JSON por stdout. Si falta `zod` o `js-yaml`: `pnpm install
 2. Sin `issues`: OK, terminar.
 3. Con `issues`: listar por dominio. Para repararlo, volver a analizar esos dominios (paso 2 de
    `gen`, solo ellos) y lanzar `build.js` con ese analisis: sustituye los dominios afectados.
+   Si a un dominio no le queda ningun fichero, quitarlo con `{ "remove": ["<dominio>"] }` en el
+   analisis (solo o junto a `domains`): borra su indice y su entrada en el raiz.
 4. Volver a pasar el paso 1 y dar el resultado con el numero de incidencias antes y despues.
 
 ## Limites
