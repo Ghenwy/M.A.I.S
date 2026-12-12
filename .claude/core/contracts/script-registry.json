@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-11T19:44:53.097Z",
-  "checksum": "3d922850efd39c0d26973607a36f0a0dd76a972ce2abdc85c6719f567a30c6cc",
+  "generated_at": "2026-12-12T05:36:33.911Z",
+  "checksum": "3b916b214441787baea55d703e127f60924c3897602bf00b09904f3b1d552be3",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-11T19:44:53.088Z",
+    "updated_at": "2026-12-12T05:36:33.903Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -112,7 +112,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/assets/build.js",
@@ -220,7 +220,7 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/style-guide-generator.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/assets/generators/tailwind-generator.js",
@@ -290,7 +290,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/build/skills-indexer.js",
@@ -402,7 +402,7 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/changelog/release-notes.js",
@@ -461,6 +461,7 @@
         "public_contract": true,
         "consumers": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -475,6 +476,7 @@
         "compatibility_test": null,
         "direct_references": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -664,7 +666,7 @@
           ".claude/skills/mais-prod-ready/references/phase-matrix.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/forensic/reliability-forensics.js",
@@ -686,7 +688,7 @@
           ".claude/skills/mais-prod-ready/references/phase-matrix.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/github/board-sync.js",
@@ -1399,7 +1401,7 @@
           ".claude/skills/mais-gitlab-actions/references/usage-examples.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/agent-benchmark-runner.js",
@@ -1631,7 +1633,7 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/gate-runner.js",
@@ -1971,7 +1973,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/release-gate.js",
@@ -2153,7 +2155,7 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/hardening/token-audit.js",
@@ -2224,7 +2226,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/learning/memory-sync.js",
@@ -2579,7 +2581,9 @@
         "consumers": [
           ".claude/settings.template.json"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-hooks.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2615,7 +2619,7 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 13
+        "age_days": 14
       },
       {
         "path": ".claude/core/scripts/notifications/telegram-adapter.js",
@@ -2642,7 +2646,7 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
@@ -2695,7 +2699,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/memory-compaction.js",
@@ -2737,6 +2741,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2767,6 +2772,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2801,7 +2807,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/session-core.js",
@@ -2825,7 +2831,7 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/session-heuristics.js",
@@ -2851,7 +2857,7 @@
           ".claude/core/scripts/operativa/session-core.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/session-io.js",
@@ -2873,7 +2879,7 @@
         "imported_by": [
           ".claude/core/scripts/operativa/session-analyzer.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/session-metrics.js",
@@ -2895,7 +2901,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/operativa/status-line.js",
@@ -2917,7 +2923,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/output-filter/analytics.js",
@@ -2947,7 +2953,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/output-filter/filter-engine.js",
@@ -2971,7 +2977,7 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/output-filter/hook.js",
@@ -2985,6 +2991,7 @@
         ],
         "tests": [
           ".claude/core/test/cascade/cascade.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/scripts/output-filter.test.js"
         ],
         "implementation_status": "implemented",
@@ -3028,7 +3035,7 @@
           ".claude/skills/mais-playwright/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/planning/complexity-analyzer.js",
@@ -3148,7 +3155,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -3172,7 +3179,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/preflight/ucp.js",
@@ -3198,7 +3205,7 @@
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/cli.js",
@@ -3480,7 +3487,7 @@
           ".claude/skills/remote-sync/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/rules/cleancode-gate.js",
@@ -3540,7 +3547,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/rules/violation-logger.js",
@@ -3638,7 +3645,7 @@
           ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/script_analyst/health-scorer.js",
@@ -3869,7 +3876,7 @@
           ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/script_fixer/fix-id-generator.js",
@@ -4168,7 +4175,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/setup/mais-maisrag-installer.js",
@@ -4266,7 +4273,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/setup/mcp-setup.js",
@@ -4296,7 +4303,7 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 258
+        "age_days": 259
       },
       {
         "path": ".claude/core/scripts/shared/arg-parser.js",
@@ -4388,7 +4395,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/constraint-validator.js",
@@ -4412,7 +4419,7 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/file-utils.js",
@@ -4584,7 +4591,7 @@
           ".claude/core/scripts/preflight/ucp.js",
           ".claude/core/scripts/shared/framework-version.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/frontmatter-parser.js",
@@ -4671,6 +4678,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -4766,7 +4774,7 @@
         "imported_by": [
           ".claude/core/scripts/shared/pipeline-context-sync.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/pipeline-context-sync.js",
@@ -4808,7 +4816,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/progress-indicator.js",
@@ -4939,7 +4947,7 @@
           ".claude/core/scripts/token-audit/trends/trends-store.js",
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/resolver-base.js",
@@ -5094,7 +5102,7 @@
         "imported_by": [
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-config.js",
@@ -5484,7 +5492,7 @@
           ".claude/core/scripts/token-audit/claudeignore/confidence-scorer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
@@ -5510,7 +5518,7 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
@@ -5536,7 +5544,7 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
@@ -5672,7 +5680,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit-score.js",
@@ -5694,7 +5702,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit.js",
@@ -5718,7 +5726,7 @@
           ".claude/core/test/hardening/token-audit.test.js"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-aggregator.js",
@@ -5766,7 +5774,7 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 13
+        "age_days": 14
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-store.js",
@@ -5795,7 +5803,7 @@
           ".claude/core/scripts/token-audit/trends/trends-api.js",
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
-        "age_days": 13
+        "age_days": 14
       },
       {
         "path": ".claude/core/scripts/toon/toon-manager.js",
@@ -5864,7 +5872,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       }
     ]
   }
