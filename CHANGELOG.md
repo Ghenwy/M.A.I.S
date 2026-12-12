@@ -300,6 +300,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Agent Lab showed the wrong tier for the nine specialists and the skill-scoped agents: the
+  real benchmark (`benchmark-runner.js`) guessed the tier from the agent name and wrote
+  `unknown`, and the agent list labelled every one of them `EMR`. The runner now reads the tier
+  from the agent index (`.claude/core/index/agents.json`) and the list shows `SPC` or `SKL`,
+  and `---` for a tier it does not know instead of a wrong label.
 - `mais-start.js --check` reported every memory file as broken (`BLOCKED`, exit 2) once the
   files were stored in the versioned envelope, and suggested recreating them. The read-only
   inspection now looks inside the envelope, like the installer already did.
@@ -465,6 +470,18 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - `framework-health.js --check rules` reported 81 findings because the rules validator required
   five metadata fields that no rule has and no script reads. It now requires `description` and
   validates the optional fields only when present.
+- Three-tier memory, hooks: the `SessionStart` and `SubagentStart` hook (`cascade-hook.js`) prints
+  its context again, in the `hookSpecificOutput.additionalContext` shape Claude Code reads, and
+  adds a bounded digest of stored patterns and knowledge. It had been printing nothing, so
+  sessions and subagents started without any of it.
+- `settings.template.json` no longer declares the two `prompt` hooks that told the model to read
+  the three memory files and to save learnings: `SubagentStart` does not support prompt hooks and
+  the installer never copied them. `rules.md` now says to use the digest and memory search
+  instead of reading the JSON files whole.
+- `SessionEnd` hooks also run on a normal exit (`prompt_input_exit`, `other`), not only on
+  `/clear` and logout.
+- The `agentMemory` row written when a subagent stops describes what it did (its closing
+  message) instead of the fixed text "Agent execution" with a duration of 0.
 
 ### Removed
 

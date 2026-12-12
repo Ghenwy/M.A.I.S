@@ -300,7 +300,10 @@ function buildAndWriteMemoryEntry(hookData) {
   // Extract agent data
   const aType = (hookData && hookData.agent_type) || 'general-purpose';
   const agentName = friendlyAgentType(aType) || aType || 'subagent';
-  const scope = (hookData && hookData.task_description) || 'Agent execution';
+  // SubagentStop sends no task description: the closing message says what was done
+  const closingMessage = String((hookData && hookData.last_assistant_message) || '').trim();
+  const firstLine = closingMessage.split('\n')[0];
+  const scope = firstLine || 'Agent execution';
   const agentId = (hookData && hookData.agent_id) || '';
 
   // Build entry
@@ -319,6 +322,8 @@ function buildAndWriteMemoryEntry(hookData) {
  * Build a single memory entry object.
  */
 function buildMemoryEntry(agentName, scope, aType, agentId, hookData) {
+  const closingMessage = String(hookData?.last_assistant_message || '').trim();
+  const flatMessage = closingMessage.replace(/\s+/g, ' ');
   return {
     id: `MB-${Date.now().toString(36).toUpperCase()}`,
     timestamp: new Date().toISOString(),
@@ -326,10 +331,9 @@ function buildMemoryEntry(agentName, scope, aType, agentId, hookData) {
     scope: scope.slice(0, 120),
     metrics: {
       status: 'completed',
-      agent_type: aType,
-      duration_sec: hookData?.duration_ms ? Math.round(hookData.duration_ms / 1000) : 0
+      agent_type: aType
     },
-    notes: hookData?.task_subject || '',
+    notes: truncate(flatMessage, 400),
     agent_id: agentId
   };
 }

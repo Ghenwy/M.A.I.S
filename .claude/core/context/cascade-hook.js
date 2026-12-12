@@ -13,6 +13,7 @@ const fs = require('fs');
 const path = require('path');
 const { CASCADE_CONFIG } = require('./cascade-config.js');
 const logger = require('./cascade-logger.js');
+const { buildMemoryDigest } = require('./memory-digest.js');
 
 /**
  * Builds a compact navigation map from context_tree.json.
@@ -187,6 +188,29 @@ function getModulesForScenario(scenario) {
 }
 
 /**
+ * Build the JSON a Claude Code hook must print to add context.
+ * Context is only accepted inside hookSpecificOutput, with the event name.
+ */
+function buildHookOutput(trigger_type, user_input = '') {
+  const isSubagent = trigger_type === 'tool_call:Task';
+  const prompt = generateCascadePrompt(trigger_type, user_input);
+  const parts = [prompt];
+  if (!isSubagent) {
+    parts.push(buildTreeSection());
+  }
+  const digest = buildMemoryDigest();
+  if (digest) {
+    parts.push(`\n${digest}\n`);
+  }
+  return {
+    hookSpecificOutput: {
+      hookEventName: isSubagent ? 'SubagentStart' : 'SessionStart',
+      additionalContext: parts.join('')
+    }
+  };
+}
+
+/**
  * CLI interface
  */
 function main() {
@@ -194,31 +218,25 @@ function main() {
   const trigger_type = args[0] || 'session_start';
   const user_input = args.slice(1).join(' ');
 
-  const output = generateCascadePrompt(trigger_type, user_input);
-
-  // Check if running as hook (detect by environment or trigger)
-  // If triggered as SessionStart hook, output JSON format
-  const isHookMode = process.env.CLAUDE_HOOK_EVENT === 'SessionStart' ||
-                     trigger_type === 'session_start' ||
-                     trigger_type === 'session_init';
+  const isHookMode = trigger_type === 'session_start' ||
+                     trigger_type === 'session_init' ||
+                     trigger_type === 'tool_call:Task';
 
   if (isHookMode) {
-    // Output JSON format for Claude Code hooks
-    const treeSection = buildTreeSection();
-    const jsonOutput = {
-      additionalContext: output + treeSection
-    };
+    // stdout is the hook result: one JSON document
+    const hookOutput = buildHookOutput(trigger_type, user_input);
+    process.stdout.write(`${JSON.stringify(hookOutput)}\n`);
   } else {
     // Plain text for manual testing
+    const prompt = generateCascadePrompt(trigger_type, user_input);
+    process.stdout.write(`${prompt}\n`);
   }
-
-  // Explicit exit 0 for Claude Code hooks
-  process.exit(0);
 }
 
 // Export for module usage
 module.exports = {
   generateCascadePrompt,
+  buildHookOutput,
   detectScenario,
   getModulesForScenario,
   buildTreeSection,

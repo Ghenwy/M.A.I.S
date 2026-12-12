@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T05:41:21.351Z",
-  "checksum": "007aea7c1c4258d93142470e654a771993236e7a80e4d18712c211f0dad0442f",
+  "generated_at": "2026-12-12T10:08:52.312Z",
+  "checksum": "54a0d67924e4661b5cf86f18ba68f56cc3b3451900153669695a6cc9e285a940",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T05:41:21.344Z",
+    "updated_at": "2026-12-12T10:08:52.300Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -134,7 +134,7 @@
           ".claude/core/test/hardening/gate-contracts.test.js"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/assets/compile-tokens.js",
@@ -196,7 +196,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
-        "age_days": 281
+        "age_days": 282
       },
       {
         "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
@@ -246,7 +246,7 @@
           ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
-        "age_days": 281
+        "age_days": 282
       },
       {
         "path": ".claude/core/scripts/build/agent-indexer.js",
@@ -290,7 +290,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/build/skills-indexer.js",
@@ -461,6 +461,7 @@
         "public_contract": true,
         "consumers": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -475,6 +476,7 @@
         "compatibility_test": null,
         "direct_references": [
           ".claude/rules/mcp-rules.md",
+          ".claude/rules/rules.md",
           ".claude/settings.template.json",
           ".claude/skills/mais-context/SKILL.md"
         ],
@@ -1868,7 +1870,7 @@
           ".claude/core/scripts/hardening/policy-evaluators.js",
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/policy-engine.js",
@@ -2579,7 +2581,9 @@
         "consumers": [
           ".claude/settings.template.json"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-hooks.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2737,6 +2741,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2767,6 +2772,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -2985,6 +2991,7 @@
         ],
         "tests": [
           ".claude/core/test/cascade/cascade.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/scripts/output-filter.test.js"
         ],
         "implementation_status": "implemented",
@@ -3540,7 +3547,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/violation-logger.js",
@@ -4671,6 +4678,7 @@
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/memory/memory-readers.test.js"
         ],
         "implementation_status": "implemented",
@@ -5008,7 +5016,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-config.js"
         ],
-        "age_days": 281
+        "age_days": 282
       },
       {
         "path": ".claude/core/scripts/shared/spec-validator.js",

@@ -8,7 +8,7 @@
  * behind with executable checks.
  *
  * Usage:
- *   node benchmark-runner.js --agent mais_back_worker_one [--output json]
+ *   node benchmark-runner.js --agent mais_backend [--output json]
  *   node benchmark-runner.js --all-eligible [--output json]
  * Options:
  *   --samples <n>        Runs per scenario (1-10, default 1). The score is their mean.
@@ -26,6 +26,7 @@ import {
   averageScore,
   buildSampledRow,
   computeGrade,
+  findAgentTier,
   findDocScore,
   isHarnessFailure,
   resolveReportMode,
@@ -46,16 +47,20 @@ while (projectRoot !== '/' && !existsSync(resolve(projectRoot, '.claude'))) {
 
 const SCENARIOS_DIR = resolve(__dirname, 'scenarios');
 const REPORTS_DIR = resolve(projectRoot, '.claude', 'Framework', 'reports', 'agent-eval');
+const AGENT_INDEX_PATH = resolve(projectRoot, '.claude', 'core', 'index', 'agents.json');
 const SCENARIO_FILE = 'scenario.json';
 const MAX_SAMPLES = 10;
 const ROLE_CHOICES = ['propose', 'holdout', 'all'];
 
-function detectTier(agentName) {
-  if (agentName.includes('_cto')) return 'challenger';
-  if (agentName.includes('_master')) return 'master';
-  if (agentName.includes('_worker_')) return 'emerald'; // must precede _one/_two check
-  if (agentName.includes('_one') || agentName.includes('_two')) return 'diamond';
-  return 'unknown';
+/** The agent index (agent-indexer.js output); null when it is missing or unreadable. */
+function loadAgentIndex() {
+  try {
+    const text = readFileSync(AGENT_INDEX_PATH, 'utf8');
+    return JSON.parse(text);
+  } catch (error) {
+    process.stderr.write(`[AGENT-INDEX:unreadable ${error.message}]\n`);
+    return null;
+  }
 }
 
 function loadStaticBenchmark() {
@@ -195,13 +200,14 @@ async function main() {
   const sampleCount = Number(opts.samples);
   const results = { generated: new Date().toISOString(), mode: 'DOC_ONLY', samples_per_scenario: sampleCount, agents: [] };
   const staticBenchmark = loadStaticBenchmark();
+  const agentIndex = loadAgentIndex();
 
   for (const pair of pairs) {
     const { scenario, agentName } = pair;
     process.stderr.write(`[TASK:${agentName}]\n`);
     const samples = runSamples(pair, sampleCount, opts.agentFile);
     const docScore = findDocScore(staticBenchmark, agentName);
-    const tier = detectTier(agentName);
+    const tier = findAgentTier(agentIndex, agentName);
     const row = buildSampledRow({ agentName, tier, scenario, samples, docScore });
     results.agents.push(row);
 
