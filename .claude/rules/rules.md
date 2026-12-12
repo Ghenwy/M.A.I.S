@@ -18,7 +18,7 @@ description: MAIS+ base rules (non-negotiable) for no simulation, contract integ
 - **Never break compatibility silently**: if an artifact is a multi-command contract, version/document/validate consumers.
 
 ## 3. Context and Reading
-- **Critical memory (session start)**: read and apply `.claude/Memory/agentMemory.json`, `.claude/Memory/frameworkMemory.json`, `.claude/Memory/maisMemory.json`. Apply patterns (P/N-XXXXXX) and knowledge (K-XXXXXX) before acting. Update via `/mais-learn` after significant sessions.
+- **Critical memory (session start)**: a digest of stored patterns (P/N-XXXXXX) and knowledge (K-XXXXXX) is injected at session and subagent start. Apply it before acting. Do NOT read the memory JSON files whole: search them with `mais_memory_search` (or `node .claude/core/scripts/context/tfidf-search.js "<query>"`). Update via `/mais-learn` after significant sessions.
 - **When asked to "read/review/check"**: actually read the indicated files (complete if specs/rules).
 - **Do not recommend changes** that affect logic or contracts without understanding full context.
 

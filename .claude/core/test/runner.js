@@ -164,6 +164,11 @@ const TEST_SUITES = {
     path: 'memory/memory-readers.test.js',
     critical: true
   },
+  'memory-hooks': {
+    name: 'Memory Hooks',
+    path: 'memory/memory-hooks.test.js',
+    critical: true
+  },
   context: {
     name: 'Context Scripts',
     path: 'context/context.test.js',
