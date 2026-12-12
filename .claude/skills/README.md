@@ -87,7 +87,7 @@ Each skill defines:
 |-------|------------------|
 | `senior-architect` | Architecture review with real commands, ADRs in `docs/adr/` |
 | `mais-deepresearch` | Cited web research, report with decision matrix and gaps |
-| `changelog` | Zero dependencies, Windows compatible |
+| `changelog` | Hand-written entry under `[Unreleased]`, activity report, commit message validation |
 
 ---
 

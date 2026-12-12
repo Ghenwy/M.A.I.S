@@ -21,7 +21,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 
 // ============================================
 // DOMAIN IMPORTS
@@ -114,14 +114,16 @@ function detectOwnerRepo() {
   let owner = 'Ghenwy';
   let repo = 'M.A.I.S';
   try {
-    const gitConfig = fs.readFileSync('.git/config', 'utf-8');
-    const match = gitConfig.match(/github\.com[\/:]([^\/]+)\/([^\s]+)/);
+    // Ask git instead of reading .git/config: in a worktree .git is a file, not a directory.
+    const gitOptions = { encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] };
+    const remoteUrl = execFileSync('git', ['config', '--get', 'remote.origin.url'], gitOptions);
+    const match = remoteUrl.match(/github\.com[\/:]([^\/]+)\/([^\s]+)/);
     if (match) {
       owner = match[1];
       repo = match[2].replace(/\.git$/, '');
     }
   } catch (e) {
-    console.error('[github-actions] Failed to parse .git/config:', e.message);
+    console.error('[github-actions] No origin remote found, using the default repository:', e.message);
   }
   return { owner, repo };
 }

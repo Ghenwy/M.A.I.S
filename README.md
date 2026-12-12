@@ -308,7 +308,7 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-deepresearch` | Cited web research for technical decisions: decision matrix, gaps, recommendations |
-| `mais-game-changing-features` | 10x product opportunities, strategic roadmap, competitive analysis |
+| `mais-game-changing-features` | Product ideation on one area: gaps, scored ideas in three scales, roadmap (manual invocation only) |
 | `mais-council` | Multi-agent debate before implementation, consensus-driven design |
 
 ### Agent Studio & Learning
@@ -341,10 +341,10 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-git-sync` | Local commit with staged-file and secret checks; pushes only on request |
-| `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
+| `mais-github-actions` | CI runs and logs, issues and PRs through the repo CLI |
 | `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
-| `changelog` | Activity report from git history, Conventional Commits validation |
+| `changelog` | Hand-written CHANGELOG entry, git activity report, commit message validation |
 | `remote-sync` | Sync the framework to a configurable server over rsync/SSH |
 
 <br>
