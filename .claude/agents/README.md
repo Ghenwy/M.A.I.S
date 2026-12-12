@@ -24,8 +24,8 @@ frontmatter (name, description, model, tools) and a short system prompt.
 ## How they are used
 
 The main conversation dispatches them with the Agent tool (`subagent_type: "<name>"`),
-directly or from a skill such as `/mais_executor`, `/mais-council` or
-`mais-dispatching-parallel-agents`. Agents do not dispatch each other.
+directly or from a skill such as `/mais_executor` or `/mais-council`. Agents do not
+dispatch each other.
 
 See `CLAUDE.md` in this folder for the routing table and the maintenance commands
 (index and evaluator).

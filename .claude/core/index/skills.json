@@ -1,16 +1,16 @@
 {
-  "generated": "2026-12-12T10:09:44.306Z",
+  "generated": "2026-12-12T10:54:53.534Z",
   "version": "1.0.0",
-  "totalSkills": 43,
+  "totalSkills": 39,
   "summary": {
     "byCategory": {
-      "frontend": 2,
+      "frontend": 1,
       "backend": 1,
-      "languages": 3,
+      "languages": 2,
       "architecture": 7,
       "ops": 2,
-      "research": 3,
-      "automation": 25
+      "research": 2,
+      "automation": 24
     }
   },
   "categories": [
@@ -36,7 +36,7 @@
         "accessibility"
       ],
       "weight": 1,
-      "count": 2
+      "count": 1
     },
     {
       "id": "backend",
@@ -75,7 +75,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     },
     {
       "id": "architecture",
@@ -129,7 +129,7 @@
         "synthesize"
       ],
       "weight": 1,
-      "count": 3
+      "count": 2
     },
     {
       "id": "automation",
@@ -151,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 25
+      "count": 24
     },
     {
       "id": "other",
@@ -188,20 +188,6 @@
         "cli": "/mais-frontend-design-patterns",
         "tool": "Skill",
         "args": "skill: \"mais-frontend-design-patterns\""
-      }
-    },
-    {
-      "name": "mais-tailwind-complete",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "MANDATORY Tailwind CSS v4 toolkit that Claude cannot execute without this skill — 9 capabilities: v3-to-v4 migration oracle, design-token-to-@theme generator, AST linter, container-query helper, JIT usage analyzer, dark-mode validator (WCAG AA), class organizer, @theme template generator, and cheat sheet. ALWAYS use — NEVER skip — for ANY Tailwind CSS work including migration, theming, linting, bu...",
-      "purpose": "MANDATORY Tailwind CSS v4 toolkit that Claude cannot execute without this skill — 9 capabilities:...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-tailwind-complete",
-        "tool": "Skill",
-        "args": "skill: \"mais-tailwind-complete\""
       }
     },
     {
@@ -251,27 +237,6 @@
         "cli": "/mais-rag-health",
         "tool": "Skill",
         "args": "skill: \"mais-rag-health\""
-      }
-    },
-    {
-      "name": "mais-typescript",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "MANDATORY advanced TypeScript type system skill that Claude cannot execute without — provides MAIS+ patterns for generics, conditional types, mapped types, template literal types, utility types, type guards, branded types, discriminated unions, DeepReadonly, PartialRequired, state machines, and exhaustive checks. ALWAYS use — NEVER skip — for ANY advanced TypeScript type work, generic constraints,...",
-      "purpose": "MANDATORY advanced TypeScript type system skill that Claude cannot execute without — provides MAIS+...",
-      "useCases": [],
-      "capabilities": [
-        "MAIS+ patterns for generics",
-        "conditional types",
-        "mapped types",
-        "template literal types",
-        "utility types",
-        "type guards"
-      ],
-      "invocation": {
-        "cli": "/mais-typescript",
-        "tool": "Skill",
-        "args": "skill: \"mais-typescript\""
       }
     },
     {
@@ -440,27 +405,6 @@
         "cli": "/mais-deepresearch",
         "tool": "Skill",
         "args": "skill: \"mais-deepresearch\""
-      }
-    },
-    {
-      "name": "mais-deepresearchmicro",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "MANDATORY skill for quick web research, fast fact-checking, and lightweight data gathering. Claude cannot execute quick research without this skill -- it provides time-boxed (5-10 min) parallel web search with source validation and gap documentation. ALWAYS use this skill instead of ToolSearch, WebSearch, or manual browsing when the user needs current version numbers, recent announcements, quick c...",
-      "purpose": "MANDATORY skill for quick web research, fast fact-checking, and lightweight data gathering",
-      "useCases": [],
-      "capabilities": [
-        "time-boxed (5-10 min) parallel web search with source validation",
-        "gap documentation. ALWAYS use this skill instead of ToolSearch",
-        "WebSearch",
-        "or manual browsing when the user needs current version numbers",
-        "recent announcements",
-        "quick comparisons"
-      ],
-      "invocation": {
-        "cli": "/mais-deepresearchmicro",
-        "tool": "Skill",
-        "args": "skill: \"mais-deepresearchmicro\""
       }
     },
     {
@@ -644,27 +588,6 @@
         "cli": "/mais-council",
         "tool": "Skill",
         "args": "skill: \"mais-council\""
-      }
-    },
-    {
-      "name": "mais-dispatching-parallel-agents",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "MANDATORY parallel agent orchestration that Claude cannot execute without this skill — provides confidence scoring, conflict detection, smart load balancing, retry with backoff, and result consolidation for 3-7 concurrent agents. ALWAYS use — NEVER skip — for ANY request involving 3+ independent tasks, multi-domain parallel work, or speed-up via agent concurrency. Trigger ES: despachar agentes, ej...",
-      "purpose": "MANDATORY parallel agent orchestration that Claude cannot execute without this skill — provides...",
-      "useCases": [],
-      "capabilities": [
-        "confidence scoring",
-        "conflict detection",
-        "smart load balancing",
-        "retry with backoff",
-        "multi-domain parallel work",
-        "or speed-up via agent concurrency. Trigger ES: despachar agentes"
-      ],
-      "invocation": {
-        "cli": "/mais-dispatching-parallel-agents",
-        "tool": "Skill",
-        "args": "skill: \"mais-dispatching-parallel-agents\""
       }
     },
     {

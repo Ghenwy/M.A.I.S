@@ -25,6 +25,18 @@ Output: research-bible.md with actionable recommendations
 
 ---
 
+## Depth
+
+| depth | Sources | Output |
+|-------|---------|--------|
+| `quick` | 3-5, at least one official | Answer in 1-3 sentences with URL and date of each source, plus what could not be confirmed. No files unless asked. Skip Phase 0 and the report. |
+| `standard` (default) | >= 5 | `research-bible.md` |
+| `deep` | up to 20 | `research-bible.md` with the full decision matrix |
+
+Use `quick` for a single fact (current version, release date, whether an announcement happened).
+
+---
+
 ## The 4-Phase Workflow
 
 ### Phase 0: PRIOR CHECK (Knowledge Graph)

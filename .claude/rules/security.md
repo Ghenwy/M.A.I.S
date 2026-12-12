@@ -29,6 +29,8 @@ description: Security rules for code prohibitions (no eval/exec/innerHTML concat
 - strict mode ON mandatory. No tsconfig override to disable strict.
 - any_usage_ratio <= 15% per module. Prefer unknown over any.
 - No @ts-ignore without documented justification comment above it.
+- Model expected failures as discriminated unions (Result-like), not thrown strings.
+- Brand IDs that must not be mixed (UserId vs OrderId).
 
 ## Input Validation
 - Validate at system boundaries only. Trust internal type-safe contracts.

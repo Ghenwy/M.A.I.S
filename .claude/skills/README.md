@@ -108,85 +108,6 @@ Each skill defines:
 
 ---
 
-### mais-dispatching-parallel-agents v3.0
-
-**Capabilities**:
-- Confidence Scoring (0-100)
-- Execution Strategy Recommender
-- Smart Load Balancer
-- Task Queue Manager
-- Retry Manager (3x, exponential backoff)
-- Evidence Validator
-- Result Consolidation
-
-**Patterns**: `testByFile`, `testByDomain`, `codeByModule`, `apiByEndpoint`, `microservices`, `frontendRoutes`, `legion`
-
----
-
-### mais-ops-reliability v2.1
-
-**Capabilities**:
-- SLO/SLI Definition Engine
-- Error Budget Tracker
-- Rollback Validator
-- Incident Coordinator
-- Friction Detector
-- Auto-Runbook Generator
-- Alert Fatigue Analyzer
-- Dependency Risk Scorer
-
-**Modes**: `assess`, `release`, `incident`, `friction`
-
----
-
-## MAIS+ Brandbook Integration
-
-Skills that produce UI output follow MAIS+ design tokens:
-
-**Color Palette**:
-- `mais-navy`: #0B0B45 (dark background)
-- `mais-blue`: #1E90FF (primary actions)
-- `mais-cyan`: #00BFFF (info, highlights)
-- `mais-green`: #32CD32 (success)
-- `mais-lime`: #7FFF00 (warnings)
-
-**Typography**: Avoid Inter/Roboto/Arial. Use Clash Display, Satoshi, Cormorant Garamond, DM Sans.
-
----
-
-## Relationships
-
-| Module | Relationship |
-|--------|--------------|
-| `agents/` | Agents invoke skills for domain tasks |
-| `commands/` | Commands trigger skill execution via agents |
-| `core/brandBook/` | Skills reference design tokens |
-| `Framework/` | Skills write outputs here |
-
----
-
-## Invocation
-
-### Via Command
-```
-/skill:mais-backend-mastery
-```
-
-### Via Agent (automatic routing)
-```javascript
-// Legion agents auto-route based on task keywords
-SCORE(skill, task) = (
-  domain_match * 0.4 +
-  file_type_match * 0.3 +
-  keyword_density * 0.2 +
-  priority_boost * 0.1
-)
-
-SELECT: skills WHERE SCORE >= 0.5, sorted DESC, limit 5
-```
-
----
-
 ## Key Files
 
 | Skill | Notable Features |
@@ -194,7 +115,6 @@ SELECT: skills WHERE SCORE >= 0.5, sorted DESC, limit 5
 | `mais-backend-mastery` | OWASP 2025, OAuth 2.1, Argon2id |
 | `senior-architect` | 10 capabilities including debt tracker |
 | `mais-deepresearch` | Multi-source with credibility scoring |
-| `mais-dispatching-parallel-agents` | Parallel orchestration with retry |
 | `changelog` | Zero dependencies, Windows compatible |
 
 ---
