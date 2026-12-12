@@ -37,7 +37,7 @@
     { name: 'mais-git-sync',          count: 45, color: 'var(--mais-green)' },
     { name: 'mais-frontend-design-patterns', count: 32, color: 'var(--mais-cyan)' },
     { name: 'mais-learn',             count: 28, color: 'var(--mais-sky)' },
-    { name: 'mais-typescript',        count: 21, color: 'var(--mais-lime)' },
+    { name: 'mais-cleancode-enforcement', count: 21, color: 'var(--mais-lime)' },
     { name: 'mais-deepresearch',      count: 18, color: 'var(--mais-green)' },
     { name: 'mais-github-actions',    count: 14, color: 'var(--mais-cyan)' },
     { name: 'changelog',              count: 12, color: 'var(--mais-sky)' },

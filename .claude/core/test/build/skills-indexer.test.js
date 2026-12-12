@@ -248,7 +248,6 @@ if (skillsWithSecondary > 0) {
 const coreSkills = [
   'mais-frontend-design-patterns',
   'mais-backend-mastery',
-  'mais-typescript',
   'mais-deepresearch'
 ];
 

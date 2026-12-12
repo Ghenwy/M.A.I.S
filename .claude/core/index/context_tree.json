@@ -76,60 +76,24 @@
   ],
   "skills": [
     {
-      "name": "mais-frontend-design-patterns",
-      "path": ".claude/skills/mais-frontend-design-patterns/SKILL.md"
+      "name": "changelog",
+      "path": ".claude/skills/changelog/SKILL.md"
     },
     {
-      "name": "mais-tailwind-complete",
-      "path": ".claude/skills/mais-tailwind-complete/SKILL.md"
+      "name": "mais-agent-studio",
+      "path": ".claude/skills/mais-agent-studio/SKILL.md"
+    },
+    {
+      "name": "mais-agent-studiov2",
+      "path": ".claude/skills/mais-agent-studiov2/SKILL.md"
     },
     {
       "name": "mais-backend-mastery",
       "path": ".claude/skills/mais-backend-mastery/SKILL.md"
     },
     {
-      "name": "mais-typescript",
-      "path": ".claude/skills/mais-typescript/SKILL.md"
-    },
-    {
-      "name": "mais-design-system-intelligence",
-      "path": ".claude/skills/mais-design-system-intelligence/SKILL.md"
-    },
-    {
-      "name": "mais-ui-a11y-tools",
-      "path": ".claude/skills/mais-ui-a11y-tools/SKILL.md"
-    },
-    {
-      "name": "senior-architect",
-      "path": ".claude/skills/senior-architect/SKILL.md"
-    },
-    {
-      "name": "mais-ops-reliability",
-      "path": ".claude/skills/mais-ops-reliability/SKILL.md"
-    },
-    {
-      "name": "mais-playwright",
-      "path": ".claude/skills/mais-playwright/SKILL.md"
-    },
-    {
-      "name": "mais-council",
-      "path": ".claude/skills/mais-council/SKILL.md"
-    },
-    {
-      "name": "mais-deepresearch",
-      "path": ".claude/skills/mais-deepresearch/SKILL.md"
-    },
-    {
-      "name": "mais-deepresearchmicro",
-      "path": ".claude/skills/mais-deepresearchmicro/SKILL.md"
-    },
-    {
-      "name": "mais-game-changing-features",
-      "path": ".claude/skills/mais-game-changing-features/SKILL.md"
-    },
-    {
-      "name": "changelog",
-      "path": ".claude/skills/changelog/SKILL.md"
+      "name": "mais-cleancode-enforcement",
+      "path": ".claude/skills/mais-cleancode-enforcement/SKILL.md"
     },
     {
       "name": "mais-code-analysis",
@@ -140,8 +104,32 @@
       "path": ".claude/skills/mais-context/SKILL.md"
     },
     {
-      "name": "mais-dispatching-parallel-agents",
-      "path": ".claude/skills/mais-dispatching-parallel-agents/SKILL.md"
+      "name": "mais-council",
+      "path": ".claude/skills/mais-council/SKILL.md"
+    },
+    {
+      "name": "mais-critical-memory",
+      "path": ".claude/skills/mais-critical-memory/SKILL.md"
+    },
+    {
+      "name": "mais-deepresearch",
+      "path": ".claude/skills/mais-deepresearch/SKILL.md"
+    },
+    {
+      "name": "mais-design-system-intelligence",
+      "path": ".claude/skills/mais-design-system-intelligence/SKILL.md"
+    },
+    {
+      "name": "mais-docs",
+      "path": ".claude/skills/mais-docs/SKILL.md"
+    },
+    {
+      "name": "mais-frontend-design-patterns",
+      "path": ".claude/skills/mais-frontend-design-patterns/SKILL.md"
+    },
+    {
+      "name": "mais-game-changing-features",
+      "path": ".claude/skills/mais-game-changing-features/SKILL.md"
     },
     {
       "name": "mais-git-sync",
@@ -160,8 +148,32 @@
       "path": ".claude/skills/mais-learn/SKILL.md"
     },
     {
+      "name": "mais-ops-reliability",
+      "path": ".claude/skills/mais-ops-reliability/SKILL.md"
+    },
+    {
+      "name": "mais-playwright",
+      "path": ".claude/skills/mais-playwright/SKILL.md"
+    },
+    {
+      "name": "mais-prod-ready",
+      "path": ".claude/skills/mais-prod-ready/SKILL.md"
+    },
+    {
       "name": "mais-quality-tools",
       "path": ".claude/skills/mais-quality-tools/SKILL.md"
+    },
+    {
+      "name": "mais-rag-gen",
+      "path": ".claude/skills/mais-rag-gen/SKILL.md"
+    },
+    {
+      "name": "mais-rag-health",
+      "path": ".claude/skills/mais-rag-health/SKILL.md"
+    },
+    {
+      "name": "mais-rag-use",
+      "path": ".claude/skills/mais-rag-use/SKILL.md"
     },
     {
       "name": "mais-security-tools",
@@ -176,32 +188,48 @@
       "path": ".claude/skills/mais-telegram/SKILL.md"
     },
     {
+      "name": "mais-ui-a11y-tools",
+      "path": ".claude/skills/mais-ui-a11y-tools/SKILL.md"
+    },
+    {
+      "name": "mais_analyst_debug",
+      "path": ".claude/skills/mais_analyst_debug/SKILL.md"
+    },
+    {
+      "name": "mais_dev_team",
+      "path": ".claude/skills/mais_dev_team/SKILL.md"
+    },
+    {
+      "name": "mais_executor",
+      "path": ".claude/skills/mais_executor/SKILL.md"
+    },
+    {
+      "name": "mais_fixer",
+      "path": ".claude/skills/mais_fixer/SKILL.md"
+    },
+    {
+      "name": "mais_plan_creator",
+      "path": ".claude/skills/mais_plan_creator/SKILL.md"
+    },
+    {
+      "name": "mais_plan_creator_atdd",
+      "path": ".claude/skills/mais_plan_creator_atdd/SKILL.md"
+    },
+    {
+      "name": "mais_prd_gen",
+      "path": ".claude/skills/mais_prd_gen/SKILL.md"
+    },
+    {
+      "name": "mais_token_audit",
+      "path": ".claude/skills/mais_token_audit/SKILL.md"
+    },
+    {
       "name": "remote-sync",
       "path": ".claude/skills/remote-sync/SKILL.md"
     },
     {
-      "name": "mais-agent-studio",
-      "path": ".claude/skills/mais-agent-studio/SKILL.md"
-    },
-    {
-      "name": "mais-agent-studiov2",
-      "path": ".claude/skills/mais-agent-studiov2/SKILL.md"
-    },
-    {
-      "name": "mais-cleancode-enforcement",
-      "path": ".claude/skills/mais-cleancode-enforcement/SKILL.md"
-    },
-    {
-      "name": "mais-critical-memory",
-      "path": ".claude/skills/mais-critical-memory/SKILL.md"
-    },
-    {
-      "name": "mais-docs",
-      "path": ".claude/skills/mais-docs/SKILL.md"
-    },
-    {
-      "name": "mais-prod-ready",
-      "path": ".claude/skills/mais-prod-ready/SKILL.md"
+      "name": "senior-architect",
+      "path": ".claude/skills/senior-architect/SKILL.md"
     }
   ],
   "commands": [

@@ -290,7 +290,6 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-frontend-design-patterns` | React/Next.js App Router, hooks, state management, a11y |
-| `mais-tailwind-complete` | Tailwind v4 migration, design tokens, dark mode WCAG AA |
 | `mais-design-system-intelligence` | Brandbook compliance, design token audits, visual QA |
 | `mais-ui-a11y-tools` | Automated contrast checks, RTL detection, focus audits |
 
@@ -299,7 +298,6 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-backend-mastery` | Scalable APIs, auth, caching, databases, microservices, OWASP 2025 |
-| `mais-typescript` | Advanced generics, conditional types, mapped types, branded types |
 
 ### Architecture & Quality
 
@@ -318,7 +316,6 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-deepresearch` | Deep multi-source research with citations and confidence scoring |
-| `mais-deepresearchmicro` | Quick fact-checking, time-boxed parallel web search |
 | `mais-game-changing-features` | 10x product opportunities, strategic roadmap, competitive analysis |
 | `mais-council` | Multi-agent debate before implementation, consensus-driven design |
 
@@ -355,7 +352,6 @@ claude
 | `mais-git-sync` | Safe git commit, push, sync with team protection + GitHub issue sync |
 | `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
 | `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
-| `mais-dispatching-parallel-agents` | Parallel agent orchestration, confidence scoring, conflict detection |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
 | `changelog` | Activity report from git history, Conventional Commits validation |
 | `remote-sync` | Sync the framework to a configurable server over rsync/SSH |

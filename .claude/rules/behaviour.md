@@ -35,9 +35,11 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 ## Subagent Dispatch (Mandatory)
 - Tasks non-trivial (+3 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans): ALWAYS dispatch via Agent tool to specialist subagent.
 - Trivial tasks (single file edit, rename, simple query): lead agent resolves directly.
-- Selection: match subagent_type to domain (mais_back_*, mais_front_*, mais_qa_*, etc.).
+- Selection: match subagent_type to domain (mais_backend, mais_frontend, mais_qa, etc.; table in root CLAUDE.md).
 - If uncertain about complexity: default to dispatching. Over-dispatch > under-dispatch.
 - Parallel limit: max 7 agents per round simultaneously. Agents 8+ launch sequentially with 15s offset between each.
+- Parallelize only tasks that share no files or state: one response with one Agent call per task. Shared files: run them in sequence or use `isolation: worktree`.
+- Each agent returns evidence (command + output). Report a failed agent; do not retry blindly.
 
 ## Structured Decision Process (Mandatory)
 - Tasks +4 steps, architectural decisions, non-trivial fixes, PRD, dev/implementation plans: MUST do structured reasoning BEFORE acting.

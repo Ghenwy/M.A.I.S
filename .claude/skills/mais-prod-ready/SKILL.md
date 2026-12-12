@@ -81,7 +81,7 @@ Perfiles disponibles: typescript, react, svelte, nodejs, python, go, java, rust,
 ## Execution Blocks
 
 Ejecutar en orden de bloque. Cada bloque es un checkpoint de gate.
-Fases dentro de un bloque marcadas con [P] pueden ir en paralelo usando `mais-dispatching-parallel-agents`.
+Fases dentro de un bloque marcadas con [P] pueden ir en paralelo: una sola respuesta con varias llamadas Agent, solo si no comparten ficheros.
 
 ---
 
@@ -325,7 +325,7 @@ GAPs activos: GAP-L (canary analyzer), GAP-M (alert matrix), GAP-N (DORA trackin
 
 ## Agent Dispatch Checklist
 
-Usar skill `mais-dispatching-parallel-agents` para los bloques paralelos:
+Bloques paralelos (una respuesta con una llamada Agent por fase):
 - BLOCK-2: dispatch F1 + F2 en paralelo (2 agentes)
 - BLOCK-3: dispatch F3 + F4 en paralelo (2 agentes)
 - BLOCK-5: dispatch F8 + F9 en paralelo (2 agentes). F10 es manual.

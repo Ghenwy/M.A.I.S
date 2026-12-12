@@ -254,7 +254,7 @@ npx eslint UserCard.tsx --max-warnings 0
 - **MAIS+ Frontend Patterns**: `.claude/agents/domains/front.md`
 - **Frontend Anti-Patterns**: `.claude/agents/domains/front-anti-patterns.md`
 - **MAIS+ Design System**: `.claude/core/brandBook/MAIS-brandbook.md`
-- **TypeScript Guidelines**: `.claude/skills/mais-typescript`
+- **TypeScript Guidelines**: `.claude/rules/security.md` (TypeScript section)
 - **Testing Best Practices**: `.claude/rules/QA_testing.md`
 - **Frontend Rules**: `.claude/rules/frontend.md`
 

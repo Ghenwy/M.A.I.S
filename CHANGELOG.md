@@ -77,6 +77,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `core/index/context_tree.json` lists the 39 skills on disk (it missed the 11 that came from
+  commands and MaisRag).
+
 - Docs and dashboards follow the 14-agent model: `README.md` (agent section, counts, FAQ), both
   `context_tree.json` files, `cascade-config.js`, `rules-profiles.json` (tiers `specialist`,
   domains `frontend`/`backend`), the 45 generation and design prompts that named `mais_cto` as
@@ -498,6 +501,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   formats, hooks and commands).
 
 ### Removed
+
+- Skills `mais-typescript`, `mais-tailwind-complete`, `mais-dispatching-parallel-agents` and
+  `mais-deepresearchmicro`. The first was a generic TypeScript tutorial; the second advertised
+  nine `/tw-*` commands that never existed; the third told the model to "run" scoring and retry
+  functions that were pseudo-code; the fourth forbade WebSearch in favour of a skill whose only
+  tool was WebSearch. What was specific to this repo moved to rules: two TypeScript lines in
+  `rules/security.md`, the parallel-dispatch criteria in `rules/behaviour.md` (which also names
+  the current agents), and a `quick` depth in `mais-deepresearch`. Migration: for a quick fact
+  use `/mais-deepresearch <topic> depth quick` or plain WebSearch; for Tailwind v4 migration use
+  the official `npx @tailwindcss/upgrade`.
 
 - MCP `mais_agent_lookup`: the `escalation` operation and its `from`/`to` arguments. The file it
   read (`escalation-matrix.json`) was deleted with the agent hierarchy, so it could only answer

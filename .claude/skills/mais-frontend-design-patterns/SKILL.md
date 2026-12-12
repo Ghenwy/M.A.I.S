@@ -388,9 +388,7 @@ All generated files: TypeScript strict, no `any`, JSDoc on exported public API.
 
 ## Related Skills
 
-- `mais-tailwind-complete` — CSS/Tailwind v4 migration, dark mode QA, token enforcement
 - `mais-design-system-intelligence` — Full WCAG audit and brandbook compliance review
-- `mais-typescript` — Advanced type system: generics, conditional types, mapped types
 
 ---
 
