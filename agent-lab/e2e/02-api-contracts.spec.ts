@@ -3,7 +3,7 @@ import { mockAllApis, mockEmptyRsiHistory } from './helpers/api-mocks';
 import { SEL } from './helpers/selectors';
 
 const VALID_GRADES = new Set(['S+', 'S', 'A', 'B', 'C', 'D', 'CR']);
-const VALID_TIERS = new Set(['CHL', 'MST', 'DIA', 'EMR']);
+const VALID_TIERS = new Set(['SPC', 'SKL', 'CHL', 'MST', 'DIA', 'EMR']);
 
 test.describe('02 - API contracts', () => {
   test.beforeEach(async ({ page }) => {

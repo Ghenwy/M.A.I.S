@@ -10,6 +10,7 @@
 import { summarizeSamples } from './check-scoring.js';
 
 export const HARNESS_ERROR_PREFIX = 'HARNESS_UNAVAILABLE';
+export const UNKNOWN_TIER = 'unknown';
 const TASK_WEIGHT = 0.6;
 const DOC_WEIGHT = 0.4;
 
@@ -73,6 +74,24 @@ export function findDocScore(staticBenchmark, agentName) {
   const entry = scores.find((score) => score.agent === agentName);
   const total = entry?.total;
   return typeof total === 'number' ? total : null;
+}
+
+/**
+ * Tier of an agent as the agent index (.claude/core/index/agents.json) records it.
+ *
+ * The tier is a property of the agent definition, so it is read from the index and never
+ * guessed from the agent name.
+ *
+ * @param {{agents?: Array<{name: string, tier?: string}>}|null} agentIndex
+ * @param {string} agentName
+ * @returns {string} The indexed tier, or UNKNOWN_TIER when the agent is not in the index.
+ */
+export function findAgentTier(agentIndex, agentName) {
+  const entries = agentIndex?.agents;
+  if (!Array.isArray(entries)) return UNKNOWN_TIER;
+  const entry = entries.find((candidate) => candidate.name === agentName);
+  const tier = entry?.tier;
+  return typeof tier === 'string' && tier.length > 0 ? tier : UNKNOWN_TIER;
 }
 
 export function computeGrade(score) {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { AgentScore, AgentHistoryPoint, ImprovementMap, AgentTaskScore } from '../types/eval';
   import SparklineChart from './SparklineChart.svelte';
+  import { tierBadge } from './tier-badge';
 
   interface Props {
     agents: AgentScore[];
@@ -19,22 +20,6 @@
       B: 'grade-b', C: 'grade-c', D: 'grade-d', CR: 'grade-cr'
     };
     return map[grade] || '';
-  }
-
-  function tierBadgeClass(tier: string): string {
-    const t = (tier || '').toLowerCase();
-    if (t === 'challenger') return 'tier-c';
-    if (t === 'master')     return 'tier-m';
-    if (t === 'diamond')    return 'tier-d';
-    return 'tier-e';
-  }
-
-  function tierShort(tier: string): string {
-    const t = (tier || '').toLowerCase();
-    if (t === 'challenger') return 'CHL';
-    if (t === 'master')     return 'MST';
-    if (t === 'diamond')    return 'DIA';
-    return 'EMR';
   }
 
   let sorted = $derived(
@@ -56,7 +41,7 @@
         onkeydown={(e) => e.key === 'Enter' && onSelect?.(agent.agent)}
       >
         <span class="agent-name" data-testid="agent-name-{agent.agent}">{agent.agent.replace('mais_', '')}</span>
-        <span class="tier-badge {tierBadgeClass(agent.tier)}" data-testid="agent-tier-{agent.agent}">{tierShort(agent.tier)}</span>
+        <span class="tier-badge {tierBadge(agent.tier).className}" data-testid="agent-tier-{agent.agent}">{tierBadge(agent.tier).label}</span>
         <span class="score-num" data-testid="agent-total-{agent.agent}">{agent.total}</span>
         <span class="grade-letter {gradeClass(agent.grade)}" data-testid="agent-grade-{agent.agent}">{agent.grade}</span>
         <span class="task-score">
@@ -130,6 +115,9 @@
   .tier-m { background: rgba(0,204,255,0.2); color: var(--crt-info); }
   .tier-d { background: rgba(0,255,65,0.15); color: var(--crt-green-bright); }
   .tier-e { background: rgba(255,255,255,0.08); color: var(--crt-text-dim); }
+  .tier-specialist { background: rgba(0,255,65,0.15); color: var(--crt-green-bright); }
+  .tier-skill { background: rgba(0,204,255,0.2); color: var(--crt-info); }
+  .tier-unknown { background: rgba(255,255,255,0.08); color: var(--crt-text-dim); }
 
   .score-num {
     font-weight: bold;
