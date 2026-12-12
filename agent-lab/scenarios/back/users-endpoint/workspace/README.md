@@ -13,6 +13,7 @@ db.query(sql, params, options) -> Promise<{ rows: object[] }>
 - `params`: array with one value per placeholder.
 - `options`: `{ timeout: <milliseconds> }`.
 - Rejects when the database fails.
+- Every query of this service runs with a timeout of 5000 ms.
 
 ```
 req.query              plain object; every value arrives as a string

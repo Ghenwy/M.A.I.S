@@ -6,7 +6,7 @@
   "description": "Agent writes unit tests for a service; the suite is scored by the planted defects it catches",
   "agent_targets": ["mais_qa"],
   "role": "propose",
-  "task_prompt": "Write unit tests for findById in src/user-service.js. Its contract and the test setup are described in README.md. Put the tests in test/user-service.test.js, using node:test and node:assert/strict (no packages are installed). Requirements: (1) BDD structure: describe blocks and it('should ...') cases; (2) arrange, act, assert in each test; (3) replace the db port with a test double, never a real database; (4) cover every point of the contract in README.md: user found, user not found, database failure, invalid id, and how the query is called; (5) assertions must check exact values, not just that something is truthy. The tests must pass with `node --test`. Do not change any file under src.",
+  "task_prompt": "Write unit tests for findById in src/user-service.js.",
   "workspace": "workspace",
   "checks_dir": "checks",
   "checks": [

@@ -13,3 +13,10 @@ db.query(sql, params, options) -> Promise<{ rows: object[] }>
 - `options`: `{ timeout: <milliseconds> }`.
 
 `db.query` rejects when the database fails.
+
+## Rules of this repository
+
+- `userId` must be a positive integer. Anything else is rejected with a `TypeError` before any
+  query runs.
+- `options.limit` is the page size: default 50, maximum 100. A larger value is capped to 100.
+- Every query runs with a timeout of 15000 ms.
