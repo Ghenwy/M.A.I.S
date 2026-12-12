@@ -351,22 +351,20 @@ function fakeDeps(overrides) {
     requireGHArg: value => {
       if (!value) throw new Error('missing argument');
     },
-    computeVitalityScore: async () => ({ score: 80, breakdown: { issues: 20 } }),
+    computeVitalityScore: async () => ({ score: 80, grade: 'B', dimensions: { issues: { score: 60, weight: 0.2 } } }),
     scoreToGrade: () => 'B',
-    compareBranches: async () => ({ aheadBy: 2, behindBy: 1, files: ['a', 'b', 'c'] }),
-    computeConflictRisk: () => 40,
+    compareBranches: async (owner, repo, base, head) => ({ base, head, filesChanged: 3, additions: 2, deletions: 1, fileList: [], conflictRisk: 40, riskLevel: 'MEDIUM' }),
     detectStack: () => 'nodejs',
     renderTemplate: (stack, type) => `yaml:${stack}:${type}`,
     generateReusableWorkflow: stack => `reusable:${stack}`,
     fetchIssueGraph: async () => ({ ascii: 'A -> B' }),
     verifyPlaybook: () => ({ valid: true, stepCount: 4 }),
     listPlaybooks: () => ['/x/github.md', '/x/gitlab.md'],
-    fetchMemoryReport: async () => ({ pulse: 'pulse text' }),
+    fetchMemoryReport: async () => ({ pulse: { period: 'last 7 days', totalCommits: 4, byType: { feat: 3, fix: 1 } }, totalCommits: 9, period: 'last 30 days' }),
     syncLabels: async () => ({ created: 1, updated: 2 }),
-    batchLabel: async (owner, repo, numbers) => ({ count: numbers.length }),
-    getLatestRelease: async () => ({ tag_name: 'v1', name: 'One', published_at: 'day', html_url: 'url' }),
+    getLatestRelease: async () => ({ tag: 'v1', name: 'One', body: '', published_at: 'day', html_url: 'url' }),
     updateReadmeRelease: () => ({ updated: true, newVersion: 'v1' }),
-    linkCommitToIssue: async () => ({ ok: true }),
+    linkCommitToIssue: async (owner, repo, sha, issue) => ({ linked: true, issueNumber: issue, commentUrl: 'url' }),
     parseRunnerOutput: () => ({ suite: 'runner' }),
     buildReport: suites => ({ suites }),
     toJUnit: () => '<testsuites/>',
@@ -410,7 +408,7 @@ async function runPhase2HandlerTests() {
   await runAsyncTest('should print the vitality score and its breakdown', async () => {
     const out = await runHandler('vitality', []);
     assert(out.includes('Vitality Score: 80/100 (B)'), `header missing: ${out}`);
-    assert(out.includes('  issues: 20'), `breakdown missing: ${out}`);
+    assert(out.includes('  issues: 60/100 (weight 0.2)'), `dimension missing: ${out}`);
   });
 
   await runAsyncTest('should print only JSON for vitality --json', async () => {
@@ -422,7 +420,8 @@ async function runPhase2HandlerTests() {
   await runAsyncTest('should print conflict risk and file count for compare', async () => {
     const out = await runHandler('compare', ['feature']);
     assert(out.includes('Branch Comparison: feature vs master'), `header missing: ${out}`);
-    assert(out.includes('Conflict risk: 40/100 | Ahead: 2 | Behind: 1'), `risk line missing: ${out}`);
+    assert(out.includes('Conflict risk: 40/100 (MEDIUM)'), `risk line missing: ${out}`);
+    assert(out.includes('Ahead: 2 | Behind: 1'), `ahead/behind missing: ${out}`);
     assert(out.includes('Files changed: 3'), `files line missing: ${out}`);
   });
 
@@ -451,14 +450,27 @@ async function runPhase2HandlerTests() {
 
   await runAsyncTest('should print the memory pulse', async () => {
     const out = await runHandler('memory', []);
-    assert(out.includes('pulse text'), `pulse missing: ${out}`);
+    assert(out.includes('Commits: 4 (9 in the last 30 days)'), `pulse missing: ${out}`);
+    assert(out.includes('  feat: 3'), `types missing: ${out}`);
   });
 
   await runAsyncTest('should report label sync and batch results', async () => {
     const sync = await runHandler('labels', ['sync']);
     assert(sync.includes('[OK] Labels synced: 1 created, 2 updated'), `sync missing: ${sync}`);
-    const batch = await runHandler('labels', ['batch', '1, 2,3', 'bug']);
+    const requests = [];
+    const githubRequest = async (endpoint, method, body) => {
+      requests.push({ endpoint, method, body });
+      return { data: {} };
+    };
+    const batch = await runHandler('labels', ['batch', '1, 2,3', 'bug'], { githubRequest });
     assert(batch.includes('[OK] Labelled 3 issue(s) with "bug"'), `batch missing: ${batch}`);
+    assertEqual(requests.length, 3, 'one request per listed issue');
+    assertEqual(requests[1].endpoint, '/repos/owner/repo/issues/2/labels', 'endpoint');
+    assertEqual(JSON.stringify(requests[1].body), '{"labels":["bug"]}', 'body');
+    const refused = [];
+    const refusing = async endpoint => refused.push(endpoint);
+    await runHandler('labels', ['batch', '1,x', 'bug'], { githubRequest: refusing });
+    assertEqual(refused.length, 0, 'no request when a number is invalid');
   });
 
   await runAsyncTest('should print the latest release and a missing one', async () => {
@@ -474,8 +486,9 @@ async function runPhase2HandlerTests() {
   await runAsyncTest('should report a commit link and its failure reason', async () => {
     const ok = await runHandler('commit-link', ['abcdef1234', '9']);
     assert(ok.includes('[OK] Commit abcdef1 linked to #9'), `OK missing: ${ok}`);
-    const bad = await runHandler('commit-link', ['abcdef1234', '9'], { linkCommitToIssue: async () => ({ ok: false, reason: 'closed' }) });
-    assert(bad.includes('[FAIL] closed'), `FAIL missing: ${bad}`);
+    const unlinked = async () => ({ linked: false, issueNumber: null, commentUrl: null });
+    const bad = await runHandler('commit-link', ['abcdef1234', '9'], { linkCommitToIssue: unlinked });
+    assert(bad.includes('[FAIL] No issue number'), `FAIL missing: ${bad}`);
   });
 
   await runAsyncTest('should print the test report as JSON or JUnit', async () => {
@@ -503,6 +516,8 @@ async function runPhase2HandlerTests() {
     assert(out.includes('Agent:      mais_backend'), `agent missing: ${out}`);
     assert(out.includes('Safety:     allowed'), `safety missing: ${out}`);
     assert(out.includes('Commented:  dry-run (skipped)'), `commented missing: ${out}`);
+    const blocked = await runHandler('pr-review', ['12'], { reviewPR: async () => ({ blocked: true }) });
+    assert(blocked.includes('[BLOCKED]'), `kill switch not reported: ${blocked}`);
   });
 }
 

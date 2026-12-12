@@ -29,11 +29,11 @@ async function ghCmdVitality(deps, args, owner, repo) {
     printJson(result);
     return;
   }
-  const grade = deps.scoreToGrade(result.score);
+  const grade = result.grade || deps.scoreToGrade(result.score);
   deps.ghHeader(`Vitality Score: ${result.score}/100 (${grade})`);
-  const breakdown = Object.entries(result.breakdown || {});
-  for (const [dim, val] of breakdown) {
-    console.log(`  ${dim}: ${val}`);
+  const dimensions = Object.entries(result.dimensions || {});
+  for (const [name, dimension] of dimensions) {
+    console.log(`  ${name}: ${dimension.score}/100 (weight ${dimension.weight})`);
   }
 }
 
@@ -42,15 +42,15 @@ async function ghCmdCompare(deps, args, owner, repo) {
   const base = args[1];
   const head = args[2] && args[2] !== '--json' ? args[2] : 'master';
   const result = await deps.compareBranches(owner, repo, base, head);
-  const risk = deps.computeConflictRisk(result);
   if (args.includes('--json')) {
-    printJson({ base, head, risk, ...result });
+    printJson(result);
     return;
   }
-  const files = result.files || [];
+  // compareBranches reports commits ahead as `additions` and commits behind as `deletions`.
   deps.ghHeader(`Branch Comparison: ${base} vs ${head}`);
-  console.log(`Conflict risk: ${risk}/100 | Ahead: ${result.aheadBy || 0} | Behind: ${result.behindBy || 0}`);
-  console.log(`Files changed: ${files.length}`);
+  console.log(`Conflict risk: ${result.conflictRisk}/100 (${result.riskLevel})`);
+  console.log(`Ahead: ${result.additions} | Behind: ${result.deletions}`);
+  console.log(`Files changed: ${result.filesChanged}`);
 }
 
 async function ghCmdWorkflowGen(deps, args) {
@@ -115,8 +115,33 @@ async function ghCmdMemory(deps, args, owner, repo) {
     printJson(result);
     return;
   }
+  const pulse = result.pulse;
   deps.ghHeader('Institutional Memory Pulse');
-  console.log(result.pulse || result.summary || '[No pulse generated]');
+  if (!pulse) {
+    console.log('[No pulse generated]');
+    return;
+  }
+  console.log(`Period:  ${pulse.period}`);
+  console.log(`Commits: ${pulse.totalCommits} (${result.totalCommits} in the ${result.period})`);
+  const byType = Object.entries(pulse.byType || {});
+  for (const [type, count] of byType) {
+    console.log(`  ${type}: ${count}`);
+  }
+}
+
+// label-manager's batchLabel labels every open issue, so the listed issues are labelled one by one here.
+async function labelIssues(deps, owner, repo, csv, label) {
+  const numbers = csv.split(',').map(n => n.trim());
+  const invalid = numbers.filter(n => !/^\d+$/.test(n));
+  if (invalid.length > 0) {
+    console.error(`[ERROR] Not an issue number: ${invalid.join(', ')}`);
+    return;
+  }
+  for (const number of numbers) {
+    const endpoint = `/repos/${owner}/${repo}/issues/${number}/labels`;
+    await deps.githubRequest(endpoint, 'POST', { labels: [label] });
+  }
+  console.log(`[OK] Labelled ${numbers.length} issue(s) with "${label}"`);
 }
 
 async function ghCmdLabels(deps, args, owner, repo) {
@@ -129,9 +154,7 @@ async function ghCmdLabels(deps, args, owner, repo) {
   if (subCmd === 'batch') {
     const hasBoth = args[2] && args[3];
     deps.requireGHArg(hasBoth ? args[2] : null, 'labels batch <issue-numbers-csv> <label>');
-    const numbers = args[2].split(',').map(n => n.trim());
-    const result = await deps.batchLabel(owner, repo, numbers, args[3]);
-    console.log(`[OK] Labelled ${result.count} issue(s) with "${args[3]}"`);
+    await labelIssues(deps, owner, repo, args[2], args[3]);
     return;
   }
   console.error('Usage: node github-actions.js labels <sync|batch> ...');
@@ -147,7 +170,7 @@ async function releaseLatest(deps, args, owner, repo) {
     console.log('[FAIL] No release found');
     return;
   }
-  deps.ghHeader(`Latest Release: ${rel.tag_name}`);
+  deps.ghHeader(`Latest Release: ${rel.tag}`);
   console.log(`Name:      ${rel.name}`);
   console.log(`Published: ${rel.published_at}`);
   console.log(`URL:       ${rel.html_url}`);
@@ -181,12 +204,12 @@ async function ghCmdCommitLink(deps, args, owner, repo) {
   const hasBoth = args[1] && args[2];
   deps.requireGHArg(hasBoth ? args[1] : null, 'commit-link <commit-sha> <issue-number>');
   const result = await deps.linkCommitToIssue(owner, repo, args[1], args[2]);
-  if (result.ok) {
+  if (result.linked) {
     const shortSha = args[1].slice(0, 7);
-    console.log(`[OK] Commit ${shortSha} linked to #${args[2]}`);
+    console.log(`[OK] Commit ${shortSha} linked to #${result.issueNumber}`);
     return;
   }
-  console.log(`[FAIL] ${result.reason}`);
+  console.log('[FAIL] No issue number to link the commit to');
 }
 
 async function ghCmdTestReport(deps, args) {
@@ -261,6 +284,10 @@ async function ghCmdPrReview(deps, args, owner, repo) {
   const result = await deps.reviewPR(owner, repo, prNumber, { dryRun });
   if (args.includes('--json')) {
     printJson(result);
+    return;
+  }
+  if (result.blocked) {
+    console.log('[BLOCKED] GitHub agents are disabled (kill switch)');
     return;
   }
   const domains = (result.domains || []).join(', ') || 'none detected';
