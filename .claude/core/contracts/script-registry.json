@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T17:07:23.438Z",
-  "checksum": "09e40c4ad41ce52bac2aebce78c8f06887a4644486644c66ce26ddf48ea90f4a",
+  "generated_at": "2026-12-12T17:15:13.030Z",
+  "checksum": "a60feadbd9f65c621449ce717da1335dcc10245d183807b20ae9695fca8212ab",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T17:07:23.431Z",
+    "updated_at": "2026-12-12T17:15:13.021Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1376,34 +1376,6 @@
         "age_days": 2
       },
       {
-        "path": ".claude/core/scripts/hardening/agent-benchmark-runner.js",
-        "owner": "mais_tech_excell",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "operational",
-        "public_contract": true,
-        "consumers": [
-          ".claude/core/scripts/hardening/grade-report-bridge.js",
-          ".claude/skills/mais-agent-studio/SKILL.md"
-        ],
-        "tests": [
-          ".claude/core/test/hardening/agent-benchmark-runner.test.js",
-          ".claude/core/test/hardening/benchmark-integration.test.js"
-        ],
-        "implementation_status": "stub",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [
-          ".claude/skills/mais-agent-studio/SKILL.md"
-        ],
-        "imported_by": [
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
-        ],
-        "age_days": 274
-      },
-      {
         "path": ".claude/core/scripts/hardening/agent-eval-autopilot.js",
         "owner": "mais_tech_excell",
         "status": "ORPHAN",
@@ -1413,9 +1385,7 @@
         "consumers": [
           ".claude/agents/CLAUDE.md",
           ".claude/rules/develop_basics.md",
-          ".claude/skills/mais-agent-studio/SKILL.md",
-          ".claude/skills/mais-agent-studio/references/format-migration-map.md",
-          ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
+          ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/agents/agent-eval-benchmark.test.js",
@@ -1429,9 +1399,7 @@
         "direct_references": [
           ".claude/agents/CLAUDE.md",
           ".claude/rules/develop_basics.md",
-          ".claude/skills/mais-agent-studio/SKILL.md",
-          ".claude/skills/mais-agent-studio/references/format-migration-map.md",
-          ".claude/skills/mais-agent-studiov2/references/format-migration-map.md"
+          ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 0
@@ -1445,7 +1413,8 @@
         "public_contract": true,
         "consumers": [
           ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
-          ".claude/core/scripts/hardening/agent-eval-lib.js"
+          ".claude/core/scripts/hardening/agent-eval-lib.js",
+          ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "tests": [],
         "implementation_status": "implemented",
@@ -1453,7 +1422,9 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-agent-studio/SKILL.md"
+        ],
         "imported_by": [
           ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
           ".claude/core/scripts/hardening/agent-eval-lib.js"
@@ -1490,17 +1461,11 @@
         "surface": "operational",
         "public_contract": true,
         "consumers": [
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
-          ".claude/core/scripts/hardening/agent-eval-autopilot.js",
-          ".claude/core/scripts/hardening/agent-grader.js",
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
+          ".claude/core/scripts/hardening/agent-eval-autopilot.js"
         ],
         "tests": [
           ".claude/core/test/agents/agent-eval-benchmark.test.js",
-          ".claude/core/test/agents/agent-v2-structure.test.js",
-          ".claude/core/test/hardening/agent-benchmark-runner.test.js",
-          ".claude/core/test/hardening/benchmark-integration.test.js",
-          ".claude/core/test/hardening/tier-detection.test.js"
+          ".claude/core/test/agents/agent-v2-structure.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -1509,38 +1474,9 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
-          ".claude/core/scripts/hardening/agent-eval-autopilot.js",
-          ".claude/core/scripts/hardening/agent-grader.js",
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
+          ".claude/core/scripts/hardening/agent-eval-autopilot.js"
         ],
         "age_days": 0
-      },
-      {
-        "path": ".claude/core/scripts/hardening/agent-grader.js",
-        "owner": "mais_tech_excell",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "operational",
-        "public_contract": true,
-        "consumers": [
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
-        ],
-        "tests": [
-          ".claude/core/test/hardening/agent-grader.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
-          ".claude/core/scripts/hardening/grade-report-bridge.js"
-        ],
-        "age_days": 274
       },
       {
         "path": ".claude/core/scripts/hardening/drift-detector.js",
@@ -1630,30 +1566,6 @@
         ],
         "imported_by": [],
         "age_days": 0
-      },
-      {
-        "path": ".claude/core/scripts/hardening/grade-report-bridge.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": true,
-        "consumers": [
-          ".claude/skills/mais-agent-studio/SKILL.md"
-        ],
-        "tests": [
-          ".claude/core/test/hardening/grade-report-bridge.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [
-          ".claude/skills/mais-agent-studio/SKILL.md"
-        ],
-        "imported_by": [],
-        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-health-checks.js",
@@ -4404,7 +4316,6 @@
           ".claude/core/scripts/executor/tui-dashboard.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
@@ -4471,7 +4382,6 @@
           ".claude/core/scripts/executor/tui-dashboard.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/learning/pattern-extractor.js",
@@ -4569,7 +4479,6 @@
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/build/agent-indexer.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
@@ -4587,7 +4496,6 @@
         ],
         "imported_by": [
           ".claude/core/scripts/build/agent-indexer.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
@@ -4816,7 +4724,6 @@
           ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
@@ -4874,7 +4781,6 @@
           ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
-          ".claude/core/scripts/hardening/agent-benchmark-runner.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
           ".claude/core/scripts/planning/complexity-analyzer.js",

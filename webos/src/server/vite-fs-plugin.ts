@@ -35,7 +35,6 @@ import {
   handleFsStat,
 } from './capabilities/filesystem-read/router';
 import { createFilesystemWriteHandlers } from './capabilities/filesystem-write/router';
-import { handleAgentStudioSummary } from './capabilities/agent-studio/router';
 import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router';
 import { handleSessionIntelligence } from './capabilities/sessions/router';
 import { createShellExecHandler } from './capabilities/shell-exec/router';
@@ -89,45 +88,6 @@ function createOptionalJwtMiddleware() {
 // Module-level evaluation would throw during `pnpm run build` (NODE_ENV=production,
 // no JWT_SECRET) because the build process imports this module without starting a server.
 let jwtMiddleware: ReturnType<typeof createOptionalJwtMiddleware> = null;
-
-function handleAgentEvalSummary(maisRoot: string) {
-  return async (ctx: Parameters<RouteHandler>[0]) => {
-    const dir = path.join(maisRoot, '.claude/Framework/reports/agent-eval');
-    let files: string[];
-    try {
-      files = fs.readdirSync(dir);
-    } catch {
-      sendJSON(ctx.res, { ok: true, generated: new Date().toISOString(), agents: [] });
-      return;
-    }
-    // Match canonical reports: agent-name-YYYY-MM-DDTHH-MM-SS.json (no Z suffix)
-    const FILE_RE = /^(.+)-(\d{4}-\d{2}-\d{2}T[\d-]+)\.json$/;
-    const latestPerAgent = new Map<string, string>();
-    for (const file of files) {
-      const m = file.match(FILE_RE);
-      if (!m) continue;
-      const [, agentName, ts] = m;
-      const prev = latestPerAgent.get(agentName);
-      if (!prev || ts > prev.split('|')[1]) latestPerAgent.set(agentName, `${file}|${ts}`);
-    }
-    const agents: object[] = [];
-    for (const entry of latestPerAgent.values()) {
-      const file = entry.split('|')[0];
-      try {
-        const raw = fs.readFileSync(path.join(dir, file), 'utf8');
-        const r = JSON.parse(raw) as Record<string, unknown>;
-        if (!r.final_score) continue;
-        agents.push({
-          agent: r.agent_name, tier: r.agent_tier ?? 'unknown', domain: r.domain ?? 'unknown',
-          p1: r.phase1_score ?? 0, p2: r.phase2_score ?? 0, p3: r.phase3_score ?? 0,
-          final: r.final_score, grade: r.grade ?? 'CR',
-        });
-      } catch { /* skip malformed */ }
-    }
-    (agents as { final: number }[]).sort((a, b) => b.final - a.final);
-    sendJSON(ctx.res, { ok: true, generated: new Date().toISOString(), agents });
-  };
-}
 
 /**
  * Security headers middleware (WEBOS-FIND-003).
@@ -239,7 +199,6 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/archive-stale', handlePlanArchiveStale],
   ['/api/plan/delete', handlePlanDelete],
   ['/api/plan/executor-status', handleExecutorStatus],
-  ['/api/agent-studio/summary', handleAgentStudioSummary],
   ['/api/users', handleCreateUser],
   ['/api/zai/messages', handleZaiMessages],
   ['/api/zai/health', handleZaiHealth],
@@ -247,8 +206,6 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/anthropic/messages', handleAnthropicMessages],
   ['/api/anthropic/health', handleAnthropicHealth],
 ]);
-
-let agentEvalSummaryHandler: ReturnType<typeof handleAgentEvalSummary> | null = null;
 
 export function viteFilesystemPlugin(): Plugin {
   const maisRoot = path.resolve('..');
@@ -264,7 +221,6 @@ export function viteFilesystemPlugin(): Plugin {
     configureServer(server) {
       // C-01: Initialize JWT middleware here (server context only, not during build).
       jwtMiddleware = createOptionalJwtMiddleware();
-      agentEvalSummaryHandler = handleAgentEvalSummary(maisRoot);
 
       // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown
       registerHttpServer(server.httpServer);
@@ -354,15 +310,6 @@ export function viteFilesystemPlugin(): Plugin {
               return;
             }
           }
-        }
-
-        if (url.pathname === '/api/agent-eval/summary' && agentEvalSummaryHandler) {
-          try { await agentEvalSummaryHandler(ctx); } catch (e) {
-            // F-007: never leak internal error details to client (A09 logging)
-            console.error('[FS-API] /api/agent-eval/summary error:', e);
-            sendJSON(res, { error: 'Internal server error' }, 500);
-          }
-          return;
         }
 
         const handler = routes.get(url.pathname);

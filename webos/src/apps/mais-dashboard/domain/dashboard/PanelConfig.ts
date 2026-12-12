@@ -48,7 +48,7 @@ export function getPanelIdsForTab(activePanel: string): string[] {
     'agents': ['agents-roster', 'agents-insights', 'agents-activity'],
     'plans': ['plans-analytics'],
     'intelligence': ['intel-engine', 'intel-remediation', 'intel-session', 'intel-report'],
-    'quality': ['quality-cleancode', 'quality-benchmark', 'quality-studio'],
+    'quality': ['quality-cleancode'],
     'tools': ['tools-terminal', 'tools-telegram', 'tools-alerts'],
     'github': ['github-panel'],
   };

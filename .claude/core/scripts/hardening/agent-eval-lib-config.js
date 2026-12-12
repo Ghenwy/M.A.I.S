@@ -71,22 +71,6 @@ const CLASSIFICATION_THRESHOLDS = { ENTERPRISE: 90, PROFESSIONAL: 75 };
 // total under the critical threshold of 70 whatever the rest scores.
 const BLOCKED_TOTAL_CAP = 69;
 
-// Behavioural benchmark (agent-grader.js, agent-benchmark-runner.js, grade-report-bridge.js).
-// Not used by the static evaluation.
-const PHASE3_WEIGHTS = {
-  emerald:    { BF: 0.25, SD: 0.25, TE: 0.15, TX: 0.10, OQ: 0.15, EH: 0.05, AP: 0.05, DQ: 0, RA: 0, CO: 0 },
-  diamond:    { BF: 0.25, SD: 0.20, TE: 0.10, TX: 0,    OQ: 0.25, EH: 0.10, AP: 0.10, DQ: 0, RA: 0, CO: 0 },
-  master:     { BF: 0.15, SD: 0.20, TE: 0.05, TX: 0,    OQ: 0.15, EH: 0.05, AP: 0.10, DQ: 0.25, RA: 0.05, CO: 0 },
-  challenger: { BF: 0.10, SD: 0.15, TE: 0,    TX: 0,    OQ: 0.10, EH: 0.05, AP: 0.10, DQ: 0.20, RA: 0.15, CO: 0.15 }
-};
-const ALL_PHASE3_DIMENSIONS = ['BF', 'SD', 'TE', 'TX', 'OQ', 'EH', 'AP', 'DQ', 'RA', 'CO'];
-const TIER_ACTIVE_DIMENSIONS = {
-  emerald:    ['BF', 'SD', 'TE', 'TX', 'OQ', 'EH', 'AP'],
-  diamond:    ['BF', 'SD', 'TE', 'OQ', 'EH', 'AP'],
-  master:     ['BF', 'SD', 'TE', 'OQ', 'EH', 'AP', 'DQ', 'RA'],
-  challenger: ['BF', 'SD', 'OQ', 'EH', 'AP', 'DQ', 'RA', 'CO']
-};
-
 module.exports = {
   REQUIRED_FM_FIELDS,
   SUPPORTED_FM_FIELDS,
@@ -108,8 +92,5 @@ module.exports = {
   SCORING_WEIGHTS,
   GRADE_THRESHOLDS,
   CLASSIFICATION_THRESHOLDS,
-  BLOCKED_TOTAL_CAP,
-  PHASE3_WEIGHTS,
-  ALL_PHASE3_DIMENSIONS,
-  TIER_ACTIVE_DIMENSIONS
+  BLOCKED_TOTAL_CAP
 };

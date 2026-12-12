@@ -276,7 +276,7 @@ describe('PanelConfig', () => {
       const result = getPanelIdsForTab('quality');
 
       // Assert
-      expect(result).toEqual(['quality-cleancode', 'quality-benchmark', 'quality-studio']);
+      expect(result).toEqual(['quality-cleancode']);
     });
 
     it('should return tools panel IDs for tools tab', () => {
