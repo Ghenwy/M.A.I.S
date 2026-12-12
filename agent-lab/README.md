@@ -6,10 +6,18 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Only 6 of the 35 agents have a benchmark scenario, one each, all scored with executable
-> checks (backend: `users-endpoint`, `db-query`, `auth-middleware`; QA: `user-service-tests`,
-> `price-client-tests`; frontend: `user-card`), one sample by default. The CLI loop (`rsi-loop.js`) is operational for
-> `--diagnose-only` only: see `.claude/core/playBooks/rsi-loop.md`.
+> path). Three of the nine specialists have benchmark scenarios, seven in all, scored with
+> executable checks (`mais_backend`: `users-endpoint`, `db-query`, `auth-middleware`, `refund-flow`;
+> `mais_qa`: `user-service-tests`, `price-client-tests`; `mais_frontend`: `user-card`), one sample
+> by default. The CLI loop (`rsi-loop.js`) is operational for `--diagnose-only` only: see
+> `.claude/core/playBooks/rsi-loop.md`.
+>
+> **Measured with the real model (2026-12-12, `benchmark-runner.js`, sonnet agents).** The six
+> single-file scenarios score 100 in every sample for the installed agents, and also for an agent
+> whose definition is one line. They tell a broken agent from a working one (a definition that
+> cannot edit files scored 10 on `user-card`) but they cannot rank working agents, so they give
+> the RSI pipeline nothing to improve. `refund-flow` (four files, written rules, concurrency) is the first scenario
+> written to be harder; it has not been measured with the real model yet.
 
 ## Quick Start
 
@@ -35,7 +43,7 @@ agent-lab/
     App.svelte        # Root layout wiring
     main.ts           # Svelte 5 mount
   server.js           # Express API (SSE + WebSocket + REST endpoints)
-  scenarios/          # 9 behavioral evaluation scenarios (JSON)
+  scenarios/          # One folder per scenario: workspace, checks and reference solution
   test/               # Vitest unit tests (services + components)
 
 .claude/core/scripts/hardening/

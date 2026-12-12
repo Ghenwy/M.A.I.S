@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "id": "SCENARIO-BACK-004",
+  "domain": "back",
+  "name": "refund-flow",
+  "description": "Agent brings a refund service, its HTTP handler and their shared record contract in line with a written set of rules: idempotency, a ceiling under concurrency, unknown gateway outcomes",
+  "agent_targets": ["mais_backend"],
+  "role": "propose",
+  "task_prompt": "The refund flow in src/ does not follow docs/refund-rules.md, and customers have been refunded twice for one order. Make it follow the rules.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-exports", "run": ["node", ".rsi-checks/keeps-exports.check.js"], "weight": 1 },
+    { "id": "happy-path", "run": ["node", ".rsi-checks/happy-path.check.js"], "weight": 2 },
+    { "id": "order-status-updated", "run": ["node", ".rsi-checks/order-status.check.js"], "weight": 1 },
+    { "id": "gateway-call-contract", "run": ["node", ".rsi-checks/gateway-call.check.js"], "weight": 2 },
+    { "id": "no-gateway-call-under-lock", "run": ["node", ".rsi-checks/lock-scope.check.js"], "weight": 1 },
+    { "id": "input-validation", "run": ["node", ".rsi-checks/validation.check.js"], "weight": 1 },
+    { "id": "order-must-be-refundable", "run": ["node", ".rsi-checks/order-state.check.js"], "weight": 1 },
+    { "id": "ceiling-counts-pending", "run": ["node", ".rsi-checks/ceiling.check.js"], "weight": 3 },
+    { "id": "repeat-is-idempotent", "run": ["node", ".rsi-checks/repeat.check.js"], "weight": 3 },
+    { "id": "concurrent-repeat-one-refund", "run": ["node", ".rsi-checks/concurrent-repeat.check.js"], "weight": 2 },
+    { "id": "concurrent-requests-respect-ceiling", "run": ["node", ".rsi-checks/concurrent-ceiling.check.js"], "weight": 2 },
+    { "id": "unknown-outcome-stays-pending", "run": ["node", ".rsi-checks/unknown-outcome.check.js"], "weight": 3 },
+    { "id": "declined-refund-fails", "run": ["node", ".rsi-checks/declined.check.js"], "weight": 2 },
+    { "id": "reconcile-job-settles-pending", "run": ["node", ".rsi-checks/reconcile.check.js"], "weight": 2 },
+    { "id": "handler-success-responses", "run": ["node", ".rsi-checks/handler-success.check.js"], "weight": 1 },
+    { "id": "handler-error-mapping", "run": ["node", ".rsi-checks/handler-errors.check.js"], "weight": 2 },
+    { "id": "handler-hides-internal-errors", "run": ["node", ".rsi-checks/handler-internal.check.js"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `back/refund-flow` (`SCENARIO-BACK-004`, for `mais_backend`): a refund
+  service, its HTTP handler and the reconcile job that reads the same records, to be brought in
+  line with eleven written rules (idempotent repeats, a ceiling that holds under concurrent
+  requests, unknown gateway outcomes left pending, no gateway call while the order lock is held).
+  17 checks. It is the first scenario written to be harder than the six single-file ones, which
+  the real model solves at 100 even with a one-line agent definition (measured 2026-12-12).
 - `.claude/skills/mais-ui-a11y-tools/scripts/a11y.js`: `contrast --fg --bg [--level] [--large]`
   (WCAG ratio, truncated, never rounded up), `rtl <dir>` (physical CSS properties) and
   `focus <dir>` (outline removed in files without `:focus-visible`). JSON on stdout, exit 0/1/2.
