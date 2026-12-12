@@ -17,7 +17,7 @@ const serverCoverage = {
 };
 
 export default defineConfig({
-  plugins: [svelte({ hot: false })],
+  plugins: [svelte()],
   resolve: {
     alias: {
       '@wm': resolve(__dirname, 'src/wm'),
