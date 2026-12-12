@@ -246,8 +246,8 @@ if (skillsWithSecondary > 0) {
 // Test 17: Verify specific core skills exist
 
 const coreSkills = [
-  'mais-frontend-design-patterns',
-  'mais-backend-mastery',
+  'mais-design-system-intelligence',
+  'mais-prod-ready',
   'mais-deepresearch'
 ];
 

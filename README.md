@@ -247,7 +247,7 @@ claude
 /mais_start
 
 # 5. Invoke a skill or command
-/mais-backend-mastery
+/mais-prod-ready
 /mais_prd_gen
 
 # Done. Start building.
@@ -289,15 +289,8 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-frontend-design-patterns` | React/Next.js App Router, hooks, state management, a11y |
-| `mais-design-system-intelligence` | Brandbook compliance, design token audits, visual QA |
+| `mais-design-system-intelligence` | Build or review UI against the brandbook: domain and mode, tokens, typography, states |
 | `mais-ui-a11y-tools` | Script-based checks: WCAG contrast ratio, physical CSS properties (RTL), removed focus outline |
-
-### Backend & Languages
-
-| Skill | What It Does |
-|-------|--------------|
-| `mais-backend-mastery` | Scalable APIs, auth, caching, databases, microservices, OWASP 2025 |
 
 ### Architecture & Quality
 
@@ -333,7 +326,7 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-security-tools` | Secrets in tree and history, dependency audit, HTTP headers, file permissions, forbidden patterns |
-| `mais-ops-reliability` | SRE, SLO/SLI, incident response, rollback validation |
+| `mais-ops-reliability` | OK / AT_RISK / CRITICAL decision for a release or an incident: repo gates, rollback evidence, runbook |
 | `mais-playwright` | Browser-test conventions: Playwright MCP vs project E2E suite, evidence naming and path |
 
 ### RAG

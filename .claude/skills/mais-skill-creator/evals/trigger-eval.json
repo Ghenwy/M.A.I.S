@@ -16,7 +16,7 @@
     "should_trigger": true
   },
   {
-    "query": "Improve the mais-backend-mastery skill: add missing trigger keywords for gRPC and message queues, and tighten the false-positive boundary with mais-ops-reliability",
+    "query": "Improve the mais-ops-reliability skill: its description triggers on generic SRE questions, tighten the false-positive boundary with mais-prod-ready",
     "should_trigger": true
   },
   {

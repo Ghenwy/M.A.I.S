@@ -81,6 +81,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-design-system-intelligence` rewritten (435 lines to about 65): it reads tokens from
+  `.claude/core/brandBook/tokens.json` instead of carrying a hand-copied scale that no longer
+  matched it (and whose semantic colours failed the 4.5:1 contrast the skill itself required),
+  covers both building and reviewing UI, and delegates contrast to `mais-ui-a11y-tools`.
+- `mais-ops-reliability` rewritten (566 lines to about 60): two modes, `release` (runs
+  `framework-health.js` and `release-gate.js`, asks for evidence of a tested rollback) and
+  `incident` (severity, runbook from `docs/runbooks/`, timeline). The JavaScript "engines"
+  pasted in the markdown, the `/ops-*` commands that never existed and the gates that needed
+  production telemetry are gone; without measured data the skill writes `NOT MEASURED`.
 - Four skills that described tools which did not exist were rewritten around commands that run.
   `mais-security-tools` (295 lines to about 100): secrets in tree and history, dependency audit,
   HTTP headers, file permissions and forbidden patterns, each with its command and an
@@ -529,6 +538,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Skills `mais-backend-mastery` and `mais-frontend-design-patterns`. Both were generic textbook
+  material (Express, pg, React and Next.js snippets, several of them wrong) for stacks this
+  repository does not use, and they contradicted the rule files: the frontend one allowed the
+  Inter typeface, which the brandbook forbids, and used different complexity and bundle limits.
+  The normative part already lives in `.claude/rules/backend.md`, `security.md` and
+  `frontend.md`; the brandbook contract moves to `mais-design-system-intelligence`.
 - `senior-architect/scripts/` (three Python files built from one empty template that always
   reported success) and `senior-architect/references/` (three skeleton documents), plus
   `mais-playwright/REFERENCES.md` (815 lines nobody linked to).

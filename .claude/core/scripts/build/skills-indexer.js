@@ -80,16 +80,14 @@ const CATEGORIES = {
 
 // Manual overrides for skills that need explicit categorization
 const MANUAL_OVERRIDES = {
-  'mais-frontend-design-patterns': { primary: 'frontend', secondary: null },
   'mais-shadcn-compact': { primary: 'frontend', secondary: null },
   'mais-frontend-slides': { primary: 'frontend', secondary: null },
-  'mais-backend-mastery': { primary: 'backend', secondary: null },
   'senior-backend': { primary: 'backend', secondary: null },
   'mais-python': { primary: 'languages', secondary: null },
   'mais-java': { primary: 'languages', secondary: null },
   'mais-js': { primary: 'languages', secondary: null },
   'senior-architect': { primary: 'architecture', secondary: null },
-  'mais-design-system-intelligence': { primary: 'architecture', secondary: 'frontend' },
+  'mais-design-system-intelligence': { primary: 'frontend', secondary: null },
   'mais-docs': { primary: 'automation', secondary: null },
   'mais-telegram': { primary: 'automation', secondary: null },
   'mais_token_audit': { primary: 'automation', secondary: null },

@@ -4,7 +4,7 @@
     "should_trigger": true
   },
   {
-    "query": "Review the design tokens defined in webos/src/styles/tokens.css -- check that the color palette supports both light and dark themes with sufficient contrast ratios per WCAG 2.1 AA",
+    "query": "Review the design tokens defined in webos/src/tokens/tokens.css -- check that the color palette supports both light and dark themes with sufficient contrast ratios per WCAG 2.1 AA",
     "should_trigger": true
   },
   {

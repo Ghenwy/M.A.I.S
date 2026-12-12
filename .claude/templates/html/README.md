@@ -363,7 +363,7 @@ Examples:
 cp dashboards/executive-overview.html /your/project/
 
 # Use with MAIS+ skills
-/mais-frontend-design-patterns --template=dashboards/executive-overview
+/mais-design-system-intelligence build dashboards/executive-overview.html
 ```
 
 ---

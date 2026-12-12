@@ -35,7 +35,7 @@
   // Fixture data derived from DS-06 skills.json
   const FIXTURE_SKILLS: SkillUsage[] = [
     { name: 'mais-git-sync',          count: 45, color: 'var(--mais-green)' },
-    { name: 'mais-frontend-design-patterns', count: 32, color: 'var(--mais-cyan)' },
+    { name: 'mais-design-system-intelligence', count: 32, color: 'var(--mais-cyan)' },
     { name: 'mais-learn',             count: 28, color: 'var(--mais-sky)' },
     { name: 'mais-cleancode-enforcement', count: 21, color: 'var(--mais-lime)' },
     { name: 'mais-deepresearch',      count: 18, color: 'var(--mais-green)' },
