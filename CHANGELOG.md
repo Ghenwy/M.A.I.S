@@ -523,6 +523,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `.claude/core/data/dbz_words.json` had no other caller and are removed with it. Run history
   under `.claude/Framework/commands/mais_plan_mode/` is no longer read by anything.
 - `.claude/commands/README.md`, a duplicate of `.claude/commands/CLAUDE.md`.
+- `context/compressor.js` and the `mws.js --compress` option. The compressor read the memory files
+  without their versioned envelope, so it saw no entries and did nothing; made to work, it would
+  have summarized the newest entries instead of the oldest. Memory size is bounded by the writers'
+  own compaction. `mws.js --status` no longer shows compression stats, and the `mais-context`
+  skill no longer documents `compress`.
 - `.claude/CHANGELOG.md` (a generated copy of this file) and the pre-push hook installers
   `changelog/install-hook.js` and `changelog/install-pre-push-hook.js`, which committed a
   generated changelog automatically.

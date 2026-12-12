@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T19:24:57.295Z",
+  "generated": "2026-12-12T10:09:44.306Z",
   "version": "1.0.0",
   "totalSkills": 43,
   "summary": {
@@ -620,7 +620,7 @@
       "name": "mais-context",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compresion, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
+      "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
       "purpose": "Mantenimiento de los ficheros de memoria MAIS+ (",
       "useCases": [],
       "capabilities": [],

@@ -156,7 +156,7 @@ The Agent Lab pipeline needs a `claude` CLI that is installed and signed in (`CL
 
 ### Memory Pipeline — Accumulated Operational Experience
 
-Three-tier persistent memory with TF-IDF semantic search, a sliding-window compressor, and an autolearning pipeline that decides autonomously what deserves to be remembered.
+Three-tier persistent memory with TF-IDF search, FIFO compaction to long-term archives, and an autolearning pipeline that decides autonomously what deserves to be remembered.
 
 | Tier | Store | Format | Retention |
 |------|-------|--------|-----------|
@@ -330,7 +330,7 @@ claude
 | `mais-agent-studio` | Standard agent creation, correction, migration, benchmarking |
 | `mais-skill-creator` | Skill lifecycle — create, improve, audit, benchmark |
 | `mais-learn` | Session learning extraction, persist to 3-tier memory |
-| `mais-context` | Context and memory management (MWS, compressor, TF-IDF, incremental updater) |
+| `mais-context` | Context and memory management (MWS, TF-IDF search, incremental updater) |
 
 ### Security & Ops
 
@@ -467,7 +467,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 │   ├── scopeMatrix/     # Project scope (PoC -> Enterprise)
 │   ├── scripts/
 │   │   ├── hardening/   # RSI Loop, agent eval, framework health, release gate
-│   │   ├── context/     # TF-IDF search, compressor, incremental updater
+│   │   ├── context/     # TF-IDF search
 │   │   ├── preflight/   # Memory Warmup Service (MWS)
 │   │   ├── output-filter/ # 9-stage token compression pipeline
 │   │   └── notifications/ # Telegram SDK bridge, session handoff
