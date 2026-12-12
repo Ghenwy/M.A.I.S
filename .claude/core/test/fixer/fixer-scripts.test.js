@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-const { execSync } = require('child_process');
+const { execSync, spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -409,6 +409,85 @@ function testFindingsFilter() {
     }
     if (result.counts.critical !== 1) {
       throw new Error(`Expected counts.critical=1, got ${result.counts.critical}`);
+    }
+  });
+
+  // --- CLI dispatch contract (exit codes, error codes per command) ---
+
+  function runFilterWithStatus(cliArgs) {
+    const scriptPath = path.join(SCRIPTS_DIR, 'findings-filter.js');
+    const spawned = spawnSync('node', [scriptPath, ...cliArgs], {
+      encoding: 'utf8',
+      cwd: PROJECT_ROOT
+    });
+    return spawned;
+  }
+
+  function assertFailure(cliArgs, expectedError, expectedMessage) {
+    const spawned = runFilterWithStatus(cliArgs);
+    const result = parseJsonOutput(spawned.stdout.trim());
+    if (spawned.status !== 1) {
+      throw new Error(`Expected exit 1, got ${spawned.status}`);
+    }
+    if (result.success !== false || result.error !== expectedError) {
+      throw new Error(`Expected ${expectedError}, got ${result.error}`);
+    }
+    if (result.message !== expectedMessage) {
+      throw new Error(`Unexpected message: ${result.message}`);
+    }
+  }
+
+  test('[cli] missing path message names the command', () => {
+    assertFailure(['--process'], 'MISSING_PATH', '--path required for process');
+    assertFailure(['--count'], 'MISSING_PATH', '--path required for count');
+    assertFailure(['--sort'], 'MISSING_PATH', '--path required for sort');
+  });
+
+  test('[cli] non-existent report is REPORT-NOT-FOUND for every command', () => {
+    const missing = '/nonexistent/report.json';
+    const expectedMessage = `Report file not found: ${missing}`;
+    assertFailure(['--process', '--path', missing], 'REPORT-NOT-FOUND', expectedMessage);
+    assertFailure(['--count', '--path', missing], 'REPORT-NOT-FOUND', expectedMessage);
+    assertFailure(['--sort', '--path', missing], 'REPORT-NOT-FOUND', expectedMessage);
+  });
+
+  test('[cli] no command is INVALID_COMMAND with exit 1', () => {
+    assertFailure([], 'INVALID_COMMAND', 'Use --help for usage information');
+  });
+
+  test('[cli] invalid priority is INVALID_PRIORITY with exit 1', () => {
+    const tmpPath = getTempFile('cli-priority.json');
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [] }));
+    assertFailure(
+      ['--process', '--path', tmpPath, '--priority', 'P9'],
+      'INVALID_PRIORITY',
+      '--priority must be P0, P1, P2 or P3 (got P9)'
+    );
+  });
+
+  test('[cli] unreadable report maps to REPORT-VALIDATION-FAILED for sort', () => {
+    const tmpPath = getTempFile('cli-null-report.json');
+    fs.writeFileSync(tmpPath, 'null');
+    const spawned = runFilterWithStatus(['--sort', '--path', tmpPath]);
+    const result = parseJsonOutput(spawned.stdout.trim());
+    if (spawned.status !== 1 || result.error !== 'REPORT-VALIDATION-FAILED') {
+      throw new Error(`Expected REPORT-VALIDATION-FAILED exit 1, got ${result.error} / ${spawned.status}`);
+    }
+  });
+
+  test('[cli] successful commands exit 0 and --help exits 0', () => {
+    const tmpPath = getTempFile('cli-ok.json');
+    fs.writeFileSync(tmpPath, JSON.stringify({ findings: [{ severity: 'low', id: 'F-1' }] }));
+    const processed = runFilterWithStatus(['--process', '--path', tmpPath]);
+    const counted = runFilterWithStatus(['--count', '--path', tmpPath]);
+    const sorted = runFilterWithStatus(['--sort', '--path', tmpPath]);
+    const helped = runFilterWithStatus(['--help']);
+    if (processed.status !== 0 || counted.status !== 0 || sorted.status !== 0 || helped.status !== 0) {
+      throw new Error('Expected exit 0 for successful commands and --help');
+    }
+    const processedResult = parseJsonOutput(processed.stdout.trim());
+    if (processedResult.findings.length !== 1) {
+      throw new Error('Expected 1 finding from --process');
     }
   });
 }

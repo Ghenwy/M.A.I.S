@@ -484,6 +484,140 @@ Examples:
 }
 
 /**
+ * Handlers return { result, exitCode }; exitCode defaults to 0.
+ */
+function runPreflight() {
+  const result = preflight();
+  const exitCode = result.is_mais_project ? 0 : 1;
+  return { result, exitCode };
+}
+
+function runScore() {
+  // Score requires full context
+  const fullResults = full();
+  const result = {
+    score: fullResults.score,
+    grade: fullResults.grade,
+    issues: fullResults.issues,
+    recommendations: fullResults.recommendations
+  };
+  return { result };
+}
+
+function runFull() {
+  const result = full();
+  const exitCode = result.is_mais_project ? 0 : 1;
+  return { result, exitCode };
+}
+
+function runArchive(args) {
+  const sessionArchiver = require('./archival/session-archiver');
+  const policy = args.policy || 'balanced';
+  if (args.preview) {
+    const result = sessionArchiver.preview(policy);
+    return { result };
+  }
+  const result = sessionArchiver.archive(policy, args['dry-run']);
+  return { result };
+}
+
+function runRestore(args) {
+  const restoreMgr = require('./archival/restore-manager');
+  const sessionId = args._positional[1];
+
+  if (!sessionId) {
+    console.error('Error: restore requires session ID');
+    console.error('Usage: node token-audit.js restore <session-id>');
+    process.exit(2);
+  }
+
+  const result = restoreMgr.restore(sessionId, args['dry-run']);
+  return { result };
+}
+
+function runArchiveList() {
+  const restoreMgr = require('./archival/restore-manager');
+  const result = restoreMgr.listArchived();
+  return { result };
+}
+
+function runArchiveStats() {
+  const restoreMgr = require('./archival/restore-manager');
+  const result = restoreMgr.getArchiveStats();
+  return { result };
+}
+
+async function testNotification() {
+  const { getBridge } = require('./scheduler/notification-bridge');
+  const bridge = getBridge();
+  const success = await bridge.testConnectivity();
+  return {
+    test: 'notification',
+    success: success,
+    message: success ? 'Notification test successful' : 'Notification test failed'
+  };
+}
+
+async function scheduleAudit(args, scheduler) {
+  let interval = null;
+  if (args.daily) interval = 'daily';
+  else if (args.weekly) interval = 'weekly';
+  else if (args.monthly) interval = 'monthly';
+
+  if (!interval) {
+    const result = {
+      error: 'SCHEDULE-ERROR-001: No interval specified',
+      message: 'Use --daily, --weekly, or --monthly to schedule',
+      hint: 'Example: node token-audit.js schedule --weekly --time "09:00"'
+    };
+    return { result, exitCode: 2 };
+  }
+
+  const dayOfWeek = parseInt(args.day, 10);
+  const success = await scheduler.schedule(interval, args.time, dayOfWeek);
+  const result = {
+    success: success,
+    message: success ? `Audit scheduled: ${interval} at ${args.time}` : 'Failed to schedule audit',
+    config: scheduler.getStatus()
+  };
+  return { result };
+}
+
+async function runSchedule(args) {
+  const scheduler = require('./scheduler/audit-scheduler');
+
+  if (args.test_notif) {
+    const result = await testNotification();
+    return { result };
+  }
+  if (args.status) {
+    const result = scheduler.getStatus();
+    return { result };
+  }
+  if (args.run_now) {
+    const result = await scheduler.runNow();
+    return { result };
+  }
+  return scheduleAudit(args, scheduler);
+}
+
+// Map (not an object) so subcommands like 'constructor' stay unknown.
+const SUBCOMMANDS = new Map([
+  ['preflight', runPreflight],
+  ['cascade', () => ({ result: cascade() })],
+  ['memory', () => ({ result: memory() })],
+  ['sessions', () => ({ result: sessions() })],
+  ['claudeignore', () => ({ result: claudeignore() })],
+  ['score', runScore],
+  ['full', runFull],
+  ['archive', runArchive],
+  ['restore', runRestore],
+  ['archive-list', runArchiveList],
+  ['archive-stats', runArchiveStats],
+  ['schedule', runSchedule]
+]);
+
+/**
  * Main entry point
  */
 async function main() {
@@ -502,143 +636,17 @@ async function main() {
     process.exit(2);
   }
 
-  let result;
-  let exitCode = 0;
-
   try {
-    switch (subcommand) {
-      case 'preflight':
-        result = preflight();
-        if (!result.is_mais_project) exitCode = 1;
-        break;
-
-      case 'cascade':
-        result = cascade();
-        break;
-
-      case 'memory':
-        result = memory();
-        break;
-
-      case 'sessions':
-        result = sessions();
-        break;
-
-      case 'claudeignore':
-        result = claudeignore();
-        break;
-
-      case 'score':
-        // Score requires full context
-        const fullResults = full();
-        result = {
-          score: fullResults.score,
-          grade: fullResults.grade,
-          issues: fullResults.issues,
-          recommendations: fullResults.recommendations
-        };
-        break;
-
-      case 'full':
-        result = full();
-        if (!result.is_mais_project) exitCode = 1;
-        break;
-
-      case 'archive':
-        // Import archival modules
-        const sessionArchiver = require('./archival/session-archiver');
-        const restoreManager = require('./archival/restore-manager');
-
-        const policy = args.policy || 'balanced';
-        const previewMode = args.preview || args['dry-run'];
-
-        if (args.preview) {
-          result = sessionArchiver.preview(policy);
-        } else {
-          result = sessionArchiver.archive(policy, args['dry-run']);
-        }
-        break;
-
-      case 'restore':
-        // Import restore manager
-        const restoreMgr = require('./archival/restore-manager');
-        const sessionId = args._positional[1];
-
-        if (!sessionId) {
-          console.error('Error: restore requires session ID');
-          console.error('Usage: node token-audit.js restore <session-id>');
-          process.exit(2);
-        }
-
-        result = restoreMgr.restore(sessionId, args['dry-run']);
-        break;
-
-      case 'archive-list':
-        // List archived sessions
-        const restoreMgrList = require('./archival/restore-manager');
-        result = restoreMgrList.listArchived();
-        break;
-
-      case 'archive-stats':
-        // Get archive statistics
-        const restoreMgrStats = require('./archival/restore-manager');
-        result = restoreMgrStats.getArchiveStats();
-        break;
-
-      case 'schedule': {
-        // Handle scheduler subcommands
-        const scheduler = require('./scheduler/audit-scheduler');
-
-        if (args.test_notif) {
-          // Test notification
-          const { getBridge } = require('./scheduler/notification-bridge');
-          const bridge = getBridge();
-          const success = await bridge.testConnectivity();
-          result = {
-            test: 'notification',
-            success: success,
-            message: success ? 'Notification test successful' : 'Notification test failed'
-          };
-        } else if (args.status) {
-          // Show schedule status
-          result = scheduler.getStatus();
-        } else if (args.run_now) {
-          // Run audit immediately
-          result = await scheduler.runNow();
-        } else {
-          // Schedule audit
-          let interval = null;
-          if (args.daily) interval = 'daily';
-          else if (args.weekly) interval = 'weekly';
-          else if (args.monthly) interval = 'monthly';
-
-          if (!interval) {
-            result = {
-              error: 'SCHEDULE-ERROR-001: No interval specified',
-              message: 'Use --daily, --weekly, or --monthly to schedule',
-              hint: 'Example: node token-audit.js schedule --weekly --time "09:00"'
-            };
-            exitCode = 2;
-          } else {
-            const dayOfWeek = parseInt(args.day, 10);
-            const success = await scheduler.schedule(interval, args.time, dayOfWeek);
-            result = {
-              success: success,
-              message: success ? `Audit scheduled: ${interval} at ${args.time}` : 'Failed to schedule audit',
-              config: scheduler.getStatus()
-            };
-          }
-        }
-        break;
-      }
-
-      default:
-        console.error(`Error: Unknown subcommand '${subcommand}'`);
-        showHelp();
-        process.exit(2);
+    const handler = SUBCOMMANDS.get(subcommand);
+    if (!handler) {
+      console.error(`Error: Unknown subcommand '${subcommand}'`);
+      showHelp();
+      process.exit(2);
     }
 
-    output(result, outputFormat);
+    const outcome = await handler(args);
+    const exitCode = outcome.exitCode || 0;
+    output(outcome.result, outputFormat);
     process.exit(exitCode);
 
   } catch (e) {
