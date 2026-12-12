@@ -77,6 +77,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Docs and dashboards follow the 14-agent model: `README.md` (agent section, counts, FAQ), both
+  `context_tree.json` files, `cascade-config.js`, `rules-profiles.json` (tiers `specialist`,
+  domains `frontend`/`backend`), the 45 generation and design prompts that named `mais_cto` as
+  orchestrator, and the WebOS MAIS dashboard (roster of 14 agents in two groups, agent donut,
+  benchmark tier cards, domain health prefixes, sample data).
+- `context-tree-generator.js` takes the agent count and breakdown from `agents.json` instead of
+  the literals `35` and `1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds`.
+- Rule frontmatter validator: the optional `tier` field accepts `all`, `specialist` and
+  `skill-scoped` (no rule file uses it).
+
 - **Agents: 40 become 14.** The four-tier hierarchy (1 Challenger, 7 Masters, 12 Diamonds,
   14 Emeralds and one cross-domain reviewer) is replaced by nine specialists dispatched from the
   main conversation: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`,
@@ -457,6 +467,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   validates the optional fields only when present.
 
 ### Removed
+
+- MCP `mais_agent_lookup`: the `escalation` operation and its `from`/`to` arguments. The file it
+  read (`escalation-matrix.json`) was deleted with the agent hierarchy, so it could only answer
+  `null`. The call is now rejected with a validation error (`MCP_ERR_004`); `query` is unchanged.
 
 - Agent Lab: the "Operations" bar of the agent detail pane and the `op` field of `AgentScore`.
   The static evaluator stopped producing that score, so the bar was always empty.

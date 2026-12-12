@@ -52,14 +52,26 @@ function extractFrameworkVersion(content) {
   return match ? (match[1] || match[2]) : 'unknown';
 }
 
-function extractAgentsData(content) {
-  const hierarchyMatch = content.match(/\|\s*Tier\s*\|[^|]+\|[^|]+\|[^|]+\|[\s\S]+?(?=\n\n|\n---|\n##)/);
-  const countMatch = content.match(/##\s+Agents\s+\((\d+)\)/);
+function readAgentIndex() {
+  const indexPath = path.join(PROJECT_ROOT, '.claude', 'core', 'index', 'agents.json');
+  if (!fs.existsSync(indexPath)) {
+    return [];
+  }
+  const raw = fs.readFileSync(indexPath, 'utf-8');
+  const parsed = JSON.parse(raw);
+  return Array.isArray(parsed.agents) ? parsed.agents : [];
+}
+
+function extractAgentsData() {
+  // Counts come from the generated index (agents.json), never from a literal.
+  const agents = readAgentIndex();
+  const specialists = agents.filter(agent => agent.tier === 'specialist');
+  const skillScoped = agents.filter(agent => agent.tier === 'skill-scoped');
 
   return {
-    count: countMatch ? parseInt(countMatch[1]) : 35,
-    hierarchy: hierarchyMatch ? hierarchyMatch[0].trim() : 'See full hierarchy in agents/CLAUDE.md',
-    breakdown: '1 Challenger | 7 Masters | 12 Diamonds | 14 Emeralds'
+    count: agents.length,
+    hierarchy: 'None: specialists are dispatched from the main conversation. See agents/CLAUDE.md',
+    breakdown: `${specialists.length} specialists | ${skillScoped.length} skill-scoped`
   };
 }
 
@@ -157,7 +169,7 @@ function parseCascadeFile(filePath, componentName) {
 
   switch (componentName) {
     case 'agents':
-      return { ...data, ...extractAgentsData(content) };
+      return { ...data, ...extractAgentsData() };
     case 'commands':
       return { ...data, ...extractCommandsData(content) };
     case 'skills':

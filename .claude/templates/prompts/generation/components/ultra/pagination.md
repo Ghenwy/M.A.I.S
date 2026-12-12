@@ -27,7 +27,7 @@ Generar 10 variantes de Pagination component m1..m10 standalone HTML/CSS/JS(min)
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_cto`
+1. Orquestador: la conversacion principal (despacha a `mais_frontend`, `mais_styles` y `mais_qa`)
 2. Skills: aplicar disponibles segun necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/States): estados completos + microinteracciones + animations specs

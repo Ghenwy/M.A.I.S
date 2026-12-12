@@ -316,7 +316,7 @@
     <div class="header-vitals" aria-label="System vitals">
       <div class="vitals-pill">
         <span class="vitals-pill-lbl">Agents</span>
-        <span class="vitals-pill-val green">34</span>
+        <span class="vitals-pill-val green">14</span>
       </div>
       <div class="vitals-pill">
         <span class="vitals-pill-lbl">Branch</span>
@@ -362,9 +362,9 @@
         <!-- G-01: Vitals KPIs -->
         <div class="kpi-grid" aria-label="Framework KPIs">
           <div class="kpi-card">
-            <span class="kpi-val" style="color:var(--mais-green)">34</span>
+            <span class="kpi-val" style="color:var(--mais-green)">14</span>
             <span class="kpi-label">Total Agents</span>
-            <span class="kpi-trend">1 Challenger / 7 Master / 12 Diamond / 14 Emerald</span>
+            <span class="kpi-trend">9 specialists / 5 MaisRag</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-val" style="color:var(--mais-cyan)">38</span>
@@ -416,51 +416,33 @@
           <!-- G-05: Tier Donut -->
           <div class="card">
             <div class="card-header">
-              <span class="card-title">Tier Distribution <span class="badge badge-green">G-05</span></span>
+              <span class="card-title">Agent Distribution <span class="badge badge-green">G-05</span></span>
             </div>
             <div class="card-body">
               <div class="donut-row">
-                <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Tier donut: Challenger 1, Master 7, Diamond 12, Emerald 14" role="img">
+                <svg width="96" height="96" viewBox="0 0 96 96" aria-label="Agent donut: Specialists 9, MaisRag 5" role="img">
                   <!-- Track -->
                   <circle cx="48" cy="48" r="34" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="12"/>
-                  <!-- Challenger 1/34 -->
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#FFD700" stroke-width="12"
-                    stroke-dasharray="5.9 208.1" stroke-dashoffset="0" transform="rotate(-90 48 48)" opacity=".9"/>
-                  <!-- Master 7/34 -->
-                  <circle cx="48" cy="48" r="34" fill="none" stroke="#C41E3A" stroke-width="12"
-                    stroke-dasharray="41.5 172.5" stroke-dashoffset="-5.9" transform="rotate(-90 48 48)" opacity=".85"/>
-                  <!-- Diamond 12/34 -->
+                  <!-- Specialists 9/14 -->
                   <circle cx="48" cy="48" r="34" fill="none" stroke="#B8C8D8" stroke-width="12"
-                    stroke-dasharray="71.1 142.9" stroke-dashoffset="-47.4" transform="rotate(-90 48 48)" opacity=".85"/>
-                  <!-- Emerald 14/34 -->
+                    stroke-dasharray="137.3 76.3" stroke-dashoffset="0" transform="rotate(-90 48 48)" opacity=".85"/>
+                  <!-- MaisRag 5/14 -->
                   <circle cx="48" cy="48" r="34" fill="none" stroke="#50C878" stroke-width="12"
-                    stroke-dasharray="83.0 131.0" stroke-dashoffset="-118.5" transform="rotate(-90 48 48)" opacity=".80"/>
-                  <text x="48" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="white" font-family="'DM Sans',sans-serif">34</text>
+                    stroke-dasharray="76.3 137.3" stroke-dashoffset="-137.3" transform="rotate(-90 48 48)" opacity=".80"/>
+                  <text x="48" y="44" text-anchor="middle" font-size="18" font-weight="700" fill="white" font-family="'DM Sans',sans-serif">14</text>
                   <text x="48" y="57" text-anchor="middle" font-size="9" fill="rgba(255,255,255,.40)" font-family="'DM Sans',sans-serif">agents</text>
                 </svg>
-                <ul class="tier-list" aria-label="Tier breakdown">
-                  <li class="tier-row">
-                    <span class="tier-dot" style="background:#FFD700"></span>
-                    <span class="tier-name">Challenger</span>
-                    <span class="tier-count" style="color:#FFD700">1</span>
-                    <span class="tier-model">opus</span>
-                  </li>
-                  <li class="tier-row">
-                    <span class="tier-dot" style="background:#C41E3A"></span>
-                    <span class="tier-name">Master</span>
-                    <span class="tier-count" style="color:#C41E3A">7</span>
-                    <span class="tier-model">opus</span>
-                  </li>
+                <ul class="tier-list" aria-label="Agent group breakdown">
                   <li class="tier-row">
                     <span class="tier-dot" style="background:#B8C8D8"></span>
-                    <span class="tier-name">Diamond</span>
-                    <span class="tier-count" style="color:#B8C8D8">12</span>
+                    <span class="tier-name">Specialists</span>
+                    <span class="tier-count" style="color:#B8C8D8">9</span>
                     <span class="tier-model">sonnet</span>
                   </li>
                   <li class="tier-row">
                     <span class="tier-dot" style="background:#50C878"></span>
-                    <span class="tier-name">Emerald</span>
-                    <span class="tier-count" style="color:#50C878">14</span>
+                    <span class="tier-name">MaisRag</span>
+                    <span class="tier-count" style="color:#50C878">5</span>
                     <span class="tier-model">haiku</span>
                   </li>
                 </ul>
@@ -513,9 +495,9 @@
               <div style="margin-top:var(--mais-space-3)">
                 <p style="font-size:var(--mais-text-xs);color:rgba(255,255,255,.50);margin-bottom:var(--mais-space-2)">Fixture — recent executions from DS-01:</p>
                 <div style="font-size:10px;font-family:'Courier New',monospace;color:rgba(255,255,255,.45);line-height:1.8">
-                  MB-001245 · mais_cto · feature/dashboard<br>
-                  MB-001244 · mais_front_master · webos integration<br>
-                  MB-001243 · mais_technical_excellence · qa review<br>
+                  MB-001245 · mais_frontend · feature/dashboard<br>
+                  MB-001244 · mais_backend · webos integration<br>
+                  MB-001243 · mais_qa · qa review<br>
                 </div>
               </div>
             </div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // F-MR-03: Agent Roster — 34-agent grid organized by tier (Challenger/Masters/Diamonds/Emeralds)
+  // F-MR-03: Agent Roster — agent grid in two groups: specialists and MaisRag (skill-scoped)
   // Replaces AgentHeatmap; same card shell. Uses /api/plan/workload to mark used agents.
   import type { EventBus } from '../../../ipc/types';
   import { onMount, onDestroy } from 'svelte';
@@ -9,7 +9,7 @@
   const { bus: _bus }: Props = $props();
 
   // ── Types ──────────────────────────────────────────────────────────────────
-  type Tier = 'challenger' | 'master' | 'diamond' | 'emerald';
+  type Tier = 'specialist' | 'skill-scoped';
 
   interface AgentInfo {
     name: string;
@@ -19,88 +19,54 @@
   }
 
   // ── Short-label generator ─────────────────────────────────────────────────
-  function mkLabel(name: string, tier: Tier): string {
-    if (name === 'mais_researcher') return 'rsrch';
-    const s = name
-      .replace('mais_', '')
-      .replace('tech_excell', 'tech')
-      .replace('ops_docs', 'ops')
-      .replace('security', 'sec')
-      .replace('styles', 'sty')
-      .replace('_master', '')
-      .replace('_worker_three', '.w3')
-      .replace('_worker_two',   '.w2')
-      .replace('_worker_one',   '.w1')
-      .replace('_three', '.3')
-      .replace('_two',   '.2')
-      .replace('_one',   '.1');
-    return tier === 'master' ? s + '.M' : s;
+  function mkLabel(name: string): string {
+    const withoutPrefix = name.replace('mais_', '');
+    return withoutPrefix.replace('rag_', 'rag.');
   }
 
-  // ── Static registry (agents.json v3.0.0) ─────────────────────────────────
+  // ── Static registry (mirrors .claude/core/index/agents.json v4.0.0) ───────
   const RAW: Array<[string, Tier, string]> = [
-    ['mais_cto',                  'challenger', 'cross-domain'],
-    ['mais_back_master',          'master',  'back'],
-    ['mais_front_master',         'master',  'front'],
-    ['mais_ops_docs_master',      'master',  'ops_docs'],
-    ['mais_qa_master',            'master',  'qa'],
-    ['mais_security_master',      'master',  'security'],
-    ['mais_styles_master',        'master',  'styles'],
-    ['mais_tech_excell',          'master',  'tech_excell'],
-    ['mais_back_one',             'diamond', 'back'],
-    ['mais_back_two',             'diamond', 'back'],
-    ['mais_front_one',            'diamond', 'front'],
-    ['mais_front_two',            'diamond', 'front'],
-    ['mais_ops_docs_one',         'diamond', 'ops_docs'],
-    ['mais_qa_one',               'diamond', 'qa'],
-    ['mais_qa_two',               'diamond', 'qa'],
-    ['mais_researcher',           'diamond', 'research'],
-    ['mais_sec_one',              'diamond', 'security'],
-    ['mais_sec_two',              'diamond', 'security'],
-    ['mais_styles_one',           'diamond', 'styles'],
-    ['mais_tech_one',             'diamond', 'tech_excell'],
-    ['mais_back_worker_one',      'emerald', 'back'],
-    ['mais_back_worker_two',      'emerald', 'back'],
-    ['mais_back_worker_three',    'emerald', 'back'],
-    ['mais_front_worker_one',     'emerald', 'front'],
-    ['mais_front_worker_two',     'emerald', 'front'],
-    ['mais_front_worker_three',   'emerald', 'front'],
-    ['mais_ops_docs_worker_one',  'emerald', 'ops_docs'],
-    ['mais_qa_worker_one',        'emerald', 'qa'],
-    ['mais_qa_worker_two',        'emerald', 'qa'],
-    ['mais_qa_worker_three',      'emerald', 'qa'],
-    ['mais_sec_worker_one',       'emerald', 'security'],
-    ['mais_sec_worker_two',       'emerald', 'security'],
-    ['mais_styles_worker_one',    'emerald', 'styles'],
-    ['mais_tech_worker_one',      'emerald', 'tech_excell'],
+    ['mais_backend',       'specialist',   'backend'],
+    ['mais_frontend',      'specialist',   'frontend'],
+    ['mais_styles',        'specialist',   'styles'],
+    ['mais_qa',            'specialist',   'qa'],
+    ['mais_security',      'specialist',   'security'],
+    ['mais_tech_quality',  'specialist',   'tech_quality'],
+    ['mais_ops_docs',      'specialist',   'ops_docs'],
+    ['mais_researcher',    'specialist',   'researcher'],
+    ['mais_reviewer',      'specialist',   'reviewer'],
+    ['mais_rag_analyst',   'skill-scoped', 'rag'],
+    ['mais_rag_explorer',  'skill-scoped', 'rag'],
+    ['mais_rag_updater',   'skill-scoped', 'rag'],
+    ['mais_rag_validator', 'skill-scoped', 'rag'],
+    ['mais_rag_verifier',  'skill-scoped', 'rag'],
   ];
 
   const AGENTS: AgentInfo[] = RAW.map(([name, tier, domain]) => ({
-    name, tier, domain, label: mkLabel(name, tier),
+    name, tier, domain, label: mkLabel(name),
   }));
 
   // ── Domain color palette ─────────────────────────────────────────────────
   const DOMAIN_COLOR: Record<string, string> = {
-    'back':         'var(--mais-blue)',
-    'front':        'var(--mais-purple)',
+    'backend':      'var(--mais-blue)',
+    'frontend':     'var(--mais-purple)',
     'qa':           'var(--mais-green)',
     'security':     'var(--os-error)',
     'styles':       'var(--mais-pink)',
-    'tech_excell':  'var(--os-warning)',
+    'tech_quality': 'var(--os-warning)',
     'ops_docs':     'var(--mais-cyan)',
-    'research':     'var(--mais-orange)',
-    'cross-domain': 'var(--mais-indigo)',
+    'researcher':   'var(--mais-orange)',
+    'reviewer':     'var(--mais-indigo)',
+    'rag':          'var(--mais-sky)',
   };
 
-  // ── Tier config ───────────────────────────────────────────────────────────
+  // ── Group config ──────────────────────────────────────────────────────────
   const TIER_CFG: Record<Tier, { label: string; color: string }> = {
-    challenger: { label: 'Challenger', color: 'var(--os-warning)' },
-    master:     { label: 'Masters',    color: 'var(--mais-purple)' },
-    diamond:    { label: 'Diamonds',   color: 'var(--mais-blue)' },
-    emerald:    { label: 'Emeralds',   color: 'var(--mais-green)' },
+    'specialist':   { label: 'Specialists', color: 'var(--mais-blue)' },
+    'skill-scoped': { label: 'MaisRag',     color: 'var(--mais-green)' },
   };
 
-  const TIERS: Tier[] = ['challenger', 'master', 'diamond', 'emerald'];
+  const TIERS: Tier[] = ['specialist', 'skill-scoped'];
 
   function tierAgents(tier: Tier): AgentInfo[] {
     return AGENTS.filter(a => a.tier === tier);
@@ -163,7 +129,7 @@
   <div class="card-body">
     {#if loading}
       <div class="roster-skeleton" role="status" aria-label="Loading agent roster...">
-        {#each [1, 2, 3, 4] as _}
+        {#each [1, 2] as _}
           <div class="sk-tier">
             <div class="sk-block" style="height:9px;width:56px;margin-bottom:5px"></div>
             <div class="sk-chips">
@@ -284,7 +250,7 @@
   .sk-chips { display: flex; flex-wrap: wrap; gap: 3px; }
   .sk-chip-ph { width: 52px; height: 24px; border-radius: 4px; }
 
-  /* ── Roster body — 4 tier columns side by side ───────────────────────── */
+  /* ── Roster body — group columns side by side ───────────────────────── */
   .roster-body {
     display: flex;
     flex-direction: row;

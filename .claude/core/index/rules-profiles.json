@@ -8,32 +8,33 @@
     },
     "FRONTEND": {
       "files": ["rules.md", "frontend.md", "security.md"],
-      "tiers": ["diamond", "emerald"],
-      "domains": ["front", "styles"]
+      "tiers": ["specialist"],
+      "domains": ["frontend", "styles"]
     },
     "BACKEND": {
       "files": ["rules.md", "backend.md", "security.md"],
-      "tiers": ["diamond", "emerald"],
-      "domains": ["back"]
+      "tiers": ["specialist"],
+      "domains": ["backend"]
     },
     "SECURITY": {
       "files": ["rules.md", "security.md"],
-      "tiers": ["diamond", "emerald"],
+      "tiers": ["specialist"],
       "domains": ["security"]
     },
     "QA": {
       "files": ["rules.md", "QA_testing.md"],
-      "tiers": ["diamond", "emerald"],
+      "tiers": ["specialist"],
       "domains": ["qa"]
     },
     "OPS": {
       "files": ["rules.md", "actualization.md", "documentation.md"],
-      "tiers": ["diamond", "emerald"],
+      "tiers": ["specialist"],
       "domains": ["ops_docs"]
     },
     "MASTER_PLUS": {
       "files": ["rules.md", "behaviour.md"],
-      "tiers": ["challenger", "master"]
+      "tiers": ["all"],
+      "description": "Dispatch and decision rules for whoever orchestrates (the main conversation)"
     }
   }
 }

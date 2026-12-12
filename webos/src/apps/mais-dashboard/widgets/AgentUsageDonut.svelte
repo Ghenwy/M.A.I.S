@@ -25,11 +25,11 @@
   let totalCount = $state(0);
 
   const FIXTURE_AGENTS: AgentEntry[] = [
-    { name: 'mais_front_one',    count: 42, color: '#00BFFF' },
-    { name: 'mais_back_one',     count: 35, color: '#32CD32' },
-    { name: 'mais_qa_one',       count: 28, color: '#FFCC44' },
-    { name: 'mais_sec_one',      count: 19, color: '#A78BFA' },
-    { name: 'mais_tech_excell',  count: 14, color: '#87CEEB' },
+    { name: 'mais_frontend',    count: 42, color: '#00BFFF' },
+    { name: 'mais_backend',     count: 35, color: '#32CD32' },
+    { name: 'mais_qa',       count: 28, color: '#FFCC44' },
+    { name: 'mais_security',      count: 19, color: '#A78BFA' },
+    { name: 'mais_tech_quality',  count: 14, color: '#87CEEB' },
   ];
   const REAL_DATA_THRESHOLD = 5; // min entries before hiding fixture
 

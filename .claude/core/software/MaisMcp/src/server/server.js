@@ -221,7 +221,7 @@ function buildRouter(services) {
 
   router.registerTool(
     'mais_agent_lookup',
-    'Query agents by filter or look up escalation path.',
+    'Query the agent index by name, domain or tier.',
     loadInputSchema('mais_agent_lookup'),
     async function handleAgentLookup(args, context) {
       const operation = args.operation || 'query';
@@ -233,11 +233,6 @@ function buildRouter(services) {
           tier: args.tier
         };
         const result = await agentLookupService.queryAgents(filters);
-        return result;
-      }
-
-      if (operation === 'escalation') {
-        const result = await agentLookupService.getEscalation(args.from, args.to);
         return result;
       }
 

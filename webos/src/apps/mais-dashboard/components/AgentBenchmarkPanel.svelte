@@ -35,10 +35,10 @@
   };
 
   const TIER_COLORS: Record<string, string> = {
-    challenger: 'var(--os-error)', master: 'var(--mais-purple)', diamond: 'var(--mais-blue)', emerald: 'var(--mais-green)',
+    specialist: 'var(--mais-blue)', 'skill-scoped': 'var(--mais-green)',
   };
 
-  const TIER_ORDER = ['challenger', 'master', 'diamond', 'emerald'];
+  const TIER_ORDER = ['specialist', 'skill-scoped'];
 
   function gradeForScore(score: number): string {
     if (score >= 95) return 'S+';

@@ -63,12 +63,12 @@
 
   // --- Card B: Domain Health ---
   const DOMAIN_MAP: Array<{ label: string; prefixes: string[] }> = [
-    { label: 'Frontend',  prefixes: ['mais_front_', 'mais_styles_'] },
-    { label: 'Backend',   prefixes: ['mais_back_'] },
-    { label: 'QA',        prefixes: ['mais_qa_'] },
-    { label: 'Security',  prefixes: ['mais_sec_'] },
-    { label: 'Ops & Docs', prefixes: ['mais_ops_'] },
-    { label: 'Tech',      prefixes: ['mais_tech_', 'mais_cto'] },
+    { label: 'Frontend',  prefixes: ['mais_front', 'mais_styles'] },
+    { label: 'Backend',   prefixes: ['mais_back'] },
+    { label: 'QA',        prefixes: ['mais_qa'] },
+    { label: 'Security',  prefixes: ['mais_sec'] },
+    { label: 'Ops & Docs', prefixes: ['mais_ops'] },
+    { label: 'Tech',      prefixes: ['mais_tech'] },
   ];
 
   interface DomainChip {

@@ -1,217 +1,77 @@
 {
-  "generated_utc": "2026-03-24T00:00:00.000Z",
-  "version": "1.1",
+  "generated_utc": "2026-12-11T20:04:54.315Z",
+  "version": "1.2",
   "description": "MAIS+ Framework context tree - entity index for playbook context sync",
   "agents": [
     {
-      "name": "mais_back_master",
-      "tier": "master",
-      "domain": "back",
-      "codename": "SupervisorB"
+      "name": "mais_backend",
+      "tier": "specialist",
+      "domain": "backend"
     },
     {
-      "name": "mais_cto",
-      "tier": "challenger",
-      "domain": "cross-domain",
-      "codename": "Vicente"
+      "name": "mais_frontend",
+      "tier": "specialist",
+      "domain": "frontend"
     },
     {
-      "name": "mais_front_master",
-      "tier": "master",
-      "domain": "front",
-      "codename": "SupervisorF"
+      "name": "mais_ops_docs",
+      "tier": "specialist",
+      "domain": "ops_docs"
     },
     {
-      "name": "mais_ops_docs_master",
-      "tier": "master",
-      "domain": "ops_docs",
-      "codename": "SupervisorOD"
+      "name": "mais_qa",
+      "tier": "specialist",
+      "domain": "qa"
     },
     {
-      "name": "mais_qa_master",
-      "tier": "master",
-      "domain": "qa",
-      "codename": "SupervisorQ"
+      "name": "mais_rag_analyst",
+      "tier": "skill-scoped",
+      "domain": "rag"
     },
     {
-      "name": "mais_security_master",
-      "tier": "master",
-      "domain": "security",
-      "codename": "SupervisorSec"
+      "name": "mais_rag_explorer",
+      "tier": "skill-scoped",
+      "domain": "rag"
     },
     {
-      "name": "mais_styles_master",
-      "tier": "master",
-      "domain": "styles",
-      "codename": "SupervisorSty"
+      "name": "mais_rag_updater",
+      "tier": "skill-scoped",
+      "domain": "rag"
     },
     {
-      "name": "mais_tech_excell",
-      "tier": "master",
-      "domain": "tech_excell",
-      "codename": "SupervisorTech"
+      "name": "mais_rag_validator",
+      "tier": "skill-scoped",
+      "domain": "rag"
     },
     {
-      "name": "mais_back_one",
-      "tier": "diamond",
-      "domain": "back",
-      "codename": "back_1"
-    },
-    {
-      "name": "mais_back_two",
-      "tier": "diamond",
-      "domain": "back",
-      "codename": "back_2"
-    },
-    {
-      "name": "mais_back_worker_one",
-      "tier": "emerald",
-      "domain": "back",
-      "codename": "back_w_1"
-    },
-    {
-      "name": "mais_back_worker_three",
-      "tier": "emerald",
-      "domain": "back",
-      "codename": "back_w_3"
-    },
-    {
-      "name": "mais_back_worker_two",
-      "tier": "emerald",
-      "domain": "back",
-      "codename": "back_w_2"
-    },
-    {
-      "name": "mais_front_one",
-      "tier": "diamond",
-      "domain": "front",
-      "codename": "front_1"
-    },
-    {
-      "name": "mais_front_two",
-      "tier": "diamond",
-      "domain": "front",
-      "codename": "front_2"
-    },
-    {
-      "name": "mais_front_worker_one",
-      "tier": "emerald",
-      "domain": "front",
-      "codename": "front_w_1"
-    },
-    {
-      "name": "mais_front_worker_three",
-      "tier": "emerald",
-      "domain": "front",
-      "codename": "front_w_3"
-    },
-    {
-      "name": "mais_front_worker_two",
-      "tier": "emerald",
-      "domain": "front",
-      "codename": "front_w_2"
-    },
-    {
-      "name": "mais_ops_docs_one",
-      "tier": "diamond",
-      "domain": "ops_docs",
-      "codename": "opd_1"
-    },
-    {
-      "name": "mais_ops_docs_worker_one",
-      "tier": "emerald",
-      "domain": "ops_docs",
-      "codename": "opd_w_1"
-    },
-    {
-      "name": "mais_qa_one",
-      "tier": "diamond",
-      "domain": "qa",
-      "codename": "qa_1"
-    },
-    {
-      "name": "mais_qa_two",
-      "tier": "diamond",
-      "domain": "qa",
-      "codename": "qa_2"
-    },
-    {
-      "name": "mais_qa_worker_one",
-      "tier": "emerald",
-      "domain": "qa",
-      "codename": "qa_w_1"
-    },
-    {
-      "name": "mais_qa_worker_three",
-      "tier": "emerald",
-      "domain": "qa",
-      "codename": "qa_w_3"
-    },
-    {
-      "name": "mais_qa_worker_two",
-      "tier": "emerald",
-      "domain": "qa",
-      "codename": "qa_w_2"
+      "name": "mais_rag_verifier",
+      "tier": "skill-scoped",
+      "domain": "rag"
     },
     {
       "name": "mais_researcher",
-      "tier": "diamond",
-      "domain": "research",
-      "codename": "researcher"
+      "tier": "specialist",
+      "domain": "researcher"
     },
     {
-      "name": "mais_sec_one",
-      "tier": "diamond",
-      "domain": "security",
-      "codename": "sec_1"
+      "name": "mais_reviewer",
+      "tier": "specialist",
+      "domain": "reviewer"
     },
     {
-      "name": "mais_sec_two",
-      "tier": "diamond",
-      "domain": "security",
-      "codename": "sec_2"
+      "name": "mais_security",
+      "tier": "specialist",
+      "domain": "security"
     },
     {
-      "name": "mais_sec_worker_one",
-      "tier": "emerald",
-      "domain": "security",
-      "codename": "sec_w_1"
+      "name": "mais_styles",
+      "tier": "specialist",
+      "domain": "styles"
     },
     {
-      "name": "mais_sec_worker_two",
-      "tier": "emerald",
-      "domain": "security",
-      "codename": "sec_w_2"
-    },
-    {
-      "name": "mais_styles_one",
-      "tier": "diamond",
-      "domain": "styles",
-      "codename": "sty_1"
-    },
-    {
-      "name": "mais_styles_worker_one",
-      "tier": "emerald",
-      "domain": "styles",
-      "codename": "sty_w_1"
-    },
-    {
-      "name": "mais_tech_one",
-      "tier": "diamond",
-      "domain": "tech_excell",
-      "codename": "tec_1"
-    },
-    {
-      "name": "mais_tech_worker_one",
-      "tier": "emerald",
-      "domain": "tech_excell",
-      "codename": "tec_w_1"
-    },
-    {
-      "name": "mais_qa_back_reviewer",
-      "tier": "cross-domain",
-      "domain": "qa-back",
-      "codename": "qa_back_reviewer"
+      "name": "mais_tech_quality",
+      "tier": "specialist",
+      "domain": "tech_quality"
     }
   ],
   "skills": [

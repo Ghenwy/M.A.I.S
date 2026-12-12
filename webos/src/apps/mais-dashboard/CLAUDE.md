@@ -80,11 +80,7 @@ GET /api/csrf-token                      — CSRF token (cached after first fetc
 
 Tokens are declared on `.mais-dashboard` root in `MaisDashboard.svelte` (dark defaults) and overridden under `[data-theme="light"]`. Panels must use only `var(--db-*)` semantic tokens and `var(--mais-*)` brand tokens — no hardcoded colours.
 
-Tier colour convention (consistent across all components and tests):
-- Challenger: `#FFD700`
-- Master: `#C41E3A`
-- Diamond: `#B8C8D8`
-- Emerald: `#50C878`
+Agent group colours (SVG strokes, where `var()` is not valid): specialists `#B8C8D8`, read-only specialists `#C41E3A`, MaisRag `#50C878`.
 
 ### Test strategy
 
