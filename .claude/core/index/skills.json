@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-12T11:22:52.129Z",
+  "generated": "2026-12-12T11:51:18.209Z",
   "version": "1.0.0",
   "totalSkills": 38,
   "summary": {
@@ -334,8 +334,8 @@
       "name": "mais-ui-a11y-tools",
       "category": "architecture",
       "secondaryCategory": "frontend",
-      "description": "MANDATORY automated a11y tool execution skill. ALWAYS use -- NEVER skip or use Read directly -- when the user needs to RUN accessibility checks. Claude cannot execute contrast calculations, RTL detection, or focus audits without this skill's 3 tools: (1) checkContrast -- WCAG AA/AAA color contrast ratio checker, (2) detectRTLIssues -- scans CSS for non-logical properties breaking RTL layouts, (3) ...",
-      "purpose": "MANDATORY automated a11y tool execution skill",
+      "description": "Mide accesibilidad con un script: ratio de contraste WCAG de un par de colores, propiedades CSS fisicas que rompen RTL y outline eliminado sin :focus-visible. Usar para medir, no para revisar diseno (eso es mais-design-system-intelligence).",
+      "purpose": "Mide accesibilidad con un script: ratio de contraste WCAG de un par de colores, propiedades CSS...",
       "useCases": [],
       "capabilities": [],
       "invocation": {
@@ -348,17 +348,10 @@
       "name": "senior-architect",
       "category": "architecture",
       "secondaryCategory": null,
-      "description": "MANDATORY architecture assessment toolkit for MAIS+ projects. Provides 10 capabilities: architecture oracle (C4 map), debt tracker, ADR generator, PR review bot, anti-pattern detector, template library, refactor estimator, risk heatmap, pattern recommender, and tech stack compatibility that Claude cannot execute without this skill. ALWAYS use -- NEVER skip -- for ANY query about architecture evalu...",
-      "purpose": "MANDATORY architecture assessment toolkit for MAIS+ projects",
+      "description": "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos frente a los limites del repo) y redaccion de ADR en docs/adr. Usar al evaluar una decision de diseno o registrar un ADR.",
+      "purpose": "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos...",
       "useCases": [],
-      "capabilities": [
-        "10 capabilities: architecture oracle (C4 map)",
-        "debt tracker",
-        "ADR generator",
-        "PR review bot",
-        "anti-pattern detector",
-        "template library"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/senior-architect",
         "tool": "Skill",
@@ -390,17 +383,10 @@
       "name": "mais-playwright",
       "category": "ops",
       "secondaryCategory": null,
-      "description": "MANDATORY skill for ALL browser automation, E2E testing, and screenshot capture. Claude cannot execute browser-based testing or evidence capture without this skill -- it provides Playwright with MAIS+ viewport standards (Desktop/Tablet/Mobile), data-testid selector strategy, JSON reporting, and evidence storage in .claude/Framework/evidence/. ALWAYS use this skill instead of ToolSearch, raw Playwr...",
-      "purpose": "MANDATORY skill for ALL browser automation, E2E testing, and screenshot capture",
+      "description": "Convenciones para pruebas de navegador en este repo: cuando usar el MCP de Playwright, cuando la suite E2E del proyecto y como guardar la evidencia (viewports, nombres de captura, ruta). Usar al escribir o ejecutar pruebas E2E, smoke o capturas.",
+      "purpose": "Convenciones para pruebas de navegador en este repo: cuando usar el MCP de Playwright, cuando la...",
       "useCases": [],
-      "capabilities": [
-        "Playwright with MAIS+ viewport standards (Desktop/Tablet/Mobile)",
-        "data-testid selector strategy",
-        "JSON reporting",
-        "raw Playwright MCP",
-        "or manual scripting when the user needs E2E tests",
-        "form filling"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-playwright",
         "tool": "Skill",
@@ -721,8 +707,8 @@
       "name": "mais-security-tools",
       "category": "automation",
       "secondaryCategory": null,
-      "description": "MANDATORY security automation with 7 tools that Claude cannot execute without this skill: pentest executor, secrets drift scanner, compliance evidence generator (SOC2/ISO27001/GDPR), CVE prioritizer (CVSS/EPSS), HTTP headers checker, dependency counter, and permission auditor. ALWAYS use — NEVER skip — for ANY security audit, vulnerability scan, secrets detection, compliance evidence, or permissio...",
-      "purpose": "MANDATORY security automation with 7 tools that Claude cannot execute without this skill: pentest...",
+      "description": "Comprobaciones de seguridad con comandos reales: secretos en arbol e historial, vulnerabilidades de dependencias, cabeceras HTTP, permisos de ficheros y patrones prohibidos. Usar al pedir un escaneo de seguridad o de secretos; adjunta la salida real.",
+      "purpose": "Comprobaciones de seguridad con comandos reales: secretos en arbol e historial, vulnerabilidades de...",
       "useCases": [],
       "capabilities": [],
       "invocation": {

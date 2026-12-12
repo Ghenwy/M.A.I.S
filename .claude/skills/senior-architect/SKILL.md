@@ -1,210 +1,76 @@
 ---
 name: senior-architect
-description: "MANDATORY architecture assessment toolkit for MAIS+ projects. Provides 10 capabilities: architecture oracle (C4 map), debt tracker, ADR generator, PR review bot, anti-pattern detector, template library, refactor estimator, risk heatmap, pattern recommender, and tech stack compatibility that Claude cannot execute without this skill. ALWAYS use -- NEVER skip -- for ANY query about architecture evaluation, technical debt, ADR generation, anti-pattern detection (God Class, circular deps), pattern recommendations, refactor estimation, or tech stack migration. Trigger ES: arquitectura, deuda tecnica, ADR, dependencias circulares, God Class, anti-patrones, refactor arquitectonico, mapa de riesgos, migracion de monolito. Trigger EN: architecture assessment, technical debt, ADR, architecture review, circular dependencies, anti-patterns, refactor estimation, risk heatmap, pattern recommendation. Do NOT trigger for: single bug fixes, unit tests, CSS, deployment config, one-file refactors."
+description: "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos frente a los limites del repo) y redaccion de ADR en docs/adr. Usar al evaluar una decision de diseno o registrar un ADR."
+argument-hint: "review <ruta> | adr <titulo>"
 ---
 
-# Senior Architect v2.1
+# Senior Architect
 
-Production-ready architecture toolkit: codebase analysis, debt tracking, ADR generation, PR review, and pattern recommendations.
+Dos usos: revisar la arquitectura de un modulo con comprobaciones ejecutables, o escribir un ADR. Se ejecuta en la conversacion principal. No genera diagramas ni estimaciones: lo que no sale de un comando o de leer el codigo no va al informe.
 
-## IA-First Contract
+## Contrato
 
-| Aspect | Value |
-|--------|-------|
-| **Inputs** | project_root or target path, mode (oracle / debt / review / adl / patterns / compat / estimate / templates), optional PR diff |
-| **Outputs** | living-oracle.json, debt-tracker.json, ADR files, review-report.json, risk-heatmap.html, pattern-recommendation.json, compatibility-report.json, refactor-estimate.json |
-| **Quality Gates** | Architecture map covers modules+boundaries+deps / Top 5 risks include mitigation+severity / ADR created per decision surfaced / confidence >= 60% |
-| **Error Codes** | ARCH-NO-SCOPE, ARCH-NO-EVIDENCE, ARCH-ADR-MISSING, ARCH-DEBT-TOO-HIGH, ARCH-CIRCULAR-DEPENDENCY, ARCH-GOD-CLASS, ARCH-VIOLATION-LAYER, ARCH-RISK-HIGH |
+| | |
+|---|---|
+| Entrada | `review <ruta>` o `adr <titulo>` |
+| Salida de `review` | Lista de hallazgos en el chat: `fichero:linea`, regla incumplida, evidencia, prioridad (P0-P3) |
+| Salida de `adr` | `docs/adr/ADR-NNN-<slug>.md` (siguiente numero libre) |
+| No hace | Cambios en el codigo, horas de refactor estimadas, puntuaciones de deuda |
 
----
+## review
 
-## WORKFLOW
+Los criterios son los de `.claude/rules/develop_basics.md`. Para cada punto, ejecuta o lee, y anota la evidencia.
 
-When this skill is invoked, execute these 6 steps:
+1. Dependencias circulares:
 
-**Step 1 — Identify mode**
-Determine operation mode from context: oracle (full analysis) / debt (quantification) / review (PR/code review) / adl (ADR generation) / patterns (pattern recommendation) / compat (compatibility check) / estimate (refactor estimation) / templates (starter scaffold). If unclear, default to oracle.
+   ```bash
+   pnpm dlx madge --circular --extensions js,ts <ruta>
+   ```
 
-**Step 2 — Gather evidence**
-Read target files via Glob/Grep: `package.json`, `tsconfig.json`, `**/*.ts`, `**/*.js`, `pom.xml`, `requirements.txt`, `go.mod`. If no files found → `ARCH-NO-EVIDENCE`.
+   Codigo de salida 0 = sin ciclos; 1 = hay ciclos y los lista. Necesita red la primera vez; si no hay, anota `NOT_RUN`.
 
-**Step 3 — Execute selected capability**
-Run the relevant capability from CAPABILITIES below. Apply thresholds and quality gates per capability.
+2. Tamano y complejidad (modulo <= 650 LOC, funcion <= 125 LOC, CCN <= 15, anidamiento <= 5): `/mais-cleancode-enforcement` sobre la ruta. Da las cifras; no las cuentes a ojo.
 
-**Step 4 — Detect violations**
-Always check: circular dependencies, God Class (>2000 LOC or >20 methods), layer violations (UI→DB direct access), decisions surfaced without ADR.
+3. Direccion de las dependencias (puertos y adaptadores): el dominio no importa infraestructura. Busca los imports que cruzan la frontera en sentido contrario, por ejemplo:
 
-**Step 5 — Generate outputs**
-Write artifacts to `.claude/Framework/DocContratos/Architecture/`. See OUTPUT ARTIFACTS below.
+   ```bash
+   git grep -nE "from '.*/(infra|adapters|server)/" -- '<ruta>/domain'
+   ```
 
-**Step 6 — Deliver findings**
-Present in severity order (CRITICAL → HIGH → MEDIUM → LOW) with evidence, remediation actions, and estimated effort.
+   Ajusta las carpetas a las del modulo; si el modulo no separa dominio e infraestructura, ese es el hallazgo.
 
----
+4. Estado global mutable y singletons: lee los modulos que exportan instancias (`export const x = new ...`) y comprueba quien las muta.
 
-## CAPABILITIES
+5. Contratos: toda frontera publica (API, CLI, cola) tiene esquema o tipos explicitos y version. Un cambio que rompe un contrato sin ruta de migracion es P1.
 
-### 1. Architecture Oracle
-Living C4 map via AST/imports/refs analysis. Detects layers, boundaries, integrations, drift.
+Hexagonal es el punto de partida. Clean Architecture solo si se cumple algun disparador de `develop_basics.md` (5 o mas casos de uso orquestados, capa de adaptadores transversal, 10 o mas entidades con reglas complejas, raiz de composicion).
 
-**Modes**: Triage (5s summary) / Standard (2min full map) / Deep (on-demand with coupling graph)
-**Outputs**: `living-oracle.json`, `architecture-triage.html`, `drift-report.json`
-**Thresholds**: confidence 60% (low) / 80% (good) / 95% (excellent) | drift alert >5% | timeout 30min for <100k LOC
-**Errors**: `ARCH-ORACLE-PARSE-FAIL`, `ARCH-ORACLE-NO-STRUCTURE`, `ARCH-ORACLE-CIRCULAR-DEPS`, `ARCH-ORACLE-GOD-CLASS`, `ARCH-ORACLE-LAYER-VIOLATION`, `ARCH-ORACLE-CONFIDENCE-LOW`
+## adr
 
----
+Mira los existentes (`ls docs/adr`) para el numero. Sigue su formato, en ingles como ellos:
 
-### 2. Debt Tracker
-Financial debt model: principal (complexity), interest rate (cost/month), credit score 300-850.
+```markdown
+# ADR-NNN - <Title>
 
-**Debt categories**: Intentional (5-10%) / Unintentional (15-25%) / Architectural (25-40%)
-**Outputs**: `debt-tracker.json`, `architecture-credit-score.json`, `debt-projection.json`, `refactor-roi.json`
-**Thresholds**: debt-to-equity max 0.5 (warn) / 0.7 (critical) | credit score min 650 (good) / 500 (fair) | interest rate >15% (flag) / >20% (critical)
-**Errors**: `ARCH-DEBT-TOO-HIGH` (credit score < 500), `ARCH-DEBT-CRISIS` (d/e > 0.7), `ARCH-DEBT-HIGH-INTEREST` (rate >20%), `ARCH-DEBT-NO-METRICS`, `ARCH-DEBT-PROJECTION-FAIL`
+## Status
 
----
+Proposed | Accepted | Superseded by ADR-MMM - YYYY-MM-DD
 
-### 3. ADR Generator
-Extracts Context, Decision, Alternatives, Consequences from natural language → structured Markdown.
+## Context
 
-**ADR format**: Title / Status / Context / Decision / Alternatives / Consequences / Date / Author
-**Outputs**: `adl/ADR-XXX-title.md`, `adl-index.json`
-**Thresholds**: 5/7 fields minimum (Context, Decision, Consequences mandatory) | 3 min max extraction
-**Errors**: `ARCH-ADR-INCOMPLETE`, `ARCH-ADR-DUPLICATE`, `ARCH-ADR-PARSE-FAIL`, `ARCH-ADR-NOT-FOUND`
+The problem and the constraints that shape it. Verifiable facts only.
 
----
+## Decision
 
-### 4. Architecture Review Bot
-Reviews PR diffs: layer violations, circular deps, missing abstractions, coupling spikes, anti-patterns.
+What will be done, in one or two sentences, and which modules it affects.
 
-**Rules**: Layering (UI→DB = Critical) / Coupling (>15 inbound = High) / Circular (A→B→A = Critical) / Abstraction (5+ copy-paste = Medium)
-**Outputs**: `review-report.json`, `whitelist.json`, `learning-log.json`
-**Thresholds**: 70% min confidence for auto-comment | 20% max false positive | 50 PRs shadow mode before enforcement
-**Errors**: `ARCH-REVIEW-CRITICAL`, `ARCH-REVIEW-HIGH`, `ARCH-REVIEW-MEDIUM`, `ARCH-REVIEW-LOW`, `ARCH-REVIEW-CONFIG-MISSING`, `ARCH-REVIEW-NO-ACCESS`
+## Consequences
 
----
+What improves, what gets worse, what stays open and how to revert.
 
-### 5. Anti-Pattern Detector
-Detects 20+ anti-patterns with evidence and fix suggestions.
+## Alternatives Considered
 
-**Library**: God Class (LOC>2000 OR methods>20 OR refs>50 → Extract) / Feature Envy (>70% external → Move) / Data Clumps (4+ params 3+ locations → Value object) / Shotgun Surgery (>10 files → Consolidate) / Circular Dep (cycle → Interface) / Golden Hammer (1 tech all → Assess)
-**Outputs**: `anti-patterns-library.json`, `detected-anti-patterns.json`, `fix-suggestions.md`
-**Errors**: `ARCH-ANTI-GOD-CLASS`, `ARCH-ANTI-FEATURE-ENVY`, `ARCH-ANTI-DATA-CLUMPS`, `ARCH-ANTI-SHOTGUN-SURGERY`, `ARCH-ANTI-CIRCULAR-DEPENDENCY`
-
----
-
-### 6. Template Library
-Generates starter projects for common architectures with C4 diagrams.
-
-**Templates**: microservices-ecommerce (5-10 services, Node/Postgres/EventBus) / event-driven-eda (Kafka/Redis/Node) / serverless-api (Lambda/AWS) / clean-monolith (NestJS/Postgres) / modular-monolith (3-5 modules) / cqrs-es (Read/Write/EventStore)
-**Outputs**: Complete project scaffold, `architecture-template.json`, `README.md`, C4 diagrams
-**Thresholds**: 50 services max | <2 min generation
-**Errors**: `ARCH-TEMPLATE-NOT-FOUND`, `ARCH-TEMPLATE-GEN-FAIL`, `ARCH-TEMPLATE-INVALID-PARAMS`
-
----
-
-### 7. Refactor Estimator
-Estimates effort, risk, and phases for refactors from natural language input.
-
-**Types**: Extract Module (2-4w, Med) / Monolith→Micro (3-6m, High) / DB Schema (2-3w, High) / Tech Stack (3-6m, High) / Event Bus (1-2w, Low)
-**Outputs**: `refactor-estimate.json`, `refactor-plan.md`, `risk-assessment.json`
-**Thresholds**: 12 months max horizon | 60% min confidence | +/-50% time accuracy
-**Errors**: `ARCH-REFACTOR-AMBIGUOUS`, `ARCH-REFACTOR-NO-SCOPE`, `ARCH-REFACTOR-TOO-COMPLEX`
-
----
-
-### 8. Risk Heatmap
-Visual per-module risk scoring. Formula: Risk = (Coupling x 0.3) + (Complexity x 0.3) + (Violations x 0.2) + (Debt x 0.2)
-
-**Levels**: 0-40 Green (Monitor) / 41-60 Yellow (Plan) / 61-80 Orange (Refactor) / 81-100 Red (Immediate)
-**Outputs**: `risk-heatmap.html`, `risk-scores.json`, `risk-trends.json`
-**Errors**: `ARCH-RISK-CRITICAL` (>80), `ARCH-RISK-HIGH` (60-80), `ARCH-RISK-MEDIUM` (40-60), `ARCH-RISK-DEGRADING` (>5pt/week decline)
-
----
-
-### 9. Pattern Recommender
-Recommends architectural patterns from context: users, rps, features, constraints.
-
-**Knowledge base**: <1k users simple CRUD → Monolith / >10k high write → CQRS+ES / real-time → Event-driven+WS / multi-tenant SaaS → Modular Monolith first / <100 r/s → API+Cache
-**Outputs**: `pattern-recommendation.json`, `alternatives.json`, `rationale.md`
-**Thresholds**: min 2 requirements (users, rps, or features) | max 3 recommendations | >70% confidence
-**Errors**: `ARCH-PATTERN-INSUFFICIENT-CONTEXT`, `ARCH-PATTERN-CONFLICTING`, `ARCH-PATTERN-NO-MATCH`
-
----
-
-### 10. Tech Stack Compatibility
-Analyzes upgrades, migrations, new deps, deprecations for conflicts and migration path.
-
-**Types**: Upgrade (X→Y) / Migration (A→B) / New Dep (Add X) / Deprecation (Remove X)
-**Outputs**: `compatibility-report.json`, `upgrade-path.md`, `risk-assessment.json`
-**Thresholds**: >1000 weekly downloads | max 5 breaking changes | >80% prediction confidence
-**Errors**: `ARCH-COMPAT-INCOMPATIBLE`, `ARCH-COMPAT-PEER-CONFLICT`, `ARCH-COMPAT-TRANSITIVE-FAIL`, `ARCH-COMPAT-UNKNOWN-RISK`
-
----
-
-## OUTPUT ARTIFACTS
-
-```
-.claude/Framework/DocContratos/Architecture/
-+-- living-oracle.json              # Architecture map (C4)
-+-- architecture-triage.html        # Triage view
-+-- drift-report.json               # Architecture drift delta
-+-- debt-tracker.json               # Quantified debt
-+-- architecture-credit-score.json  # Score 300-850
-+-- debt-projection.json            # 6-month debt forecast
-+-- refactor-roi.json               # ROI per refactor item
-+-- adl/                            # Architecture Decision Records
-|   +-- ADR-XXX-title.md
-|   +-- adl-index.json
-+-- review-report.json              # PR violations
-+-- whitelist.json                  # Approved exceptions
-+-- learning-log.json               # Review bot learning
-+-- anti-patterns-library.json      # Anti-pattern catalogue
-+-- detected-anti-patterns.json     # Detected instances
-+-- fix-suggestions.md              # Remediation guide
-+-- refactor-estimate.json          # Effort estimate
-+-- refactor-plan.md                # Phase-by-phase plan
-+-- risk-heatmap.html               # Interactive visualization
-+-- risk-scores.json                # Per-module scores
-+-- risk-trends.json                # Score over time
-+-- pattern-recommendation.json     # Recommended patterns
-+-- alternatives.json               # Alternatives considered
-+-- rationale.md                    # Decision rationale
-+-- compatibility-report.json       # Dep compatibility
-+-- upgrade-path.md                 # Step-by-step upgrade
+Each one with the concrete reason it was rejected.
 ```
 
----
-
-## ERROR CODES
-
-| Code | Cause | Action |
-|------|-------|--------|
-| `ARCH-NO-SCOPE` | Target path not provided | Ask user for project_root or target files |
-| `ARCH-NO-EVIDENCE` | No analyzable files found | Verify path; check supported file types |
-| `ARCH-ADR-MISSING` | Decision surfaced without ADR | Generate ADR via ADR Generator capability |
-| `ARCH-DEBT-TOO-HIGH` | Credit score < 500 | Prioritize debt by ROI; generate refactor-roi.json |
-| `ARCH-CIRCULAR-DEPENDENCY` | Cyclic import detected | Apply Interface segregation or event decoupling |
-| `ARCH-GOD-CLASS` | >2000 LOC or >20 methods | Extract into focused modules; generate refactor plan |
-| `ARCH-VIOLATION-LAYER` | UI directly accesses DB | Introduce service/repository layer |
-| `ARCH-RISK-HIGH` | Risk score 60-80 | Schedule refactor; add to debt tracker |
-| `ARCH-RISK-CRITICAL` | Risk score >80 | Immediate action; block feature work until resolved |
-| `ARCH-ORACLE-CONFIDENCE-LOW` | Confidence < 60% | Request more context; run Deep mode |
-
-**Full reference**: `.claude/templates/errors/errors.md`
-
----
-
-## Tech Stack Coverage
-
-**Languages**: TS, JS, Python, Go, Rust, Java, Kotlin, Swift, C#
-**Frontend**: React, Next.js, Vue, Angular, Svelte, React Native, Flutter
-**Backend**: Node, Express, NestJS, Fastify, Django, FastAPI, Go, Spring
-**Database**: Postgres, MySQL, MongoDB, Redis, Elasticsearch, DynamoDB
-**DevOps**: Docker, Kubernetes, Terraform, AWS, GCP, Azure
-**Messaging**: Kafka, RabbitMQ, Redis, SQS/SNS
-**API**: REST, GraphQL, gRPC, WebSocket
-
----
-
-*Senior Architect v2.1 - MAIS+ Framework*
+Un ADR recoge una decision ya tomada con quien decide. Si la decision esta abierta, presenta las alternativas y pregunta antes de escribirlo como aceptado.

@@ -16,6 +16,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- `.claude/skills/mais-ui-a11y-tools/scripts/a11y.js`: `contrast --fg --bg [--level] [--large]`
+  (WCAG ratio, truncated, never rounded up), `rtl <dir>` (physical CSS properties) and
+  `focus <dir>` (outline removed in files without `:focus-visible`). JSON on stdout, exit 0/1/2.
+  It never infers colours. New runner suite `a11yTools` (18 checks).
 - ESLint in `agent-lab` (`pnpm --filter ./agent-lab run lint`, same rules as `webos`), run in CI by
   the Agent Lab Quality Gates job. The 15 `any` it found in three service tests are now typed.
   It also covers the server, the root scripts and their tests (plain JavaScript): eval family,
@@ -77,6 +81,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Four skills that described tools which did not exist were rewritten around commands that run.
+  `mais-security-tools` (295 lines to about 100): secrets in tree and history, dependency audit,
+  HTTP headers, file permissions and forbidden patterns, each with its command and an
+  OK/FAIL/PARTIAL/NOT_RUN result; the pentest executor, the compliance evidence generator and
+  the self-computed CVSS scores are gone. `mais-ui-a11y-tools`: the functions pasted in the
+  markdown are now a script (see Added). `senior-architect` (210 lines to about 70): a review
+  checklist backed by commands (`madge --circular`, the clean code runtime) and an ADR template
+  in the format of `docs/adr/`. `mais-playwright` (398 lines to about 45): its `run.js` and
+  `lib/helpers.js` never existed; it now says when to use the Playwright MCP and when the
+  project E2E suite, with the conventions and the evidence path.
 - `mais-prod-ready` rewritten (383 lines to about 95) and merged with `mais-quality-tools`. It
   runs only the gates a project really has (lint, types, build, clean code, secrets,
   dependencies, tests, e2e, and the framework gates in this repo) and records command, exit code
@@ -514,6 +528,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `senior-architect/scripts/` (three Python files built from one empty template that always
+  reported success) and `senior-architect/references/` (three skeleton documents), plus
+  `mais-playwright/REFERENCES.md` (815 lines nobody linked to).
 - Skill `mais-quality-tools`: its nine "tools" were TypeScript snippets inside the markdown, with
   nothing to execute, and its quality score filled unmeasured dimensions with invented defaults.
   The pipeline part lives in `mais-prod-ready`. Also removed `mais-prod-ready/references/`

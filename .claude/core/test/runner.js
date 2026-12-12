@@ -269,6 +269,11 @@ const TEST_SUITES = {
     path: 'build/skills-indexer.test.js',
     critical: true
   },
+  a11yTools: {
+    name: 'A11y Tools Skill Script',
+    path: 'skills/a11y-tools.test.js',
+    critical: true
+  },
   agentV2Structure: {
     name: 'Agent v2 Structure',
     path: 'agents/agent-v2-structure.test.js',

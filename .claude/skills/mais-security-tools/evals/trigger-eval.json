@@ -4,15 +4,15 @@
     "should_trigger": true
   },
   {
-    "query": "Run a pentest against the webos backend endpoints: check for injection vulnerabilities, authentication bypass, and insecure direct object references on /api/settings and /api/system/info",
+    "query": "Check whether any file in the repo is world-writable and whether .env or settings.local.json files are tracked by git -- I want the command output, not an opinion",
     "should_trigger": true
   },
   {
-    "query": "Necesito evidencia de compliance para la auditoria ISO 27001 -- genera los reportes de seguridad con hallazgos, remediaciones aplicadas, y estado actual de vulnerabilidades",
+    "query": "Busca en el codigo los patrones prohibidos por las reglas de seguridad (eval, new Function, shell: true, innerHTML) y dime en que ficheros y lineas aparecen",
     "should_trigger": true
   },
   {
-    "query": "Prioriza los CVEs encontrados en las dependencias de webos/package.json -- necesito saber cuales son explotables en nuestro contexto y cuales podemos diferir",
+    "query": "Revisa las vulnerabilidades de las dependencias del proyecto con el gestor de paquetes y dime si hay avisos de gravedad alta o critica",
     "should_trigger": true
   },
   {

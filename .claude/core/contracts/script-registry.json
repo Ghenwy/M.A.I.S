@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T11:22:55.746Z",
-  "checksum": "125371765ead41862c572a2d22f1e6369cdfa464db88f2c2a5bb807cc222287b",
+  "generated_at": "2026-12-12T11:51:21.893Z",
+  "checksum": "5adebe10cb9a6dc22bf7069c82d5d4f72ec01c64d94795957bd393584453ece3",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T11:22:55.738Z",
+    "updated_at": "2026-12-12T11:51:21.887Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -1623,7 +1623,7 @@
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 275
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/grade-report-bridge.js",
@@ -2968,7 +2968,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 12
+        "age_days": 13
       },
       {
         "path": ".claude/core/scripts/output-filter/run.js",
@@ -2996,9 +2996,7 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [
-          ".claude/skills/mais-playwright/SKILL.md"
-        ],
+        "direct_references": [],
         "imported_by": [],
         "age_days": 265
       },
