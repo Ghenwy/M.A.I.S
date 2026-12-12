@@ -84,7 +84,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 - Four skills that described tools which did not exist were rewritten around commands that run.
   `mais-security-tools` (295 lines to about 100): secrets in tree and history, dependency audit,
   HTTP headers, file permissions and forbidden patterns, each with its command and an
-  OK/FAIL/PARTIAL/NOT_RUN result; the pentest executor, the compliance evidence generator and
+  OK/FAIL/PARTIAL/NOT_RUN result (with gitleaks, history and working directory are two
+  separate scans, here and in `mais-prod-ready`); the pentest executor, the compliance evidence generator and
   the self-computed CVSS scores are gone. `mais-ui-a11y-tools`: the functions pasted in the
   markdown are now a script (see Added). `senior-architect` (210 lines to about 70): a review
   checklist backed by commands (`madge --circular`, the clean code runtime) and an ADR template

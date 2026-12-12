@@ -24,11 +24,14 @@ Reglas:
 
 ## secrets
 
-Con `gitleaks` instalado (arbol e historial):
+Con `gitleaks` instalado, dos pasadas. `detect` solo mira lo que esta en commits; los ficheros nuevos o modificados sin commitear necesitan `--no-git`. `OK` solo si las dos salen con codigo 0.
 
 ```bash
-gitleaks detect --source . --no-banner --redact
+gitleaks detect --source . --no-banner --redact            # historial de git
+gitleaks detect --source . --no-git --no-banner --redact   # ficheros del directorio tal como estan
 ```
+
+La segunda recorre tambien lo ignorado por git (`node_modules`, artefactos de build): si tarda o da ruido, apunta `--source` a las carpetas de codigo.
 
 Sin `gitleaks`, dos busquedas de tres formatos comunes. El resultado es `PARTIAL`, nunca `OK`.
 
