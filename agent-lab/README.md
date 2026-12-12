@@ -1,6 +1,6 @@
 # Agent Lab -- MAIS+ RSI Loop v2.0 + Enhanced Eval Engine
 
-Svelte 5 + Vite 6 + Express dashboard for real-time agent evaluation, RSI (Reflective Self-Improvement) cycles, and behavioral scenario testing.
+Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Reflective Self-Improvement) cycles, and behavioral scenario testing.
 
 > **Status (verified 2026-12-10).** Experimental. The 5-step pipeline (`POST /api/v2/pipeline/run`:
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the

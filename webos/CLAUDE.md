@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Vite 6 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS.
+Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS.
 
 ---
 
@@ -19,7 +19,7 @@ npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 
 ## Architecture
 
-**Stack**: Vite 6 + TypeScript 6 (strict) + Svelte 5 (runes). Express 5 backend embedded in Vite plugins -- not a separate process.
+**Stack**: Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes). Express 5 backend embedded in Vite plugins -- not a separate process.
 
 **Boot**: `src/main.ts` -> `Boot.ts` -> VFS.probe() -> WM.init() -> Shell.init() -> Services.init() -> 11 apps
 

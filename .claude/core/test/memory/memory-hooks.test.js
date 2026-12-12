@@ -212,6 +212,23 @@ function longDetails(label) {
 }
 
 // ---------------------------------------------------------------------------
+// PreCompact: stdout becomes compaction instructions, so the hook prints nothing
+// ---------------------------------------------------------------------------
+
+{
+  const root = makeRoot();
+  try {
+    const extractor = path.join(SCRIPTS_DIR, 'learning', 'pattern-extractor.js');
+    const preCompact = runHook(root, extractor, ['--from-session'], { hook_event_name: 'PreCompact', trigger: 'auto' });
+    assert(preCompact.stdout.trim() === '', 'the PreCompact hook writes nothing to stdout');
+  } catch (error) {
+    assert(false, `precompact tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // The settings template only declares hooks Claude Code can run
 // ---------------------------------------------------------------------------
 

@@ -151,6 +151,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   scripts and `maisrag` now use `import * as yaml from 'js-yaml'`. It ships its own types, so
   `@types/js-yaml` is gone. `load()` of an empty file now throws instead of returning `undefined`;
   every call site already treated both cases as an invalid file.
+- Vite 6 to 8 and `@sveltejs/vite-plugin-svelte` 5 to 7 in `webos` and `agent-lab`. Since Vite 7
+  the built-in Host check and CORS middleware run before the plugin middlewares, so in `webos`
+  a request with a foreign Host now gets Vite's 403 before it reaches the API guard, and
+  `webos/vite.config.ts` sets `server.cors: false` so the guard stays the only CORS authority
+  (left on, Vite would grant `Access-Control-Allow-Origin` to any localhost origin and answer
+  preflights itself). The guard and its responses are unchanged.
 - TypeScript 5.9 to 6.0 in `webos`, `agent-lab` and `maisrag`. `baseUrl` is deprecated in
   TypeScript 6, so the three `tsconfig.json` drop it and write their `paths` relative to the file.
   `agent-lab` gains `src/vite-env.d.ts`: TypeScript 6 checks side-effect imports and its three CSS
@@ -480,8 +486,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   instead of reading the JSON files whole.
 - `SessionEnd` hooks also run on a normal exit (`prompt_input_exit`, `other`), not only on
   `/clear` and logout.
+- The `PreCompact` hook (`pattern-extractor.js --from-session`) no longer prints its log lines
+  to stdout, where Claude Code read them as compaction instructions.
 - The `agentMemory` row written when a subagent stops describes what it did (its closing
   message) instead of the fixed text "Agent execution" with a duration of 0.
+- The session analyzer behind `/mais-learn` matches whole words. Its patterns matched inside
+  longer words ("no" in "another", "ole" in "console"), so neutral text produced findings.
+- `.claude/Memory/auto-learn-events.json` and `metrics.json` are no longer versioned: the scripts
+  rewrite them on every run, which left changes in `git status`. They are created on first use.
+- `.claude/Memory/CLAUDE.md` and `README.md` describe the memory system as it works now (limits,
+  formats, hooks and commands).
 
 ### Removed
 

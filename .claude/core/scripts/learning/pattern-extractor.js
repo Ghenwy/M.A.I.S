@@ -18,6 +18,13 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { readJson, writeJson } = require('../shared/file-utils');
+
+// --from-session is how the PreCompact hook runs this script, and Claude Code
+// takes a PreCompact hook's stdout as compaction instructions. Log lines must
+// go to the log file only, so the shared logger is silenced before it loads.
+if (process.argv.includes('--from-session')) {
+  process.env.MAIS_SILENT_LOGGER = 'true';
+}
 const logger = require('../../utils/logger');
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../..');

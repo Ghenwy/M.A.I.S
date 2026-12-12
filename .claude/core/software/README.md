@@ -1,7 +1,7 @@
 # WebOS | MAIS+ Framework
 
 Web Operating System de grado profesional construido sobre MAIS+ Design System.
-Stack: Vanilla TypeScript WM + Svelte 5 apps + Vite 6 + CSS Custom Properties.
+Stack: Vanilla TypeScript WM + Svelte 5 apps + Vite 8 + CSS Custom Properties.
 
 ---
 

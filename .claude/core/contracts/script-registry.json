@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T10:08:52.312Z",
-  "checksum": "54a0d67924e4661b5cf86f18ba68f56cc3b3451900153669695a6cc9e285a940",
+  "generated_at": "2026-12-12T10:11:41.876Z",
+  "checksum": "0780b8a35b97c14de260b20db5450d069ced0d4b24028ce6293fb2f904e31b5e",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T10:08:52.300Z",
+    "updated_at": "2026-12-12T10:11:41.869Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -2262,6 +2262,7 @@
           ".claude/settings.template.json"
         ],
         "tests": [
+          ".claude/core/test/memory/memory-hooks.test.js",
           ".claude/core/test/selfcorrection/automation.test.js",
           ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/core/test/selfcorrection/learning-scripts.test.js",
@@ -2820,7 +2821,9 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
