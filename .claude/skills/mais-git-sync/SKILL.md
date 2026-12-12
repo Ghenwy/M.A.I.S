@@ -59,8 +59,11 @@ git diff --cached --name-only | grep -E '(^|/)(\.env[^/]*|settings\.local\.json|
 SECRET_PATTERN='AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{22,}|sk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
 git diff --cached -G "$SECRET_PATTERN" --name-only
 
-# Ficheros de mas de 1 MB
-git diff --cached --name-only --diff-filter=AM -z | xargs -0 -r du -k | awk '$1 > 1024'
+# Ficheros de mas de 1 MB (tamano de lo que esta en el indice, no de la copia de trabajo)
+git diff --cached --name-only --diff-filter=AM | while IFS= read -r f; do
+  size=$(git cat-file -s ":$f")
+  if [ "$size" -gt 1048576 ]; then echo "$size $f"; fi
+done
 ```
 
 Un fichero de test que contiene un patron a proposito no se desbloquea solo: ensenale al usuario el
