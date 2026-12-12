@@ -20,6 +20,13 @@ export default defineConfig({
     viteTokenRoutesPlugin(),
     viteAuditPlugin()
   ],
+  server: {
+    // Since Vite 7 the built-in CORS middleware runs before the plugin middlewares. Left on, it
+    // would grant Access-Control-Allow-Origin to any localhost origin and answer preflights
+    // before the API guard (vite-fs-plugin) sees them. The guard is the only CORS authority.
+    // Vite's Host check stays at its default: it rejects foreign hosts in front of the guard.
+    cors: false,
+  },
   optimizeDeps: {
     exclude: ['node-pty'],
   },
