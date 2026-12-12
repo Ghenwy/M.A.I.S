@@ -168,8 +168,8 @@ if (skillsWithSkillMd > 0) {
 
 // [happy] Core skills present with content
 const coreSkills = [
-  'mais-frontend-design-patterns',
-  'mais-backend-mastery',
+  'mais-design-system-intelligence',
+  'mais-prod-ready',
   'mais-playwright',
   'mais-deepresearch'
 ];

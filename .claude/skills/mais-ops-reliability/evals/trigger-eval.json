@@ -16,7 +16,7 @@
     "should_trigger": true
   },
   {
-    "query": "Set up observability for the new order-processing service: define SLIs for throughput and error rate, propose SLO targets, and design the alerting thresholds",
+    "query": "Before we tag the release, check that the rollback path exists and has actually been exercised, run the framework gates and give me an OK / AT_RISK / CRITICAL decision with the command output",
     "should_trigger": true
   },
   {

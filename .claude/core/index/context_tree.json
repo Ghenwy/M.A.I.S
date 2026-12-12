@@ -88,10 +88,6 @@
       "path": ".claude/skills/mais-agent-studiov2/SKILL.md"
     },
     {
-      "name": "mais-backend-mastery",
-      "path": ".claude/skills/mais-backend-mastery/SKILL.md"
-    },
-    {
       "name": "mais-cleancode-enforcement",
       "path": ".claude/skills/mais-cleancode-enforcement/SKILL.md"
     },
@@ -122,10 +118,6 @@
     {
       "name": "mais-docs",
       "path": ".claude/skills/mais-docs/SKILL.md"
-    },
-    {
-      "name": "mais-frontend-design-patterns",
-      "path": ".claude/skills/mais-frontend-design-patterns/SKILL.md"
     },
     {
       "name": "mais-game-changing-features",

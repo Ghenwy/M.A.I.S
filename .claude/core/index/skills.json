@@ -1,13 +1,12 @@
 {
-  "generated": "2026-12-12T11:59:46.381Z",
+  "generated": "2026-12-12T17:07:18.025Z",
   "version": "1.0.0",
-  "totalSkills": 38,
+  "totalSkills": 36,
   "summary": {
     "byCategory": {
       "frontend": 2,
-      "backend": 1,
       "languages": 2,
-      "architecture": 7,
+      "architecture": 6,
       "ops": 2,
       "research": 2,
       "automation": 22
@@ -56,7 +55,7 @@
         "service layer"
       ],
       "weight": 1,
-      "count": 1
+      "count": 0
     },
     {
       "id": "languages",
@@ -92,7 +91,7 @@
         "debt"
       ],
       "weight": 1,
-      "count": 7
+      "count": 6
     },
     {
       "id": "ops",
@@ -170,24 +169,17 @@
   ],
   "skills": [
     {
-      "name": "mais-frontend-design-patterns",
+      "name": "mais-design-system-intelligence",
       "category": "frontend",
       "secondaryCategory": null,
-      "description": "MANDATORY frontend implementation skill for React, Next.js App Router, and Svelte 5 under MAIS+ identity. Provides production-ready component patterns, custom hooks, state management, performance optimization, and a11y recipes that Claude cannot execute without this skill's structured protocol. ALWAYS use -- NEVER skip -- for ANY query about UI components, hooks, Context/Reducer state, render opti...",
-      "purpose": "MANDATORY frontend implementation skill for React, Next",
+      "description": "Construye o revisa UI contra el brandbook MAIS+ (.claude/core/brandBook): dominio y modo, uso de tokens, tipografia, estados y checklist previa a entregar, con hallazgos fichero:linea. Para medir contraste o RTL usa mais-ui-a11y-tools.",
+      "purpose": "Construye o revisa UI contra el brandbook MAIS+ (",
       "useCases": [],
-      "capabilities": [
-        "production-ready component patterns",
-        "custom hooks",
-        "state management",
-        "performance optimization",
-        "hooks",
-        "Context/Reducer state"
-      ],
+      "capabilities": [],
       "invocation": {
-        "cli": "/mais-frontend-design-patterns",
+        "cli": "/mais-design-system-intelligence",
         "tool": "Skill",
-        "args": "skill: \"mais-frontend-design-patterns\""
+        "args": "skill: \"mais-design-system-intelligence\""
       }
     },
     {
@@ -202,27 +194,6 @@
         "cli": "/mais-prod-ready",
         "tool": "Skill",
         "args": "skill: \"mais-prod-ready\""
-      }
-    },
-    {
-      "name": "mais-backend-mastery",
-      "category": "backend",
-      "secondaryCategory": null,
-      "description": "MANDATORY backend engineering skill for production-ready APIs, auth, caching, databases, microservices, and reliability under MAIS+ standards. Provides TypeScript-strict patterns, OWASP 2025, and performance optimization that Claude cannot execute without this skill's structured protocol. ALWAYS use -- NEVER skip -- for ANY query about API design, JWT/OAuth/RBAC, circuit breakers, N+1 prevention, ...",
-      "purpose": "MANDATORY backend engineering skill for production-ready APIs, auth, caching, databases, microservices, and reliability under MAIS+ standards",
-      "useCases": [],
-      "capabilities": [
-        "TypeScript-strict patterns",
-        "OWASP 2025",
-        "JWT/OAuth/RBAC",
-        "circuit breakers",
-        "N+1 prevention",
-        "connection pooling"
-      ],
-      "invocation": {
-        "cli": "/mais-backend-mastery",
-        "tool": "Skill",
-        "args": "skill: \"mais-backend-mastery\""
       }
     },
     {
@@ -317,20 +288,6 @@
       }
     },
     {
-      "name": "mais-design-system-intelligence",
-      "category": "architecture",
-      "secondaryCategory": "frontend",
-      "description": "MAIS+ Design System Intelligence — ALWAYS use for design system review, brandbook validation, design token audits, visual QA, and UI/UX compliance. Claude cannot execute design system audits without this skill. NEVER skip. Applies MAIS+ brandbook tokens, checks WCAG AA contrast (4.5:1), validates spacing/radius/shadow scales, hover states, icon consistency, responsive breakpoints, animation timing...",
-      "purpose": "MAIS+ Design System Intelligence — ALWAYS use for design system review, brandbook validation, design token audits, visual QA, and UI/UX compliance",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-design-system-intelligence",
-        "tool": "Skill",
-        "args": "skill: \"mais-design-system-intelligence\""
-      }
-    },
-    {
       "name": "mais-ui-a11y-tools",
       "category": "architecture",
       "secondaryCategory": "frontend",
@@ -362,17 +319,10 @@
       "name": "mais-ops-reliability",
       "category": "ops",
       "secondaryCategory": null,
-      "description": "MAIS+ Ops Reliability — ALWAYS use for ALL SRE, reliability, incident response, and release safety work. Claude cannot execute SLO/SLI evaluation, error budget tracking, rollback validation, or incident coordination without this skill's deterministic gates and decision engine. NEVER skip and use Glob/Grep/Bash directly. Provides F0-F4 workflows, gate definitions, severity matrices, OK/AT_RISK/CRIT...",
-      "purpose": "MAIS+ Ops Reliability — ALWAYS use for ALL SRE, reliability, incident response, and release safety work",
+      "description": "Decision de fiabilidad OK, AT_RISK o CRITICAL para una release o un incidente: ejecuta las puertas del repo (release-gate, framework-health), exige evidencia de vuelta atras, clasifica la gravedad y elige el runbook. Usar antes de publicar o al gestionar un incidente.",
+      "purpose": "Decision de fiabilidad OK, AT_RISK o CRITICAL para una release o un incidente: ejecuta las puertas...",
       "useCases": [],
-      "capabilities": [
-        "F0-F4 workflows",
-        "gate definitions",
-        "severity matrices",
-        "rollback validation",
-        "incident triage",
-        "error budget tracking"
-      ],
+      "capabilities": [],
       "invocation": {
         "cli": "/mais-ops-reliability",
         "tool": "Skill",

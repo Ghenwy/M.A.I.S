@@ -63,20 +63,6 @@ Each skill defines:
 
 ## Featured Skills
 
-### mais-backend-mastery v2.1
-
-**Capabilities**:
-- OWASP Top 10 2025 compliance
-- OAuth 2.1 + JWT implementation
-- Argon2id password security
-- N+1 prevention
-- Circuit breaker, Saga patterns
-- Connection pooling, caching
-
-**Error Codes**: `BACK-ARCH-NO-DECISION`, `BACK-SEC-OWASP-FAIL`, `BACK-PERF-SLOW-QUERY`, `BACK-N+1-DETECTED`
-
----
-
 ### senior-architect
 
 **Capabilities**:
@@ -102,7 +88,6 @@ Each skill defines:
 
 | Skill | Notable Features |
 |-------|------------------|
-| `mais-backend-mastery` | OWASP 2025, OAuth 2.1, Argon2id |
 | `senior-architect` | Architecture review with real commands, ADRs in `docs/adr/` |
 | `mais-deepresearch` | Multi-source with credibility scoring |
 | `changelog` | Zero dependencies, Windows compatible |

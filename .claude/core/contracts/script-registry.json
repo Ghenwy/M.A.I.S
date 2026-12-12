@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T11:59:49.906Z",
-  "checksum": "5de25d157343961fd3e237f4f85f5b4ff0a4b7ab6844e8851dd2c4f7da29873a",
+  "generated_at": "2026-12-12T17:07:23.438Z",
+  "checksum": "09e40c4ad41ce52bac2aebce78c8f06887a4644486644c66ce26ddf48ea90f4a",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T11:59:49.899Z",
+    "updated_at": "2026-12-12T17:07:23.431Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -103,14 +103,18 @@
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
-        "consumers": [],
+        "consumers": [
+          ".claude/skills/mais-design-system-intelligence/SKILL.md"
+        ],
         "tests": [],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/skills/mais-design-system-intelligence/SKILL.md"
+        ],
         "imported_by": [],
         "age_days": 265
       },
@@ -1571,6 +1575,7 @@
         "consumers": [
           ".claude/rules/actualization.md",
           ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-ops-reliability/SKILL.md",
           ".claude/skills/mais-prod-ready/SKILL.md",
           ".claude/skills/mais-prod-ready/references/report-template.md",
           ".github/workflows/health.yml",
@@ -1590,6 +1595,7 @@
         "direct_references": [
           ".claude/rules/actualization.md",
           ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-ops-reliability/SKILL.md",
           ".claude/skills/mais-prod-ready/SKILL.md",
           ".github/workflows/health.yml",
           ".github/workflows/test.yml",
@@ -1949,6 +1955,7 @@
         "consumers": [
           ".claude/rules/actualization.md",
           ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-ops-reliability/SKILL.md",
           ".claude/skills/mais-prod-ready/SKILL.md",
           ".github/workflows/health.yml",
           "CLAUDE.md"
@@ -1964,6 +1971,7 @@
         "direct_references": [
           ".claude/rules/actualization.md",
           ".claude/rules/mcp-rules.md",
+          ".claude/skills/mais-ops-reliability/SKILL.md",
           ".claude/skills/mais-prod-ready/SKILL.md",
           ".github/workflows/health.yml",
           "CLAUDE.md"
@@ -4157,7 +4165,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-maisrag-checker.js"
         ],
-        "age_days": 259
+        "age_days": 260
       },
       {
         "path": ".claude/core/scripts/setup/mais-project-analyzer.js",
