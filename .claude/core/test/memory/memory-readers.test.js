@@ -275,6 +275,17 @@ function longDetails(label) {
     const approval = analyze('perfecto, muy bien');
     assert(approval.some((finding) => finding.heuristic === 'user_approval'), 'analyzer still detects a real user approval');
 
+    const delimited = [
+      ['We decided PostgreSQL', 'architectural_decision'],
+      ['The root cause was deadlock', 'solution_discovered'],
+      ['GET /api/users', 'api_contract'],
+      ['Change settings.yaml', 'configuration_insight']
+    ];
+    for (const [text, heuristicName] of delimited) {
+      const found = analyze(text);
+      assert(found.some((finding) => finding.heuristic === heuristicName), `analyzer keeps "${text}" as ${heuristicName} (pattern ends or starts at a delimiter)`);
+    }
+
     const accented = analyze('La configuración quedó así');
     assert(!accented.some((finding) => finding.matched_text === 'así' && finding.heuristic === 'user_correction'),
       'analyzer treats accented words as whole words');
