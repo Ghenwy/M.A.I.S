@@ -81,6 +81,22 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Four skills trimmed to what can be followed and checked:
+  - `changelog` (174 lines to about 60): four modes (`entry`, `report`, `notes <version>`,
+    `validate`) with the real flags of `generate.js`. Release notes are now the version's own
+    section of `CHANGELOG.md`.
+  - `mais-github-actions` (246 lines to about 65): one command table that separates reads from
+    writes, `GITHUB_TOKEN` or a fine-grained token instead of a classic PAT with full `repo`
+    scope, the PR base is the default branch (`master`, not `main`), and the rule that
+    `pr merge` neither asks nor looks at checks, so both are done before calling it.
+  - `mais-docs` (316 lines to about 100): one table of phase, template, full variant and outputs.
+    It fixes the contradiction about which "Path" is the full one (B for bootstrap and
+    onboarding, C for technical and public), drops the `html`/`pdf` formats that had no
+    converter and the "Score: X/10" lines that had no rubric, and replaces "parse mentally"
+    gates with three commands.
+  - `mais-game-changing-features` (360 lines to about 90): manual invocation only
+    (`disable-model-invocation`), five steps, "up to" 4/6/10 ideas instead of a guaranteed 20,
+    every figure either sourced or marked `HIPOTESIS`, and no simulated council.
 - `mais-git-sync` rewritten (745 lines to about 130) as seven steps that run in order: state and
   branch, stage named paths, three blocking checks on what is staged (never-versioned files,
   credential patterns, files over 1 MB), CHANGELOG, message validated with
@@ -360,6 +376,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `github-actions.js` reads the repository from `git config --get remote.origin.url` instead of
+  opening `.git/config`, which is a file, not a directory, inside a git worktree: every command
+  printed "Failed to parse .git/config" there and fell back to the default repository.
 - `hardening/gate-runner.js` printed nothing: its output calls had been stripped. It prints the
   gates of the scope again (JSON on stdout, or one text line) and no longer reports `pass: true`
   for gates it does not run. The quality playbook called it with flags it never had.
@@ -557,6 +576,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- `core/scripts/changelog/release-notes.js`: a 61-line stub that printed two fixed lines
+  ("Release notes generated automatically", "See CHANGELOG.md for detailed changes") whatever
+  the arguments; the skill and the scripts README documented flags it never read.
+- `mais-game-changing-features/modules/` (five prompt files, one of them never referenced),
+  `references/output-template.md`, `workspace/` and `evals/evals.json` (it asserted the
+  guaranteed 4/6/10 output and carried a local absolute path).
 - `mais-deepresearch/modules/` (six files, about 55 KB), `data/` and `PLAYBOOK.md`: the modules
   only exported functions, had no CLI and no caller, so the "knowledge graph" phase could not be
   run by following the skill; the playbook pointed to a command file and a memory path that do
