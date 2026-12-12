@@ -36,8 +36,6 @@ All of them are local data (gitignored); only the `*.template.json` files are ve
 | metrics.json | Session extraction metrics |
 | executor_memory.json | Pipeline patterns + graph optimization |
 
-`researchGraph.json` and `researchGraphLD.json` (deep research graph) are versioned.
-
 Limits: agentMemory and frameworkMemory compact the oldest 60% at 30 entries;
 maisMemory archives its oldest patterns past 60 (never `identity` or `language`).
 
