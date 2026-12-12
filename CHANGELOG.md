@@ -290,6 +290,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Agent Lab showed the wrong tier for the nine specialists and the skill-scoped agents: the
+  real benchmark (`benchmark-runner.js`) guessed the tier from the agent name and wrote
+  `unknown`, and the agent list labelled every one of them `EMR`. The runner now reads the tier
+  from the agent index (`.claude/core/index/agents.json`) and the list shows `SPC` or `SKL`,
+  and `---` for a tier it does not know instead of a wrong label.
 - `mais-start.js --check` reported every memory file as broken (`BLOCKED`, exit 2) once the
   files were stored in the versioned envelope, and suggested recreating them. The read-only
   inspection now looks inside the envelope, like the installer already did.

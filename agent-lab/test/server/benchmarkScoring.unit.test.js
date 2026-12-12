@@ -1,16 +1,21 @@
 // @vitest-environment node
+import { readFileSync, readdirSync } from 'fs';
+import { dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
 import { describe, expect, it } from 'vitest';
 import {
   averageScore,
   buildBenchmarkRow,
   buildSampledRow,
   computeGrade,
+  findAgentTier,
   findDocScore,
   harnessUnavailable,
   isHarnessFailure,
   resolveReportMode,
   toHarnessResult,
   totalCost,
+  UNKNOWN_TIER,
 } from '../../benchmark-scoring.js';
 
 function okRun(overrides = {}) {
@@ -86,6 +91,51 @@ describe('findDocScore', () => {
   it('should return null when there is no static benchmark', () => {
     expect(findDocScore(null, 'mais_cto')).toBeNull();
     expect(findDocScore({ agents: 35 }, 'mais_cto')).toBeNull();
+  });
+});
+
+describe('findAgentTier', () => {
+  const agentIndex = {
+    agents: [
+      { name: 'mais_backend', tier: 'specialist' },
+      { name: 'mais_rag_analyst', tier: 'skill-scoped' },
+      { name: 'mais_without_tier' },
+    ],
+  };
+
+  it('should return the tier the index records for the agent', () => {
+    expect(findAgentTier(agentIndex, 'mais_backend')).toBe('specialist');
+    expect(findAgentTier(agentIndex, 'mais_rag_analyst')).toBe('skill-scoped');
+  });
+
+  it('should not guess a tier from the agent name', () => {
+    expect(findAgentTier(agentIndex, 'mais_back_worker_one')).toBe(UNKNOWN_TIER);
+    expect(findAgentTier(agentIndex, 'mais_cto')).toBe(UNKNOWN_TIER);
+  });
+
+  it('should answer unknown when the entry has no tier or the index is missing or malformed', () => {
+    expect(findAgentTier(agentIndex, 'mais_without_tier')).toBe(UNKNOWN_TIER);
+    expect(findAgentTier(null, 'mais_backend')).toBe(UNKNOWN_TIER);
+    expect(findAgentTier({ agents: 14 }, 'mais_backend')).toBe(UNKNOWN_TIER);
+  });
+
+  it('should find a tier in the real index for every agent a scenario targets', () => {
+    const agentLabDir = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+    const indexPath = resolve(agentLabDir, '..', '.claude', 'core', 'index', 'agents.json');
+    const realIndex = JSON.parse(readFileSync(indexPath, 'utf8'));
+    const scenariosDir = join(agentLabDir, 'scenarios');
+    const scenarioFiles = readdirSync(scenariosDir, { recursive: true })
+      .filter((relativePath) => relativePath.endsWith('scenario.json'));
+    const targetLists = scenarioFiles.map((relativePath) => {
+      const scenarioText = readFileSync(join(scenariosDir, relativePath), 'utf8');
+      return JSON.parse(scenarioText).agent_targets;
+    });
+    const targets = [...new Set(targetLists.flat())];
+
+    expect(targets.length).toBeGreaterThan(0);
+    for (const agentName of targets) {
+      expect(findAgentTier(realIndex, agentName), agentName).not.toBe(UNKNOWN_TIER);
+    }
   });
 });
 
