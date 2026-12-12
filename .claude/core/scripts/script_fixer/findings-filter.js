@@ -195,138 +195,88 @@ function parseArgs(args) {
   return result;
 }
 
+function failure(error, message) {
+  return { success: false, error, message };
+}
+
+function runProcess(args) {
+  const report = readJson(args.path);
+  const findings = args.priority
+    ? filterByPriority(report, args.priority)
+    : processFindings(report, args.severity);
+  if (findings === null) {
+    return failure('INVALID_PRIORITY', `--priority must be P0, P1, P2 or P3 (got ${args.priority})`);
+  }
+  return { success: true, findings: findings };
+}
+
+function runCount(args) {
+  const report = readJson(args.path);
+  const counts = countFindings(report);
+  return { success: true, counts: counts };
+}
+
+function runSort(args) {
+  const report = readJson(args.path);
+  const sorted = sortFindings(report.findings || []);
+  return { success: true, findings: sorted };
+}
+
+const REPORT_COMMANDS = new Map([
+  ['process', runProcess],
+  ['count', runCount],
+  ['sort', runSort]
+]);
+
+/**
+ * Run a command that reads a report file: validates --path, then maps any
+ * thrown error to REPORT-VALIDATION-FAILED.
+ */
+function runReportCommand(args, run) {
+  if (!args.path) {
+    return failure('MISSING_PATH', `--path required for ${args.command}`);
+  }
+  if (!fileExists(args.path)) {
+    return failure('REPORT-NOT-FOUND', `Report file not found: ${args.path}`);
+  }
+  try {
+    return run(args);
+  } catch (e) {
+    return failure('REPORT-VALIDATION-FAILED', e.message);
+  }
+}
+
+function runCommand(args) {
+  const run = REPORT_COMMANDS.get(args.command);
+  if (!run) {
+    return failure('INVALID_COMMAND', 'Use --help for usage information');
+  }
+  return runReportCommand(args, run);
+}
+
+function printResult(args, result) {
+  if (args.output === 'json') {
+    console.log(JSON.stringify(result));
+    return;
+  }
+  if (result.success === false) {
+    logger.error(`[ERROR] ${result.error}: ${result.message || ''}`);
+  } else {
+    logger.info(`[OK] ${JSON.stringify(result)}`);
+  }
+}
+
 // Main CLI
 if (require.main === module) {
   const args = parseArgs(process.argv.slice(2));
-  let result;
 
-  switch (args.command) {
-    case 'help':
-      printUsage();
-      process.exit(0);
-      break;
-
-    case 'process':
-      if (!args.path) {
-        result = {
-          success: false,
-          error: 'MISSING_PATH',
-          message: '--path required for process'
-        };
-      } else if (!fileExists(args.path)) {
-        result = {
-          success: false,
-          error: 'REPORT-NOT-FOUND',
-          message: `Report file not found: ${args.path}`
-        };
-      } else {
-        try {
-          const report = readJson(args.path);
-          const findings = args.priority
-            ? filterByPriority(report, args.priority)
-            : processFindings(report, args.severity);
-          if (findings === null) {
-            result = {
-              success: false,
-              error: 'INVALID_PRIORITY',
-              message: `--priority must be P0, P1, P2 or P3 (got ${args.priority})`
-            };
-          } else {
-            result = {
-              success: true,
-              findings: findings
-            };
-          }
-        } catch (e) {
-          result = {
-            success: false,
-            error: 'REPORT-VALIDATION-FAILED',
-            message: e.message
-          };
-        }
-      }
-      break;
-
-    case 'count':
-      if (!args.path) {
-        result = {
-          success: false,
-          error: 'MISSING_PATH',
-          message: '--path required for count'
-        };
-      } else if (!fileExists(args.path)) {
-        result = {
-          success: false,
-          error: 'REPORT-NOT-FOUND',
-          message: `Report file not found: ${args.path}`
-        };
-      } else {
-        try {
-          const report = readJson(args.path);
-          const counts = countFindings(report);
-          result = {
-            success: true,
-            counts: counts
-          };
-        } catch (e) {
-          result = {
-            success: false,
-            error: 'REPORT-VALIDATION-FAILED',
-            message: e.message
-          };
-        }
-      }
-      break;
-
-    case 'sort':
-      if (!args.path) {
-        result = {
-          success: false,
-          error: 'MISSING_PATH',
-          message: '--path required for sort'
-        };
-      } else if (!fileExists(args.path)) {
-        result = {
-          success: false,
-          error: 'REPORT-NOT-FOUND',
-          message: `Report file not found: ${args.path}`
-        };
-      } else {
-        try {
-          const report = readJson(args.path);
-          const sorted = sortFindings(report.findings || []);
-          result = {
-            success: true,
-            findings: sorted
-          };
-        } catch (e) {
-          result = {
-            success: false,
-            error: 'REPORT-VALIDATION-FAILED',
-            message: e.message
-          };
-        }
-      }
-      break;
-
-    default:
-      result = {
-        success: false,
-        error: 'INVALID_COMMAND',
-        message: 'Use --help for usage information'
-      };
+  if (args.command === 'help') {
+    printUsage();
+    process.exit(0);
   }
 
-  if (args.output === 'json') {
-    console.log(JSON.stringify(result));
-  } else {
-    if (result.success === false) {
-      logger.error(`[ERROR] ${result.error}: ${result.message || ''}`);
-    } else {
-      logger.info(`[OK] ${JSON.stringify(result)}`);
-    }
-  }
-
+  const result = runCommand(args);
+  printResult(args, result);
   process.exit(result.success === false ? 1 : 0);
 }
 

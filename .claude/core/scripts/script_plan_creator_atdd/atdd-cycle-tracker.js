@@ -37,6 +37,28 @@ const VALID_TRANSITIONS = {
   REFACTOR: [STATES.RED]
 };
 
+// Maps (not plain objects) so arguments like 'constructor' never match inherited keys.
+const COMMAND_FLAGS = new Map([
+  ['--init', 'init'],
+  ['--update', 'update'],
+  ['--status', 'status'],
+  ['--validate', 'validate'],
+  ['--add-test', 'add-test'],
+  ['--help', 'help']
+]);
+
+const asIs = value => value;
+const asInt = value => parseInt(value, 10);
+
+const VALUE_FLAGS = new Map([
+  ['--project-id', { key: 'projectId', convert: asIs }],
+  ['--test-id', { key: 'testId', convert: asIs }],
+  ['--state', { key: 'state', convert: asIs }],
+  ['--tests', { key: 'tests', convert: asInt }],
+  ['--type', { key: 'type', convert: asIs }],
+  ['--output', { key: 'output', convert: asIs }]
+]);
+
 /**
  * Parse CLI arguments
  */
@@ -54,31 +76,17 @@ function parseArgs() {
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    const commandName = COMMAND_FLAGS.get(arg);
+    if (commandName) {
+      result.command = commandName;
+      continue;
+    }
 
-    if (arg === '--init') {
-      result.command = 'init';
-    } else if (arg === '--update') {
-      result.command = 'update';
-    } else if (arg === '--status') {
-      result.command = 'status';
-    } else if (arg === '--validate') {
-      result.command = 'validate';
-    } else if (arg === '--add-test') {
-      result.command = 'add-test';
-    } else if (arg === '--help') {
-      result.command = 'help';
-    } else if (arg === '--project-id' && args[i + 1]) {
-      result.projectId = args[++i];
-    } else if (arg === '--test-id' && args[i + 1]) {
-      result.testId = args[++i];
-    } else if (arg === '--state' && args[i + 1]) {
-      result.state = args[++i];
-    } else if (arg === '--tests' && args[i + 1]) {
-      result.tests = parseInt(args[++i], 10);
-    } else if (arg === '--type' && args[i + 1]) {
-      result.type = args[++i];
-    } else if (arg === '--output' && args[i + 1]) {
-      result.output = args[++i];
+    // A value flag without a following value is ignored, as before.
+    const valueFlag = VALUE_FLAGS.get(arg);
+    if (valueFlag && args[i + 1]) {
+      i++;
+      result[valueFlag.key] = valueFlag.convert(args[i]);
     }
   }
 
@@ -354,82 +362,66 @@ Exit codes:
 }
 
 /**
+ * Command table: required arg names (checked for truthiness), the
+ * MISSING-ARGS message, and the runner.
+ */
+const COMMANDS = {
+  init: {
+    required: ['projectId', 'tests'],
+    message: '--project-id and --tests required for init',
+    run: args => initTracking(args.projectId, args.tests)
+  },
+  update: {
+    required: ['projectId', 'testId', 'state'],
+    message: '--project-id, --test-id, and --state required for update',
+    run: args => updateTestState(args.projectId, args.testId, args.state)
+  },
+  status: {
+    required: ['projectId'],
+    message: '--project-id required for status',
+    run: args => getStatus(args.projectId)
+  },
+  validate: {
+    required: ['projectId'],
+    message: '--project-id required for validate',
+    run: args => validateCompletion(args.projectId)
+  },
+  'add-test': {
+    required: ['projectId', 'testId'],
+    message: '--project-id and --test-id required for add-test',
+    run: args => addTest(args.projectId, args.testId, args.type)
+  }
+};
+
+/**
+ * Run the selected command; unknown or missing commands show help.
+ */
+function runCommand(args) {
+  const entry = COMMANDS[args.command];
+  if (!entry) {
+    return showHelp();
+  }
+
+  const missing = entry.required.some(name => !args[name]);
+  if (missing) {
+    return {
+      success: false,
+      error: 'MISSING-ARGS',
+      message: entry.message
+    };
+  }
+
+  return entry.run(args);
+}
+
+/**
  * Main execution
  */
 function main() {
   const args = parseArgs();
 
   try {
-    let output = { success: false };
-
-    switch (args.command) {
-      case 'init':
-        if (!args.projectId || !args.tests) {
-          output = {
-            success: false,
-            error: 'MISSING-ARGS',
-            message: '--project-id and --tests required for init'
-          };
-        } else {
-          output = initTracking(args.projectId, args.tests);
-        }
-        break;
-
-      case 'update':
-        if (!args.projectId || !args.testId || !args.state) {
-          output = {
-            success: false,
-            error: 'MISSING-ARGS',
-            message: '--project-id, --test-id, and --state required for update'
-          };
-        } else {
-          output = updateTestState(args.projectId, args.testId, args.state);
-        }
-        break;
-
-      case 'status':
-        if (!args.projectId) {
-          output = {
-            success: false,
-            error: 'MISSING-ARGS',
-            message: '--project-id required for status'
-          };
-        } else {
-          output = getStatus(args.projectId);
-        }
-        break;
-
-      case 'validate':
-        if (!args.projectId) {
-          output = {
-            success: false,
-            error: 'MISSING-ARGS',
-            message: '--project-id required for validate'
-          };
-        } else {
-          output = validateCompletion(args.projectId);
-        }
-        break;
-
-      case 'add-test':
-        if (!args.projectId || !args.testId) {
-          output = {
-            success: false,
-            error: 'MISSING-ARGS',
-            message: '--project-id and --test-id required for add-test'
-          };
-        } else {
-          output = addTest(args.projectId, args.testId, args.type);
-        }
-        break;
-
-      case 'help':
-        output = showHelp();
-        break;
-
-      default:
-        output = showHelp();
-    }
+    const output = runCommand(args);
 
     // Output result
     if (args.output === 'json') {
