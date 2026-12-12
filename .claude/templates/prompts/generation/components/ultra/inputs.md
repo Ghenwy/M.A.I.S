@@ -27,7 +27,7 @@ Generar 10 variantes de input component m1..m10 standalone HTML/CSS/JS(min) cubr
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_cto`
+1. Orquestador: la conversacion principal (despacha a `mais_frontend`, `mais_styles` y `mais_qa`)
 2. Skills: aplicar disponibles según necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/Forms): labels + microcopy ES + validacion + estados + placeholders

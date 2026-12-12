@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T10:09:47.528Z",
-  "checksum": "272dc24721616d2dbc20fbabe532a7be5e6e7f868923f791db98f307c75bcad2",
+  "generated_at": "2026-12-12T10:33:20.059Z",
+  "checksum": "1261b4ba8ae8e22922144ee61eb70872cf293d0dc42cb4b4d526d149b00319cf",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T10:09:47.517Z",
+    "updated_at": "2026-12-12T10:33:20.050Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -290,7 +290,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/build/skills-indexer.js",
@@ -3526,7 +3526,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/violation-logger.js",

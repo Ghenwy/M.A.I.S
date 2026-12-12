@@ -1,6 +1,6 @@
 <script lang="ts">
-  // G-05: Tier donut — 34 agents por tier (DS-05)
-  // Challenger=1, Master=7, Diamond=12, Emerald=14
+  // G-05: Agent donut — agents by group (mirrors .claude/core/index/agents.json v4.0.0)
+  // Specialists=9 (sonnet), MaisRag=5 (haiku)
   // Fix: GAP_PX fixed pixels (not fraction) + cumulative dashoffset + rotate(-90) fixed
 
   interface Tier {
@@ -11,14 +11,10 @@
   }
 
   // SVG stroke colors — CSS var() not valid in SVG stroke attribute.
-  // Values: Challenger=#FFD700 (--mais-gold), Master=#C41E3A (tier burgundy),
-  // Diamond=#B8C8D8 (tier silver), Emerald=#50C878 (--mais-green family).
   // Same values feed CSS background in legend (single data binding).
   const TIERS: Tier[] = [
-    { label: 'Challenger', count: 1,  color: '#FFD700', model: 'opus' },    // --mais-gold
-    { label: 'Master',     count: 7,  color: '#C41E3A', model: 'opus' },    // tier burgundy
-    { label: 'Diamond',    count: 12, color: '#B8C8D8', model: 'sonnet' },  // tier silver
-    { label: 'Emerald',    count: 14, color: '#50C878', model: 'haiku' },   // emerald green
+    { label: 'Specialists', count: 9, color: '#B8C8D8', model: 'sonnet' },
+    { label: 'MaisRag',     count: 5, color: '#50C878', model: 'haiku' },
   ];
 
   const TOTAL = TIERS.reduce((s, t) => s + t.count, 0);
@@ -53,12 +49,12 @@
 
 <section class="card tier-card" aria-labelledby="tier-title">
   <header class="card-header">
-    <h3 id="tier-title" class="card-title">Agent Tier Distribution</h3>
+    <h3 id="tier-title" class="card-title">Agent Distribution</h3>
     <span class="badge badge-green">G-05</span>
   </header>
 
   <div class="card-body">
-    <div class="donut-wrap" role="img" aria-label="Tier donut: Challenger 1, Master 7, Diamond 12, Emerald 14">
+    <div class="donut-wrap" role="img" aria-label="Agent donut: Specialists 9, MaisRag 5">
       <svg width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
         <!-- Track -->
         <circle cx={CX} cy={CY} r={R} fill="none" style="stroke: var(--db-border-sub)" stroke-width="14"/>
@@ -80,7 +76,7 @@
         <text x={CX} y={CY + 10} text-anchor="middle" font-size="9" style="fill: var(--db-text-mute)" font-family="'DM Sans', sans-serif">agents</text>
       </svg>
 
-      <ul class="tier-legend" aria-label="Tier legend">
+      <ul class="tier-legend" aria-label="Agent group legend">
         {#each TIERS as tier}
           <li class="tier-row">
             <span class="tier-dot" style="background:{tier.color}"></span>

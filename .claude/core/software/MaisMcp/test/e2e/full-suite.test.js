@@ -750,42 +750,28 @@ describe('mais_agent_lookup', function () {
     );
   });
 
-  it('should return a structured response for front-to-back escalation lookup', async function () {
+  it('should reject the retired escalation operation with a typed error', async function () {
     // Arrange
     child = spawnServer();
     await initializeServer(child, 1);
 
     // Act
     const callMsg = buildToolCall(2, 'mais_agent_lookup', {
-      operation: 'escalation',
-      from: 'mais_frontend',
-      to: 'mais_backend'
+      operation: 'escalation'
     });
     const response = await sendMessage(child, callMsg);
 
-    // Assert: envelope must always be present
+    // Assert
     assertEnvelope(response, 2);
-
-    const content = response.result.content;
-    assert.ok(
-      Array.isArray(content) && content.length > 0,
-      'result.content must be a non-empty array'
+    assert.equal(
+      response.result.isError,
+      true,
+      'isError must be true. Got: ' + JSON.stringify(response.result)
     );
-    assert.equal(content[0].type, 'text');
-
-    // Content must be parseable JSON -- not a raw crash trace
-    const rawText = content[0].text;
-    assert.doesNotThrow(function () {
-      JSON.parse(rawText);
-    }, 'content[0].text must be valid JSON for escalation response');
-
-    // The response may be null (no path configured), an object with channel/via,
-    // or an error object -- all are acceptable as long as the envelope is valid
-    // and no crash occurred. We verify this by confirming the response was received.
-    assert.ok(
-      typeof rawText === 'string' && rawText.length > 0,
-      'content[0].text must be a non-empty string. Got: ' + rawText
-    );
+    const rawText = response.result.content[0].text;
+    const parsed = JSON.parse(rawText);
+    const errorCode = String(parsed.error && parsed.error.code);
+    assert.equal(errorCode, 'MCP_ERR_004', 'Got: ' + rawText);
   });
 
   it('should return an empty agents array for a nonexistent domain', async function () {

@@ -68,11 +68,11 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 | Rule File | Tiers | Domains | Mechanism |
 |-----------|-------|---------|-----------|
 | rules.md | all | all | SubagentStart hook (ALWAYS) |
-| behaviour.md | challenger, master | all | Cascade DOMAIN profile |
-| security.md | diamond, emerald | security | Cascade SECURITY profile |
-| frontend.md | diamond, emerald | frontend | Cascade FRONTEND profile |
-| backend.md | diamond, emerald | backend | Cascade BACKEND profile |
-| QA_testing.md | diamond, emerald | qa | Cascade QA profile |
+| behaviour.md | all | all | Main conversation (dispatch and decision rules) |
+| security.md | specialist | security | Cascade SECURITY profile |
+| frontend.md | specialist | frontend, styles | Cascade FRONTEND profile |
+| backend.md | specialist | backend | Cascade BACKEND profile |
+| QA_testing.md | specialist | qa | Cascade QA profile |
 | mcp-rules.md | all | all | When mcp__mais__* or mcp__playwright__* in deferred tools list |
 
 ---

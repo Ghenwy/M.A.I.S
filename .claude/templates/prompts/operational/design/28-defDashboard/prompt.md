@@ -257,7 +257,7 @@ Cada template mX DEBE cambiar obligatoriamente:
 
 **B1. Orchestration**
 
-1. Orquestador: `mais_cto` -- coordina y valida coherencia cross-legion
+1. Orquestador: la conversacion principal -- coordina y valida coherencia cross-legion
 2. Features marcadas `[B,C]` en FEATURE CATALOG se implementan como placeholders estaticos en Fase B.
 3. Features marcadas solo `[C]` se omiten completamente en Fase B.
 4. Lanzar 4 Legiones EN PARALELO:

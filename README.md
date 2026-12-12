@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <em>35 Skills + 40 Specialist Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
+  <em>35 Skills + 14 Agents + 11 Workflow Commands + 3-Tier Memory + Claude Cascade</em>
 </p>
 
 <p align="center">
@@ -113,11 +113,11 @@ Frontend, Backend, Architecture, Security, QA, Ops, Research, RAG, Automation
 
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/api.svg" width="48">
 
-### 40 Specialist Agents
+### 14 Agents
 
-Autonomous agents with **F0-F8 Protocol**
+Nine specialists dispatched from the main conversation
 
-1 Challenger + 7 Masters + 12 Diamonds + 14 Emeralds + 1 Cross-Domain, plus 5 MaisRag agents
+Backend, frontend, styles, QA, security, code quality, ops and docs, research and a read-only reviewer, plus 5 MaisRag agents
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -368,69 +368,25 @@ claude
 <img src=".claude/core/assetsGraficos/imagenes/svg/iconos/color/user.svg" width="48">
 </p>
 
-### Challenger (1 agent)
+### Specialists (9 agents)
 
-| Agent | Expertise |
-|-------|-----------|
-| `mais_cto` (Vicente) | CTO-level orchestration, strategy, cross-domain decisions, P0 incidents |
+Dispatched from the main conversation with the Agent tool, directly or by a skill such as `/mais_executor` or `/mais-council`. There is no hierarchy: a subagent cannot dispatch another subagent, so the main conversation coordinates and verifies.
 
-### Masters (7 agents)
-
-| Agent | Domain | Expertise |
-|-------|--------|-----------|
-| `mais_front_master` | Frontend | React/Next.js, design systems, A11y, CWV |
-| `mais_back_master` | Backend | Scalable systems, APIs, databases, contract changes |
-| `mais_qa_master` | QA | Test strategy, pyramid restructure, coverage thresholds |
-| `mais_security_master` | Security | Auth strategy, secrets policy, OWASP posture, P0 incidents |
-| `mais_ops_docs_master` | Ops & Docs | Deployment strategy, SLO/SLI, runbook protocol |
-| `mais_styles_master` | Styles | Design system architecture, token contracts, brandbook |
-| `mais_tech_excell` | Technical Excellence | CCN budget, LOC limits, TS strict policy, ADR approval |
-
-### Diamonds (12 agents)
-
-| Agent | Domain | Expertise |
-|-------|--------|-----------|
-| `mais_front_one` | Frontend | Complex UI features, multi-component, P0/P1 implementation |
-| `mais_front_two` | Frontend | SSR/Next.js audit, WCAG 2.1 deep audit, i18n/l10n |
-| `mais_back_one` | Backend | Complex APIs, DB schema, JWT auth, multi-service |
-| `mais_back_two` | Backend | Event-driven/CQRS validation, API contract testing, migration safety |
-| `mais_qa_one` | QA | E2E suite, test strategy design, P0/P1 coverage enforcement |
-| `mais_qa_two` | QA | Contract testing, mutation testing, test quality audit |
-| `mais_sec_one` | Security | OWASP audit, CVE triage, P0/P1 remediation, 3-phase scan-review-fix |
-| `mais_sec_two` | Security | Parallel security scanning, supply chain review, dependency audit |
-| `mais_ops_docs_one` | Ops & Docs | Runbook design, SLO/SLI structured implementation, CHANGELOG |
-| `mais_styles_one` | Styles | Brandbook compliance audit, WCAG 2.1 AA validation, Tailwind v4 |
-| `mais_tech_one` | Tech Excellence | CCN analysis, ADR creation, TypeScript strict compliance, performance profiling |
-| `mais_researcher` | Research | Multi-source research, competitive analysis, state-of-the-art investigation |
-
-### Emeralds (14 agents)
-
-| Agent | Domain | Expertise |
-|-------|--------|-----------|
-| `mais_front_worker_one` | Frontend | Single component/CSS fix, unit tests, focused refactor |
-| `mais_front_worker_two` | Frontend | Peer review of front_w_1, React anti-pattern detection |
-| `mais_front_worker_three` | Frontend | React context/reducer, memoization, Suspense/lazy |
-| `mais_back_worker_one` | Backend | Endpoint/middleware fix, unit tests for API routes |
-| `mais_back_worker_two` | Backend | Peer review of back_w_1, parameterized query validation |
-| `mais_back_worker_three` | Backend | DB query fix, ORM optimization, migration read-only validation |
-| `mais_qa_worker_one` | QA | Unit test implementation, mock setup, BDD/AAA pattern |
-| `mais_qa_worker_two` | QA | Peer review of qa_w_1 output, flaky timer detection |
-| `mais_qa_worker_three` | QA | Integration tests for API boundaries, external service mocking |
-| `mais_sec_worker_one` | Security | OWASP grep scan, secrets detection, eslint-security enforcement |
-| `mais_sec_worker_two` | Security | Peer review of sec_w_1 scan, XSS pattern check, CSRF validation |
-| `mais_ops_docs_worker_one` | Ops & Docs | Single runbook section, changelog entry, SLO note |
-| `mais_styles_worker_one` | Styles | CSS fix, Tailwind token replacement, dark mode patch |
-| `mais_tech_worker_one` | Tech Excellence | CCN reduction via extraction, TypeScript any fix, dead code detection |
-
-### Cross-Domain (1 agent)
-
-| Agent | Expertise |
-|-------|-----------|
-| `mais_qa_back_reviewer` | Backend unit test peer review — BDD/AAA audit, fragile mock detection |
+| Agent | Use it for | Edits files |
+|-------|-----------|-------------|
+| `mais_backend` | Endpoints, middleware, services, queries, migrations and their tests | Yes |
+| `mais_frontend` | Components, views, client state and their tests | Yes |
+| `mais_styles` | CSS, design tokens, themes, dark mode, contrast | Yes |
+| `mais_qa` | Unit, integration and end-to-end tests; flaky test diagnosis | Tests only |
+| `mais_security` | Security audit and, when asked, remediation | When asked |
+| `mais_tech_quality` | Behaviour-preserving refactors, complexity, dead code, unsafe types | Yes |
+| `mais_ops_docs` | Documentation, runbooks, changelog, CI and deployment configuration | Docs and config |
+| `mais_researcher` | Web research with cited sources for a technical decision | No (read-only) |
+| `mais_reviewer` | Review of a diff or a set of files: findings with file and line, and a verdict | No (read-only) |
 
 ### MaisRag Agents (5 agents, skill-scoped)
 
-These agents are dispatched only by the RAG skills and sit outside the 35-agent hierarchy.
+These agents are dispatched only by the RAG skills.
 
 | Agent | Role |
 |-------|------|
@@ -440,9 +396,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 | `mais_rag_validator` | Validates findings against real files and deduplicates them |
 | `mais_rag_updater` | Heals stale entries and recalculates line ranges |
 
-**Hierarchy Protocol**: Challenger (strategic) -> Masters (domain authority) -> Diamonds (implementation + validation) -> Emeralds (atomic execution)
-
-**Escalation Matrix**: 56 routing entries across 8 domains. Security domain always routes through Master — no bypass possible.
+Every agent file is checked by `agent-eval-autopilot.js` (valid frontmatter, read-only claims backed by tools, prompt size, and that every path, agent and skill it cites exists).
 
 <br>
 
@@ -455,7 +409,7 @@ These agents are dispatched only by the RAG skills and sit outside the 35-agent 
 ```
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
-├── agents/              # 40 agents: 35-agent hierarchy (F0-F8) + 5 MaisRag
+├── agents/              # 14 agents: 9 specialists + 5 MaisRag
 │   └── CLAUDE.md        # Claude Cascade — Agents module
 ├── commands/            # Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
@@ -523,7 +477,7 @@ root:
       file: .claude/agents/CLAUDE.md
       children[1]:
         - node_id: AGENTS-INDEX
-          file: .claude/core/index/agents.json     # machine index: 35 agents
+          file: .claude/core/index/agents.json     # machine index: 14 agents
     - node_id: MEMORY
       file: .claude/Memory/CLAUDE.md
       children[3]:
@@ -541,7 +495,7 @@ Bootstrap templates for new projects: `prompts/27-project-context-tree-bootstrap
 
 ### Framework Inventario — Living Census
 
-`.claude/Framework/inventario/` — 15 structured audit files generated by `mais_cto` that capture a verified snapshot of the entire framework at a point in time.
+`.claude/Framework/inventario/` — 15 structured audit files that capture a verified snapshot of the entire framework at a point in time.
 
 ```
 inventario/
@@ -573,7 +527,7 @@ Key metrics from the last census (2026-03-16). This is a historical snapshot, no
 | Core scripts | 243 (34 categories) |
 | Quality score | 9.3 / 10 |
 
-The inventario is not auto-updated on every commit — it is a deliberate census run by `mais_cto context sync` and stored as authoritative evidence. Use it to audit framework drift or verify component counts.
+The inventario is not auto-updated on every commit — it is a historical census (it still describes the 35-agent hierarchy that was retired). Do not trust its counts; verify with `ls` and `grep`.
 
 <br>
 
@@ -660,7 +614,7 @@ CI coverage (GitHub Actions, Linux):
 <details>
 <summary><strong>What Claude models are supported?</strong></summary>
 
-MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model tier instead of a fixed version: the Challenger (`mais_cto`) and the Masters use `opus`, the Diamonds use `sonnet`, the Emeralds use `haiku`. Claude Code resolves each tier to the current model.
+MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model alias instead of a fixed version: the nine specialists use `sonnet` and the five MaisRag agents use `haiku`. Claude Code resolves the alias to the current model.
 </details>
 
 <details>
@@ -672,7 +626,7 @@ Yes. MAIS+ Framework is open source under the [Apache License 2.0](LICENSE). You
 <details>
 <summary><strong>How is this different from other AI coding tools?</strong></summary>
 
-- **Agent Evaluation**: static scoring and gap diagnosis for the 35 agents, plus an experimental Agent Lab pipeline that patches an agent and keeps the patch only if a re-run scores higher
+- **Agent Evaluation**: static validation and gap diagnosis for the agent files, plus an experimental Agent Lab pipeline that patches an agent and keeps the patch only if a re-run scores higher
 - **Persistent Memory**: 3-tier TF-IDF-indexed memory remembers across sessions and learns from mistakes
 - **Claude Cascade**: Context-routing system loads only relevant modules — no token bloat
 - **Output Filter Engine**: 9-stage pipeline compresses bash output before Claude reads it (30-60% token savings)

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * MaisMcp - AgentAdapter
- * Implements AgentLookupPort via direct JSON reads of agents.json and escalation-matrix.json.
+ * Implements AgentLookupPort via a direct JSON read of agents.json.
  * Uses file-utils.readJson for consistent error handling.
  */
 
@@ -22,13 +22,6 @@ const AGENTS_JSON_PATH = path.join(
   'agents.json'
 );
 
-const ESCALATION_JSON_PATH = path.join(
-  FRAMEWORK_ROOT,
-  '.claude',
-  'agents',
-  'escalation-matrix.json'
-);
-
 const FILE_UTILS_PATH = path.join(
   FRAMEWORK_ROOT,
   '.claude',
@@ -40,7 +33,6 @@ const FILE_UTILS_PATH = path.join(
 
 let _fileUtils = null;
 let _agents = null;
-let _escalation = null;
 let _agentsCachedAt = null;
 
 /**
@@ -99,33 +91,6 @@ function loadAgents() {
   return _agents;
 }
 
-/**
- * Load and cache the escalation matrix from escalation-matrix.json.
- * Cache invalidates after AGENTS_CACHE_TTL_MS (shared with loadAgents).
- *
- * @returns {object}
- */
-function loadEscalation() {
-  const now = Date.now();
-  const isCacheStale = !_agentsCachedAt || (now - _agentsCachedAt) > AGENTS_CACHE_TTL_MS;
-
-  if (_escalation !== null && !isCacheStale) {
-    return _escalation;
-  }
-
-  const fileUtils = loadFileUtils();
-
-  try {
-    _escalation = fileUtils.readJson(ESCALATION_JSON_PATH, {});
-  } catch (err) {
-    throw createAdapterError(`Failed to read escalation-matrix.json: ${err.message}`);
-  }
-
-  _agentsCachedAt = Date.now();
-
-  return _escalation;
-}
-
 class AgentAdapter {
   /**
    * Query agents by optional name, domain, and tier filters.
@@ -161,30 +126,6 @@ class AgentAdapter {
     }
 
     return { agents: filtered, total: filtered.length };
-  }
-
-  /**
-   * Look up the escalation path between two agents.
-   *
-   * @param {string} from - Source agent name
-   * @param {string} to   - Target agent name
-   * @returns {Promise<{channel: string, via: string, msg_type: string}|null>}
-   */
-  async getEscalation(from, to) {
-    const matrix = loadEscalation();
-
-    const key = `${from}->${to}`;
-    const entry = matrix[key];
-
-    if (!entry) {
-      return null;
-    }
-
-    return {
-      channel: entry.channel || '',
-      via: entry.via || '',
-      msg_type: entry.msg_type || ''
-    };
   }
 }
 

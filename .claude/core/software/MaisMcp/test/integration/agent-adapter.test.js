@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Integration test -- AgentAdapter
- * Reads the real agents.json and escalation-matrix.json files.
+ * Reads the real agents.json file.
  * Read-only: no writes, no shared state modified.
  */
 
@@ -69,12 +69,4 @@ describe('AgentAdapter error paths', function () {
     assert.deepEqual(result.agents, [], 'agents must be empty array');
   });
 
-  it('should return null for nonexistent escalation path', async function () {
-    // Arrange
-    const adapter = new AgentAdapter();
-    // Act
-    const result = await adapter.getEscalation('nonexistent_from', 'nonexistent_to');
-    // Assert
-    assert.equal(result, null, 'getEscalation must return null when path not found');
-  });
 });

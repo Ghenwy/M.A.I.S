@@ -15,9 +15,8 @@ import { mapHealthFindingsToRemediationIssues } from '../report-mappers';
 // Returns colour string based on agent name segment matching.
 // ---------------------------------------------------------------------------
 function agentColor(agent: string): string {
-  if (agent.includes('cto') || agent === 'mais_cto') return '#FFD700';
-  if (agent.includes('master')) return '#C41E3A';
-  if (agent.includes('worker')) return '#50C878';
+  if (agent.startsWith('mais_rag_')) return '#50C878';
+  if (agent === 'mais_reviewer' || agent === 'mais_researcher') return '#C41E3A';
   return '#B8C8D8';
 }
 
@@ -122,26 +121,19 @@ function buildSegmentDash(count: number, total: number): string {
 // ===========================================================================
 
 describe('agentColor', () => {
-  it('should return gold for cto agent', () => {
-    expect(agentColor('mais_cto')).toBe('#FFD700');
+  it('should return green for MaisRag agents', () => {
+    expect(agentColor('mais_rag_analyst')).toBe('#50C878');
+    expect(agentColor('mais_rag_verifier')).toBe('#50C878');
   });
 
-  it('should return gold when agent name includes "cto"', () => {
-    expect(agentColor('mais_cto_backup')).toBe('#FFD700');
+  it('should return burgundy for the read-only specialists', () => {
+    expect(agentColor('mais_reviewer')).toBe('#C41E3A');
+    expect(agentColor('mais_researcher')).toBe('#C41E3A');
   });
 
-  it('should return burgundy for master agents', () => {
-    expect(agentColor('mais_front_master')).toBe('#C41E3A');
-    expect(agentColor('mais_back_master')).toBe('#C41E3A');
-  });
-
-  it('should return emerald green for worker agents', () => {
-    expect(agentColor('mais_front_worker_one')).toBe('#50C878');
-    expect(agentColor('mais_qa_worker_two')).toBe('#50C878');
-  });
-
-  it('should return diamond silver for diamond agents (no cto/master/worker)', () => {
-    expect(agentColor('mais_front_one')).toBe('#B8C8D8');
+  it('should return silver for specialists that write and for unknown names', () => {
+    expect(agentColor('mais_backend')).toBe('#B8C8D8');
+    expect(agentColor('mais_front_master')).toBe('#B8C8D8');
     expect(agentColor('unknown_agent')).toBe('#B8C8D8');
   });
 });

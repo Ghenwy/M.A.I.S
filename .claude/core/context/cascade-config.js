@@ -32,7 +32,7 @@ const CASCADE_CONFIG = {
       node_id: 'AGENTS',
       path: '.claude/agents/CLAUDE.md',
       priority: 'HIGH',
-      description: '35 agents with F0-F8 protocol',
+      description: '14 agents: 9 specialists and 5 MaisRag',
       hint: 'Read when launching or dispatching agents',
       read_when: ['agent_execution', 'orchestration']
     },

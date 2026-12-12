@@ -66,7 +66,7 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 | mais_context_search | Busca modulos de contexto cascade |
 | mais_state_sync | Lee/escribe estado de ejecucion |
 | mais_settings | Configuracion del framework (secrets redactados) |
-| mais_agent_lookup | Consulta agentes y escalation paths |
+| mais_agent_lookup | Consulta el indice de agentes (nombre, dominio, tier) |
 | mais_rag_query | Fast YAML lookup en RAG indexes registrados |
 
 ---

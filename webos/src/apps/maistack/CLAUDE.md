@@ -37,7 +37,7 @@ MaiStack is an AI-first chat IDE registered as a WebOS window app. It follows he
 
 | Provider | Key detail |
 |---|---|
-| `ClaudeCLIAdapter` | Default. Calls `claude --output-format stream-json --agent mais_cto` via SSE (`/api/shell/stream`). Simulates typewriter streaming at ~70 tok/s since CLI delivers full response in one shot. Stagger-delays `tool_result` chunks (400ms + 600ms * n) so AgentDispatch spinner state renders before the green-tick. |
+| `ClaudeCLIAdapter` | Default. Calls `claude --output-format stream-json` via SSE (`/api/shell/stream`). Simulates typewriter streaming at ~70 tok/s since CLI delivers full response in one shot. Stagger-delays `tool_result` chunks (400ms + 600ms * n) so AgentDispatch spinner state renders before the green-tick. |
 | `AnthropicAdapter` | Direct Anthropic REST API, real SSE streaming |
 | `OpenAICompatAdapter` | Configurable `baseUrl` — works with Ollama, LM Studio, etc. |
 | `GLMAdapter` | ZhipuAI GLM |

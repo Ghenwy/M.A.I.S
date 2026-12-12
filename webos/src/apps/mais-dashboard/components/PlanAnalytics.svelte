@@ -61,11 +61,11 @@
   ];
 
   const FIXTURE_PLANS: PlanSummary[] = [
-    { plan_id: 'mais-plan-0024', request: 'CLI Telegram control bidireccional', status: 'completed', phase: 'done', intent_count: 8, agents: ['mais_back_one', 'mais_qa_one'], created_at: '2026-03-08T10:00:00Z', completed_at: '2026-03-08T14:30:00Z', confidence: 0.92 },
-    { plan_id: 'mais-plan-0023', request: 'Telegram notification bot + SSE bridge', status: 'completed', phase: 'done', intent_count: 12, agents: ['mais_back_one', 'mais_sec_one', 'mais_qa_one'], created_at: '2026-03-05T09:00:00Z', completed_at: '2026-03-06T16:00:00Z', confidence: 0.88 },
-    { plan_id: 'mais-plan-0022', request: 'WebOS dashboard — 90s polling + fixtures', status: 'in_progress', phase: 'implementation', intent_count: 10, agents: ['mais_front_one', 'mais_front_two'], created_at: '2026-03-10T08:00:00Z', confidence: 0.95 },
-    { plan_id: 'mais-plan-0021', request: 'Framework health hardening v10.3.2', status: 'completed', phase: 'done', intent_count: 6, agents: ['mais_tech_excell', 'mais_ops_docs_one'], created_at: '2026-03-04T11:00:00Z', completed_at: '2026-03-04T18:00:00Z', confidence: 0.90 },
-    { plan_id: 'mais-plan-0020', request: 'Agent memory schema correction', status: 'completed', phase: 'done', intent_count: 4, agents: ['mais_back_one'], created_at: '2026-03-03T14:00:00Z', completed_at: '2026-03-03T16:00:00Z', confidence: 0.97 },
+    { plan_id: 'mais-plan-0024', request: 'CLI Telegram control bidireccional', status: 'completed', phase: 'done', intent_count: 8, agents: ['mais_backend', 'mais_qa'], created_at: '2026-03-08T10:00:00Z', completed_at: '2026-03-08T14:30:00Z', confidence: 0.92 },
+    { plan_id: 'mais-plan-0023', request: 'Telegram notification bot + SSE bridge', status: 'completed', phase: 'done', intent_count: 12, agents: ['mais_backend', 'mais_security', 'mais_qa'], created_at: '2026-03-05T09:00:00Z', completed_at: '2026-03-06T16:00:00Z', confidence: 0.88 },
+    { plan_id: 'mais-plan-0022', request: 'WebOS dashboard — 90s polling + fixtures', status: 'in_progress', phase: 'implementation', intent_count: 10, agents: ['mais_frontend', 'mais_styles'], created_at: '2026-03-10T08:00:00Z', confidence: 0.95 },
+    { plan_id: 'mais-plan-0021', request: 'Framework health hardening v10.3.2', status: 'completed', phase: 'done', intent_count: 6, agents: ['mais_tech_quality', 'mais_ops_docs'], created_at: '2026-03-04T11:00:00Z', completed_at: '2026-03-04T18:00:00Z', confidence: 0.90 },
+    { plan_id: 'mais-plan-0020', request: 'Agent memory schema correction', status: 'completed', phase: 'done', intent_count: 4, agents: ['mais_backend'], created_at: '2026-03-03T14:00:00Z', completed_at: '2026-03-03T16:00:00Z', confidence: 0.97 },
   ];
 
   const FIXTURE_METRICS: PlanMetricsData = {
@@ -75,17 +75,17 @@
     approval_rate: 0.86,
     avg_time_to_plan: 2.5,
     avg_confidence: 0.89,
-    top_agents: [{ agent: 'mais_front_one', count: 14 }, { agent: 'mais_back_one', count: 11 }, { agent: 'mais_qa_one', count: 9 }],
+    top_agents: [{ agent: 'mais_frontend', count: 14 }, { agent: 'mais_backend', count: 11 }, { agent: 'mais_qa', count: 9 }],
     intent_distribution: { implementation: 48, testing: 22, review: 18, docs: 12 },
   };
 
   const FIXTURE_WORKLOAD: AgentWorkloadData[] = [
-    { agent_id: 'mais_front_one',   active_plans: 1, completed_plans: 14, success_rate: 0.93, avg_duration: 3.2 },
-    { agent_id: 'mais_back_one',    active_plans: 0, completed_plans: 11, success_rate: 0.91, avg_duration: 4.1 },
-    { agent_id: 'mais_qa_one',      active_plans: 1, completed_plans: 9,  success_rate: 0.96, avg_duration: 2.8 },
-    { agent_id: 'mais_sec_one',     active_plans: 0, completed_plans: 6,  success_rate: 0.88, avg_duration: 5.5 },
-    { agent_id: 'mais_tech_excell', active_plans: 0, completed_plans: 5,  success_rate: 0.90, avg_duration: 3.8 },
-    { agent_id: 'mais_ops_docs_one',active_plans: 0, completed_plans: 4,  success_rate: 0.85, avg_duration: 2.1 },
+    { agent_id: 'mais_frontend',   active_plans: 1, completed_plans: 14, success_rate: 0.93, avg_duration: 3.2 },
+    { agent_id: 'mais_backend',    active_plans: 0, completed_plans: 11, success_rate: 0.91, avg_duration: 4.1 },
+    { agent_id: 'mais_qa',      active_plans: 1, completed_plans: 9,  success_rate: 0.96, avg_duration: 2.8 },
+    { agent_id: 'mais_security',     active_plans: 0, completed_plans: 6,  success_rate: 0.88, avg_duration: 5.5 },
+    { agent_id: 'mais_tech_quality', active_plans: 0, completed_plans: 5,  success_rate: 0.90, avg_duration: 3.8 },
+    { agent_id: 'mais_ops_docs',active_plans: 0, completed_plans: 4,  success_rate: 0.85, avg_duration: 2.1 },
   ];
 
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback

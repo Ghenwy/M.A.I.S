@@ -33,7 +33,7 @@ const TARGET_SCOPE = '.claude/rules/*.md';
 const REQUIRED_FIELDS = ['description'];
 const ID_PATTERN = /^RULE-[A-Z]+-[0-9]{3}$/;
 const VALID_DOMAINS = ['security', 'frontend', 'backend', 'qa', 'ops', 'styles', 'tech', 'all'];
-const VALID_TIERS = ['all', 'challenger', 'master', 'diamond', 'emerald'];
+const VALID_TIERS = ['all', 'specialist', 'skill-scoped'];
 const VALID_ENFORCEMENT = ['automated', 'manual', 'behavioral'];
 
 function printUsage() {

@@ -27,7 +27,7 @@ Generar 10 variantes de toast component m1..m10 standalone HTML/CSS/JS cubriendo
 ---
 
 ## ORCHESTRATION
-1. Orquestador: `mais_cto`
+1. Orquestador: la conversacion principal (despacha a `mais_frontend`, `mais_styles` y `mais_qa`)
 2. Skills: aplicar disponibles según necesidad
 3. Execute 4 Legion EN PARALELO:
    - **Alpha** (UX/Notification): iconography + timing + stacking + actions + positions
