@@ -3,7 +3,6 @@
  * MAIS+ Framework - Context Scripts Test Suite
  *
  * Tests para RESEARCH-04 implementations:
- * - C1: Context Compression Service (compressor.js)
  * - C2: Incremental Memory Updates (incremental-updater.js)
  *
  * @created 2026-02-17
@@ -65,63 +64,6 @@ function parseJSON(str) {
     return JSON.parse(str);
   } catch {
     return null;
-  }
-}
-
-// ============================================
-// TEST SUITE 1: Context Compressor (C1)
-// ============================================
-
-
-const compressorPath = path.join(SCRIPTS_DIR, 'context/compressor.js');
-
-// TEST 1.1: Compressor exists
-
-if (fs.existsSync(compressorPath)) {
-  pass('compressor.js exists at core/scripts/context/');
-} else {
-  fail('compressor.js not found');
-}
-
-// TEST 1.2: Compressor --stats mode
-
-const statsResult = runScript(compressorPath, '--stats');
-if (statsResult.success && statsResult.output.includes('COMPRESSION STATS')) {
-  pass('--stats outputs compression statistics');
-} else {
-  fail(`--stats failed: ${statsResult.error || statsResult.output}`);
-}
-
-// TEST 1.3: Compressor --dry-run mode
-
-const dryRunResult = runScript(compressorPath, '--dry-run');
-const dryRunData = parseJSON(dryRunResult.output);
-if (dryRunData && dryRunData.dry_run === true && dryRunData.files_processed) {
-  pass('--dry-run executes without writing');
-  info(`  Would compress: ${dryRunData.files_processed[0]?.stats?.compressed || 0} entries`);
-} else {
-  fail(`--dry-run failed: ${dryRunResult.output}`);
-}
-
-// TEST 1.4: Compression preserves entry count
-
-if (dryRunData && dryRunData.files_processed[0]) {
-  const file = dryRunData.files_processed[0];
-  if (file.before === file.after) {
-    pass('Entry count preserved (entries are compressed, not deleted)');
-  } else {
-    fail(`Entry count changed: ${file.before} -> ${file.after}`);
-  }
-}
-
-// TEST 1.5: Compression keeps recent entries full
-
-if (dryRunData && dryRunData.files_processed[0]?.stats) {
-  const stats = dryRunData.files_processed[0].stats;
-  if (stats.kept_full === 7) {
-    pass('Keeps last 7 entries full (sliding window)');
-  } else {
-    warn(`kept_full = ${stats.kept_full}, expected 7`);
   }
 }
 
@@ -234,27 +176,14 @@ if (fs.existsSync(deltaFile)) {
 
 const mwsPath = path.join(SCRIPTS_DIR, 'preflight/mws.js');
 
-// TEST 3.1: MWS --status includes compression stats
+// TEST 3.1: MWS --status includes entry counts
 
 const mwsStatus = runScript(mwsPath, '--status');
-// Check full output, not truncated
-if (mwsStatus.success && mwsStatus.output.includes('Compression Stats:')) {
-  pass('MWS --status shows compression statistics');
+// mws exits 1 when memory is degraded; the report is printed either way
+if (/\(\d+ entries\)/.test(mwsStatus.output)) {
+  pass('MWS --status shows entry counts per memory file');
 } else {
-  // Check if compression stats section exists in any form
-  if (mwsStatus.output.includes('compressed') || mwsStatus.output.includes('Last compressed')) {
-    pass('MWS --status includes compression info');
-  } else {
-    fail(`MWS missing compression stats`);
-  }
-}
-
-// TEST 3.2: MWS shows compression percentage
-
-if (mwsStatus.output.includes('compressed (') && mwsStatus.output.includes('%)')) {
-  pass('Compression percentage displayed');
-} else {
-  warn('Compression percentage not shown (may be 0%)');
+  fail('MWS --status is missing the entry counts');
 }
 
 // ============================================

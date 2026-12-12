@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-12T10:11:41.876Z",
-  "checksum": "0780b8a35b97c14de260b20db5450d069ced0d4b24028ce6293fb2f904e31b5e",
+  "generated_at": "2026-12-12T10:33:20.059Z",
+  "checksum": "1261b4ba8ae8e22922144ee61eb70872cf293d0dc42cb4b4d526d149b00319cf",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-12T10:11:41.869Z",
+    "updated_at": "2026-12-12T10:33:20.050Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -427,30 +427,6 @@
         ],
         "imported_by": [],
         "age_days": 275
-      },
-      {
-        "path": ".claude/core/scripts/context/compressor.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [
-          ".claude/skills/mais-context/SKILL.md"
-        ],
-        "tests": [
-          ".claude/core/test/context/context.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [
-          ".claude/skills/mais-context/SKILL.md"
-        ],
-        "imported_by": [],
-        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/context/tfidf-search.js",
@@ -2277,7 +2253,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 262
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/memory/incremental-updater.js",
@@ -2834,7 +2810,7 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-heuristics.js",

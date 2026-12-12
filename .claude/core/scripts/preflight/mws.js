@@ -10,9 +10,8 @@
  *
  * Usage:
  *   node mws.js                    # Validate all memory files
- *   node mws.js --status           # Show memory status (includes compression + search)
+ *   node mws.js --status           # Show memory status (includes search index)
  *   node mws.js --deps             # Show dependency order
- *   node mws.js --compress         # Compress before loading
  *   node mws.js --compact          # Compact pending deltas
  *   node mws.js --index            # Build TF-IDF search index
  *   node mws.js --search=<query>   # Search memory entries
@@ -228,21 +227,6 @@ function formatOutput(results, format) {
     lines.push('');
     lines.push(`Summary: ${results.summary.valid}/${results.summary.total} valid`);
 
-    // Add compression stats if available
-    if (results.compression_stats) {
-      lines.push('');
-      lines.push('Compression Stats:');
-      for (const stat of results.compression_stats) {
-        if (stat.error) {
-          lines.push(`  ${stat.file}: ERROR - ${stat.error}`);
-        } else {
-          const compPct = stat.total > 0 ? Math.round((stat.compressed / stat.total) * 100) : 0;
-          lines.push(`  ${stat.file}: ${stat.compressed}/${stat.total} compressed (${compPct}%)`);
-          lines.push(`    Last compressed: ${stat.last_compressed}`);
-        }
-      }
-    }
-
     // Add search index status if available
     if (results.search_index) {
       lines.push('');
@@ -275,41 +259,6 @@ function formatOutput(results, format) {
 
 /**
  * @owner mais_tech_excell
- * Run compression on memory files
- * C1 from RESEARCH-04
- */
-function runCompression() {
-  const compressorPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'context', 'compressor.js');
-
-  if (!fs.existsSync(compressorPath)) {
-    return { success: false, error: 'Compressor script not found' };
-  }
-
-  try {
-    // Import compressor module
-    const compressor = require(compressorPath);
-
-    // Run compression (using exec to avoid module issues)
-    const { execSync } = require('child_process');
-    const output = execSync(`node "${compressorPath}" --all`, {
-      encoding: 'utf8',
-      cwd: PROJECT_ROOT
-    });
-
-    return {
-      success: true,
-      output: JSON.parse(output)
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.message
-    };
-  }
-}
-
-/**
- * @owner mais_tech_excell
  * Run compaction on pending deltas
  * C2 from RESEARCH-04
  */
@@ -337,50 +286,6 @@ function runCompaction() {
       error: error.message
     };
   }
-}
-
-/**
- * @owner mais_tech_excell
- * Get compression stats
- */
-function getCompressionStats() {
-  const stats = [];
-
-  for (const mem of MEMORY_FILES) {
-    const filePath = path.join(MEMORY_DIR, mem.name);
-
-    if (!fs.existsSync(filePath)) continue;
-
-    try {
-      const data = readJson(filePath);
-      const baseName = mem.name.replace('.json', '');
-      const entries = listMemoryEntries(baseName, data);
-      let lastCompressed = null;
-
-      if (mem.name === 'agentMemory.json') {
-        lastCompressed = data.memory_bank?.last_compressed;
-      } else if (mem.name === 'frameworkMemory.json') {
-        lastCompressed = data.knowledge_base?.last_compressed;
-      }
-
-      const compressed = entries.filter(e => e._compressed).length;
-
-      stats.push({
-        file: mem.name,
-        total: entries.length,
-        compressed,
-        full: entries.length - compressed,
-        last_compressed: lastCompressed || 'never'
-      });
-    } catch (error) {
-      stats.push({
-        file: mem.name,
-        error: error.message
-      });
-    }
-  }
-
-  return stats;
 }
 
 /**
@@ -476,7 +381,6 @@ function main() {
   const args = process.argv.slice(2);
   const format = args.includes('--status') ? 'status' :
                  args.includes('--deps') ? 'deps' : 'json';
-  const doCompress = args.includes('--compress');
   const doCompact = args.includes('--compact');
   const doIndex = args.includes('--index');
 
@@ -516,32 +420,20 @@ function main() {
     return;
   }
 
-  // Run compaction if requested (before compression)
+  // Run compaction if requested
   let compactionResult = null;
   if (doCompact) {
     compactionResult = runCompaction();
   }
 
-  // Run compression if requested
-  let compressionResult = null;
-  if (doCompress) {
-    compressionResult = runCompression();
-  }
-
   const results = warmup();
 
-  // Add compression/compaction results if performed
+  // Add compaction result if performed
   if (compactionResult) {
     results.compaction = compactionResult;
   }
-  if (compressionResult) {
-    results.compression = compressionResult;
-  }
 
-  // Add compression stats to status output
   if (format === 'status') {
-    const compStats = getCompressionStats();
-    results.compression_stats = compStats;
 
     // Add search index status
     const searchStatus = getSearchIndexStatus();
