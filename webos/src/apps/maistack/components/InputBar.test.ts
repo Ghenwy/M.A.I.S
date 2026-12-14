@@ -21,9 +21,9 @@ describe('InputBar', () => {
             data: JSON.stringify({
               skills: [
                 {
-                  name: 'mais-critical-memory',
-                  description: 'Critical memory operations for MAIS.',
-                  invocation: { cli: '/mais-critical-memory' },
+                  name: 'mais-learn',
+                  description: 'Saves session lessons to the framework memory.',
+                  invocation: { cli: '/mais-learn' },
                 },
               ],
             }),
@@ -135,7 +135,7 @@ describe('InputBar', () => {
 
     const textarea = target.querySelector('.input-bar-textarea') as HTMLTextAreaElement;
     textarea.focus();
-    textarea.value = '/crit';
+    textarea.value = '/lear';
     textarea.setSelectionRange(5, 5);
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
     flushSync();
@@ -143,12 +143,12 @@ describe('InputBar', () => {
     await settleAutocomplete();
 
     const option = document.querySelector('.autocomplete-item') as HTMLButtonElement;
-    expect(option?.textContent).toContain('/mais-critical-memory');
+    expect(option?.textContent).toContain('/mais-learn');
 
     option.click();
     flushSync();
 
-    expect(textarea.value).toBe('/mais-critical-memory ');
+    expect(textarea.value).toBe('/mais-learn ');
     expect(document.querySelector('.autocomplete-dropdown')).toBeNull();
 
     unmount(app);

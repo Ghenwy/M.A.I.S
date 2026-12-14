@@ -620,6 +620,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Skill `mais-critical-memory`, one more memory store next to the three framework memories, the
+  agents' `memory: project` and Claude Code's own memory. Nothing read it at session start, its
+  versioned index held a single sample node whose file was git-ignored, and its rules belong in
+  `CLAUDE.md`, `.claude/rules/` or `/mais-learn`. The repository now has 32 skills.
 - Agents `mais_rag_explorer`, `mais_rag_validator`, `mais_rag_verifier` and `mais_rag_updater`.
   Since the `mais-rag` skill was repaired nothing dispatched them: checking that files and line
   ranges exist, looking entries up and detecting stale ones are scripts (`build.js`, `query.cjs`,
