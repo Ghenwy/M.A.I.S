@@ -1,373 +1,12 @@
 {
-  "generated": "2026-12-14T06:31:03.844Z",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "totalSkills": 33,
-  "summary": {
-    "byCategory": {
-      "frontend": 2,
-      "languages": 1,
-      "architecture": 6,
-      "ops": 2,
-      "research": 2,
-      "automation": 19,
-      "other": 1
-    }
-  },
-  "categories": [
-    {
-      "id": "frontend",
-      "name": "Frontend",
-      "description": "React, Vue, Angular, CSS, Tailwind, component patterns",
-      "keywords": [
-        "react",
-        "next.js",
-        "vue",
-        "angular",
-        "frontend",
-        "component",
-        "css",
-        "tailwind",
-        "shadcn",
-        "design system",
-        "html",
-        "slides",
-        "ui",
-        "a11y",
-        "accessibility"
-      ],
-      "weight": 1,
-      "count": 2
-    },
-    {
-      "id": "backend",
-      "name": "Backend",
-      "description": "API, database, security, microservices, architecture",
-      "keywords": [
-        "backend",
-        "api",
-        "database",
-        "microservice",
-        "security",
-        "owasp",
-        "oauth",
-        "jwt",
-        "migration",
-        "controller",
-        "service layer"
-      ],
-      "weight": 1,
-      "count": 0
-    },
-    {
-      "id": "languages",
-      "name": "Languages",
-      "description": "TypeScript, Python, Java, JavaScript, language-specific patterns",
-      "keywords": [
-        "typescript",
-        "python",
-        "java",
-        "javascript",
-        "node.js",
-        "js",
-        "ts",
-        "spring boot",
-        "language",
-        "programming"
-      ],
-      "weight": 1,
-      "count": 1
-    },
-    {
-      "id": "architecture",
-      "name": "Architecture & Design",
-      "description": "System design, architecture assessment, ADRs, technical decisions",
-      "keywords": [
-        "architecture",
-        "architect",
-        "design system",
-        "adr",
-        "system design",
-        "technical decision",
-        "solution architect",
-        "debt"
-      ],
-      "weight": 1,
-      "count": 6
-    },
-    {
-      "id": "ops",
-      "name": "Ops",
-      "description": "SRE, observability, monitoring, testing, deployment",
-      "keywords": [
-        "sre",
-        "observability",
-        "monitoring",
-        "playwright",
-        "e2e",
-        "testing",
-        "ops",
-        "reliability",
-        "incident",
-        "runbook",
-        "automation"
-      ],
-      "weight": 1,
-      "count": 2
-    },
-    {
-      "id": "research",
-      "name": "Research & Planning",
-      "description": "Deep research, ideation, planning, brainstorming",
-      "keywords": [
-        "research",
-        "deep research",
-        "brainstorming",
-        "ideation",
-        "planning",
-        "game-changing",
-        "investigate",
-        "synthesize"
-      ],
-      "weight": 1,
-      "count": 2
-    },
-    {
-      "id": "automation",
-      "name": "Automation & Tooling",
-      "description": "Git, changelog, dispatching, code analysis, quality tools",
-      "keywords": [
-        "git",
-        "changelog",
-        "dispatch",
-        "parallel",
-        "agent",
-        "code analysis",
-        "quality",
-        "security tools",
-        "dashboard",
-        "context",
-        "enhance",
-        "learn",
-        "sync"
-      ],
-      "weight": 1,
-      "count": 19
-    },
-    {
-      "id": "other",
-      "name": "Other",
-      "description": "Mobile, frameworks, specialized tools",
-      "keywords": [
-        "astro",
-        "mobile",
-        "pwa",
-        "framework",
-        "specialized"
-      ],
-      "weight": 1,
-      "count": 1
-    }
-  ],
   "skills": [
     {
-      "name": "mais-design-system-intelligence",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "Construye o revisa UI contra el brandbook MAIS+ (.claude/core/brandBook): dominio y modo, uso de tokens, tipografia, estados y checklist previa a entregar, con hallazgos fichero:linea. Para medir contraste o RTL usa mais-ui-a11y-tools.",
-      "purpose": "Construye o revisa UI contra el brandbook MAIS+ (",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-design-system-intelligence",
-        "tool": "Skill",
-        "args": "skill: \"mais-design-system-intelligence\""
-      }
-    },
-    {
-      "name": "mais-prod-ready",
-      "category": "frontend",
-      "secondaryCategory": null,
-      "description": "Comprobacion previa a publicar: ejecuta en orden las puertas que el proyecto tiene de verdad (lint, tipos, build, clean code, secretos, dependencias, tests, e2e, release gate) y emite un informe con evidencia y veredicto. Usar antes de una release o para un go/no-go.",
-      "purpose": "Comprobacion previa a publicar: ejecuta en orden las puertas que el proyecto tiene de verdad (lint,...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-prod-ready",
-        "tool": "Skill",
-        "args": "skill: \"mais-prod-ready\""
-      }
-    },
-    {
-      "name": "mais-critical-memory",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "MANDATORY critical memory vault for MAIS+ projects. Stores and retrieves permanent corrections, methodologies, golden rules, and dangerous anti-patterns via node/subnode hierarchy that Claude cannot manage without this skill. SAVE: invoke when a mistake must never repeat, a methodology changes future work, or user marks something permanent. RECALL: invoke at session start and before non-trivial wo...",
-      "purpose": "MANDATORY critical memory vault for MAIS+ projects",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-critical-memory",
-        "tool": "Skill",
-        "args": "skill: \"mais-critical-memory\""
-      }
-    },
-    {
-      "name": "mais_analyst_debug",
-      "category": "architecture",
-      "secondaryCategory": null,
-      "description": "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento, deuda y smells, y deja un informe JSON con cada hallazgo localizado (fichero y linea) que /mais_fixer consume. Solo lectura. Usar cuando pidan diagnosticar o auditar codigo.",
-      "purpose": "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento,...",
-      "useCases": [
-        "pidan diagnosticar o auditar codigo"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais_analyst_debug",
-        "tool": "Skill",
-        "args": "skill: \"mais_analyst_debug\""
-      }
-    },
-    {
-      "name": "mais_plan_creator",
-      "category": "architecture",
-      "secondaryCategory": null,
-      "description": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con dependencias, agente por subfase y criterio de hecho, listo para /mais_executor. Con --mode=atdd, plan guiado por tests de aceptacion. Usar cuando pidan planificar la implementacion de una spec.",
-      "purpose": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con...",
-      "useCases": [
-        "pidan planificar la implementacion de una spec"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais_plan_creator",
-        "tool": "Skill",
-        "args": "skill: \"mais_plan_creator\""
-      }
-    },
-    {
-      "name": "mais_plan_creator_atdd",
-      "category": "architecture",
-      "secondaryCategory": null,
-      "description": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD.",
-      "purpose": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais_plan_creator_atdd",
-        "tool": "Skill",
-        "args": "skill: \"mais_plan_creator_atdd\""
-      }
-    },
-    {
-      "name": "mais_prd_gen",
-      "category": "architecture",
-      "secondaryCategory": null,
-      "description": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack, casos de uso, arquitectura, contratos, puertas de QA y riesgos, lista para /mais_plan_creator. Usar cuando pidan un PRD, una spec o definir que construir antes de planificar.",
-      "purpose": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack,...",
-      "useCases": [
-        "pidan un PRD",
-        "una spec o definir que construir antes de planificar"
-      ],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais_prd_gen",
-        "tool": "Skill",
-        "args": "skill: \"mais_prd_gen\""
-      }
-    },
-    {
-      "name": "mais-ui-a11y-tools",
-      "category": "architecture",
-      "secondaryCategory": "frontend",
-      "description": "Mide accesibilidad con un script: ratio de contraste WCAG de un par de colores, propiedades CSS fisicas que rompen RTL y outline eliminado sin :focus-visible. Usar para medir, no para revisar diseno (eso es mais-design-system-intelligence).",
-      "purpose": "Mide accesibilidad con un script: ratio de contraste WCAG de un par de colores, propiedades CSS...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-ui-a11y-tools",
-        "tool": "Skill",
-        "args": "skill: \"mais-ui-a11y-tools\""
-      }
-    },
-    {
-      "name": "senior-architect",
-      "category": "architecture",
-      "secondaryCategory": null,
-      "description": "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos frente a los limites del repo) y redaccion de ADR en docs/adr. Usar al evaluar una decision de diseno o registrar un ADR.",
-      "purpose": "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/senior-architect",
-        "tool": "Skill",
-        "args": "skill: \"senior-architect\""
-      }
-    },
-    {
-      "name": "mais-ops-reliability",
-      "category": "ops",
-      "secondaryCategory": null,
-      "description": "Decision de fiabilidad OK, AT_RISK o CRITICAL para una release o un incidente: ejecuta las puertas del repo (release-gate, framework-health), exige evidencia de vuelta atras, clasifica la gravedad y elige el runbook. Usar antes de publicar o al gestionar un incidente.",
-      "purpose": "Decision de fiabilidad OK, AT_RISK o CRITICAL para una release o un incidente: ejecuta las puertas...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-ops-reliability",
-        "tool": "Skill",
-        "args": "skill: \"mais-ops-reliability\""
-      }
-    },
-    {
-      "name": "mais-playwright",
-      "category": "ops",
-      "secondaryCategory": null,
-      "description": "Convenciones para pruebas de navegador en este repo: cuando usar el MCP de Playwright, cuando la suite E2E del proyecto y como guardar la evidencia (viewports, nombres de captura, ruta). Usar al escribir o ejecutar pruebas E2E, smoke o capturas.",
-      "purpose": "Convenciones para pruebas de navegador en este repo: cuando usar el MCP de Playwright, cuando la...",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-playwright",
-        "tool": "Skill",
-        "args": "skill: \"mais-playwright\""
-      }
-    },
-    {
-      "name": "mais-deepresearch",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Investigacion web con fuentes citadas para decisiones tecnicas: comparativas X vs Y, madurez de una herramienta, conviene migrar. Entrega informe con TL;DR, matriz de decision, lagunas y recomendaciones. Requiere WebSearch. No para definiciones ni tutoriales.",
-      "purpose": "Investigacion web con fuentes citadas para decisiones tecnicas: comparativas X vs Y, madurez de una herramienta, conviene migrar",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-deepresearch",
-        "tool": "Skill",
-        "args": "skill: \"mais-deepresearch\""
-      }
-    },
-    {
-      "name": "mais-game-changing-features",
-      "category": "research",
-      "secondaryCategory": null,
-      "description": "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone mejoras en tres escalas con puntuacion y hoja de ruta. Invocar a mano: /mais-game-changing-features <producto> [--ci].",
-      "purpose": "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone...",
-      "useCases": [],
-      "capabilities": [
-        "<producto> [--ci]."
-      ],
-      "invocation": {
-        "cli": "/mais-game-changing-features",
-        "tool": "Skill",
-        "args": "skill: \"mais-game-changing-features\""
-      }
-    },
-    {
       "name": "changelog",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Anade a mano la entrada de CHANGELOG.md bajo [Unreleased] (Keep a Changelog) y genera el informe de actividad de git, notas de version o valida mensajes de commit con los scripts de .claude/core/scripts/changelog/. Usar al cerrar un cambio visible o preparar una release.",
-      "purpose": "Anade a mano la entrada de CHANGELOG",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "[entry | report | notes <version> | validate <fichero>]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/changelog",
         "tool": "Skill",
@@ -375,15 +14,21 @@
       }
     },
     {
+      "name": "mais_analyst_debug",
+      "description": "Analiza un fichero, carpeta o repo en busca de bugs, vulnerabilidades, problemas de rendimiento, deuda y smells, y deja un informe JSON con cada hallazgo localizado (fichero y linea) que /mais_fixer consume. Solo lectura. Usar cuando pidan diagnosticar o auditar codigo.",
+      "argumentHint": "[ruta|auto] [--quick] [--phase=P1..P8] [--reentry]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais_analyst_debug",
+        "tool": "Skill",
+        "args": "skill: \"mais_analyst_debug\""
+      }
+    },
+    {
       "name": "mais_dev_team",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Lleva un requisito de principio a fin encadenando /mais_prd_gen, /mais_plan_creator, /mais_executor, verificacion real de build y tests, /mais_analyst_debug y /mais_fixer, con reanudacion desde cualquier paso. Modifica codigo. Usar cuando pidan construir una funcionalidad completa de una vez.",
-      "purpose": "Lleva un requisito de principio a fin encadenando /mais_prd_gen, /mais_plan_creator,...",
-      "useCases": [
-        "pidan construir una funcionalidad completa de una vez"
-      ],
-      "capabilities": [],
+      "argumentHint": "<requisito> [--mode=traditional|atdd] [--from=prd|plan|exec|verify|analyze|fix] [--max-loops=3]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais_dev_team",
         "tool": "Skill",
@@ -392,14 +37,9 @@
     },
     {
       "name": "mais_executor",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Ejecuta un plan de /mais_plan_creator subfase a subfase: despacha cada una a su agente, comprueba su criterio de hecho con comandos, registra el avance en el plan y se puede retomar. Modifica codigo. Usar cuando pidan ejecutar o continuar un plan de implementacion.",
-      "purpose": "Ejecuta un plan de /mais_plan_creator subfase a subfase: despacha cada una a su agente, comprueba...",
-      "useCases": [
-        "pidan ejecutar o continuar un plan de implementacion"
-      ],
-      "capabilities": [],
+      "argumentHint": "[ruta del plan] [--from=SP-FASE-NN] [--only=SP-FASE-NN]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais_executor",
         "tool": "Skill",
@@ -408,12 +48,9 @@
     },
     {
       "name": "mais_fixer",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Corrige los hallazgos de un informe de /mais_analyst_debug, de mas a menos grave, verificando cada arreglo con lint, tipos y tests, y deja fix_report.json con lo arreglado y lo pendiente. Modifica codigo: exige arbol git limpio. Usar tras un analisis o cuando pidan arreglar sus hallazgos.",
-      "purpose": "Corrige los hallazgos de un informe de /mais_analyst_debug, de mas a menos grave, verificando cada arreglo con lint, tipos y tests, y deja fix_report",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "[ruta analysis_report.json] [--priority=P0..P3] [--target=FIND-NNNN] [--dry-run] [--reentry]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais_fixer",
         "tool": "Skill",
@@ -421,13 +58,43 @@
       }
     },
     {
+      "name": "mais_plan_creator",
+      "description": "Convierte un PRD de /mais_prd_gen en un plan de implementacion JSON por fases y subfases, con dependencias, agente por subfase y criterio de hecho, listo para /mais_executor. Con --mode=atdd, plan guiado por tests de aceptacion. Usar cuando pidan planificar la implementacion de una spec.",
+      "argumentHint": "[ruta del PRD] [--mode=traditional|atdd]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais_plan_creator",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator\""
+      }
+    },
+    {
+      "name": "mais_plan_creator_atdd",
+      "description": "Atajo de /mais_plan_creator --mode=atdd: plan de implementacion guiado por criterios y tests de aceptacion (RED, GREEN, REFACTOR) a partir de un PRD.",
+      "argumentHint": "[ruta del PRD]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais_plan_creator_atdd",
+        "tool": "Skill",
+        "args": "skill: \"mais_plan_creator_atdd\""
+      }
+    },
+    {
+      "name": "mais_prd_gen",
+      "description": "Convierte un requisito en lenguaje natural en una especificacion (PRD) JSON con alcance, stack, casos de uso, arquitectura, contratos, puertas de QA y riesgos, lista para /mais_plan_creator. Usar cuando pidan un PRD, una spec o definir que construir antes de planificar.",
+      "argumentHint": "<que hay que construir> [--scope PoC|MVP|MVP+|produccion|enterprise]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais_prd_gen",
+        "tool": "Skill",
+        "args": "skill: \"mais_prd_gen\""
+      }
+    },
+    {
       "name": "mais_token_audit",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE.md, memoria, sesiones acumuladas) y propone recortes con cifras. Solo a peticion: /mais_token_audit [--report-only].",
-      "purpose": "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "[--report-only]",
+      "modelInvocable": false,
       "invocation": {
         "cli": "/mais_token_audit",
         "tool": "Skill",
@@ -436,12 +103,9 @@
     },
     {
       "name": "mais-agent-studio",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Crea, corrige y evalua agentes de .claude/agents/: frontmatter valido, prompt corto, evaluador estatico y, si hay escenarios, medicion de comportamiento con Agent Lab. Usar al crear un agente, reescribir su prompt o medir su calidad. No sirve para skills.",
-      "purpose": "Crea, corrige y evalua agentes de",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "create <nombre> | fix <agente> | measure <agente>",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-agent-studio",
         "tool": "Skill",
@@ -450,12 +114,9 @@
     },
     {
       "name": "mais-cleancode-enforcement",
-      "category": "automation",
-      "secondaryCategory": "architecture",
       "description": "Puntua codigo JS/TS (0-100) y devuelve PASS/WARN/BLOCK/ESCALATE con informe JSON: complejidad, tamano de funcion y modulo, anidamiento, catch vacios, any, ts-ignore, innerHTML. Usar antes de cerrar una implementacion o refactor. No cubre seguridad ni otros lenguajes.",
-      "purpose": "Puntua codigo JS/TS (0-100) y devuelve PASS/WARN/BLOCK/ESCALATE con informe JSON: complejidad,...",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-cleancode-enforcement",
         "tool": "Skill",
@@ -464,12 +125,9 @@
     },
     {
       "name": "mais-code-analysis",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Escaneo heuristico de codigo muerto (exports sin usar), patrones de fuga de recursos y bloques duplicados en JS/TS/Python/Java/Go, con informe JSON. Usar para un primer barrido de una carpeta; cada hallazgo hay que confirmarlo leyendo el codigo.",
-      "purpose": "Escaneo heuristico de codigo muerto (exports sin usar), patrones de fuga de recursos y bloques duplicados en JS/TS/Python/Java/Go, con informe JSON",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-code-analysis",
         "tool": "Skill",
@@ -478,12 +136,9 @@
     },
     {
       "name": "mais-context",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
-      "purpose": "Mantenimiento de los ficheros de memoria MAIS+ (",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-context",
         "tool": "Skill",
@@ -492,14 +147,9 @@
     },
     {
       "name": "mais-council",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en la sesion principal, y opcionalmente implementacion con bucle de tests. Usar para decisiones de arquitectura o features multi-dominio. Solo desde la sesion principal.",
-      "purpose": "Debate entre tres especialistas (frontend, backend, calidad tecnica) con sintesis y plan hechos en...",
-      "useCases": [],
-      "capabilities": [
-        "multi-dominio. Solo desde la sesion principal."
-      ],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-council",
         "tool": "Skill",
@@ -507,15 +157,43 @@
       }
     },
     {
+      "name": "mais-critical-memory",
+      "description": "MANDATORY critical memory vault for MAIS+ projects. Stores and retrieves permanent corrections, methodologies, golden rules, and dangerous anti-patterns via node/subnode hierarchy that Claude cannot manage without this skill. SAVE: invoke when a mistake must never repeat, a methodology changes future work, or user marks something permanent. RECALL: invoke at session start and before non-trivial work. ALWAYS use -- NEVER skip -- for ANY request to save or recall critical lessons. Trigger ES: memoria critica, correccion critica, regla permanente, leccion aprendida, regla de oro, nunca hacer esto, guarda este patron, esto rompe todo. Trigger EN: critical correction, permanent rule, lesson learned, golden rule, never do this again, save this pattern, critical memory. Do NOT trigger for: ephemeral notes, content already in CLAUDE.md, rules/*.md, or MEMORY.md.",
+      "argumentHint": null,
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-critical-memory",
+        "tool": "Skill",
+        "args": "skill: \"mais-critical-memory\""
+      }
+    },
+    {
+      "name": "mais-deepresearch",
+      "description": "Investigacion web con fuentes citadas para decisiones tecnicas: comparativas X vs Y, madurez de una herramienta, conviene migrar. Entrega informe con TL;DR, matriz de decision, lagunas y recomendaciones. Requiere WebSearch. No para definiciones ni tutoriales.",
+      "argumentHint": "<tema> [depth quick|standard|deep] [urls <url>...]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-deepresearch",
+        "tool": "Skill",
+        "args": "skill: \"mais-deepresearch\""
+      }
+    },
+    {
+      "name": "mais-design-system-intelligence",
+      "description": "Construye o revisa UI contra el brandbook MAIS+ (.claude/core/brandBook): dominio y modo, uso de tokens, tipografia, estados y checklist previa a entregar, con hallazgos fichero:linea. Para medir contraste o RTL usa mais-ui-a11y-tools.",
+      "argumentHint": "[review|build] <ruta>",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-design-system-intelligence",
+        "tool": "Skill",
+        "args": "skill: \"mais-design-system-intelligence\""
+      }
+    },
+    {
       "name": "mais-docs",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Genera documentacion de un proyecto o modulo a partir de un unico analisis: contexto base, docs tecnicas (ADR, API, diagramas), docs publicas de usuario y guia de onboarding. Usar cuando pidan documentar el codigo. --docs all|technical|public|onboarding|bootstrap. Salida: docs/mais-docs/.",
-      "purpose": "Genera documentacion de un proyecto o modulo a partir de un unico analisis: contexto base, docs...",
-      "useCases": [
-        "pidan documentar el codigo"
-      ],
-      "capabilities": [],
+      "argumentHint": "[--docs all|technical|public|onboarding|bootstrap] [ruta] [--focus <modulos>] [--exclude <rutas>]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-docs",
         "tool": "Skill",
@@ -523,16 +201,21 @@
       }
     },
     {
+      "name": "mais-game-changing-features",
+      "description": "Sesion de ideacion de producto sobre un area concreta: analiza el codigo, detecta huecos y propone mejoras en tres escalas con puntuacion y hoja de ruta. Invocar a mano: /mais-game-changing-features <producto> [--ci].",
+      "argumentHint": "<producto o area> [--ci]",
+      "modelInvocable": false,
+      "invocation": {
+        "cli": "/mais-game-changing-features",
+        "tool": "Skill",
+        "args": "skill: \"mais-game-changing-features\""
+      }
+    },
+    {
       "name": "mais-git-sync",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Commit y push seguros en este repo: revisa lo que se va a incluir, bloquea secretos, escribe el mensaje en el formato del proyecto y solo hace push si se pide, con fetch y rebase previos. Usar cuando pidan commit, push o subir cambios. No para consultar log o diff ni para crear PR.",
-      "purpose": "Commit y push seguros en este repo: revisa lo que se va a incluir, bloquea secretos, escribe el...",
-      "useCases": [
-        "pidan commit",
-        "push o subir cambios"
-      ],
-      "capabilities": [],
+      "argumentHint": "[push] [files <ruta>...] [message \\\"<texto>\\\"] [issue <n>]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-git-sync",
         "tool": "Skill",
@@ -541,12 +224,9 @@
     },
     {
       "name": "mais-github-actions",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Operaciones de la API de GitHub con el CLI del repo (github-actions.js): ver ejecuciones y logs de CI, relanzar workflows, listar, crear y comentar issues, crear y fusionar PR, salud del repo. No hace commit ni push (eso es mais-git-sync).",
-      "purpose": "Operaciones de la API de GitHub con el CLI del repo (github-actions",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "<comando> [argumentos]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-github-actions",
         "tool": "Skill",
@@ -555,19 +235,9 @@
     },
     {
       "name": "mais-gitlab-actions",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "GitLab Helper for read operations on any GitLab instance (gitlab.com or self-managed) via GitLab API v4: list pipelines and jobs, branches, merge requests, issues, container registry, projects and groups. Host, token and default project are configurable. Includes a standard issue template and the API endpoints for write operations. Typical cases: inspect a failed pipeline, monitor job status, audi...",
-      "purpose": "GitLab Helper for read operations on any GitLab instance (gitlab",
-      "useCases": [
-        "inspect a failed pipeline",
-        "monitor job status",
-        "audit branch protection",
-        "browse projects",
-        "inspect registry images",
-        "prepare a GitLab ticket with the standard template"
-      ],
-      "capabilities": [],
+      "description": "GitLab Helper for read operations on any GitLab instance (gitlab.com or self-managed) via GitLab API v4: list pipelines and jobs, branches, merge requests, issues, container registry, projects and groups. Host, token and default project are configurable. Includes a standard issue template and the API endpoints for write operations. Typical cases: inspect a failed pipeline, monitor job status, audit branch protection, browse projects, inspect registry images, prepare a GitLab ticket with the standard template. Trigger on Spanish: pipeline de gitlab, MR de gitlab, merge request gitlab, ramas gitlab, auditoria de pipelines, lista proyectos gitlab, imagenes de registro, issues gitlab, listar pipelines, ver jobs, ramas protegidas, plantilla de issue gitlab.",
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-gitlab-actions",
         "tool": "Skill",
@@ -576,15 +246,9 @@
     },
     {
       "name": "mais-learn",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados. Usar cuando pidan guardar lo aprendido o recordar algo, o al cerrar una sesion con correcciones.",
-      "purpose": "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados",
-      "useCases": [
-        "pidan guardar lo aprendido o recordar algo",
-        "o al cerrar una sesion con correcciones"
-      ],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-learn",
         "tool": "Skill",
@@ -592,13 +256,54 @@
       }
     },
     {
+      "name": "mais-ops-reliability",
+      "description": "Decision de fiabilidad OK, AT_RISK o CRITICAL para una release o un incidente: ejecuta las puertas del repo (release-gate, framework-health), exige evidencia de vuelta atras, clasifica la gravedad y elige el runbook. Usar antes de publicar o al gestionar un incidente.",
+      "argumentHint": "release | incident <descripcion>",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-ops-reliability",
+        "tool": "Skill",
+        "args": "skill: \"mais-ops-reliability\""
+      }
+    },
+    {
+      "name": "mais-playwright",
+      "description": "Convenciones para pruebas de navegador en este repo: cuando usar el MCP de Playwright, cuando la suite E2E del proyecto y como guardar la evidencia (viewports, nombres de captura, ruta). Usar al escribir o ejecutar pruebas E2E, smoke o capturas.",
+      "argumentHint": "[url o ruta de la suite]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-playwright",
+        "tool": "Skill",
+        "args": "skill: \"mais-playwright\""
+      }
+    },
+    {
+      "name": "mais-prod-ready",
+      "description": "Comprobacion previa a publicar: ejecuta en orden las puertas que el proyecto tiene de verdad (lint, tipos, build, clean code, secretos, dependencias, tests, e2e, release gate) y emite un informe con evidencia y veredicto. Usar antes de una release o para un go/no-go.",
+      "argumentHint": "[ruta del proyecto o modulo] [--scope=PoC|MVP|MVP+|Production|Enterprise]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-prod-ready",
+        "tool": "Skill",
+        "args": "skill: \"mais-prod-ready\""
+      }
+    },
+    {
+      "name": "mais-rag",
+      "description": "Indice YAML del codigo (MaisRag): lo genera a partir de carpetas del repo, lo consulta para localizar ficheros por su resumen y comprueba si se ha quedado viejo. Usar cuando pidan crear, consultar o revisar un indice RAG del proyecto. /mais-rag gen|use|health.",
+      "argumentHint": "gen <nombre> <carpeta>... [--output <dir>] | use \\\"<pregunta>\\\" [--rag <nombre>] | health [<nombre>]",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-rag",
+        "tool": "Skill",
+        "args": "skill: \"mais-rag\""
+      }
+    },
+    {
       "name": "mais-security-tools",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Comprobaciones de seguridad con comandos reales: secretos en arbol e historial, vulnerabilidades de dependencias, cabeceras HTTP, permisos de ficheros y patrones prohibidos. Usar al pedir un escaneo de seguridad o de secretos; adjunta la salida real.",
-      "purpose": "Comprobaciones de seguridad con comandos reales: secretos en arbol e historial, vulnerabilidades de...",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "[secrets|deps|headers <url>|perms|patterns|all] [ruta]",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-security-tools",
         "tool": "Skill",
@@ -607,12 +312,9 @@
     },
     {
       "name": "mais-skill-creator",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido, descripcion breve, contrato de entradas/salidas, evals de disparo). Usar al crear una skill o cuando una no se dispara bien.",
-      "purpose": "Crea, mejora o audita skills de este repo segun las convenciones MAIS+ (frontmatter valido,...",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": "[create|improve|audit] <nombre-de-skill>",
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-skill-creator",
         "tool": "Skill",
@@ -621,12 +323,9 @@
     },
     {
       "name": "mais-telegram",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Arranca, para o consulta el daemon del bot de Telegram de MAIS+ (bot-daemon.js) y, al pararlo, recupera en la sesion los mensajes recibidos por Telegram. Solo a peticion explicita: /mais-telegram [stop|status].",
-      "purpose": "Arranca, para o consulta el daemon del bot de Telegram de MAIS+ (bot-daemon",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/mais-telegram",
         "tool": "Skill",
@@ -634,13 +333,21 @@
       }
     },
     {
+      "name": "mais-ui-a11y-tools",
+      "description": "Mide accesibilidad con un script: ratio de contraste WCAG de un par de colores, propiedades CSS fisicas que rompen RTL y outline eliminado sin :focus-visible. Usar para medir, no para revisar diseno (eso es mais-design-system-intelligence).",
+      "argumentHint": "contrast --fg <color> --bg <color> [--level AA|AAA] [--large] | rtl <dir> | focus <dir>",
+      "modelInvocable": true,
+      "invocation": {
+        "cli": "/mais-ui-a11y-tools",
+        "tool": "Skill",
+        "args": "skill: \"mais-ui-a11y-tools\""
+      }
+    },
+    {
       "name": "remote-sync",
-      "category": "automation",
-      "secondaryCategory": null,
       "description": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync). Servidor configurable. Triggers: \\\"/remote-sync\\\", \\\"actualiza remoto\\\", \\\"sincroniza con el servidor remoto\\\"",
-      "purpose": "Sincroniza el proyecto MAIS+ local con un servidor remoto por SSH (rsync)",
-      "useCases": [],
-      "capabilities": [],
+      "argumentHint": null,
+      "modelInvocable": true,
       "invocation": {
         "cli": "/remote-sync",
         "tool": "Skill",
@@ -648,20 +355,14 @@
       }
     },
     {
-      "name": "mais-rag",
-      "category": "other",
-      "secondaryCategory": null,
-      "description": "Indice YAML del codigo (MaisRag): lo genera a partir de carpetas del repo, lo consulta para localizar ficheros por su resumen y comprueba si se ha quedado viejo. Usar cuando pidan crear, consultar o revisar un indice RAG del proyecto. /mais-rag gen|use|health.",
-      "purpose": "Indice YAML del codigo (MaisRag): lo genera a partir de carpetas del repo, lo consulta para...",
-      "useCases": [
-        "pidan crear",
-        "consultar o revisar un indice RAG del proyecto"
-      ],
-      "capabilities": [],
+      "name": "senior-architect",
+      "description": "Revision de arquitectura de un modulo o PR (capas, dependencias circulares, tamano de modulos frente a los limites del repo) y redaccion de ADR en docs/adr. Usar al evaluar una decision de diseno o registrar un ADR.",
+      "argumentHint": "review <ruta> | adr <titulo>",
+      "modelInvocable": true,
       "invocation": {
-        "cli": "/mais-rag",
+        "cli": "/senior-architect",
         "tool": "Skill",
-        "args": "skill: \"mais-rag\""
+        "args": "skill: \"senior-architect\""
       }
     }
   ]
