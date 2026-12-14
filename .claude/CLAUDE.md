@@ -20,7 +20,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 33 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 32 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -97,9 +97,9 @@ The development pipeline is made of skills, invoked the same way: `/mais_prd_gen
 
 ---
 
-## Skills (33)
+## Skills (32)
 
-**Full list of skills by use** (33): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills by use** (32): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 

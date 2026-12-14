@@ -300,7 +300,6 @@ claude
 | `mais-cleancode-enforcement` | CCN gates, LOC limits, TS any%, quality scores 0-100 |
 | `mais-prod-ready` | Runs the quality gates the project really has and reports a verdict with evidence |
 | `mais-code-analysis` | Dead code, memory leak detection, duplicate code analysis |
-| `mais-critical-memory` | Permanent corrections and anti-patterns vault |
 | `mais-docs` | Context bootstrap, technical docs, onboarding guide generation |
 
 ### Research & Planning

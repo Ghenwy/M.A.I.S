@@ -14,7 +14,7 @@ Core infrastructure: cleanCode rules, scripts, scope matrix, shared utilities.
 | **Core** | THIS FILE | CleanCode, scripts |
 | Framework | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | Memory | `.claude/Memory/CLAUDE.md` | Three-tier |
-| Skills | `.claude/skills/CLAUDE.md` | 33 skills |
+| Skills | `.claude/skills/CLAUDE.md` | 32 skills |
 | Templates | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | Rules | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 

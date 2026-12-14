@@ -98,9 +98,6 @@ debug_*
 .claude/Framework/plans/
 .claude/Framework/reports/
 
-# Critical memory workspace (node-specific data - user-defined)
-.claude/skills/mais-critical-memory/workspace/nodes/
-
 # Temp directory — all runtime artifacts (never versioned)
 .claude/Framework/temp/
 

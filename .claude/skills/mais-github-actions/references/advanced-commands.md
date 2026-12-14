@@ -26,8 +26,9 @@ node .claude/core/scripts/github/github-actions.js playbook [--verify]
 # Memory health scan
 node .claude/core/scripts/github/github-actions.js memory [--scan]
 
-# Label management
-node .claude/core/scripts/github/github-actions.js labels
+# Label management (both write to the repo)
+node .claude/core/scripts/github/github-actions.js labels sync
+node .claude/core/scripts/github/github-actions.js labels batch <issue-numbers-csv> <label>
 
 # Create release
 node .claude/core/scripts/github/github-actions.js release [--draft] [--notes]
