@@ -168,6 +168,20 @@ function weakestSample(samples) {
 }
 
 /**
+ * How many samples passed each check, so two runs can be compared check by check.
+ *
+ * @param {Array<{id: string, weight?: number}>} checks
+ * @param {Array<{evalResult: {patterns_hit: string[]}}>} samples
+ * @returns {Array<{id: string, weight: number, passed: number}>}
+ */
+export function countCheckPasses(checks, samples) {
+  return checks.map((check) => {
+    const passingSamples = samples.filter((sample) => sample.evalResult.patterns_hit.includes(check.id));
+    return { id: check.id, weight: check.weight ?? 1, passed: passingSamples.length };
+  });
+}
+
+/**
  * Build one report row from the samples of one agent on one scenario.
  *
  * The task score is the mean of the samples and the evidence shown is the one
@@ -193,11 +207,12 @@ export function buildSampledRow({ agentName, tier, scenario, samples, docScore }
   }
 
   const sampleScores = samples.map((sample) => sample.evalResult.task_score);
+  const checkPasses = countCheckPasses(scenario.checks ?? [], samples);
   const summary = summarizeSamples(sampleScores);
   const weakest = weakestSample(samples);
   const meanEval = { ...weakest.evalResult, task_score: summary.mean };
   const row = buildBenchmarkRow({ agentName, tier, taskResult: weakest.taskResult, evalResult: meanEval, docScore });
-  return { ...row, ...scenarioFields, sample_scores: sampleScores, task_score_spread: summary.spread };
+  return { ...row, ...scenarioFields, sample_scores: sampleScores, task_score_spread: summary.spread, check_passes: checkPasses };
 }
 
 /**

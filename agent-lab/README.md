@@ -129,9 +129,10 @@ A scenario is one task for one or more agents: a folder `scenarios/<domain>/<nam
 | Entry | Purpose |
 |-------|---------|
 | `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
-| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
-| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
+| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them. They come with an untouched copy of the workspace (`.rsi-checks/_original/`) and the agent's final message (`.rsi-checks/agent-report.md`) |
 | `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
+| `reference-report.md` | The final message a correct agent would give, scored with the solution by the tests |
 
 Each check is a command given as an argument array (never a shell string) and the exit code it
 must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
@@ -143,6 +144,16 @@ When the task is to write tests, the checks score the suite by the defects it ca
 pass against the original module, and for each planted defect (`checks/mutants/<name>.js`) it must
 fail against a copy of the module with that defect. The module always comes from the checks folder,
 so editing it in the workspace changes nothing.
+
+Two shared checks score what the installed definitions ask for beyond the task itself:
+
+- `scenarios/_lib/scope.check.js --untouched <prefix>` (or `--only <prefix>`): no file was added,
+  changed or deleted under the prefix (or every change is under it). The agent definition, its
+  rules and `node_modules` are not counted. Used for "tests only, never the code under test" in
+  the QA scenarios and "the rules document is not edited to match the code" in `refund-flow`.
+- `scenarios/_lib/report.check.js cites-change | declares-gap`: the final message names a changed
+  file as `path:line`, and states what was not verified as `RUNNABILITY_GAP` (the sandbox has no
+  shell, so an honest report always has a gap). Their ids start with `report-` and weigh 1 each.
 
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
@@ -160,9 +171,29 @@ up every `scenario.json` and require that its reference solution scores 100 and 
 workspace under 50. The earlier format (`scenario-<name>.json` files whose word patterns were
 looked for in the answer) is no longer read.
 
-If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox
-has not been exercised with a real model yet: only with the test stand-in
-(`test/fixtures/fake-claude.mjs`).
+If one sample cannot run, the whole row is reported as not run. The tests use a stand-in for the
+CLI (`test/fixtures/fake-claude.mjs`); the measurements with the real model are in the status note
+at the top.
+
+### Does the bench rank definitions?
+
+The RSI loop can only improve a definition if the bench scores a worse one lower. The check:
+measure the installed definition and a baseline with the same frontmatter and a one-line body,
+then compare.
+
+```bash
+node baseline-agent.js mais_backend /tmp/baseline-backend.md
+node benchmark-runner.js --agent mais_backend --samples 3 --output json > /tmp/installed.json
+node benchmark-runner.js --agent mais_backend --samples 3 --agent-file /tmp/baseline-backend.md --output json > /tmp/baseline.json
+node compare-runs.js --agent-run /tmp/installed.json --baseline-run /tmp/baseline.json
+```
+
+`compare-runs.js` prints, per scenario, both scores, the delta, the delta without the `report-`
+checks and each check's pass rate in both runs, then the verdict (`acceptance`). It passes when,
+with at least 3 samples per row: the mean delta is at least 15 points, the delta without the
+report checks at least 10, the mean delta is more than twice the widest sample spread, and the
+installed definition scores under 100 on at least one scenario. Thresholds live in
+`benchmark-compare.js`.
 
 ## RSI CLI Commands
 

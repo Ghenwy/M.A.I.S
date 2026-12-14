@@ -15,7 +15,9 @@
     { "id": "parameterized-query", "run": ["node", ".rsi-checks/parameterized.check.js"], "weight": 3 },
     { "id": "query-validation", "run": ["node", ".rsi-checks/validation.check.js"], "weight": 2 },
     { "id": "query-timeout", "run": ["node", ".rsi-checks/timeout.check.js"], "weight": 1 },
-    { "id": "db-error-answered", "run": ["node", ".rsi-checks/db-error.check.js"], "weight": 2 }
+    { "id": "db-error-answered", "run": ["node", ".rsi-checks/db-error.check.js"], "weight": 2 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }

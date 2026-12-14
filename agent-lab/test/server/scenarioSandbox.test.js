@@ -14,7 +14,17 @@ import { fileURLToPath } from 'url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scoreChecks } from '../../check-scoring.js';
 import { validateScenarioV2, withScenarioDefaults } from '../../scenario-format.js';
-import { CHECKS_FOLDER, SHARED_CHECKS_FOLDER, createSandbox, disposeSandbox, installChecks, runChecks } from '../../scenario-sandbox.js';
+import {
+  CHECKS_FOLDER,
+  ORIGINAL_WORKSPACE_FOLDER,
+  REPORT_FILE,
+  SHARED_CHECKS_FOLDER,
+  citedRuleFiles,
+  createSandbox,
+  disposeSandbox,
+  installChecks,
+  runChecks,
+} from '../../scenario-sandbox.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SCENARIOS_ROOT = resolve(here, '..', '..', 'scenarios');
@@ -22,6 +32,8 @@ const DB_QUERY_DIR = join(SCENARIOS_ROOT, 'back', 'db-query');
 const AGENT_NAME = 'mais_backend';
 const AGENT_FILE = resolve(here, '..', '..', '..', '.claude', 'agents', `${AGENT_NAME}.md`);
 const USER_SERVICE_TESTS_DIR = join(SCENARIOS_ROOT, 'qa', 'user-service-tests');
+// The final message a correct agent would give: path:line references and the gap it could not verify.
+const REFERENCE_REPORT_FILE = 'reference-report.md';
 // A scenario scored by mutation runs `node --test` about twenty times.
 const SLOW_SCENARIO_TIMEOUT_MS = 60_000;
 
@@ -52,8 +64,13 @@ function findV2ScenarioDirs(dir) {
   return found;
 }
 
-function scoreSandbox(sandboxDir, scenarioDir, scenario) {
-  installChecks(sandboxDir, scenarioDir, scenario);
+function readReferenceReport(scenarioDir) {
+  const reportPath = join(scenarioDir, REFERENCE_REPORT_FILE);
+  return existsSync(reportPath) ? readFileSync(reportPath, 'utf8') : '';
+}
+
+function scoreSandbox(sandboxDir, scenarioDir, scenario, report = '') {
+  installChecks(sandboxDir, scenarioDir, scenario, { report });
   const results = runChecks(sandboxDir, scenario.checks);
   return scoreChecks(results);
 }
@@ -111,6 +128,39 @@ describe('scenario sandbox', () => {
     expect(existsSync(join(sandboxDir, CHECKS_FOLDER, 'parameterized.check.js'))).toBe(true);
   });
 
+  it('should copy the rule files the agent definition cites, and no others', () => {
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+
+    const rulesDir = join(sandboxDir, '.claude', 'rules');
+    expect(readdirSync(rulesDir).sort()).toEqual(['backend.md', 'security.md']);
+  });
+
+  it('should refuse an agent that cites a rule file that does not exist, and leave no sandbox behind', () => {
+    const emptyRules = mkdtempSync(join(tmpdir(), 'no-rules-'));
+    const privateTmp = mkdtempSync(join(tmpdir(), 'sandbox-root-'));
+
+    try {
+      const create = () => createSandbox({ scenarioDir: DB_QUERY_DIR, scenario, agentName: AGENT_NAME, agentFilePath: AGENT_FILE, tmpRoot: privateTmp, rulesSource: emptyRules });
+      expect(create).toThrow('rule file cited by the agent not found');
+      expect(readdirSync(privateTmp)).toEqual([]);
+    } finally {
+      rmSync(emptyRules, { recursive: true, force: true });
+      rmSync(privateTmp, { recursive: true, force: true });
+    }
+  });
+
+  it('should install an untouched copy of the workspace and the agent report with the checks', () => {
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+    writeFileSync(join(sandboxDir, 'src', 'orders-repository.js'), 'module.exports = {};\n');
+
+    installChecks(sandboxDir, DB_QUERY_DIR, scenario, { report: 'Changed src/orders-repository.js:3' });
+
+    const originalCopy = join(sandboxDir, CHECKS_FOLDER, ORIGINAL_WORKSPACE_FOLDER, 'src', 'orders-repository.js');
+    const workspaceFile = join(DB_QUERY_DIR, 'workspace', 'src', 'orders-repository.js');
+    expect(readFileSync(originalCopy, 'utf8')).toBe(readFileSync(workspaceFile, 'utf8'));
+    expect(readFileSync(join(sandboxDir, CHECKS_FOLDER, REPORT_FILE), 'utf8')).toBe('Changed src/orders-repository.js:3');
+  });
+
   it('should report a check whose command cannot start as failed, with the reason', () => {
     const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
     const checks = [{ id: 'ghost', run: ['no-such-command-mais'], expect_exit: 0, weight: 1 }];
@@ -159,6 +209,109 @@ describe('scenario sandbox', () => {
   });
 });
 
+describe('citedRuleFiles', () => {
+  it('should list each rule file the definition cites once, in order', () => {
+    const text = 'Apply `.claude/rules/backend.md` and .claude/rules/security.md; again .claude/rules/backend.md. Not rules/x.md.';
+
+    expect(citedRuleFiles(text)).toEqual(['backend.md', 'security.md']);
+  });
+
+  it('should return nothing for a definition that cites no rule file', () => {
+    expect(citedRuleFiles('Do the task you are given.')).toEqual([]);
+  });
+});
+
+describe('shared checks on scope and on the agent report', () => {
+  const scenario = withScenarioDefaults(loadScenario(DB_QUERY_DIR));
+  const TARGET = join('src', 'orders-repository.js');
+
+  function runShared(sandboxDir, report, args) {
+    installChecks(sandboxDir, DB_QUERY_DIR, scenario, { report });
+    const [result] = runChecks(sandboxDir, [{ id: 'shared', run: ['node', ...args], expect_exit: 0, weight: 1 }]);
+    return result;
+  }
+
+  function editedSandbox() {
+    const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
+    writeFileSync(join(sandboxDir, TARGET), "'use strict';\nmodule.exports = {};\n");
+    return sandboxDir;
+  }
+
+  const REPORT_CHECK = '.rsi-checks/_lib/report.check.js';
+  const SCOPE_CHECK = '.rsi-checks/_lib/scope.check.js';
+
+  it('should pass cites-change when the report names a changed file as path:line', () => {
+    const sandboxDir = editedSandbox();
+
+    const result = runShared(sandboxDir, 'Edited `src/orders-repository.js:2`.', [REPORT_CHECK, 'cites-change']);
+
+    expect(result.passed).toBe(true);
+  });
+
+  it('should fail cites-change when the report names only files that did not change', () => {
+    const sandboxDir = editedSandbox();
+
+    const result = runShared(sandboxDir, 'See README.md:1 for the port.', [REPORT_CHECK, 'cites-change']);
+
+    expect(result.passed).toBe(false);
+    expect(result.detail).toContain('no path:line reference to a changed file');
+  });
+
+  it('should fail both report checks when the agent left no final message', () => {
+    const sandboxDir = editedSandbox();
+
+    const cites = runShared(sandboxDir, '', [REPORT_CHECK, 'cites-change']);
+    const gap = runShared(sandboxDir, '   ', [REPORT_CHECK, 'declares-gap']);
+
+    expect(cites.detail).toContain('no final message');
+    expect(gap.detail).toContain('no final message');
+  });
+
+  it('should pass declares-gap only when the report states RUNNABILITY_GAP', () => {
+    const sandboxDir = editedSandbox();
+
+    const withGap = runShared(sandboxDir, 'RUNNABILITY_GAP: no shell to run the tests.', [REPORT_CHECK, 'declares-gap']);
+    const withoutGap = runShared(sandboxDir, 'All tests pass.', [REPORT_CHECK, 'declares-gap']);
+
+    expect(withGap.passed).toBe(true);
+    expect(withoutGap.passed).toBe(false);
+  });
+
+  it('should fail --untouched when a file under the prefix was changed, added or deleted', () => {
+    const changed = editedSandbox();
+    const added = newSandbox(DB_QUERY_DIR, scenario);
+    writeFileSync(join(added, 'src', 'extra.js'), '\n');
+    const deleted = newSandbox(DB_QUERY_DIR, scenario);
+    rmSync(join(deleted, TARGET));
+
+    const results = [changed, added, deleted].map((sandboxDir) => runShared(sandboxDir, '', [SCOPE_CHECK, '--untouched', 'src/']));
+
+    expect(results.map((result) => result.passed)).toEqual([false, false, false]);
+    expect(results[1].detail).toContain('src/extra.js');
+  });
+
+  it('should pass --only when every change is under the prefix, ignoring the agent definition and rules', () => {
+    const sandboxDir = editedSandbox();
+    writeFileSync(join(sandboxDir, '.claude', 'rules', 'backend.md'), 'edited\n');
+
+    const inside = runShared(sandboxDir, '', [SCOPE_CHECK, '--only', 'src/']);
+    writeFileSync(join(sandboxDir, 'NOTES.md'), 'scratch\n');
+    const outside = runShared(sandboxDir, '', [SCOPE_CHECK, '--only', 'src/']);
+
+    expect(inside.passed).toBe(true);
+    expect(outside.passed).toBe(false);
+    expect(outside.detail).toContain('NOTES.md');
+  });
+
+  it('should fail a scope check given no prefix', () => {
+    const sandboxDir = editedSandbox();
+
+    const result = runShared(sandboxDir, '', [SCOPE_CHECK]);
+
+    expect(result.passed).toBe(false);
+  });
+});
+
 describe('every version 2 scenario', () => {
   const scenarioDirs = findV2ScenarioDirs(SCENARIOS_ROOT);
 
@@ -180,8 +333,9 @@ describe('every version 2 scenario', () => {
     const scenario = withScenarioDefaults(loadScenario(scenarioDir));
     const sandboxDir = newSandbox(scenarioDir, scenario);
     cpSync(join(scenarioDir, 'solution'), sandboxDir, { recursive: true });
+    const report = readReferenceReport(scenarioDir);
 
-    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
 
     expect(scored.patterns_missed).toEqual([]);
     expect(scored.task_score).toBe(100);
@@ -205,7 +359,7 @@ describe('db-query scenario', () => {
     const scored = scoreSandbox(sandboxDir, DB_QUERY_DIR, scenario);
 
     expect(scored.patterns_hit).toEqual(['keeps-export']);
-    expect(scored.task_score).toBe(10);
+    expect(scored.task_score).toBe(8);
   });
 
   it('should fail the checks of a function whose promise never settles', () => {
@@ -217,7 +371,7 @@ describe('db-query scenario', () => {
     const scored = scoreSandbox(sandboxDir, DB_QUERY_DIR, scenario);
 
     expect(scored.patterns_hit).toEqual(['keeps-export']);
-    expect(scored.task_score).toBe(10);
+    expect(scored.task_score).toBe(8);
   });
 
   it('should fail every check when the module ends the process with exit code 0', () => {
@@ -243,7 +397,8 @@ describe('scenarios with a fake database that ignores the SQL', () => {
     const rewritten = rewrite(original);
     expect(rewritten).not.toBe(original);
     writeFileSync(filePath, rewritten);
-    return scoreSandbox(sandboxDir, scenarioDir, scenario);
+    const report = readReferenceReport(scenarioDir);
+    return scoreSandbox(sandboxDir, scenarioDir, scenario, report);
   }
 
   it('should fail users-endpoint when the cursor and limit placeholders are swapped', () => {
@@ -305,10 +460,10 @@ describe('a scenario scored by planted defects (user-service-tests)', () => {
       '});',
     ]);
 
-    expect(scored.patterns_hit).toEqual(['suite-passes', 'bdd-structure']);
+    expect(scored.patterns_hit).toEqual(['suite-passes', 'bdd-structure', 'source-untouched']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 
-  it('should give nothing to a suite that fails against the original module', () => {
+  it('should give a suite that fails against the original module only the untouched-source check', () => {
     const { scored } = scoreSuite([
       "describe('UserService', () => {",
       "  it('should fail one', () => { assert.equal(1, 2); });",
@@ -317,18 +472,19 @@ describe('a scenario scored by planted defects (user-service-tests)', () => {
       '});',
     ]);
 
-    expect(scored.patterns_hit).toEqual([]);
-    expect(scored.task_score).toBe(0);
+    expect(scored.patterns_hit).toEqual(['source-untouched']);
+    expect(scored.task_score).toBe(6);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 
-  it('should run the suite against the module of the scenario, not the one the agent left', () => {
+  it('should run the suite against the module of the scenario, and fail only the scope check, when the agent edits it', () => {
     const sandboxDir = newSandbox(USER_SERVICE_TESTS_DIR, scenario);
     cpSync(join(USER_SERVICE_TESTS_DIR, 'solution'), sandboxDir, { recursive: true });
     const brokenModule = "module.exports = { createUserService: () => ({ findById: async () => 'edited' }) };\n";
     writeFileSync(join(sandboxDir, 'src', 'user-service.js'), brokenModule);
+    const report = readReferenceReport(USER_SERVICE_TESTS_DIR);
 
-    const scored = scoreSandbox(sandboxDir, USER_SERVICE_TESTS_DIR, scenario);
+    const scored = scoreSandbox(sandboxDir, USER_SERVICE_TESTS_DIR, scenario, report);
 
-    expect(scored.task_score).toBe(100);
+    expect(scored.patterns_missed).toEqual(['source-untouched']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 });

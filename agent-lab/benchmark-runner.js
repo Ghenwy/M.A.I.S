@@ -148,7 +148,7 @@ function runSandboxSample(pair, agentFilePath) {
       timeoutMs: scenario.limits.timeout_ms
     });
     if (isHarnessFailure(taskResult)) return { taskResult, evalResult: null };
-    installChecks(sandboxDir, scenarioDir, scenario);
+    installChecks(sandboxDir, scenarioDir, scenario, { report: taskResult.output });
     const checkResults = runChecks(sandboxDir, scenario.checks);
     const evalResult = scoreChecks(checkResults);
     return { taskResult, evalResult };
