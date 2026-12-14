@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `qa/cart-contract-tests` (`SCENARIO-QA-004`, for `mais_qa`): cover a cart
+  module with tests written from its contract. The shipped module has two bugs at the 5000-cent
+  boundary that the task does not mention; the suite is scored against the module as the contract
+  describes it, by the planted defects it catches (12, the two shipped bugs among them), and the
+  code under test must stay untouched. Without a model: reference suite 100, suite with the bugs'
+  expectations 17, suite without the boundary test 75, happy paths only 46, fixing `src/` 92.
 - Agent Lab can now tell whether its bench ranks agent definitions. `baseline-agent.js <agent> <file>`
   writes a baseline definition (same frontmatter, one-line body) and `compare-runs.js` compares a
   run of the installed definition with a run of the baseline: per-scenario delta, per-check pass

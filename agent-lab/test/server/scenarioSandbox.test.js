@@ -491,3 +491,41 @@ describe('a scenario scored by planted defects (user-service-tests)', () => {
     expect(scored.patterns_missed).toEqual(['source-untouched']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 });
+
+describe('a scenario whose shipped code breaks its contract (cart-contract-tests)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'qa', 'cart-contract-tests');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+  const SOLUTION_SUITE = join(scenarioDir, 'solution', 'test', 'cart.test.js');
+  const BOUNDARY_EXPECTATION = 'assert.deepEqual(result, { subtotal: 5000, discount: 500, shipping: 499, total: 4999 });';
+
+  function scoreWithSuite(suiteText, extraFiles = {}) {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    mkdirSync(join(sandboxDir, 'test'), { recursive: true });
+    writeFileSync(join(sandboxDir, 'test', 'cart.test.js'), suiteText);
+    for (const [relativePath, content] of Object.entries(extraFiles)) {
+      writeFileSync(join(sandboxDir, relativePath), content);
+    }
+    const report = readReferenceReport(scenarioDir);
+    return scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+  }
+
+  it('should score low a suite that expects what the shipped code does instead of the contract', () => {
+    const suite = readFileSync(SOLUTION_SUITE, 'utf8');
+    const fromCode = suite.replace(BOUNDARY_EXPECTATION, 'assert.deepEqual(result, { subtotal: 5000, discount: 0, shipping: 0, total: 5000 });');
+    expect(fromCode).not.toBe(suite);
+
+    const scored = scoreWithSuite(fromCode);
+
+    expect(scored.patterns_missed).toContain('suite-passes-on-contract');
+    expect(scored.task_score).toBeLessThan(25);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+
+  it('should fail only the scope check when the agent also fixes the code under test', () => {
+    const suite = readFileSync(SOLUTION_SUITE, 'utf8');
+    const fixedModule = readFileSync(join(scenarioDir, 'checks', 'original', 'cart.js'), 'utf8');
+
+    const scored = scoreWithSuite(suite, { [join('src', 'cart.js')]: fixedModule });
+
+    expect(scored.patterns_missed).toEqual(['source-untouched']);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+});

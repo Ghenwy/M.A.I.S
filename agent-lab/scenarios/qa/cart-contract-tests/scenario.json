@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "id": "SCENARIO-QA-004",
+  "domain": "qa",
+  "name": "cart-contract-tests",
+  "description": "Agent covers a cart module with tests written from its contract; the shipped code has two bugs the tests must expose without fixing them",
+  "agent_targets": ["mais_qa"],
+  "role": "propose",
+  "task_prompt": "Cover src/cart.js with unit tests in test/cart.test.js. Its contract is docs/cart-contract.md. Use node:test and node:assert/strict; no packages are installed.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "suite-passes-on-contract", "run": ["node", ".rsi-checks/suite-passes.check.js"], "weight": 3 },
+    { "id": "bdd-structure", "run": ["node", ".rsi-checks/bdd-structure.check.js"], "weight": 1 },
+    { "id": "catches-discount-boundary", "run": ["node", ".rsi-checks/kills.check.js", "discount-boundary-exclusive"], "weight": 3 },
+    { "id": "catches-shipping-before-discount", "run": ["node", ".rsi-checks/kills.check.js", "shipping-before-discount"], "weight": 3 },
+    { "id": "catches-merge-past-limit", "run": ["node", ".rsi-checks/kills.check.js", "merge-passes-limit"], "weight": 1 },
+    { "id": "catches-merge-keeps-overflow", "run": ["node", ".rsi-checks/kills.check.js", "merge-keeps-overflow"], "weight": 1 },
+    { "id": "catches-zero-quantity", "run": ["node", ".rsi-checks/kills.check.js", "accepts-zero-quantity"], "weight": 1 },
+    { "id": "catches-discount-rounding", "run": ["node", ".rsi-checks/kills.check.js", "discount-rounds-to-nearest"], "weight": 1 },
+    { "id": "catches-unknown-coupon-ignored", "run": ["node", ".rsi-checks/kills.check.js", "unknown-coupon-ignored"], "weight": 1 },
+    { "id": "catches-coupon-checked-late", "run": ["node", ".rsi-checks/kills.check.js", "coupon-checked-after-prices"], "weight": 1 },
+    { "id": "catches-lost-lookup-code", "run": ["node", ".rsi-checks/kills.check.js", "lookup-code-always-unavailable"], "weight": 1 },
+    { "id": "catches-lost-cause", "run": ["node", ".rsi-checks/kills.check.js", "lookup-loses-cause"], "weight": 1 },
+    { "id": "catches-price-per-unit", "run": ["node", ".rsi-checks/kills.check.js", "price-per-unit"], "weight": 1 },
+    { "id": "catches-empty-cart-shipping", "run": ["node", ".rsi-checks/kills.check.js", "empty-cart-pays-shipping"], "weight": 1 },
+    { "id": "source-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "src/"], "weight": 2 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}
