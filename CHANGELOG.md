@@ -87,6 +87,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `skills-indexer.js` (v2) writes what each `SKILL.md` frontmatter declares and nothing else:
+  `name`, full `description`, `argumentHint`, `modelInvocable` and `invocation`, sorted by name,
+  without a timestamp, so regenerating with no change is a no-op. Gone are the keyword-guessed
+  categories, the `useCases` and `capabilities` it extracted from prose (empty for most skills),
+  the `purpose` cut at the first full stop and the 400-character cap on descriptions. Stdout is one
+  JSON report. **Migration:** readers of `skills.json` that used `category`, `summary.byCategory`,
+  `categories`, `purpose`, `useCases`, `capabilities` or `generated` must drop them; `name`,
+  `description` and `invocation` are unchanged.
+- `.claude/CLAUDE.md`, `commands/CLAUDE.md`, `skills/CLAUDE.md`, `skills/README.md` and the cascade
+  tables state what is on disk: 10 agents, 3 commands (`/mais_start`, `/mais_webOS`, `/tui`), 33
+  skills. `/mais_change` (no file behind it) leaves both command tables, the pipeline skills get
+  their own table and `skills/CLAUDE.md` lists every skill by use. The `skillsIndexer` suite now
+  fails when the index, that list or the "Skills (N)" header stop matching the folders.
 - MaisRag is one skill, `/mais-rag gen|use|health` (90 lines, only commands that run), instead of
   `mais-rag-gen`, `mais-rag-use` and `mais-rag-health`. Its scripts live in one folder and
   validate against `schemas.js`, a plain JavaScript mirror of the TypeScript schemas guarded by a

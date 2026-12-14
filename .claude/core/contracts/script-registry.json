@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-14T06:31:08.105Z",
-  "checksum": "4aab23c7f0e1c7e2dba5a15a60c0dd80c67579551580b5dd4f32d190c0dd1701",
+  "generated_at": "2026-12-14T06:55:50.559Z",
+  "checksum": "ab1b06b15b57e718e609ed05bfd3194ed8b146666d93aa4cd4bfa04c3d3a4764",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-14T06:31:08.098Z",
+    "updated_at": "2026-12-14T06:55:50.551Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -309,6 +309,8 @@
         "public_contract": false,
         "consumers": [
           ".claude/CLAUDE.md",
+          ".claude/skills/CLAUDE.md",
+          ".claude/skills/README.md",
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "tests": [
@@ -322,6 +324,8 @@
         "direct_references": [
           ".claude/CLAUDE.md",
           ".claude/core/test/build/skills-indexer.test.js",
+          ".claude/skills/CLAUDE.md",
+          ".claude/skills/README.md",
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],

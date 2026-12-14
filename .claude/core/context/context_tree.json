@@ -8,7 +8,7 @@
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
     "end_line": 191,
-    "summary": "Primary entry point. 10 agents, 32 skills, 14 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
+    "summary": "Primary entry point. 10 agents, 33 skills, 3 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
     "children": [
       {
         "node_id": "RULES",
@@ -77,11 +77,11 @@
       },
       {
         "node_id": "COMMANDS",
-        "title": "Commands (14)",
+        "title": "Commands (3)",
         "file": ".claude/commands/CLAUDE.md",
         "start_line": 1,
         "end_line": 89,
-        "summary": "14 workflow commands: mais_start through /tui. Shared template ownership and pipeline workflow.",
+        "summary": "3 commands (/mais_start, /mais_webOS, /tui) and the table of pipeline skills. Shared template ownership and pipeline workflow.",
         "children": []
       },
       {
@@ -160,11 +160,11 @@
       },
       {
         "node_id": "SKILLS",
-        "title": "Skills (32)",
+        "title": "Skills (33)",
         "file": ".claude/skills/CLAUDE.md",
         "start_line": 1,
-        "end_line": 45,
-        "summary": "32 domain skills. Navigate here for /skill-name invocation.",
+        "end_line": 48,
+        "summary": "33 skills grouped by use. Navigate here for /skill-name invocation.",
         "children": [
           {
             "node_id": "SKILLS-INDEX",
@@ -172,7 +172,7 @@
             "file": ".claude/core/index/skills.json",
             "start_line": 1,
             "end_line": null,
-            "summary": "JSON index with 32 skills: categories, keywords, capabilities, invocation patterns.",
+            "summary": "JSON index with 33 skills: name, description, argument hint, model-invocable flag, invocation.",
             "children": []
           }
         ]

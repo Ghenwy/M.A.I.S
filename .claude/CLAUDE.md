@@ -15,12 +15,12 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 | Component | Path | Content |
 |-----------|------|---------|
-| **Agents** | `.claude/agents/CLAUDE.md` | 35 agents, F0-F8 |
-| **Commands** | `.claude/commands/CLAUDE.md` | 14 commands |
+| **Agents** | `.claude/agents/CLAUDE.md` | 10 agents |
+| **Commands** | `.claude/commands/CLAUDE.md` | 3 commands |
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 32 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 33 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -71,7 +71,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 ---
 
-## Agents (35) -- v2.1.1 Hierarchy
+## Agents (10)
 
 **Specialists (9)**, dispatched from the main conversation with the Agent tool: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`, `mais_tech_quality`, `mais_ops_docs`, `mais_researcher` (read-only), `mais_reviewer` (read-only).
 
@@ -83,30 +83,23 @@ See `.claude/agents/CLAUDE.md` for the routing table and maintenance commands.
 
 ---
 
-## Commands (14)
+## Commands (3)
 
 | Command | Purpose |
 |---------|---------|
 | /mais_start | Init framework |
-| /mais_prd_gen | PRD/Specs (skill) |
-| /mais_plan_creator | Implementation plan (skill) |
-| /mais_plan_creator_atdd | ATDD plan (skill, alias of `--mode=atdd`) |
-| /mais_executor | Execute plans (skill) |
-| /mais_analyst_debug | Analysis report (skill) |
-| /mais_fixer | Fixes from the report (skill) |
-| /mais_dev_team | Full pipeline (skill) |
-| /mais_token_audit | Context cost audit (skill) |
-| /mais_change | Switch AI provider (Claude/GLM) |
 | /mais_webOS | Launch WebOS dev environment |
 | /tui | Dashboard |
+
+The development pipeline is made of skills, invoked the same way: `/mais_prd_gen`, `/mais_plan_creator` (`/mais_plan_creator_atdd`), `/mais_executor`, `/mais_analyst_debug`, `/mais_fixer`, `/mais_dev_team` (all of them in one run) and `/mais_token_audit`.
 
 **Workflow**: Start -> PRD -> Plan -> Executor -> Analyst -> Fixer
 
 ---
 
-## Skills (32)
+## Skills (33)
 
-**Full list of skills and functions** (32): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills by use** (33): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
