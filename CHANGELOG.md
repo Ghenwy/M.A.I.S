@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `back/refund-flow` (`SCENARIO-BACK-004`, for `mais_backend`): a refund
+  service, its HTTP handler and the reconcile job that reads the same records, to be brought in
+  line with eleven written rules (idempotent repeats, a ceiling that holds under concurrent
+  requests, unknown gateway outcomes left pending, no gateway call while the order lock is held).
+  18 checks. It is the first scenario written to be harder than the six single-file ones, which
+  the real model solves at 100 even with a one-line agent definition (measured 2026-12-12).
 - `mais-rag` scripts `build.js` and `query.cjs` (`.claude/skills/mais-rag/scripts/`). `build.js`
   turns the JSON an analyst agent returns into a validated index (`_index.yaml` per domain and at
   the root, `_changelog.yaml`) and registers it; it rejects files that do not exist, are empty,
