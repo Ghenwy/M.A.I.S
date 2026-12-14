@@ -3,7 +3,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const INTENT_ROUTER_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-use/scripts/intent-router.js');
+const INTENT_ROUTER_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/intent-router.js');
 
 type RouterResult = {
   domainSummaries: Array<{ domain: string; summary: string; last_verified: string }>;

@@ -1,4 +1,4 @@
-// validate-findings.js -- F3 mechanical I/O for mais-rag-use hybrid validation
+// validate-findings.js -- F3 mechanical I/O for mais-rag use: checks that cited files and lines exist
 // Usage: echo '<json>' | node validate-findings.js
 // Input:  { findings: [{file, lines:{start,end}, summary, importance, confidence}] }
 // Output: { validated: [{file, lines, extract, importance, confidence, exists}], discarded: [] }

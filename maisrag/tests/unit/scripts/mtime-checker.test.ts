@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const MTIME_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-health/scripts/mtime-checker.js');
+const MTIME_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/mtime-checker.js');
 
 type MtimeResult = { changed: boolean; fileMtime: string; lastVerified: string; deltaHours: number };
 

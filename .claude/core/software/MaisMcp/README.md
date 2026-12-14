@@ -121,4 +121,4 @@ Process exits en 3 segundos.
 |-------|-------|----------|
 | `MAIS_NOT_FOUND` al iniciar Claude Code | Repo no esta bajo `~/projects/` | Establecer `MAIS_PROJECT_ROOT` y re-instalar |
 | `mcp__mais__*` no aparece en deferred tools | Wrapper no instalado o Claude Code no reiniciado | Ejecutar install + reiniciar |
-| Tool calls retornan `RAG_NOT_CONFIGURED` | Ningun RAG registrado en `settings.local.json` | Ejecutar `/mais-rag-gen` para generar el indice |
+| Tool calls retornan `RAG_NOT_CONFIGURED` | Ningun RAG registrado en `settings.local.json` | Ejecutar `/mais-rag gen` para generar el indice |

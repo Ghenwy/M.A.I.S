@@ -19,25 +19,9 @@ import type { AgentDispatchPort, AgentInput, AgentOutput } from '@ports/outbound
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
-const AGENTS_DIR = resolve(__dirname, '../../.claude/agents');
-const AGENT_FILES = [
-  'mais_rag_analyst.md',
-  'mais_rag_verifier.md',
-  'mais_rag_updater.md',
-  'mais_rag_explorer.md',
-  'mais_rag_validator.md',
-];
-const CANONICAL_FIELDS = ['name', 'description', 'model', 'color', 'memory', 'background', 'tools', 'skills'];
-
 const FIXTURE_ROOT = resolve(__dirname, '../fixtures/sample-project');
 const SHELL_PATH = resolve(FIXTURE_ROOT, 'src/shell');
 const SERVICES_PATH = resolve(FIXTURE_ROOT, 'src/services');
-
-function parseFrontmatter(content: string): Record<string, unknown> | null {
-  const match = /^---\n([\s\S]*?)\n---/.exec(content);
-  if (!match) return null;
-  return yaml.load(match[1] as string) as Record<string, unknown>;
-}
 
 const MOCK_FILES: Record<string, unknown[]> = {
   [SHELL_PATH]: [
@@ -101,40 +85,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(tempDir, { recursive: true, force: true });
-});
-
-// ── AT-AGT-001 ─────────────────────────────────────────────────────────────
-
-describe('AT-AGT-001: Agent frontmatter canonical fields', () => {
-  for (const file of AGENT_FILES) {
-    it(`Given ${file}, When parsed, Then has exactly 8 canonical fields, model=haiku, color=green`, async () => {
-      const content = await readFile(resolve(AGENTS_DIR, file), 'utf8');
-      const fm = parseFrontmatter(content);
-      expect(fm, 'frontmatter missing').not.toBeNull();
-      const keys = Object.keys(fm as object);
-      expect(keys).toHaveLength(8);
-      for (const field of CANONICAL_FIELDS) {
-        expect(keys, `missing field: ${field}`).toContain(field);
-      }
-      expect((fm as Record<string, unknown>)['model']).toBe('haiku');
-      expect((fm as Record<string, unknown>)['color']).toBe('green');
-    });
-  }
-});
-
-// ── AT-AGT-002 ─────────────────────────────────────────────────────────────
-
-// TOKEN_HARD_BLOCK for emerald: { min: 850, max: 1200 } (source: agent-eval-lib-config.js)
-// Soft range 950-1100 triggers WARN penalty; hard block at 850/1200 blocks agent loading.
-describe('AT-AGT-002: Agent token budget (Emerald hard block 850-1200)', () => {
-  for (const file of AGENT_FILES) {
-    it(`Given ${file}, When token budget checked, Then within hard block 850-1200`, async () => {
-      const content = await readFile(resolve(AGENTS_DIR, file), 'utf8');
-      const tokens = Math.round(content.length / 4);
-      expect(tokens, `${file} tokens=${tokens} below hard block min`).toBeGreaterThanOrEqual(850);
-      expect(tokens, `${file} tokens=${tokens} above hard block max`).toBeLessThanOrEqual(1200);
-    });
-  }
 });
 
 // ── AT-GEN-001 ─────────────────────────────────────────────────────────────

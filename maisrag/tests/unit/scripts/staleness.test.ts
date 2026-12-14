@@ -3,7 +3,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const STALENESS_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-use/scripts/staleness.js');
+const STALENESS_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/staleness.js');
 
 type StalenessEntry = { domain: string; stale: boolean; hoursSinceVerified: number; stalenessHoursThreshold: number };
 type StalenessResult = { domains: StalenessEntry[] };

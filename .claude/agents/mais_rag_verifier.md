@@ -1,6 +1,6 @@
 ---
 name: mais_rag_verifier
-description: "Specialist for MaisRag verification (rag_verifier). MUST BE USED when mais-rag-gen Phase 3 dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; or mais-rag-health Layer 2 needs ORPHAN detection. Do NOT use for: content analysis, YAML I/O, or registry operations. NEVER USE FOR: generating summaries, writing YAML, or deciding importance."
+description: "Specialist for MaisRag verification (rag_verifier). MUST BE USED when /mais-rag gen dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; or /mais-rag health needs ORPHAN detection. Do NOT use for: content analysis, YAML I/O, or registry operations. NEVER USE FOR: generating summaries, writing YAML, or deciding importance."
 model: haiku
 color: green
 memory: project
@@ -64,7 +64,7 @@ Verify that YAML entry data matches the real filesystem state: file exists, line
 
 ## Escalation
 
-Escalate to mais-rag-gen or mais-rag-health dispatcher when:
+Escalate to /mais-rag dispatcher when:
 - More than 30% of entries in a domain return ORPHAN (VERIFIER_MASS_ORPHAN).
 - File system access fails with permission denied or mount issue (VERIFIER_FS_ERROR).
 

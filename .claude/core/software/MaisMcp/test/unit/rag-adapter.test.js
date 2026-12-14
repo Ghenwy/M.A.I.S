@@ -17,6 +17,8 @@ const {
   scoreDomains,
   scoreEntries,
   mapFinding,
+  readDomainEntries,
+  resolveDomainIndexPath,
   MAX_DOMAINS,
   MAX_FINDINGS,
   CACHE_MAX_SIZE,
@@ -326,5 +328,126 @@ describe('RagAdapter LRU cache', function () {
     assert.equal(typeof CACHE_TTL_MS, 'number');
     assert.ok(CACHE_MAX_SIZE > 0);
     assert.ok(CACHE_TTL_MS > 0);
+  });
+});
+
+// --- generated index shape (children[].location, written by mais-rag build.js) ---
+
+describe('readDomainEntries', function () {
+  it('should map children[].location to path so the finding carries the file', function () {
+    const domainIndex = {
+      children: [{ name: 'boot.js', location: 'src/boot.js', summary: 'Starts the kernel', importance: 'high' }]
+    };
+
+    const entries = readDomainEntries(domainIndex);
+
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].path, 'src/boot.js');
+    assert.equal(entries[0].summary, 'Starts the kernel');
+  });
+
+  it('should still read the legacy entries[] shape', function () {
+    const domainIndex = { entries: [{ path: 'src/legacy.js', summary: 'Legacy entry' }] };
+
+    const entries = readDomainEntries(domainIndex);
+
+    assert.equal(entries[0].path, 'src/legacy.js');
+  });
+
+  it('should return null when the index has neither children nor entries', function () {
+    assert.equal(readDomainEntries({ domain: 'empty' }), null);
+    assert.equal(readDomainEntries(null), null);
+  });
+});
+
+describe('resolveDomainIndexPath', function () {
+  it('should resolve an index relative to the RAG root', function () {
+    const ragRoot = path.join(os.tmpdir(), 'rag-root-relative');
+
+    const resolved = resolveDomainIndexPath(ragRoot, { name: 'shell', index: 'shell/_index.yaml' });
+
+    assert.equal(resolved, path.join(ragRoot, 'shell', '_index.yaml'));
+  });
+
+  it('should reject an index that escapes the RAG root', function () {
+    const ragRoot = path.join(os.tmpdir(), 'rag-root-escape');
+
+    const resolved = resolveDomainIndexPath(ragRoot, { name: 'evil', index: '../outside/_index.yaml' });
+
+    assert.equal(resolved, null);
+  });
+});
+
+describe('RagAdapter query over a generated index', function () {
+  function writeGeneratedRag(ragRoot) {
+    const domainDir = path.join(ragRoot, 'shell');
+    fs.mkdirSync(domainDir, { recursive: true });
+    const rootYaml = [
+      'rag_meta:',
+      '  rag_version: 1.0.0',
+      '  level: 0',
+      "  generated_at: '2026-12-12T00:00:00.000Z'",
+      "  last_verified: '2026-12-12T00:00:00.000Z'",
+      '  project_name: adapter-test',
+      'domains:',
+      '  - name: shell',
+      '    path: shell',
+      '    index: shell/_index.yaml',
+      '    source_path: src/shell',
+      '    summary: Window manager and dock of the desktop shell',
+      "    last_verified: '2026-12-12T00:00:00.000Z'",
+      ''
+    ].join('\n');
+    const domainYaml = [
+      'rag_meta:',
+      '  rag_version: 1.0.0',
+      '  level: 2',
+      '  parent: ../_index.yaml',
+      "  last_verified: '2026-12-12T00:00:00.000Z'",
+      'domain: shell',
+      'source_path: src/shell',
+      'summary: Window manager and dock of the desktop shell',
+      'children:',
+      '  - name: dock.js',
+      '    location: src/shell/dock.js',
+      '    lines:',
+      '      start: 1',
+      '      end: 40',
+      '    importance: high',
+      '    summary: Dock autohide timer and pinned application launcher',
+      "    last_verified: '2026-12-12T00:00:00.000Z'",
+      ''
+    ].join('\n');
+    fs.writeFileSync(path.join(ragRoot, '_index.yaml'), rootYaml, 'utf8');
+    fs.writeFileSync(path.join(domainDir, '_index.yaml'), domainYaml, 'utf8');
+  }
+
+  it('should return the indexed file as a finding for a matching question', async function () {
+    const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rag-generated-'));
+    const ragRoot = path.join(workDir, 'rag');
+    const settingsPath = path.join(workDir, 'settings.json');
+    writeGeneratedRag(ragRoot);
+    const settings = {
+      mais_rag: {
+        registrations: [
+          { name: 'adapter-test', path: ragRoot, index: path.join(ragRoot, '_index.yaml'), active: true }
+        ]
+      }
+    };
+    fs.writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
+
+    let result;
+    try {
+      const adapter = new RagAdapter({ settingsPath: settingsPath });
+      result = await adapter.query('dock autohide');
+    } finally {
+      fs.rmSync(workDir, { recursive: true, force: true });
+    }
+
+    assert.equal(result.status, 'OK');
+    assert.equal(result.findings.length, 1);
+    assert.equal(result.findings[0].file, 'src/shell/dock.js');
+    assert.deepEqual(result.findings[0].lines, { start: 1, end: 40 });
+    assert.equal(result.findings[0].domain, 'shell');
   });
 });

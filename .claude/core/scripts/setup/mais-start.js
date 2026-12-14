@@ -16,8 +16,7 @@
  * Extracted modules (LOC gate compliance AP-TECH-002):
  *   mais-installer.js         -- npm/dirs/memory/settings/self-heal methods
  *   mais-validator.js         -- preflight checks, health scoring, validation tests
- *   mais-maisrag-checker.js   -- MaisRag detection, validation, install survey
- *   mais-maisrag-installer.js -- MaisRag survey UI and asset installation
+ *   mais-maisrag-checker.js   -- MaisRag asset validation (read-only)
  */
 
 const fs = require('fs');
@@ -430,9 +429,7 @@ Usage:
   node mais-start.js --fix                Fix missing items + validation
   node mais-start.js --repair <component> Repair: npm|dirs|memory|settings|webos|all
   node mais-start.js --wizard             Interactive first-run wizard
-  node mais-start.js --rag                                        MaisRag check/install (interactive, TTY)
-  node mais-start.js --rag --rag-output <dir> --source <p1,p2>   MaisRag install non-TTY (dir = output directory for YAML)
-  node mais-start.js --rag --output <dir>                        (deprecated alias for --rag-output)
+  node mais-start.js --rag                MaisRag asset check only
 
 Run after cloning or updating MAIS+ Framework.
 `);
@@ -454,37 +451,9 @@ Run after cloning or updating MAIS+ Framework.
   }
 
   if (args.includes('--rag')) {
-    const { parseCliArgs } = require(path.join(__dirname, '..', 'shared', 'arg-parser'));
-    const ragParsed = parseCliArgs([
-      { flag: '--rag-output', type: 'string', default: '' },
-      { flag: '--output',     type: 'string', default: '' },   // deprecated alias
-      { flag: '--source',     type: 'string', default: '' },
-    ], args);
-
-    // --rag-output takes precedence; --output is a deprecated alias with warning
-    const rawOutputPath = ragParsed['rag-output'] || ragParsed.output || '';
-    if (!ragParsed['rag-output'] && ragParsed.output) {
-      console.log('  \x1b[33m[WARN]\x1b[0m --output is deprecated for --rag. Use --rag-output <directory> instead.');
-    }
-
-    // Validate: must be a directory path, not a file (e.g. .json is forbidden)
-    if (rawOutputPath && path.extname(rawOutputPath)) {
-      console.error(`  \x1b[31m[ERROR]\x1b[0m --rag-output must be a directory, not a file: "${rawOutputPath}"`);
-      console.error('  Example: node mais-start.js --rag --rag-output MaisRag --source .claude,webos/src');
-      process.exit(2);
-    }
-
-    const ragOptions = { forceInteractive: true };
-    if (rawOutputPath) {
-      ragOptions.outputPath = rawOutputPath;
-    }
-    if (ragParsed.source) {
-      ragOptions.sourcePaths = ragParsed.source.split(',').map(p => p.trim()).filter(Boolean);
-    }
-
-    await initializer.checkMaisRag(ragOptions);
+    await initializer.checkMaisRag();
     const ragScore = initializer._maisragScore !== undefined ? initializer._maisragScore : 100;
-    const ragLabel = ragScore >= 100 ? 'HEALTHY' : ragScore >= 70 ? 'PARTIAL' : 'NOT INSTALLED';
+    const ragLabel = ragScore >= 100 ? 'HEALTHY' : ragScore >= 70 ? 'PARTIAL' : 'INCOMPLETE';
     console.log(`\n  MaisRag: ${ragLabel} (${ragScore}/100)\n`);
     process.exit(ragScore >= 70 ? 0 : 1);
   }

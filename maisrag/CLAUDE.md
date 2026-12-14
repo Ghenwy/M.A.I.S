@@ -27,7 +27,7 @@ npm run test:coverage  # Coverage: lines 40%, branches 25%
 | ports | `src/ports/` | 5 inbound + 7 outbound interfaces |
 | adapters | `src/adapters/` | Concrete implementations (Sprint 3+) |
 | services | `src/services/` | Generation, Retrieval, Health (Sprint 3+) |
-| scripts | `.claude/skills/*/scripts/` | 11 mechanical .js scripts (Sprint 2) |
+| scripts | `../.claude/skills/mais-rag/scripts/` | Mechanical scripts, plain Node ESM (no build step) |
 
 ---
 
@@ -50,11 +50,17 @@ npm run test:coverage  # Coverage: lines 40%, branches 25%
 
 ## Skills (Sprint 3+)
 
-| Skill | Phases |
-|-------|--------|
-| mais-rag-gen | F0-F4: Survey -> Analyst -> Build YAML -> Verify -> Register |
-| mais-rag-use | F0-F4: Staleness -> Router -> Navigate -> Validate -> Deliver |
-| mais-rag-health | L1-L3: Detect -> Heal -> Report |
+One skill, `.claude/skills/mais-rag/` (`/mais-rag gen|use|health`). Its `scripts/` are what runs:
+
+| Mode | Scripts |
+|------|---------|
+| gen | `fs-scanner.js` -> analyst agents -> `build.js` (validates, writes YAML, registers) |
+| use | `query.cjs` (same adapter as the MCP tool `mais_rag_query`) -> read the cited files |
+| health | `health-scanner.js` (ORPHAN, STALE, LINE_DRIFT) -> re-analyse -> `build.js` |
+
+`src/services/*` holds the same pipeline in TypeScript, exercised only by tests with mocked agents
+(`ClaudeAgentAdapter` is not implemented). `scripts/schemas.js` mirrors `src/domain/schemas`;
+`tests/unit/schemas/runtime-parity.test.ts` fails when they drift.
 
 ---
 

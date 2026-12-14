@@ -13,7 +13,7 @@ Ejecuta el inicializador con los argumentos recibidos y presenta su resultado. N
 node .claude/core/scripts/setup/mais-start.js $ARGUMENTS
 ```
 
-Excepcion: `--wizard` y `--rag` sin `--rag-output` hacen preguntas por terminal. No los lances tu: da el comando al usuario para que lo ejecute en su terminal.
+Excepcion: `--wizard` hace preguntas por terminal. No lo lances tu: da el comando al usuario para que lo ejecute en su terminal.
 
 ## Argumentos
 
@@ -23,7 +23,7 @@ Excepcion: `--wizard` y `--rag` sin `--rag-output` hacen preguntas por terminal.
 | `--check` | Solo lectura: informa de lo que falta o esta roto. No instala, no crea, no notifica |
 | `--fix` | Igual que la instalacion completa |
 | `--repair <componente>` | Repara solo `npm`, `dirs`, `memory`, `settings`, `webos`, `cascade`, `hooks`, `root-files` o `all` |
-| `--rag --rag-output <dir> --source <rutas>` | Solo la comprobacion o instalacion de MaisRag, sin preguntas |
+| `--rag` | Solo comprueba que estan los agentes, la skill `mais-rag`, sus scripts y dependencias. No instala nada |
 
 ## Resultado
 

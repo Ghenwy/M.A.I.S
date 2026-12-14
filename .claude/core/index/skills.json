@@ -1,15 +1,16 @@
 {
-  "generated": "2026-12-12T17:38:49.445Z",
+  "generated": "2026-12-12T20:33:46.585Z",
   "version": "1.0.0",
-  "totalSkills": 35,
+  "totalSkills": 33,
   "summary": {
     "byCategory": {
       "frontend": 2,
-      "languages": 2,
+      "languages": 1,
       "architecture": 6,
       "ops": 2,
       "research": 2,
-      "automation": 21
+      "automation": 19,
+      "other": 1
     }
   },
   "categories": [
@@ -74,7 +75,7 @@
         "programming"
       ],
       "weight": 1,
-      "count": 2
+      "count": 1
     },
     {
       "id": "architecture",
@@ -150,7 +151,7 @@
         "sync"
       ],
       "weight": 1,
-      "count": 21
+      "count": 19
     },
     {
       "id": "other",
@@ -164,7 +165,7 @@
         "specialized"
       ],
       "weight": 1,
-      "count": 0
+      "count": 1
     }
   ],
   "skills": [
@@ -208,20 +209,6 @@
         "cli": "/mais-critical-memory",
         "tool": "Skill",
         "args": "skill: \"mais-critical-memory\""
-      }
-    },
-    {
-      "name": "mais-rag-health",
-      "category": "languages",
-      "secondaryCategory": null,
-      "description": "Three-layer self-healing health check for hierarchical YAML RAG indexes. Detects ORPHAN/STALE/LINE_DRIFT, heals via agents, and reports with exit codes.",
-      "purpose": "Three-layer self-healing health check for hierarchical YAML RAG indexes",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-rag-health",
-        "tool": "Skill",
-        "args": "skill: \"mais-rag-health\""
       }
     },
     {
@@ -605,34 +592,6 @@
       }
     },
     {
-      "name": "mais-rag-gen",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "Generates a hierarchical YAML RAG index from source code directories. Dispatches mais_rag_analyst agents (up to 7 parallel) to produce summaries and metadata, builds the YAML hierarchy bottom-up (L2->L0), dispatches mais_rag_verifier agents to confirm filesystem validity, writes the YAML files, and registers the RAG in settings.local.json. Supports --dry-run (Phase 0 only, no writes) and --add-dom...",
-      "purpose": "Generates a hierarchical YAML RAG index from source code directories",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-rag-gen",
-        "tool": "Skill",
-        "args": "skill: \"mais-rag-gen\""
-      }
-    },
-    {
-      "name": "mais-rag-use",
-      "category": "automation",
-      "secondaryCategory": null,
-      "description": "Agentic chain navigation retrieval over hierarchical YAML RAG indexes. Staleness-aware, semantically routed, zero-fabrication.",
-      "purpose": "Agentic chain navigation retrieval over hierarchical YAML RAG indexes",
-      "useCases": [],
-      "capabilities": [],
-      "invocation": {
-        "cli": "/mais-rag-use",
-        "tool": "Skill",
-        "args": "skill: \"mais-rag-use\""
-      }
-    },
-    {
       "name": "mais-security-tools",
       "category": "automation",
       "secondaryCategory": null,
@@ -686,6 +645,23 @@
         "cli": "/remote-sync",
         "tool": "Skill",
         "args": "skill: \"remote-sync\""
+      }
+    },
+    {
+      "name": "mais-rag",
+      "category": "other",
+      "secondaryCategory": null,
+      "description": "Indice YAML del codigo (MaisRag): lo genera a partir de carpetas del repo, lo consulta para localizar ficheros por su resumen y comprueba si se ha quedado viejo. Usar cuando pidan crear, consultar o revisar un indice RAG del proyecto. /mais-rag gen|use|health.",
+      "purpose": "Indice YAML del codigo (MaisRag): lo genera a partir de carpetas del repo, lo consulta para...",
+      "useCases": [
+        "pidan crear",
+        "consultar o revisar un indice RAG del proyecto"
+      ],
+      "capabilities": [],
+      "invocation": {
+        "cli": "/mais-rag",
+        "tool": "Skill",
+        "args": "skill: \"mais-rag\""
       }
     }
   ]

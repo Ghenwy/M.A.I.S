@@ -220,7 +220,7 @@ Learning patterns, preferences
 
 **Agent Lab** is the evaluation server and dashboard behind the RSI Loop. It exposes a REST + SSE API for running agent benchmarks through the `claude` CLI, shows the static scores and their history, and runs the experimental analyze-patch-re-evaluate pipeline described above.
 
-**MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag-gen`, `mais-rag-use` and `mais-rag-health` skills generate, query and self-heal the index.
+**MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag` skill (`gen`, `use`, `health`) generates, queries and checks the index.
 
 <br>
 
@@ -332,9 +332,7 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-rag-gen` | Build a hierarchical YAML RAG index from source directories |
-| `mais-rag-use` | Agentic retrieval over the index, staleness-aware, zero fabrication |
-| `mais-rag-health` | Three-layer health check that detects and heals orphan, stale and drifted entries |
+| `mais-rag` | Build a YAML index of source directories (`gen`), look files up by their summary (`use`) and detect orphan, stale and drifted entries (`health`) |
 
 ### Automation & Integration
 

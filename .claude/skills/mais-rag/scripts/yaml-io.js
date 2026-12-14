@@ -2,6 +2,7 @@ import { z } from 'zod';
 import fs from 'fs';
 import path from 'path';
 import * as yaml from 'js-yaml';
+import { SCHEMA_BY_LEVEL } from './schemas.js';
 
 const LevelSchema = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 
@@ -12,20 +13,12 @@ const ReadInputSchema = z.object({
 
 const WriteInputSchema = z.object({
   filePath: z.string().min(1),
-  data: z.record(z.unknown()),
+  data: z.record(z.string(), z.unknown()),
   level: LevelSchema,
 });
 
-async function getSchema(level) {
-  const schemasPath = new URL('../../../../src/domain/schemas/index.js', import.meta.url).pathname;
-  const schemas = await import(schemasPath);
-  const schemaMap = {
-    0: schemas.Level0Schema,
-    1: schemas.Level1Schema,
-    2: schemas.Level2Schema,
-    3: schemas.Level3Schema,
-  };
-  return schemaMap[level];
+function getSchema(level) {
+  return SCHEMA_BY_LEVEL[level];
 }
 
 /**
@@ -54,7 +47,7 @@ export async function readYaml(filePath, level) {
     throw wrapped;
   }
 
-  const schema = await getSchema(parsed.level);
+  const schema = getSchema(parsed.level);
   let validated;
   try {
     validated = schema.parse(doc);
@@ -76,7 +69,7 @@ export async function readYaml(filePath, level) {
  */
 export async function writeYaml(filePath, data, level) {
   const parsed = WriteInputSchema.parse({ filePath, data, level });
-  const schema = await getSchema(parsed.level);
+  const schema = getSchema(parsed.level);
 
   let validated;
   try {
