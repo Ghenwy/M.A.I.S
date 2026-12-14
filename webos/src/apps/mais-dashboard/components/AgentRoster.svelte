@@ -36,10 +36,6 @@
     ['mais_researcher',    'specialist',   'researcher'],
     ['mais_reviewer',      'specialist',   'reviewer'],
     ['mais_rag_analyst',   'skill-scoped', 'rag'],
-    ['mais_rag_explorer',  'skill-scoped', 'rag'],
-    ['mais_rag_updater',   'skill-scoped', 'rag'],
-    ['mais_rag_validator', 'skill-scoped', 'rag'],
-    ['mais_rag_verifier',  'skill-scoped', 'rag'],
   ];
 
   const AGENTS: AgentInfo[] = RAW.map(([name, tier, domain]) => ({

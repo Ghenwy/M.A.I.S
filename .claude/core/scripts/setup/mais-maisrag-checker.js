@@ -11,10 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const RAG_AGENTS = [
-  'mais_rag_analyst', 'mais_rag_explorer',
-  'mais_rag_updater', 'mais_rag_validator', 'mais_rag_verifier'
-];
+const RAG_AGENTS = ['mais_rag_analyst'];
 const RAG_SKILL = 'mais-rag';
 const REQUIRED_SCRIPTS = [
   'build.js', 'health-scanner.js', 'intent-router.js', 'registry.js',

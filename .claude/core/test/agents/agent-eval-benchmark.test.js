@@ -109,7 +109,7 @@ for (const [score, expected] of classCases) {
 const scoreList = [
   { agent: 'mais_backend', tier: 'specialist', total: 90 },
   { agent: 'mais_qa', tier: 'specialist', total: 80 },
-  { agent: 'mais_rag_explorer', tier: 'skill-scoped', total: 70 },
+  { agent: 'mais_rag_analyst', tier: 'skill-scoped', total: 70 },
   { agent: 'mais_orphan', total: 50 }
 ];
 const byTier = lib.aggregateByTier(scoreList);
@@ -129,7 +129,7 @@ check(regression.stable.length === 2, 'small changes and agents without baseline
 check(lib.detectRegression(current, null).regressions.length === 0, 'no baseline, no regressions');
 
 // --- Skill-scoped agents ---
-check(lib.isSkillScopedAgent('mais_rag_explorer') && !lib.isSkillScopedAgent('mais_backend'), 'skill-scoped agents are recognised by prefix');
+check(lib.isSkillScopedAgent('mais_rag_analyst') && !lib.isSkillScopedAgent('mais_backend'), 'skill-scoped agents are recognised by prefix');
 
 // --- Autopilot CLI contract (read by agent-lab and framework-health) ---
 function writeFixtureAgent(agentsDir, name, frontmatterLines, body) {

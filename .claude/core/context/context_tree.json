@@ -8,7 +8,7 @@
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
     "end_line": 191,
-    "summary": "Primary entry point. 14 agents, 32 skills, 14 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
+    "summary": "Primary entry point. 10 agents, 32 skills, 14 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
     "children": [
       {
         "node_id": "RULES",
@@ -58,11 +58,11 @@
       },
       {
         "node_id": "AGENTS",
-        "title": "Agents (14)",
+        "title": "Agents (10)",
         "file": ".claude/agents/CLAUDE.md",
         "start_line": 1,
         "end_line": 62,
-        "summary": "14 agents: 9 specialists dispatched from the main conversation (backend, frontend, styles, qa, security, tech_quality, ops_docs, researcher, reviewer) and 5 MaisRag agents used by the mais-rag skill. No hierarchy.",
+        "summary": "10 agents: 9 specialists dispatched from the main conversation (backend, frontend, styles, qa, security, tech_quality, ops_docs, researcher, reviewer) and mais_rag_analyst, used by the mais-rag skill. No hierarchy.",
         "children": [
           {
             "node_id": "AGENTS-INDEX",
@@ -70,7 +70,7 @@
             "file": ".claude/core/index/agents.json",
             "start_line": 1,
             "end_line": null,
-            "summary": "JSON index with 14 agents: name, description, tier, domain, model, tools, readOnly, invocation.",
+            "summary": "JSON index with 10 agents: name, description, tier, domain, model, tools, readOnly, invocation.",
             "children": []
           }
         ]

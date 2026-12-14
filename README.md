@@ -117,7 +117,7 @@ Frontend, Backend, Architecture, Security, QA, Ops, Research, RAG, Automation
 
 Nine specialists dispatched from the main conversation
 
-Backend, frontend, styles, QA, security, code quality, ops and docs, research and a read-only reviewer, plus 5 MaisRag agents
+Backend, frontend, styles, QA, security, code quality, ops and docs, research and a read-only reviewer, plus the MaisRag analyst
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -369,17 +369,11 @@ Dispatched from the main conversation with the Agent tool, directly or by a skil
 | `mais_researcher` | Web research with cited sources for a technical decision | No (read-only) |
 | `mais_reviewer` | Review of a diff or a set of files: findings with file and line, and a verdict | No (read-only) |
 
-### MaisRag Agents (5 agents, skill-scoped)
+### MaisRag Agent (skill-scoped)
 
-These agents are dispatched only by the RAG skills.
-
-| Agent | Role |
-|-------|------|
-| `mais_rag_analyst` | Reads source files and writes summaries, importance and links for the index |
-| `mais_rag_verifier` | Confirms files, line ranges and sections exist; detects orphans |
-| `mais_rag_explorer` | Navigates the YAML hierarchy and builds breadcrumb chains |
-| `mais_rag_validator` | Validates findings against real files and deduplicates them |
-| `mais_rag_updater` | Heals stale entries and recalculates line ranges |
+`mais_rag_analyst` is dispatched only by `/mais-rag gen`: it reads source files and returns the
+summaries, importance and line ranges of the index. Checking that files and lines exist, looking
+entries up and detecting stale ones is done by the skill's scripts, without a model.
 
 Every agent file is checked by `agent-eval-autopilot.js` (valid frontmatter, read-only claims backed by tools, prompt size, and that every path, agent and skill it cites exists).
 
@@ -394,7 +388,7 @@ Every agent file is checked by `agent-eval-autopilot.js` (valid frontmatter, rea
 ```
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
-├── agents/              # 14 agents: 9 specialists + 5 MaisRag
+├── agents/              # 10 agents: 9 specialists + the MaisRag analyst
 │   └── CLAUDE.md        # Claude Cascade — Agents module
 ├── commands/            # Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
@@ -462,7 +456,7 @@ root:
       file: .claude/agents/CLAUDE.md
       children[1]:
         - node_id: AGENTS-INDEX
-          file: .claude/core/index/agents.json     # machine index: 14 agents
+          file: .claude/core/index/agents.json     # machine index: 10 agents
     - node_id: MEMORY
       file: .claude/Memory/CLAUDE.md
       children[3]:
@@ -599,7 +593,7 @@ CI coverage (GitHub Actions, Linux):
 <details>
 <summary><strong>What Claude models are supported?</strong></summary>
 
-MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model alias instead of a fixed version: the nine specialists use `sonnet` and the five MaisRag agents use `haiku`. Claude Code resolves the alias to the current model.
+MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model alias instead of a fixed version: the nine specialists use `sonnet` and the MaisRag analyst uses `haiku`. Claude Code resolves the alias to the current model.
 </details>
 
 <details>

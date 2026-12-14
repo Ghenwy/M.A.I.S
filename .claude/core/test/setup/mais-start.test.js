@@ -551,7 +551,7 @@ try {
   fs.mkdirSync(path.join(ragClaudeDir, 'agents'), { recursive: true });
   fs.mkdirSync(path.join(ragScriptsDir, 'node_modules', 'zod'), { recursive: true });
   fs.mkdirSync(path.join(ragScriptsDir, 'node_modules', 'js-yaml'), { recursive: true });
-  const ragAgents = ['analyst', 'explorer', 'updater', 'validator', 'verifier'];
+  const ragAgents = ['analyst'];
   for (const agent of ragAgents) {
     fs.writeFileSync(path.join(ragClaudeDir, 'agents', `mais_rag_${agent}.md`), 'x');
   }

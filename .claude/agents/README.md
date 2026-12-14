@@ -18,7 +18,7 @@ frontmatter (name, description, model, tools) and a short system prompt.
 |-- mais_ops_docs.md        # Docs, CI and deployment configuration
 |-- mais_researcher.md      # Web research (read-only)
 |-- mais_reviewer.md        # Code review (read-only)
-`-- mais_rag_*.md           # Five agents used only by the mais-rag-* skills
+`-- mais_rag_analyst.md     # Used only by /mais-rag gen
 ```
 
 ## How they are used
