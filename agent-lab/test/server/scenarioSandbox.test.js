@@ -129,10 +129,13 @@ describe('scenario sandbox', () => {
   });
 
   it('should copy the rule files the agent definition cites, and no others', () => {
+    const cited = citedRuleFiles(readFileSync(AGENT_FILE, 'utf8'));
+    expect(cited.length).toBeGreaterThan(0);
+
     const sandboxDir = newSandbox(DB_QUERY_DIR, scenario);
 
     const rulesDir = join(sandboxDir, '.claude', 'rules');
-    expect(readdirSync(rulesDir).sort()).toEqual(['backend.md', 'security.md']);
+    expect(readdirSync(rulesDir).sort()).toEqual([...cited].sort());
   });
 
   it('should refuse an agent that cites a rule file that does not exist, and leave no sandbox behind', () => {
