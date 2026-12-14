@@ -626,6 +626,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- WebOS: backend code that nothing mounted (about 2,200 lines of TypeScript, plus their tests and READMEs):
+  the OAuth 2.1 router and PKCE helpers (`capabilities/oauth`, except `token-store`, which the health check uses),
+  `middleware/oauth-resource-guard.ts`, `middleware/rate-limiter.ts` and `timeout-middleware.ts`. The demo endpoint
+  `POST /api/users` (in-memory store, no client called it) is gone too. First step of moving the WebOS backend out
+  of the Vite plugins.
+
 - Agents `mais_rag_explorer`, `mais_rag_validator`, `mais_rag_verifier` and `mais_rag_updater`.
   Since the `mais-rag` skill was repaired nothing dispatched them: checking that files and line
   ranges exist, looking entries up and detecting stale ones are scripts (`build.js`, `query.cjs`,

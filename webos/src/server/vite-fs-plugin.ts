@@ -45,7 +45,6 @@ import {
   handleSystemInfo,
   handleSystemMetrics,
 } from './capabilities/system-info/router';
-import { handleCreateUser } from './capabilities/users/router';
 import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
 import { handleAnthropicMessages, handleAnthropicHealth } from './capabilities/anthropic-proxy/router.js';
 // C-01: JWT auth middleware — active when JWT_SECRET env var is set.
@@ -199,7 +198,6 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/plan/archive-stale', handlePlanArchiveStale],
   ['/api/plan/delete', handlePlanDelete],
   ['/api/plan/executor-status', handleExecutorStatus],
-  ['/api/users', handleCreateUser],
   ['/api/zai/messages', handleZaiMessages],
   ['/api/zai/health', handleZaiHealth],
   ['/api/zai/patch-cli-settings', handleZaiPatchCliSettings],
