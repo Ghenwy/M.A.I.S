@@ -167,6 +167,24 @@ function buildFrameworkEvidenceObj(evidence, timestamp) {
 
 /**
  * @owner mais_ops_docs_one
+ * Evidence block of a maisMemory pattern, with every field present.
+ */
+function buildMaisEvidenceObj(evidence, timestamp) {
+    return {
+        user_quote: sanitizeField(evidence?.user_quote || ''),
+        session_id: evidence?.session_id || '',
+        timestamp,
+        learning: sanitizeField(evidence?.learning || ''),
+        source_file: evidence?.source_file || '',
+        line: evidence?.line || null,
+        column: evidence?.column || null,
+        heuristic: evidence?.heuristic || '',
+        confidence: evidence?.confidence || 0
+    };
+}
+
+/**
+ * @owner mais_ops_docs_one
  * The live or archived entry that already holds this lesson (same trigger and rule), or undefined.
  */
 function findLesson(entries, key) {
@@ -369,17 +387,7 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const knownPatterns = samePrefixPatterns.concat(archivedPatterns);
     const entryId = nextEntryId(prefix, knownPatterns);
 
-    const evidenceObj = {
-        user_quote: sanitizeField(evidence?.user_quote || ''),
-        session_id: evidence?.session_id || '',
-        timestamp,
-        learning: sanitizeField(evidence?.learning || ''),
-        source_file: evidence?.source_file || '',
-        line: evidence?.line || null,
-        column: evidence?.column || null,
-        heuristic: evidence?.heuristic || '',
-        confidence: evidence?.confidence || 0
-    };
+    const evidenceObj = buildMaisEvidenceObj(evidence, timestamp);
 
     const pattern = {
         id: entryId,
