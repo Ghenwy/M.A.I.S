@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-14T07:21:49.952Z",
-  "checksum": "09eba287cf7064861d481e886a66760d895005a2a059d8b3d35ca01e3dcc26c2",
+  "generated_at": "2026-12-14T07:43:18.608Z",
+  "checksum": "027b2075a6fbd98a697b22f2b8058ce7d25fcd1bd30defc77cda36fe4212a745",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-14T07:21:49.945Z",
+    "updated_at": "2026-12-14T07:43:18.602Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -329,7 +329,7 @@
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
@@ -753,7 +753,7 @@
           ".claude/skills/mais-github-actions/references/operational-guide.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/github/github-agents.js",
@@ -4045,7 +4045,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 3
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-project-analyzer.js",
@@ -4096,7 +4096,7 @@
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-validator.js",

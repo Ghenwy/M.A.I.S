@@ -25,7 +25,7 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - Non-trivial work: Spec-Driven Development first. Define expected behavior and constraints before implementation.
 - Architecture selection:
   - Default: Hexagonal Architecture (ports + adapters, domain isolation, testable boundaries).
-  - Escalate to Clean Architecture only if ANY ADR-004 trigger applies: 5+ orchestrated use cases, explicit cross-cutting adapter layer needed, 10+ entities with complex rules, or aggregation/composition root.
+  - Escalate to Clean Architecture only if ANY of these triggers applies: 5+ orchestrated use cases, explicit cross-cutting adapter layer needed, 10+ entities with complex rules, or aggregation/composition root.
 - Development methodology selection:
   - TDD: logic, deterministic bugfixes, modules, services, business rules.
   - ATDD: features, user flows, acceptance, integration-visible behavior.
