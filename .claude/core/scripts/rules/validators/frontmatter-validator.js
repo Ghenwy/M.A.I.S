@@ -210,7 +210,7 @@ function main() {
     const results = mdFiles.map(validateFile);
     const report = buildGateReport(results);
     emitGateResult(report, { format: outputFormat });
-    process.exit(report.exit_code);
+    process.exitCode = report.exit_code;
   } catch (error) {
     emitGateFailure({
       gateId: GATE_ID,
