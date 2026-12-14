@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const ZERO_CONFIG_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-gen/scripts/zero-config.js');
+const ZERO_CONFIG_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/zero-config.js');
 
 type Candidate = { path: string; fileCount: number; extensions: string[] };
 type CandidatesResult = { candidates: Candidate[] };

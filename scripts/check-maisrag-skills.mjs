@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const skillScripts = path.join(root, '.claude', 'skills', 'mais-rag-health', 'scripts');
+const skillScripts = path.join(root, '.claude', 'skills', 'mais-rag', 'scripts');
 const checker = path.join(skillScripts, 'mtime-checker.js');
 const target = path.join(root, 'README.md');
 const lastVerified = '2000-01-01T00:00:00.000Z';

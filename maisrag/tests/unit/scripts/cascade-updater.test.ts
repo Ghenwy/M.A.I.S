@@ -6,7 +6,7 @@ import * as yaml from 'js-yaml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const CASCADE_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-gen/scripts/cascade-updater.js');
+const CASCADE_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/cascade-updater.js');
 
 type CascadeResult = { updated: string[]; count: number };
 

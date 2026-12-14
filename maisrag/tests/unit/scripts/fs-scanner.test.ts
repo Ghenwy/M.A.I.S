@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const FS_SCANNER_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-gen/scripts/fs-scanner.js');
+const FS_SCANNER_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/fs-scanner.js');
 
 type FileEntry = { name: string; path: string; size: number; mtime: number; extension: string };
 type ScanResult = { files: FileEntry[]; scanned: number };

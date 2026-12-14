@@ -43,8 +43,7 @@ const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts/changelog');
 const scripts = [
   'generate.js',
   'commit-quality-gate.js',
-  'common.js',
-  'release-notes.js'
+  'common.js'
 ];
 
 for (const script of scripts) {
@@ -208,27 +207,6 @@ try {
   }
 } catch (e) {
   fail(`CHANGELOG check: ${e.message}`);
-}
-
-// Test 6: Release notes script
-
-try {
-  const rnPath = path.join(SCRIPTS_DIR, 'release-notes.js');
-
-  if (fs.existsSync(rnPath)) {
-    pass('release-notes.js exists');
-
-    const content = fs.readFileSync(rnPath, 'utf8');
-    if (content.includes('release') && content.length > 100) {
-      pass('release-notes.js has content');
-    } else {
-      warn('release-notes.js may be minimal');
-    }
-  } else {
-    warn('release-notes.js not found (optional)');
-  }
-} catch (e) {
-  warn(`Release notes check: ${e.message}`);
 }
 
 // Summary

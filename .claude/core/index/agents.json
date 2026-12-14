@@ -1,25 +1,25 @@
 {
-  "generated": "2026-12-11T19:38:20.048Z",
+  "generated": "2026-12-14T06:30:55.366Z",
   "version": "4.0.0",
-  "totalAgents": 14,
+  "totalAgents": 10,
   "summary": {
     "byTier": {
       "specialist": 9,
-      "skill-scoped": 5
+      "skill-scoped": 1
     },
     "byDomain": {
       "backend": 1,
       "frontend": 1,
       "ops_docs": 1,
       "qa": 1,
-      "rag": 5,
+      "rag": 1,
       "researcher": 1,
       "reviewer": 1,
       "security": 1,
       "styles": 1,
       "tech_quality": 1
     },
-    "readOnly": 7
+    "readOnly": 3
   },
   "agents": [
     {
@@ -108,7 +108,7 @@
     },
     {
       "name": "mais_rag_analyst",
-      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when mais-rag-gen Phase 1 dispatches analysts (up to 7 parallel) to read source files and produce summaries, importance ratings, section breakdowns, and see_also links for YAML hierarchy entries. Do NOT use for: YAML I/O, file verification, retrieval navigation, or health checks. NEVER USE FOR: orchestration, script execution, or writing files.",
+      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when /mais-rag gen dispatches analysts (one per domain, up to 7 parallel) to read source files and produce summaries, importance ratings, section breakdowns, and see_also links for YAML hierarchy entries. Do NOT use for: YAML I/O, file verification, retrieval navigation, or health checks. NEVER USE FOR: orchestration, script execution, or writing files.",
       "tier": "skill-scoped",
       "domain": "rag",
       "model": "haiku",
@@ -123,82 +123,6 @@
       "invocation": {
         "tool": "Agent",
         "syntax": "Agent(subagent_type: \"mais_rag_analyst\", prompt: \"<task, files in scope, what to return>\")"
-      }
-    },
-    {
-      "name": "mais_rag_explorer",
-      "description": "Specialist for MaisRag retrieval navigation (rag_explorer). MUST BE USED when mais-rag-use Phase 1-2 dispatches up to 3 parallel explorers to navigate YAML hierarchy, build breadcrumb chains, and decide route_type: fast|skip2|full. Do NOT use for: verifying filesystem entries, updating YAML, or content generation. NEVER USE FOR: writing YAML, content analysis, or registry operations.",
-      "tier": "skill-scoped",
-      "domain": "rag",
-      "model": "haiku",
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash"
-      ],
-      "disallowedTools": [],
-      "readOnly": true,
-      "invocation": {
-        "tool": "Agent",
-        "syntax": "Agent(subagent_type: \"mais_rag_explorer\", prompt: \"<task, files in scope, what to return>\")"
-      }
-    },
-    {
-      "name": "mais_rag_updater",
-      "description": "Specialist for MaisRag self-healing (rag_updater). MUST BE USED when mais-rag-health Layer 2 dispatches updater for STALE or LINE_DRIFT issues; or when line ranges require recalculation after file modifications. Do NOT use for: initial RAG generation, file verification, chain navigation, or retrieval. NEVER USE FOR: generating new RAG indexes from scratch, orchestration, or mechanical I/O scripts.",
-      "tier": "skill-scoped",
-      "domain": "rag",
-      "model": "haiku",
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash"
-      ],
-      "disallowedTools": [],
-      "readOnly": true,
-      "invocation": {
-        "tool": "Agent",
-        "syntax": "Agent(subagent_type: \"mais_rag_updater\", prompt: \"<task, files in scope, what to return>\")"
-      }
-    },
-    {
-      "name": "mais_rag_validator",
-      "description": "Specialist for MaisRag finding validation (rag_validator). MUST BE USED when mais-rag-use Phase 3 dispatches one validator to confirm file existence, extract 3-5 real lines, deduplicate, and prioritize findings. Findings referencing non-existent files are discarded with explicit reason. Do NOT use for: YAML navigation, content analysis, or registry operations. NEVER USE FOR: orchestration, writing YAML, or updating entries.",
-      "tier": "skill-scoped",
-      "domain": "rag",
-      "model": "haiku",
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash"
-      ],
-      "disallowedTools": [],
-      "readOnly": true,
-      "invocation": {
-        "tool": "Agent",
-        "syntax": "Agent(subagent_type: \"mais_rag_validator\", prompt: \"<task, files in scope, what to return>\")"
-      }
-    },
-    {
-      "name": "mais_rag_verifier",
-      "description": "Specialist for MaisRag verification (rag_verifier). MUST BE USED when mais-rag-gen Phase 3 dispatches up to 4 parallel verifiers to confirm file existence, line range validity, and section presence; or mais-rag-health Layer 2 needs ORPHAN detection. Do NOT use for: content analysis, YAML I/O, or registry operations. NEVER USE FOR: generating summaries, writing YAML, or deciding importance.",
-      "tier": "skill-scoped",
-      "domain": "rag",
-      "model": "haiku",
-      "tools": [
-        "Read",
-        "Grep",
-        "Glob",
-        "Bash"
-      ],
-      "disallowedTools": [],
-      "readOnly": true,
-      "invocation": {
-        "tool": "Agent",
-        "syntax": "Agent(subagent_type: \"mais_rag_verifier\", prompt: \"<task, files in scope, what to return>\")"
       }
     },
     {
