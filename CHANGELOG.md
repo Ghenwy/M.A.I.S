@@ -599,6 +599,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Agents `mais_rag_explorer`, `mais_rag_validator`, `mais_rag_verifier` and `mais_rag_updater`.
+  Since the `mais-rag` skill was repaired nothing dispatched them: checking that files and line
+  ranges exist, looking entries up and detecting stale ones are scripts (`build.js`, `query.cjs`,
+  `health-scanner.js`). `mais_rag_analyst` stays; the repository now has 10 agents.
 - `maisrag/.claude/` (a second, diverged copy of the MaisRag skills and agents in the old agent
   format) and `core/scripts/setup/mais-maisrag-installer.js`, which copied it into `.claude/`.
   `ragOutputPath` and `sourcePaths` leave `settings.template.json`: nothing read them.

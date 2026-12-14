@@ -75,7 +75,7 @@ All credentials centralized in `settings.local.json` (gitignored):
 
 **Specialists (9)**, dispatched from the main conversation with the Agent tool: `mais_backend`, `mais_frontend`, `mais_styles`, `mais_qa`, `mais_security`, `mais_tech_quality`, `mais_ops_docs`, `mais_researcher` (read-only), `mais_reviewer` (read-only).
 
-**Skill-scoped (5)**: `mais_rag_*`, used only by the `mais-rag` skill.
+**Skill-scoped (1)**: `mais_rag_analyst`, used only by the `mais-rag` skill.
 
 No hierarchy and no orchestrator agent: the main conversation coordinates and verifies.
 

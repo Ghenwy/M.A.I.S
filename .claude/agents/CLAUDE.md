@@ -38,10 +38,9 @@ All run on `sonnet`. There is no hierarchy and no orchestrator agent: a subagent
 dispatch another subagent, so the main conversation (or a skill running in it, such as
 `/mais_executor` or `/mais-council`) coordinates, dispatches and verifies.
 
-## Skill-scoped agents (5)
+## Skill-scoped agent (1)
 
-`mais_rag_analyst`, `mais_rag_explorer`, `mais_rag_updater`, `mais_rag_validator` and
-`mais_rag_verifier` are dispatched only by the `mais-rag-*` skills.
+`mais_rag_analyst` is dispatched only by `/mais-rag gen`.
 
 ---
 

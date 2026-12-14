@@ -42,9 +42,9 @@ npm run test:coverage  # Coverage: lines 40%, branches 25%
 
 ---
 
-## Agents (Sprint 3)
+## Agent
 
-5 Emerald haiku agents in `.claude/agents/`: mais_rag_analyst, mais_rag_verifier, mais_rag_updater, mais_rag_explorer, mais_rag_validator.
+One agent, `.claude/agents/mais_rag_analyst.md` (haiku): reads the files of a domain and returns the JSON `build.js` takes. Verification, lookup and health are scripts.
 
 ---
 

@@ -123,7 +123,6 @@ function buildSegmentDash(count: number, total: number): string {
 describe('agentColor', () => {
   it('should return green for MaisRag agents', () => {
     expect(agentColor('mais_rag_analyst')).toBe('#50C878');
-    expect(agentColor('mais_rag_verifier')).toBe('#50C878');
   });
 
   it('should return burgundy for the read-only specialists', () => {
