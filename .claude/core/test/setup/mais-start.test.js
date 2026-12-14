@@ -541,6 +541,44 @@ if (runBlock) {
 }
 
 // -------------------------------------------------------
+// TEST 28: MaisRag check lists exactly the missing assets and copies nothing
+// -------------------------------------------------------
+const maisragChecker = require(path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-maisrag-checker.js'));
+const ragClaudeDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-rag-check-'));
+try {
+  const emptyReport = maisragChecker.findMissingAssets(ragClaudeDir);
+  const ragScriptsDir = path.join(ragClaudeDir, 'skills', 'mais-rag', 'scripts');
+  fs.mkdirSync(path.join(ragClaudeDir, 'agents'), { recursive: true });
+  fs.mkdirSync(path.join(ragScriptsDir, 'node_modules', 'zod'), { recursive: true });
+  fs.mkdirSync(path.join(ragScriptsDir, 'node_modules', 'js-yaml'), { recursive: true });
+  const ragAgents = ['analyst'];
+  for (const agent of ragAgents) {
+    fs.writeFileSync(path.join(ragClaudeDir, 'agents', `mais_rag_${agent}.md`), 'x');
+  }
+  const ragScripts = [
+    'build.js', 'health-scanner.js', 'intent-router.js', 'registry.js',
+    'schemas.js', 'staleness.js', 'validate-findings.js', 'yaml-io.js'
+  ];
+  for (const script of ragScripts) {
+    fs.writeFileSync(path.join(ragScriptsDir, script), 'x');
+  }
+  fs.writeFileSync(path.join(ragClaudeDir, 'skills', 'mais-rag', 'SKILL.md'), 'x');
+  const completeReport = maisragChecker.findMissingAssets(ragClaudeDir);
+  fs.rmSync(path.join(ragScriptsDir, 'build.js'));
+  const oneMissingReport = maisragChecker.findMissingAssets(ragClaudeDir);
+
+  const emptyCount = ragAgents.length + 1 + ragScripts.length + 2;
+  const oneMissingIsBuild = oneMissingReport.length === 1 && oneMissingReport[0].includes('build.js');
+  if (emptyReport.length === emptyCount && completeReport.length === 0 && oneMissingIsBuild) {
+    pass('MaisRag check: empty tree lists every asset, complete tree lists none, one removed script is named');
+  } else {
+    fail(`MaisRag check wrong: empty=${emptyReport.length}/${emptyCount} complete=${completeReport.length} oneMissing=${JSON.stringify(oneMissingReport)}`);
+  }
+} finally {
+  fs.rmSync(ragClaudeDir, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 

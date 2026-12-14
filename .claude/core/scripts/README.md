@@ -217,26 +217,6 @@ node generate.js --help                   # Print usage, write nothing
 
 ---
 
-### release-notes.js
-**Purpose**: Generates release notes from git commits between refs.
-
-**Usage**:
-```bash
-node release-notes.js --from=v1.0.0 --to=HEAD --version=1.1.0
-node release-notes.js --last-tag --version=2.0.0
-node release-notes.js --from=v1.0.0 --format=json --output=notes.json
-```
-
-**Flags**:
-- `--from=<ref>`: Starting ref (required)
-- `--to=<ref>`: Ending ref (default: HEAD)
-- `--version=<version>`: Version number (default: unreleased)
-- `--last-tag`: Use last tag as --from
-- `--format=<markdown|json>`: Output format
-- `--output=<file>`: Output file
-
----
-
 ### commit-quality-gate.js
 **Purpose**: Validates commit messages according to Conventional Commits standard.
 

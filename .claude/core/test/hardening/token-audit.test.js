@@ -17,7 +17,7 @@ const { describe, it, before, after } = require('node:test');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, spawnSync } = require('child_process');
 
 // Module under test
 const tokenAudit = require('../../scripts/token-audit/token-audit.js');
@@ -424,6 +424,63 @@ describe('Token Audit - CLI Integration', { timeout: 15000 }, () => {
     } catch (e) {
       assert.fail(`Should not have thrown: ${e.message}`);
     }
+  });
+
+  describe('subcommand dispatch', () => {
+    const SCRIPT = '.claude/core/scripts/token-audit/token-audit.js';
+
+    function runCli(cliArgs) {
+      return spawnSync('node', [SCRIPT, ...cliArgs], { encoding: 'utf8', cwd: PROJECT_ROOT });
+    }
+
+    it('should return the score subset for score', () => {
+      const result = runCli(['score']);
+      const data = JSON.parse(result.stdout);
+
+      assert.strictEqual(result.status, 0);
+      assert.deepStrictEqual(Object.keys(data).sort(), ['grade', 'issues', 'recommendations', 'score']);
+    });
+
+    it('should return an archive preview for archive --preview', () => {
+      const result = runCli(['archive', '--preview', '--policy=aggressive']);
+      const data = JSON.parse(result.stdout);
+
+      assert.strictEqual(result.status, 0);
+      assert.strictEqual(data.preview, true);
+      assert.strictEqual(data.policy, 'aggressive');
+    });
+
+    it('should return archive statistics for archive-stats', () => {
+      const result = runCli(['archive-stats']);
+      const data = JSON.parse(result.stdout);
+
+      assert.strictEqual(result.status, 0);
+      assert.strictEqual(typeof data.archiveCount, 'number');
+    });
+
+    it('should exit 2 with usage when restore has no session id', () => {
+      const result = runCli(['restore']);
+
+      assert.strictEqual(result.status, 2);
+      assert.strictEqual(result.stdout, '');
+      assert.ok(result.stderr.includes('Error: restore requires session ID'));
+      assert.ok(result.stderr.includes('Usage: node token-audit.js restore <session-id>'));
+    });
+
+    it('should exit 2 with SCHEDULE-ERROR-001 when schedule has no interval', () => {
+      const result = runCli(['schedule']);
+      const data = JSON.parse(result.stdout);
+
+      assert.strictEqual(result.status, 2);
+      assert.strictEqual(data.error, 'SCHEDULE-ERROR-001: No interval specified');
+    });
+
+    it('should run the full audit and exit 0 in a MAIS+ project', () => {
+      const result = runCli(['full']);
+
+      assert.strictEqual(result.status, 0);
+      assert.strictEqual(JSON.parse(result.stdout).is_mais_project, true);
+    });
   });
 });
 

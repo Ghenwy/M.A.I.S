@@ -117,7 +117,7 @@ Frontend, Backend, Architecture, Security, QA, Ops, Research, RAG, Automation
 
 Nine specialists dispatched from the main conversation
 
-Backend, frontend, styles, QA, security, code quality, ops and docs, research and a read-only reviewer, plus 5 MaisRag agents
+Backend, frontend, styles, QA, security, code quality, ops and docs, research and a read-only reviewer, plus the MaisRag analyst
 
 </td>
 <td width="33%" align="center" valign="top">
@@ -220,7 +220,7 @@ Learning patterns, preferences
 
 **Agent Lab** is the evaluation server and dashboard behind the RSI Loop. It exposes a REST + SSE API for running agent benchmarks through the `claude` CLI, shows the static scores and their history, and runs the experimental analyze-patch-re-evaluate pipeline described above.
 
-**MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag-gen`, `mais-rag-use` and `mais-rag-health` skills generate, query and self-heal the index.
+**MaisRag** is a hierarchical YAML RAG index for codebases (TypeScript strict + Zod, hexagonal). Agents write the summaries and scripts only do mechanical I/O; the `mais-rag` skill (`gen`, `use`, `health`) generates, queries and checks the index.
 
 <br>
 
@@ -308,7 +308,7 @@ claude
 | Skill | What It Does |
 |-------|--------------|
 | `mais-deepresearch` | Cited web research for technical decisions: decision matrix, gaps, recommendations |
-| `mais-game-changing-features` | 10x product opportunities, strategic roadmap, competitive analysis |
+| `mais-game-changing-features` | Product ideation on one area: gaps, scored ideas in three scales, roadmap (manual invocation only) |
 | `mais-council` | Multi-agent debate before implementation, consensus-driven design |
 
 ### Agent Studio & Learning
@@ -332,19 +332,17 @@ claude
 
 | Skill | What It Does |
 |-------|--------------|
-| `mais-rag-gen` | Build a hierarchical YAML RAG index from source directories |
-| `mais-rag-use` | Agentic retrieval over the index, staleness-aware, zero fabrication |
-| `mais-rag-health` | Three-layer health check that detects and heals orphan, stale and drifted entries |
+| `mais-rag` | Build a YAML index of source directories (`gen`), look files up by their summary (`use`) and detect orphan, stale and drifted entries (`health`) |
 
 ### Automation & Integration
 
 | Skill | What It Does |
 |-------|--------------|
 | `mais-git-sync` | Local commit with staged-file and secret checks; pushes only on request |
-| `mais-github-actions` | CI/CD monitoring, PR management, issue triage, DORA metrics |
+| `mais-github-actions` | CI runs and logs, issues and PRs through the repo CLI |
 | `mais-gitlab-actions` | Read-only GitLab API v4 client for any instance — pipelines, MRs, issues, registry |
 | `mais-telegram` | Telegram bot gateway — session handoff CLI<->mobile |
-| `changelog` | Activity report from git history, Conventional Commits validation |
+| `changelog` | Hand-written CHANGELOG entry, git activity report, commit message validation |
 | `remote-sync` | Sync the framework to a configurable server over rsync/SSH |
 
 <br>
@@ -371,17 +369,11 @@ Dispatched from the main conversation with the Agent tool, directly or by a skil
 | `mais_researcher` | Web research with cited sources for a technical decision | No (read-only) |
 | `mais_reviewer` | Review of a diff or a set of files: findings with file and line, and a verdict | No (read-only) |
 
-### MaisRag Agents (5 agents, skill-scoped)
+### MaisRag Agent (skill-scoped)
 
-These agents are dispatched only by the RAG skills.
-
-| Agent | Role |
-|-------|------|
-| `mais_rag_analyst` | Reads source files and writes summaries, importance and links for the index |
-| `mais_rag_verifier` | Confirms files, line ranges and sections exist; detects orphans |
-| `mais_rag_explorer` | Navigates the YAML hierarchy and builds breadcrumb chains |
-| `mais_rag_validator` | Validates findings against real files and deduplicates them |
-| `mais_rag_updater` | Heals stale entries and recalculates line ranges |
+`mais_rag_analyst` is dispatched only by `/mais-rag gen`: it reads source files and returns the
+summaries, importance and line ranges of the index. Checking that files and lines exist, looking
+entries up and detecting stale ones is done by the skill's scripts, without a model.
 
 Every agent file is checked by `agent-eval-autopilot.js` (valid frontmatter, read-only claims backed by tools, prompt size, and that every path, agent and skill it cites exists).
 
@@ -396,7 +388,7 @@ Every agent file is checked by `agent-eval-autopilot.js` (valid frontmatter, rea
 ```
 .claude/
 ├── CLAUDE.md            # Source of Truth (SOT) — Index and routing
-├── agents/              # 14 agents: 9 specialists + 5 MaisRag
+├── agents/              # 10 agents: 9 specialists + the MaisRag analyst
 │   └── CLAUDE.md        # Claude Cascade — Agents module
 ├── commands/            # Workflow commands
 │   └── CLAUDE.md        # Claude Cascade — Commands module
@@ -464,7 +456,7 @@ root:
       file: .claude/agents/CLAUDE.md
       children[1]:
         - node_id: AGENTS-INDEX
-          file: .claude/core/index/agents.json     # machine index: 14 agents
+          file: .claude/core/index/agents.json     # machine index: 10 agents
     - node_id: MEMORY
       file: .claude/Memory/CLAUDE.md
       children[3]:
@@ -601,7 +593,7 @@ CI coverage (GitHub Actions, Linux):
 <details>
 <summary><strong>What Claude models are supported?</strong></summary>
 
-MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model alias instead of a fixed version: the nine specialists use `sonnet` and the five MaisRag agents use `haiku`. Claude Code resolves the alias to the current model.
+MAIS+ runs inside Claude Code and uses its session, so no `ANTHROPIC_API_KEY` is required. Agents declare a model alias instead of a fixed version: the nine specialists use `sonnet` and the MaisRag analyst uses `haiku`. Claude Code resolves the alias to the current model.
 </details>
 
 <details>

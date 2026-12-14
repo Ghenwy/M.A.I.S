@@ -1,94 +1,24 @@
-# SKILLS - MAIS+ Framework v10.3.2
+# SKILLS - MAIS+ Framework
 
-Domain-specific capabilities invoked via `/skill-name` or Skill tool. 37 skills across 8 categories.
+Each folder here is a skill: a `SKILL.md` with frontmatter (`name`, `description`, optional
+`argument-hint` and `disable-model-invocation`) and the steps Claude follows when it is invoked
+with `/<name>` or the Skill tool. Some carry `scripts/` or `references/` next to it.
 
----
+- List by use: [CLAUDE.md](CLAUDE.md)
+- Machine index (name, description, argument hint, model-invocable flag): `.claude/core/index/skills.json`
+- Regenerate the index: `node .claude/core/scripts/build/skills-indexer.js`
+- Check index and list against disk: `node .claude/core/test/runner.js --suite=skillsIndexer`
+- Write or audit a skill: `/mais-skill-creator`
 
-## Purpose
+## Conventions
 
-Skills provide focused, domain-specific knowledge and patterns for MAIS+ agents. Each skill encapsulates best practices, code patterns, and quality standards for its domain.
-
----
-
-## Structure
-
-Skills are individual markdown files invoked by agents during execution. Unlike agents (which execute tasks), skills provide knowledge and patterns.
-
-```
-Skills are invoked via:
-1. /skill-name command
-2. Skill tool from agents
-3. Auto-routing (Legion agents)
-```
-
----
-
-## Skills Index
-
-**Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
-
-Total skills: 37 (see JSON index for full details by category)
-
-### Categories
-- **Frontend** (4): React, Vue, Angular, CSS, Tailwind, component patterns
-- **Backend** (2): API, database, security, microservices, architecture
-- **Languages** (4): TypeScript, Python, Java, JavaScript
-- **Architecture** (3): Design system, architecture assessment, a11y
-- **Ops** (3): SRE, observability, E2E testing
-- **Research** (5): Deep research, quick facts, ideation, planning
-- **Automation** (12): Git, testing, quality, security, context, dashboard, telegram
-- **Other** (2): Astro framework, frontend review
-
-### Quick Reference
-For detailed skill information with keywords, descriptions, and categories, consult:
-```bash
-.claude/core/index/skills.json
-```
+| | |
+|---|---|
+| Description | One or two sentences saying when to use it. It is what decides whether the skill triggers |
+| Contract | Inputs, outputs and the result states (OK, FAIL, PARTIAL, NOT_RUN) |
+| Commands | Only commands that exist and run in this repository |
+| Manual-only skills | `disable-model-invocation: true` (for example `mais-game-changing-features`, `mais_token_audit`) |
+| Language | Spanish, ASCII 7-bit |
 
 ---
-
-## Skill Contract
-
-Each skill defines:
-
-| Aspect | Description |
-|--------|-------------|
-| **Inputs** | Required parameters |
-| **Outputs** | Generated artifacts |
-| **Constraints** | Limitations and rules |
-| **Quality Gates** | Success criteria |
-| **Error Codes** | Failure conditions |
-
----
-
-## Featured Skills
-
-### senior-architect
-
-**Capabilities**:
-- Architecture review of a module or PR: circular dependencies (madge), module size and complexity against the repo limits, dependency direction, contracts
-- ADR authoring in `docs/adr/` following the existing format
-
----
-
-### mais-deepresearch
-
-**Capabilities**:
-- Web research for a technical decision at three depths (`quick`, `standard`, `deep`)
-- Source levels A-D, agreement, contradictions and gaps stated explicitly
-
-**Output**: `.claude/Framework/research/<slug>/research-bible.md` (local, not versioned)
-
----
-
-## Key Files
-
-| Skill | Notable Features |
-|-------|------------------|
-| `senior-architect` | Architecture review with real commands, ADRs in `docs/adr/` |
-| `mais-deepresearch` | Cited web research, report with decision matrix and gaps |
-| `changelog` | Zero dependencies, Windows compatible |
-
----
-
-*MAIS+ Framework v10.3.2 | Skills Module*
+*MAIS+ Framework | Skills Module*

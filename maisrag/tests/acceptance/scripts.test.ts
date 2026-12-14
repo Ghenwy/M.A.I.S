@@ -6,9 +6,9 @@ import { existsSync, writeFileSync, unlinkSync } from 'fs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const MAISRAG_ROOT = resolve(__dirname, '../../');
 const FIXTURES = resolve(__dirname, '../fixtures');
-const SCRIPTS_GEN = resolve(MAISRAG_ROOT, '.claude/skills/mais-rag-gen/scripts');
-const SCRIPTS_USE = resolve(MAISRAG_ROOT, '.claude/skills/mais-rag-use/scripts');
-const SCRIPTS_HEALTH = resolve(MAISRAG_ROOT, '.claude/skills/mais-rag-health/scripts');
+const SCRIPTS_GEN = resolve(MAISRAG_ROOT, '../.claude/skills/mais-rag/scripts');
+const SCRIPTS_USE = resolve(MAISRAG_ROOT, '../.claude/skills/mais-rag/scripts');
+const SCRIPTS_HEALTH = resolve(MAISRAG_ROOT, '../.claude/skills/mais-rag/scripts');
 
 describe('AT-SCR-001: fs-scanner returns correct structure', () => {
   it('Given directory with .ts files, When fs-scanner runs, Then returns JSON with name/path/size/mtime/extension per file', async () => {

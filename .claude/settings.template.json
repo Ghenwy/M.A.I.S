@@ -313,8 +313,6 @@
     }
   },
   "mais_rag": {
-    "registrations": [],
-    "ragOutputPath": "__RAG_OUTPUT_PATH__",
-    "sourcePaths": []
+    "registrations": []
   }
 }

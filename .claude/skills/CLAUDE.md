@@ -1,6 +1,6 @@
 # SKILLS - MAIS+ Framework v10.3.2
 
-Domain-specific capabilities invoked via `/skill-name` or Skill tool.
+A skill is a folder with a `SKILL.md`, invoked with `/<name>` or the Skill tool.
 
 ---
 
@@ -20,26 +20,29 @@ Domain-specific capabilities invoked via `/skill-name` or Skill tool.
 
 ---
 
-## Skills Index
+## Skills by use
 
-**Source of Truth**: [`.claude/core/index/skills.json`](../core/index/skills.json)
+Total skills: 33. Descriptions: `.claude/core/index/skills.json` (generated from each frontmatter).
 
-Total skills: 32 (see JSON index for full details by category)
+| Use | Skills |
+|-----|--------|
+| Development pipeline | `mais_prd_gen`, `mais_plan_creator`, `mais_plan_creator_atdd`, `mais_executor`, `mais_analyst_debug`, `mais_fixer`, `mais_dev_team`, `mais_token_audit` |
+| Quality, security, design | `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-prod-ready`, `mais-security-tools`, `mais-ui-a11y-tools`, `mais-playwright`, `senior-architect`, `mais-design-system-intelligence`, `mais-ops-reliability` |
+| Git and remotes | `mais-git-sync`, `mais-github-actions`, `mais-gitlab-actions`, `changelog`, `remote-sync` |
+| Knowledge and memory | `mais-rag`, `mais-context`, `mais-learn`, `mais-critical-memory`, `mais-deepresearch`, `mais-docs` |
+| Framework and product | `mais-council`, `mais-agent-studio`, `mais-skill-creator`, `mais-game-changing-features`, `mais-telegram` |
 
-### Categories
-- Frontend (2): React/Next.js patterns, CSS/Tailwind
-- Backend (1): API, database, microservices, architecture
-- Languages (3): TypeScript, Node.js, and 1 additional
-- Architecture (3): Design system, architecture assessment, a11y
-- Ops (2): SRE, observability
-- Research (3): Deep research, quick facts, ideation
-- Automation (18): Git, testing, quality, security, context, dashboard, telegram, cleancode-enforcement
+## Maintenance
 
-### Quick Reference
-For detailed skill information, consult the JSON index at:
+After adding, renaming or removing a skill:
+
 ```bash
-.claude/core/index/skills.json
+node .claude/core/scripts/build/skills-indexer.js
+node .claude/core/test/runner.js --suite=skillsIndexer
 ```
+
+The suite fails when the index or the table above does not match the folders on disk.
+New skills follow `/mais-skill-creator`.
 
 ---
 *MAIS+ Framework v10.3.2 | Skills Module*

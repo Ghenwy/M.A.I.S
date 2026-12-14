@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execSync, spawnSync } = require('child_process');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const SCRIPT_PATH = path.join(__dirname, '..', '..', 'scripts', 'script_plan_creator_atdd', 'atdd-cycle-tracker.js');
@@ -161,6 +161,76 @@ try {
   assert.ok(module.getStatus, 'Should export getStatus');
   assert.ok(module.validateCompletion, 'Should export validateCompletion');
   assert.ok(module.STATES, 'Should export STATES');
+
+  passed++;
+} catch (e) {
+
+  failed++;
+}
+
+// Test 9: CLI dispatch contract (missing args, help, execution error, exit codes)
+
+function runWithStatus(args, trackingRoot) {
+  const result = spawnSync('node', [SCRIPT_PATH, ...args], {
+    encoding: 'utf8',
+    cwd: PROJECT_ROOT,
+    env: {
+      ...process.env,
+      MAIS_ATDD_TRACKING_ROOT: trackingRoot
+    }
+  });
+  return result;
+}
+
+const MISSING_ARGS_CASES = [
+  { args: ['--init'], message: '--project-id and --tests required for init' },
+  { args: ['--init', '--project-id', 'p'], message: '--project-id and --tests required for init' },
+  { args: ['--update', '--project-id', 'p', '--test-id', 'T'], message: '--project-id, --test-id, and --state required for update' },
+  { args: ['--status'], message: '--project-id required for status' },
+  { args: ['--validate'], message: '--project-id required for validate' },
+  { args: ['--add-test', '--project-id', 'p'], message: '--project-id and --test-id required for add-test' }
+];
+
+for (const testCase of MISSING_ARGS_CASES) {
+  try {
+    const result = runWithStatus(testCase.args, ATDD_TEST_ROOT);
+    const data = JSON.parse(result.stdout.trim());
+    assert.strictEqual(result.status, 1, 'Missing args should exit 1');
+    assert.strictEqual(data.success, false);
+    assert.strictEqual(data.error, 'MISSING-ARGS');
+    assert.strictEqual(data.message, testCase.message);
+
+    passed++;
+  } catch (e) {
+
+    failed++;
+  }
+}
+
+try {
+  const helpResult = runWithStatus(['--help'], ATDD_TEST_ROOT);
+  assert.strictEqual(helpResult.status, 0, '--help should exit 0');
+  assert.ok(helpResult.stdout.includes('ATDD Cycle Tracker v1.0'), 'Should print help');
+
+  const unknownResult = runWithStatus(['--bogus'], ATDD_TEST_ROOT);
+  assert.strictEqual(unknownResult.status, 0, 'Unknown command falls back to help');
+  assert.strictEqual(unknownResult.stdout, helpResult.stdout, 'Unknown command prints the same help');
+
+  passed++;
+} catch (e) {
+
+  failed++;
+}
+
+try {
+  const blocker = path.join(ATDD_TEST_ROOT, 'blockfile');
+  fs.mkdirSync(ATDD_TEST_ROOT, { recursive: true });
+  fs.writeFileSync(blocker, 'x');
+  const result = runWithStatus(['--init', '--project-id', 'p', '--tests', '2'], blocker);
+  const data = JSON.parse(result.stdout.trim());
+  assert.strictEqual(result.status, 1, 'Execution error should exit 1');
+  assert.strictEqual(data.error, 'EXECUTION-ERROR');
+  assert.ok(data.message.length > 0, 'Should carry the error message');
 
   passed++;
 } catch (e) {

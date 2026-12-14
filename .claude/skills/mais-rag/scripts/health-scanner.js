@@ -5,17 +5,57 @@ import * as yaml from 'js-yaml';
 
 const InputSchema = z.object({
   ragRootPath: z.string().min(1),
+  projectRoot: z.string().min(1).optional(),
 });
+
+/**
+ * A `location` is written relative to the project root (what build.js emits).
+ * Older indexes wrote it relative to the RAG root, so that is the fallback.
+ * @param {string} location
+ * @param {string} projectRoot
+ * @param {string} ragRootPath
+ * @returns {Promise<{ resolvedPath: string, stat: fs.Stats|null }>}
+ */
+async function statLocation(location, projectRoot, ragRootPath) {
+  if (path.isAbsolute(location)) {
+    const absoluteStat = await statOrNull(location);
+    return { resolvedPath: location, stat: absoluteStat };
+  }
+  const fromProject = path.join(projectRoot, location);
+  const projectStat = await statOrNull(fromProject);
+  if (projectStat) {
+    return { resolvedPath: fromProject, stat: projectStat };
+  }
+  const fromRagRoot = path.join(ragRootPath, location);
+  const ragRootStat = await statOrNull(fromRagRoot);
+  if (ragRootStat) {
+    return { resolvedPath: fromRagRoot, stat: ragRootStat };
+  }
+  return { resolvedPath: fromProject, stat: null };
+}
+
+async function statOrNull(targetPath) {
+  try {
+    const stat = await fs.promises.stat(targetPath);
+    return stat;
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return null;
+    }
+    throw error;
+  }
+}
 
 /**
  * Recursively finds all _index.yaml files and detects ORPHAN/STALE/LINE_DRIFT issues.
  * Only checks level-2 and level-3 indexes (which have direct file references).
  * Detection only -- never writes.
- * @param {object} input - { ragRootPath }
+ * @param {object} input - { ragRootPath, projectRoot? } projectRoot defaults to the cwd
  * @returns {Promise<{ issues: Array<{type, yamlPath, entryKey, location, evidence}> }>}
  */
 export async function scanHealth(input) {
   const parsed = InputSchema.parse(input);
+  const projectRoot = parsed.projectRoot ?? process.cwd();
   const yamlFiles = [];
   await findIndexYamls(parsed.ragRootPath, yamlFiles);
 
@@ -42,15 +82,10 @@ export async function scanHealth(input) {
 
       if (!location) continue;
 
-      // Resolve location relative to ragRootPath
-      const resolvedPath = path.isAbsolute(location)
-        ? location
-        : path.join(parsed.ragRootPath, location);
-
-      let stat;
-      try {
-        stat = await fs.promises.stat(resolvedPath);
-      } catch {
+      const located = await statLocation(location, projectRoot, parsed.ragRootPath);
+      const resolvedPath = located.resolvedPath;
+      const stat = located.stat;
+      if (!stat) {
         issues.push({
           type: 'ORPHAN',
           yamlPath,

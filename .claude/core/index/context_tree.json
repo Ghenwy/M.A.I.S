@@ -29,26 +29,6 @@
       "domain": "rag"
     },
     {
-      "name": "mais_rag_explorer",
-      "tier": "skill-scoped",
-      "domain": "rag"
-    },
-    {
-      "name": "mais_rag_updater",
-      "tier": "skill-scoped",
-      "domain": "rag"
-    },
-    {
-      "name": "mais_rag_validator",
-      "tier": "skill-scoped",
-      "domain": "rag"
-    },
-    {
-      "name": "mais_rag_verifier",
-      "tier": "skill-scoped",
-      "domain": "rag"
-    },
-    {
       "name": "mais_researcher",
       "tier": "specialist",
       "domain": "researcher"
@@ -148,16 +128,8 @@
       "path": ".claude/skills/mais-prod-ready/SKILL.md"
     },
     {
-      "name": "mais-rag-gen",
-      "path": ".claude/skills/mais-rag-gen/SKILL.md"
-    },
-    {
-      "name": "mais-rag-health",
-      "path": ".claude/skills/mais-rag-health/SKILL.md"
-    },
-    {
-      "name": "mais-rag-use",
-      "path": ".claude/skills/mais-rag-use/SKILL.md"
+      "name": "mais-rag",
+      "path": ".claude/skills/mais-rag/SKILL.md"
     },
     {
       "name": "mais-security-tools",

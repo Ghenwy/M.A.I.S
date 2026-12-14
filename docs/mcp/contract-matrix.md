@@ -6,7 +6,7 @@ Date: 2026-03-30
 
 | Contract | Producer | Consumer | Expected Shape / Behavior | Status | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| RAG registry entry | [registry.js](/home/eco-user/projects/M.A.I.S/maisrag/.claude/skills/mais-rag-gen/scripts/registry.js) | [rag-adapter.js](/home/eco-user/projects/M.A.I.S/.claude/core/software/MaisMcp/src/adapters/rag/rag-adapter.js) | `{ name, path, index, registered_at, active }` | PASS | Sprint 01 tests + final smoke |
+| RAG registry entry | [registry.js](/home/eco-user/projects/M.A.I.S/.claude/skills/mais-rag/scripts/registry.js) | [rag-adapter.js](/home/eco-user/projects/M.A.I.S/.claude/core/software/MaisMcp/src/adapters/rag/rag-adapter.js) | `{ name, path, index, registered_at, active }` | PASS | Sprint 01 tests + final smoke |
 | RAG generation metadata | [generation-service.ts](/home/eco-user/projects/M.A.I.S/maisrag/src/services/generation-service.ts) | MCP RAG consumers and YAML readers | preserves `source_path`, child refs, `last_verified` | PASS | Sprint 01 acceptance/integration + final smoke |
 | Health issue typing | [HealthCheckPort.ts](/home/eco-user/projects/M.A.I.S/maisrag/src/ports/inbound/HealthCheckPort.ts) | [health-service.ts](/home/eco-user/projects/M.A.I.S/maisrag/src/services/health-service.ts) and health skill contract | supports `INVALID_YAML`, `ORPHAN`, `LINE_DRIFT`, `STALE`; structural invalid returns blocking status | PASS | Sprint 01 acceptance + final smoke |
 | Real healing semantics | [health-service.ts](/home/eco-user/projects/M.A.I.S/maisrag/src/services/health-service.ts) | health CLI/skill operator | only count healed after on-disk rewrite and revalidation | PASS | Sprint 01 health tests + final smoke |

@@ -2,592 +2,157 @@
 /**
  * MAIS+ Framework - Skills Indexer Tests
  *
- * Tests para validar skills-indexer.js:
- * - Generacion correcta de skills.json
- * - Extraccion de datos desde SKILL.md
- * - Categorizacion y overrides
- * - Estructura de salida
- *
- * @created 2026-02-19
- * @author MAIS+ Agent
+ * The index is a pure function of the SKILL.md frontmatter: these tests check it
+ * against the skill files on disk and against small trees built for the purpose.
+ * Run through the runner (pass/fail come from test-helpers.js).
  */
 
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
-};
-
-let passed = 0, failed = 0, warnings = 0;
-
-
-
-
-// Resolve paths: handle both direct execution and runner execution
-// Go up from test/build until we find .claude directory
 let searchDir = __dirname;
 while (searchDir !== path.parse(searchDir).root && !fs.existsSync(path.join(searchDir, '.claude'))) {
   searchDir = path.dirname(searchDir);
 }
 const PROJECT_ROOT = searchDir;
-
 const SCRIPT_PATH = path.join(PROJECT_ROOT, '.claude/core/scripts/build/skills-indexer.js');
-// The indexer writes to a temp file: the test must not rewrite the tracked index.
-const OUTPUT_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-indexer-test-'));
-const OUTPUT_FILE = path.join(OUTPUT_DIR, 'skills.json');
 const SKILLS_DIR = path.join(PROJECT_ROOT, '.claude/skills');
+const TRACKED_INDEX = path.join(PROJECT_ROOT, '.claude/core/index/skills.json');
+// The indexer writes to a temp file: the test must not rewrite the tracked index.
+const WORK_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'skills-indexer-test-'));
+const OUTPUT_FILE = path.join(WORK_DIR, 'skills.json');
 
-
-
-
-
-// Test 1: Script exists
-
-if (fs.existsSync(SCRIPT_PATH)) {
-  pass('skills-indexer.js exists');
-} else {
-  fail('skills-indexer.js not found');
-  process.exit(1);
-}
-
-// Test 2: Run the indexer
-
-try {
-  const startTime = Date.now();
-  execSync(`node "${SCRIPT_PATH}" "--output=${OUTPUT_FILE}"`, {
-    encoding: 'utf8',
-    cwd: path.dirname(SCRIPT_PATH)
-  });
-  const duration = Date.now() - startTime;
-  pass(`Indexer executed successfully in ${duration}ms`);
-} catch (error) {
-  fail(`Indexer execution failed: ${error.message}`);
-  process.exit(1);
-}
-
-// Test 3: Output file exists
-
-if (fs.existsSync(OUTPUT_FILE)) {
-  pass('skills.json generated');
-} else {
-  fail('skills.json not found');
-  process.exit(1);
-}
-
-// Test 4: Parse and validate JSON structure
-
-let skillsData;
-try {
-  const content = fs.readFileSync(OUTPUT_FILE, 'utf8');
-  skillsData = JSON.parse(content);
-  pass('skills.json is valid JSON');
-} catch (error) {
-  fail(`skills.json parsing failed: ${error.message}`);
-  process.exit(1);
-}
-
-// Test 5: Required top-level fields
-
-const requiredFields = ['generated', 'version', 'totalSkills', 'summary', 'categories', 'skills'];
-for (const field of requiredFields) {
-  if (skillsData[field] !== undefined) {
-    pass(`Has field: ${field}`);
+function check(condition, message) {
+  if (condition) {
+    pass(message);
   } else {
-    fail(`Missing field: ${field}`);
+    fail(message);
   }
 }
 
-// Test 6: Version check
-
-if (skillsData.version === '1.0.0') {
-  pass(`Version is ${skillsData.version}`);
-} else {
-  warn(`Version is ${skillsData.version} (expected 1.0.0)`);
+function writeSkill(skillsDir, dirName, frontmatterLines) {
+  const skillDir = path.join(skillsDir, dirName);
+  fs.mkdirSync(skillDir, { recursive: true });
+  const content = ['---', ...frontmatterLines, '---', '', '# body', ''].join('\n');
+  fs.writeFileSync(path.join(skillDir, 'SKILL.md'), content);
 }
 
-// Test 7: Total skills count
-
-if (skillsData.totalSkills >= 30) {
-  pass(`Total skills: ${skillsData.totalSkills}`);
-} else {
-  warn(`Only ${skillsData.totalSkills} skills (expected 32)`);
-}
-
-// Test 8: Summary byCategory exists
-
-if (skillsData.summary && skillsData.summary.byCategory) {
-  const categories = Object.keys(skillsData.summary.byCategory);
-  pass(`Summary has ${categories.length} categories`);
-  categories.forEach(cat => {
-
-  });
-} else {
-  fail('Summary byCategory missing');
-}
-
-// Test 9: Categories array structure
-
-if (Array.isArray(skillsData.categories) && skillsData.categories.length > 0) {
-  pass(`Categories array has ${skillsData.categories.length} items`);
-  const firstCat = skillsData.categories[0];
-  const catFields = ['id', 'name', 'description', 'count'];
-  for (const field of catFields) {
-    if (firstCat[field] !== undefined) {
-      pass(`  Category has field: ${field}`);
-    } else {
-      fail(`  Category missing field: ${field}`);
-    }
-  }
-} else {
-  fail('Categories array invalid');
-}
-
-// Test 10: Skills array structure
-
-if (Array.isArray(skillsData.skills) && skillsData.skills.length > 0) {
-  pass(`Skills array has ${skillsData.skills.length} items`);
-} else {
-  fail('Skills array invalid');
-}
-
-// Test 11: Skill entry required fields
-
-const skillFields = ['name', 'category', 'description', 'purpose', 'invocation'];
-const sampleSkills = skillsData.skills.slice(0, 5); // Check first 5
-
-for (const skill of sampleSkills) {
-  for (const field of skillFields) {
-    if (skill[field] !== undefined) {
-      pass(`  ${skill.name} has ${field}`);
-    } else {
-      fail(`  ${skill.name} missing ${field}`);
-    }
-  }
-}
-
-// Test 12: Invocation format
-
-for (const skill of sampleSkills) {
-  if (skill.invocation && skill.invocation.cli && skill.invocation.cli.startsWith('/')) {
-    pass(`  ${skill.name} has valid CLI invocation`);
-  } else {
-    fail(`  ${skill.name} has invalid CLI invocation`);
-  }
-  if (skill.invocation && skill.invocation.tool === 'Skill') {
-    pass(`  ${skill.name} has correct tool`);
-  } else {
-    warn(`  ${skill.name} tool may be incorrect`);
-  }
-}
-
-// Test 13: Category distribution
-
-const expectedCategories = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
-for (const cat of expectedCategories) {
-  const count = skillsData.summary.byCategory[cat];
-  if (count > 0) {
-    pass(`Category ${cat}: ${count} skills`);
-  } else {
-    warn(`Category ${cat}: 0 skills`);
-  }
-}
-
-// Test 14: UseCases array
-
-let skillsWithUseCases = 0;
-for (const skill of skillsData.skills) {
-  if (Array.isArray(skill.useCases) && skill.useCases.length > 0) {
-    skillsWithUseCases++;
-  }
-}
-const useCaseRatio = Math.round((skillsWithUseCases / skillsData.skills.length) * 100);
-if (useCaseRatio >= 50) {
-  pass(`${skillsWithUseCases}/${skillsData.skills.length} skills have useCases (${useCaseRatio}%)`);
-} else {
-  warn(`Only ${useCaseRatio}% skills have useCases (min 50% expected)`);
-}
-
-// Test 15: Capabilities array
-
-let skillsWithCapabilities = 0;
-for (const skill of skillsData.skills) {
-  if (Array.isArray(skill.capabilities) && skill.capabilities.length > 0) {
-    skillsWithCapabilities++;
-  }
-}
-const capRatio = Math.round((skillsWithCapabilities / skillsData.skills.length) * 100);
-if (capRatio >= 30) {
-  pass(`${skillsWithCapabilities}/${skillsData.skills.length} skills have capabilities (${capRatio}%)`);
-} else {
-  warn(`Only ${capRatio}% skills have capabilities (min 30% expected)`);
-}
-
-// Test 16: Secondary categories
-
-let skillsWithSecondary = 0;
-for (const skill of skillsData.skills) {
-  if (skill.secondaryCategory) {
-    skillsWithSecondary++;
-  }
-}
-if (skillsWithSecondary > 0) {
-  pass(`${skillsWithSecondary} skills have secondary category`);
-} else {
-  pass('No skills with secondary category (acceptable)');
-}
-
-// Test 17: Verify specific core skills exist
-
-const coreSkills = [
-  'mais-design-system-intelligence',
-  'mais-prod-ready',
-  'mais-deepresearch'
-];
-
-const indexedNames = skillsData.skills.map(s => s.name);
-for (const core of coreSkills) {
-  if (indexedNames.includes(core)) {
-    pass(`Core skill indexed: ${core}`);
-  } else {
-    fail(`Core skill missing: ${core}`);
-  }
-}
-
-// Test 18: Data accuracy - verify against source files
-
-const verifyCount = Math.min(3, skillsData.skills.length);
-let accurateCount = 0;
-
-for (let i = 0; i < verifyCount; i++) {
-  const indexedSkill = skillsData.skills[i];
-  const skillDir = path.join(SKILLS_DIR, indexedSkill.name);
-  const skillFile = path.join(skillDir, 'SKILL.md');
-
-  if (fs.existsSync(skillFile)) {
-    const content = fs.readFileSync(skillFile, 'utf8');
-    const fmMatch = content.match(/---\n([\s\S]*?)\n---/);
-
-    if (fmMatch) {
-      const frontmatter = fmMatch[1];
-      const hasName = frontmatter.includes(`name: ${indexedSkill.name}`);
-      const hasDesc = frontmatter.includes('description:');
-
-      if (hasName && hasDesc) {
-        accurateCount++;
-        pass(`  ${indexedSkill.name}: data matches source`);
-      } else {
-        warn(`  ${indexedSkill.name}: data may not match source`);
-      }
-    }
-  }
-}
-
-if (accurateCount >= verifyCount * 0.8) {
-  pass(`Data accuracy: ${accurateCount}/${verifyCount} verified`);
-} else {
-  warn(`Data accuracy: ${accurateCount}/${verifyCount} verified (low)`);
-}
-
-// Test 19: Sorting order
-
-const categoryOrder = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
-let isSorted = true;
-let prevCatIndex = -1;
-
-for (const skill of skillsData.skills) {
-  const catIndex = categoryOrder.indexOf(skill.category);
-  if (catIndex < prevCatIndex) {
-    isSorted = false;
-    break;
-  }
-  prevCatIndex = catIndex;
-}
-
-if (isSorted) {
-  pass('Skills are sorted by category order');
-} else {
-  warn('Skills may not be properly sorted');
-}
-
-// Test 20: Generated timestamp
-
-if (skillsData.generated) {
-  const date = new Date(skillsData.generated);
-  if (!isNaN(date.getTime())) {
-    const diff = Date.now() - date.getTime();
-    if (diff < 60000) { // Generated within last minute
-      pass(`Generated timestamp is recent: ${skillsData.generated}`);
-    } else {
-      warn(`Generated timestamp is old: ${skillsData.generated}`);
-    }
-  } else {
-    fail('Generated timestamp is invalid');
-  }
-} else {
-  fail('Generated timestamp missing');
-}
-
-// ============================================================
-// UNIT TESTS - Testing internal functions directly
-// ============================================================
-
-// Load the indexer module to test internal functions
 const indexer = require(SCRIPT_PATH);
 
-// Test 21: parseFrontmatter - valid frontmatter
+try {
+  // --- CLI over the real skills -------------------------------------------
+  const stdout = execFileSync('node', [SCRIPT_PATH, `--output=${OUTPUT_FILE}`], { encoding: 'utf8' });
+  const report = JSON.parse(stdout);
+  const index = JSON.parse(fs.readFileSync(OUTPUT_FILE, 'utf8'));
+  const diskSkills = fs.readdirSync(SKILLS_DIR, { withFileTypes: true })
+    .filter(dirent => dirent.isDirectory())
+    .filter(dirent => fs.existsSync(path.join(SKILLS_DIR, dirent.name, 'SKILL.md')))
+    .map(dirent => dirent.name);
 
-const validFM = `---
-name: test-skill
-description: "A test skill with valid frontmatter"
-tags: [test, example]
----
-Content here`;
-const parsed = indexer.parseFrontmatter(validFM);
-if (parsed && parsed.name === 'test-skill' && parsed.description && parsed.tags) {
-  pass('parseFrontmatter extracts name, description, tags');
-} else {
-  fail('parseFrontmatter failed to extract valid data');
-}
+  check(report.totalSkills === index.totalSkills && report.output === OUTPUT_FILE,
+    'CLI stdout is one JSON report with the output path and the skill count');
+  check(report.skipped.length === 0, `no skill directory is skipped (${JSON.stringify(report.skipped)})`);
+  check(index.totalSkills === diskSkills.length && index.skills.length === diskSkills.length,
+    `index has one entry per SKILL.md on disk (${index.skills.length}/${diskSkills.length})`);
+  check(index.version === '2.0.0', 'index version is 2.0.0');
+  check(!('generated' in index), 'index carries no timestamp, so regenerating without changes is a no-op');
 
-// Test 22: parseFrontmatter - multiline strings
+  const names = index.skills.map(skill => skill.name);
+  const sortedNames = [...names].sort((a, b) => a.localeCompare(b));
+  check(JSON.stringify(names) === JSON.stringify(sortedNames), 'skills are sorted by name');
+  check(new Set(names).size === names.length, 'skill names are unique');
 
-const multilineFM = `---
-name: test-multiline
-description: "This is a multiline description
-that spans across multiple lines
-and should be parsed correctly"
----
-Content`;
-const parsedMulti = indexer.parseFrontmatter(multilineFM);
-if (parsedMulti && parsedMulti.description && !parsedMulti.description.includes('\n')) {
-  pass('parseFrontmatter normalizes multiline strings');
-} else {
-  fail('parseFrontmatter multiline handling incorrect');
-}
+  const missingDirs = diskSkills.filter(dirName => !names.includes(dirName));
+  check(missingDirs.length === 0, `every skill directory name matches its frontmatter name (${missingDirs.join(', ')})`);
 
-// Test 23: parseFrontmatter - edge cases
+  const requiredKeys = ['name', 'description', 'argumentHint', 'modelInvocable', 'invocation'];
+  const incomplete = index.skills.filter(skill => requiredKeys.some(key => !(key in skill)));
+  check(incomplete.length === 0, 'every entry has name, description, argumentHint, modelInvocable, invocation');
+  const emptyDescriptions = index.skills.filter(skill => skill.description.length === 0);
+  check(emptyDescriptions.length === 0, `no skill has an empty description (${emptyDescriptions.map(s => s.name).join(', ')})`);
+  const badInvocation = index.skills.filter(skill => skill.invocation.cli !== `/${skill.name}`);
+  check(badInvocation.length === 0, 'invocation.cli is /<name> for every skill');
 
-const edgeCases = [
-  { input: 'No frontmatter here', expected: null, desc: 'no frontmatter' },
-  { input: '---\nkey: value\n---', expected: 'object', desc: 'valid format' } // Valid YAML format
-];
-let edgeCasesPassed = 0;
-for (const ec of edgeCases) {
-  const result = indexer.parseFrontmatter(ec.input);
-  if (ec.expected === null && result === null) {
-    edgeCasesPassed++;
-    pass(`  Edge case: ${ec.desc}`);
-  } else if (ec.expected === 'object' && typeof result === 'object' && result !== null) {
-    edgeCasesPassed++;
-    pass(`  Edge case: ${ec.desc}`);
-  } else {
-    fail(`  Edge case failed: ${ec.desc}`);
-  }
-}
-if (edgeCasesPassed === edgeCases.length) {
-  pass('All edge cases handled correctly');
-}
+  // Each description must be the one in the file, whole (the old index cut it at 400 characters).
+  const mismatched = index.skills.filter(skill => {
+    const content = fs.readFileSync(path.join(SKILLS_DIR, skill.name, 'SKILL.md'), 'utf8');
+    const frontmatter = indexer.parseFrontmatter(content);
+    return frontmatter.description !== skill.description;
+  });
+  check(mismatched.length === 0, `descriptions equal the frontmatter, untruncated (${mismatched.map(s => s.name).join(', ')})`);
 
-// Test 24: calculateCategoryScores
+  // --- The tracked index is current ----------------------------------------
+  const trackedRaw = fs.readFileSync(TRACKED_INDEX, 'utf8');
+  const generatedRaw = fs.readFileSync(OUTPUT_FILE, 'utf8');
+  check(trackedRaw === generatedRaw,
+    'tracked .claude/core/index/skills.json is up to date (else run skills-indexer.js)');
 
-const frontendInput = { name: 'react-component', description: 'React and frontend component library' };
-const frontendScores = indexer.calculateCategoryScores(frontendInput.name, frontendInput.description);
-if (frontendScores.frontend > 0 && frontendScores.frontend > (frontendScores.backend || 0)) {
-  pass(`Frontend scores correctly: frontend=${frontendScores.frontend}, backend=${frontendScores.backend || 0}`);
-} else {
-  fail('Category scoring not working correctly');
-}
+  // --- The hand-written list follows the folders ----------------------------
+  const skillsDoc = fs.readFileSync(path.join(SKILLS_DIR, 'CLAUDE.md'), 'utf8');
+  const listedNames = [...skillsDoc.matchAll(/`((?:mais[-_]|senior-|changelog|remote-sync)[a-z0-9_-]*)`/g)].map(match => match[1]);
+  const listed = new Set(listedNames);
+  const notListed = diskSkills.filter(dirName => !listed.has(dirName));
+  const notOnDisk = [...listed].filter(name => !diskSkills.includes(name));
+  check(notListed.length === 0, `skills/CLAUDE.md lists every skill on disk (missing: ${notListed.join(', ')})`);
+  check(notOnDisk.length === 0, `skills/CLAUDE.md lists no skill that is gone (extra: ${notOnDisk.join(', ')})`);
+  const docTotal = skillsDoc.match(/Total skills: (\d+)/);
+  check(docTotal !== null && Number(docTotal[1]) === diskSkills.length,
+    `skills/CLAUDE.md total matches disk (${docTotal ? docTotal[1] : 'none'}/${diskSkills.length})`);
+  const sotDoc = fs.readFileSync(path.join(PROJECT_ROOT, '.claude/CLAUDE.md'), 'utf8');
+  const sotTotal = sotDoc.match(/^## Skills \((\d+)\)/m);
+  check(sotTotal !== null && Number(sotTotal[1]) === diskSkills.length,
+    `.claude/CLAUDE.md "Skills (N)" matches disk (${sotTotal ? sotTotal[1] : 'none'}/${diskSkills.length})`);
 
-// Test 25: calculateCategoryScores - multiple keywords
+  // --- A small tree with every case ----------------------------------------
+  const fakeSkills = path.join(WORK_DIR, 'skills');
+  writeSkill(fakeSkills, 'zeta', ['name: zeta', 'description: "Last by name"']);
+  writeSkill(fakeSkills, 'alpha', [
+    'name: alpha',
+    'description: "Manual only skill"',
+    'argument-hint: "<target> [--flag]"',
+    'disable-model-invocation: true'
+  ]);
+  writeSkill(fakeSkills, 'nameless', ['description: "No name here"']);
+  fs.mkdirSync(path.join(fakeSkills, 'empty-dir'), { recursive: true });
+  fs.writeFileSync(path.join(fakeSkills, 'README.md'), 'not a skill');
 
-const backendInput = { name: 'api-backend', description: 'Backend API with database and microservices' };
-const backendScores = indexer.calculateCategoryScores(backendInput.name, backendInput.description);
-if (backendScores.backend >= 2) { // Should match 'backend', 'api', 'database'
-  pass(`Multiple keywords matched: backend=${backendScores.backend}`);
-} else {
-  warn(`Expected backend score >=2, got ${backendScores.backend}`);
-}
+  const fakeResult = indexer.readSkills(fakeSkills);
+  const fakeNames = fakeResult.skills.map(skill => skill.name);
+  check(JSON.stringify(fakeNames) === JSON.stringify(['alpha', 'zeta']), 'readSkills returns valid skills sorted by name');
+  const alpha = fakeResult.skills[0];
+  const zeta = fakeResult.skills[1];
+  check(alpha.modelInvocable === false && alpha.argumentHint === '<target> [--flag]',
+    'disable-model-invocation and argument-hint are read from the frontmatter');
+  check(zeta.modelInvocable === true && zeta.argumentHint === null,
+    'a skill without those keys is model-invocable and has a null argument hint');
+  const skippedReasons = fakeResult.skipped.map(entry => `${entry.dir}:${entry.reason}`).sort();
+  check(JSON.stringify(skippedReasons) === JSON.stringify(['empty-dir:NO_SKILL_MD', 'nameless:NO_FRONTMATTER_NAME']),
+    `directories without SKILL.md or without a name are reported, not indexed (${skippedReasons.join(', ')})`);
 
-// Test 26: getTopCategory
+  const fakeOutput = path.join(WORK_DIR, 'fake.json');
+  const firstRun = indexer.indexSkills([`--output=${fakeOutput}`], fakeSkills);
+  const firstBytes = fs.readFileSync(fakeOutput, 'utf8');
+  indexer.indexSkills([`--output=${fakeOutput}`], fakeSkills);
+  const secondBytes = fs.readFileSync(fakeOutput, 'utf8');
+  check(firstRun.totalSkills === 2 && firstBytes === secondBytes, 'two runs over the same tree write identical bytes');
 
-const testScores = { frontend: 5, backend: 2, languages: 0, other: 0 };
-const topCat = indexer.getTopCategory(testScores);
-if (topCat.category === 'frontend' && topCat.score === 5) {
-  pass(`getTopCategory returns correct: ${topCat.category} (${topCat.score})`);
-} else {
-  fail(`getTopCategory incorrect: expected frontend/5, got ${topCat.category}/${topCat.score}`);
-}
+  // --- parseFrontmatter ----------------------------------------------------
+  const parsed = indexer.parseFrontmatter('---\nname: test-skill\ndescription: "A test skill"\ntags: [a, b]\n---\nBody');
+  check(parsed.name === 'test-skill' && parsed.description === 'A test skill' && parsed.tags.length === 2,
+    'parseFrontmatter reads scalars, quoted strings and inline arrays');
+  const multiline = indexer.parseFrontmatter('---\nname: multi\ndescription: "First line\nsecond line"\n---\n');
+  check(multiline.description === 'First line second line', 'parseFrontmatter joins a quoted multiline value');
+  const windows = indexer.parseFrontmatter('---\r\nname: crlf\r\n---\r\n');
+  check(windows !== null && windows.name === 'crlf', 'parseFrontmatter accepts CRLF line endings');
+  check(indexer.parseFrontmatter('No frontmatter here') === null, 'parseFrontmatter returns null without frontmatter');
 
-// Test 27: getTopCategory - all zeros (fallback)
-
-const zeroScores = { frontend: 0, backend: 0, languages: 0 };
-const fallbackCat = indexer.getTopCategory(zeroScores);
-if (fallbackCat.category === 'other') {
-  pass('getTopCategory falls back to "other" when no scores');
-} else {
-  fail(`getTopCategory fallback failed: expected "other", got ${fallbackCat.category}`);
-}
-
-// Test 28: extractUseCases
-
-const descWithUseCases = 'Use when building components, refactoring code, and optimizing performance. IDEAL FOR react development.';
-const useCases = indexer.extractUseCases(descWithUseCases);
-if (Array.isArray(useCases) && useCases.length >= 2) {
-  pass(`extractUseCases found ${useCases.length} cases: ${useCases.slice(0, 2).join(', ')}`);
-} else {
-  fail(`extractUseCases failed or returned empty: ${useCases.length}`);
-}
-
-// Test 29: extractUseCases - Spanish pattern
-
-const spanishDesc = 'Usar cuando necesitas investigar, analizar código y crear documentación.';
-const spanishUseCases = indexer.extractUseCases(spanishDesc);
-if (Array.isArray(spanishUseCases) && spanishUseCases.length >= 2) {
-  pass(`Spanish pattern works: ${spanishUseCases.length} cases extracted`);
-} else {
-  fail('Spanish "Usar cuando" pattern not working');
-}
-
-// Test 30: extractCapabilities
-
-const descWithCaps = 'Capabilities include composition, memoization, state management. Provides hooks and context.';
-const capabilities = indexer.extractCapabilities(descWithCaps);
-if (Array.isArray(capabilities) && capabilities.length >= 3) {
-  pass(`extractCapabilities found ${capabilities.length} items`);
-} else {
-  fail(`extractCapabilities failed: found ${capabilities.length}`);
-}
-
-// Test 31: extractPurpose - first sentence
-
-const longDesc = 'This is the first sentence. This is the second sentence with more details. And a third one.';
-const purpose = indexer.extractPurpose(longDesc);
-if (purpose === 'This is the first sentence') {
-  pass('extractPurpose extracts first sentence correctly');
-} else {
-  fail(`extractPurpose incorrect: expected "This is the first sentence", got "${purpose}"`);
-}
-
-// Test 32: extractPurpose - truncation
-
-const noPeriodDesc = 'This is a very long description without any periods so it should be truncated at a word boundary around one hundred characters';
-const truncPurpose = indexer.extractPurpose(noPeriodDesc);
-if (truncPurpose.length <= 100 && truncPurpose.endsWith('...')) {
-  pass(`extractPurpose truncates correctly: "${truncPurpose}"`);
-} else {
-  fail(`extractPurpose truncation failed: length=${truncPurpose.length}`);
-}
-
-// Test 33: getInvocationPattern
-
-const invocation = indexer.getInvocationPattern('test-skill');
-if (invocation.cli === '/test-skill' &&
-    invocation.tool === 'Skill' &&
-    invocation.args === 'skill: "test-skill"') {
-  pass('getInvocationPattern returns correct structure');
-} else {
-  fail('getInvocationPattern structure incorrect');
-}
-
-// Test 34: Manual overrides coverage
-
-const overrideCount = Object.keys(indexer.MANUAL_OVERRIDES).length;
-if (overrideCount >= 32) {
-  pass(`Manual overrides defined: ${overrideCount} (covers all 32 skills)`);
-} else {
-  warn(`Only ${overrideCount}/32 skills have overrides - insufficient coverage`);
-}
-
-// Test 35: Categories defined
-
-const categoryIds = Object.keys(indexer.CATEGORIES);
-const expectedCats = ['frontend', 'backend', 'languages', 'architecture', 'ops', 'research', 'automation', 'other'];
-let allDefined = true;
-for (const cat of expectedCats) {
-  if (!categoryIds.includes(cat)) {
-    fail(`Missing category definition: ${cat}`);
-    allDefined = false;
-  }
-}
-if (allDefined) {
-  pass(`All 8 categories defined with keywords`);
-}
-
-// Test 36: Skill without frontmatter handling
-
-const invalidFM = indexer.parseFrontmatter('No frontmatter here');
-if (invalidFM === null) {
-  pass('parseFrontmatter returns null for invalid input');
-} else {
-  fail('parseFrontmatter should return null for invalid input');
-}
-
-// Test 37: Array parsing in frontmatter
-
-const arrayFM = `---
-name: test-arrays
-tags: [react, vue, angular]
-items: ['a', 'b', 'c']
----
-Content`;
-const parsedArray = indexer.parseFrontmatter(arrayFM);
-if (parsedArray && Array.isArray(parsedArray.tags) && parsedArray.tags.length === 3) {
-  pass('parseFrontmatter parses arrays correctly');
-} else {
-  fail('Array parsing in frontmatter failed');
-}
-
-// Test 38: Category weight application
-
-// All categories have weight 1.0, so scores should be integers
-const scores = indexer.calculateCategoryScores('test', 'backend api test');
-const allIntegers = Object.values(scores).every(s => Number.isInteger(s) || s === 0);
-if (allIntegers) {
-  pass('Category weights applied correctly (scores are integers)');
-} else {
-  fail('Category weight calculation issue');
-}
-
-// Test 39: extractUseCases limit
-
-const manyCases = 'Use when building components, refactoring code, optimizing performance, testing applications, debugging issues, deploying to production, monitoring systems, analyzing metrics, creating documentation, reviewing pull requests, implementing features.';
-const limitedCases = indexer.extractUseCases(manyCases);
-if (limitedCases.length <= 8) {
-  pass(`extractUseCases respects limit: ${limitedCases.length}/8`);
-} else {
-  fail(`extractUseCases exceeded limit: ${limitedCases.length}`);
-}
-
-// Test 40: extractCapabilities limit
-
-const manyCaps = 'Capabilities include composition, memoization, state management, error handling, data fetching, caching, validation, routing, authentication, authorization.';
-const limitedCaps = indexer.extractCapabilities(manyCaps);
-if (limitedCaps.length <= 6) {
-  pass(`extractCapabilities respects limit: ${limitedCaps.length}/6`);
-} else {
-  fail(`extractCapabilities exceeded limit: ${limitedCaps.length}`);
-}
-
-// Summary
-
-
-
-
-
-
-
-
-if (failed === 0) {
-
-  process.exit(0);
-} else {
-
-  process.exit(1);
+  const invocation = indexer.getInvocationPattern('my-skill');
+  check(invocation.cli === '/my-skill' && invocation.tool === 'Skill' && invocation.args === 'skill: "my-skill"',
+    'getInvocationPattern builds the slash and Skill tool forms');
+} catch (error) {
+  fail(`skills-indexer test crashed: ${error.message}`);
+} finally {
+  fs.rmSync(WORK_DIR, { recursive: true, force: true });
 }

@@ -22,6 +22,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   requests, unknown gateway outcomes left pending, no gateway call while the order lock is held).
   18 checks. It is the first scenario written to be harder than the six single-file ones, which
   the real model solves at 100 even with a one-line agent definition (measured 2026-12-12).
+- `mais-rag` scripts `build.js` and `query.cjs` (`.claude/skills/mais-rag/scripts/`). `build.js`
+  turns the JSON an analyst agent returns into a validated index (`_index.yaml` per domain and at
+  the root, `_changelog.yaml`) and registers it; it rejects files that do not exist, are empty,
+  sit outside the project or carry a summary under eight words, fits line ranges to the real
+  file, and drops a domain named in `remove`. `query.cjs "<question>"` runs the same lookup as the MCP tool `mais_rag_query` without an
+  MCP client. Until now nothing could write an index outside the tests.
 - `.claude/skills/mais-ui-a11y-tools/scripts/a11y.js`: `contrast --fg --bg [--level] [--large]`
   (WCAG ratio, truncated, never rounded up), `rtl <dir>` (physical CSS properties) and
   `focus <dir>` (outline removed in files without `:focus-visible`). JSON on stdout, exit 0/1/2.
@@ -87,6 +93,45 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `skills-indexer.js` (v2) writes what each `SKILL.md` frontmatter declares and nothing else:
+  `name`, full `description`, `argumentHint`, `modelInvocable` and `invocation`, sorted by name,
+  without a timestamp, so regenerating with no change is a no-op. Gone are the keyword-guessed
+  categories, the `useCases` and `capabilities` it extracted from prose (empty for most skills),
+  the `purpose` cut at the first full stop and the 400-character cap on descriptions. Stdout is one
+  JSON report. **Migration:** readers of `skills.json` that used `category`, `summary.byCategory`,
+  `categories`, `purpose`, `useCases`, `capabilities` or `generated` must drop them; `name`,
+  `description` and `invocation` are unchanged.
+- `.claude/CLAUDE.md`, `commands/CLAUDE.md`, `skills/CLAUDE.md`, `skills/README.md` and the cascade
+  tables state what is on disk: 10 agents, 3 commands (`/mais_start`, `/mais_webOS`, `/tui`), 33
+  skills. `/mais_change` (no file behind it) leaves both command tables, the pipeline skills get
+  their own table and `skills/CLAUDE.md` lists every skill by use. The `skillsIndexer` suite now
+  fails when the index, that list or the "Skills (N)" header stop matching the folders.
+- MaisRag is one skill, `/mais-rag gen|use|health` (90 lines, only commands that run), instead of
+  `mais-rag-gen`, `mais-rag-use` and `mais-rag-health`. Its scripts live in one folder and
+  validate against `schemas.js`, a plain JavaScript mirror of the TypeScript schemas guarded by a
+  parity test. Indexes go to `.claude/Framework/rag/<name>` by default (not versioned) and file
+  locations are written relative to the project root.
+  **Migration:** replace `/mais-rag-gen`, `/mais-rag-use` and `/mais-rag-health` with
+  `/mais-rag gen`, `/mais-rag use` and `/mais-rag health`.
+- `mais-start.js --rag` only checks that the MaisRag agents, skill, scripts and their dependencies
+  are present. `--rag-output`, `--source` and the interactive survey are gone: there is nothing
+  left to install, the assets ship in `.claude/`.
+- Four skills trimmed to what can be followed and checked:
+  - `changelog` (174 lines to about 60): four modes (`entry`, `report`, `notes <version>`,
+    `validate`) with the real flags of `generate.js`. Release notes are now the version's own
+    section of `CHANGELOG.md`.
+  - `mais-github-actions` (246 lines to about 65): one command table that separates reads from
+    writes, `GITHUB_TOKEN` or a fine-grained token instead of a classic PAT with full `repo`
+    scope, the PR base is the default branch (`master`, not `main`), and the rule that
+    `pr merge` neither asks nor looks at checks, so both are done before calling it.
+  - `mais-docs` (316 lines to about 100): one table of phase, template, full variant and outputs.
+    It fixes the contradiction about which "Path" is the full one (B for bootstrap and
+    onboarding, C for technical and public), drops the `html`/`pdf` formats that had no
+    converter and the "Score: X/10" lines that had no rubric, and replaces "parse mentally"
+    gates with three commands.
+  - `mais-game-changing-features` (360 lines to about 90): manual invocation only
+    (`disable-model-invocation`), five steps, "up to" 4/6/10 ideas instead of a guaranteed 20,
+    every figure either sourced or marked `HIPOTESIS`, and no simulated council.
 - `mais-git-sync` rewritten (745 lines to about 130) as seven steps that run in order: state and
   branch, stage named paths, three blocking checks on what is staged (never-versioned files,
   credential patterns, files over 1 MB), CHANGELOG, message validated with
@@ -366,6 +411,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `mais_rag_query` (MaisMcp) found nothing in any generated index: it read `entries[].path` while
+  the generator writes `children[].location`. It reads the generated shape now (and still accepts
+  the old one), and resolves registry and index paths from the project root.
+- MaisRag `health-scanner.js` reported every entry as `ORPHAN` because it resolved file locations
+  from the index folder instead of the project root.
+- MaisRag `registry.js` in `.claude/skills` did not write the `index` field the MCP adapter needs,
+  and `yaml-io.js` imported TypeScript schemas that Node cannot load outside the test runner.
+- `github-actions.js` reads the repository from `git config --get remote.origin.url` instead of
+  opening `.git/config`, which is a file, not a directory, inside a git worktree: every command
+  printed "Failed to parse .git/config" there and fell back to the default repository.
 - `hardening/gate-runner.js` printed nothing: its output calls had been stripped. It prints the
   gates of the scope again (JSON on stdout, or one text line) and no longer reports `pass: true`
   for gates it does not run. The quality playbook called it with flags it never had.
@@ -563,6 +618,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Agents `mais_rag_explorer`, `mais_rag_validator`, `mais_rag_verifier` and `mais_rag_updater`.
+  Since the `mais-rag` skill was repaired nothing dispatched them: checking that files and line
+  ranges exist, looking entries up and detecting stale ones are scripts (`build.js`, `query.cjs`,
+  `health-scanner.js`). `mais_rag_analyst` stays; the repository now has 10 agents.
+- `maisrag/.claude/` (a second, diverged copy of the MaisRag skills and agents in the old agent
+  format) and `core/scripts/setup/mais-maisrag-installer.js`, which copied it into `.claude/`.
+  `ragOutputPath` and `sourcePaths` leave `settings.template.json`: nothing read them.
+- `core/scripts/changelog/release-notes.js`: a 61-line stub that printed two fixed lines
+  ("Release notes generated automatically", "See CHANGELOG.md for detailed changes") whatever
+  the arguments; the skill and the scripts README documented flags it never read.
+- `mais-game-changing-features/modules/` (five prompt files, one of them never referenced),
+  `references/output-template.md`, `workspace/` and `evals/evals.json` (it asserted the
+  guaranteed 4/6/10 output and carried a local absolute path).
 - `mais-deepresearch/modules/` (six files, about 55 KB), `data/` and `PLAYBOOK.md`: the modules
   only exported functions, had no CLI and no caller, so the "knowledge graph" phase could not be
   run by following the skill; the playbook pointed to a command file and a memory path that do

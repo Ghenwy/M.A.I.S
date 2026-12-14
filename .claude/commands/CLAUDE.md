@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # COMMANDS - MAIS+ Framework v10.3.2
 
-Workflow commands for MAIS+ development cycle. IA-First contracts.
+Commands of the MAIS+ development cycle and the pipeline skills that replaced the rest.
 
 ## Claude Cascade
 
@@ -21,22 +21,28 @@ Workflow commands for MAIS+ development cycle. IA-First contracts.
 | Templates | `.claude/templates/CLAUDE.md` |
 | Rules | `.claude/rules/rules.md` |
 
-## Commands (14)
+## Commands (3)
+
+Files in this folder. Everything else invoked with `/` is a skill in `.claude/skills/`.
 
 | Command | Purpose | When |
 |---------|---------|------|
 | /mais_start | **Init framework** | After clone; manual only. Reference: `.claude/core/scripts/setup/README.md` |
-| /mais_prd_gen | PRD/Specs | Skill: `.claude/skills/mais_prd_gen/` |
-| /mais_plan_creator | Plan | Skill: `.claude/skills/mais_plan_creator/` |
-| /mais_plan_creator_atdd | ATDD plan | Skill: alias of `/mais_plan_creator --mode=atdd` |
-| /mais_executor | Execute | Skill: `.claude/skills/mais_executor/` |
-| /mais_analyst_debug | Analysis | Skill: `.claude/skills/mais_analyst_debug/` |
-| /mais_fixer | Fixes | Skill: `.claude/skills/mais_fixer/` |
-| /mais_dev_team | **Full pipeline** | Skill: `.claude/skills/mais_dev_team/` |
-| /mais_change | **Switch AI provider** | Claude/GLM |
 | /mais_webOS | **Launch WebOS** | Dev environment |
-| /mais_token_audit | **Context cost audit** | Skill: `.claude/skills/mais_token_audit/` |
 | /tui | Dashboard | Monitor `/mais_executor`; manual only |
+
+## Pipeline skills
+
+| Skill | Purpose | Where |
+|-------|---------|-------|
+| /mais_prd_gen | PRD/Specs | `.claude/skills/mais_prd_gen/` |
+| /mais_plan_creator | Plan | `.claude/skills/mais_plan_creator/` |
+| /mais_plan_creator_atdd | ATDD plan | Alias of `/mais_plan_creator --mode=atdd` |
+| /mais_executor | Execute | `.claude/skills/mais_executor/` |
+| /mais_analyst_debug | Analysis | `.claude/skills/mais_analyst_debug/` |
+| /mais_fixer | Fixes | `.claude/skills/mais_fixer/` |
+| /mais_dev_team | **Full pipeline** | `.claude/skills/mais_dev_team/` |
+| /mais_token_audit | Context cost audit | `.claude/skills/mais_token_audit/` |
 
 **Workflow**: `/mais_start` -> `/mais_prd_gen` -> `/mais_plan_creator` -> `/mais_executor` -> `/mais_analyst_debug` -> `/mais_fixer`
 

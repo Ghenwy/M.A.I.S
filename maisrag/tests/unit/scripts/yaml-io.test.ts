@@ -5,7 +5,7 @@ import { existsSync, unlinkSync } from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_ROOT = resolve(__dirname, '../../fixtures');
-const YAML_IO_PATH = resolve(__dirname, '../../../.claude/skills/mais-rag-gen/scripts/yaml-io.js');
+const YAML_IO_PATH = resolve(__dirname, '../../../../.claude/skills/mais-rag/scripts/yaml-io.js');
 
 type ReadResult = { success: true; data: Record<string, unknown> };
 
