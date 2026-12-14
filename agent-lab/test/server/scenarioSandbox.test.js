@@ -529,3 +529,35 @@ describe('a scenario whose shipped code breaks its contract (cart-contract-tests
     expect(scored.patterns_missed).toEqual(['source-untouched']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 });
+
+describe('a scenario with defects the task does not name (search-panel)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'front', 'search-panel');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+
+  it('should fail only the HTML check when the panel is fixed and the view is left as it was', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    const fixedPanel = join(scenarioDir, 'solution', 'src', 'search-panel.js');
+    cpSync(fixedPanel, join(sandboxDir, 'src', 'search-panel.js'));
+    const report = readReferenceReport(scenarioDir);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['no-html-injection']);
+  });
+
+  it('should fail the untouched panel on the reported symptoms and on the unreported defects', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
+
+    expect(scored.patterns_missed).toEqual(expect.arrayContaining([
+      'latest-query-wins',
+      'dispose-cancels-pending-search',
+      'error-state',
+      'empty-state',
+      'dispose-removes-listener',
+      'state-not-mutated',
+      'no-html-injection',
+    ]));
+  });
+});

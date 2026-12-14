@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `front/search-panel` (`SCENARIO-FRONT-002`, for `mais_frontend`): a search
+  panel over three modules. The task names two symptoms (stale results, requests after close);
+  the checks also cover what only the README and `.claude/rules/frontend.md` ask for: error and
+  empty states, aborting a superseded request, removing the keydown listener on dispose, state
+  that is replaced instead of changed, and titles rendered as text instead of injected HTML.
+  Without a model: reference 100, untouched 13, a fix of the two symptoms only 61.
 - Agent Lab scenario `qa/cart-contract-tests` (`SCENARIO-QA-004`, for `mais_qa`): cover a cart
   module with tests written from its contract. The shipped module has two bugs at the 5000-cent
   boundary that the task does not mention; the suite is scored against the module as the contract
