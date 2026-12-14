@@ -38,4 +38,4 @@ description: Actualization rules for context sync (framework-context-sync.md pla
 - Verify .claude/core/index/agents.json and skills.json reflect current state.
 
 ---
-*MAIS+ Framework | Actualization Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Actualization Rules | Verified: 2026-12-14*

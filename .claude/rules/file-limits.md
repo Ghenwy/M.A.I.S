@@ -22,4 +22,4 @@ description: File size limits for CLAUDE.md cascade (SOT <=200 LOC, others <=100
 - If a file approaches its limit: extract content to a new domain file and add reference.
 
 ---
-*MAIS+ Framework | File Limits Rules | Verified: 2026-03-05*
+*MAIS+ Framework | File Limits Rules | Verified: 2026-12-14*

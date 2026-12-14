@@ -45,4 +45,4 @@ description: QA testing rules for scope matrix gates (PoC/MVP/Production), minim
 - Minimum coverage: keyboard navigation, ARIA roles, contrast ratios (TST-A11Y-001).
 
 ---
-*MAIS+ Framework | QA Testing Rules | Verified: 2026-03-05*
+*MAIS+ Framework | QA Testing Rules | Verified: 2026-12-14*

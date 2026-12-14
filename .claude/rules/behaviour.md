@@ -54,4 +54,4 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - Do NOT wait for /mais-learn: save immediately when error is significant.
 
 ---
-*MAIS+ Framework | Behaviour Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Behaviour Rules | Verified: 2026-12-14*

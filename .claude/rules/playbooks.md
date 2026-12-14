@@ -38,4 +38,4 @@ description: Playbooks rules for canonical location (.claude/core/playBooks/), m
 - Playbooks unverified >90 days: mark DRAFT until re-verified.
 
 ---
-*MAIS+ Framework | Playbooks Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Playbooks Rules | Verified: 2026-12-14*
