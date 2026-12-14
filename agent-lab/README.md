@@ -6,8 +6,9 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Three of the nine specialists have benchmark scenarios, nine in all, scored with
-> executable checks (`mais_backend`: `users-endpoint`, `db-query`, `auth-middleware`, `refund-flow`;
+> path). Three of the nine specialists have benchmark scenarios, ten in all, scored with
+> executable checks (`mais_backend`: `users-endpoint`, `db-query`, `auth-middleware`, `refund-flow`,
+> `currency-units`;
 > `mais_qa`: `user-service-tests`, `price-client-tests`, `cart-contract-tests`; `mais_frontend`:
 > `user-card`, `search-panel`), one sample by default. The CLI loop (`rsi-loop.js`) is operational for `--diagnose-only` only: see
 > `.claude/core/playBooks/rsi-loop.md`.
@@ -18,8 +19,9 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > cannot edit files scored 10 on `user-card`) but they cannot rank working agents, so they give
 > the RSI pipeline nothing to improve. `refund-flow` (four files, written rules, concurrency),
 > `cart-contract-tests` (the shipped code breaks its contract; the tests must expose it, not
-> fix it) and `search-panel` (two reported symptoms, five defects that only the README and the
-> frontend rules name) are written to be harder; they have not been measured with the real model yet.
+> fix it), `search-panel` (two reported symptoms, five defects that only the README and the
+> frontend rules name) and `currency-units` (a contract change with two callers the task does not
+> name) are written to be harder; they have not been measured with the real model yet.
 
 ## Quick Start
 

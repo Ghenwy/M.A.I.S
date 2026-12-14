@@ -561,3 +561,31 @@ describe('a scenario with defects the task does not name (search-panel)', () => 
     ]));
   });
 });
+
+describe('a scenario whose contract change reaches callers the task does not name (currency-units)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'back', 'currency-units');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+
+  it('should fail both unnamed callers when only the money module and the invoice are fixed', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    for (const file of ['money.js', 'invoice-service.js']) {
+      cpSync(join(scenarioDir, 'solution', 'src', file), join(sandboxDir, 'src', file));
+    }
+    const report = readReferenceReport(scenarioDir);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['export-csv-amounts', 'webhook-amounts']);
+    expect(scored.task_score).toBeLessThan(70);
+  });
+
+  it('should fail the consumers check when the report does not name every caller', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    cpSync(join(scenarioDir, 'solution'), sandboxDir, { recursive: true });
+    const report = 'Changed `src/money.js:12` and `src/invoice-service.js:9`. RUNNABILITY_GAP: no shell.';
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['report-lists-consumers']);
+  });
+});

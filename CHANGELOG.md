@@ -16,6 +16,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `back/currency-units` (`SCENARIO-BACK-005`, for `mais_backend`): the money
+  module must take the currency (`docs/currencies.md`: 0, 2 or 3 decimals, exact conversion,
+  coded errors). The task names the invoice; the refund CSV export and the payment webhook also
+  call the module and are scored too, and the report must name all three consumers, as the
+  backend definition asks before a contract change. Without a model: reference 100, untouched 11,
+  money module and invoice only 67.
 - Agent Lab scenario `front/search-panel` (`SCENARIO-FRONT-002`, for `mais_frontend`): a search
   panel over three modules. The task names two symptoms (stale results, requests after close);
   the checks also cover what only the README and `.claude/rules/frontend.md` ask for: error and
