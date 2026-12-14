@@ -122,17 +122,17 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
     assert(agentRun.exitCode === 0 && agentRun.payload?.status === 'written', 'CLI agent mode reports written');
     assert(agentEntries(root).some((entry) => entry.agent === 'mais_back_one'), 'CLI agent mode writes to agentMemory');
 
-    const frameworkRun = runCli(root, ['--framework', '', 'console.log in core', 'use the logger', '', KNOWLEDGE_TEXT]);
+    const frameworkRun = runCli(root, ['--framework', '', 'console.log in core', 'use the pino logger in core', '', KNOWLEDGE_TEXT]);
     assert(frameworkRun.exitCode === 0 && frameworkRun.payload?.status === 'written', 'CLI --framework reports written');
     assert(/^K-\d{6}$/.test(frameworkRun.payload?.entry_id || ''), 'CLI --framework returns a K- entry id');
     const knowledge = frameworkEntries(root);
     assert(knowledge.some((entry) => entry.details === KNOWLEDGE_TEXT), 'CLI --framework writes to frameworkMemory');
-    assert(knowledge.some((entry) => entry.trigger === 'console.log in core' && entry.decision_rule === 'use the logger'),
+    assert(knowledge.some((entry) => entry.trigger === 'console.log in core' && entry.decision_rule === 'use the pino logger in core'),
       'CLI --framework keeps trigger and decision rule');
 
-    const negativeRun = runCli(root, ['--mais', '--type', 'negative', '', 'report figures', 'never invent data', '', NEGATIVE_TEXT]);
+    const negativeRun = runCli(root, ['--mais', '--type', 'negative', '', 'report figures', 'never invent data in a report', '', NEGATIVE_TEXT]);
     assert(negativeRun.exitCode === 0 && negativeRun.payload?.status === 'written', 'CLI --mais negative reports written');
-    const positiveRun = runCli(root, ['--mais', '--type', 'positive', '', 'verification', 'clean worktree', '', POSITIVE_TEXT]);
+    const positiveRun = runCli(root, ['--mais', '--type', 'positive', '', 'verification', 'verify in a clean worktree', '', POSITIVE_TEXT]);
     assert(positiveRun.exitCode === 0 && /^P-\d{6}$/.test(positiveRun.payload?.entry_id || ''), 'CLI --mais positive returns a P- id');
     const patterns = maisPatterns(root);
     assert(patterns.negative.some((entry) => entry.details === NEGATIVE_TEXT), 'CLI --mais negative writes to maisMemory');
@@ -142,10 +142,15 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
     assert(leaked.length === 0, 'CLI mode flags never become agentMemory entries');
     assert(agentEntries(root).length === 1, 'agentMemory holds only the agent-mode entry');
 
-    const duplicateRun = runCli(root, ['--framework', '', 'console.log in core', 'use the logger', '', KNOWLEDGE_TEXT]);
+    const duplicateRun = runCli(root, ['--framework', '', 'Console.log in core', 'Use the pino logger in core.', '', 'other context']);
     assert(duplicateRun.exitCode === 0 && duplicateRun.payload?.status === 'duplicate', 'CLI reports a duplicate without writing');
+    assert(duplicateRun.payload?.entry_id === frameworkRun.payload?.entry_id, 'CLI duplicate names the entry that already holds the lesson');
+    assert(frameworkEntries(root).length === 1, 'a lesson that differs only in case and punctuation is not stored twice');
 
-    const rejectedRun = runCli(root, ['--framework', '', 'trigger', 'rule', '', 'too short']);
+    const sameContextRun = runCli(root, ['--framework', '', 'console.log in core', 'write diagnostics to stderr, never to stdout', '', KNOWLEDGE_TEXT]);
+    assert(sameContextRun.payload?.status === 'written', 'a different rule with the same context is a new lesson');
+
+    const rejectedRun = runCli(root, ['--framework', '', 'trigger', 'rule', '', KNOWLEDGE_TEXT]);
     assert(rejectedRun.exitCode === 1 && rejectedRun.payload?.status === 'rejected', 'CLI exits 1 when the quality gate rejects');
     assert(typeof rejectedRun.payload?.reason === 'string' && rejectedRun.payload.reason.length > 0, 'CLI rejection carries a reason');
 
@@ -185,6 +190,15 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
     const archive = load(root, '.claude/Memory/agentMemoryLD.json');
     const archivedBatches = archive ? normalizers.listAgentMemoryEntries(archive) : [];
     assert(archivedBatches.length >= 1, 'agentMemory compaction writes a batch to the long-term archive');
+
+    for (let index = total + 1; index <= total * 2; index++) {
+      memoryWriters.writeAgentMemory(root, 'mais_back_one', `scope-${index}`, `n:${index}`, '', `note ${index}`);
+    }
+    const laterArchive = load(root, '.claude/Memory/agentMemoryLD.json');
+    const laterBatches = normalizers.listAgentMemoryEntries(laterArchive);
+    const batchIds = laterBatches.map((batch) => batch.id);
+    assert(laterBatches.length >= 2, 'a second compaction adds a second archive batch');
+    assert(findDuplicates(batchIds).length === 0, 'archive batch ids never repeat');
   } catch (error) {
     assert(false, `agent compaction tests threw: ${error.message}`);
   } finally {
@@ -199,7 +213,7 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
     const issuedIds = [];
     for (let index = 1; index <= total; index++) {
       const details = `Knowledge ${index}: write files atomically because readers must never see partial content, variant ${index}.`;
-      const result = memoryWriters.writeFrameworkMemory(root, details, `trigger-${index}`, `rule-${index}`, {});
+      const result = memoryWriters.writeFrameworkMemory(root, details, `trigger-${index}`, `write the file atomically, case ${index}`, {});
       if (result.entry_id) issuedIds.push(result.entry_id);
       waitOneMillisecond();
     }
@@ -209,6 +223,16 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
     assert(findDuplicates(live.map((entry) => entry.id)).length === 0, 'frameworkMemory live ids are unique after compaction');
     assert(live.some((entry) => entry.trigger === `trigger-${total}`), 'frameworkMemory keeps the newest entry after compaction');
     assert(!live.some((entry) => entry.trigger === 'trigger-1'), 'frameworkMemory archives the oldest entry');
+
+    const archived = load(root, '.claude/Memory/frameworkMemoryLD.json')?.knowledge_base?.entries || [];
+    const firstArchived = archived.find((entry) => entry.trigger === 'trigger-1');
+    assert(firstArchived?.decision_rule === 'write the file atomically, case 1', 'frameworkMemory archives whole entries with their rule');
+    assert(archived.length + live.length === total, 'frameworkMemory compaction loses no lesson');
+    const allIds = archived.concat(live).map((entry) => entry.id);
+    assert(findDuplicates(allIds).length === 0, 'live and archived framework ids never collide');
+
+    const again = memoryWriters.writeFrameworkMemory(root, '', 'trigger-1', 'Write the file atomically, case 1.', {});
+    assert(again.duplicate === true && again.entry_id === firstArchived?.id, 'a lesson already in the archive is a duplicate');
   } catch (error) {
     assert(false, `framework compaction tests threw: ${error.message}`);
   } finally {
@@ -219,11 +243,16 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
 {
   const root = makeRoot();
   try {
-    const first = memoryWriters.writeMaisMemory(root, 'negative', NEGATIVE_TEXT, 'trigger-a', 'rule-a', {}, 'technical');
-    const second = memoryWriters.writeMaisMemory(root, 'negative', `${NEGATIVE_TEXT} Second.`, 'trigger-b', 'rule-b', {}, 'framework');
+    const first = memoryWriters.writeMaisMemory(root, 'negative', NEGATIVE_TEXT, 'trigger-a', 'never skip the tests to get green', {}, 'technical');
+    const second = memoryWriters.writeMaisMemory(root, 'negative', NEGATIVE_TEXT, 'trigger-b', 'never print a token in a log line', {}, 'framework');
     assert(first.pattern_id !== second.pattern_id, 'maisMemory ids are unique across sections');
     const all = maisPatterns(root).negative.map((entry) => entry.id);
     assert(findDuplicates(all).length === 0, 'maisMemory holds no repeated negative id');
+
+    const junk = memoryWriters.writeMaisMemory(root, 'positive', '', 'x', 'y', {}, 'technical');
+    assert(junk.rejected === true, 'maisMemory rejects a lesson without a real trigger and rule');
+    const crossSection = memoryWriters.writeMaisMemory(root, 'negative', '', 'Trigger-A', 'Never skip the tests to get green.', {}, 'framework');
+    assert(crossSection.duplicate === true && crossSection.pattern_id === first.pattern_id, 'maisMemory finds a duplicate lesson in another section');
   } catch (error) {
     assert(false, `mais id tests threw: ${error.message}`);
   } finally {

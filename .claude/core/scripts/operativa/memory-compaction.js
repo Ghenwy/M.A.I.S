@@ -14,10 +14,9 @@ const {
     CONFIG,
     generateTimestamp,
     sha256,
-    generateCompactId,
+    nextEntryId,
     sortOldestFirst,
     loadMemory,
-    loadTemplate,
     saveMemory
 } = require('./memory-utils');
 
@@ -158,9 +157,8 @@ function compactMemory(root, memory, config) {
     const summary = generateExpandedSummary(toCompact);
     const timestamp = generateTimestamp();
 
-    // Use LT counter for batch ID (not ST counter)
-    const nextCompactNum = (longTermMemory.memory_bank.total_compactions || 0) + 1;
-    const compactId = generateCompactId(nextCompactNum);
+    // Batch ID from the batches already archived: the normalizer drops counters
+    const compactId = nextEntryId(config.compactPrefix, longTermMemory.memory_bank.entries);
 
     // Create batch entry (summary ONLY, no original_entries)
     const batchEntry = {
@@ -186,7 +184,6 @@ function compactMemory(root, memory, config) {
 
     // Add batch to LT
     longTermMemory.memory_bank.entries.push(batchEntry);
-    longTermMemory.memory_bank.total_compactions = nextCompactNum;
 
     // Save long-term memory
     saveMemory(root, config.longTermPath, longTermMemory);
@@ -214,110 +211,47 @@ function compactMemory(root, memory, config) {
 
 /**
  * @owner mais_ops_docs_one
- * Generate detailed summary for frameworkMemory LT archive
- * More detailed than agentMemory summary - includes triggers, decision_rules
+ * frameworkMemoryLD.json with its entries array, empty when the file does not exist.
  */
-function generateFrameworkSummary(entries) {
-    if (!entries || entries.length === 0) return '';
-
-    // Group by trigger type
-    const byTrigger = {};
-    entries.forEach(e => {
-        const trigger = e.trigger || 'unknown';
-        if (!byTrigger[trigger]) byTrigger[trigger] = [];
-        byTrigger[trigger].push(e);
-    });
-
-    // Group by decision rule
-    const byDecisionRule = {};
-    entries.forEach(e => {
-        const rule = e.decision_rule || 'unknown';
-        if (!byDecisionRule[rule]) byDecisionRule[rule] = [];
-        byDecisionRule[rule].push(e);
-    });
-
-    // Build detailed summary
-    const lines = [];
-    const dateRange = {
-        start: entries[0]?.timestamp?.split('T')[0] || 'unknown',
-        end: entries[entries.length - 1]?.timestamp?.split('T')[0] || 'unknown'
-    };
-
-    lines.push(`KNOWLEDGE BATCH: ${entries.length} entries (${dateRange.start} to ${dateRange.end})`);
-
-    // Trigger breakdown
-    lines.push(`TRIGGERS [${Object.keys(byTrigger).length}]:`);
-    Object.entries(byTrigger).forEach(([trigger, triggerEntries]) => {
-        const details = triggerEntries.slice(0, 2).map(e =>
-            (e.details || '').substring(0, 50)
-        );
-        lines.push(`  - ${trigger}: ${triggerEntries.length} entries`);
-        details.forEach(d => {
-            if (d) lines.push(`    > ${d}...`);
-        });
-    });
-
-    // Decision rules summary
-    const topRules = Object.entries(byDecisionRule)
-        .sort((a, b) => b[1].length - a[1].length)
-        .slice(0, 5);
-    lines.push(`TOP DECISION RULES: ${topRules.map(([r, e]) => `${r}(${e.length})`).join(', ')}`);
-
-    // Key knowledge snippets (first 3 non-empty details)
-    const keyDetails = entries
-        .filter(e => e.details && e.details.length > 20)
-        .slice(0, 3)
-        .map(e => e.details.substring(0, 100));
-    if (keyDetails.length > 0) {
-        lines.push(`KEY KNOWLEDGE:`);
-        keyDetails.forEach(d => lines.push(`  - ${d}...`));
-    }
-
-    return lines.join('\n');
-}
-
-/**
- * @owner mais_ops_docs_one
- * Check if time-based compaction needed
- * Compacts entries older than maxAgeDays
- *
- * @param {object} memory - Framework memory object
- * @param {object} config - Configuration object
- * @returns {object} - { compacted: boolean, toCompact: array, reason: string }
- */
-function checkTimeBasedCompaction(memory, config) {
-    if (!CONFIG.maxAgeDays) return { compacted: false };
-
-    const entries = memory.knowledge_base.entries;
-    if (entries.length < CONFIG.maxEntries * 0.5) return { compacted: false };
-
-    // Calculate cutoff time (maxAgeDays ago)
-    const cutoffTime = new Date(Date.now() - CONFIG.maxAgeDays * 24 * 60 * 60 * 1000);
-
-    // Find entries older than cutoff
-    const oldEntries = entries.filter(e => {
-        if (!e.timestamp) return false;
-        const entryTime = new Date(e.timestamp);
-        return entryTime < cutoffTime;
-    });
-
-    // Only compact if we have enough old entries (>= compactRatio)
-    if (oldEntries.length < entries.length * CONFIG.compactRatio) {
-        return { compacted: false };
-    }
-
+function loadFrameworkArchive(root, config) {
+    const stored = loadMemory(root, config.longTermPath);
+    const knowledgeBase = stored?.knowledge_base || {};
+    const entries = Array.isArray(knowledgeBase.entries) ? knowledgeBase.entries : [];
     return {
-        compacted: true,
-        toCompact: oldEntries,
-        reason: 'time_based'
+        ...(stored || {}),
+        knowledge_base: {
+            version: '1.0',
+            description: 'Archived frameworkMemory entries (oldest first, no limit)',
+            ...knowledgeBase,
+            entries
+        }
     };
 }
 
 /**
  * @owner mais_ops_docs_one
- * Compact oldest frameworkMemory entries and move to LT archive
- * - ST (frameworkMemory.json): ONLY K-XXXXXX entries (max 100)
- * - LT (frameworkMemoryLD.json): ONLY CMPCT-K-XXXXXX batches (detailed summary)
+ * maisMemoryLD.json with its entries array, empty when the file does not exist.
+ */
+function loadMaisArchive(root, config) {
+    const stored = loadMemory(root, config.longTermPath);
+    const archive = stored?.archive || {};
+    const entries = Array.isArray(archive.entries) ? archive.entries : [];
+    return {
+        ...(stored || {}),
+        archive: {
+            version: '1.0',
+            description: 'Archived maisMemory patterns (oldest first, no limit)',
+            ...archive,
+            entries
+        }
+    };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Move the oldest frameworkMemory entries to frameworkMemoryLD.json.
+ * Knowledge entries are rules, so they are moved whole (not summarized) and stay
+ * searchable; batches written by older versions (CMPCT-K-*) are left as they are.
  */
 function compactFrameworkMemory(root, memory, config) {
     const entries = sortOldestFirst(memory.knowledge_base.entries);
@@ -325,80 +259,24 @@ function compactFrameworkMemory(root, memory, config) {
 
     if (compactCount < 1) return { compacted: false };
 
-    // Get entries to compact (oldest first)
-    const toCompact = entries.slice(0, compactCount);
+    const toArchive = entries.slice(0, compactCount);
     const toKeep = entries.slice(compactCount);
 
-    // Load or create long-term memory FIRST
-    let longTermMemory = loadMemory(root, config.longTermPath);
-    if (!longTermMemory) {
-        // Try template
-        const template = loadTemplate(root, config.templatePathLT);
-        longTermMemory = template ? JSON.parse(JSON.stringify(template)) : {
-            knowledge_base: {
-                version: '1.0',
-                description: 'Long-term framework knowledge archive (no FIFO limit)',
-                total_compactions: 0,
-                entries: []
-            }
-        };
-    }
-
-    if (!longTermMemory.knowledge_base) {
-        longTermMemory.knowledge_base = { version: '1.0', entries: [] };
-    }
-    if (!longTermMemory.knowledge_base.entries) {
-        longTermMemory.knowledge_base.entries = [];
-    }
-
-    // Generate detailed summary for framework
-    const summary = generateFrameworkSummary(toCompact);
+    const longTermMemory = loadFrameworkArchive(root, config);
     const timestamp = generateTimestamp();
-
-    // Use LT counter for batch ID
-    const nextCompactNum = (longTermMemory.knowledge_base.total_compactions || 0) + 1;
-    const compactId = `${config.compactPrefix}-${String(nextCompactNum).padStart(6, '0')}`;
-
-    // Create batch entry with detailed metrics
-    const batchEntry = {
-        id: compactId,
-        timestamp,
-        scope: 'knowledge/compaction',
-        metrics: {
-            entries_compacted: toCompact.length,
-            date_range_start: toCompact[0]?.timestamp || '',
-            date_range_end: toCompact[toCompact.length - 1]?.timestamp || '',
-            unique_triggers: [...new Set(toCompact.map(e => e.trigger))].length,
-            unique_decision_rules: [...new Set(toCompact.map(e => e.decision_rule))].length
-        },
-        summary,
-        is_compacted: true
-    };
-
-    // Add batch to LT
-    longTermMemory.knowledge_base.entries.push(batchEntry);
-    longTermMemory.knowledge_base.total_compactions = nextCompactNum;
-
-    // Save long-term memory
+    for (const entry of toArchive) {
+        const archivedEntry = { ...entry, archived_at: timestamp };
+        longTermMemory.knowledge_base.entries.push(archivedEntry);
+    }
     saveMemory(root, config.longTermPath, longTermMemory);
 
-    // Update short-term memory - keep remaining K-XXXXXX entries
     memory.knowledge_base.entries = toKeep;
-    memory.knowledge_base.compact_count =
-        (memory.knowledge_base.compact_count || 0) + 1;
     memory.knowledge_base.last_compacted = timestamp;
-
-    // Save short-term memory
     saveMemory(root, config.memoryPath, memory);
-
-
-
-
 
     return {
         compacted: true,
-        compact_id: compactId,
-        entries_compacted: toCompact.length,
+        entries_compacted: toArchive.length,
         entries_kept: toKeep.length
     };
 }
@@ -440,17 +318,7 @@ function compactMaisMemory(root, memory, config) {
 
     if (toArchive.size < 1) return { compacted: false };
 
-    let longTermMemory = loadMemory(root, config.longTermPath);
-    if (!longTermMemory || !longTermMemory.archive) {
-        longTermMemory = {
-            archive: {
-                version: '1.0',
-                description: 'Archived maisMemory patterns (oldest first, no limit)',
-                total_compactions: 0,
-                entries: []
-            }
-        };
-    }
+    const longTermMemory = loadMaisArchive(root, config);
 
     const timestamp = generateTimestamp();
     for (const candidate of candidates) {
@@ -485,7 +353,7 @@ module.exports = {
     compactMaisMemory,
     compactMemory,
     compactFrameworkMemory,
-    checkTimeBasedCompaction,
-    generateExpandedSummary,
-    generateFrameworkSummary
+    loadFrameworkArchive,
+    loadMaisArchive,
+    generateExpandedSummary
 };

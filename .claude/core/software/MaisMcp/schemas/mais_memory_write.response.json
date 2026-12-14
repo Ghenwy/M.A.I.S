@@ -4,6 +4,7 @@
   "required": ["success", "entry_id", "tier"],
   "properties": {
     "success": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["written", "duplicate"] },
     "entry_id": { "type": "string" },
     "tier": { "type": "string" },
     "took_ms": { "type": "number" }

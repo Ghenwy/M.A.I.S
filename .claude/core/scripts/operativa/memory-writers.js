@@ -13,7 +13,6 @@
 const {
     CONFIG,
     generateTimestamp,
-    sha256,
     generateContentHash,
     generateEntryHash,
     generateLogId,
@@ -27,9 +26,9 @@ const {
     loadTemplate,
     loadMemory,
     saveMemory,
-    // NEW v2.3.0 - Quality gates
-    validateEntryQuality,
-    deduplicateEntries,
+    validateLesson,
+    lessonKey,
+    entryLessonKey,
 } = require('./memory-utils');
 
 const { listMaisPatterns } = require('../shared/memory-normalizers');
@@ -38,7 +37,8 @@ const {
     compactMemory,
     compactFrameworkMemory,
     compactMaisMemory,
-    checkTimeBasedCompaction
+    loadFrameworkArchive,
+    loadMaisArchive
 } = require('./memory-compaction');
 
 // ============================================================================
@@ -165,28 +165,26 @@ function buildFrameworkEvidenceObj(evidence, timestamp) {
     };
 }
 
-function checkFrameworkDuplicate(memory, details) {
-    const detailsHash = sha256(sanitizeField(details));
-    return memory.knowledge_base.entries.some(e => sha256(sanitizeField(e.details || '')) === detailsHash);
+/**
+ * @owner mais_ops_docs_one
+ * The live or archived entry that already holds this lesson (same trigger and rule), or undefined.
+ */
+function findLesson(entries, key) {
+    return entries.find(entry => entryLessonKey(entry) === key);
 }
 
 /**
  * @owner mais_ops_docs_one
- * Write entry to frameworkMemory (knowledge base)
- * v2.4.0 - Now supports structured data with WHY/HOW/CONTEXT
+ * Write entry to frameworkMemory (knowledge base).
+ * The lesson is trigger + decision_rule; details is optional context.
  */
-function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, structuredData = null) {
+function writeFrameworkMemory(root, details, trigger, decisionRule, evidence) {
     const config = CONFIG.memoryTypes.framework;
 
-    // QUALITY GATE v2.4.0 - Reject low-value entries, require structure
-    const qualityCheck = validateEntryQuality(details);
-    if (!qualityCheck.valid) {
-
-        return { success: true, rejected: true, reason: qualityCheck.reason };
+    const gate = validateLesson(trigger, decisionRule, details);
+    if (!gate.valid) {
+        return { success: true, rejected: true, reason: gate.reason };
     }
-
-    // Use truncated version if needed
-    const finalDetails = qualityCheck.truncated || details;
 
     const template = loadTemplate(root, config.templatePath);
 
@@ -200,62 +198,38 @@ function writeFrameworkMemory(root, details, trigger, decisionRule, evidence, st
     if (!memory.knowledge_base) memory.knowledge_base = { version: '1.0', entries: [] };
     if (!memory.knowledge_base.entries) memory.knowledge_base.entries = [];
 
+    const archivedEntries = loadFrameworkArchive(root, config).knowledge_base.entries;
+    const knownEntries = memory.knowledge_base.entries.concat(archivedEntries);
+    const key = lessonKey(trigger, decisionRule);
+    const existing = findLesson(knownEntries, key);
+    if (existing) {
+        return { success: true, duplicate: true, entry_id: existing.id };
+    }
+
     const timestamp = generateTimestamp();
-    const entryId = nextEntryId(config.idPrefix, memory.knowledge_base.entries);
+    // Archived entries keep their ID, so a new one must not reuse it
+    const entryId = nextEntryId(config.idPrefix, knownEntries);
     const evidenceObj = buildFrameworkEvidenceObj(evidence, timestamp);
 
-    // v2.4.0 - Build structured entry with WHY/HOW/CONTEXT when available
     const entry = {
         id: entryId,
         timestamp,
-        details: sanitizeField(finalDetails),
+        details: sanitizeField(gate.details),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
         evidence: evidenceObj
     };
-
-    // v2.4.0 - Add structured data if provided (from session analysis)
-    if (structuredData) {
-        entry.structured = {
-            decision: structuredData.decision || null,
-            reason: structuredData.reason || null,
-            context: structuredData.context || null,
-            structure_score: qualityCheck.structure_score || 0,
-            structure_types: qualityCheck.structured || {}
-        };
-        // Log structured capture
-
-    } else if (qualityCheck.structured && Object.keys(qualityCheck.structured).length > 0) {
-        // v2.4.0 - Add structure metadata even without explicit structuredData
-        entry.structured = {
-            structure_score: qualityCheck.structure_score,
-            structure_types: qualityCheck.structured
-        };
-    }
-
-    // Enhanced duplicate check
-    const dupCheck = deduplicateEntries(memory.knowledge_base.entries, entry);
-    if (dupCheck.isDuplicate || checkFrameworkDuplicate(memory, finalDetails)) {
-
-        return { success: true, duplicate: true };
-    }
 
     memory.knowledge_base.entries.push(entry);
 
     let compactResult = null;
     if (memory.knowledge_base.entries.length >= CONFIG.maxEntries) {
         compactResult = compactFrameworkMemory(root, memory, config);
-    } else {
-        const timeCheck = checkTimeBasedCompaction(memory, config);
-        if (timeCheck.compacted) {
-
-            compactResult = compactFrameworkMemory(root, memory, config);
-        }
     }
 
     saveMemory(root, config.memoryPath, memory);
 
-    return { success: true, entry_id: entryId, compaction: compactResult, structured: !!structuredData };
+    return { success: true, entry_id: entryId, compaction: compactResult };
 }
 
 // ============================================================================
@@ -357,6 +331,11 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
         return { success: false, reason: 'invalid_pattern_type' };
     }
 
+    const gate = validateLesson(trigger, decisionRule, details);
+    if (!gate.valid) {
+        return { success: true, rejected: true, reason: gate.reason };
+    }
+
     let memory = loadMemory(root, config.memoryPath);
     if (!memory) {
         memory = template ? JSON.parse(JSON.stringify(template)) : {
@@ -378,10 +357,15 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const targetArray = memory.behaviors.sections[targetSection][patternType];
     // IDs are unique across sections, not per section
     const allPatterns = listMaisPatterns(memory);
+    const livePatterns = allPatterns.positive.concat(allPatterns.negative);
+    const archivedPatterns = loadMaisArchive(root, config).archive.entries;
+    const key = lessonKey(trigger, decisionRule);
+    const existing = findLesson(livePatterns.concat(archivedPatterns), key);
+    if (existing) {
+        return { success: true, duplicate: true, pattern_id: existing.id };
+    }
     const samePrefixPatterns = patternType === 'positive' ? allPatterns.positive : allPatterns.negative;
     // Archived patterns keep their ID, so a new one must not reuse it
-    const longTermMemory = loadMemory(root, config.longTermPath);
-    const archivedPatterns = longTermMemory?.archive?.entries || [];
     const knownPatterns = samePrefixPatterns.concat(archivedPatterns);
     const entryId = nextEntryId(prefix, knownPatterns);
 
@@ -400,121 +384,18 @@ function writeMaisMemory(root, patternType, details, trigger, decisionRule, evid
     const pattern = {
         id: entryId,
         timestamp,
-        details: sanitizeField(details),
+        details: sanitizeField(gate.details),
         trigger: sanitizeField(trigger),
         decision_rule: sanitizeField(decisionRule),
         evidence: evidenceObj
     };
-
-    const detailsHash = sha256(sanitizeField(details));
-    const isDuplicate = targetArray.some(p => sha256(p.details || p.pattern || '') === detailsHash);
-
-    if (isDuplicate) {
-
-        return { success: true, duplicate: true };
-    }
 
     targetArray.push(pattern);
     saveMemory(root, config.memoryPath, memory);
 
     const compactResult = compactMaisMemory(root, memory, config);
 
-
     return { success: true, pattern_id: entryId, pattern_type: patternType, section: targetSection, compaction: compactResult };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Batch write multiple findings from session analysis
- * Processes categorized findings and writes to appropriate memory types
- *
- * @param {string} root - Framework root path
- * @param {object} categorizedFindings - { knowledge: [], positive: [], negative: [] }
- * @param {object} meta - Session metadata
- */
-function writeBatchFromAnalysis(root, categorizedFindings, meta = {}) {
-    const results = {
-        frameworkMemory: [],
-        maisMemory_positive: [],
-        maisMemory_negative: [],
-        errors: []
-    };
-
-    // Write knowledge findings to frameworkMemory
-    for (const finding of categorizedFindings.knowledge || []) {
-        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
-            const result = writeFrameworkMemory(
-                root,
-                finding.content_preview,
-                finding.heuristic,
-                `When ${finding.category} detected, consider this pattern`,
-                {
-                    source_file: meta.source_file,
-                    line: finding.line,
-                    column: finding.column_start,
-                    session_id: meta.session_id
-                }
-            );
-            if (result.success) {
-                results.frameworkMemory.push(result.entry_id);
-            }
-        }
-    }
-
-    // Write positive patterns to maisMemory
-    for (const finding of categorizedFindings.positive || []) {
-        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
-            const result = writeMaisMemory(
-                root,
-                'positive',
-                finding.content_preview,
-                finding.heuristic,
-                `${finding.category} indicates successful approach`,
-                {
-                    source_file: meta.source_file,
-                    line: finding.line,
-                    column: finding.column_start,
-                    session_id: meta.session_id,
-                    heuristic: finding.heuristic,
-                    confidence: finding.confidence
-                }
-            );
-            if (result.success) {
-                results.maisMemory_positive.push(result.pattern_id);
-            }
-        }
-    }
-
-    // Write negative patterns to maisMemory
-    for (const finding of categorizedFindings.negative || []) {
-        if (finding.confidence >= CONFIG.minAnalysisConfidence) {
-            const result = writeMaisMemory(
-                root,
-                'negative',
-                finding.content_preview,
-                finding.heuristic,
-                `Avoid ${finding.category} - indicates problematic approach`,
-                {
-                    source_file: meta.source_file,
-                    line: finding.line,
-                    column: finding.column_start,
-                    session_id: meta.session_id,
-                    heuristic: finding.heuristic,
-                    confidence: finding.confidence
-                }
-            );
-            if (result.success) {
-                results.maisMemory_negative.push(result.pattern_id);
-            }
-        }
-    }
-
-
-
-
-
-
-    return results;
 }
 
 // ============================================================================
@@ -525,6 +406,5 @@ module.exports = {
     writeAgentMemory,
     writeFrameworkMemory,
     categorizeMaisEntry,
-    writeMaisMemory,
-    writeBatchFromAnalysis
+    writeMaisMemory
 };

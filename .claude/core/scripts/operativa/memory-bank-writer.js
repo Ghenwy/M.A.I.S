@@ -33,7 +33,6 @@ const {
     getFrameworkRoot,
     checkMissingRefs,
     generateEntryId,
-    generateCompactId,
     loadTemplate,
     loadMemory,
     saveMemory
@@ -43,17 +42,13 @@ const logger = require('../../utils/logger');
 const {
     compactMemory,
     compactFrameworkMemory,
-    checkTimeBasedCompaction,
-    generateExpandedSummary,
-    generateFrameworkSummary
+    generateExpandedSummary
 } = require('./memory-compaction');
 
 const {
     writeAgentMemory,
     writeFrameworkMemory,
-    categorizeMaisEntry,
-    writeMaisMemory,
-    writeBatchFromAnalysis
+    writeMaisMemory
 } = require('./memory-writers');
 
 // ============================================================================
@@ -86,14 +81,18 @@ Modes:
                 Positionals: "" <trigger> <decision_rule> "" <details>
                 Optional: --section identity|framework|technical|language|legacy
 
+  The lesson is <trigger> (when it applies, 3+ chars) and <decision_rule>
+  (what to do, 15+ chars). <details> is optional context, cut to 200 chars.
+  The same trigger and rule already stored, live or archived, is a duplicate.
+
 Output:
   One JSON line on stdout: {"status":"written|duplicate|rejected|error", ...}
   Exit 0 for written and duplicate. Exit 1 for rejected (quality gate) and error.
 
 Examples:
-  node memory-bank-writer.js "mais_styles_one" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
-  node memory-bank-writer.js --framework "" "decision" "use react hooks" "" "Decided to use React hooks for state"
-  node memory-bank-writer.js --mais --type positive "" "user approval" "user said perfect" "" "User approved the solution"
+  node memory-bank-writer.js "mais_styles" "ui/audit" "status:ok,a11y:95" "ui-report.yaml" "Accessibility audit passed"
+  node memory-bank-writer.js --framework "" "state in React components" "Use hooks for component state, not classes" "" "Decided while porting the dashboard"
+  node memory-bank-writer.js --mais --type negative "" "logging in core scripts" "Never use console.log in core; use the pino logger" "" "User correction"
 `);
 }
 
@@ -153,10 +152,10 @@ function buildCliOutcome(mode, result) {
     if (result.rejected) {
         return { exitCode: 1, payload: { status: 'rejected', mode, target, reason: result.reason } };
     }
-    if (result.duplicate) {
-        return { exitCode: 0, payload: { status: 'duplicate', mode, target } };
-    }
     const entryId = result.entry_id || result.pattern_id;
+    if (result.duplicate) {
+        return { exitCode: 0, payload: { status: 'duplicate', mode, target, entry_id: entryId } };
+    }
     const payload = { status: 'written', mode, target, entry_id: entryId };
     if (result.section) payload.section = result.section;
     if (result.compaction?.compacted) payload.compaction = result.compaction;
@@ -203,15 +202,11 @@ module.exports = {
     writeAgentMemory,
     writeFrameworkMemory,
     writeMaisMemory,
-    writeBatchFromAnalysis,
     compactMemory,
     compactFrameworkMemory,
-    checkTimeBasedCompaction,
     generateExpandedSummary,
-    generateFrameworkSummary,
     generateTimestamp,
     generateEntryId,
-    generateCompactId,
     normalizeScope,
     sanitizeField,
     loadMemory,

@@ -9,7 +9,7 @@ Runtime operational scripts for the MAIS+ Framework memory system.
 Writes entries to the three-tier memory system using templates.
 
 **Status:**
-- `agentMemory`: **OPERATIONAL** (with FIFO compaction)
+- `agentMemory`: **OPERATIONAL** (activity log, compacted)
 - `frameworkMemory`: **OPERATIONAL** (knowledge base)
 - `maisMemory`: **OPERATIONAL** (behavior patterns)
 
@@ -22,13 +22,13 @@ node .claude/core/scripts/operativa/memory-bank-writer.js <agent> <scope> <metri
 node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "<trigger>" "<decision_rule>" "<refs>" "<details>"
 
 # MAIS Memory (behavior patterns)
-node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<pattern>" "<refs>" "<details>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<decision_rule>" "<refs>" "<details>"
 ```
 
 **Parameters:**
 | Param | Description | Example |
 |-------|-------------|---------|
-| agent | Agent identifier | `mais_styles_one` |
+| agent | Agent identifier | `mais_styles` |
 | scope | Context path | `ui/audit` |
 | metrics | Key:value pairs | `status:ok,severity:info` |
 | refs | Artifact paths | `report.yaml,evidence.json` |
@@ -76,69 +76,39 @@ JSON file with categorized findings:
 
 ---
 
-## FIFO Compaction System
+## Compaction
 
-When `agentMemory.json` reaches **100 entries**, automatic compaction triggers.
+Each tier keeps a short live file and a long-term archive (`*LD.json`). Nothing is summarised away:
+the TF-IDF search (`context/tfidf-search.js`) and `mais_memory_search` read both, and mark archived
+results with `archived`.
 
-### Separation Rule
-| File | Contains | NEVER Contains |
-|------|----------|----------------|
-| `agentMemory.json` | `MB-XXXXXX` only | `CMPCT-MB-XXXXXX` |
-| `agentMemoryLD.json` | `CMPCT-MB-XXXXXX` only | `MB-XXXXXX` |
+| Tier | Trigger | What moves to the archive |
+|------|---------|---------------------------|
+| `agentMemory.json` | 30 entries | oldest 60% as one `CMPCT-MB-NNNNNN` batch summary in `agentMemoryLD.json` (activity log, not lessons) |
+| `frameworkMemory.json` | 30 entries | oldest 60% as whole entries (same `K-` id, plus `archived_at`) in `frameworkMemoryLD.json` |
+| `maisMemory.json` | 60 patterns | oldest patterns outside `identity` and `language`, whole, in `maisMemoryLD.json` |
 
-### Process
-```
-agentMemory.json (ST)              agentMemoryLD.json (LT)
-     |                                      |
-     +-- entries >= 100                     |
-     |                                      |
-     +-- Move 75% oldest ----------> CMPCT-MB-XXXXXX batch
-     |    (75 MB-XXXXXX)             (summary ONLY, no original_entries)
-     |                                      |
-     +-- Keep 25% newest                    |
-     |    (25 MB-XXXXXX)                    |
-     |                                      |
-     v                                      v
-   Clean ST                              LT Archive
-```
+Batch ids grow (`CMPCT-MB-000001`, `000002`, ...). Live and archived `K-`/`P-`/`N-` ids never collide.
+Older archives may still hold `CMPCT-K-` summaries from before 2026-12; they stay searchable.
 
-### File Structure
+## Lessons and duplicates
 
-**agentMemory.json (Short-Term)**
-```json
-{
-    "memory_bank": {
-        "entries": [
-            { "id": "MB-000025", ... },
-            { "id": "MB-000026", ... }
-        ]
-    }
-}
-```
+A framework or mais entry is a lesson: `trigger` (when it applies, 3+ characters) and `decision_rule`
+(what to do, 15+ characters, not equal to the trigger). `details` is optional context, cut to 200
+characters. The writer rejects a lesson without both (exit 1, `status: rejected`).
 
-**agentMemoryLD.json (Long-Term)**
-```json
-{
-    "memory_bank": {
-        "total_compactions": 3,
-        "entries": [
-            {
-                "id": "CMPCT-MB-000001",
-                "timestamp": "...",
-                "notes": "BATCH SUMMARY: 75 entries (date1 to date2)...",
-                "is_compacted": true
-            }
-        ]
-    }
-}
-```
+Two lessons are the same when trigger and rule match after lowercasing, collapsing spaces and dropping
+trailing punctuation. A repeat, live or archived, returns `status: duplicate` with the id that holds it.
 
 ### Configuration
 ```javascript
-// In memory-bank-writer.js
-maxEntries: 100,              // Trigger threshold
-compactRatio: 0.75,           // Compact 75% of oldest
-minAnalysisConfidence: 0.7    // Min confidence for batch writes
+// In memory-utils.js (CONFIG)
+maxEntries: 30,               // agent and framework: compact when reached
+compactRatio: 0.6,            // move the oldest 60% to the *LD.json archive
+maisMaxPatterns: 60,          // maisMemory: archive the oldest past this
+minTriggerLength: 3,          // a lesson needs a trigger (when)...
+minRuleLength: 15,            // ...and a rule (what to do)
+maxDetailsLength: 200         // optional context, cut to this length
 ```
 
 ---
@@ -146,25 +116,14 @@ minAnalysisConfidence: 0.7    // Min confidence for batch writes
 ## Memory Types
 
 ### agentMemory (MB-XXXXXX)
-Execution logs with metrics, refs, and notes.
-- **Operational**: Yes
-- **FIFO**: Yes (100 max)
-- **ST file**: Only MB-XXXXXX
-- **Hook**: SubagentStop
+Activity log: agent, scope, metrics, refs and notes. 30 live entries, older ones archived as batches.
 
 ### frameworkMemory (K-XXXXXX)
-Knowledge base entries with triggers and decision rules.
-- **Operational**: Yes
-- **FIFO**: Yes (100 max, compacts to frameworkMemoryLD.json)
-- **Source**: Session analysis + manual
-- **Hook**: TaskCompleted
+Project knowledge as lessons (trigger + decision_rule). 30 live entries, older ones archived whole.
 
 ### maisMemory (P-XXXXXX / N-XXXXXX)
-Behavioral patterns (positive/negative) for learning.
-- **Operational**: Yes
-- **FIFO**: No (unlimited)
-- **Source**: Session analysis
-- **Hook**: TaskCompleted
+Behaviour lessons: P for what worked, N for a mistake to avoid, grouped in sections
+(identity, framework, technical, language, legacy). 60 live patterns, older ones archived whole.
 
 ---
 

@@ -116,7 +116,7 @@ function longDetails(label) {
       'positive',
       'Decision: always run the narwhalsync step first because later steps read its output in this project.',
       'starting a sync',
-      'Run it first',
+      'Run the sync step first',
       {},
       'technical'
     );
@@ -133,7 +133,7 @@ function longDetails(label) {
   const root = makeRoot();
   try {
     seedOtherTiers(root);
-    memoryWriters.writeMaisMemory(root, 'negative', longDetails('skipping the pangolinstep check'), 'old index', 'rebuild it', {}, 'technical');
+    memoryWriters.writeMaisMemory(root, 'negative', longDetails('skipping the pangolinstep check'), 'old index', 'rebuild the stale index', {}, 'technical');
     const indexPath = path.join(root, '.claude', 'Framework', 'cache', 'tfidf-index.json');
     fs.mkdirSync(path.dirname(indexPath), { recursive: true });
     const oldIndex = {
@@ -193,7 +193,7 @@ function longDetails(label) {
   try {
     memoryWriters.writeAgentMemory(root, 'reader-test', 'testing', 'status=ok', '', 'Decision: reader test entry kept long enough to pass the gate because short notes are rejected in this project.');
     memoryWriters.writeFrameworkMemory(root, longDetails('framework entry'), 'reader test', 'count through the normalizers', {});
-    memoryWriters.writeMaisMemory(root, 'positive', longDetails('mais entry'), 'reader test', 'count patterns', {}, 'technical');
+    memoryWriters.writeMaisMemory(root, 'positive', longDetails('mais entry'), 'reader test', 'count the stored patterns', {}, 'technical');
 
     const check = runCli(root, CHECK_CLI, ['--json']);
     const report = JSON.parse(check.stdout);
@@ -215,12 +215,12 @@ function longDetails(label) {
   const root = makeRoot();
   try {
     const limit = memoryUtils.CONFIG.maisMaxPatterns;
-    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('identity pattern'), 'identity', 'keep forever', {}, 'identity');
-    const earlyPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('early technical pattern'), 'early', 'archived first', {}, 'technical');
+    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('identity pattern'), 'identity', 'keep this identity forever', {}, 'identity');
+    const earlyPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('early technical pattern'), 'early', 'this one is archived first', {}, 'technical');
     const total = limit + 1;
     let compactions = 0;
     for (let index = 1; index <= total; index += 1) {
-      const result = memoryWriters.writeMaisMemory(root, 'negative', longDetails(`technical pattern number ${index}`), `trigger-${index}`, `rule-${index}`, {}, 'technical');
+      const result = memoryWriters.writeMaisMemory(root, 'negative', longDetails(`technical pattern number ${index}`), `trigger-${index}`, `technical rule number ${index}`, {}, 'technical');
       if (result.compaction && result.compaction.compacted) compactions += 1;
     }
     assert(compactions === 1, 'maisMemory compacts once when it passes the limit');
@@ -236,15 +236,15 @@ function longDetails(label) {
     const archived = archive.archive.entries;
     assert(archived.length + liveCount === total + 2, 'no pattern is lost between maisMemory and its archive');
     const oldest = archived.find((entry) => entry.trigger === 'trigger-1');
-    assert(Boolean(oldest) && oldest.section === 'technical' && oldest.pattern_type === 'negative' && oldest.decision_rule === 'rule-1',
+    assert(Boolean(oldest) && oldest.section === 'technical' && oldest.pattern_type === 'negative' && oldest.decision_rule === 'technical rule number 1',
       'archived patterns keep their full content and origin');
 
-    const next = memoryWriters.writeMaisMemory(root, 'negative', longDetails('pattern written after compaction'), 'after', 'after', {}, 'technical');
+    const next = memoryWriters.writeMaisMemory(root, 'negative', longDetails('pattern written after compaction'), 'after', 'written after compaction', {}, 'technical');
     const archivedIds = archived.map((entry) => entry.id);
     assert(!archivedIds.includes(next.pattern_id), 'ids issued after compaction do not reuse archived ids');
 
     assert(archivedIds.includes(earlyPositive.pattern_id), 'the only non-protected positive pattern is archived');
-    const nextPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('positive written after its peers were archived'), 'after-positive', 'after', {}, 'technical');
+    const nextPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('positive written after its peers were archived'), 'after-positive', 'positive written after compaction', {}, 'technical');
     assert(nextPositive.success === true && !archivedIds.includes(nextPositive.pattern_id),
       'a new id does not reuse an archived id when no live pattern of that type outranks it');
   } catch (error) {
@@ -291,6 +291,31 @@ function longDetails(label) {
       'analyzer treats accented words as whole words');
   } catch (error) {
     assert(false, `session analyzer tests threw: ${error.message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Archived lessons stay searchable
+// ---------------------------------------------------------------------------
+
+{
+  const root = makeRoot();
+  try {
+    seedOtherTiers(root);
+    const first = memoryWriters.writeFrameworkMemory(root, '', 'quokkaledger migrations', 'run the quokkaledger migration twice', {});
+    for (let index = 1; index <= memoryUtils.CONFIG.maxEntries; index += 1) {
+      memoryWriters.writeFrameworkMemory(root, '', `filler trigger ${index}`, `filler rule number ${index} for compaction`, {});
+    }
+    const live = memoryUtils.loadMemory(root, '.claude/Memory/frameworkMemory.json').knowledge_base.entries;
+    assert(!live.some((entry) => entry.id === first.entry_id), 'the first lesson was moved to the archive');
+
+    const found = runCli(root, SEARCH_CLI, ['quokkaledger', '--type=framework']);
+    assert(found.stdout.includes(first.entry_id), 'search finds a lesson that compaction archived');
+    assert(found.stdout.includes('archived'), 'search marks an archived lesson as archived');
+  } catch (error) {
+    assert(false, `archive search tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
   }
 }
 
