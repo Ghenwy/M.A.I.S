@@ -45,7 +45,7 @@ node .claude/core/scripts/hardening/gate-runner.js --scope <PoC|MVP|MVP+|Product
 | Trabajo mixto | ATDD outside + TDD inside | |
 | Usuario especifica otra | Respetar siempre | override total |
 
-Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Architecture solo si ADR-004:
+Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Architecture solo si se da alguno de estos casos:
 5+ use cases orquestados, 10+ entidades con reglas complejas, o capa de adaptadores cross-cutting explicitamente necesaria.
 
 ---
