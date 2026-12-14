@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-14T06:55:50.559Z",
-  "checksum": "ab1b06b15b57e718e609ed05bfd3194ed8b146666d93aa4cd4bfa04c3d3a4764",
+  "generated_at": "2026-12-14T07:19:56.030Z",
+  "checksum": "352e3faa1ef62710abda4d92da9f98b1476fb79edf702ead712f83a0f6021561",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-14T06:55:50.551Z",
+    "updated_at": "2026-12-14T07:19:56.024Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -329,7 +329,7 @@
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
@@ -1739,7 +1739,7 @@
           ".claude/core/scripts/hardening/policy-evaluators.js",
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/hardening/policy-engine.js",

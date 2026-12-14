@@ -194,10 +194,6 @@
       "path": ".claude/commands/mais_start.md"
     },
     {
-      "name": "mais_change",
-      "path": ".claude/commands/mais_change.md"
-    },
-    {
       "name": "mais_webOS",
       "path": ".claude/commands/mais_webOS.md"
     },

@@ -405,6 +405,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Two dangling references: `rules/develop_basics.md` cited "ADR-004 triggers" for choosing Clean
+  Architecture, but ADR-004 is about repository topology (the triggers are listed in the rule
+  itself), and `core/index/context_tree.json` still listed the command `mais_change`, which has
+  no file.
 - `mais_rag_query` (MaisMcp) found nothing in any generated index: it read `entries[].path` while
   the generator writes `children[].location`. It reads the generated shape now (and still accepts
   the old one), and resolves registry and index paths from the project root.
