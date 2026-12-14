@@ -193,37 +193,39 @@ function longDetails(label) {
       hook_event_name: 'SubagentStop',
       session_id: 'hook-test',
       agent_id: 'agent-123',
-      agent_type: 'mais_back_one',
+      agent_type: 'mais_backend',
       last_assistant_message: 'Added the health endpoint and its test.\nTwo files changed and the suite passes.'
     };
     const stop = runHook(root, NOTIFICATION_HOOK, ['subagent-stop'], stopData);
     assert(stop.exitCode === 0, 'SubagentStop hook exits 0');
     const memory = memoryUtils.loadMemory(root, '.claude/Memory/agentMemory.json');
     const entries = normalizers.listAgentMemoryEntries(memory);
-    const entry = entries.find((candidate) => candidate.agent_id === 'agent-123');
+    const entry = entries.find((candidate) => candidate.metrics.agent_id === 'agent-123');
     assert(Boolean(entry), 'SubagentStop writes one agentMemory entry');
-    assert(Boolean(entry) && entry.scope === 'Added the health endpoint and its test.', 'the entry scope is the first line of the closing message');
+    assert(Boolean(entry) && /^MB-\d{6}$/.test(entry.id), 'the entry gets an MB- id from the shared writer');
+    assert(Boolean(entry) && entry.agent === 'mais_backend', 'the entry keeps the agent type as the agent name');
+    assert(Boolean(entry) && entry.scope === 'added-the-health-endpoint-and-its-test.', 'the entry scope is the first line of the closing message');
     assert(Boolean(entry) && entry.notes.includes('Two files changed'), 'the entry notes keep the closing message');
     assert(Boolean(entry) && entry.metrics.duration_sec === undefined, 'the entry does not invent a duration');
+
+    const again = runHook(root, NOTIFICATION_HOOK, ['subagent-stop'], stopData);
+    const afterRepeat = normalizers.listAgentMemoryEntries(memoryUtils.loadMemory(root, '.claude/Memory/agentMemory.json'));
+    assert(again.exitCode === 0 && afterRepeat.length === entries.length, 'a repeated SubagentStop for the same agent is not stored twice');
+    assert(again.stdout.trim() === '', 'the SubagentStop hook writes nothing to stdout');
+
+    for (let index = 0; index < 40; index += 1) {
+      runHook(root, NOTIFICATION_HOOK, ['subagent-stop'], { ...stopData, agent_id: `agent-bulk-${index}` });
+    }
+    const bulk = normalizers.listAgentMemoryEntries(memoryUtils.loadMemory(root, '.claude/Memory/agentMemory.json'));
+    const archive = memoryUtils.loadMemory(root, '.claude/Memory/agentMemoryLD.json');
+    assert(bulk.length < memoryUtils.CONFIG.maxEntries && Boolean(archive), 'SubagentStop entries are compacted into the archive like any other');
+
+    const taskData = { hook_event_name: 'TaskCompleted', task_subject: 'Ship it', task_description: 'Decision: always run the suite because it catches regressions in this project.' };
+    runHook(root, NOTIFICATION_HOOK, ['task-completed'], taskData);
+    const knowledge = memoryUtils.loadMemory(root, '.claude/Memory/frameworkMemory.json');
+    assert(knowledge === null, 'TaskCompleted writes nothing to frameworkMemory');
   } catch (error) {
     assert(false, `subagent-stop tests threw: ${error.message}`);
-  } finally {
-    removeRoot(root);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// PreCompact: stdout becomes compaction instructions, so the hook prints nothing
-// ---------------------------------------------------------------------------
-
-{
-  const root = makeRoot();
-  try {
-    const extractor = path.join(SCRIPTS_DIR, 'learning', 'pattern-extractor.js');
-    const preCompact = runHook(root, extractor, ['--from-session'], { hook_event_name: 'PreCompact', trigger: 'auto' });
-    assert(preCompact.stdout.trim() === '', 'the PreCompact hook writes nothing to stdout');
-  } catch (error) {
-    assert(false, `precompact tests threw: ${error.message}`);
   } finally {
     removeRoot(root);
   }

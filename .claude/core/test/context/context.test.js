@@ -3,7 +3,7 @@
  * MAIS+ Framework - Context Scripts Test Suite
  *
  * Tests para RESEARCH-04 implementations:
- * - C2: Incremental Memory Updates (incremental-updater.js)
+ * - mws.js integration and the TF-IDF memory search (tfidf-search.js)
  *
  * @created 2026-02-17
  * @author Montse MAIS+ Agent
@@ -65,108 +65,6 @@ function parseJSON(str) {
   } catch {
     return null;
   }
-}
-
-// ============================================
-// TEST SUITE 2: Incremental Updater (C2)
-// ============================================
-
-
-const incrementalPath = path.join(SCRIPTS_DIR, 'memory/incremental-updater.js');
-
-// TEST 2.1: Updater exists
-
-if (fs.existsSync(incrementalPath)) {
-  pass('incremental-updater.js exists at core/scripts/memory/');
-} else {
-  fail('incremental-updater.js not found');
-}
-
-// TEST 2.2: Updater status mode
-
-const statusResult = runScript(incrementalPath, 'status');
-if (statusResult.success && statusResult.output.includes('INCREMENTAL MEMORY STATUS')) {
-  pass('status command shows pending deltas');
-} else {
-  fail(`status failed: ${statusResult.error || statusResult.output}`);
-}
-
-// TEST 2.3: Append and compact cycle
-
-
-// First, check current pending count
-const beforeStatus = runScript(incrementalPath, 'status');
-const beforePending = (beforeStatus.output.match(/Pending deltas: (\d+)/) || [0, 0])[1];
-info(`  Pending before: ${beforePending}`);
-const deltaFile = path.join(CACHE_DIR, 'memory-deltas.jsonl');
-const agentMemoryPath = path.join(PROJECT_ROOT, '.claude/Memory/agentMemory.json');
-const originalDeltaContent = fs.existsSync(deltaFile) ? fs.readFileSync(deltaFile, 'utf8') : null;
-const originalAgentMemory = fs.readFileSync(agentMemoryPath, 'utf8');
-
-if (!fs.existsSync(CACHE_DIR)) {
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
-}
-fs.writeFileSync(deltaFile, '', 'utf8');
-
-// Create temp file with test entry (avoids shell escaping issues)
-const testEntry = {
-  id: 'TEST-COMPRESS-' + Date.now(),
-  timestamp: new Date().toISOString(),
-  agent: 'context.test',
-  scope: 'test',
-  metrics: { status: 'ok' },
-  notes: 'Test entry from context test suite'
-};
-const tempEntryFile = path.join(TEMP_DIR, 'test-entry.json');
-fs.writeFileSync(tempEntryFile, JSON.stringify(testEntry));
-
-// Read and pass to append command
-const entryJson = JSON.stringify(testEntry);
-// Use double quotes for shell and escape internal quotes
-try {
-  const appendResult = runScript(incrementalPath, `append agent "${entryJson.replace(/"/g, '\\"')}"`);
-
-  if (appendResult.success) {
-    const appendData = parseJSON(appendResult.output);
-    if (appendData && appendData.success && appendData.delta_written) {
-      pass('append command writes delta');
-      info(`  Pending after append: ${appendData.pending}`);
-
-      const compactResult = runScript(incrementalPath, 'compact --force');
-      const compactData = parseJSON(compactResult.output);
-
-      if (compactData && compactData.success && compactData.compacted > 0) {
-        pass('compact --force merges deltas into main memory');
-        info(`  Compacted: ${compactData.compacted} entries`);
-      } else {
-        fail(`compact failed: ${compactResult.output}`);
-      }
-    } else if (appendResult.output.includes('delta_written')) {
-      pass('append command writes delta (parsing warning)');
-      runScript(incrementalPath, 'compact --force');
-    } else {
-      fail(`append failed: ${appendResult.output}`);
-    }
-  } else {
-    fail(`append command failed: ${appendResult.error}`);
-  }
-} finally {
-  fs.writeFileSync(agentMemoryPath, originalAgentMemory, 'utf8');
-  if (originalDeltaContent === null) {
-    if (fs.existsSync(deltaFile)) {
-      fs.unlinkSync(deltaFile);
-    }
-  } else {
-    fs.writeFileSync(deltaFile, originalDeltaContent, 'utf8');
-  }
-}
-
-// TEST 2.4: Delta file location
-
-if (fs.existsSync(deltaFile)) {
-  pass('Delta file created at Framework/cache/memory-deltas.jsonl');
-} else {
-  pass('Delta file will be created on first append');
 }
 
 // ============================================

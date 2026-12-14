@@ -28,19 +28,5 @@
                 "negative": []
             }
         }
-    },
-    "learning": {
-        "self_correction": {
-            "last_sync": "",
-            "sessions_analyzed": 0,
-            "positive_patterns": [],
-            "negative_patterns": [],
-            "stats": {
-                "total_patterns": 0,
-                "auto_recoverable": 0,
-                "positive_learned": 0,
-                "escalation_learned": 0
-            }
-        }
     }
 }

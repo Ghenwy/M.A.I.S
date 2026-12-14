@@ -478,6 +478,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `status: written|duplicate`. Its tests write to a temporary `FRAMEWORK_ROOT`, not the project
   memory.
 - The memory digest injected at session start shows each lesson as `trigger -> rule`.
+- `SubagentStop` logs finished subagents through the shared memory writer: `MB-` ids in sequence
+  instead of `MB-<base36>`, the agent type as the agent name, and compaction to the archive instead
+  of cutting the file at 100 entries. A repeated stop for the same agent is skipped.
+- `/mais_start` removed nothing when reconciling hooks, so installs kept retired hooks forever,
+  including the old prompt hooks that told every subagent to read the raw memory files. It now
+  drops prompt hooks from older templates and framework hooks whose script no longer exists; hooks
+  the user wrote are kept.
+- `violation-logger.js` writes rule violations as negative lessons through the shared writer
+  (it wrote `maisMemory.json` directly, past the pattern cap), stores each one once, and
+  `--dry-run` no longer writes (the flag was never read).
 - `cleancode-gate.js`, `rules-drift-detector.js` and `frontmatter-validator.js` no longer cut their
   JSON at 65,536 bytes when stdout is a pipe. They called `process.exit()` right after writing, which
   dropped whatever the pipe had not taken yet; the full `--all` report was 2 KB away from that limit.
@@ -701,6 +711,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Four memory writers whose output nothing read: `incremental-updater.js` (its `append` was never
+  called, so the `SessionEnd` compact merged nothing) and `mws.js --compact`; the `executor_memory`
+  loop (`pattern-extractor.js` on `PreCompact`, which exited 1 on a fresh install, `memory-sync.js`,
+  `.claude/hooks/post-execution.js` and the `executor-memory.v1` schema; nothing read
+  `failure_patterns` or `maisMemory.learning`); `learning-prd-engine.js`, which kept its own
+  `Knowledge` list; and the `TaskCompleted`/`SubagentStop` auto-capture (`mais-learn-auto.js`,
+  `session-metrics.js`), which stored closing messages as "Auto-captured" rules. Lessons are saved
+  on purpose with `/mais-learn`. `/mais_start` removes the retired hooks from an existing
+  `settings.local.json`. Suites `automation` and `learning` go with them (69 suites).
 - Four scripts nothing called: `assets/export-tokens.js`, `shared/state-bridge.js` and the last two
   `forensic/` scripts (`observability-blueprint.js`, `reliability-forensics.js`), which only a playbook
   named. `quality-pipeline-complete.md` no longer lists them as tools.

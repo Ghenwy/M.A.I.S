@@ -18,7 +18,6 @@ const { execFileSync } = require('child_process');
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts');
 const SEARCH_CLI = path.join(SCRIPTS_DIR, 'context/tfidf-search.js');
 const CHECK_CLI = path.join(SCRIPTS_DIR, 'preflight/memory-check.js');
-const UPDATER_CLI = path.join(SCRIPTS_DIR, 'memory/incremental-updater.js');
 const memoryUtils = require(path.join(SCRIPTS_DIR, 'operativa/memory-utils'));
 const memoryWriters = require(path.join(SCRIPTS_DIR, 'operativa/memory-writers'));
 const normalizers = require(path.join(SCRIPTS_DIR, 'shared/memory-normalizers'));
@@ -171,16 +170,14 @@ function longDetails(label) {
     const report = JSON.parse(check.stdout);
     assert(report.files['maisMemory.json'].entries === 1, 'memory-check counts maisMemory patterns');
 
-    const delta = { id: 'P-DELTA-001', category: 'positive', pattern: 'Delta pattern', timestamp: '2026-02-01T00:00:00Z' };
-    runCli(root, UPDATER_CLI, ['append', 'mais', JSON.stringify(delta)]);
-    runCli(root, UPDATER_CLI, ['compact', '--force']);
+    const added = memoryWriters.writeMaisMemory(root, 'positive', '', 'writing to an old file', 'migrate the flat arrays into sections', {}, 'technical');
     const rawFile = JSON.parse(fs.readFileSync(path.join(root, MAIS_PATH), 'utf8'));
     const storedBehaviors = rawFile.data ? rawFile.data.behaviors : rawFile.behaviors;
     assert(storedBehaviors.positive === undefined && storedBehaviors.negative === undefined,
-      'incremental updater leaves no flat positive/negative arrays');
+      'the writer leaves no flat positive/negative arrays');
     const patterns = maisPatterns(root);
-    assert(patterns.positive.some((entry) => entry.id === 'P-DELTA-001'), 'incremental updater merges the delta into a section');
-    assert(patterns.negative.some((entry) => entry.id === 'N-LEGACY-777'), 'incremental updater keeps the legacy pattern when it migrates the file');
+    assert(patterns.positive.some((entry) => entry.id === added.pattern_id), 'the writer stores the new pattern in a section');
+    assert(patterns.negative.some((entry) => entry.id === 'N-LEGACY-777'), 'the writer keeps the legacy pattern when it migrates the file');
   } catch (error) {
     assert(false, `legacy reader tests threw: ${error.message}`);
   } finally {

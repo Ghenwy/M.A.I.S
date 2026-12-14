@@ -136,7 +136,7 @@
     },
     {
       "name": "mais-context",
-      "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
+      "description": "Estado, busqueda y reindexado de la memoria MAIS+ (.claude/Memory/*.json, archivos *LD incluidos) con mws.js y tfidf-search.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
       "argumentHint": null,
       "modelInvocable": true,
       "invocation": {

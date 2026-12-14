@@ -66,7 +66,6 @@ function cleanupTempDir(dirPath) {
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude/Memory');
 const REPORTS_DIR = path.join(PROJECT_ROOT, '.claude/Framework/reports/agent-eval');
-const EXECUTOR_DIR = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor');
 
 process.stdout.write(`${colors.cyan}>>>${colors.reset} Issue #89 persistence compatibility tests\n`);
 
@@ -80,7 +79,6 @@ try {
     'agent-memory.v1',
     'framework-memory.v1',
     'mais-memory.v1',
-    'executor-memory.v1',
     'history-line.v1',
     'rsi-history.v1',
     'eval-baseline.v1',
@@ -133,13 +131,6 @@ const realFiles = [
     path: path.join(MEMORY_DIR, 'maisMemory.json'),
     validate(value) {
       return Boolean(value.behaviors?.sections);
-    }
-  },
-  {
-    name: 'executor_memory.json',
-    path: path.join(EXECUTOR_DIR, 'executor_memory.json'),
-    validate(value) {
-      return Array.isArray(value.failure_patterns) && Array.isArray(value.session_history);
     }
   },
   {
@@ -262,7 +253,6 @@ for (const file of realFiles) {
       ['.claude/Memory/agentMemory.json', { 'MB-001': { agent: 'legacy', scope: 'test', timestamp: '2026-03-12T00:00:00.000Z' } }],
       ['.claude/Memory/frameworkMemory.json', { 'K-001': { type: 'plan_completion', status: 'success', date: '2026-03-01T10:00:00Z' } }],
       ['.claude/Memory/maisMemory.json', { behaviors: { version: '1.0', positive: [], negative: [] } }],
-      ['.claude/Framework/commands/mais_executor/executor_memory.json', { failure_patterns: [], session_history: [], learning_stats: {} }],
       ['.claude/Framework/reports/agent-eval/history.jsonl', '{"timestamp":"2026-03-10T12:40:03.180Z","session_id":"legacy","agents":[]}\n'],
       ['.claude/Framework/reports/agent-eval/rsi-history.json', { entries: [] }],
       ['.claude/Framework/reports/agent-eval/eval-benchmark.json', { generated: '2026-03-12T08:56:19.783Z', agents: [] }],

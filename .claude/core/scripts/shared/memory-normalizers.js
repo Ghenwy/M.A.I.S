@@ -168,40 +168,6 @@ function normalizeMaisMemory(raw) {
   };
 }
 
-function normalizeExecutorMemory(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
-    return {
-      sessions_analyzed: 0,
-      sessions_since_sync: 0,
-      failure_patterns: [],
-      escalation_history: [],
-      session_history: [],
-      learning_stats: {
-        patterns_learned: 0,
-        patterns_promoted: 0,
-        syncs_to_mais_memory: 0
-      }
-    };
-  }
-
-  return {
-    sessions_analyzed: raw.sessions_analyzed || 0,
-    sessions_since_sync: raw.sessions_since_sync || 0,
-    last_sync_to_mais_memory: raw.last_sync_to_mais_memory || null,
-    failure_patterns: Array.isArray(raw.failure_patterns) ? raw.failure_patterns : [],
-    escalation_history: Array.isArray(raw.escalation_history) ? raw.escalation_history : [],
-    session_history: Array.isArray(raw.session_history) ? raw.session_history : [],
-    learning_stats: {
-      patterns_learned: raw.learning_stats?.patterns_learned || 0,
-      patterns_promoted: raw.learning_stats?.patterns_promoted || 0,
-      syncs_to_mais_memory: raw.learning_stats?.syncs_to_mais_memory || 0
-    },
-    agent_performance: raw.agent_performance && typeof raw.agent_performance === 'object' ? raw.agent_performance : {},
-    graph_optimization: raw.graph_optimization && typeof raw.graph_optimization === 'object' ? raw.graph_optimization : undefined,
-    last_updated: raw.last_updated || null
-  };
-}
-
 function listAgentMemoryEntries(raw) {
   return normalizeAgentMemory(raw).memory_bank.entries;
 }
@@ -230,7 +196,6 @@ module.exports = {
   normalizeAgentMemory,
   normalizeFrameworkMemory,
   normalizeMaisMemory,
-  normalizeExecutorMemory,
   listAgentMemoryEntries,
   listFrameworkMemoryEntries,
   listMaisPatterns

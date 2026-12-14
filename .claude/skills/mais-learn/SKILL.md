@@ -140,16 +140,11 @@ Entries are auto-categorized into sections based on content analysis:
 |--------|---------|
 | `session-analyzer.js` | Extract patterns from JSONL |
 | `memory-bank-writer.js` | Write to memory files |
-| `pattern-extractor.js` | Extract before compaction (hook) |
-| `memory-sync.js` | Sync with executor_memory |
 
 ## Integration with Hooks
 
-The skill integrates with existing hooks:
-
-- **TaskCompleted**: Prompt suggests running mais-learn
-- **PreCompact**: pattern-extractor.js auto-runs
-- **SessionEnd**: Can auto-run scheduled-metrics.js
+No hook writes lessons on its own: a lesson is saved when this skill runs. `SubagentStop` only logs
+finished subagents in `agentMemory.json`.
 
 ## Example Session
 

@@ -40,8 +40,8 @@ node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive
 - `FRAMEWORK_ROOT` - Override framework root
 
 **Hook Integration:**
-- `SubagentStop`: Auto-save agentMemory when agent stops
-- `TaskCompleted`: Session analysis and categorization
+- `SubagentStop`: `notification-hook.js` logs the finished subagent in agentMemory through `writeAgentMemory`
+- Lessons (framework, mais) are written on purpose, with `/mais-learn` or this CLI; no hook writes them
 
 ---
 
@@ -132,23 +132,14 @@ Behaviour lessons: P for what worked, N for a mistake to avoid, grouped in secti
 ```
 SubagentStop
      |
-     +--> memory-bank-writer.js (agentMemory)
-     |    writes execution log
-     |
-     v
-agentMemory.json
+     +--> notifications/notification-hook.js subagent-stop
+          writeAgentMemory(): one activity row in agentMemory.json
 
-TaskCompleted
+/mais-learn (on purpose)
      |
-     +--> session-analyzer.js
-     |    parses JSONL with heuristics
-     |    outputs categorized findings
-     |
-     +--> Model reviews findings
-     |    decides categorization
-     |
-     +--> memory-bank-writer.js
-          writes frameworkMemory / maisMemory
+     +--> session-analyzer.js  (optional: proposes findings from the session JSONL)
+     +--> the model picks the real lessons (trigger + rule)
+     +--> memory-bank-writer.js --framework | --mais
 ```
 
 ---

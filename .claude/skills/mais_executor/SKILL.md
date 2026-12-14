@@ -87,7 +87,7 @@ node .claude/core/scripts/script_executor/progress-init.js --status --output jso
 - Si las `SKIPPED` dejan las completadas por debajo de `hard_rules.minimum_subphases` (80 % del plan, minimo 5), el resultado es `EXEC-MINIMUM-NOT-MET` aunque no quede nada pendiente.
 - En ATDD, `node .claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js --validate --project-id <project_id>` debe devolver `valid: true` (sale con 0 aunque queden tests en RED: mira el campo).
 - Lanza la bateria completa del proyecto (build, lint, tests) una vez mas y adjunta la salida.
-- Opcional, si hubo fallos corregidos: escribe `.claude/Framework/temp/<executor_id>-session.json` con `session_id`, `status`, `errors_encountered[]` (`type`, `message`, `severity`), `corrections_applied[]` (`error_type`, `success`, `patch_description`), `iterations_count` y `total_time_ms`, y ejecuta `node .claude/hooks/post-execution.js <ese fichero>`. Guarda los patrones de fallo en `executor_memory.json`; si falla, avisa y sigue.
+- Si un fallo corregido deja una leccion que debe recordarse (cuando pasa y que hacer), guardala con `/mais-learn`.
 
 Devuelve: subfases completadas, saltadas y pendientes, checkpoints, comprobaciones con `RUNNABILITY_GAP`, ficheros modificados y la ruta del plan. Siguiente paso: `/mais_analyst_debug` sobre lo generado o `/mais-git-sync` para confirmar.
 

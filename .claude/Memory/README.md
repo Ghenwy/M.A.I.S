@@ -222,7 +222,7 @@ node .claude/core/scripts/operativa/memory-bank-writer.js "<agent>" "<scope>" "<
 node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "<trigger>" "<decision_rule>" "<refs>" "<details>"
 
 # MAIS Memory (behavior patterns)
-node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<pattern>" "<refs>" "<details>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive|negative "" "<trigger>" "<decision_rule>" "<refs>" "<details>"
 ```
 
 ### Parameters
@@ -259,16 +259,18 @@ SessionStart / SubagentStart
 SubagentStop
      |
      +--> notifications/notification-hook.js subagent-stop
-          - adds one activity row to agentMemory.json
-            (scope and notes come from the subagent's closing message)
-          - auto-learn: a closing message with enough structure is
-            written to frameworkMemory.json through the canonical writer
+          adds one activity row to agentMemory.json through the shared
+          writer (agent type, first line of the closing message as scope,
+          the message as notes); a repeat for the same agent_id is skipped
 
-TaskCompleted
+SessionEnd
      |
-     +--> notifications/notification-hook.js task-completed
-          auto-learn on the task description, same gate as above
+     +--> context/tfidf-search.js --index
+          rebuilds the search index (live files and *LD.json archives)
 ```
+
+No hook writes lessons. Knowledge and behaviour lessons are saved on purpose,
+with `/mais-learn` or the writer CLI.
 
 The model is not asked to read the three JSON files. It gets the digest, and
 looks up anything else with the `mais_memory_search` MCP tool or
@@ -278,37 +280,6 @@ with `/mais-learn` or the writer CLI above.
 `SessionStart` and `SubagentStart` do not support `prompt` hooks in Claude Code;
 context can only be added by a command hook through
 `hookSpecificOutput.additionalContext`.
-
----
-
-## Self-Correction Memory Integration (RESEARCH-06)
-
-The executor maintains its own memory for self-correction learning:
-
-```
-executor_memory.json
-     |
-     +-- failure_patterns[]      --> Error patterns with known fixes
-     +-- session_history[]       --> Last 100 session summaries
-     +-- learning_stats          --> Patterns learned/promoted
-     +-- escalation_history[]    --> Manual intervention cases
-     |
-     +-- (every 10 sessions)
-     |
-     v
-maisMemory.json
-     |
-     +-- learning.self_correction.positive_patterns[]
-     +-- learning.self_correction.negative_patterns[]
-```
-
-**Sync Scripts**:
-- `pattern-extractor.js` - Extracts patterns from sessions
-- `memory-sync.js` - Syncs executor_memory to maisMemory
-
-**Hook Integration**:
-- **PreCompact**: `pattern-extractor.js --from-session` + `memory-sync.js --auto`
-- **SessionEnd**: `scheduled-metrics.js` + `scheduled-metrics.js --alert`
 
 ---
 

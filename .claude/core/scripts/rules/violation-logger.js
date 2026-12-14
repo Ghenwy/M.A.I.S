@@ -4,28 +4,25 @@
  * @owner mais_tech_excell
  * MAIS+ Violation Logger (GC3)
  * Reads framework-health.js output and writes rule/cleancode violations
- * to maisMemory.json as N-XXXXXX behavioral entries.
+ * to maisMemory.json as negative lessons (N-XXXXXX) through the shared writer,
+ * so the quality gate, duplicate check and pattern cap apply to them too.
  *
  * Usage:
  *   node violation-logger.js [--input <path>] [--dry-run] [--output json|text] [--help]
  */
 
 const path = require('path');
-const fs = require('fs');
 const { parseCliArgs } = require('../shared/arg-parser');
-const { readJson, writeJson, fileExists } = require('../shared/file-utils');
-const { normalizeMaisMemory } = require('../shared/memory-normalizers');
+const { readJson, fileExists } = require('../shared/file-utils');
+const { writeMaisMemory } = require('../operativa/memory-writers');
 
-const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const MAIS_MEMORY_PATH = path.join(PROJECT_ROOT, '.claude/Memory/maisMemory.json');
+const PROJECT_ROOT = process.env.FRAMEWORK_ROOT || path.resolve(__dirname, '../../../../');
 const DEFAULT_REPORT_PATH = path.join(
   PROJECT_ROOT,
   '.claude/Framework/reports/hardening/latest/framework_health_report.json'
 );
-const SEQUENCE_FILE = path.join(PROJECT_ROOT, '.claude/Framework/cache/violation-seq.json');
 
 const VIOLATION_SOURCES = ['rules-drift', 'cleancode', 'rules-frontmatter'];
-const DEDUP_WINDOW_MS = 24 * 60 * 60 * 1000; // 24h
 
 function printUsage() {
   console.log(`
@@ -48,34 +45,15 @@ Exit codes:
 `);
 }
 
-function loadSequence() {
-  const dir = path.dirname(SEQUENCE_FILE);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  if (!fileExists(SEQUENCE_FILE)) return { next: 1 };
-  return readJson(SEQUENCE_FILE, { next: 1 });
-}
-
-function saveSequence(seq) {
-  seq.last_used = new Date().toISOString();
-  writeJson(SEQUENCE_FILE, seq);
-}
-
-function nextNId() {
-  const seq = loadSequence();
-  const id = `N-RULE-${String(seq.next).padStart(4, '0')}`;
-  seq.next++;
-  saveSequence(seq);
-  return id;
-}
-
-function isDuplicate(existingNegatives, finding, windowMs) {
-  const cutoff = Date.now() - windowMs;
-  return existingNegatives.some(entry => {
-    if (entry.source !== finding.source) return false;
-    if (entry.code !== finding.code) return false;
-    const entryTime = new Date(entry.timestamp_utc || entry.timestamp || 0).getTime();
-    return entryTime > cutoff;
-  });
+/**
+ * The lesson a violation teaches: when (source and code) and what to do.
+ */
+function violationLesson(finding) {
+  return {
+    trigger: `${finding.source}: ${finding.code}`,
+    rule: `Fix ${finding.code} before marking a task complete`,
+    details: finding.message || 'Rule violation detected'
+  };
 }
 
 /**
@@ -113,6 +91,8 @@ function main() {
   ];
 
   const parsed = parseCliArgs(ARG_DEFS, process.argv.slice(2));
+  // arg-parser keys flags by name: --dry-run is parsed['dry-run']
+  const dryRun = parsed['dry-run'] === true;
 
   if (parsed.help) {
     printUsage();
@@ -145,63 +125,35 @@ function main() {
     process.exit(0);
   }
 
-  // Load maisMemory
-  // Violations go to behaviors.sections.technical.negative (single maisMemory format)
-  const storedMemory = readJson(MAIS_MEMORY_PATH, {});
-  const memory = normalizeMaisMemory(storedMemory);
-  const technicalNegatives = memory.behaviors.sections.technical.negative;
-
   const logged = [];
   const skipped = [];
 
   for (const finding of violations) {
-    // Enrich finding for dedup check
-    const enriched = {
-      source: finding.source,
-      code: finding.code,
-      timestamp_utc: new Date().toISOString()
-    };
-
-    if (isDuplicate(technicalNegatives, enriched, DEDUP_WINDOW_MS)) {
-      skipped.push({ code: finding.code, reason: 'duplicate within 24h' });
+    const lesson = violationLesson(finding);
+    if (dryRun) {
+      logged.push({ id: 'N-DRY', code: finding.code, source: finding.source });
       continue;
     }
-
-    const id = parsed.dryRun ? `N-RULE-DRY` : nextNId();
-
-    const entry = {
-      id,
-      source: finding.source,
-      code: finding.code,
-      pattern: `${finding.source}: ${finding.code}`,
-      result: finding.message || 'Rule violation detected',
-      confidence: 0.9,
-      avoid: `Fix ${finding.code} violation before marking task complete`,
-      timestamp_utc: enriched.timestamp_utc,
-      severity: finding.severity || 'MEDIUM',
-      ttl_days: 30
-    };
-
-    if (!parsed.dryRun) {
-      technicalNegatives.push(entry);
+    const evidence = { source_file: 'violation-logger', heuristic: finding.source };
+    const written = writeMaisMemory(PROJECT_ROOT, 'negative', lesson.details, lesson.trigger, lesson.rule, evidence, 'technical');
+    if (written.duplicate) {
+      skipped.push({ code: finding.code, reason: `already stored as ${written.pattern_id}` });
+    } else if (written.rejected || !written.success) {
+      skipped.push({ code: finding.code, reason: written.reason || 'write failed' });
+    } else {
+      logged.push({ id: written.pattern_id, code: finding.code, source: finding.source });
     }
-
-    logged.push(entry);
-  }
-
-  if (!parsed.dryRun && logged.length > 0) {
-    writeJson(MAIS_MEMORY_PATH, memory);
   }
 
   const result = {
     violations_found: violations.length,
     violations_logged: logged.length,
     skipped: skipped.length,
-    dry_run: parsed.dryRun,
+    dry_run: dryRun,
     entries: logged.map(e => ({ id: e.id, code: e.code, source: e.source }))
   };
 
-  renderViolationOutput(parsed.output, result, logged, skipped, parsed.dryRun);
+  renderViolationOutput(parsed.output, result, logged, skipped, dryRun);
   process.exit(0);
 }
 

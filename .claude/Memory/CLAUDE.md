@@ -32,12 +32,11 @@ All of them are local data (gitignored); only the `*.template.json` files are ve
 | frameworkMemoryLD.json | Archive of compacted knowledge |
 | maisMemory.json | Behavioral patterns (P/N-XXXXXX) in `behaviors.sections` |
 | maisMemoryLD.json | Archive of the oldest patterns (moved whole) |
-| auto-learn-events.json | Auto-learning event log |
-| metrics.json | Session extraction metrics |
-| executor_memory.json | Pipeline patterns + graph optimization |
 
-Limits: agentMemory and frameworkMemory compact the oldest 60% at 30 entries;
-maisMemory archives its oldest patterns past 60 (never `identity` or `language`).
+Limits: agentMemory and frameworkMemory compact the oldest 60% at 30 entries
+(framework entries move whole to frameworkMemoryLD.json; agent entries become batch
+summaries); maisMemory archives its oldest patterns past 60 (never `identity` or
+`language`). Memory search reads the archives too.
 
 ## How memory reaches the model
 

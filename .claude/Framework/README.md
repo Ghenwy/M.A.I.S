@@ -95,7 +95,6 @@ Framework is the **working directory** for MAIS+ operations:
 ```
 .claude/Framework/commands/mais_executor/
 |-- progress_executor.json      # Real-time progress
-|-- executor_memory.json        # Session memory
 |-- execution.log               # Log file
 |-- snapshots/{project_id}/     # Subphase snapshots
 ```
