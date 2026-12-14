@@ -430,6 +430,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `status: written|duplicate`. Its tests write to a temporary `FRAMEWORK_ROOT`, not the project
   memory.
 - The memory digest injected at session start shows each lesson as `trigger -> rule`.
+- WebOS dashboard, Changelog card: it now shows the latest entries of `CHANGELOG.md` (category, text and
+  release). Its parser looked for commit lines (`* <hash> feat(scope): ...`), a format the file has not used
+  since it became Keep a Changelog, so the card always showed the same five hard-coded commits from March. The
+  parser lives in `mais-dashboard/domain/changelog/ChangelogParser.ts` with its tests; with no entries the card
+  says so instead of inventing them.
 - The GitHub CLI (`.claude/core/scripts/github/github-actions.js`) prints its results again. A cleanup in March
   blanked 99 output lines, so `runs`, `issues`, `prs`, `health`, `vitality`, `triage`, `pr-review` and the rest ran and
   showed nothing, and their `--json` modes were gone. Errors now reach the terminal with their message, and `token`
