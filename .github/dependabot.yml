@@ -26,3 +26,13 @@ updates:
       # Pinned on purpose: the Bash permission-rule model under .claude/core/test/scripts/lib and
       # sdk-init-smoke.test.js were verified against this exact SDK binary. Bump it by hand, with that check.
       - dependency-name: "@anthropic-ai/claude-agent-sdk"
+      # Majors held back on purpose (maintainer decision, 2026-12-14). Lift an entry to take that major by hand.
+      # better-sqlite3 13: native module shared by .claude/core and the root; needs its own migration check.
+      - dependency-name: "better-sqlite3"
+        update-types: ["version-update:semver-major"]
+      # @types/node follows the Node major the workspace runs on (Node 24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # TypeScript 7 (native compiler): the workspace stays on TS 6 for now.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
