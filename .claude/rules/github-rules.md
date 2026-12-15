@@ -16,4 +16,4 @@ description: GitHub operations rules - commit and push through /mais-git-sync, P
 - **GitHub Playbook**: `.claude/core/playBooks/github.md` - Complete operations guide.
 
 ---
-*MAIS+ Framework | GitHub Operations Rules | Verified: 2026-03-05*
+*MAIS+ Framework | GitHub Operations Rules | Verified: 2026-12-14*

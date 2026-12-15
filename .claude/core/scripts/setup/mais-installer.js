@@ -14,6 +14,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const { readJson } = require(path.join(__dirname, '../shared/file-utils'));
 const { unwrapVersionedDocument } = require(path.join(__dirname, '../shared/versioned-persistence'));
+const { getFrameworkVersion } = require(path.join(__dirname, '../shared/framework-version'));
 
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
 
@@ -540,6 +541,7 @@ function applyTo(instance, {
       this.results.checks.passed.push('CLAUDE.md: OK');
       return;
     }
+    const frameworkVersion = getFrameworkVersion(PROJECT_ROOT);
     const lines = [
       '# CLAUDE.md -- Main Rules (MANDATORY)',
       '',
@@ -567,7 +569,7 @@ function applyTo(instance, {
       '- **Git ops**: commits and pushes via `/mais-git-sync`; PRs and issues via `/mais-github-actions`. NEVER raw git.',
       '- **Done criteria**: Evidence required (command + cwd + output).',
       '',
-      '*MAIS+ Framework v10.3.2*'
+      `*MAIS+ Framework v${frameworkVersion}*`
     ];
     const fileContent = lines.join('\n') + '\n';
     fs.writeFileSync(mdPath, fileContent);

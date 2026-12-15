@@ -93,6 +93,15 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Script owners in `.claude/core/contracts/script-registry.json` are real agents again. All 216 entries
+  named agents deleted months ago (`mais_cto`, `mais_tech_excell`, `mais_ops_docs_one`, ...).
+  `DEFAULT_OWNERS_BY_PREFIX` (`hardening/policy-engine-config.js`) is now the only source of owners, it
+  wins over the owner carried in the registry, and an owner with no file in `.claude/agents/` is
+  reported as `unknown_owner` instead of kept. A test fails if the map names a missing agent.
+- The sixteen `.claude/rules/*.md` files were re-checked (every path, script and command they cite
+  exists and runs) and their footers say `Verified: 2026-12-14`. `rules.md` and `security.md` name
+  pnpm (`pnpm install`, `pnpm-lock.yaml`, `pnpm audit`) instead of npm. The root `CLAUDE.md` that
+  `mais-installer.js` writes takes the framework version from `.claude/CLAUDE.md` instead of a copy.
 - `skills-indexer.js` (v2) writes what each `SKILL.md` frontmatter declares and nothing else:
   `name`, full `description`, `argumentHint`, `modelInvocable` and `invocation`, sorted by name,
   without a timestamp, so regenerating with no change is a no-op. Gone are the keyword-guessed
@@ -430,6 +439,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `status: written|duplicate`. Its tests write to a temporary `FRAMEWORK_ROOT`, not the project
   memory.
 - The memory digest injected at session start shows each lesson as `trigger -> rule`.
+- `cleancode-gate.js`, `rules-drift-detector.js` and `frontmatter-validator.js` no longer cut their
+  JSON at 65,536 bytes when stdout is a pipe. They called `process.exit()` right after writing, which
+  dropped whatever the pipe had not taken yet; the full `--all` report was 2 KB away from that limit.
 - WebOS dashboard, Changelog card: it now shows the latest entries of `CHANGELOG.md` (category, text and
   release). Its parser looked for commit lines (`* <hash> feat(scope): ...`), a format the file has not used
   since it became Keep a Changelog, so the card always showed the same five hard-coded commits from March. The
@@ -650,6 +662,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Four scripts nothing called: `assets/export-tokens.js`, `shared/state-bridge.js` and the last two
+  `forensic/` scripts (`observability-blueprint.js`, `reliability-forensics.js`), which only a playbook
+  named. `quality-pipeline-complete.md` no longer lists them as tools.
 - Skill `mais-critical-memory`, one more memory store next to the three framework memories, the
   agents' `memory: project` and Claude Code's own memory. Nothing read it at session start, its
   versioned index held a single sample node whose file was git-ignored, and its rules belong in

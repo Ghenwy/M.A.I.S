@@ -39,7 +39,7 @@ description: Security rules for code prohibitions (no eval/exec/innerHTML concat
 
 ## Dependency Security
 - No dependencies with known CRITICAL CVEs unpatched.
-- Pin versions in lock files. Audit periodically: npm audit / pip-audit.
+- Pin versions in lock files. Audit periodically: pnpm audit / pip-audit.
 
 ---
-*MAIS+ Framework | Security Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Security Rules | Verified: 2026-12-14*

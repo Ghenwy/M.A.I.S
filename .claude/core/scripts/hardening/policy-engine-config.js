@@ -40,16 +40,43 @@ const DEFAULT_TTL_HOURS = {
   'production-ready': 24 * 7
 };
 
+// Single source of script owners. Every owner must be an agent file in .claude/agents/;
+// policy-portfolio.js marks any other name as unknown_owner. Change owners here, then run
+// policy-portfolio-sync.js --write: never edit script-registry.json by hand.
 const DEFAULT_OWNERS_BY_PREFIX = {
-  '.claude/core/scripts/assets/': 'mais_front_one',
-  '.claude/core/scripts/forensic/': 'mais_tech_excell',
-  '.claude/core/scripts/gitlab/': 'mais_ops_docs_one',
-  '.claude/core/scripts/notifications/': 'mais_ops_docs_one',
-  '.claude/core/scripts/provider/': 'mais_tech_excell',
-  '.claude/core/scripts/remote-sync.js': 'mais_ops_docs_one',
-  '.claude/core/scripts/rules/': 'mais_qa_one',
-  '.claude/core/scripts/skills/': 'mais_tech_excell',
-  '.claude/core/scripts/token-audit/': 'mais_qa_one'
+  '.claude/core/scripts/assets/': 'mais_styles',
+  '.claude/core/scripts/build/': 'mais_ops_docs',
+  '.claude/core/scripts/changelog/': 'mais_ops_docs',
+  '.claude/core/scripts/context/': 'mais_backend',
+  '.claude/core/scripts/executor/': 'mais_backend',
+  '.claude/core/scripts/github/': 'mais_ops_docs',
+  '.claude/core/scripts/gitlab/': 'mais_ops_docs',
+  '.claude/core/scripts/hardening/': 'mais_tech_quality',
+  '.claude/core/scripts/learning/': 'mais_researcher',
+  '.claude/core/scripts/memory/': 'mais_backend',
+  '.claude/core/scripts/notifications/': 'mais_ops_docs',
+  '.claude/core/scripts/operativa/': 'mais_ops_docs',
+  '.claude/core/scripts/output-filter/': 'mais_security',
+  '.claude/core/scripts/planning/': 'mais_tech_quality',
+  '.claude/core/scripts/preflight/': 'mais_ops_docs',
+  '.claude/core/scripts/prompt-enhancer/': 'mais_backend',
+  '.claude/core/scripts/provider/': 'mais_backend',
+  '.claude/core/scripts/remote-sync.js': 'mais_ops_docs',
+  '.claude/core/scripts/rules/': 'mais_qa',
+  '.claude/core/scripts/scope/': 'mais_backend',
+  '.claude/core/scripts/script_analyst/': 'mais_qa',
+  '.claude/core/scripts/script_council/': 'mais_tech_quality',
+  '.claude/core/scripts/script_executor/': 'mais_backend',
+  '.claude/core/scripts/script_fixer/': 'mais_tech_quality',
+  '.claude/core/scripts/script_plan_creator/': 'mais_tech_quality',
+  '.claude/core/scripts/script_plan_creator_atdd/': 'mais_tech_quality',
+  '.claude/core/scripts/script_prd_gen/': 'mais_ops_docs',
+  '.claude/core/scripts/setup/': 'mais_ops_docs',
+  '.claude/core/scripts/shared/': 'mais_backend',
+  '.claude/core/scripts/skills/': 'mais_tech_quality',
+  '.claude/core/scripts/token-audit/': 'mais_qa',
+  '.claude/core/scripts/toon/': 'mais_backend',
+  '.claude/core/scripts/validation/': 'mais_qa'
 };
 
 const CRITICAL_PUBLIC_PREFIXES = [

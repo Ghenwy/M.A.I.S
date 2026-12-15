@@ -11,7 +11,14 @@ const {
   validateProducedGateResult,
   readAuditCounts
 } = require('../../scripts/hardening/framework-health');
-const { buildPortfolioReferences, testMentionsScript } = require('../../scripts/hardening/policy-portfolio');
+const {
+  buildPortfolioReferences,
+  testMentionsScript,
+  resolvePortfolioOwner
+} = require('../../scripts/hardening/policy-portfolio');
+const { DEFAULT_OWNERS_BY_PREFIX } = require('../../scripts/hardening/policy-engine-config');
+const fs = require('fs');
+const path = require('path');
 
 let testsRun = 0;
 let testsFailed = 0;
@@ -159,6 +166,36 @@ runTest('buildPortfolioReferences keeps references found in the current tree', (
   const result = buildPortfolioReferences(script, null, testReferenceMap, referenceExists);
   assert(result.tests.join(',') === 'test/found.test.js,test/mapped.test.js', 'Fresh test references must not be filtered');
   assert(result.consumers.join(',') === 'scripts/found-consumer.js,scripts/importer.js', 'Fresh consumers must not be filtered');
+});
+
+runTest('resolvePortfolioOwner prefers the configured prefix over the carried owner', () => {
+  const registry = { owners_by_prefix: { 'scripts/x/': 'agent_new' } };
+  const knownAgents = new Set(['agent_new', 'agent_old']);
+  const isKnownAgent = (name) => knownAgents.has(name);
+  const owner = resolvePortfolioOwner({ path: 'scripts/x/a.js' }, registry, { owner: 'agent_old' }, isKnownAgent);
+  assert(owner === 'agent_new', `Expected agent_new, got ${owner}`);
+});
+
+runTest('resolvePortfolioOwner reports owners that are not agents as unknown_owner', () => {
+  const registry = { owners_by_prefix: { 'scripts/x/': 'deleted_agent' } };
+  const isKnownAgent = () => false;
+  const owner = resolvePortfolioOwner({ path: 'scripts/x/a.js', owner: 'other' }, registry, { owner: 'gone' }, isKnownAgent);
+  assert(owner === 'unknown_owner', `Expected unknown_owner, got ${owner}`);
+});
+
+runTest('resolvePortfolioOwner falls back to a carried owner that is still an agent', () => {
+  const registry = { owners_by_prefix: {} };
+  const isKnownAgent = (name) => name === 'still_here';
+  const owner = resolvePortfolioOwner({ path: 'scripts/y/b.js' }, registry, { owner: 'still_here' }, isKnownAgent);
+  assert(owner === 'still_here', `Expected still_here, got ${owner}`);
+});
+
+runTest('every owner in DEFAULT_OWNERS_BY_PREFIX is an agent file in .claude/agents', () => {
+  const agentsDir = path.join(__dirname, '..', '..', '..', 'agents');
+  const owners = [...new Set(Object.values(DEFAULT_OWNERS_BY_PREFIX))];
+  const missing = owners.filter((owner) => !fs.existsSync(path.join(agentsDir, `${owner}.md`)));
+  assert(owners.length > 0, 'The owner map must not be empty');
+  assert(missing.length === 0, `Owners without an agent file: ${missing.join(', ')}`);
 });
 
 process.exit(testsFailed > 0 ? 1 : 0);
