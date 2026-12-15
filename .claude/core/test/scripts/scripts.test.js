@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { execSync } = require('child_process');
+const { execSync, execFileSync } = require('child_process');
 const { createCounters } = require('../test-utils');
 
 const { pass, fail, warn, info, summarize, getCounts } = createCounters();
@@ -229,14 +229,25 @@ const mbwPath = path.join(SCRIPTS_DIR, 'operativa/memory-bank-writer.js');
 if (fs.existsSync(mbwPath)) {
   pass('memory-bank-writer.js exists');
 
-  // Test execution with minimal args
-  const mbwResult = runScript(mbwPath, '"test-agent" "test-scope" "status:ok" "/dev/null" "test notes"', 15000);
-
-  // Memory bank writer should run (may produce warning about invalid path on Windows)
-  if (mbwResult.success || mbwResult.output.includes('Memory') || mbwResult.output.length > 0) {
-    pass('memory-bank-writer executes');
-  } else {
-    warn(`memory-bank-writer: ${mbwResult.error || 'check implementation'}`);
+  // Run against a temporary framework root: the project's own memory is never written by tests
+  const mbwRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'scripts-test-memory-'));
+  try {
+    const mbwOutput = execFileSync(process.execPath, [mbwPath, 'test-agent', 'test-scope', 'status:ok', '', 'test notes'], {
+      encoding: 'utf8',
+      timeout: 15000,
+      env: { ...process.env, FRAMEWORK_ROOT: mbwRoot }
+    });
+    const mbwPayload = JSON.parse(mbwOutput.trim().split('\n').pop());
+    const mbwFile = path.join(mbwRoot, '.claude', 'Memory', 'agentMemory.json');
+    if (mbwPayload.status === 'written' && fs.existsSync(mbwFile)) {
+      pass('memory-bank-writer writes an agentMemory entry under FRAMEWORK_ROOT');
+    } else {
+      fail(`memory-bank-writer: unexpected result ${mbwOutput}`);
+    }
+  } catch (e) {
+    fail(`memory-bank-writer: ${e.message}`);
+  } finally {
+    fs.rmSync(mbwRoot, { recursive: true, force: true });
   }
 } else {
   fail('memory-bank-writer.js not found');

@@ -48,10 +48,10 @@ description: AI-first behaviour rules for contracts/lists/decisions, mandatory e
 - NEVER skip for: trivial tasks (single edit, simple query, formatting).
 
 ## Error Memory Protocol
-- Syntax errors, critical failures, user corrections: ALWAYS save manually to `.claude/Memory/frameworkMemory.json` (K-XXXXXX entry).
-- Format: { id, type: "error_learning", description, root_cause, correction, date }.
-- Apply stored error patterns at session start. Learn from past mistakes.
-- Do NOT wait for /mais-learn: save immediately when error is significant.
+- User corrections, critical failures, errors worth not repeating: save with `/mais-learn` in the same session. Do not wait for the end of the session.
+- A correction is a negative lesson (`N-`, maisMemory); a fact or fix to know next time is knowledge (`K-`, frameworkMemory).
+- Each lesson is a trigger (when it applies) and a rule (what to do). Never edit the memory JSON files by hand.
+- Stored lessons arrive as a digest at session start: apply them before acting.
 
 ---
 *MAIS+ Framework | Behaviour Rules | Verified: 2026-12-14*

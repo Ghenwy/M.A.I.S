@@ -4,7 +4,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 ## Quick Start
 
-1. **Read**: `.claude/rules/rules.md` + this file + `.claude/Memory/` files
+1. **Read**: `.claude/rules/rules.md` + this file. Memory arrives as a digest at start; search the rest with `mais_memory_search`
 2. **After clone**: Run `/mais_start`
 3. **TOON**: Prefer `.toon` over `.json` when fresh (30-60% token savings)
 4. **Shared Utils**: Use `.claude/core/scripts/shared/` for common operations
@@ -158,7 +158,7 @@ The development pipeline is made of skills, invoked the same way: `/mais_prd_gen
 7. **No Token Exposure** - SEC-TOKEN-001: NEVER show tokens/PAT/keys in terminal or chat. Always [REDACTED]
 8. **Subagent Dispatch** - Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent
 9. **Decision Process** - Complex tasks (+4 steps, architectural) MUST use structured reasoning before acting; publish concise decision notes, not raw internal reasoning
-10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
+10. **Error Memory** - Save errors and user corrections with `/mais-learn` in the same session, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
 12. **Vertical Code (One Action Per Line)** - NEVER pack multiple logical steps or nested executions into a single line. Assign outputs to explicitly named intermediate variables.
 13. **RAG-First** - When RAG registered: `mais_rag_query` BEFORE Glob/Grep for any project-specific knowledge query. See `mcp-rules.md` RAG-FIRST Protocol.

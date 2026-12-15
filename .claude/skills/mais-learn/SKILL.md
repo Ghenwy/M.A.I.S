@@ -3,181 +3,84 @@ name: mais-learn
 description: "Guarda en la memoria del framework las lecciones de la sesion (decisiones, soluciones, errores a evitar) como entradas K/P/N sin duplicados. Usar cuando pidan guardar lo aprendido o recordar algo, o al cerrar una sesion con correcciones."
 ---
 
-# mais-learn v1.1 - Session Learning Extractor
+# mais-learn
 
-Extracts learnings from Claude Code sessions and writes them to the MAIS+ three-tier memory system for continuous self-improvement.
+Convierte lo aprendido en una sesion en lecciones de memoria. Una leccion es un **disparador** (cuando
+aplica) y una **regla** (que hacer). Las escribe un solo escritor, que rechaza lo flojo y no duplica.
 
-## IA-First Contract
+## Contrato
 
-| Aspect | Value |
-|--------|-------|
-| **Inputs** | Session JSONL file path (auto-detected or explicit), optional mode flag |
-| **Outputs** | Memory entries: K-XXXXXX (frameworkMemory), P/N-XXXXXX (maisMemory) |
-| **Quality Gates** | Confidence >= 0.7 required, heuristics validation, no duplicates |
-| **Error Reference** | `.claude/templates/errors/errors.md` |
+| | |
+|---|---|
+| Entradas | la sesion actual (o un `.jsonl` concreto) y, si el usuario la dicta, la leccion exacta |
+| Salida | ids escritos (`K-`, `P-`, `N-`), duplicados con el id que ya existia y rechazados con su motivo |
+| Resultado | `OK` (al menos una escrita o todas ya estaban), `NOTHING` (ninguna leccion que guardar), `FAIL` (el escritor dio `error`) |
+| No hace | escribir `agentMemory.json` (eso lo hace el hook `SubagentStop`) ni editar los JSON a mano |
 
-## When to Use
+## Donde va cada leccion
 
-| Trigger | Example |
-|---------|---------|
-| Session ending with significant work | "Voy a acabar, guarda lo aprendido" |
-| User asks to save to memory | "Guarda esto en memoria" / "Remember this" |
-| After fixing a bug | "Arreglado, guarda la solucion" |
-| After successful implementation | "Perfecto, que lo aprendas" |
-| Explicit memory request | "Graba a fuego que..." / "No olvides que..." |
-| After completing a task | TaskCompleted hook execution |
-
-## Workflow
-
-```
-+============================================================================+
-|                    MAIS-LEARN WORKFLOW                                     |
-+============================================================================+
-| 1. ANALYZE SESSION                                                         |
-|    node .claude/core/scripts/operativa/session-analyzer.js [path]          |
-|    - Extracts: knowledge, positive, negative, memory patterns              |
-|    - Confidence scoring (0.0-1.0)                                          |
-|    - ES/EN heuristics (50+ patterns each category)                         |
-+----------------------------------------------------------------------------+
-| 2. READ ANALYSIS OUTPUT                                                    |
-|    .claude/Framework/temp/agents/session-analysis-*.json                   |
-|    - Filter by confidence >= 0.7                                           |
-|    - Categorize by type (knowledge/positive/negative)                      |
-+----------------------------------------------------------------------------+
-| 3. WRITE TO MEMORY                                                         |
-|    node .claude/core/scripts/operativa/memory-bank-writer.js [mode] [...]  |
-|    - frameworkMemory: K-XXXXXX (architectural decisions, solutions)        |
-|    - maisMemory positive: P-XXXXXX (successful approaches)                 |
-|    - maisMemory negative: N-XXXXXX (errors to avoid)                       |
-+============================================================================+
-```
-
-## Heuristics Engine Categories
-
-### Knowledge (K-XXXXXX) - frameworkMemory
-- **architectural_decision**: "decidimos", "vamos a usar", "the best approach"
-- **solution_discovered**: "arregle", "solucionado", "fixed", "root cause"
-- **pattern_discovered**: "patron", "convencion", "best practice", "siempre"
-- **configuration_insight**: "config", "settings", "variable de entorno"
-- **api_contract**: "endpoint", "ruta", "GET/POST", "interface"
-- **dependency_info**: "instale", "npm install", "version"
-
-### Positive (P-XXXXXX) - maisMemory positive
-- **user_approval**: "perfecto", "genial", "great", "excellent", "thanks"
-- **successful_implementation**: "funciona", "tests pasan", "working"
-- **elegant_solution**: "limpio", "simple", "efficient", "refactored"
-- **learning_moment**: "entiendo", "aprendi", "interesting", "tip"
-- **positive_feedback**: "buena idea", "rapido", "useful"
-
-### Negative (N-XXXXXX) - maisMemory negative
-- **error_occurred**: "error", "no funciona", "exception", "crash"
-- **user_correction**: "no es eso", "mira", "actually", "wrong"
-- **retry_attempt**: "reintenta", "otra vez", "still failing"
-- **inefficient_approach**: "workaround", "tech debt", "not ideal"
-- **assumption_failed**: "supuse", "pensaba que", "assumed"
-- **frustration_indicator**: "otra vez", "por que no funciona"
-
-## Usage
-
-### Automatic (detects current session)
-```bash
-/mais-learn
-```
-
-### With specific session file
-```bash
-/mais-learn path/to/session.jsonl
-```
-
-### Manual execution
-```bash
-# Step 1: Analyze session
-node .claude/core/scripts/operativa/session-analyzer.js
-
-# Step 2: Read output
-cat .claude/Framework/temp/agents/session-analysis-*.json
-
-# Step 3: Write to memory
-node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "trigger" "decision" "" "details"
-node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive "" "trigger" "decision" "" "details"
-node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type negative "" "trigger" "decision" "" "details"
-```
-
-## Output Files
-
-| File | Content | Prefix |
+| Tipo | Fichero | Cuando |
 |------|---------|--------|
-| `session-analysis-*.json` | Raw analysis with all findings | - |
-| `frameworkMemory.json` | Knowledge entries (FIFO 100) | K-XXXXXX |
-| `frameworkMemoryLD.json` | Compacted knowledge batches | CMPCT-K-XXXXXX |
-| `maisMemory.json` sections | Behavioral patterns by domain (v2.0) | P/N-XXXXXX |
-| `agentMemory.json` | Execution logs (FIFO 100) | MB-XXXXXX |
-| `agentMemoryLD.json` | Compacted execution batches | CMPCT-MB-XXXXXX |
+| `K-` conocimiento | `frameworkMemory.json` | una decision de arquitectura, una solucion, un dato del entorno que habra que volver a saber |
+| `P-` positivo | `maisMemory.json` | una forma de trabajar que el usuario aprobo |
+| `N-` negativo | `maisMemory.json` | un error a no repetir o una correccion del usuario |
 
-## maisMemory v2.0 Sections
+Secciones de `maisMemory` (`--section`): `identity`, `framework`, `technical`, `language`, `legacy`.
+`identity` y `language` no se compactan nunca.
 
-Entries are auto-categorized into sections based on content analysis:
+## Paso 1. Candidatos (opcional)
 
-| Section | Description | Example Patterns |
-|---------|-------------|------------------|
-| `identity` | Core identity and self-awareness | Role behavior, persona adherence |
-| `framework` | Framework usage and script patterns | Command execution, skill usage |
-| `technical` | Technical patterns (CI, tests, code) | Build systems, testing, clean code |
-| `language` | Language and communication | Output style, multilingual handling |
-| `legacy` | Preserved from previous iterations | Historical patterns (TESTAMENTO_MON) |
+Si la leccion no la ha dictado el usuario, saca candidatos de la sesion:
 
-## Confidence Thresholds
-
-| Threshold | Action |
-|-----------|--------|
-| >= 0.9 | Always write to memory |
-| 0.7 - 0.89 | Write with review |
-| < 0.7 | Skip (noise/low confidence) |
-
-## Scripts Reference
-
-| Script | Purpose |
-|--------|---------|
-| `session-analyzer.js` | Extract patterns from JSONL |
-| `memory-bank-writer.js` | Write to memory files |
-
-## Integration with Hooks
-
-No hook writes lessons on its own: a lesson is saved when this skill runs. `SubagentStop` only logs
-finished subagents in `agentMemory.json`.
-
-## Example Session
-
-```
-User: "Perfecto, todo funciona. Guarda lo aprendido."
-
-[mais-learn invoked]
-
-Session Analyzer v1.0.0
-Analyzing: session-abc123.jsonl
-Processed 1500 lines
-Findings: 45 total
-  Knowledge: 15
-  Positive: 18
-  Negative: 12
-
-=== Writing to memory ===
-frameworkMemory: K-000042, K-000043
-maisMemory positive: P-000015, P-000016
-maisMemory negative: N-000008
-
-Session learning complete. 6 entries written.
+```bash
+node .claude/core/scripts/operativa/session-analyzer.js [sesion.jsonl] [fichero-o-carpeta-de-salida]
 ```
 
-## Error Codes
+Sin ruta busca la sesion mas reciente en `~/.claude/projects/<slug>/`, donde `<slug>` es la ruta del
+proyecto con cada caracter no alfanumerico cambiado por `-`. Imprime una linea JSON
+(`{"status":"ok","output_path":...,"stats":...}`) y deja el analisis en `output_path`.
 
-| Code | Meaning |
-|------|---------|
-| `LEARN-NO-SESSION` | No session file found |
-| `LEARN-NO-FINDINGS` | Analysis returned 0 findings |
-| `LEARN-WRITE-FAIL` | Failed to write to memory file |
-| `LEARN-DUPLICATE` | All findings were duplicates |
+Los hallazgos son coincidencias de palabras (`matched_text`, `content_preview`, `confidence`), no
+lecciones. Lee cada uno y quedate solo con los que dicen algo que cambie como trabajar la proxima vez.
+Un "perfecto" suelto o un error ya resuelto sin causa clara no son lecciones.
 
----
+## Paso 2. Redactar
 
-*mais-learn v1.1 | MAIS+ Framework v10.3.2 | Self-improvement through session analysis*
+Por cada leccion:
+- **disparador**: la situacion, 3 caracteres o mas. Ej: `logging in core scripts`.
+- **regla**: la accion, 15 caracteres o mas y distinta del disparador. Ej: `Never use console.log in core; use the pino logger`.
+- **detalles** (opcional): de donde sale, se corta a 200 caracteres.
+
+## Paso 3. Escribir
+
+```bash
+node .claude/core/scripts/operativa/memory-bank-writer.js --framework "" "<disparador>" "<regla>" "" "<detalles>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive [--section <s>] "" "<disparador>" "<regla>" "" "<detalles>"
+node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type negative [--section <s>] "" "<disparador>" "<regla>" "" "<detalles>"
+```
+
+Cada llamada imprime una linea JSON:
+
+| `status` | Exit | Significa |
+|----------|------|-----------|
+| `written` | 0 | escrita; trae `entry_id` o `pattern_id` |
+| `duplicate` | 0 | el mismo disparador y la misma regla ya estaban (vivos o archivados); trae el id existente |
+| `rejected` | 1 | no pasa el minimo (disparador o regla cortos, iguales, o la regla es narracion como "Let me..." o "Summary:"); `reason` dice cual. Reescribela, no la fuerces |
+| `error` | 1 | fallo de lectura o escritura; para e informa |
+
+Con el MCP conectado, `mais_memory_write` hace lo mismo (`content` = regla, `trigger`, `context`).
+
+## Limites que mantiene el escritor
+
+- `frameworkMemory`: al pasar de 30 entradas, las mas antiguas se mueven enteras a `frameworkMemoryLD.json`.
+- `maisMemory`: al pasar de 60 patrones, los mas antiguos de las secciones compactables van a `maisMemoryLD.json`.
+- Lo archivado sigue saliendo en la busqueda (`mais_memory_search` o `node .claude/core/scripts/context/tfidf-search.js "<consulta>"`, con `archived: true`).
+
+## Informe
+
+```
+Resultado: OK | NOTHING | FAIL
+Escritas: K-000042, N-000008
+Duplicadas: P-000003 (ya existia)
+Rechazadas: 1 (Decision rule too short: say what to do)
+```

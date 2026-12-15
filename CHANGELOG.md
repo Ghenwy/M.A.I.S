@@ -135,6 +135,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   folders or reach the network. A second pilot with file tools only showed the installed and
   one-line definitions tied on every task check: without a shell, whether a definition makes the
   agent verify its work could not show.
+- User corrections are saved in memory with `/mais-learn` as negative lessons (`N-`), the same
+  session they happen. `CLAUDE.md` sent them to `tasks/lessons.md` and `behaviour.md` to a hand
+  edit of `frameworkMemory.json` in a format the writer does not use; the rules now agree and
+  `tasks/lessons.md` (empty) is removed.
 - Agent Lab scenario runs see only their sandbox: `claude -p` gets `--tools Read,Edit,Write,Glob,Grep`
   (until now those tools only skipped prompts, so a personal permission rule could still give the
   agent a shell), `--setting-sources project`, `--strict-mcp-config`, and no auto memory or
@@ -476,6 +480,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `session-analyzer.js` finds the current session again: it looked for `~/.claude/projects/<folder
+  name>`, but Claude Code names the folder after the whole path (`/home/user/app` ->
+  `-home-user-app`), so auto-detect only worked by a loose prefix match that could pick another
+  project. It now also reads the output of failed tool calls (it skipped every tool result; ordinary
+  tool output stays out so file dumps are not read as user words), accepts a directory as the output path, and prints one JSON line with `output_path`
+  and `stats` on stdout.
+- `/mais-learn` and `.claude/Memory/README.md` describe the memory as it works: lessons are trigger
+  plus rule, the writer reports `written|duplicate|rejected|error`, archives keep whole entries. They
+  still promised a TaskCompleted trigger, `CMPCT-K` batches, a 100-entry FIFO and a `learning`
+  block. Instructions that told the model to read `.claude/Memory/` files now point to the start
+  digest and memory search.
+- The `scripts` test suite wrote a real entry into `.claude/Memory/agentMemory.json` on every run;
+  it now writes to a temporary `FRAMEWORK_ROOT`.
 - Three-tier memory no longer loses lessons. `frameworkMemory` compaction replaced the oldest 60% of
   entries with a text summary that kept only five rules; it now moves them whole to
   `frameworkMemoryLD.json`. Memory search (`tfidf-search.js` and `mais_memory_search`) reads the
@@ -727,6 +744,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   formats, hooks and commands).
 
 ### Removed
+
+- `.claude/Framework/docs/MEMORY-MAINTENANCE-AUTOPILOT.md`: it described a "100% automatic" memory
+  maintenance built on four scripts that do not exist (`memory-maintenance-hook.js`,
+  `auto-memory-save.js`, ...), with limits (50 entries, 75%) the writer never used.
 
 - Four memory writers whose output nothing read: `incremental-updater.js` (its `append` was never
   called, so the `SessionEnd` compact merged nothing) and `mws.js --compact`; the `executor_memory`

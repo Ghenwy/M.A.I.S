@@ -22,9 +22,9 @@ Cascade: `.claude/{agents,commands,core,Framework,Memory,skills,templates}/CLAUD
 - Ask before closing: "Would a staff engineer approve this?"
 
 ## 3. Self-Improvement Loop
-- After ANY correction from the user: update `tasks/lessons.md` immediately
-- Format: `ERROR_PATTERN: [what went wrong] | PREVENTION_RULE: [rule that prevents it] | DATE: [session]`
-- Review `tasks/lessons.md` and the Anti-Patterns below at the start of every session
+- After ANY correction from the user: save it with `/mais-learn` in the same session, as a negative lesson (`N-`): trigger = when it applies, rule = what to do instead
+- Stored lessons arrive as a digest at session start; search the rest with `mais_memory_search`
+- Review the Anti-Patterns below at the start of every session
 
 ## 4. Demand Elegance (Balanced)
 - Non-trivial changes: ask "is there a more elegant way?" and implement it. Skip for simple, obvious fixes

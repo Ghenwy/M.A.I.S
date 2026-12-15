@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-15T08:49:28.932Z",
-  "checksum": "14dcf70a5b0f38b39c348e517a0e10e29711d9029e238981a70128898bf2ed4d",
+  "generated_at": "2026-12-15T09:28:00.906Z",
+  "checksum": "2164fb83b2fbe6b8c17792d73f78ba9c3a7226d6384665661bdc6cb17902b4d5",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-15T08:49:28.925Z",
+    "updated_at": "2026-12-15T09:28:00.899Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -174,7 +174,7 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
@@ -222,7 +222,7 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/build/agent-indexer.js",
@@ -399,7 +399,8 @@
           ".claude/rules/mcp-rules.md",
           ".claude/rules/rules.md",
           ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
+          ".claude/skills/mais-context/SKILL.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/context/context.test.js",
@@ -416,7 +417,8 @@
           ".claude/rules/mcp-rules.md",
           ".claude/rules/rules.md",
           ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
+          ".claude/skills/mais-context/SKILL.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
         "age_days": 0
@@ -2301,7 +2303,7 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/notifications/sdk-bridge.js",
@@ -2503,7 +2505,9 @@
         "consumers": [
           ".claude/skills/mais-learn/SKILL.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
@@ -2577,7 +2581,9 @@
         "consumers": [
           ".claude/core/scripts/operativa/session-analyzer.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2796,7 +2802,7 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-cert.js",
@@ -3231,7 +3237,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/scope/scope-calculator.js",
@@ -3795,7 +3801,7 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 265
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-installer.js",
@@ -4319,7 +4325,7 @@
           ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/minimum-subphases.js",
@@ -4626,7 +4632,7 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-config.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/shared/spec-validator.js",
@@ -4720,7 +4726,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-core.js",
@@ -4770,7 +4776,7 @@
         "imported_by": [
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-migrations.js",
@@ -4794,7 +4800,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-validators.js",
@@ -4818,7 +4824,7 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence.js",

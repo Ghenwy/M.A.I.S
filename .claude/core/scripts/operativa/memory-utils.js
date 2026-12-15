@@ -434,95 +434,6 @@ function checkRejectPatterns(details) {
     return { valid: true };
 }
 
-/**
- * @owner mais_ops_docs_one
- * Check for action-to-text ratio (should be declarative, not narrative)
- */
-function checkNarrativeIndicators(details) {
-    const narrativeIndicators = [
-        /will check/i,
-        /going to/i,
-        /need to look/i,
-        /let me see/i,
-        /first, I/i,
-        /then I/i,
-        /voy a revisar/i,
-        /tengo que/i,
-        /hay que ver/i,
-    ];
-
-    let narrativeCount = 0;
-    for (const indicator of narrativeIndicators) {
-        if (indicator.test(details)) narrativeCount++;
-    }
-
-    if (narrativeCount >= 2) {
-        return { valid: false, reason: 'Too narrative (action-oriented, not knowledge)' };
-    }
-    return { valid: true };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Check structured knowledge requirements
- */
-function checkStructureRequirements(details) {
-    const structureIndicators = {
-        decision: [
-            /(?:decisión|decision|decidido|elegido|seleccionado|adoptado)/i,
-            /(?:usaremos|utilizaremos|implementaremos|aplicaremos)/i,
-            /(?:la solución es|el enfoque es|el patrón es)/i,
-            /(?:architecture|pattern|approach)[:\s]+(?:is|will be)/i,
-        ],
-        reasoning: [
-            /(?:porque|because|ya que|dado que|puesto que|debido a)/i,
-            /(?:para|to|con el fin de|con objeto de)/i,
-            /(?:la razón|the reason|el motivo|motivo)/i,
-            /(?:más eficiente|more efficient|mejor|better|más rápido)/i,
-            /(?:evitar|avoid|prevenir|prevent|reducir)/i,
-        ],
-        context: [
-            /(?:cuando|when|siempre que|siempre que|en caso de)/i,
-            /(?:en este|in this|para este|for this|en el contexto)/i,
-            /(?:proyecto|project|codebase|framework|módulo|module)/i,
-            /(?:escenario|scenario|caso|case|situación)/i,
-        ],
-        constraint: [
-            /(?:restricción|constraint|limitación|limitation)/i,
-            /(?:requiere|requires|necesita|needs|debe|must)/i,
-            /(?:no puede|cannot|no se debe|should not)/i,
-            /(?:máximo|máx| mínimo|min|límite|limit)/i,
-        ]
-    };
-
-    let structureScore = 0;
-    const foundStructure = {};
-
-    for (const [type, patterns] of Object.entries(structureIndicators)) {
-        for (const pattern of patterns) {
-            if (pattern.test(details)) {
-                structureScore++;
-                foundStructure[type] = true;
-                break;
-            }
-        }
-    }
-
-    // Must have at least 2 structure types OR explicit reasoning
-    const hasReasoning = foundStructure.reasoning || false;
-    const hasMultipleTypes = Object.keys(foundStructure).length >= 2;
-
-    if (!hasReasoning && !hasMultipleTypes) {
-        return {
-            valid: false,
-            reason: 'Missing WHY/HOW structure: entry lacks reasoning, context, or decision justification',
-            structure_hint: 'Add: porque/because, para/to, cuando/when, or explicit reasoning'
-        };
-    }
-
-    return { valid: true, foundStructure, structureScore };
-}
-
 module.exports = {
     CONFIG,
     generateTimestamp,
@@ -546,7 +457,5 @@ module.exports = {
     lessonKey,
     entryLessonKey,
     validateLesson,
-    checkRejectPatterns,
-    checkNarrativeIndicators,
-    checkStructureRequirements
+    checkRejectPatterns
 };
