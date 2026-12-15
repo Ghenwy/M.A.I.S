@@ -57,10 +57,11 @@ function oneLine(text) {
   return `${cut}...`;
 }
 
+// "when -> what to do": the trigger and the rule are the lesson; details are context
 function describeEntry(entry) {
-  const body = entry.details || entry.pattern || '';
+  const when = entry.trigger || entry.pattern || entry.details || '';
   const rule = entry.decision_rule || entry.avoid || entry.result || '';
-  const text = rule ? `${body} -> ${rule}` : body;
+  const text = rule ? `${when} -> ${rule}` : when;
   return oneLine(`- [${entry.id}] ${text}`);
 }
 

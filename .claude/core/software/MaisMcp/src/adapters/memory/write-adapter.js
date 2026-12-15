@@ -14,7 +14,7 @@ const MEMORY_WRITER_PATH = path.join(
   '.claude', 'core', 'scripts', 'operativa', 'memory-bank-writer'
 );
 
-const FRAMEWORK_ROOT_PATH = path.join(
+const DEFAULT_FRAMEWORK_ROOT = path.join(
   __dirname,
   '..', '..', '..', '..', '..', '..', '..'
 );
@@ -30,61 +30,73 @@ function getWriterModule() {
 }
 
 /**
- * Write to agentMemory tier.
+ * Framework root, read on every call so tests can point it at a temporary copy.
+ */
+function resolveFrameworkRoot() {
+  return process.env.FRAMEWORK_ROOT || DEFAULT_FRAMEWORK_ROOT;
+}
+
+/**
+ * Write to agentMemory tier (activity log).
  *
  * @param {string} content
  * @param {{ description?: string }} options
- * @returns {{ success: boolean, entry_id: string }}
  */
 function writeToAgent(content, options) {
   const writers = getWriterModule();
-  const root = FRAMEWORK_ROOT_PATH;
   const agent = 'mais-mcp';
   const scope = 'mcp/write';
   const metrics = 'status:ok';
   const refs = '';
   const notes = options.description ? `${options.description}: ${content}` : content;
 
-  const result = writers.writeAgentMemory(root, agent, scope, metrics, refs, notes);
-  return result;
+  return writers.writeAgentMemory(resolveFrameworkRoot(), agent, scope, metrics, refs, notes);
 }
 
 /**
- * Write to frameworkMemory tier.
+ * Trigger of a lesson: `trigger`, or `description` from clients that predate it.
+ */
+function lessonTrigger(options) {
+  return options.trigger || options.description || '';
+}
+
+/**
+ * Write to frameworkMemory tier. `content` is the rule (what to do).
  *
  * @param {string} content
- * @param {{ description?: string }} options
- * @returns {{ success: boolean, entry_id: string }}
+ * @param {{ trigger?: string, description?: string, context?: string }} options
  */
 function writeToFramework(content, options) {
   const writers = getWriterModule();
-  const root = FRAMEWORK_ROOT_PATH;
-  const trigger = options.description || 'mcp-write';
-  const decisionRule = '';
-  const evidence = null;
-
-  const result = writers.writeFrameworkMemory(root, content, trigger, decisionRule, evidence);
-  return result;
+  const evidence = { script: 'mais-mcp' };
+  return writers.writeFrameworkMemory(
+    resolveFrameworkRoot(),
+    options.context || '',
+    lessonTrigger(options),
+    content,
+    evidence
+  );
 }
 
 /**
- * Write to maisMemory tier.
- * Defaults to 'positive' pattern type.
+ * Write to maisMemory tier. `content` is the rule; id_prefix N stores a
+ * negative pattern (a mistake to avoid), anything else a positive one.
  *
  * @param {string} content
- * @param {{ description?: string, patternType?: string }} options
- * @returns {{ success: boolean, entry_id: string }}
+ * @param {{ id_prefix?: string, trigger?: string, description?: string, context?: string }} options
  */
 function writeToMais(content, options) {
   const writers = getWriterModule();
-  const root = FRAMEWORK_ROOT_PATH;
-  const patternType = (options && options.patternType) || 'positive';
-  const trigger = options.description || 'mcp-write';
-  const decisionRule = '';
-  const evidence = null;
-
-  const result = writers.writeMaisMemory(root, patternType, content, trigger, decisionRule, evidence);
-  return result;
+  const patternType = options.id_prefix === 'N' ? 'negative' : 'positive';
+  const evidence = { source_file: 'mais-mcp' };
+  return writers.writeMaisMemory(
+    resolveFrameworkRoot(),
+    patternType,
+    options.context || '',
+    lessonTrigger(options),
+    content,
+    evidence
+  );
 }
 
 const TIER_WRITERS = {
@@ -99,8 +111,8 @@ class WriteAdapter {
    *
    * @param {string} tier - 'agent' | 'framework' | 'mais'
    * @param {string} content
-   * @param {{ id_prefix?: string, description?: string }} options
-   * @returns {Promise<{ success: boolean, entry_id: string, took_ms: number }>}
+   * @param {{ id_prefix?: string, description?: string, trigger?: string, context?: string }} options
+   * @returns {Promise<{ success: boolean, status: string, entry_id: string, took_ms: number }>}
    */
   async write(tier, content, options) {
     const safeOptions = options || {};
@@ -127,11 +139,18 @@ class WriteAdapter {
       );
     }
 
+    // A rejected entry was not saved: say so instead of reporting success
+    if (rawResult.rejected) {
+      throw createValidationError(`Memory entry rejected: ${rawResult.reason}`);
+    }
+
     const tookMs = Date.now() - startTime;
-    const entryId = rawResult.entry_id || 'unknown';
+    const status = rawResult.duplicate ? 'duplicate' : 'written';
+    const entryId = rawResult.entry_id || rawResult.pattern_id || '';
 
     return {
       success: true,
+      status,
       entry_id: entryId,
       took_ms: tookMs
     };

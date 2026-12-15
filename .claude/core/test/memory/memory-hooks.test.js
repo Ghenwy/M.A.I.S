@@ -140,16 +140,17 @@ function longDetails(label) {
 {
   const root = makeRoot();
   try {
-    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('the identity rule'), 'identity', 'always apply', {}, 'identity');
+    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('the identity rule'), 'identity', 'always apply the identity rule', {}, 'identity');
     for (let index = 1; index <= 40; index += 1) {
-      memoryWriters.writeMaisMemory(root, 'negative', longDetails(`bulk pattern number ${index}`), `trigger-${index}`, `rule-${index}`, {}, 'technical');
+      memoryWriters.writeMaisMemory(root, 'negative', longDetails(`bulk pattern number ${index}`), `trigger-${index}`, `bulk rule number ${index};`, {}, 'technical');
     }
     const session = runHook(root, CASCADE_HOOK, ['tool_call:Task'], {});
     const context = String(parseHookOutput(session.stdout).hookSpecificOutput.additionalContext);
     const digest = context.slice(context.indexOf('**MAIS+ Memory digest**'));
     assert(digest.length <= DIGEST_LIMITS.maxChars + 2, 'the digest stays under its size limit with a full memory');
     assert(digest.includes(identity.pattern_id), 'the digest always includes identity patterns');
-    assert(digest.includes('rule-40') && !digest.includes('rule-1 '), 'the digest prefers the newest patterns');
+    assert(digest.includes('bulk rule number 40;') && !digest.includes('bulk rule number 1;'), 'the digest prefers the newest patterns');
+    assert(digest.includes('trigger-40 -> bulk rule number 40;'), 'the digest shows each lesson as trigger -> rule');
   } catch (error) {
     assert(false, `digest bound tests threw: ${error.message}`);
   } finally {

@@ -41,14 +41,15 @@ function mapTypeFilter(type) {
 /**
  * Map raw tfidf result items to MCP ResultItem shape.
  *
- * @param {{ id: string, type: string, score: number, text: string }[]} rawResults
- * @returns {{ id: string, type: string, score: number, content: string }[]}
+ * @param {{ id: string, type: string, archived?: boolean, score: number, text: string }[]} rawResults
+ * @returns {{ id: string, type: string, archived: boolean, score: number, content: string }[]}
  */
 function mapResults(rawResults) {
   return rawResults.map(function mapItem(item) {
     return {
       id: item.id || '',
       type: item.type || 'unknown',
+      archived: Boolean(item.archived),
       score: item.score || 0,
       content: item.text || ''
     };

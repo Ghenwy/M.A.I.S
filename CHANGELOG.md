@@ -459,6 +459,25 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- Three-tier memory no longer loses lessons. `frameworkMemory` compaction replaced the oldest 60% of
+  entries with a text summary that kept only five rules; it now moves them whole to
+  `frameworkMemoryLD.json`. Memory search (`tfidf-search.js` and `mais_memory_search`) reads the
+  `*LD.json` archives too and marks those results `archived`.
+- The memory writer treats an entry as a lesson: a `trigger` (when it applies) and a `decision_rule`
+  (what to do). Two lessons are the same only when both match, ignoring case, spaces and trailing
+  punctuation, live or archived; before, any entry with the same `details` was dropped as a
+  duplicate, so a second rule about the same context was lost with exit 0. The quality gate checks
+  trigger and rule (it read `details` with substring matches and rejected good entries, and
+  `maisMemory` had no gate at all, so `x`/`y`/`z` was stored). A duplicate now reports the id that
+  holds the lesson.
+- `agentMemory` archive batches get increasing ids; every batch was `CMPCT-MB-000001`.
+- `mais_memory_write` (MaisMcp) stores `content` as the rule and takes a new `trigger` (and
+  `context`); it wrote every framework and mais entry with an empty rule. `id_prefix: "N"` stores a
+  negative pattern (it was always positive), a rejected entry returns a validation error instead
+  of success with id `unknown`, mais writes return their `P-`/`N-` id, and the result carries
+  `status: written|duplicate`. Its tests write to a temporary `FRAMEWORK_ROOT`, not the project
+  memory.
+- The memory digest injected at session start shows each lesson as `trigger -> rule`.
 - `cleancode-gate.js`, `rules-drift-detector.js` and `frontmatter-validator.js` no longer cut their
   JSON at 65,536 bytes when stdout is a pipe. They called `process.exit()` right after writing, which
   dropped whatever the pipe had not taken yet; the full `--all` report was 2 KB away from that limit.

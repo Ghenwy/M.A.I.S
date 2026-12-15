@@ -130,12 +130,14 @@ function buildRouter(services) {
 
   router.registerTool(
     'mais_memory_write',
-    'Write a new entry to the specified MAIS+ memory tier (agent, framework, or mais).',
+    'Save a lesson to MAIS+ memory. framework = project knowledge, mais = behaviour (id_prefix N for a mistake to avoid, P for what worked), agent = activity log. For framework and mais, content is the rule and trigger says when it applies.',
     loadInputSchema('mais_memory_write'),
     async function handleWrite(args, context) {
       const result = await writeService.write(args.tier, args.content, {
         id_prefix: args.id_prefix,
         description: args.description,
+        trigger: args.trigger,
+        context: args.context,
         trace_id: context && context.trace_id
       });
       return result;
