@@ -27,7 +27,8 @@ Return only this JSON, with paths relative to the repository root:
   "files": [ { "path": "...", "summary": "...", "importance": "critical|high|medium|low",
                "lines": { "start": 1, "end": 120 },
                "sections": [ { "name": "...", "lines": { "start": 10, "end": 40 }, "summary": "..." } ],
-               "see_also": [] } ] }
+               "see_also": [] } ],
+  "skipped": [ { "path": "...", "reason": "not found|unreadable" } ] }
 ```
 
-`lines`, `sections` and `see_also` are optional. If a listed file does not exist or cannot be read, leave it out and name it after the JSON as `SKIPPED <path>: <reason>`.
+`lines`, `sections`, `see_also` and `skipped` are optional. A listed file that does not exist or cannot be read goes in `skipped`, not in `files`. Nothing outside the JSON.

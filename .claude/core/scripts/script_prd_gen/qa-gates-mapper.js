@@ -113,10 +113,22 @@ const LOCKFILE_MANAGERS = [
   ['package-lock.json', 'npm']
 ];
 
+// A workspace package has its lockfile in a parent folder: walk up until one is found.
+function findPackageManager(startDir) {
+  let dir = startDir;
+  for (;;) {
+    const lockfile = LOCKFILE_MANAGERS.find(([file]) => fs.existsSync(path.join(dir, file)));
+    if (lockfile) return lockfile[1];
+    const parent = path.dirname(dir);
+    if (parent === dir) return 'npm';
+    dir = parent;
+  }
+}
+
 /**
  * Read the scripts and package manager of a project, or null without a package.json.
  * @param {string} projectDir
- * @returns {{ manager: string, scripts: Object }|null}
+ * @returns {{ manager: string, scripts: Object, dir: string }|null}
  */
 function readProjectScripts(projectDir) {
   const packagePath = path.join(projectDir, 'package.json');
@@ -124,9 +136,9 @@ function readProjectScripts(projectDir) {
     return null;
   }
   const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
-  const lockfile = LOCKFILE_MANAGERS.find(([file]) => fs.existsSync(path.join(projectDir, file)));
-  const manager = lockfile ? lockfile[1] : 'npm';
-  return { manager, scripts: packageJson.scripts || {} };
+  const manager = findPackageManager(path.resolve(projectDir));
+  const relativeDir = path.relative(process.cwd(), path.resolve(projectDir));
+  return { manager, scripts: packageJson.scripts || {}, dir: relativeDir };
 }
 
 function createSuccessCriteria(gate, project) {
@@ -148,9 +160,12 @@ function createSuccessCriteria(gate, project) {
       note: `No ${candidates.join(' or ') || 'matching'} script in package.json: RUNNABILITY_GAP unless the project adds one`
     };
   }
+  // The command runs from wherever the caller is: keep the project folder in it.
+  const runScript = `${project.manager} run ${script}`;
+  const command = project.dir ? `cd "${project.dir}" && ${runScript}` : runScript;
   return {
     gate,
-    command: `${project.manager} run ${script}`,
+    command,
     expected: 'exit_code=0',
     available: true
   };

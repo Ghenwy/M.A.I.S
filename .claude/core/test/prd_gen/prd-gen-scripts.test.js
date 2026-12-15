@@ -560,7 +560,8 @@ if (hasQaGatesMapper) {
     );
     const data = JSON.parse(output);
     const byGate = Object.fromEntries(data.success_criteria.map((item) => [item.gate, item]));
-    if (byGate.GATE_BUILD.command === 'pnpm run build' && byGate.GATE_UNIT.command === 'pnpm run test') {
+    const projectPrefix = `cd "${path.relative(process.cwd(), projectDir)}" && `;
+    if (byGate.GATE_BUILD.command === `${projectPrefix}pnpm run build` && byGate.GATE_UNIT.command === `${projectPrefix}pnpm run test`) {
       pass('qa-gates-mapper uses the project scripts and its package manager');
     } else {
       fail(`unexpected commands: ${byGate.GATE_BUILD.command} / ${byGate.GATE_UNIT.command}`);
