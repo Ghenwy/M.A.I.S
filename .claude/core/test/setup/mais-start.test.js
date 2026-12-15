@@ -579,6 +579,46 @@ try {
 }
 
 // -------------------------------------------------------
+// TEST: a fresh settings.local.json is a copy of settings.template.json
+// -------------------------------------------------------
+const settingsRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-settings-'));
+try {
+  const claudeDir = path.join(settingsRoot, '.claude');
+  fs.mkdirSync(claudeDir, { recursive: true });
+  const template = { env: { ANTHROPIC_MODEL: 'claude-sonnet-4-6' }, hooks: { SessionStart: [] } };
+  const templateText = JSON.stringify(template, null, 2);
+  fs.writeFileSync(path.join(claudeDir, 'settings.template.json'), templateText);
+  const fakeSettings = buildFakeInitializer(settingsRoot);
+  fakeSettings.ensureSettingsFile();
+  const localPath = path.join(claudeDir, 'settings.local.json');
+  const localText = fs.readFileSync(localPath, 'utf8');
+  const local = JSON.parse(localText);
+  const copiesTemplate = JSON.stringify(local) === JSON.stringify(template);
+  if (copiesTemplate) {
+    pass('ensureSettingsFile copies settings.template.json into a new settings.local.json');
+  } else {
+    fail(`ensureSettingsFile wrote something else: ${localText}`);
+  }
+} finally {
+  fs.rmSync(settingsRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
+// TEST: the in-code fallback sets no provider, model or credential
+// -------------------------------------------------------
+const startSourceText = fs.readFileSync(
+  path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-start.js'), 'utf8');
+const fallbackStart = startSourceText.indexOf('const SETTINGS_TEMPLATE = {');
+const fallbackEnd = startSourceText.indexOf('};', fallbackStart);
+const fallbackText = startSourceText.slice(fallbackStart, fallbackEnd);
+const fallbackOverrides = /ANTHROPIC_|glm-|\bmodel\s*:/.test(fallbackText);
+if (fallbackStart >= 0 && !fallbackOverrides) {
+  pass('SETTINGS_TEMPLATE fallback has no ANTHROPIC_* env, glm models or model key');
+} else {
+  fail('SETTINGS_TEMPLATE fallback overrides the provider, model or credentials');
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 
