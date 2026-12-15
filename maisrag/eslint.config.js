@@ -21,4 +21,15 @@ export default [
       'no-new-func': 'error',
     },
   },
+  {
+    // Size and complexity limits from .claude/rules/develop_basics.md (CCN 15, nesting 5,
+    // 650 non-blank lines per module). Warnings only, so CI does not block: the goal is to see
+    // the real figures before deciding what to fix.
+    files: ['src/**/*.ts', 'tests/**/*.ts'],
+    rules: {
+      complexity: ['warn', 15],
+      'max-depth': ['warn', 5],
+      'max-lines': ['warn', { max: 650, skipBlankLines: true }],
+    }
+  },
 ];
