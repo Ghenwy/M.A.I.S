@@ -26,6 +26,19 @@ function applyTo(instance, {
   REQUIRED_DIRS, CORE_PACKAGES, MEMORY_TEMPLATES, SETTINGS_TEMPLATE
 }) {
 
+  /**
+   * Writes a new settings.local.json from the committed settings.template.json,
+   * so a fresh clone gets the same hooks, models and permissions the repo documents.
+   * SETTINGS_TEMPLATE is only the fallback when the template file is missing.
+   */
+  function createLocalSettings(localPath) {
+    const templatePath = path.join(CLAUDE_DIR, 'settings.template.json');
+    const hasTemplateFile = fs.existsSync(templatePath);
+    const settings = hasTemplateFile ? readJson(templatePath) : SETTINGS_TEMPLATE;
+    const content = JSON.stringify(settings, null, 2);
+    fs.writeFileSync(localPath, content);
+  }
+
   instance.ensureNpmDependencies = function ensureNpmDependencies() {
     this.log('step', 'Checking npm dependencies...');
     const pkgJsonPath = path.join(FRAMEWORK_DEPS_DIR, 'package.json');
@@ -195,7 +208,7 @@ function applyTo(instance, {
       }
       if (!fs.existsSync(localPath)) {
         this.log('warn', 'settings.local.json not found - creating from template');
-        fs.writeFileSync(localPath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
+        createLocalSettings(localPath);
         this.log('info', 'Created settings.local.json (credentials are optional if using claude login)');
       } else {
         const local = readJson(localPath);
@@ -249,8 +262,8 @@ function applyTo(instance, {
     }
     const settingsPath = path.join(CLAUDE_DIR, 'settings.local.json');
     if (!fs.existsSync(settingsPath)) {
-      fs.writeFileSync(settingsPath, JSON.stringify(SETTINGS_TEMPLATE, null, 2));
-      healed.push('Created settings.local.json from template');
+      createLocalSettings(settingsPath);
+      healed.push('Created settings.local.json from settings.template.json');
     }
     return healed;
   };

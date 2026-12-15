@@ -480,6 +480,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `/mais_start` creates a missing `.claude/settings.local.json` as a copy of `settings.template.json`.
+  It used an in-code template that pointed Claude Code at `glm-*` models and at a placeholder
+  `ANTHROPIC_BASE_URL` (`__BASE_URL_FROM_ENV__`), so a fresh clone could not reach the API. An
+  existing `settings.local.json` is not touched. The install now reconciles hooks before it measures
+  drift, so its summary no longer lists hooks it has just added.
+- The `/mais_start` health score no longer passes 100. The CLAUDE.md check counted the root and
+  `webos/` files as valid but left them out of its total, so a clean install scored 102/100.
 - `session-analyzer.js` finds the current session again: it looked for `~/.claude/projects/<folder
   name>`, but Claude Code names the folder after the whole path (`/home/user/app` ->
   `-home-user-app`), so auto-detect only worked by a loose prefix match that could pick another

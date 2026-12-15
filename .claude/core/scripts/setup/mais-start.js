@@ -88,22 +88,12 @@ function buildMemoryTemplates() {
 }
 const MEMORY_TEMPLATES = buildMemoryTemplates();
 
+// Fallback only: settings.local.json is created from .claude/settings.template.json.
+// No provider, model or credential overrides here: a fresh clone must work with `claude login`.
 const SETTINGS_TEMPLATE = {
-  env: { ANTHROPIC_DEFAULT_HAIKU_MODEL: 'glm-4.6', ANTHROPIC_DEFAULT_SONNET_MODEL: 'glm-4.7',
-    ANTHROPIC_DEFAULT_OPUS_MODEL: 'glm-5', ANTHROPIC_DEFAULT_MODEL: 'glm-4.7',
-    CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR: '1', DISABLE_NON_ESSENTIAL_MODEL_CALLS: '1',
-    CLAUDE_AUTOCOMPACT_PCT_OVERRIDE: '85', USE_BUILTIN_RIPGREP: '1',
-    BASH_DEFAULT_TIMEOUT_MS: '60000', BASH_MAX_TIMEOUT_MS: '600000',
-    ANTHROPIC_BASE_URL: '__BASE_URL_FROM_ENV__', ANTHROPIC_AUTH_TOKEN: '__AUTH_TOKEN_FROM_ENV__' },
-  permissions: { allow: [
-    'Bash(node:*)', 'Bash(npx:*)', 'Bash(claude:*)', 'Bash(git:*)', 'Bash(npm:*)', 'Bash(rg:*)',
-    'mcp__desktopCommander__*', 'mcp__playwright__*', 'WebSearch' ], defaultMode: 'default' },
-  model: 'glm-4.7',
+  permissions: { allow: [], deny: ['Read(.claude/settings.local.json)'], defaultMode: 'default' },
   secrets: {},
-  hooks: { SessionStart: [], SubagentStart: [], TaskCompleted: [], SubagentStop: [], SessionEnd: [] },
-  statusLine: { type: 'command', command: 'node .claude/core/scripts/operativa/status-line.js' },
-  outputStyle: 'mais-montse', spinnerTipsEnabled: true, alwaysThinkingEnabled: true,
-  autoUpdatesChannel: 'stable', minimumVersion: '2.1.0'
+  hooks: {}
 };
 
 // Dependency bundle for installer/validator mixins
@@ -246,8 +236,8 @@ class MaisInitializer {
       this.regenerateCascadeArtifacts();
     }
     if (component === 'all' || component === 'hooks') {
-      this.checkSettingsHooksDrift();
       this.reconcileHooks();
+      this.checkSettingsHooksDrift();
     }
 
     const healed = this.healIssues();
@@ -319,11 +309,14 @@ class MaisInitializer {
     }
     this.checkCascadeCLAUDEFiles();
     this.checkCascadeIntegrity();
+    // Reconcile before measuring drift, so the report shows the state the install leaves.
+    if (mode === 'full' || mode === 'fix') {
+      this.reconcileHooks();
+    }
     this.checkSettingsHooksDrift();
     this.checkSubprojectCLAUDEFiles();
     await this.checkMaisRag();
     if (mode === 'full' || mode === 'fix') {
-      this.reconcileHooks();
       this.regenerateCascadeArtifacts();
     }
     this.runPreflightChecks();
