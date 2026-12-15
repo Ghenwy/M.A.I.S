@@ -11,7 +11,11 @@ const CLAUDE_BIN = resolveClaudeBin();
 // Code (SANDBOX_SETTINGS), so the agent can run the code and tests it writes but
 // cannot write outside the scenario folder and the temp folder or reach the
 // network. Without a shell the bench could not tell an agent that verifies its
-// work from one that does not.
+// work from one that does not. Bash is also allowed outright: in a pilot,
+// auto-allow still sent some sandboxed commands to the permission flow (a
+// redirect such as `cat > file <<EOF`, a leading `VAR=x`) and with no prompt
+// they were denied, which left agents without their smoke test. The sandbox
+// still bounds them.
 const FILE_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
 const SANDBOX_TOOLS = [...FILE_TOOLS, 'Bash'];
 const SANDBOX_PERMISSION_MODE = 'acceptEdits';
@@ -58,7 +62,7 @@ export function sandboxRunOptions({ agentName, taskPrompt, sandboxDir, timeoutMs
     timeoutMs,
     agent: agentName,
     tools: SANDBOX_TOOLS,
-    allowedTools: FILE_TOOLS,
+    allowedTools: SANDBOX_TOOLS,
     permissionMode: SANDBOX_PERMISSION_MODE,
     settingSources: SANDBOX_SETTING_SOURCES,
     strictMcpConfig: true,

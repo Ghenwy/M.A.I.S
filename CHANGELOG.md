@@ -134,7 +134,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   agent can run the code and tests it writes but cannot write outside the scenario and temp
   folders or reach the network. A second pilot with file tools only showed the installed and
   one-line definitions tied on every task check: without a shell, whether a definition makes the
-  agent verify its work could not show.
+  agent verify its work could not show. `Bash` is also in `--allowed-tools`: in a third pilot
+  auto-allow still sent file redirects and `VAR=x cmd` to the permission flow, and with no prompt
+  they were denied.
 - User corrections are saved in memory with `/mais-learn` as negative lessons (`N-`), the same
   session they happen. `CLAUDE.md` sent them to `tasks/lessons.md` and `behaviour.md` to a hand
   edit of `frameworkMemory.json` in a format the writer does not use; the rules now agree and

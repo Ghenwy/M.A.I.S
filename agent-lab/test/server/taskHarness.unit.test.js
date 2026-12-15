@@ -17,11 +17,11 @@ function optionsFor(env) {
 }
 
 describe('sandboxRunOptions', () => {
-  it('should give the agent file tools and a shell, as the only tools in the session', () => {
+  it('should give the agent file tools and a shell, as the only tools in the session, all allowed', () => {
     const options = optionsFor({});
 
     expect(options.tools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Bash']);
-    expect(options.allowedTools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep']);
+    expect(options.allowedTools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Bash']);
   });
 
   it('should run the shell only inside the OS sandbox, with no network and no prompts', () => {
