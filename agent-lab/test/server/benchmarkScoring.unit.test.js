@@ -262,6 +262,19 @@ describe('buildSampledRow', () => {
     expect(row.scoring).toBe('checks');
   });
 
+  it('should count, per check of the scenario, the samples that passed it', () => {
+    const withChecks = { ...scenario, checks: [{ id: 'hit-90', weight: 2 }, { id: 'hit-60', weight: 1 }, { id: 'never' }] };
+    const samples = [sample(90, 0.01), sample(60, 0.02), sample(90, 0.03)];
+
+    const row = buildSampledRow({ agentName: 'mais_backend', tier: 'specialist', scenario: withChecks, samples, docScore: null });
+
+    expect(row.check_passes).toEqual([
+      { id: 'hit-90', weight: 2, passed: 2 },
+      { id: 'hit-60', weight: 1, passed: 1 },
+      { id: 'never', weight: 1, passed: 0 },
+    ]);
+  });
+
   it('should mark the whole row not run when one sample could not run', () => {
     const failedTask = { output: '', elapsed_ms: 5, exit_code: 0, error: 'HARNESS_UNAVAILABLE: timed out after 300000ms', cost_usd: null, num_turns: null };
     const samples = [sample(90, 0.01), { taskResult: failedTask, evalResult: null }];

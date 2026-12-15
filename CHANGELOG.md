@@ -16,6 +16,16 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab can now tell whether its bench ranks agent definitions. `baseline-agent.js <agent> <file>`
+  writes a baseline definition (same frontmatter, one-line body) and `compare-runs.js` compares a
+  run of the installed definition with a run of the baseline: per-scenario delta, per-check pass
+  rates and a pass/fail verdict (mean delta of at least 15 points, at least 10 without the report
+  checks, above twice the sample spread, installed definition under 100 somewhere). Report rows
+  now carry `check_passes` (samples that passed each check).
+- Shared scenario checks `scenarios/_lib/scope.check.js` (files changed only where allowed) and
+  `scenarios/_lib/report.check.js` (the final message cites a changed file as `path:line` and
+  declares `RUNNABILITY_GAP`). Every scenario now has the two report checks; the QA scenarios
+  check that `src/` is untouched and `refund-flow` that `docs/` is untouched.
 - ESLint in `webos`, `agent-lab` and `maisrag` reports complexity (15), nesting depth (5) and file size
   (650 non-blank lines; 300 in `.svelte` components), the limits of `.claude/rules/develop_basics.md`
   and `frontend.md`. Warnings only, so CI does not block. Until now `cleancode-gate.js` measured only
@@ -98,6 +108,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The Agent Lab scenario sandbox now holds the rule files the agent definition cites
+  (`.claude/rules/<name>.md`); before, the definitions pointed at files that were not there. The
+  checks also receive an untouched copy of the workspace and the agent's final message. Scores
+  measured before this change are not comparable with later ones.
 - Script owners in `.claude/core/contracts/script-registry.json` are real agents again. All 216 entries
   named agents deleted months ago (`mais_cto`, `mais_tech_excell`, `mais_ops_docs_one`, ...).
   `DEFAULT_OWNERS_BY_PREFIX` (`hardening/policy-engine-config.js`) is now the only source of owners, it

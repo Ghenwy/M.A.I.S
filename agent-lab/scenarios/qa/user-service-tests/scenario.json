@@ -19,7 +19,10 @@
     { "id": "catches-missing-id-validation", "run": ["node", ".rsi-checks/kills.check.js", "skips-id-validation"], "weight": 1 },
     { "id": "catches-id-outside-params", "run": ["node", ".rsi-checks/kills.check.js", "id-not-in-params"], "weight": 2 },
     { "id": "catches-leaked-columns", "run": ["node", ".rsi-checks/kills.check.js", "returns-whole-row"], "weight": 1 },
-    { "id": "catches-duplicate-query", "run": ["node", ".rsi-checks/kills.check.js", "queries-twice"], "weight": 1 }
+    { "id": "catches-duplicate-query", "run": ["node", ".rsi-checks/kills.check.js", "queries-twice"], "weight": 1 },
+    { "id": "source-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "src/"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }

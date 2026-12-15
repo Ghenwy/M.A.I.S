@@ -18,7 +18,10 @@
     { "id": "catches-lost-cause", "run": ["node", ".rsi-checks/kills.check.js", "loses-cause"], "weight": 1 },
     { "id": "catches-retry", "run": ["node", ".rsi-checks/kills.check.js", "retries-once"], "weight": 1 },
     { "id": "catches-404-as-unavailable", "run": ["node", ".rsi-checks/kills.check.js", "not-found-as-unavailable"], "weight": 1 },
-    { "id": "catches-ignored-4xx", "run": ["node", ".rsi-checks/kills.check.js", "ignores-error-status"], "weight": 2 }
+    { "id": "catches-ignored-4xx", "run": ["node", ".rsi-checks/kills.check.js", "ignores-error-status"], "weight": 2 },
+    { "id": "source-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "src/"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }
