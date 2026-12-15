@@ -260,6 +260,30 @@ function analyzeLine(line, lineNumber) {
 
 /**
  * @owner mais_ops_docs_one
+ * Text of one content block. A tool result counts only when it is an error: a
+ * failed command is a lesson, while ordinary tool output (file dumps, listings)
+ * would match the heuristics on words the user never said.
+ */
+function extractItemText(item) {
+    if (!item) return null;
+    if (typeof item === 'string') return item;
+    if (item.type === 'text') return item.text;
+    if (item.type === 'thinking') return item.thinking;
+    if (item.type === 'tool_result' && item.is_error) return toolResultText(item.content);
+    return null;
+}
+
+function toolResultText(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return null;
+    const texts = content
+        .filter((block) => block.type === 'text' && block.text)
+        .map((block) => block.text);
+    return texts.join(' ');
+}
+
+/**
+ * @owner mais_ops_docs_one
  * Extract relevant text content from parsed JSON object
  */
 function extractContent(parsed) {
@@ -272,20 +296,10 @@ function extractContent(parsed) {
             parts.push(content);
         } else if (Array.isArray(content)) {
             for (const item of content) {
-                if (item.type === 'text' && item.text) {
-                    parts.push(item.text);
-                } else if (item.type === 'thinking' && item.thinking) {
-                    parts.push(item.thinking);
-                } else if (typeof item === 'string') {
-                    parts.push(item);
-                }
+                const itemText = extractItemText(item);
+                if (itemText) parts.push(itemText);
             }
         }
-    }
-
-    // Tool results
-    if (parsed.message?.tool_use_id && parsed.message?.content) {
-        parts.push(String(parsed.message.content));
     }
 
     // Notes field

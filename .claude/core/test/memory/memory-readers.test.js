@@ -292,6 +292,58 @@ function longDetails(label) {
 }
 
 // ---------------------------------------------------------------------------
+// Session analyzer reads real Claude Code sessions
+// ---------------------------------------------------------------------------
+
+{
+  const root = makeRoot();
+  try {
+    const sessionCore = require(path.join(SCRIPTS_DIR, 'operativa/session-core'));
+    const sessionIo = require(path.join(SCRIPTS_DIR, 'operativa/session-io'));
+
+    assert(sessionIo.getProjectSlug('/home/user/m.a.i.s') === '-home-user-m-a-i-s',
+      'project slug is the whole path with every non-alphanumeric character as "-"');
+
+    const projectsDir = path.join(root, 'projects');
+    fs.mkdirSync(path.join(projectsDir, 'C--Work-app'), { recursive: true });
+    fs.mkdirSync(path.join(projectsDir, '-home-user'), { recursive: true });
+    assert(sessionIo.findProjectDir(projectsDir, 'c--Work-app') === path.join(projectsDir, 'C--Work-app'),
+      'project directory matches a drive letter in another case');
+    assert(sessionIo.findProjectDir(projectsDir, '-home-user-other') === null,
+      'a project with a longer path does not fall back to a parent directory');
+
+    const toolTurn = (isError, content) => JSON.stringify({
+      type: 'user',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', is_error: isError, content }] }
+    });
+    const failed = sessionCore.analyzeLine(toolTurn(true, [{ type: 'text', text: 'Error: the build still failing after the retry' }]), 1);
+    assert(failed.some((finding) => finding.type === 'negative'), 'a failed tool call (content as text blocks) is read');
+    const ordinary = sessionCore.analyzeLine(toolTurn(false, 'We decided PostgreSQL. perfecto, muy bien'), 1);
+    assert(ordinary.length === 0, 'ordinary tool output is not read as something the user said');
+
+    const sessionFile = path.join(root, 'abc123.jsonl');
+    const userLine = JSON.stringify({ type: 'user', message: { role: 'user', content: 'perfecto, muy bien' } });
+    fs.writeFileSync(sessionFile, `${userLine}\n`, 'utf8');
+    const outputDir = path.join(root, 'out');
+    fs.mkdirSync(outputDir);
+    const analyzer = path.join(SCRIPTS_DIR, 'operativa/session-analyzer.js');
+    const stdout = execFileSync('node', [analyzer, sessionFile, outputDir], {
+      encoding: 'utf8',
+      env: { ...process.env, FRAMEWORK_ROOT: root }
+    });
+    const payload = JSON.parse(stdout.trim());
+    const expectedPath = path.join(outputDir, 'session-analysis-abc123.json');
+    assert(payload.status === 'ok' && payload.output_path === expectedPath,
+      'analyzer CLI prints one JSON line and writes inside a directory output path');
+    assert(fs.existsSync(expectedPath), 'analysis file exists in the output directory');
+  } catch (error) {
+    assert(false, `session analyzer session tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Archived lessons stay searchable
 // ---------------------------------------------------------------------------
 

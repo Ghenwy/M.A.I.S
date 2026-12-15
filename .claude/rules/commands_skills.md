@@ -27,7 +27,7 @@ description: Commands and skills rules for contracts (inputs/outputs/error_codes
 - After significant sessions: run /mais-learn to persist findings.
 - Findings written to frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX).
 - Apply stored patterns before executing new sessions.
-- For errors/corrections: save immediately per behaviour.md Error Memory Protocol.
+- For errors/corrections: save in the same session with /mais-learn (behaviour.md Error Memory Protocol).
 
 ## Simulation Prohibition
 - NEVER simulate command execution output (HR-003, absolute rule).

@@ -47,12 +47,16 @@ node .claude/core/scripts/operativa/memory-bank-writer.js --mais --type positive
 
 ### session-analyzer.js
 
-Parses session JSONL files with BRUTAL heuristics to extract memory patterns.
+Parses a Claude Code session JSONL with keyword heuristics and proposes candidate lessons.
 
 **Usage:**
 ```bash
-node .claude/core/scripts/operativa/session-analyzer.js <session_jsonl_path> [output_path]
+node .claude/core/scripts/operativa/session-analyzer.js [session_jsonl_path] [output_file_or_dir]
 ```
+
+Without a path it takes the newest session in `~/.claude/projects/<slug>/` (`<slug>` = project
+path with every non-alphanumeric character as `-`). It reads user and assistant text, and tool
+output only when the tool call failed. Stdout is one JSON line (`status`, `output_path`, `stats`).
 
 **Output:**
 JSON file with categorized findings:
