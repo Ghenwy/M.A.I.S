@@ -99,7 +99,9 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
     // Root CLAUDE.md if distinct from SOT
     const rootMd = path.join(PROJECT_ROOT, 'CLAUDE.md');
+    let expected = CASCADE_CLAUDE_FILES.length;
     if (rootMd !== path.join(PROJECT_ROOT, '.claude/CLAUDE.md') && fs.existsSync(rootMd)) {
+      expected++;
       found++;
       const lines = fs.readFileSync(rootMd, 'utf8').split('\n').length;
       if (lines > 200) this.warnings.push(`Root CLAUDE.md over limit: ${lines} lines (limit 200)`);
@@ -109,6 +111,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
     // webos/CLAUDE.md if webos/ present
     const webosDir = path.join(PROJECT_ROOT, 'webos');
     if (fs.existsSync(webosDir)) {
+      expected++;
       const webosMd = path.join(webosDir, 'CLAUDE.md');
       if (!fs.existsSync(webosMd)) {
         this.warnings.push('webos/CLAUDE.md missing');
@@ -119,7 +122,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
         else { valid++; this.results.checks.passed.push(`webos/CLAUDE.md OK (${lines})`); }
       }
     }
-    this._cascadeClaudeMdScore = { found, valid, total: CASCADE_CLAUDE_FILES.length };
+    this._cascadeClaudeMdScore = { found, valid, total: expected };
   };
 
   instance.checkCascadeIntegrity = function checkCascadeIntegrity() {

@@ -474,6 +474,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `ANTHROPIC_BASE_URL` (`__BASE_URL_FROM_ENV__`), so a fresh clone could not reach the API. An
   existing `settings.local.json` is not touched. The install now reconciles hooks before it measures
   drift, so its summary no longer lists hooks it has just added.
+- The `/mais_start` health score no longer passes 100. The CLAUDE.md check counted the root and
+  `webos/` files as valid but left them out of its total, so a clean install scored 102/100.
 - Three-tier memory no longer loses lessons. `frameworkMemory` compaction replaced the oldest 60% of
   entries with a text summary that kept only five rules; it now moves them whole to
   `frameworkMemoryLD.json`. Memory search (`tfidf-search.js` and `mais_memory_search`) reads the
