@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-14T06:30:55.366Z",
+  "generated": "2026-12-15T11:13:14.689Z",
   "version": "4.0.0",
   "totalAgents": 10,
   "summary": {
@@ -108,7 +108,7 @@
     },
     {
       "name": "mais_rag_analyst",
-      "description": "Specialist for MaisRag generation (rag_analyst). MUST BE USED when /mais-rag gen dispatches analysts (one per domain, up to 7 parallel) to read source files and produce summaries, importance ratings, section breakdowns, and see_also links for YAML hierarchy entries. Do NOT use for: YAML I/O, file verification, retrieval navigation, or health checks. NEVER USE FOR: orchestration, script execution, or writing files.",
+      "description": "Reads the source files of one MaisRag domain and returns JSON with a summary, importance, line ranges, sections and see_also per file, the input of the mais-rag build.js. Used only by /mais-rag gen, one agent per domain. Never writes files.",
       "tier": "skill-scoped",
       "domain": "rag",
       "model": "haiku",

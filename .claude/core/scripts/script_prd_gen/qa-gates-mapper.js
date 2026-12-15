@@ -5,11 +5,14 @@
  * Map delivery scope to QA gates and success criteria.
  */
 
+const fs = require('fs');
+const path = require('path');
 const { parseCliArgs } = require('../shared/arg-parser');
 
 const ARG_DEFS = [
   { flag: '--scope', type: 'string', default: '' },
   { flag: '--stack', type: 'string', default: '' },
+  { flag: '--project', type: 'string', default: '' },
   { flag: '--output', type: 'string', default: 'json', aliases: ['-o'] },
   { flag: '--help', type: 'boolean', default: false, aliases: ['-h'] }
 ];
@@ -51,6 +54,10 @@ MAIS+ QA Gates Mapper
 
 Usage:
   node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope mvp --output json
+  node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope mvp --project <dir> --output json
+
+  --project  read package.json in <dir>: commands use its scripts and package manager;
+             gates without a script get command NOT_AVAILABLE and available=false
 `);
 }
 
@@ -66,31 +73,90 @@ function createGate(gate) {
   };
 }
 
-function createSuccessCriteria(gate) {
-  const commandByGate = {
-    GATE_BUILD: 'npm run build',
-    GATE_SMOKE: 'npm test -- --runInBand smoke',
-    GATE_SANITY: 'npm test -- --runInBand sanity',
-    GATE_UNIT: 'npm test -- --runInBand unit',
-    GATE_LINT: 'npm run lint',
-    GATE_INTEGRATION: 'npm test -- --runInBand integration',
-    GATE_CONTRACT: 'npm test -- --runInBand contract',
-    GATE_E2E: 'npm run test:e2e',
-    GATE_A11Y: 'npm run test:a11y',
-    GATE_PERF: 'npm run test:perf',
-    GATE_SECURITY: 'npm run test:security',
-    GATE_LOAD: 'npm run test:load',
-    GATE_DR: 'npm run test:dr'
-  };
+const GENERIC_COMMAND_BY_GATE = {
+  GATE_BUILD: 'npm run build',
+  GATE_SMOKE: 'npm test -- --runInBand smoke',
+  GATE_SANITY: 'npm test -- --runInBand sanity',
+  GATE_UNIT: 'npm test -- --runInBand unit',
+  GATE_LINT: 'npm run lint',
+  GATE_INTEGRATION: 'npm test -- --runInBand integration',
+  GATE_CONTRACT: 'npm test -- --runInBand contract',
+  GATE_E2E: 'npm run test:e2e',
+  GATE_A11Y: 'npm run test:a11y',
+  GATE_PERF: 'npm run test:perf',
+  GATE_SECURITY: 'npm run test:security',
+  GATE_LOAD: 'npm run test:load',
+  GATE_DR: 'npm run test:dr'
+};
 
+// package.json scripts that satisfy each gate, in order of preference.
+const SCRIPT_CANDIDATES_BY_GATE = {
+  GATE_BUILD: ['build'],
+  GATE_SMOKE: ['test:smoke', 'smoke'],
+  GATE_SANITY: ['test:sanity', 'sanity'],
+  GATE_UNIT: ['test:unit', 'test'],
+  GATE_LINT: ['lint'],
+  GATE_INTEGRATION: ['test:integration'],
+  GATE_CONTRACT: ['test:contract'],
+  GATE_E2E: ['test:e2e', 'e2e'],
+  GATE_A11Y: ['test:a11y', 'a11y'],
+  GATE_PERF: ['test:perf', 'perf'],
+  GATE_SECURITY: ['test:security', 'audit'],
+  GATE_LOAD: ['test:load'],
+  GATE_DR: ['test:dr']
+};
+
+const LOCKFILE_MANAGERS = [
+  ['pnpm-lock.yaml', 'pnpm'],
+  ['yarn.lock', 'yarn'],
+  ['bun.lockb', 'bun'],
+  ['package-lock.json', 'npm']
+];
+
+/**
+ * Read the scripts and package manager of a project, or null without a package.json.
+ * @param {string} projectDir
+ * @returns {{ manager: string, scripts: Object }|null}
+ */
+function readProjectScripts(projectDir) {
+  const packagePath = path.join(projectDir, 'package.json');
+  if (!fs.existsSync(packagePath)) {
+    return null;
+  }
+  const packageJson = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+  const lockfile = LOCKFILE_MANAGERS.find(([file]) => fs.existsSync(path.join(projectDir, file)));
+  const manager = lockfile ? lockfile[1] : 'npm';
+  return { manager, scripts: packageJson.scripts || {} };
+}
+
+function createSuccessCriteria(gate, project) {
+  if (!project) {
+    return {
+      gate,
+      command: GENERIC_COMMAND_BY_GATE[gate] || 'npm test',
+      expected: 'exit_code=0'
+    };
+  }
+  const candidates = SCRIPT_CANDIDATES_BY_GATE[gate] || [];
+  const script = candidates.find((name) => Object.hasOwn(project.scripts, name));
+  if (!script) {
+    return {
+      gate,
+      command: 'NOT_AVAILABLE',
+      expected: 'exit_code=0',
+      available: false,
+      note: `No ${candidates.join(' or ') || 'matching'} script in package.json: RUNNABILITY_GAP unless the project adds one`
+    };
+  }
   return {
     gate,
-    command: commandByGate[gate] || 'npm test',
-    expected: 'exit_code=0'
+    command: `${project.manager} run ${script}`,
+    expected: 'exit_code=0',
+    available: true
   };
 }
 
-function buildPayload(scopeKey, stack) {
+function buildPayload(scopeKey, stack, projectDir) {
   const mapped = SCOPE_MAP[scopeKey];
   if (!mapped) {
     return {
@@ -101,12 +167,16 @@ function buildPayload(scopeKey, stack) {
   }
 
   const gates = mapped.gates.map(createGate);
+  const project = projectDir ? readProjectScripts(projectDir) : null;
+  if (projectDir && !project) {
+    return { valid: false, error: 'PROJECT-NO-PACKAGE-JSON', project: projectDir };
+  }
   return {
     valid: true,
     scope_key: mapped.scope_key,
     stack: stack ? String(stack).split(',').map((value) => value.trim()).filter(Boolean) : [],
     gates,
-    success_criteria: mapped.gates.map(createSuccessCriteria)
+    success_criteria: mapped.gates.map((gate) => createSuccessCriteria(gate, project))
   };
 }
 
@@ -127,7 +197,7 @@ function main() {
     process.exit(args.help ? 0 : 1);
   }
 
-  const payload = buildPayload(normalizeScope(args.scope), args.stack);
+  const payload = buildPayload(normalizeScope(args.scope), args.stack, args.project);
   emit(payload, args.output);
   process.exit(payload.valid ? 0 : 1);
 }

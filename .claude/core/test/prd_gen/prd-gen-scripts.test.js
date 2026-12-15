@@ -543,6 +543,43 @@ try {
 }
 
 // ============================================
+// TEST 15: QA Gates - commands from the project's package.json
+// ============================================
+section('TEST 15: QA Gates - Project Scripts');
+
+if (hasQaGatesMapper) {
+  const os = require('os');
+  const projectDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-qa-gates-'));
+  try {
+    const packageJson = { name: 'fixture', scripts: { build: 'vite build', test: 'vitest run' } };
+    fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify(packageJson));
+    fs.writeFileSync(path.join(projectDir, 'pnpm-lock.yaml'), 'lockfileVersion: 9.0\n');
+    const output = execSync(
+      `node "${QA_GATES_MAPPER}" --scope mvp --project "${projectDir}" --output json`,
+      { encoding: 'utf8', timeout: 10000 }
+    );
+    const data = JSON.parse(output);
+    const byGate = Object.fromEntries(data.success_criteria.map((item) => [item.gate, item]));
+    if (byGate.GATE_BUILD.command === 'pnpm run build' && byGate.GATE_UNIT.command === 'pnpm run test') {
+      pass('qa-gates-mapper uses the project scripts and its package manager');
+    } else {
+      fail(`unexpected commands: ${byGate.GATE_BUILD.command} / ${byGate.GATE_UNIT.command}`);
+    }
+    if (byGate.GATE_LINT.available === false && byGate.GATE_LINT.command === 'NOT_AVAILABLE') {
+      pass('qa-gates-mapper marks a gate without a script as NOT_AVAILABLE');
+    } else {
+      fail(`GATE_LINT should be NOT_AVAILABLE, got ${byGate.GATE_LINT.command}`);
+    }
+  } catch (e) {
+    fail(`Project scripts test error: ${e.message}`);
+  } finally {
+    fs.rmSync(projectDir, { recursive: true, force: true });
+  }
+} else {
+  warn('TEST 15 skipped: qa-gates-mapper.js not found');
+}
+
+// ============================================
 // SUMMARY
 // ============================================
 
