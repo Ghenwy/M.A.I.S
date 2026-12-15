@@ -33,16 +33,6 @@
       "schema_path": "memory.schema.json"
     },
     {
-      "id": "executor-memory.v1",
-      "version": "v1",
-      "kind": "canonical-state",
-      "file_patterns": ["executor_memory.json"],
-      "validator": "executor-memory",
-      "migrators_from": ["legacy"],
-      "read_strategy": "json-document",
-      "schema_path": "executor-memory.schema.json"
-    },
-    {
       "id": "history-line.v1",
       "version": "v1",
       "kind": "append-log",

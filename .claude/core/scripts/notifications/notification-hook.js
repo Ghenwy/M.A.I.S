@@ -230,174 +230,29 @@ function buildIdlePayload(hookData) {
 
 /**
  * @owner mais_ops_docs_one
- * Trigger auto-learning for high-quality structured findings.
- * Called on task-completed and subagent-stop events.
- * NON-BLOCKING: wrapped in try-catch, never throws, logs errors silently.
- * @param {Object} hookData - Hook data from Claude Code
- * @param {string} eventType - Event type (task-completed, subagent-stop)
- */
-function triggerAutoLearn(hookData, eventType) {
-  try {
-    // Only proceed if we have meaningful data
-    if (!hookData) return;
-
-    const autoLearn = require('../learning/mais-learn-auto');
-    const sessionMetrics = require('../operativa/session-metrics');
-
-    // Build finding from hook data. The score is measured on the text itself.
-    const contentPreview = truncate(
-      (hookData.task_description || hookData.last_assistant_message || hookData.task_subject || ''),
-      200
-    );
-    const contentScore = autoLearn.scoreContent(contentPreview);
-    const finding = {
-      id: `HOOK-${Date.now().toString(36)}`,
-      // A task summary or a subagent's closing message is knowledge, never a user-approved behaviour
-      type: 'knowledge',
-      category: eventType,
-      content_preview: contentPreview,
-      confidence: contentScore.confidence,
-      structure_score: contentScore.structure_score,
-      session_id: hookData.session_id || null,
-      agent: hookData.agent_type || hookData.teammate_name || 'unknown'
-    };
-
-    // Check if should auto-extract
-    const check = autoLearn.shouldAutoExtract(finding);
-    if (check.trigger) {
-      // Execute auto-learn (dry run to avoid polluting memory in tests)
-      autoLearn.executeAutoLearn(finding, { autoWrite: true });
-
-      // Record metrics
-      sessionMetrics.recordExtractionMetrics([finding], [finding], []);
-    }
-  } catch (_e) {
-    // Silent: auto-learn must never block or crash the hook
-    // Errors are logged to auto-learn-events.json for debugging
-  }
-}
-
-/**
- * @owner mais_ops_docs_one
- * Write subagent execution to agentMemory.json for Agent Observatory.
- * Called on subagent-stop to record agent activity in the dashboard.
+ * Record a finished subagent in agentMemory.json (the WebOS Agent Observatory reads it).
+ * Goes through the shared writer, so ids, duplicates and compaction follow the same rules
+ * as every other entry. A repeated SubagentStop for the same agent_id is a duplicate.
+ * Never throws: a hook must not block Claude Code.
  */
 function writeSubagentToMemory(hookData) {
   try {
-    buildAndWriteMemoryEntry(hookData);
+    const path = require('path');
+    const { writeAgentMemory } = require('../operativa/memory-writers');
+    const root = process.env.FRAMEWORK_ROOT || path.resolve(__dirname, '../../../..');
+    const agentType = hookData.agent_type || 'general-purpose';
+    const agentId = hookData.agent_id || '';
+    // SubagentStop sends no task description: the closing message says what was done
+    const closingMessage = String(hookData.last_assistant_message || '').trim();
+    const firstLine = closingMessage.split('\n')[0];
+    const scope = truncate(firstLine, 80) || 'agent-execution';
+    const metrics = `status:completed,agent_type:${agentType},agent_id:${agentId}`;
+    const flatMessage = closingMessage.replace(/\s+/g, ' ');
+    const notes = truncate(flatMessage, 400);
+    writeAgentMemory(root, agentType, scope, metrics, '', notes);
   } catch (_e) {
     // Silent: hooks must never block Claude Code
   }
-}
-
-/**
- * Build memory entry and write to agentMemory.json if not duplicate.
- */
-function buildAndWriteMemoryEntry(hookData) {
-  const fs = require('fs');
-  const path = require('path');
-
-  // Extract agent data
-  const aType = (hookData && hookData.agent_type) || 'general-purpose';
-  const agentName = friendlyAgentType(aType) || aType || 'subagent';
-  // SubagentStop sends no task description: the closing message says what was done
-  const closingMessage = String((hookData && hookData.last_assistant_message) || '').trim();
-  const firstLine = closingMessage.split('\n')[0];
-  const scope = firstLine || 'Agent execution';
-  const agentId = (hookData && hookData.agent_id) || '';
-
-  // Build entry
-  const entry = buildMemoryEntry(agentName, scope, aType, agentId, hookData);
-
-  // Load existing memory and check for duplicates
-  const memoryPath = getMemoryPath();
-  const memory = loadExistingMemory(memoryPath);
-
-  if (!isDuplicateEntry(memory, entry, agentId)) {
-    writeMemoryEntry(memory, entry, memoryPath);
-  }
-}
-
-/**
- * Build a single memory entry object.
- */
-function buildMemoryEntry(agentName, scope, aType, agentId, hookData) {
-  const closingMessage = String(hookData?.last_assistant_message || '').trim();
-  const flatMessage = closingMessage.replace(/\s+/g, ' ');
-  return {
-    id: `MB-${Date.now().toString(36).toUpperCase()}`,
-    timestamp: new Date().toISOString(),
-    agent: agentName.toLowerCase().replace(/\s+/g, '_'),
-    scope: scope.slice(0, 120),
-    metrics: {
-      status: 'completed',
-      agent_type: aType
-    },
-    notes: truncate(flatMessage, 400),
-    agent_id: agentId
-  };
-}
-
-/**
- * Get the path to agentMemory.json.
- */
-function getMemoryPath() {
-  const frameworkRoot = process.env.FRAMEWORK_ROOT ||
-    require('path').resolve(__dirname, '../../../..');
-  return require('path').join(frameworkRoot, '.claude', 'Memory', 'agentMemory.json');
-}
-
-/**
- * Load existing memory from file or create default structure.
- */
-function loadExistingMemory(memoryPath) {
-  const { readVersionedJsonFile } = require('../shared/versioned-persistence');
-  const { normalizeAgentMemory } = require('../shared/memory-normalizers');
-  const defaultMemory = { memory_bank: { version: '1.0', entries: [] } };
-
-  try {
-    return normalizeAgentMemory(readVersionedJsonFile(memoryPath, defaultMemory));
-  } catch (_e) {
-    return defaultMemory;
-  }
-}
-
-/**
- * Check if entry is a duplicate within threshold.
- */
-function isDuplicateEntry(memory, entry, agentId) {
-  const now = Date.now();
-  const recentThreshold = 60000; // 60 seconds
-
-  return memory.memory_bank.entries.some(e => {
-    if (e.agent_id && e.agent_id === agentId && agentId) return true;
-    if (e.scope === entry.scope && e.agent === entry.agent) {
-      const entryTime = new Date(e.timestamp).getTime();
-      if (now - entryTime < recentThreshold) return true;
-    }
-    return false;
-  });
-}
-
-/**
- * Write memory entry to file with size limit.
- */
-function writeMemoryEntry(memory, entry, memoryPath) {
-  const { writeVersionedJsonFile } = require('../shared/versioned-persistence');
-  const { normalizeAgentMemory } = require('../shared/memory-normalizers');
-
-  // Add entry and enforce size limit
-  memory.memory_bank.entries.unshift(entry);
-  if (memory.memory_bank.entries.length > 100) {
-    memory.memory_bank.entries = memory.memory_bank.entries.slice(0, 100);
-  }
-  memory.memory_bank.last_modified = new Date().toISOString();
-
-  // Write back to file
-  writeVersionedJsonFile(memoryPath, normalizeAgentMemory(memory), {
-    schema: 'agent-memory.v1',
-    producer: 'notification-hook'
-  });
 }
 
 /**
@@ -494,18 +349,9 @@ function extractLastResponse(transcriptPath) {
       Object.assign(payload, updates);
     }
 
-    // GAP-1 FIX: Memory writes are unconditional -- independent of Telegram config.
-    // writeSubagentToMemory + triggerAutoLearn must execute regardless of whether
-    // Telegram is configured/enabled. Moved BEFORE the isConfigured() guard.
+    // The agentMemory write does not depend on Telegram being configured.
     if (event === 'subagent-stop' && hookData) {
       writeSubagentToMemory(hookData);
-      // v2.4.1 - Trigger auto-learn for structured knowledge extraction
-      triggerAutoLearn(hookData, 'subagent-stop');
-    }
-
-    // v2.4.1 - Trigger auto-learn on task-completed (unconditional)
-    if (event === 'task-completed' && hookData) {
-      triggerAutoLearn(hookData, 'task-completed');
     }
 
     const { loadConfig, isConfigured } = require('./notification-config');

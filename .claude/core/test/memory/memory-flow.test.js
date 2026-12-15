@@ -261,55 +261,31 @@ const POSITIVE_TEXT = 'Verify each change in a clean worktree before committing 
 }
 
 // ---------------------------------------------------------------------------
-// Auto-learn writes through the canonical writers
+// Health violations become negative lessons through the shared writer
 // ---------------------------------------------------------------------------
 
 {
   const root = makeRoot();
-  const previousRoot = process.env.FRAMEWORK_ROOT;
-  process.env.FRAMEWORK_ROOT = root;
   try {
-    const autoLearn = require(path.join(SCRIPTS_DIR, 'learning/mais-learn-auto'));
-    autoLearn.resetState();
+    const logger = path.join(SCRIPTS_DIR, 'rules/violation-logger.js');
+    const reportPath = path.join(root, 'health.json');
+    const report = { findings: [{ source: 'cleancode', code: 'GEN-CCN-001', message: 'parse exceeds CCN 15' }, { source: 'drift-detector', code: 'D-1' }] };
+    fs.writeFileSync(reportPath, JSON.stringify(report), 'utf8');
+    const env = { ...process.env, FRAMEWORK_ROOT: root, MAIS_SILENT_LOGGER: 'true' };
 
-    const plainScore = autoLearn.scoreContent('Agent execution');
-    assert(plainScore.structure_score === 0 && plainScore.confidence < autoLearn.AUTO_LEARN_CONFIG.minConfidence,
-      'auto-learn scores content without structure below the threshold');
+    execFileSync(process.execPath, [logger, '--input', reportPath, '--dry-run', '--output', 'json'], { env, encoding: 'utf8' });
+    assert(maisPatterns(root).negative.length === 0, 'violation-logger --dry-run writes nothing');
 
-    const structuredText = 'Decision: use hexagonal architecture because the domain must stay isolated when adapters change in this project.';
-    const structuredScore = autoLearn.scoreContent(structuredText);
-    assert(structuredScore.structure_score >= autoLearn.AUTO_LEARN_CONFIG.minStructureScore, 'auto-learn measures structure on the text');
+    const first = JSON.parse(execFileSync(process.execPath, [logger, '--input', reportPath, '--output', 'json'], { env, encoding: 'utf8' }));
+    const negatives = maisPatterns(root).negative;
+    assert(first.violations_logged === 1 && negatives.length === 1, 'violation-logger stores one lesson per rule violation');
+    assert(/^N-\d{6}$/.test(negatives[0]?.id || '') && negatives[0]?.trigger === 'cleancode: GEN-CCN-001', 'the violation is a negative lesson with a trigger');
 
-    const finding = {
-      id: 'FLOW-1',
-      type: 'knowledge',
-      category: 'task-completed',
-      content_preview: structuredText,
-      confidence: structuredScore.confidence,
-      structure_score: structuredScore.structure_score,
-      session_id: 'flow-test'
-    };
-    const check = autoLearn.shouldAutoExtract(finding);
-    assert(check.trigger === true, 'auto-learn triggers for a structured finding scored by scoreContent');
-
-    const result = autoLearn.executeAutoLearn(finding, { autoWrite: true, logEvents: false });
-    assert(result.written === true && /^K-\d{6}$/.test(result.entry_id || ''), 'auto-learn reports a K- entry id');
-    const knowledge = frameworkEntries(root);
-    assert(knowledge.some((entry) => entry.details === structuredText), 'auto-learn entry lands in knowledge_base.entries');
-    const rawFile = JSON.parse(fs.readFileSync(path.join(root, FRAMEWORK_PATH), 'utf8'));
-    assert(rawFile.data.entries === undefined, 'auto-learn no longer writes a stray top-level entries array');
-
-    const weakFinding = { ...finding, id: 'FLOW-2', content_preview: 'Agent execution', confidence: 0.95, structure_score: 4 };
-    const weakResult = autoLearn.executeAutoLearn(weakFinding, { autoWrite: true, logEvents: false });
-    assert(weakResult.written === false, 'auto-learn does not report a rejected write as written');
+    const second = JSON.parse(execFileSync(process.execPath, [logger, '--input', reportPath, '--output', 'json'], { env, encoding: 'utf8' }));
+    assert(second.violations_logged === 0 && maisPatterns(root).negative.length === 1, 'a violation already stored is not stored again');
   } catch (error) {
-    assert(false, `auto-learn tests threw: ${error.message}`);
+    assert(false, `violation-logger tests threw: ${error.message}`);
   } finally {
-    if (previousRoot === undefined) {
-      delete process.env.FRAMEWORK_ROOT;
-    } else {
-      process.env.FRAMEWORK_ROOT = previousRoot;
-    }
     removeRoot(root);
   }
 }

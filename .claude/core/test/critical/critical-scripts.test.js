@@ -5,7 +5,6 @@
  * Tests de ejecucion real para scripts criticos sin cobertura:
  * - changelog/common.js (modulo compartido)
  * - changelog/commit-quality-gate.js (gate de calidad)
- * - planning/learning-prd-engine.js (motor aprendizaje)
  *
  * @created 2026-02-16
  * @author Montse MAIS+ Agent
@@ -344,82 +343,6 @@ if (fs.existsSync(commitGatePath)) {
 }
 
 // ============================================
-// TEST 6: learning-prd-engine.js
-// ============================================
-
-
-const learningPath = path.join(SCRIPTS_DIR, 'planning/learning-prd-engine.js');
-
-if (fs.existsSync(learningPath)) {
-  pass('learning-prd-engine.js exists');
-
-  // Test 8.1: --help
-  const helpResult = runScript(learningPath, '--help', 10000);
-  if (helpResult.success || helpResult.output.includes('query') || helpResult.output.includes('stats')) {
-    pass('learning-prd-engine --help executes');
-  } else {
-    warn(`learning-prd-engine --help: ${helpResult.error || 'check output'}`);
-  }
-
-  // Test 8.2: --stats
-  const statsResult = runScript(learningPath, '--stats', 15000);
-  if (statsResult.success || statsResult.output.includes('totalSpecs') || statsResult.output.includes('stacksUsed')) {
-    pass('learning-prd-engine --stats returns statistics');
-  } else {
-    info(`learning-prd-engine --stats: ${statsResult.error || statsResult.output.slice(0, 100)}`);
-  }
-
-  // Test 8.3: --query with stack
-  const queryResult = runScript(learningPath, '--query --stack "react,typescript" --scope "MVP"', 15000);
-  if (queryResult.success || queryResult.output.includes('similarProjects') || queryResult.output.includes('confidence')) {
-    pass('learning-prd-engine --query executes');
-  } else {
-    info(`learning-prd-engine --query: ${queryResult.error || queryResult.output.slice(0, 100)}`);
-  }
-
-  // Test 8.4: --record with test spec
-  const testSpec = {
-    metadata: {
-      project_id: 'test-learning-spec',
-      stack: ['react', 'nodejs'],
-      scope: 'MVP',
-      generated: new Date().toISOString(),
-      confidence_score: 0.85
-    },
-    objective: {
-      what: 'Test project for learning engine',
-      in_scope: ['auth', 'dashboard']
-    },
-    architecture: {
-      pattern: {
-        frontend: 'react',
-        backend: 'express',
-        state: 'context'
-      }
-    },
-    risks: [
-      { description: 'Test risk', impact: 'medium', mitigation: 'Test mitigation' }
-    ]
-  };
-
-  const testSpecPath = path.join(TEMP_DIR, 'test-learning-spec.json');
-  fs.mkdirSync(path.dirname(testSpecPath), { recursive: true });
-  fs.writeFileSync(testSpecPath, JSON.stringify(testSpec, null, 2));
-
-  const recordResult = runScript(learningPath, `--record --spec "${testSpecPath}"`, 15000);
-  if (recordResult.success || recordResult.output.includes('success') || recordResult.output.includes('PRD-')) {
-    pass('learning-prd-engine --record creates knowledge entry');
-  } else {
-    info(`learning-prd-engine --record: ${recordResult.error || recordResult.output.slice(0, 100)}`);
-  }
-
-  if (fs.existsSync(testSpecPath)) fs.unlinkSync(testSpecPath);
-
-} else {
-  fail('learning-prd-engine.js not found');
-}
-
-// ============================================
 // TEST 9: Gate Runner Retry Logic
 // ============================================
 
@@ -637,16 +560,6 @@ if (fs.existsSync(gateRunnerPath)) {
     }
   } catch (e) {
     fail(`gate-runner missing cmd test: ${e.message}`);
-  }
-}
-
-// Test 12.2: Learning Engine with empty stack
-if (fs.existsSync(learningPath)) {
-  const emptyStackResult = runScript(learningPath, '--query --stack "" --scope "MVP"', 10000);
-  if (emptyStackResult.success || emptyStackResult.output.includes('confidence')) {
-    pass('learning-prd-engine handles empty stack');
-  } else {
-    info(`learning-prd-engine empty stack: ${emptyStackResult.error || 'check output'}`);
   }
 }
 

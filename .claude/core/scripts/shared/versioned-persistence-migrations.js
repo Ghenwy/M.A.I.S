@@ -3,8 +3,7 @@
 const {
   normalizeAgentMemory,
   normalizeFrameworkMemory,
-  normalizeMaisMemory,
-  normalizeExecutorMemory
+  normalizeMaisMemory
 } = require('./memory-normalizers');
 const { buildChecksum } = require('./versioned-persistence-core');
 
@@ -190,7 +189,6 @@ const MIGRATORS = {
   'agent-memory.v1': normalizeAgentMemory,
   'framework-memory.v1': normalizeFrameworkMemory,
   'mais-memory.v1': normalizeMaisMemory,
-  'executor-memory.v1': normalizeExecutorMemory,
   'history-line.v1': normalizeHistoryEntry,
   'rsi-history.v1': normalizeRsiHistory,
   'eval-baseline.v1': normalizeEvalReport,

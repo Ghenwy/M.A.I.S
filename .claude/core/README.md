@@ -35,7 +35,7 @@ Core provides the foundational infrastructure for MAIS+ Framework:
 |   |-- executor/          # tui-dashboard.js, launch-tui.sh, launch-tui.ps1
 |   |-- legion/            # sync-legion-agents.js
 |   |-- operativa/         # memory-bank-writer.js, session-analyzer.js
-|   |-- planning/          # complexity-analyzer.js, learning-prd-engine.js
+|   |-- planning/          # complexity-analyzer.js
 |   |-- preflight/         # ucp.js, mws.js, memory-check.js
 |   |-- hardening/         # framework-health.js, release-gate.js, drift-detector.js
 |   |-- research/          # parallel-aggregator.js

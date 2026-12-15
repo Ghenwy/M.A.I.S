@@ -6,13 +6,12 @@
  * Validates and warms up Memory system before agent execution
  *
  * GC3 from 10x Analysis session-1
- * C1/C2/C3 integration from RESEARCH-04 (2026-02-17)
+ * Compaction happens in the memory writer when a tier fills up; this script only reads.
  *
  * Usage:
  *   node mws.js                    # Validate all memory files
  *   node mws.js --status           # Show memory status (includes search index)
  *   node mws.js --deps             # Show dependency order
- *   node mws.js --compact          # Compact pending deltas
  *   node mws.js --index            # Build TF-IDF search index
  *   node mws.js --search=<query>   # Search memory entries
  *   node mws.js --search=<query> --type=agent  # Search specific type
@@ -259,37 +258,6 @@ function formatOutput(results, format) {
 
 /**
  * @owner mais_tech_excell
- * Run compaction on pending deltas
- * C2 from RESEARCH-04
- */
-function runCompaction() {
-  const incrementalPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'memory', 'incremental-updater.js');
-
-  if (!fs.existsSync(incrementalPath)) {
-    return { success: false, error: 'Incremental updater script not found' };
-  }
-
-  try {
-    const { execSync } = require('child_process');
-    const output = execSync(`node "${incrementalPath}" compact --force`, {
-      encoding: 'utf8',
-      cwd: PROJECT_ROOT
-    });
-
-    return {
-      success: true,
-      output: JSON.parse(output)
-    };
-  } catch (error) {
-    return {
-      success: false,
-      error: error.message
-    };
-  }
-}
-
-/**
- * @owner mais_tech_excell
  * Get TF-IDF search index status
  * C3 from RESEARCH-04
  */
@@ -381,7 +349,6 @@ function main() {
   const args = process.argv.slice(2);
   const format = args.includes('--status') ? 'status' :
                  args.includes('--deps') ? 'deps' : 'json';
-  const doCompact = args.includes('--compact');
   const doIndex = args.includes('--index');
 
   // Check for search query
@@ -420,18 +387,7 @@ function main() {
     return;
   }
 
-  // Run compaction if requested
-  let compactionResult = null;
-  if (doCompact) {
-    compactionResult = runCompaction();
-  }
-
   const results = warmup();
-
-  // Add compaction result if performed
-  if (compactionResult) {
-    results.compaction = compactionResult;
-  }
 
   if (format === 'status') {
 

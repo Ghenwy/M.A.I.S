@@ -288,18 +288,6 @@ Guia completa de configuracion de hooks en Claude Code con todos los matchers di
         ]
       }
     ],
-    "PreCompact": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "comment": "RESEARCH-06: Extract patterns before context compaction",
-            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
-          }
-        ]
-      }
-    ],
     "SessionEnd": [
       {
         "matcher": "",
@@ -380,7 +368,7 @@ Guia completa de configuracion de hooks en Claude Code con todos los matchers di
       "hooks": [
         {
           "type": "command",
-          "command": "node .claude/core/scripts/learning/pattern-extractor.js"
+          "command": "node scripts/save-transcript-copy.js"
         }
       ]
     }

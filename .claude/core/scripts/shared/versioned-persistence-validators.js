@@ -87,17 +87,6 @@ function validateMaisMemory(value) {
   return issues;
 }
 
-function validateExecutorMemory(value) {
-  const issues = [];
-  if (!ensureObject(value, 'data', issues)) {
-    return issues;
-  }
-  ensureArray(value.failure_patterns, 'failure_patterns', issues);
-  ensureArray(value.session_history, 'session_history', issues);
-  ensureObject(value.learning_stats, 'learning_stats', issues);
-  return issues;
-}
-
 function validateHistoryLine(value) {
   const issues = [];
   if (!ensureObject(value, 'data', issues)) {
@@ -338,7 +327,6 @@ const VALIDATORS = {
   'agent-memory': validateAgentMemory,
   'framework-memory': validateFrameworkMemory,
   'mais-memory': validateMaisMemory,
-  'executor-memory': validateExecutorMemory,
   'history-line': validateHistoryLine,
   'rsi-history': validateRsiHistory,
   'eval-report': validateEvalReport,

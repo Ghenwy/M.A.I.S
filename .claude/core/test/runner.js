@@ -249,16 +249,6 @@ const TEST_SUITES = {
     path: 'selfcorrection/selfcorrection.test.js',
     critical: true
   },
-  automation: {
-    name: 'Automation Tests',
-    path: 'selfcorrection/automation.test.js',
-    critical: true
-  },
-  learning: {
-    name: 'Learning Scripts',
-    path: 'selfcorrection/learning-scripts.test.js',
-    critical: true
-  },
   hooks: {
     name: 'Hooks Integration',
     path: 'selfcorrection/hooks-integration.test.js',
