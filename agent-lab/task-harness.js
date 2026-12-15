@@ -5,12 +5,28 @@ import { resolveBudgetUsd, runClaudeJson } from './claude-runner.js';
 
 const CLAUDE_BIN = resolveClaudeBin();
 
-// Tools an agent may use inside a scenario sandbox: it reads and edits files,
-// it runs no commands on this machine. They are the only tools that exist in
-// the session (--tools), not just the ones that skip a prompt: a permission rule
-// of the person running the bench must not hand the agent a shell.
-const SANDBOX_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
+// Tools an agent may use inside a scenario sandbox. They are the only tools
+// that exist in the session (--tools): a permission rule of the person running
+// the bench cannot add others. Bash runs only inside the OS sandbox of Claude
+// Code (SANDBOX_SETTINGS), so the agent can run the code and tests it writes but
+// cannot write outside the scenario folder and the temp folder or reach the
+// network. Without a shell the bench could not tell an agent that verifies its
+// work from one that does not.
+const FILE_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep'];
+const SANDBOX_TOOLS = [...FILE_TOOLS, 'Bash'];
 const SANDBOX_PERMISSION_MODE = 'acceptEdits';
+const SANDBOX_SETTINGS = {
+  sandbox: {
+    enabled: true,
+    failIfUnavailable: true,
+    allowUnsandboxedCommands: false,
+    autoAllowBashIfSandboxed: true,
+    network: { allowedDomains: [] }
+  }
+};
+// Anything that would wait for a person (a new network host, a command the
+// sandbox cannot run) is denied instead.
+const SANDBOX_PERMISSION_PROMPTS = 'none';
 
 // The session sees only the sandbox: no settings, CLAUDE.md, rules, hooks or
 // agents from the home of whoever runs the bench, no auto memory and no MCP
@@ -42,10 +58,12 @@ export function sandboxRunOptions({ agentName, taskPrompt, sandboxDir, timeoutMs
     timeoutMs,
     agent: agentName,
     tools: SANDBOX_TOOLS,
-    allowedTools: SANDBOX_TOOLS,
+    allowedTools: FILE_TOOLS,
     permissionMode: SANDBOX_PERMISSION_MODE,
     settingSources: SANDBOX_SETTING_SOURCES,
     strictMcpConfig: true,
+    settings: SANDBOX_SETTINGS,
+    permissionPrompts: SANDBOX_PERMISSION_PROMPTS,
     maxBudgetUsd: budgetUsd
   };
 }

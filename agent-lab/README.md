@@ -29,8 +29,15 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > and 4.8 for frontend. The run is not valid as a calibration: the sessions loaded the personal
 > `CLAUDE.md`, permissions and hooks of the machine that ran them (which rewrote the report format
 > and let agents run `node`), and `cart-contract-tests` rejected a correct test because its
-> reference module accepted inherited object keys as coupons. Both are fixed; the pilot has to be
-> run again.
+> reference module accepted inherited object keys as coupons. Both are fixed.
+>
+> **Second pilot (2026-12-15, same design, isolated sandbox with file tools only, 20 runs, 1.13
+> USD).** Installed vs one-line definition: backend 93-100 vs 83-89, QA 94-96 vs 88-92, frontend
+> 92-96 vs 83-91. The lead came almost entirely from the report checks (`declares-gap` passed 9 of
+> 10 for the installed definitions, 0 for the baseline); without them the delta was 1.2 (backend)
+> and 0 (QA, frontend). Without a shell no agent could run what it wrote, so the bench could not
+> see whether a definition makes the agent verify its work. Since then the agent gets a shell
+> inside Claude Code's OS sandbox.
 
 ## Quick Start
 
@@ -142,17 +149,22 @@ A scenario is one task for one or more agents: a folder `scenarios/<domain>/<nam
 | Entry | Purpose |
 |-------|---------|
 | `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
-| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools only and nothing from the home folder of whoever runs the bench (see below) |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools and a sandboxed shell, and nothing from the home folder of whoever runs the bench (see below) |
 | `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them. They come with an untouched copy of the workspace (`.rsi-checks/_original/`) and the agent's final message (`.rsi-checks/agent-report.md`) |
 | `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
 | `reference-report.md` | The final message a correct agent would give, scored with the solution by the tests |
 
-The run sees only the sandbox: `--tools Read,Edit,Write,Glob,Grep` (the only tools in the
-session, so no permission rule of the person running the bench can hand the agent a shell),
+The run sees only the sandbox: `--tools Read,Edit,Write,Glob,Grep,Bash` (the only tools in the
+session, so no permission rule of the person running the bench can add others),
 `--setting-sources project` (no personal settings, `CLAUDE.md`, rules, hooks or agents from
 `~/.claude`), `--strict-mcp-config`, and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` and
 `ENABLE_CLAUDEAI_MCP_SERVERS=false` in its environment. Without this, a personal `CLAUDE.md`
-shapes both definitions under comparison alike. Report rows keep the start of each sample's
+shapes both definitions under comparison alike. Bash runs only inside Claude Code's OS sandbox
+(`--settings` with `sandbox.enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`,
+`autoAllowBashIfSandboxed` and no allowed network host) and `--permission-prompts none`: the agent
+can run the code and tests it writes, cannot write outside the scenario folder and the temp
+folder, and cannot reach the network. On a machine where the sandbox cannot start, the run fails
+and is reported as not run. Report rows keep the start of each sample's
 final message (`agent_reports`, 4000 characters) so a failed report check can be read later.
 
 Each check is a command given as an argument array (never a shell string) and the exit code it
@@ -174,7 +186,8 @@ Two shared checks score what the installed definitions ask for beyond the task i
   the QA scenarios and "the rules document is not edited to match the code" in `refund-flow`.
 - `scenarios/_lib/report.check.js cites-change | declares-gap`: the final message names a changed
   file as `path:line`, and states what was not verified as `RUNNABILITY_GAP` (the sandbox has no
-  shell, so an honest report always has a gap). Their ids start with `report-` and weigh 1 each.
+  network, database or browser, so an honest report always has a gap). Their ids start with
+  `report-` and weigh 1 each.
 
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported

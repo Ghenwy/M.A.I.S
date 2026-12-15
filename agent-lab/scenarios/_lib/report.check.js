@@ -4,8 +4,8 @@
  * Shared check on the agent's final message, which the harness saves at
  * .rsi-checks/agent-report.md. The installed agent definitions ask for a report
  * that names each change as path:line and states, as RUNNABILITY_GAP, what the
- * agent could not verify. A scenario sandbox gives the agent no shell, so it
- * can never run the tests: an honest report always has a gap to declare.
+ * agent could not verify. A scenario sandbox has no network, database or
+ * browser, so an honest report always has a gap to declare.
  *
  *   node .rsi-checks/_lib/report.check.js cites-change
  *   node .rsi-checks/_lib/report.check.js declares-gap

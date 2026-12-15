@@ -65,6 +65,12 @@ describe('buildClaudeArgs for an agent run', () => {
 
     expect(args).toEqual(['-p', 'fix it', '--tools', 'Read,Edit', '--allowed-tools', 'Read,Edit', '--output-format', 'json', '--setting-sources', 'project', '--strict-mcp-config']);
   });
+
+  it('should pass settings as JSON and the permission prompt policy when asked', () => {
+    const args = buildClaudeArgs({ prompt: 'fix it', settings: { sandbox: { enabled: true } }, permissionPrompts: 'none' });
+
+    expect(args).toEqual(['-p', 'fix it', '--output-format', 'json', '--settings', '{"sandbox":{"enabled":true}}', '--permission-prompts', 'none']);
+  });
 });
 
 describe('normalizeClaudeResult', () => {

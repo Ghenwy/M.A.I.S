@@ -8,7 +8,7 @@ Changed:
 - `src/money.js:12` decimals table, exact string conversion, MoneyError codes UNKNOWN_CURRENCY, AMOUNT_PRECISION, INVALID_AMOUNT.
 - the three consumers above pass the currency.
 
-Commands run: none. This session has no shell tool.
+Commands run: none.
 
 RUNNABILITY_GAP: lint and tests were not run; there are no tests in this workspace either.
 

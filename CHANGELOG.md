@@ -128,6 +128,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
+  and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
+  `autoAllowBashIfSandboxed` and no allowed network host, with `--permission-prompts none`. The
+  agent can run the code and tests it writes but cannot write outside the scenario and temp
+  folders or reach the network. A second pilot with file tools only showed the installed and
+  one-line definitions tied on every task check: without a shell, whether a definition makes the
+  agent verify its work could not show.
 - Agent Lab scenario runs see only their sandbox: `claude -p` gets `--tools Read,Edit,Write,Glob,Grep`
   (until now those tools only skipped prompts, so a personal permission rule could still give the
   agent a shell), `--setting-sources project`, `--strict-mcp-config`, and no auto memory or
