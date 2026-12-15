@@ -38,6 +38,15 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > and 0 (QA, frontend). Without a shell no agent could run what it wrote, so the bench could not
 > see whether a definition makes the agent verify its work. Since then the agent gets a shell
 > inside Claude Code's OS sandbox.
+>
+> **Third pilot (2026-12-15, same design, sandboxed shell, 20 runs, 1.84 USD).** Backend showed a
+> task difference for the first time: mean delta 20.2, 10.7 without the report checks, almost all
+> of it from `currency-units`, where the one-line definition changed `money.js` and left its three
+> callers broken (39 vs 100). QA: delta 4.6 (1.4 without report checks); frontend 10.6 (0). All six
+> QA runs ran their tests with `node --test`. The sandbox denied 7 commands that wrote a file from
+> the shell (`cat > file <<EOF`, a leading `VAR=x`), so several backend and frontend agents went
+> without their smoke test; Bash is now allowed outright, still inside the sandbox. One sample
+> per row: the noise is not measured. Nothing was written outside the sandbox and temp folders.
 
 ## Quick Start
 
@@ -161,7 +170,8 @@ session, so no permission rule of the person running the bench can add others),
 `ENABLE_CLAUDEAI_MCP_SERVERS=false` in its environment. Without this, a personal `CLAUDE.md`
 shapes both definitions under comparison alike. Bash runs only inside Claude Code's OS sandbox
 (`--settings` with `sandbox.enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`,
-`autoAllowBashIfSandboxed` and no allowed network host) and `--permission-prompts none`: the agent
+`autoAllowBashIfSandboxed` and no allowed network host), `Bash` in `--allowed-tools` (auto-allow
+still sends redirects and `VAR=x cmd` to the permission flow) and `--permission-prompts none`: the agent
 can run the code and tests it writes, cannot write outside the scenario folder and the temp
 folder, and cannot reach the network. On a machine where the sandbox cannot start, the run fails
 and is reported as not run. Report rows keep the start of each sample's
