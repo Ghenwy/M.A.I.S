@@ -264,6 +264,16 @@ const TEST_SUITES = {
     path: 'skills/a11y-tools.test.js',
     critical: true
   },
+  reportGenerator: {
+    name: 'Runner Report Parsing',
+    path: 'report-generator.test.js',
+    critical: true
+  },
+  cleancodeRuntime: {
+    name: 'CleanCode Runtime Analyzers',
+    path: 'skills/cleancode-runtime.test.js',
+    critical: true
+  },
   agentV2Structure: {
     name: 'Agent v2 Structure',
     path: 'agents/agent-v2-structure.test.js',
@@ -716,7 +726,8 @@ function runAllTests(options = {}) {
 
 
   // Coverage threshold check
-  const coveragePassed = coverageThreshold <= 0 || testPercentage >= coverageThreshold;
+  // Without any counted test there is no percentage to hold against the threshold.
+  const coveragePassed = coverageThreshold <= 0 || totalTests === 0 || testPercentage >= coverageThreshold;
 
   if (results.failed === 0 && results.skipped === 0 && coveragePassed) {
     log(colors.green, '[SUCCESS]', `All ${results.passed} test suites passed!`);

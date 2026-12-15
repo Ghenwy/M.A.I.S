@@ -494,6 +494,17 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   another folder failed with `MAIS_NOT_FOUND`, and with several clones it served the wrong one. It now
   looks first in the folder Claude Code starts in and its parents. Run `register.js` (or
   `mcp-setup.js --install`) again to rewrite the wrapper.
+- `fix-metrics.js` gives 100 to a severity with no findings. It gave 0, so a fixer run on a report
+  with no critical or high findings always failed those gates.
+- `/mais-cleancode-enforcement` reports `innerHTML =` in plain JavaScript files too
+  (`JS-DOMXSS-001`); it only checked TypeScript. `.claude/core/cleanCode/index.yaml` parses again
+  (a closing brace at column 0), so the three YAML warnings on every run are gone.
+- `/mais-security-tools patterns` lists `exec` and `execSync` calls whose shell command is built
+  from variables, a rule of `security.md` it did not search for.
+- `mais_rag_query` and `query.cjs` also match the sections of each indexed file; a finding that
+  matches a section points at that section's lines and names it in `section`.
+- The test runner counts the tests of `node:test` suites and no longer prints `[PARTIAL]` when
+  every suite passed but none printed `[PASS]` lines.
 - `session-analyzer.js` finds the current session again: it looked for `~/.claude/projects/<folder
   name>`, but Claude Code names the folder after the whole path (`/home/user/app` ->
   `-home-user-app`), so auto-detect only worked by a loose prefix match that could pick another

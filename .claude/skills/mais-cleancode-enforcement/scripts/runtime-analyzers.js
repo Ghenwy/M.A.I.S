@@ -78,6 +78,8 @@ function analyzeJsTsFile(filePath, primaryProfile, gates, toProjectPath) {
 
   addModuleFindings(content, stripped, relPath, gates, findings);
   addFunctionFindings(functions, relPath, gates, findings);
+  const domSinkRuleId = isTypeScript ? 'TS-DOMXSS-001' : 'JS-DOMXSS-001';
+  addDomSinkFindings(stripped, relPath, domSinkRuleId, findings);
 
   const tsMetrics = isTypeScript
     ? analyzeTypeScriptPatterns(content, stripped, relPath, gates)
@@ -92,6 +94,19 @@ function analyzeJsTsFile(filePath, primaryProfile, gates, toProjectPath) {
       ts_ignore_count: tsMetrics.ts_ignore_count
     }
   };
+}
+
+// innerHTML is a rule of security.md for every JS/TS file, not only TypeScript.
+function addDomSinkFindings(stripped, relPath, ruleId, findings) {
+  const domSinkCount = countRegex(stripped, /innerHTML\s*=/g);
+  if (domSinkCount === 0) return;
+  findings.push(createFinding(
+    'critical',
+    ruleId,
+    relPath,
+    'Unsafe DOM sink detected: innerHTML.',
+    `${domSinkCount}`
+  ));
 }
 
 function addModuleFindings(content, stripped, relPath, gates, findings) {
@@ -218,17 +233,6 @@ function analyzeTypeScriptPatterns(content, stripped, relPath, gates) {
       relPath,
       'Unsafe type assertions detected.',
       `${unsafeCastCount}`
-    ));
-  }
-
-  const domSinkCount = countRegex(stripped, /innerHTML\s*=/g);
-  if (domSinkCount > 0) {
-    findings.push(createFinding(
-      'critical',
-      'TS-DOMXSS-001',
-      relPath,
-      'Unsafe DOM sink detected: innerHTML.',
-      `${domSinkCount}`
     ));
   }
 

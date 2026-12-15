@@ -165,9 +165,51 @@ function scoreDomains(domains, queryTerms, keyAreas) {
 }
 
 /**
+ * Count how many query terms appear in a text (case-insensitive).
+ *
+ * @param {string} text
+ * @param {string[]} queryTerms
+ * @returns {number}
+ */
+function countTermHits(text, queryTerms) {
+  const textLower = (text || '').toLowerCase();
+  let hits = 0;
+  for (let i = 0; i < queryTerms.length; i++) {
+    if (textLower.includes(queryTerms[i])) {
+      hits += 1;
+    }
+  }
+  return hits;
+}
+
+/**
+ * Pick the section of an entry that matches most query terms in its name or summary.
+ *
+ * @param {Array<object>|undefined} sections - L2 child sections ({ name, lines, summary })
+ * @param {string[]} queryTerms
+ * @returns {{ section: object, hits: number }|null} Best section, or null when none matches
+ */
+function findBestSection(sections, queryTerms) {
+  if (!Array.isArray(sections)) {
+    return null;
+  }
+  let best = null;
+  for (const section of sections) {
+    const sectionText = (section.name || '') + ' ' + (section.summary || '');
+    const hits = countTermHits(sectionText, queryTerms);
+    if (hits > 0 && (!best || hits > best.hits)) {
+      best = { section, hits };
+    }
+  }
+  return best;
+}
+
+/**
  * Score and rank entries within a domain index against query terms.
  * +1 per queryTerm in entry.summary (case-insensitive).
  * +1 per queryTerm in path basename (case-insensitive).
+ * +1 per queryTerm in the best matching section (name or summary); that section's
+ * lines become the finding's lines.
  * Returns entries with score > 0, enriched with domain name and importance weight.
  *
  * @param {Array<object>} entries - L2 _index.yaml entries array
@@ -177,27 +219,19 @@ function scoreDomains(domains, queryTerms, keyAreas) {
  */
 function scoreEntries(entries, queryTerms, domainName) {
   const scored = entries.map(function scoreEntry(entry) {
-    const summaryLower = (entry.summary || '').toLowerCase();
-    const basenameLower = path.basename(entry.path || '').toLowerCase();
-
-    let score = 0;
-
-    for (let i = 0; i < queryTerms.length; i++) {
-      const term = queryTerms[i];
-      if (summaryLower.includes(term)) {
-        score += 1;
-      }
-      if (basenameLower.includes(term)) {
-        score += 1;
-      }
-    }
-
+    const basename = path.basename(entry.path || '');
+    const summaryHits = countTermHits(entry.summary, queryTerms);
+    const basenameHits = countTermHits(basename, queryTerms);
+    const bestSection = findBestSection(entry.sections, queryTerms);
+    const sectionHits = bestSection ? bestSection.hits : 0;
+    const score = summaryHits + basenameHits + sectionHits;
     const importanceWeight = IMPORTANCE_WEIGHT[entry.importance] || 0;
 
     return Object.assign({}, entry, {
       _domain: domainName,
       _score: score,
-      _importanceWeight: importanceWeight
+      _importanceWeight: importanceWeight,
+      _section: bestSection ? bestSection.section : null
     });
   });
 
@@ -208,20 +242,27 @@ function scoreEntries(entries, queryTerms, domainName) {
 
 /**
  * Map a scored internal entry to the public finding shape.
+ * When a section matched, `lines` are the section's and `section` names it.
  *
- * @param {object} entry - Scored entry with _domain, _score
- * @returns {{ file, lines, summary, importance, domain, see_also, score }}
+ * @param {object} entry - Scored entry with _domain, _score, _section
+ * @returns {{ file, lines, summary, importance, domain, see_also, score, section? }}
  */
 function mapFinding(entry) {
-  return {
+  const section = entry._section || null;
+  const sectionLines = section && section.lines ? section.lines : null;
+  const finding = {
     file: entry.path || '',
-    lines: entry.lines || { start: 1, end: 1 },
+    lines: sectionLines || entry.lines || { start: 1, end: 1 },
     summary: entry.summary || '',
     importance: entry.importance || 'low',
     domain: entry._domain || '',
     see_also: entry.see_also || [],
     score: entry._score || 0
   };
+  if (section) {
+    finding.section = section.name || '';
+  }
+  return finding;
 }
 
 /**

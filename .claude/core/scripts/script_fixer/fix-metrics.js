@@ -22,6 +22,8 @@ const logger = require('../../utils/logger');
 // Project root detection
 const PROJECT_ROOT = getProjectRoot();
 
+const SEVERITIES = ['critical', 'high', 'medium', 'low'];
+
 /**
  * @owner mais_tech_one
  * Calculate fix rates by severity
@@ -30,40 +32,24 @@ const PROJECT_ROOT = getProjectRoot();
  * @returns {Object} Rates object with overall rate
  */
 function calculateRates(severityCounts, fixesApplied) {
-  const rates = {
-    critical: 0,
-    high: 0,
-    medium: 0,
-    low: 0,
-    overall: 100
-  };
+  // A severity with no findings has nothing left to fix: 100, so its gate does not fail.
+  const rates = { critical: 100, high: 100, medium: 100, low: 100, overall: 100 };
+  let totalFindings = 0;
+  let totalFixed = 0;
 
-  // If no findings at all, 100% (no work needed)
-  const totalFindings = (severityCounts.critical || 0) + (severityCounts.high || 0) +
-                        (severityCounts.medium || 0) + (severityCounts.low || 0);
-
-  if (totalFindings === 0) {
-    return rates;
-  }
-
-  // Calculate rate per severity
-  if (severityCounts.critical > 0) {
-    rates.critical = Math.round((fixesApplied.critical || 0) / severityCounts.critical * 100);
-  }
-  if (severityCounts.high > 0) {
-    rates.high = Math.round((fixesApplied.high || 0) / severityCounts.high * 100);
-  }
-  if (severityCounts.medium > 0) {
-    rates.medium = Math.round((fixesApplied.medium || 0) / severityCounts.medium * 100);
-  }
-  if (severityCounts.low > 0) {
-    rates.low = Math.round((fixesApplied.low || 0) / severityCounts.low * 100);
+  for (const severity of SEVERITIES) {
+    const found = severityCounts[severity] || 0;
+    const fixed = fixesApplied[severity] || 0;
+    totalFindings += found;
+    totalFixed += fixed;
+    if (found > 0) {
+      rates[severity] = Math.round(fixed / found * 100);
+    }
   }
 
-  // Calculate overall rate
-  const totalFixed = (fixesApplied.critical || 0) + (fixesApplied.high || 0) +
-                     (fixesApplied.medium || 0) + (fixesApplied.low || 0);
-  rates.overall = Math.round(totalFixed / totalFindings * 100);
+  if (totalFindings > 0) {
+    rates.overall = Math.round(totalFixed / totalFindings * 100);
+  }
 
   return rates;
 }

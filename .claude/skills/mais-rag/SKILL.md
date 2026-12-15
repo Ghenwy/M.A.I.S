@@ -87,6 +87,6 @@ Los scripts devuelven JSON por stdout. Si falta `zod` o `js-yaml`: `pnpm install
 
 ## Limites
 
-- La busqueda es por palabras del resumen, no semantica: un resumen pobre no se encuentra.
+- La busqueda es por palabras (resumen, nombre del fichero y secciones), no semantica: un resumen pobre no se encuentra. Si casa una seccion, el hallazgo trae `section` y sus lineas.
 - El indice no se actualiza solo. Tras cambios grandes en una carpeta, `health`.
 - `.claude/Framework/` no se versiona: cada copia del repo genera su propio indice.
