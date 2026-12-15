@@ -108,6 +108,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-agent-studio` explains how to check that an agent's definition adds anything: measure it
+  against the one-line baseline with `baseline-agent.js` and `compare-runs.js` (agent-lab).
 - The Agent Lab scenario sandbox now holds the rule files the agent definition cites
   (`.claude/rules/<name>.md`); before, the definitions pointed at files that were not there. The
   checks also receive an untouched copy of the workspace and the agent's final message. Scores
