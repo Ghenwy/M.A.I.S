@@ -25,7 +25,8 @@
           "importance": { "type": "string" },
           "domain": { "type": "string" },
           "see_also": { "type": "array", "items": { "type": "string" } },
-          "score": { "type": "number" }
+          "score": { "type": "number" },
+          "section": { "type": "string" }
         }
       }
     },
