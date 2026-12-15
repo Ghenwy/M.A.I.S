@@ -197,7 +197,7 @@ importers:
     devDependencies:
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
+        version: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
 
   .claude/core:
     dependencies:
@@ -265,8 +265,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
+        specifier: ^1.66.0
+        version: 1.66.0
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
         version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.9.12))
@@ -275,10 +275,10 @@ importers:
         version: 5.0.9
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.75.0
-        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/parser':
         specifier: ^8.75.0
-        version: 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
         version: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@25.9.12))(vitest@5.1.2)
@@ -286,17 +286,17 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
       eslint:
-        specifier: ^10.16.0
-        version: 10.16.0(supports-color@11.0.0)
+        specifier: ^10.17.0
+        version: 10.17.0(supports-color@11.0.0)
       jsdom:
-        specifier: ^31.1.0
-        version: 31.1.0(@noble/hashes@1.8.0)
+        specifier: ^31.2.0
+        version: 31.2.0(@noble/hashes@1.8.0)
       svelte:
         specifier: ^5.60.2
         version: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-check:
-        specifier: ^4.7.9
-        version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
+        specifier: ^4.8.0
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
       svelte-eslint-parser:
         specifier: ^1.13.0
         version: 1.13.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -308,7 +308,7 @@ importers:
         version: 8.4.2(@types/node@25.9.12)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
+        version: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
 
   maisrag:
     dependencies:
@@ -323,26 +323,26 @@ importers:
         version: 4.6.7
     devDependencies:
       '@types/node':
-        specifier: ^24.0.0
-        version: 24.19.4
+        specifier: ^24.19.5
+        version: 24.19.5
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.75.0
-        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/parser':
         specifier: ^8.75.0
-        version: 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
       eslint:
-        specifier: ^10.16.0
-        version: 10.16.0(supports-color@11.0.0)
+        specifier: ^10.17.0
+        version: 10.17.0(supports-color@11.0.0)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4))
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5))
 
   webos:
     dependencies:
@@ -390,20 +390,20 @@ importers:
         version: 4.6.7
     devDependencies:
       '@playwright/test':
-        specifier: ^1.65.2
-        version: 1.65.2
+        specifier: ^1.66.0
+        version: 1.66.0
       '@stryker-mutator/core':
         specifier: ^10.1.1
-        version: 10.1.1(@types/node@24.19.4)
+        version: 10.1.1(@types/node@24.19.5)
       '@stryker-mutator/typescript-checker':
         specifier: ^10.1.1
-        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.4))(typescript@6.0.3)
+        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.5))(typescript@6.0.3)
       '@stryker-mutator/vitest-runner':
         specifier: ^10.1.1
-        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.4))(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
+        version: 10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.5))(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@24.19.4))
+        version: 7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@24.19.5))
       '@tsconfig/svelte':
         specifier: ^5.0.0
         version: 5.0.9
@@ -414,8 +414,8 @@ importers:
         specifier: ^9.0.10
         version: 9.0.10
       '@types/node':
-        specifier: ^24.0.0
-        version: 24.19.4
+        specifier: ^24.19.5
+        version: 24.19.5
       '@types/supertest':
         specifier: ^7.2.0
         version: 7.2.1
@@ -424,31 +424,31 @@ importers:
         version: 8.18.2
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.75.0
-        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/parser':
         specifier: ^8.75.0
-        version: 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+        version: 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@vitest/coverage-istanbul':
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
       '@vitest/coverage-v8':
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
       eslint:
-        specifier: ^10.16.0
-        version: 10.16.0(supports-color@11.0.0)
+        specifier: ^10.17.0
+        version: 10.17.0(supports-color@11.0.0)
       fake-indexeddb:
         specifier: ^6.2.9
         version: 6.2.9
       jsdom:
-        specifier: ^31.1.0
-        version: 31.1.0(@noble/hashes@1.8.0)
+        specifier: ^31.2.0
+        version: 31.2.0(@noble/hashes@1.8.0)
       pino-pretty:
         specifier: ^13.1.3
         version: 13.2.0
       playwright:
-        specifier: ^1.65.2
-        version: 1.65.2
+        specifier: ^1.66.0
+        version: 1.66.0
       supertest:
         specifier: ^7.2.2
         version: 7.3.2(supports-color@11.0.0)
@@ -456,8 +456,8 @@ importers:
         specifier: ^5.60.2
         version: 5.60.2(@typescript-eslint/types@8.75.0)
       svelte-check:
-        specifier: ^4.7.9
-        version: 4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
+        specifier: ^4.8.0
+        version: 4.8.0(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
       svelte-eslint-parser:
         specifier: ^1.13.0
         version: 1.13.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
@@ -466,10 +466,10 @@ importers:
         version: 6.0.3
       vite:
         specifier: 8.4.2
-        version: 8.4.2(@types/node@24.19.4)
+        version: 8.4.2(@types/node@24.19.5)
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4))
+        version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5))
 
 packages:
 
@@ -1195,8 +1195,8 @@ packages:
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
 
-  '@playwright/test@1.65.2':
-    resolution: {integrity: sha512-YCNiTHPXCL7V3SOXfjAW27WcmwhqtInvsSbz8by1nRKZ7n6/GGgZfXtEx2ALLs+yUpiMptPFCT9V4HskTVw8Tg==}
+  '@playwright/test@1.66.0':
+    resolution: {integrity: sha512-P+EWb/ZNUIcVi5ohPAEZaNk1udV7Q+aW+AuQ4P2QKKOrU90AGjBL4TV0zZKNTON7KkEX6i7OQJisgwIqfozbAw==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1382,8 +1382,8 @@ packages:
     peerDependencies:
       acorn: ^8.9.0
 
-  '@sveltejs/load-config@0.2.3':
-    resolution: {integrity: sha512-VT3qmUb8pRV2QrZjd8iAmtg8lf4W0TIjZbvXtz5MKei/q96teWZgGJyyidJzOjzZzvdq616eSRVeMYIQChUTAQ==}
+  '@sveltejs/load-config@0.2.4':
+    resolution: {integrity: sha512-7DhNT+Yc8xTaWsMpTRokkpr1WBuI/LGK2EI+s5m2f/5YkfP2IhRP6e6fzf3Q5CeuwFmBD64rNWxPPVdtCpcybQ==}
     engines: {node: '>= 18.0.0'}
 
   '@sveltejs/vite-plugin-svelte@7.3.3':
@@ -1413,9 +1413,6 @@ packages:
 
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
-
-  '@types/esrecurse@4.3.1':
-    resolution: {integrity: sha512-xJBAbDifo5hpffDBuHl0Y8ywswbiAp/Wi7Y/GtAgSlZyIABppyurxVueOPE8LUQOxdlgi6Zqce7uoEpqNTeiUw==}
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -1447,8 +1444,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@24.19.4':
-    resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
+  '@types/node@24.19.5':
+    resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
 
   '@types/node@25.9.12':
     resolution: {integrity: sha512-49uWGmIcvfuuEnFIm83Pn7MGcDvdY8UQ3v3DF4O0ouWbElWTaT/HudacSntQwFrnLAgiMoKtXEVV5dFC+DZ2cQ==}
@@ -1987,8 +1984,8 @@ packages:
     resolution: {integrity: sha512-sNXOfKCn74rt8RICKMvJS7XKV/Xk9kA7DyJr8mJik3S7Cwgy3qlkkmyS2uQB3jiJg6VNdZd/pDBJu0nvG2NlTg==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  eslint-scope@9.1.2:
-    resolution: {integrity: sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ==}
+  eslint-scope@9.1.3:
+    resolution: {integrity: sha512-2xcpwhZm063GTeitwFjQM9AXfCFCNVJVMbvCmNbFs1H+Q8RTx/VkH3HvfvDmDAvg3xiThSTqZ7XcTMsLsHfitQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
   eslint-visitor-keys@3.4.3:
@@ -2003,8 +2000,8 @@ packages:
     resolution: {integrity: sha512-tD40eHxA35h0PEIZNeIjkHoDR4YjjJp34biM0mDvplBe//mB+IHCqHDGV7pxF+7MklTvighcCPPZC7ynWyjdTA==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
-  eslint@10.16.0:
-    resolution: {integrity: sha512-Xu3PRLG/wCaZWZ20gkExUcNqL2mWWsXTR+Lln3Sof4Y9WuA678fH9hrlQ8B6UNwbTnsKdDdBYOd2jxtycXVTGQ==}
+  eslint@10.17.0:
+    resolution: {integrity: sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -2366,8 +2363,8 @@ packages:
     resolution: {integrity: sha512-fF1WnlbTX3gxmLf3gjj8qXnXFVMA1E7UcYQeUhI+FwyvAVE5kxaGqJWBIqBVyyxItIGfo3wU3xRzBJxR6iSG1g==}
     hasBin: true
 
-  jsdom@31.1.0:
-    resolution: {integrity: sha512-as/5l6LvvkNodvftPSSdEC3S5kcM5SUi6YV9fl7DnXaAEninZ/qtTfqRu8t7y/KAafQSzdqoCf0YjucP7UHEvA==}
+  jsdom@31.2.0:
+    resolution: {integrity: sha512-caXr7Roz//+6iDEMOs+qZr0Fs9CPMx2AErFoDQmmGA14mM4iefbbcikeY5odc8OtlqLaObaB/5P1nlgNzkh9RA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@napi-rs/canvas': ^1.0.13
@@ -2780,13 +2777,13 @@ packages:
     resolution: {integrity: sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==}
     engines: {node: '>=16.20.0'}
 
-  playwright-core@1.65.2:
-    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.65.2:
-    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+  playwright@1.66.0:
+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3050,13 +3047,13 @@ packages:
     resolution: {integrity: sha512-/zyImLdxhdygBIaVX0xTlQhKaCDLCrm665aqHk8xqK/Pa6k61fL6gwQGQq1k31yNyz6x55PppQgF2DMyPQa5xw==}
     engines: {node: '>=22'}
 
-  svelte-check@4.7.9:
-    resolution: {integrity: sha512-hr1mKIZOdY9JSBt1KC7GoWMJbZr6x95wzdFxMOObACSf+Z8tBEr6dp+xpPuAQm3/YwTXQULUVMKDyyWqR7aPBw==}
+  svelte-check@4.8.0:
+    resolution: {integrity: sha512-ODLTE5asl7FuWP3C6pKnsYCaf+oGia/aMTVTFFH4prVHU+CKjKTNekdailb4ct8GWjMJJmacVEmyp7G59NaHdg==}
     engines: {node: '>= 18.0.0'}
     hasBin: true
     peerDependencies:
       svelte: ^4.0.0 || ^5.0.0
-      typescript: ^5.0.0 || ^6.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0
 
   svelte-eslint-parser@1.13.0:
     resolution: {integrity: sha512-ddSCCAsa+47Z4zp72x8gN2t/efBS5YJo4rbXvg6hqjIwGMyXCtShqILKF6WWXHtuPk2sHj8wWIJYie1eRb/5og==}
@@ -3733,9 +3730,9 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(supports-color@11.0.0))':
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0(supports-color@11.0.0))':
     dependencies:
-      eslint: 10.16.0(supports-color@11.0.0)
+      eslint: 10.17.0(supports-color@11.0.0)
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.3': {}
@@ -3744,7 +3741,7 @@ snapshots:
     dependencies:
       '@eslint/object-schema': 3.0.5
       debug: 4.4.3(supports-color@11.0.0)
-      minimatch: 11.0.11
+      minimatch: 11.0.12
     transitivePeerDependencies:
       - supports-color
 
@@ -3910,123 +3907,123 @@ snapshots:
 
   '@inquirer/ansi@2.1.1': {}
 
-  '@inquirer/checkbox@5.3.1(@types/node@24.19.4)':
+  '@inquirer/checkbox@5.3.1(@types/node@24.19.5)':
     dependencies:
       '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
       '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/confirm@6.4.1(@types/node@24.19.4)':
+  '@inquirer/confirm@6.4.1(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/core@12.1.1(@types/node@24.19.4)':
+  '@inquirer/core@12.1.1(@types/node@24.19.5)':
     dependencies:
       '@inquirer/ansi': 2.1.1
       '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
       cli-width: 4.1.0
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       mute-stream: 3.0.0
       signal-exit: 4.1.0
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/editor@5.5.0(@types/node@24.19.4)':
+  '@inquirer/editor@5.5.0(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/external-editor': 3.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/external-editor': 3.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/expand@5.2.1(@types/node@24.19.4)':
+  '@inquirer/expand@5.2.1(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/external-editor@3.1.1(@types/node@24.19.4)':
+  '@inquirer/external-editor@3.1.1(@types/node@24.19.5)':
     dependencies:
       chardet: 2.2.0
       iconv-lite: 0.7.3
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
   '@inquirer/figures@2.1.1': {}
 
-  '@inquirer/input@5.2.1(@types/node@24.19.4)':
+  '@inquirer/input@5.2.1(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/number@4.3.1(@types/node@24.19.4)':
+  '@inquirer/number@4.3.1(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/password@5.3.1(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/prompts@8.8.1(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/checkbox': 5.3.1(@types/node@24.19.4)
-      '@inquirer/confirm': 6.4.1(@types/node@24.19.4)
-      '@inquirer/editor': 5.5.0(@types/node@24.19.4)
-      '@inquirer/expand': 5.2.1(@types/node@24.19.4)
-      '@inquirer/input': 5.2.1(@types/node@24.19.4)
-      '@inquirer/number': 4.3.1(@types/node@24.19.4)
-      '@inquirer/password': 5.3.1(@types/node@24.19.4)
-      '@inquirer/rawlist': 5.4.1(@types/node@24.19.4)
-      '@inquirer/search': 4.4.1(@types/node@24.19.4)
-      '@inquirer/select': 5.3.1(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/rawlist@5.4.1(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/search@4.4.1(@types/node@24.19.4)':
-    dependencies:
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
-    optionalDependencies:
-      '@types/node': 24.19.4
-
-  '@inquirer/select@5.3.1(@types/node@24.19.4)':
+  '@inquirer/password@5.3.1(@types/node@24.19.5)':
     dependencies:
       '@inquirer/ansi': 2.1.1
-      '@inquirer/core': 12.1.1(@types/node@24.19.4)
-      '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@24.19.4)
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
 
-  '@inquirer/type@4.3.1(@types/node@24.19.4)':
+  '@inquirer/prompts@8.8.1(@types/node@24.19.5)':
+    dependencies:
+      '@inquirer/checkbox': 5.3.1(@types/node@24.19.5)
+      '@inquirer/confirm': 6.4.1(@types/node@24.19.5)
+      '@inquirer/editor': 5.5.0(@types/node@24.19.5)
+      '@inquirer/expand': 5.2.1(@types/node@24.19.5)
+      '@inquirer/input': 5.2.1(@types/node@24.19.5)
+      '@inquirer/number': 4.3.1(@types/node@24.19.5)
+      '@inquirer/password': 5.3.1(@types/node@24.19.5)
+      '@inquirer/rawlist': 5.4.1(@types/node@24.19.5)
+      '@inquirer/search': 4.4.1(@types/node@24.19.5)
+      '@inquirer/select': 5.3.1(@types/node@24.19.5)
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
+
+  '@inquirer/rawlist@5.4.1(@types/node@24.19.5)':
+    dependencies:
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
+    optionalDependencies:
+      '@types/node': 24.19.5
+
+  '@inquirer/search@4.4.1(@types/node@24.19.5)':
+    dependencies:
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
+    optionalDependencies:
+      '@types/node': 24.19.5
+
+  '@inquirer/select@5.3.1(@types/node@24.19.5)':
+    dependencies:
+      '@inquirer/ansi': 2.1.1
+      '@inquirer/core': 12.1.1(@types/node@24.19.5)
+      '@inquirer/figures': 2.1.1
+      '@inquirer/type': 4.3.1(@types/node@24.19.5)
+    optionalDependencies:
+      '@types/node': 24.19.5
+
+  '@inquirer/type@4.3.1(@types/node@24.19.5)':
+    optionalDependencies:
+      '@types/node': 24.19.5
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
@@ -4097,9 +4094,9 @@ snapshots:
 
   '@pinojs/redact@0.4.0': {}
 
-  '@playwright/test@1.65.2':
+  '@playwright/test@1.66.0':
     dependencies:
-      playwright: 1.65.2
+      playwright: 1.66.0
 
   '@redis/bloom@6.4.0(@redis/client@6.4.0)':
     dependencies:
@@ -4182,9 +4179,9 @@ snapshots:
       tslib: 2.8.1
       typed-inject: 5.0.0
 
-  '@stryker-mutator/core@10.1.1(@types/node@24.19.4)':
+  '@stryker-mutator/core@10.1.1(@types/node@24.19.5)':
     dependencies:
-      '@inquirer/prompts': 8.8.1(@types/node@24.19.4)
+      '@inquirer/prompts': 8.8.1(@types/node@24.19.5)
       '@stryker-mutator/api': 10.1.1
       '@stryker-mutator/instrumenter': 10.1.1
       '@stryker-mutator/util': 10.1.1
@@ -4230,24 +4227,24 @@ snapshots:
       tslib: 2.8.1
       weapon-regex: 2.0.6
 
-  '@stryker-mutator/typescript-checker@10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.4))(typescript@6.0.3)':
+  '@stryker-mutator/typescript-checker@10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.5))(typescript@6.0.3)':
     dependencies:
       '@stryker-mutator/api': 10.1.1
-      '@stryker-mutator/core': 10.1.1(@types/node@24.19.4)
+      '@stryker-mutator/core': 10.1.1(@types/node@24.19.5)
       '@stryker-mutator/util': 10.1.1
       semver: 7.8.6
       typescript: 6.0.3
 
   '@stryker-mutator/util@10.1.1': {}
 
-  '@stryker-mutator/vitest-runner@10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.4))(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)':
+  '@stryker-mutator/vitest-runner@10.1.1(@stryker-mutator/core@10.1.1(@types/node@24.19.5))(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)':
     dependencies:
       '@stryker-mutator/api': 10.1.1
-      '@stryker-mutator/core': 10.1.1(@types/node@24.19.4)
+      '@stryker-mutator/core': 10.1.1(@types/node@24.19.5)
       '@stryker-mutator/util': 10.1.1
       semver: 7.8.6
       tslib: 2.8.1
-      vitest: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-istanbul'
@@ -4258,14 +4255,14 @@ snapshots:
     dependencies:
       acorn: 8.19.0
 
-  '@sveltejs/load-config@0.2.3': {}
+  '@sveltejs/load-config@0.2.4': {}
 
-  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@24.19.4))':
+  '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@24.19.5))':
     dependencies:
       obug: 3.0.0
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
-      vite: 8.4.2(@types/node@24.19.4)
-      vitefu: 1.1.4(vite@8.4.2(@types/node@24.19.4))
+      vite: 8.4.2(@types/node@24.19.5)
+      vitefu: 1.1.4(vite@8.4.2(@types/node@24.19.5))
 
   '@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.75.0))(vite@8.4.2(@types/node@25.9.12))':
     dependencies:
@@ -4295,8 +4292,6 @@ snapshots:
   '@types/cookiejar@2.1.5': {}
 
   '@types/deep-eql@4.0.2': {}
-
-  '@types/esrecurse@4.3.1': {}
 
   '@types/estree@1.0.11': {}
 
@@ -4330,7 +4325,7 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@24.19.4':
+  '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
 
@@ -4370,15 +4365,15 @@ snapshots:
     dependencies:
       '@types/node': 25.9.12
 
-  '@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
+  '@typescript-eslint/eslint-plugin@8.75.0(@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.3
-      '@typescript-eslint/parser': 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+      '@typescript-eslint/parser': 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/scope-manager': 8.75.0
-      '@typescript-eslint/type-utils': 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+      '@typescript-eslint/type-utils': 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/visitor-keys': 8.75.0
-      eslint: 10.16.0(supports-color@11.0.0)
+      eslint: 10.17.0(supports-color@11.0.0)
       ignore: 7.0.17
       natural-compare: 1.4.0
       ts-api-utils: 2.5.0(typescript@6.0.3)
@@ -4387,14 +4382,14 @@ snapshots:
       - '@typescript/native'
       - supports-color
 
-  '@typescript-eslint/parser@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
+  '@typescript-eslint/parser@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/scope-manager': 8.75.0
       '@typescript-eslint/types': 8.75.0
       '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@6.0.3)
       '@typescript-eslint/visitor-keys': 8.75.0
       debug: 4.4.3(supports-color@11.0.0)
-      eslint: 10.16.0(supports-color@11.0.0)
+      eslint: 10.17.0(supports-color@11.0.0)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -4418,13 +4413,13 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  '@typescript-eslint/type-utils@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
+  '@typescript-eslint/type-utils@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
       '@typescript-eslint/types': 8.75.0
       '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@6.0.3)
-      '@typescript-eslint/utils': 8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
+      '@typescript-eslint/utils': 8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)
       debug: 4.4.3(supports-color@11.0.0)
-      eslint: 10.16.0(supports-color@11.0.0)
+      eslint: 10.17.0(supports-color@11.0.0)
       ts-api-utils: 2.5.0(typescript@6.0.3)
       typescript: 6.0.3
     transitivePeerDependencies:
@@ -4448,13 +4443,13 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@typescript-eslint/utils@8.75.0(eslint@10.16.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
+  '@typescript-eslint/utils@8.75.0(eslint@10.17.0(supports-color@11.0.0))(supports-color@11.0.0)(typescript@6.0.3)':
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(supports-color@11.0.0))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@11.0.0))
       '@typescript-eslint/scope-manager': 8.75.0
       '@typescript-eslint/types': 8.75.0
       '@typescript-eslint/typescript-estree': 8.75.0(supports-color@11.0.0)(typescript@6.0.3)
-      eslint: 10.16.0(supports-color@11.0.0)
+      eslint: 10.17.0(supports-color@11.0.0)
       typescript: 6.0.3
     transitivePeerDependencies:
       - '@typescript/native'
@@ -4465,7 +4460,7 @@ snapshots:
       '@typescript-eslint/types': 8.75.0
       eslint-visitor-keys: 5.0.1
 
-  '@vitest/coverage-istanbul@5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)':
+  '@vitest/coverage-istanbul@5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)':
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
       '@vitest/istanbul-lib-instrument': 2.1.1
@@ -4474,7 +4469,7 @@ snapshots:
       magicast: 0.5.5
       obug: 3.0.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-v8'
@@ -4489,14 +4484,14 @@ snapshots:
       magicast: 0.5.5
       obug: 3.0.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
+      vitest: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-v8'
       - vite
     optional: true
 
-  '@vitest/coverage-v8@5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)':
+  '@vitest/coverage-v8@5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/istanbul-lib-coverage': 2.1.1
@@ -4506,7 +4501,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-istanbul'
@@ -4522,7 +4517,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
+      vitest: 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitest/coverage-istanbul'
@@ -4549,14 +4544,14 @@ snapshots:
       '@vitest/istanbul-lib-coverage': 2.1.1
       obug: 3.0.0
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@24.19.4))':
+  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@24.19.5))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(@types/node@24.19.4)
+      vite: 8.4.2(@types/node@24.19.5)
 
   '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@25.9.12))':
     dependencies:
@@ -4945,11 +4940,9 @@ snapshots:
       esrecurse: 4.3.0
       estraverse: 5.3.0
 
-  eslint-scope@9.1.2:
+  eslint-scope@9.1.3:
     dependencies:
-      '@types/esrecurse': 4.3.1
       '@types/estree': 1.0.11
-      esrecurse: 4.3.0
       estraverse: 5.3.0
 
   eslint-visitor-keys@3.4.3: {}
@@ -4958,9 +4951,9 @@ snapshots:
 
   eslint-visitor-keys@5.0.1: {}
 
-  eslint@10.16.0(supports-color@11.0.0):
+  eslint@10.17.0(supports-color@11.0.0):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(supports-color@11.0.0))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(supports-color@11.0.0))
       '@eslint-community/regexpp': 4.12.3
       '@eslint/config-array': 0.23.7(supports-color@11.0.0)
       '@eslint/config-helpers': 0.7.0
@@ -4974,7 +4967,7 @@ snapshots:
       cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@11.0.0)
       escape-string-regexp: 4.0.0
-      eslint-scope: 9.1.2
+      eslint-scope: 9.1.3
       eslint-visitor-keys: 5.0.1
       espree: 11.2.0
       esquery: 1.7.0
@@ -4987,7 +4980,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.11
+      minimatch: 11.0.12
       natural-compare: 1.4.0
       optionator: 0.9.4
     transitivePeerDependencies:
@@ -5353,7 +5346,7 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  jsdom@31.1.0(@noble/hashes@1.8.0):
+  jsdom@31.2.0(@noble/hashes@1.8.0):
     dependencies:
       '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
       bcp-47: 3.0.1
@@ -5722,11 +5715,11 @@ snapshots:
   pkce-challenge@5.0.2:
     optional: true
 
-  playwright-core@1.65.2: {}
+  playwright-core@1.66.0: {}
 
-  playwright@1.65.2:
+  playwright@1.66.0:
     dependencies:
-      playwright-core: 1.65.2
+      playwright-core: 1.66.0
 
   postcss-scss@4.0.9(postcss@8.5.33):
     dependencies:
@@ -6066,10 +6059,10 @@ snapshots:
 
   supports-color@11.0.0: {}
 
-  svelte-check@4.7.9(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3):
+  svelte-check@4.8.0(picomatch@4.0.7)(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
-      '@sveltejs/load-config': 0.2.3
+      '@sveltejs/load-config': 0.2.4
       chokidar: 4.0.3
       fdir: 6.5.0(picomatch@4.0.7)
       picocolors: 1.1.1
@@ -6237,7 +6230,7 @@ snapshots:
 
   verkit@0.5.0: {}
 
-  vite@8.4.2(@types/node@24.19.4):
+  vite@8.4.2(@types/node@24.19.5):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6245,7 +6238,7 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 24.19.4
+      '@types/node': 24.19.5
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
@@ -6261,18 +6254,18 @@ snapshots:
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitefu@1.1.4(vite@8.4.2(@types/node@24.19.4)):
+  vitefu@1.1.4(vite@8.4.2(@types/node@24.19.5)):
     optionalDependencies:
-      vite: 8.4.2(@types/node@24.19.4)
+      vite: 8.4.2(@types/node@24.19.5)
 
   vitefu@1.1.4(vite@8.4.2(@types/node@25.9.12)):
     optionalDependencies:
       vite: 8.4.2(@types/node@25.9.12)
 
-  vitest@5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.4)):
+  vitest@5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@24.19.5)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@24.19.4))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@24.19.5))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -6283,17 +6276,17 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.4.2(@types/node@24.19.4)
+      vite: 8.4.2(@types/node@24.19.5)
       why-is-node-running: 3.2.1
     optionalDependencies:
-      '@types/node': 24.19.4
-      '@vitest/coverage-istanbul': 5.1.2(@types/node@24.19.4)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
-      '@vitest/coverage-v8': 5.1.2(@types/node@24.19.4)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.4))(vitest@5.1.2)
-      jsdom: 31.1.0(@noble/hashes@1.8.0)
+      '@types/node': 24.19.5
+      '@vitest/coverage-istanbul': 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
+      '@vitest/coverage-v8': 5.1.2(@types/node@24.19.5)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@24.19.5))(vitest@5.1.2)
+      jsdom: 31.2.0(@noble/hashes@1.8.0)
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.1.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12)):
+  vitest@5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(@vitest/coverage-v8@5.1.2)(jsdom@31.2.0(@noble/hashes@1.8.0))(vite@8.4.2(@types/node@25.9.12)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@25.9.12))
@@ -6313,7 +6306,7 @@ snapshots:
       '@types/node': 25.9.12
       '@vitest/coverage-istanbul': 5.1.2(@types/node@25.9.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.2(@types/node@25.9.12))(vitest@5.1.2)
       '@vitest/coverage-v8': 5.1.2(@types/node@25.9.12)(@vitest/coverage-istanbul@5.1.2)(vite@8.4.2(@types/node@25.9.12))(vitest@5.1.2)
-      jsdom: 31.1.0(@noble/hashes@1.8.0)
+      jsdom: 31.2.0(@noble/hashes@1.8.0)
     transitivePeerDependencies:
       - msw
 
