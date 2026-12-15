@@ -325,7 +325,8 @@ function installMCPs() {
   log('\n[3/3] MAIS MCP (framework memory/health/context/state)', 'cyan');
   const registerScript = path.join(__dirname, '../../software/MaisMcp/scripts/register.js');
   try {
-    require(registerScript);
+    const register = require(registerScript);
+    register.registerMaisMcp();
   } catch (e) {
     log('  [WARN] register.js failed: ' + e.message, 'yellow');
     log('  Falling back to direct registration...', 'yellow');

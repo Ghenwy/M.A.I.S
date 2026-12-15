@@ -487,6 +487,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   drift, so its summary no longer lists hooks it has just added.
 - The `/mais_start` health score no longer passes 100. The CLAUDE.md check counted the root and
   `webos/` files as valid but left them out of its total, so a clean install scored 102/100.
+- The `mais` MCP server starts from a M.A.I.S clone anywhere on disk. The global wrapper
+  (`~/.mais/mcp/server.js`) only looked at `MAIS_PROJECT_ROOT` and `~/projects/`, so a clone in
+  another folder failed with `MAIS_NOT_FOUND`, and with several clones it served the wrong one. It now
+  looks first in the folder Claude Code starts in and its parents. Run `register.js` (or
+  `mcp-setup.js --install`) again to rewrite the wrapper.
 - `session-analyzer.js` finds the current session again: it looked for `~/.claude/projects/<folder
   name>`, but Claude Code names the folder after the whole path (`/home/user/app` ->
   `-home-user-app`), so auto-detect only worked by a loose prefix match that could pick another

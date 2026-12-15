@@ -5,9 +5,10 @@
  * Idempotent: safe to re-run from any project.
  *
  * Discovery order at runtime (not install-time):
- *   1. MAIS_PROJECT_ROOT env var
- *   2. ~/projects/M.A.I.S (standard location)
- *   3. Scan ~/projects/ for dir containing .claude/CLAUDE.md + MaisMcp
+ *   1. The working directory Claude Code starts the server in, or any parent of it
+ *   2. MAIS_PROJECT_ROOT env var
+ *   3. ~/projects/M.A.I.S (standard location)
+ *   4. Scan ~/projects/ for dir containing .claude/CLAUDE.md + MaisMcp
  */
 
 const fs = require('fs');
@@ -17,36 +18,65 @@ const os = require('os');
 const CLAUDE_JSON_PATH = path.join(os.homedir(), '.claude.json');
 const GLOBAL_MCP_DIR = path.join(os.homedir(), '.mais', 'mcp');
 const GLOBAL_WRAPPER_PATH = path.join(GLOBAL_MCP_DIR, 'server.js');
-const WRAPPER_SOURCE = path.join(__dirname, 'global-wrapper.js');
 
 const WRAPPER_CONTENT = `'use strict';
 /**
  * ~/.mais/mcp/server.js -- Global MAIS+ MCP Entry Point
- * Delegates to MAIS_PROJECT_ROOT MaisMcp server.
- * Discovery: MAIS_PROJECT_ROOT env var -> ~/projects/M.A.I.S -> scan ~/projects/
+ * Starts the MaisMcp server of the M.A.I.S clone it finds.
+ * Discovery: working directory and its parents -> MAIS_PROJECT_ROOT -> ~/projects/M.A.I.S
+ * -> scan ~/projects/
  */
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 
+const SERVER_RELATIVE_PATH = path.join('.claude', 'core', 'software', 'MaisMcp', 'src', 'server', 'server.js');
+
+function isMaisRoot(dir) {
+  const claudeMdPath = path.join(dir, '.claude', 'CLAUDE.md');
+  const serverPath = path.join(dir, SERVER_RELATIVE_PATH);
+  const hasClaudeMd = fs.existsSync(claudeMdPath);
+  const hasServer = fs.existsSync(serverPath);
+  return hasClaudeMd && hasServer;
+}
+
+// The clone the session works in wins over a global setting, so each clone serves its own memory.
+function findMaisRootUpwards(startDir) {
+  let dir = path.resolve(startDir);
+  for (;;) {
+    if (isMaisRoot(dir)) return dir;
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    dir = parent;
+  }
+}
+
+function scanProjectsDir() {
+  const searchBase = path.join(os.homedir(), 'projects');
+  if (!fs.existsSync(searchBase)) return null;
+  const entries = fs.readdirSync(searchBase, { withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const candidate = path.join(searchBase, entry.name);
+    if (isMaisRoot(candidate)) return candidate;
+  }
+  return null;
+}
+
 function discoverMaisRoot() {
+  const fromWorkingDir = findMaisRootUpwards(process.cwd());
+  if (fromWorkingDir) return fromWorkingDir;
   if (process.env.MAIS_PROJECT_ROOT) return process.env.MAIS_PROJECT_ROOT;
   const standard = path.join(os.homedir(), 'projects', 'M.A.I.S');
   if (fs.existsSync(path.join(standard, '.claude', 'CLAUDE.md'))) return standard;
-  const searchBase = path.join(os.homedir(), 'projects');
-  if (fs.existsSync(searchBase)) {
-    for (const entry of fs.readdirSync(searchBase, { withFileTypes: true })) {
-      if (!entry.isDirectory()) continue;
-      const candidate = path.join(searchBase, entry.name);
-      const hasMcp = fs.existsSync(path.join(candidate, '.claude', 'core', 'software', 'MaisMcp', 'src', 'server', 'server.js'));
-      if (fs.existsSync(path.join(candidate, '.claude', 'CLAUDE.md')) && hasMcp) return candidate;
-    }
-  }
-  throw new Error('MAIS_NOT_FOUND: Set MAIS_PROJECT_ROOT or place M.A.I.S at ~/projects/M.A.I.S');
+  const scanned = scanProjectsDir();
+  if (scanned) return scanned;
+  throw new Error('MAIS_NOT_FOUND: start Claude Code inside a M.A.I.S clone, set MAIS_PROJECT_ROOT, or place M.A.I.S at ~/projects/M.A.I.S');
 }
 
 const maisRoot = discoverMaisRoot();
-const server = require(path.join(maisRoot, '.claude', 'core', 'software', 'MaisMcp', 'src', 'server', 'server.js'));
+const serverPath = path.join(maisRoot, SERVER_RELATIVE_PATH);
+const server = require(serverPath);
 server.start();
 `;
 
@@ -81,4 +111,8 @@ function registerMaisMcp() {
   process.stdout.write('[REGISTER] Restart Claude Code to activate\n');
 }
 
-registerMaisMcp();
+module.exports = { WRAPPER_CONTENT, installWrapper, registerMaisMcp };
+
+if (require.main === module) {
+  registerMaisMcp();
+}

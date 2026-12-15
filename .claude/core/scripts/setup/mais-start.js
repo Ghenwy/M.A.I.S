@@ -378,8 +378,8 @@ class MaisInitializer {
 
     if (mcpAutoInstalled) {
       console.log(`  ${c.cyan}[MCP DISCOVERY]${c.reset} Wrapper installed at ~/.mais/mcp/server.js`);
-      console.log(`    Works from any project if repo is under ~/projects/.`);
-      console.log(`    Outside ~/projects/: set MAIS_PROJECT_ROOT=/path before install.`);
+      console.log(`    Inside a M.A.I.S clone it serves that clone.`);
+      console.log(`    From other projects: repo under ~/projects/ or MAIS_PROJECT_ROOT=/path.`);
       console.log(`    Docs: .claude/core/software/MaisMcp/README.md`);
     }
 
