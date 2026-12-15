@@ -60,4 +60,4 @@ description: Development basics for CleanCode gates (CCN <=15, function <=125 LO
 - The 650 LOC limit above applies ONLY to source-code files (.js/.ts/.py).
 
 ---
-*MAIS+ Framework | Develop Basics Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Develop Basics Rules | Verified: 2026-12-14*

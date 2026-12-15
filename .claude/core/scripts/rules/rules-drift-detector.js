@@ -230,7 +230,7 @@ if (require.main === module) {
   try {
     const result = run(process.argv);
     emitGateResult(result, { format: args.output });
-    process.exit(result.exit_code);
+    process.exitCode = result.exit_code;
   } catch (error) {
     emitGateFailure({
       gateId: GATE_ID,

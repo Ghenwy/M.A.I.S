@@ -475,7 +475,7 @@ function main() {
   try {
     const result = runCleanCodeGate(process.argv);
     emitGateResult(result, { format: args.output });
-    process.exit(result.exit_code);
+    process.exitCode = result.exit_code;
   } catch (error) {
     emitGateFailure({
       gateId: GATE_ID,

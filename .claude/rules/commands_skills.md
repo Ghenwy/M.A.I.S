@@ -34,4 +34,4 @@ description: Commands and skills rules for contracts (inputs/outputs/error_codes
 - If skill fails: report exact error, suggest corrective action, halt.
 
 ---
-*MAIS+ Framework | Commands and Skills Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Commands and Skills Rules | Verified: 2026-12-14*

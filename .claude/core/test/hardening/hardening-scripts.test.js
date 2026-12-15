@@ -10,6 +10,8 @@
  * - release-gate.js
  */
 
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
@@ -164,6 +166,26 @@ function testRuleGateProducers() {
     );
     assert(result.output.trim().length > 0, 'Should emit non-empty text');
     assert(result.output.includes('Gate: cleancode'), 'Should mention gate id in text mode');
+  });
+
+  // A stdout pipe holds 64 KiB. Calling process.exit() right after the write cut
+  // the JSON at 65,536 bytes; the gate now sets process.exitCode and lets stdout drain.
+  runTest('cleancode-gate emits its whole JSON through a pipe when it exceeds 64 KiB', () => {
+    const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cleancode-pipe-'));
+    try {
+      const branches = Array.from({ length: 20 }, (_, i) => `  if (a === ${i}) { return ${i}; }`).join('\n');
+      const functions = Array.from({ length: 400 }, (_, n) => `function f${n}(a) {\n${branches}\n  return -1;\n}`);
+      fs.writeFileSync(path.join(fixtureDir, 'big.js'), `${functions.join('\n')}\nmodule.exports = {};\n`);
+      const result = runNodeScriptAt(
+        path.join('.claude', 'core', 'scripts', 'rules', 'cleancode-gate.js'),
+        `--target ${fixtureDir} --output json`
+      );
+      assert(Buffer.byteLength(result.output) > 65536, `Fixture must produce more than 64 KiB, got ${Buffer.byteLength(result.output)}`);
+      assert(result.json, 'The piped output must be one complete JSON document');
+      assert(result.json.summary.totals.violations >= 400, 'Every violation must be in the payload');
+    } finally {
+      fs.rmSync(fixtureDir, { recursive: true, force: true });
+    }
   });
 
   runTest('rules-drift-detector emits structured JSON result', () => {

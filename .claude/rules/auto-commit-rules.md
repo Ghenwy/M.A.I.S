@@ -39,4 +39,4 @@ A commit MUST be created when ANY of the following occur:
 - Secrets or credentials (`.env`, `settings.local.json`)
 
 ---
-*MAIS+ Framework | Auto-Commit Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Auto-Commit Rules | Verified: 2026-12-14*
