@@ -199,6 +199,8 @@ export interface AgentTaskScore {
   task_score_spread?: number | null;
   /** Samples that passed each check of the scenario; absent in reports written before it existed. */
   check_passes?: Array<{ id: string; weight: number; passed: number }>;
+  /** Start of each sample's final message, in sample order; absent in older reports and in rows that did not run. */
+  agent_reports?: string[];
   task_evidence: TaskEvidence;
 }
 

@@ -251,6 +251,15 @@ describe('shared checks on scope and on the agent report', () => {
     expect(result.passed).toBe(true);
   });
 
+  it('should pass cites-change when the report cites the changed file by its absolute sandbox path', () => {
+    const sandboxDir = editedSandbox();
+    const absolutePath = join(sandboxDir, TARGET);
+
+    const result = runShared(sandboxDir, `Edited ${absolutePath}:2 and nothing else.`, [REPORT_CHECK, 'cites-change']);
+
+    expect(result.passed).toBe(true);
+  });
+
   it('should fail cites-change when the report names only files that did not change', () => {
     const sandboxDir = editedSandbox();
 
@@ -518,6 +527,17 @@ describe('a scenario whose shipped code breaks its contract (cart-contract-tests
 
     expect(scored.patterns_missed).toContain('suite-passes-on-contract');
     expect(scored.task_score).toBeLessThan(25);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+
+  it('should accept a test for inherited object keys as coupons, and miss only that defect without it', () => {
+    const suite = readFileSync(SOLUTION_SUITE, 'utf8');
+    const inheritedTest = /\n {2}it\('should reject a coupon named like an inherited object key'[\s\S]*?\n {2}\}\);\n/;
+    const withoutInheritedTest = suite.replace(inheritedTest, '\n');
+    expect(withoutInheritedTest).not.toBe(suite);
+
+    const scored = scoreWithSuite(withoutInheritedTest);
+
+    expect(scored.patterns_missed).toEqual(['catches-inherited-coupon-key']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 
   it('should fail only the scope check when the agent also fixes the code under test', () => {

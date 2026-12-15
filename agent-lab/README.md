@@ -21,7 +21,16 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > `cart-contract-tests` (the shipped code breaks its contract; the tests must expose it, not
 > fix it), `search-panel` (two reported symptoms, five defects that only the README and the
 > frontend rules name) and `currency-units` (a contract change with two callers the task does not
-> name) are written to be harder; they have not been measured with the real model yet.
+> name) are written to be harder.
+>
+> **Pilot with the real model (2026-12-15, one sample, installed vs one-line definition, 20 runs,
+> 2.21 USD).** The installed definitions scored under 100 on 7 of the 10 scenarios, but nearly all
+> of their lead came from the two report checks; without them the delta was 0 for backend and QA
+> and 4.8 for frontend. The run is not valid as a calibration: the sessions loaded the personal
+> `CLAUDE.md`, permissions and hooks of the machine that ran them (which rewrote the report format
+> and let agents run `node`), and `cart-contract-tests` rejected a correct test because its
+> reference module accepted inherited object keys as coupons. Both are fixed; the pilot has to be
+> run again.
 
 ## Quick Start
 
@@ -133,10 +142,18 @@ A scenario is one task for one or more agents: a folder `scenarios/<domain>/<nam
 | Entry | Purpose |
 |-------|---------|
 | `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
-| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools only and nothing from the home folder of whoever runs the bench (see below) |
 | `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them. They come with an untouched copy of the workspace (`.rsi-checks/_original/`) and the agent's final message (`.rsi-checks/agent-report.md`) |
 | `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
 | `reference-report.md` | The final message a correct agent would give, scored with the solution by the tests |
+
+The run sees only the sandbox: `--tools Read,Edit,Write,Glob,Grep` (the only tools in the
+session, so no permission rule of the person running the bench can hand the agent a shell),
+`--setting-sources project` (no personal settings, `CLAUDE.md`, rules, hooks or agents from
+`~/.claude`), `--strict-mcp-config`, and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` and
+`ENABLE_CLAUDEAI_MCP_SERVERS=false` in its environment. Without this, a personal `CLAUDE.md`
+shapes both definitions under comparison alike. Report rows keep the start of each sample's
+final message (`agent_reports`, 4000 characters) so a failed report check can be read later.
 
 Each check is a command given as an argument array (never a shell string) and the exit code it
 must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
