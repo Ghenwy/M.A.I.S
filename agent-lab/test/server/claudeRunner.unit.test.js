@@ -59,6 +59,12 @@ describe('buildClaudeArgs for an agent run', () => {
 
     expect(args).toEqual(['-p', 'fix it', '--allowed-tools', 'Read,Edit', '--output-format', 'json', '--agent', 'mais_back_worker_two', '--permission-mode', 'acceptEdits']);
   });
+
+  it('should limit the tools, the setting sources and the MCP servers when asked', () => {
+    const args = buildClaudeArgs({ prompt: 'fix it', tools: ['Read', 'Edit'], allowedTools: ['Read', 'Edit'], settingSources: ['project'], strictMcpConfig: true });
+
+    expect(args).toEqual(['-p', 'fix it', '--tools', 'Read,Edit', '--allowed-tools', 'Read,Edit', '--output-format', 'json', '--setting-sources', 'project', '--strict-mcp-config']);
+  });
 });
 
 describe('normalizeClaudeResult', () => {

@@ -156,6 +156,15 @@ describe('cart total', () => {
     await assert.rejects(cart.total({ coupon: 'FREE' }), (error) => error.code === 'INVALID_COUPON');
   });
 
+  it('should reject a coupon named like an inherited object key', async () => {
+    const cart = createCart({ prices: fakePrices({ a: 100 }) });
+    cart.addItem('a', 1);
+
+    for (const coupon of ['constructor', 'toString', '__proto__']) {
+      await assert.rejects(cart.total({ coupon }), (error) => error.code === 'INVALID_COUPON');
+    }
+  });
+
   it('should map an unknown product to UNKNOWN_SKU with the port error as cause', async () => {
     const cart = createCart({ prices: fakePrices({}) });
     cart.addItem('ghost', 1);

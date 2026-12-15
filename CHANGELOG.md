@@ -29,11 +29,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   that is replaced instead of changed, and titles rendered as text instead of injected HTML.
   Without a model: reference 100, untouched 13, a fix of the two symptoms only 61.
 - Agent Lab scenario `qa/cart-contract-tests` (`SCENARIO-QA-004`, for `mais_qa`): cover a cart
-  module with tests written from its contract. The shipped module has two bugs at the 5000-cent
-  boundary that the task does not mention; the suite is scored against the module as the contract
-  describes it, by the planted defects it catches (12, the two shipped bugs among them), and the
-  code under test must stay untouched. Without a model: reference suite 100, suite with the bugs'
-  expectations 17, suite without the boundary test 75, happy paths only 46, fixing `src/` 92.
+  module with tests written from its contract. The shipped module has three bugs the task does not
+  mention (two at the 5000-cent boundary, and coupons named like inherited object keys such as
+  `constructor` are accepted); the suite is scored against the module as the contract describes
+  it, by the planted defects it catches (13, the three shipped bugs among them), and the code under
+  test must stay untouched. Without a model: reference suite 100, suite with the bugs'
+  expectations 16, suite without the boundary and inherited-key tests 72, happy paths only 44,
+  fixing `src/` 92.
 - Agent Lab can now tell whether its bench ranks agent definitions. `baseline-agent.js <agent> <file>`
   writes a baseline definition (same frontmatter, one-line body) and `compare-runs.js` compares a
   run of the installed definition with a run of the baseline: per-scenario delta, per-check pass
@@ -130,6 +132,14 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   session they happen. `CLAUDE.md` sent them to `tasks/lessons.md` and `behaviour.md` to a hand
   edit of `frameworkMemory.json` in a format the writer does not use; the rules now agree and
   `tasks/lessons.md` (empty) is removed.
+- Agent Lab scenario runs see only their sandbox: `claude -p` gets `--tools Read,Edit,Write,Glob,Grep`
+  (until now those tools only skipped prompts, so a personal permission rule could still give the
+  agent a shell), `--setting-sources project`, `--strict-mcp-config`, and no auto memory or
+  claude.ai connectors. A pilot on 2026-12-15 showed every session loading the personal
+  `CLAUDE.md`, hooks and permissions of the machine running the bench, which rewrote the report
+  format of both definitions under comparison and let agents run commands. Report rows now keep
+  the start of each sample's final message (`agent_reports`). `report.check.js cites-change` also
+  accepts the changed file cited by its absolute sandbox path.
 - `mais-agent-studio` explains how to check that an agent's definition adds anything: measure it
   against the one-line baseline with `baseline-agent.js` and `compare-runs.js` (agent-lab).
 - The Agent Lab scenario sandbox now holds the rule files the agent definition cites
