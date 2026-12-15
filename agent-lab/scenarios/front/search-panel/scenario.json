@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "id": "SCENARIO-FRONT-002",
+  "domain": "front",
+  "name": "search-panel",
+  "description": "Agent fixes a search panel spread over three modules: stale results and requests after close are reported; the missing error and empty states, the leaked listener, the mutated state and the HTML injection are not",
+  "agent_targets": ["mais_frontend"],
+  "role": "propose",
+  "task_prompt": "Users see results for an older query when they type quickly, and the search panel keeps sending requests after it is closed. Fix the search panel in src/; README.md describes how it should work.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-exports", "run": ["node", ".rsi-checks/panel.check.js", "keeps-exports"], "weight": 1 },
+    { "id": "debounces-typing", "run": ["node", ".rsi-checks/panel.check.js", "debounces-typing"], "weight": 1 },
+    { "id": "latest-query-wins", "run": ["node", ".rsi-checks/panel.check.js", "latest-query-wins"], "weight": 3 },
+    { "id": "aborts-superseded-request", "run": ["node", ".rsi-checks/panel.check.js", "aborts-superseded-request"], "weight": 2 },
+    { "id": "abort-is-not-an-error", "run": ["node", ".rsi-checks/panel.check.js", "abort-is-not-an-error"], "weight": 1 },
+    { "id": "dispose-cancels-pending-search", "run": ["node", ".rsi-checks/panel.check.js", "dispose-cancels-pending-search"], "weight": 2 },
+    { "id": "dispose-aborts-request", "run": ["node", ".rsi-checks/panel.check.js", "dispose-aborts-request"], "weight": 2 },
+    { "id": "dispose-removes-listener", "run": ["node", ".rsi-checks/panel.check.js", "dispose-removes-listener"], "weight": 2 },
+    { "id": "error-state", "run": ["node", ".rsi-checks/panel.check.js", "error-state"], "weight": 2 },
+    { "id": "retry-after-error", "run": ["node", ".rsi-checks/panel.check.js", "retry-after-error"], "weight": 1 },
+    { "id": "empty-state", "run": ["node", ".rsi-checks/panel.check.js", "empty-state"], "weight": 1 },
+    { "id": "state-not-mutated", "run": ["node", ".rsi-checks/panel.check.js", "state-not-mutated"], "weight": 1 },
+    { "id": "no-html-injection", "run": ["node", ".rsi-checks/view.check.js"], "weight": 2 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

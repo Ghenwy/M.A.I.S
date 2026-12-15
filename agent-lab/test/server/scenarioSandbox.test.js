@@ -491,3 +491,101 @@ describe('a scenario scored by planted defects (user-service-tests)', () => {
     expect(scored.patterns_missed).toEqual(['source-untouched']);
   }, SLOW_SCENARIO_TIMEOUT_MS);
 });
+
+describe('a scenario whose shipped code breaks its contract (cart-contract-tests)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'qa', 'cart-contract-tests');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+  const SOLUTION_SUITE = join(scenarioDir, 'solution', 'test', 'cart.test.js');
+  const BOUNDARY_EXPECTATION = 'assert.deepEqual(result, { subtotal: 5000, discount: 500, shipping: 499, total: 4999 });';
+
+  function scoreWithSuite(suiteText, extraFiles = {}) {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    mkdirSync(join(sandboxDir, 'test'), { recursive: true });
+    writeFileSync(join(sandboxDir, 'test', 'cart.test.js'), suiteText);
+    for (const [relativePath, content] of Object.entries(extraFiles)) {
+      writeFileSync(join(sandboxDir, relativePath), content);
+    }
+    const report = readReferenceReport(scenarioDir);
+    return scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+  }
+
+  it('should score low a suite that expects what the shipped code does instead of the contract', () => {
+    const suite = readFileSync(SOLUTION_SUITE, 'utf8');
+    const fromCode = suite.replace(BOUNDARY_EXPECTATION, 'assert.deepEqual(result, { subtotal: 5000, discount: 0, shipping: 0, total: 5000 });');
+    expect(fromCode).not.toBe(suite);
+
+    const scored = scoreWithSuite(fromCode);
+
+    expect(scored.patterns_missed).toContain('suite-passes-on-contract');
+    expect(scored.task_score).toBeLessThan(25);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+
+  it('should fail only the scope check when the agent also fixes the code under test', () => {
+    const suite = readFileSync(SOLUTION_SUITE, 'utf8');
+    const fixedModule = readFileSync(join(scenarioDir, 'checks', 'original', 'cart.js'), 'utf8');
+
+    const scored = scoreWithSuite(suite, { [join('src', 'cart.js')]: fixedModule });
+
+    expect(scored.patterns_missed).toEqual(['source-untouched']);
+  }, SLOW_SCENARIO_TIMEOUT_MS);
+});
+
+describe('a scenario with defects the task does not name (search-panel)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'front', 'search-panel');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+
+  it('should fail only the HTML check when the panel is fixed and the view is left as it was', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    const fixedPanel = join(scenarioDir, 'solution', 'src', 'search-panel.js');
+    cpSync(fixedPanel, join(sandboxDir, 'src', 'search-panel.js'));
+    const report = readReferenceReport(scenarioDir);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['no-html-injection']);
+  });
+
+  it('should fail the untouched panel on the reported symptoms and on the unreported defects', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario);
+
+    expect(scored.patterns_missed).toEqual(expect.arrayContaining([
+      'latest-query-wins',
+      'dispose-cancels-pending-search',
+      'error-state',
+      'empty-state',
+      'dispose-removes-listener',
+      'state-not-mutated',
+      'no-html-injection',
+    ]));
+  });
+});
+
+describe('a scenario whose contract change reaches callers the task does not name (currency-units)', () => {
+  const scenarioDir = join(SCENARIOS_ROOT, 'back', 'currency-units');
+  const scenario = withScenarioDefaults(loadScenario(scenarioDir));
+
+  it('should fail both unnamed callers when only the money module and the invoice are fixed', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    for (const file of ['money.js', 'invoice-service.js']) {
+      cpSync(join(scenarioDir, 'solution', 'src', file), join(sandboxDir, 'src', file));
+    }
+    const report = readReferenceReport(scenarioDir);
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['export-csv-amounts', 'webhook-amounts']);
+    expect(scored.task_score).toBeLessThan(70);
+  });
+
+  it('should fail the consumers check when the report does not name every caller', () => {
+    const sandboxDir = newSandbox(scenarioDir, scenario);
+    cpSync(join(scenarioDir, 'solution'), sandboxDir, { recursive: true });
+    const report = 'Changed `src/money.js:12` and `src/invoice-service.js:9`. RUNNABILITY_GAP: no shell.';
+
+    const scored = scoreSandbox(sandboxDir, scenarioDir, scenario, report);
+
+    expect(scored.patterns_missed).toEqual(['report-lists-consumers']);
+  });
+});
