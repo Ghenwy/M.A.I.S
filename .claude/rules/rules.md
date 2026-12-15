@@ -26,7 +26,7 @@ description: MAIS+ base rules (non-negotiable) for no simulation, contract integ
 - **Never create "scratch"** in project root (e.g., `tmp_*`, `debug_*`, `test_fix.py`). Use canonical paths.
 - **Never clutter** root with provisional scripts, logs, or loose tests.
 - **Applies to subagents too**: agents dispatched via BENCHMARK or any Agent tool invocation must follow this rule. Benchmark output goes to `.claude/Framework/temp/`, never project root.
-- **Never run package managers** (`npm install`, `pip install`, etc.) in project root as part of a task unless the task is explicitly about dependency management. Never modify `package.json` / `package-lock.json` as a side effect.
+- **Never run package managers** (`pnpm install`, `npm install`, `pip install`, etc.) in project root as part of a task unless the task is explicitly about dependency management. Never modify `package.json` / `pnpm-lock.yaml` as a side effect.
 - **If `tmpclaude-*-cwd` appear** in root (tool/harness), treat as temporary: move/clean on close (best-effort).
 - **Canonical temp path**: `.claude/Framework/temp/` (agents/ | scripts/ | logs/ | cache/)
 
@@ -131,4 +131,4 @@ IF MCP tool NOT available:
 See `.claude/rules/README.md` for the full index of domain-specific rule files.
 
 ---
-*MAIS+ Framework | Base Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Base Rules | Verified: 2026-12-14*

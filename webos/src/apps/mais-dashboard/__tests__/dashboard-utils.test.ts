@@ -28,44 +28,6 @@ function truncate(str: string, max: number): string {
 }
 
 // ---------------------------------------------------------------------------
-// Replicated from: ChangelogWidget.svelte -> parseChangelog(raw)
-// Returns up to 5 entries from conventional-commit lines in raw CHANGELOG text.
-// ---------------------------------------------------------------------------
-interface ChangelogEntry {
-  hash: string;
-  type: string;
-  scope: string;
-  msg: string;
-  raw: string;
-}
-
-function parseChangelog(raw: string): ChangelogEntry[] {
-  const lines = raw.split('\n');
-  const results: ChangelogEntry[] = [];
-  const commitRe =
-    /^\*?\s*([a-f0-9]{6,12})\s+(feat|fix|chore|refactor|docs|test|ci|perf|style)(?:\(([^)]+)\))?\!?:\s*(.+)/i;
-  for (const line of lines) {
-    const m = line.match(commitRe);
-    if (m) {
-      results.push({
-        hash: m[1],
-        type: m[2].toLowerCase(),
-        scope: m[3] ?? '',
-        msg: m[4].trim(),
-        raw: line.trim(),
-      });
-      if (results.length >= 5) break;
-    }
-  }
-  if (results.length === 0) {
-    return [
-      { hash: 'f8fda19', type: 'feat', scope: 'prompts', msg: 'rewrite 28-defDashboard', raw: '' },
-    ];
-  }
-  return results;
-}
-
-// ---------------------------------------------------------------------------
 // Replicated from: TokenTrendsWidget.svelte -> formatNumber(num)
 // ---------------------------------------------------------------------------
 function formatNumber(num: number): string {
@@ -152,44 +114,6 @@ describe('truncate', () => {
 
   it('should handle empty string', () => {
     expect(truncate('', 5)).toBe('');
-  });
-});
-
-describe('parseChangelog', () => {
-  it('should parse a valid conventional commit line', () => {
-    const raw = `* a1b2c3d feat(agents): add new agent tier`;
-    const entries = parseChangelog(raw);
-    expect(entries.length).toBeGreaterThanOrEqual(1);
-    expect(entries[0].type).toBe('feat');
-    expect(entries[0].scope).toBe('agents');
-    expect(entries[0].hash).toBe('a1b2c3d');
-  });
-
-  it('should parse fix commits correctly', () => {
-    const raw = `* def1234 fix(auth): handle token expiry`;
-    const entries = parseChangelog(raw);
-    expect(entries[0].type).toBe('fix');
-    expect(entries[0].msg).toBe('handle token expiry');
-  });
-
-  it('should return fixture data when raw input has no matching commits', () => {
-    const entries = parseChangelog('no conventional commits here');
-    expect(entries.length).toBeGreaterThan(0);
-    // Fixture always has at least one feat entry
-    expect(entries.some(e => e.type === 'feat')).toBe(true);
-  });
-
-  it('should cap results at 5 entries', () => {
-    const lines = Array.from({ length: 10 }, (_, i) =>
-      `* abcdef${i} feat(scope): message ${i}`
-    ).join('\n');
-    const entries = parseChangelog(lines);
-    expect(entries.length).toBeLessThanOrEqual(5);
-  });
-
-  it('should handle empty string input and return fixture', () => {
-    const entries = parseChangelog('');
-    expect(entries.length).toBeGreaterThan(0);
   });
 });
 

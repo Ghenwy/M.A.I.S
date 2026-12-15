@@ -93,4 +93,4 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 
 ---
 
-*MAIS+ Framework | Rules Module | Verified: 2026-03-05*
+*MAIS+ Framework | Rules Module | Verified: 2026-12-14*

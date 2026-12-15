@@ -144,7 +144,7 @@ Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Archit
 
 ### F12 — PERFORMANCE `[MVP+ / Prod / Entpr]`
 - **Agentes**: `mais_backend` (load) + `mais_ops_docs` (SLO)
-- **Tools**: k6 (load/stress/spike) + `reliability-forensics.js` | Artillery (alternativa)
+- **Tools**: k6 (load/stress/spike) | Artillery (alternativa)
 - **SLO/SLI**: error budget definido + burn rate alerts: 14.4x consumo = P0 / 6x = P1.
 - **Gaps activos**: GAP-A (k6 skill) + GAP-B (chaos/resilience — pod failures, network partitions, Chaos Monkey/Litmus).
 - **AC**: P95 latencia < SLO definido. Error rate < 1% bajo carga nominal. Graceful shutdown en SIGTERM.
@@ -179,7 +179,7 @@ Arquitectura por defecto: **Hexagonal** (ports+adapters). Escalar a Clean Archit
 
 ### F17 — OBSERVABILITY AUDIT `[Prod / Entpr]`
 - **Agentes**: `mais_backend` + `mais_ops_docs`
-- **Tools**: `observability-blueprint.js` | distributed tracing (Jaeger/OTEL)
+- **Tools**: distributed tracing (Jaeger/OTEL)
 - **Cubre**: tracing completeness (todos los service calls trazados) | alert coverage matrix (SLO→alert→runbook) | RUM/Core Web Vitals en produccion | DORA metrics (Deployment Freq / Lead Time / Change Failure Rate / MTTR).
 - **Gaps activos**: GAP-L (canary analyzer) + GAP-M (alert matrix) + GAP-N (DORA tracking).
 - **AC**: sin puntos ciegos en tracing. Cada SLO tiene runbook. DORA baseline establecido.

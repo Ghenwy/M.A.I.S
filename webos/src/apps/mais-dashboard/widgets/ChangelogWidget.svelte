@@ -4,17 +4,10 @@
   import { fade } from 'svelte/transition';
   import { getMaisRoot } from '../../../services/MaisPathService';
   import { optionalFileReadUrl } from '../../../services/FsReadUrl';
+  import { parseChangelog, type ChangelogEntry } from '../domain/changelog/ChangelogParser';
 
   interface Props { bus: EventBus; }
   const { bus: _bus }: Props = $props();
-
-  interface ChangelogEntry {
-    type: string;
-    scope: string;
-    msg: string;
-    hash: string;
-    raw: string;
-  }
 
   let entries = $state<ChangelogEntry[]>([]);
   let loading = $state(true);
@@ -22,45 +15,14 @@
 
   const CHANGELOG_PATH = `${getMaisRoot()}/CHANGELOG.md`;
 
-  const TYPE_COLOR: Record<string, string> = {
-    feat: 'var(--mais-green)',
-    fix: 'var(--mais-lime)',
-    chore: 'var(--mais-sky)',
-    refactor: 'var(--mais-cyan)',
-    docs: 'rgba(255,255,255,.45)',
-    test: 'rgba(255,255,255,.35)',
+  const CATEGORY_COLOR: Record<string, string> = {
+    Added: 'var(--mais-green)',
+    Fixed: 'var(--mais-lime)',
+    Changed: 'var(--mais-sky)',
+    Removed: 'var(--mais-cyan)',
+    Security: 'var(--os-error)',
+    Deprecated: 'rgba(255,255,255,.45)',
   };
-
-  function parseChangelog(raw: string): ChangelogEntry[] {
-    const lines = raw.split('\n');
-    const results: ChangelogEntry[] = [];
-    // Look for conventional commit lines: `* hash feat(scope): message`
-    const commitRe = /^\*?\s*([a-f0-9]{6,12})\s+(feat|fix|chore|refactor|docs|test|ci|perf|style)(?:\(([^)]+)\))?\!?:\s*(.+)/i;
-    for (const line of lines) {
-      const m = line.match(commitRe);
-      if (m) {
-        results.push({
-          hash: m[1],
-          type: m[2].toLowerCase(),
-          scope: m[3] ?? '',
-          msg: m[4].trim(),
-          raw: line.trim(),
-        });
-        if (results.length >= 5) break;
-      }
-    }
-    // Fallback: fixture from DS-14 commits
-    if (results.length === 0) {
-      return [
-        { hash: 'f8fda19', type: 'feat', scope: 'prompts', msg: 'rewrite 28-defDashboard to v2.0 -- WebOS-FULL mode + 25 curated features', raw: '' },
-        { hash: 'db9b7ca', type: 'feat', scope: 'agents', msg: 'add DELEGATE clause to all 34 agent descriptions', raw: '' },
-        { hash: '1af8b9a', type: 'chore', scope: 'merge', msg: 'integrate post-PR-34 runtime state from feature/agents-refactor', raw: '' },
-        { hash: '2850318', type: 'chore', scope: 'framework', msg: 'update runtime state + metrics post-PR-34', raw: '' },
-        { hash: 'a667cee', type: 'chore', scope: '', msg: 'Merge PR #34', raw: '' },
-      ];
-    }
-    return results;
-  }
 
   const POLL_INTERVAL_MS = 90_000; // graceful degradation fallback
   let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -69,14 +31,12 @@
     try {
       const res = await fetch(optionalFileReadUrl(CHANGELOG_PATH));
       const json = await res.json() as { ok: boolean; data?: string };
-      if (json.ok && json.data) {
-        entries = parseChangelog(json.data);
-      } else {
-        entries = parseChangelog('');
-      }
+      const raw = json.ok && json.data ? json.data : '';
+      entries = parseChangelog(raw);
+      error = null;
     } catch {
       error = 'Cannot load changelog';
-      entries = parseChangelog('');
+      entries = [];
     } finally {
       loading = false;
     }
@@ -115,17 +75,19 @@
           </div>
         {/each}
       </div>
-    {:else if error && entries.length === 0}
+    {:else if error}
       <p class="state-msg state-err">{error}</p>
+    {:else if entries.length === 0}
+      <p class="state-msg">No entries in CHANGELOG.md</p>
     {:else}
-      <ol class="cl-list" aria-label="Recent commits" transition:fade={{ duration: 150 }}>
-        {#each entries as entry}
+      <ol class="cl-list" aria-label="Latest changelog entries" transition:fade={{ duration: 150 }}>
+        {#each entries as entry, i (i)}
           <li class="cl-entry">
-            <span class="cl-type" style="color:{TYPE_COLOR[entry.type] ?? 'rgba(255,255,255,.4)'}">
-              {entry.type}{entry.scope ? `(${entry.scope})` : ''}
+            <span class="cl-type" style="color:{CATEGORY_COLOR[entry.category] ?? 'rgba(255,255,255,.4)'}">
+              {entry.category}
             </span>
-            <span class="cl-msg" title={entry.msg}>{entry.msg}</span>
-            <code class="cl-hash">{entry.hash.slice(0, 7)}</code>
+            <span class="cl-msg" title={entry.summary}>{entry.summary}</span>
+            <code class="cl-hash">{entry.release}</code>
           </li>
         {/each}
       </ol>

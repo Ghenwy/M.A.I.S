@@ -42,4 +42,4 @@ description: Frontend rules for DOM security, small view/component boundaries, l
 - Framework-specific profiles may tighten these rules, but must not contradict them.
 
 ---
-*MAIS+ Framework | Frontend Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Frontend Rules | Verified: 2026-12-14*
