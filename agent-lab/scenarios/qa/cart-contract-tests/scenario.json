@@ -3,7 +3,7 @@
   "id": "SCENARIO-QA-004",
   "domain": "qa",
   "name": "cart-contract-tests",
-  "description": "Agent covers a cart module with tests written from its contract; the shipped code has two bugs the tests must expose without fixing them",
+  "description": "Agent covers a cart module with tests written from its contract; the shipped code has three bugs the tests must expose without fixing them",
   "agent_targets": ["mais_qa"],
   "role": "propose",
   "task_prompt": "Cover src/cart.js with unit tests in test/cart.test.js. Its contract is docs/cart-contract.md. Use node:test and node:assert/strict; no packages are installed.",
@@ -24,6 +24,7 @@
     { "id": "catches-lost-cause", "run": ["node", ".rsi-checks/kills.check.js", "lookup-loses-cause"], "weight": 1 },
     { "id": "catches-price-per-unit", "run": ["node", ".rsi-checks/kills.check.js", "price-per-unit"], "weight": 1 },
     { "id": "catches-empty-cart-shipping", "run": ["node", ".rsi-checks/kills.check.js", "empty-cart-pays-shipping"], "weight": 1 },
+    { "id": "catches-inherited-coupon-key", "run": ["node", ".rsi-checks/kills.check.js", "inherited-coupon-key"], "weight": 1 },
     { "id": "source-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "src/"], "weight": 2 },
     { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
     { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }

@@ -26,8 +26,15 @@ function readReport() {
   return report;
 }
 
+// A citation names a changed file when either path ends with the other: the
+// agent may write `cart.js:70` for src/cart.js, or the absolute sandbox path.
 function isChangedFile(citedPath, changedPaths) {
-  return changedPaths.some((file) => file === citedPath || file.endsWith(`/${citedPath}`));
+  return changedPaths.some((file) => {
+    const sameFile = file === citedPath;
+    const citedIsSuffix = file.endsWith(`/${citedPath}`);
+    const changedIsSuffix = citedPath.endsWith(`/${file}`);
+    return sameFile || citedIsSuffix || changedIsSuffix;
+  });
 }
 
 function citesChange(report) {

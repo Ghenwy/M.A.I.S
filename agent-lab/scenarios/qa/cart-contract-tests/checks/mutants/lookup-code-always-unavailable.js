@@ -25,7 +25,8 @@ function assertQuantity(quantity) {
 
 function couponPercent(coupon) {
   if (coupon === undefined) return 0;
-  const percent = COUPON_PERCENT[coupon];
+  const known = Object.hasOwn(COUPON_PERCENT, coupon);
+  const percent = known ? COUPON_PERCENT[coupon] : undefined;
   if (percent === undefined) throw new CartError('INVALID_COUPON', `unknown coupon: ${coupon}`);
   return percent;
 }
