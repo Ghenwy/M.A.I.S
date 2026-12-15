@@ -77,7 +77,7 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 
 ---
 
-**Relationships**: `agents/` enforce rules on execution | `commands/` apply rules in protocols | `skills/` apply rules to domain | `Memory/` read at startup.
+**Relationships**: `agents/` enforce rules on execution | `commands/` apply rules in protocols | `skills/` apply rules to domain | `Memory/` reaches the model as a digest at startup.
 
 ---
 
