@@ -65,9 +65,9 @@ adicional -- browser_install si es primera vez en el entorno.
 
 | Sistema | Herramienta | Regla |
 |---|---|---|
-| MAIS+ three-tier (agent/framework/mais Memory) | `mais_memory_write` / `mais_memory_search` | MCP obligatorio |
+| MAIS+ three-tier (agent/framework/mais Memory) | `mais_memory_write` / `mais_memory_search` | MCP si esta conectado; sin MCP, `memory-bank-writer.js` / `tfidf-search.js` (mismo escritor). Nunca editar los JSON a mano |
 | Auto-memory Claude (`~/.claude/projects/.../memory/*.md`) | Write / Edit | Clasico — NO via MCP |
-| Agentes con `memory: project` (Challenger/Masters/Diamonds) | Write / Edit | frontmatter inyecta contexto automatico — MCP NO interviene, Write/Edit para guardado |
+| Agentes con `memory: project` (hoy `mais_rag_analyst`) | Write / Edit | Claude Code carga `.claude/agent-memory/<agente>/MEMORY.md` al arrancar el agente; MCP no interviene |
 | Lectura directa de archivo concreto | Read | Clasico — search MCP es semantico, no lookup |
 
 ## Implicit RAG Trigger (RAG-FIRST Protocol)

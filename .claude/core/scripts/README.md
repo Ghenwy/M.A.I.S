@@ -147,10 +147,13 @@ node memory-bank-writer.js "mais_back_one" "api/migration" "status:ok,severity:i
 ```bash
 node session-analyzer.js                           # Auto-detect current session
 node session-analyzer.js <session.jsonl>           # Specific session
-node session-analyzer.js <session.jsonl> <output>  # Custom output path
+node session-analyzer.js <session.jsonl> <output>  # Output file or directory
 ```
 
-**Output**: JSON with categorized findings (knowledge, positive, negative) with confidence scores.
+**Output**: one JSON line on stdout (`status`, `output_path`, `stats`); the analysis file holds the
+categorized findings (knowledge, positive, negative) with confidence scores. Auto-detect looks in
+`~/.claude/projects/<slug>/`, where `<slug>` is the project path with every non-alphanumeric
+character as `-`. Tool output is read only when the tool call failed.
 
 **Categories**: architecture, solution, pattern, configuration, approval, error, correction
 

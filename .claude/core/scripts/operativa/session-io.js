@@ -42,14 +42,29 @@ function getClaudeProjectsDir() {
 
 /**
  * @owner mais_ops_docs_one
- * Get project slug from current directory
- * Converts path like /home/user/projects/my-project to my-project
+ * Claude Code stores a project's sessions under ~/.claude/projects/<slug>, where
+ * <slug> is the full working directory with every non-alphanumeric character
+ * replaced by '-': /home/user/app -> -home-user-app, C:\Work\app -> C--Work-app.
  */
-function getProjectSlug() {
-    const cwd = process.cwd();
-    const projectName = path.basename(cwd);
-    // Claude Code uses slugified names like c--Proyectos-Mais-Framework
-    return projectName.replace(/[^a-zA-Z0-9-]/g, '-');
+function getProjectSlug(cwd = process.cwd()) {
+    const absolutePath = path.resolve(cwd);
+    return absolutePath.replace(/[^a-zA-Z0-9]/g, '-');
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * The project directory for a slug: exact name first, then a case-insensitive
+ * match (Windows drive letters can differ in case). Null when there is none.
+ */
+function findProjectDir(projectsDir, projectSlug) {
+    const exactDir = path.join(projectsDir, projectSlug);
+    if (fs.existsSync(exactDir)) return exactDir;
+
+    const wanted = projectSlug.toLowerCase();
+    const entries = fs.readdirSync(projectsDir, { withFileTypes: true });
+    const match = entries.find((entry) => entry.isDirectory() && entry.name.toLowerCase() === wanted);
+    if (!match) return null;
+    return path.join(projectsDir, match.name);
 }
 
 /**
@@ -73,30 +88,12 @@ function findCurrentSessionFile() {
         return null;
     }
 
-    // Get project slug and find matching directory
     const projectSlug = getProjectSlug();
-    const projectDir = path.join(projectsDir, projectSlug);
-
-    if (!fs.existsSync(projectDir)) {
-        // Try to find any matching directory
-        const dirs = fs.readdirSync(projectsDir).filter(d => {
-            return fs.statSync(path.join(projectsDir, d)).isDirectory() &&
-                   d.toLowerCase().includes(projectSlug.toLowerCase().substring(0, 10));
-        });
-
-        if (dirs.length === 0) {
-            console.error(`ERROR: No project directory found for: ${projectSlug}`);
-            console.error(`       Available projects in ${projectsDir}:`);
-            const allDirs = fs.readdirSync(projectsDir).filter(d =>
-                fs.statSync(path.join(projectsDir, d)).isDirectory()
-            ).slice(0, 5);
-            allDirs.forEach(d => console.error(`       - ${d}`));
-            return null;
-        }
-
-        // Use the first matching directory
-        const matchedDir = path.join(projectsDir, dirs[0]);
-        return findMostRecentJsonl(matchedDir);
+    const projectDir = findProjectDir(projectsDir, projectSlug);
+    if (!projectDir) {
+        console.error(`ERROR: No session directory ${projectSlug} in ${projectsDir}`);
+        console.error('       Pass the session file path or set CLAUDE_SESSION_FILE');
+        return null;
     }
 
     return findMostRecentJsonl(projectDir);
@@ -174,12 +171,8 @@ function getFrameworkRoot() {
  */
 async function analyzeSession(jsonlPath, outputPath = null) {
     if (!fs.existsSync(jsonlPath)) {
-        console.error(`ERROR: JSONL file not found: ${jsonlPath}`);
-        process.exit(1);
+        throw new Error(`JSONL file not found: ${jsonlPath}`);
     }
-
-
-
 
     const findings = [];
     let lineCount = 0;
@@ -202,17 +195,8 @@ async function analyzeSession(jsonlPath, outputPath = null) {
         }
     }
 
-
-
-    // Process findings
     const processedFindings = processFindings(findings);
     const stats = generateStats(processedFindings);
-
-
-
-
-
-
 
     // Build output object
     const output = {
@@ -228,29 +212,42 @@ async function analyzeSession(jsonlPath, outputPath = null) {
         model_prompt: generateModelPrompt(processedFindings, stats),
     };
 
-    // Determine output path
+    const finalPath = resolveOutputPath(jsonlPath, outputPath);
+    fs.writeFileSync(finalPath, JSON.stringify(output, null, 2), 'utf8');
+
+    return { outputPath: finalPath, stats };
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Where the analysis goes: the given file, a default-named file inside the given
+ * directory, or the default directory when nothing is given.
+ */
+function resolveOutputPath(jsonlPath, outputPath) {
+    const sessionName = path.basename(jsonlPath, '.jsonl');
+    const fileName = `session-analysis-${sessionName}.json`;
+    const isDirectory = isExistingDirectory(outputPath);
+    if (outputPath && !isDirectory) return outputPath;
+
     const root = getFrameworkRoot();
-    if (!outputPath) {
-        const outputDir = path.join(root, CONFIG.defaultOutputDir);
-        if (!fs.existsSync(outputDir)) {
-            fs.mkdirSync(outputDir, { recursive: true });
-        }
-        const sessionName = path.basename(jsonlPath, '.jsonl');
-        outputPath = path.join(outputDir, `session-analysis-${sessionName}.json`);
-    }
+    const outputDir = outputPath || path.join(root, CONFIG.defaultOutputDir);
+    fs.mkdirSync(outputDir, { recursive: true });
+    return path.join(outputDir, fileName);
+}
 
-    // Write output
-    fs.writeFileSync(outputPath, JSON.stringify(output, null, 2), 'utf8');
-
-
-    return { outputPath, stats };
+function isExistingDirectory(candidate) {
+    if (!candidate || !fs.existsSync(candidate)) return false;
+    const stats = fs.statSync(candidate);
+    return stats.isDirectory();
 }
 
 module.exports = {
     getClaudeProjectsDir,
     getProjectSlug,
+    findProjectDir,
     findCurrentSessionFile,
     findMostRecentJsonl,
     getFrameworkRoot,
     analyzeSession,
+    resolveOutputPath,
 };
