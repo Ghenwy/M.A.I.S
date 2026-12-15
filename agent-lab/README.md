@@ -47,6 +47,16 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > the shell (`cat > file <<EOF`, a leading `VAR=x`), so several backend and frontend agents went
 > without their smoke test; Bash is now allowed outright, still inside the sandbox. One sample
 > per row: the noise is not measured. Nothing was written outside the sandbox and temp folders.
+>
+> **Backend confirmation (2026-12-15, 3 samples, 30 runs, 2.56 USD).** Acceptance failed: mean
+> delta 10, 3.6 without the report checks, widest spread 50. The only task difference was one
+> baseline sample of `currency-units` that left the three callers of `money.js` broken (39; the
+> other two scored 89). What the installed definition changes reliably is behaviour the task checks
+> do not score: it ran code to check its work in 15 of 15 samples (the baseline in 3 of 15) and
+> named what it did not verify as `RUNNABILITY_GAP` in 11 of 15 (the baseline in 0). Rewarding that
+> would tune the bench to the definition under test. **Conclusion:** the scenarios are a regression
+> bench (they catch a broken agent or a broken scenario), not a signal the RSI pipeline can climb;
+> the patch loop is not used to rewrite agent definitions.
 
 ## Quick Start
 
