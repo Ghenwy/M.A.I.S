@@ -73,5 +73,23 @@ export default [
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'warn',
     }
-  }
+  },
+  {
+    // Size and complexity limits from .claude/rules/develop_basics.md (CCN 15, nesting 5,
+    // 650 non-blank lines per module). Warnings only, so CI does not block: the goal is to see
+    // the real figures before deciding what to fix.
+    files: ['**/*.js', '**/*.mjs', '**/*.cjs', '**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.svelte'],
+    rules: {
+      complexity: ['warn', 15],
+      'max-depth': ['warn', 5],
+      'max-lines': ['warn', { max: 650, skipBlankLines: true }],
+    }
+  },
+  {
+    // .claude/rules/frontend.md: at most 300 lines per component. Warning only.
+    files: ['**/*.svelte'],
+    rules: {
+      'max-lines': ['warn', { max: 300, skipBlankLines: true }],
+    }
+  },
 ];

@@ -26,7 +26,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `scenarios/_lib/report.check.js` (the final message cites a changed file as `path:line` and
   declares `RUNNABILITY_GAP`). Every scenario now has the two report checks; the QA scenarios
   check that `src/` is untouched and `refund-flow` that `docs/` is untouched.
-
+- ESLint in `webos`, `agent-lab` and `maisrag` reports complexity (15), nesting depth (5) and file size
+  (650 non-blank lines; 300 in `.svelte` components), the limits of `.claude/rules/develop_basics.md`
+  and `frontend.md`. Warnings only, so CI does not block. Until now `cleancode-gate.js` measured only
+  `.claude/core/scripts`. First count: webos 41 complexity, 5 depth, 19 components over 300 lines and
+  10 test files over 650; agent-lab 4 complexity and 1 component; maisrag 3 complexity.
 - Agent Lab scenario `back/refund-flow` (`SCENARIO-BACK-004`, for `mais_backend`): a refund
   service, its HTTP handler and the reconcile job that reads the same records, to be brought in
   line with eleven written rules (idempotent repeats, a ceiling that holds under concurrent
