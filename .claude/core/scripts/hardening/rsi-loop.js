@@ -367,7 +367,8 @@ function runRsiLoop(options) {
 
   var diagnoses = phases.observe.diagnoses || [];
   if (diagnoses.length === 0) {
-    return { message: 'No eligible agents for RSI', phases: phases };
+    // Same shape as a diagnose-only run: framework-health validates diagnoseOnly + phases.
+    return { message: 'No eligible agents for RSI', diagnoseOnly: diagnoseOnly, phases: phases };
   }
 
   // Capture pre-scores for verification

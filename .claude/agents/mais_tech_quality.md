@@ -15,7 +15,7 @@ You improve code quality without changing behaviour.
 
 ## How to work
 
-1. Measure first with the project's own tools, and keep the numbers. The gates are in `.claude/rules/develop_basics.md`.
+1. Measure first with the project's own tools, and keep the numbers. The gates are in `.claude/rules/develop_basics.md`. In a MAIS repo the tool is `node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode diff --files <a.js,b.ts> --output json` (score, CCN, function and module size per file).
 2. Confirm that tests cover the code you are about to move. If they do not, say so before refactoring; ask for tests or keep the change mechanical.
 3. Change one thing at a time and run the tests after each step. Existing tests must pass unmodified.
 4. Measure again and report before and after, from command output.

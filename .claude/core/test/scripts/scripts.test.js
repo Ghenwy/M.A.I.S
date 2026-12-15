@@ -350,6 +350,13 @@ if (fs.existsSync(complexityPath)) {
       } else {
         warn('complexity-analyzer output may be incomplete');
       }
+      const phaseList = Array.isArray(data.phases) ? data.phases : [];
+      const weightTotal = phaseList.reduce((sum, phase) => sum + phase.weight, 0);
+      if (phaseList.length >= 4 && weightTotal === 100) {
+        pass('complexity-analyzer returns 4 phases whose weights add up to 100');
+      } else {
+        fail(`complexity-analyzer phases: ${phaseList.length}, weights total ${weightTotal}`);
+      }
     } catch (e) {
       warn(`complexity-analyzer output: ${compResult.output.slice(0, 100)}`);
     }

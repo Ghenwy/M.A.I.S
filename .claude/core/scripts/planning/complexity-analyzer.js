@@ -100,16 +100,21 @@ function inferScope(spec) {
   );
 }
 
+// Always the four phases the plan needs (compatibility-bridge rejects fewer than 4); the
+// score and the scope only move weight between them, and the weights always add up to 100.
 function buildPhases(score, scopeKey) {
-  const phases = [{ name: 'SKELETON', weight: 20 }];
-  if (score >= 20) {
-    phases.push({ name: 'CORE', weight: 40 });
-  }
-  if (score >= 45 || scopeKey === 'produccion' || scopeKey === 'production') {
-    phases.push({ name: 'INTEGRATION', weight: 20 });
-  }
-  phases.push({ name: 'QA', weight: 20 });
-  return phases;
+  const isProduction = scopeKey === 'produccion' || scopeKey === 'production';
+  const needsIntegration = score >= 45 || isProduction;
+  const isSmall = score < 20;
+  const skeletonWeight = isSmall ? 30 : 20;
+  const integrationWeight = needsIntegration ? 20 : 10;
+  const coreWeight = 100 - skeletonWeight - integrationWeight - 20;
+  return [
+    { name: 'SKELETON', weight: skeletonWeight },
+    { name: 'CORE', weight: coreWeight },
+    { name: 'INTEGRATION', weight: integrationWeight },
+    { name: 'QA', weight: 20 }
+  ];
 }
 
 function analyzeSpec(spec) {

@@ -8,7 +8,7 @@
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
     "end_line": 191,
-    "summary": "Primary entry point. 10 agents, 32 skills, 3 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
+    "summary": "Primary entry point. 10 agents, 32 skills, 3 commands. Framework overview, MCP, memory, test framework (runner.js), shared utilities. Navigate here first for any MAIS+ question.",
     "children": [
       {
         "node_id": "RULES",
@@ -90,7 +90,7 @@
         "file": ".claude/core/CLAUDE.md",
         "start_line": 1,
         "end_line": 100,
-        "summary": "CleanCode rules (26 profiles), scripts, scope matrix, test framework (74 suites), playbooks, shared utilities (43).",
+        "summary": "CleanCode rules (26 profiles), scripts, scope matrix, test framework (runner.js), playbooks, shared utilities.",
         "children": [
           {
             "node_id": "CORE-PLAYBOOK-GH",

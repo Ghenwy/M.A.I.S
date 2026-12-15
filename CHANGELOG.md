@@ -485,6 +485,20 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `complexity-analyzer.js` always returns the four phases a plan needs (SKELETON, CORE,
+  INTEGRATION, QA), with weights that add up to 100. It returned three (weights 80) for most specs,
+  and `compatibility-bridge` rejects a plan with fewer than four.
+- `qa-gates-mapper.js --project <dir>` builds each gate command from the project's `package.json`
+  scripts and package manager, and marks a gate with no script as `NOT_AVAILABLE`. The PRD used
+  generic `npm` commands that did not exist in the project.
+- `/mais-prod-ready` runs clean code on the source folders, not on the repository root (tests,
+  fixtures and generated folders made it `BLOCK`). In this repository that phase is the
+  `framework-health` clean code check.
+- `mais_rag_analyst` describes what the `mais-rag` skill asks of it (evaluator score 73 -> 100): it
+  no longer promises a heartbeat file nor lists error codes nobody reads. `mais_tech_quality` and
+  `mais_styles` name the repository's clean code and contrast scripts.
+- `rsi-loop.js --diagnose-only` keeps its JSON shape when no agent is eligible, so
+  `framework-health` no longer reports the `rsi` gate as `BROKEN_GATE` once every agent scores S+.
 - `/mais_start` creates a missing `.claude/settings.local.json` as a copy of `settings.template.json`.
   It used an in-code template that pointed Claude Code at `glm-*` models and at a placeholder
   `ANTHROPIC_BASE_URL` (`__BASE_URL_FROM_ENV__`), so a fresh clone could not reach the API. An

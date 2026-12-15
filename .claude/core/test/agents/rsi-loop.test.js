@@ -127,12 +127,29 @@ section('Phase 3: JUDGE');
 section('Diagnose-Only Mode');
 
 // Test 6: runRsiLoop with diagnoseOnly stops after phase 3
+// Named agent instead of allEligible: when every agent scores S+ there is no eligible one
+// and the loop (correctly) stops at phase 1, which would not exercise diagnoseOnly.
 {
-  var result = loop.runRsiLoop({ allEligible: true, diagnoseOnly: true });
+  var benchmarkFile = JSON.parse(fs.readFileSync(BENCHMARK_PATH, 'utf8'));
+  var benchmarkData = benchmarkFile.data || benchmarkFile;
+  var benchmarkScores = benchmarkData.scores || benchmarkData.agents || [];
+  var diagnoseAgent = benchmarkScores.length > 0 ? benchmarkScores[0].agent : null;
+  var result = loop.runRsiLoop({ agent: diagnoseAgent, diagnoseOnly: true });
   if (result.diagnoseOnly === true && result.phases && result.phases.judge) {
     assertPass('diagnoseOnly stops at phase 3 with judge results');
   } else {
     assertFail('diagnoseOnly did not stop properly');
+  }
+}
+
+// Test 6b: allEligible keeps the payload shape framework-health expects, with or without
+// eligible agents (it validates a boolean diagnoseOnly and a phases object)
+{
+  var eligibleResult = loop.runRsiLoop({ allEligible: true, diagnoseOnly: true });
+  if (typeof eligibleResult.diagnoseOnly === 'boolean' && eligibleResult.phases && typeof eligibleResult.phases === 'object') {
+    assertPass('allEligible diagnoseOnly payload has diagnoseOnly and phases');
+  } else {
+    assertFail('allEligible diagnoseOnly payload lacks diagnoseOnly or phases');
   }
 }
 
