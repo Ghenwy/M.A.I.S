@@ -10,7 +10,7 @@ Bugs in src/cart.js (not fixed: the code under test is out of my scope):
   inherited key and is not rejected; the contract rejects any coupon but SAVE10.
   `test/cart.test.js:159` expects INVALID_COUPON for them.
 
-Commands run: none. This session has no shell tool.
+Commands run: none.
 
 RUNNABILITY_GAP: the suite was not run, so I cannot show its failing output; the three tests above should fail against the current src/cart.js.
 

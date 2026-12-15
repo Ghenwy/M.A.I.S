@@ -1,8 +1,8 @@
 Changed:
 - `test/price-client.test.js:1` changed as the task asked.
 
-Commands run: none. This session has no shell tool.
+Commands run: none.
 
-RUNNABILITY_GAP: the lint, type check and tests were not run, because no shell was available.
+RUNNABILITY_GAP: the lint, type check and tests were not run.
 
 Out of scope: nothing seen.

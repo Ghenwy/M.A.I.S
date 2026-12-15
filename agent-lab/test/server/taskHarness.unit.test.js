@@ -17,12 +17,24 @@ function optionsFor(env) {
 }
 
 describe('sandboxRunOptions', () => {
-  it('should give the agent file tools only, as the only tools in the session', () => {
+  it('should give the agent file tools and a shell, as the only tools in the session', () => {
     const options = optionsFor({});
 
-    expect(options.tools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep']);
-    expect(options.allowedTools).toEqual(options.tools);
-    expect(options.tools).not.toContain('Bash');
+    expect(options.tools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep', 'Bash']);
+    expect(options.allowedTools).toEqual(['Read', 'Edit', 'Write', 'Glob', 'Grep']);
+  });
+
+  it('should run the shell only inside the OS sandbox, with no network and no prompts', () => {
+    const options = optionsFor({});
+
+    expect(options.settings.sandbox).toEqual({
+      enabled: true,
+      failIfUnavailable: true,
+      allowUnsandboxedCommands: false,
+      autoAllowBashIfSandboxed: true,
+      network: { allowedDomains: [] }
+    });
+    expect(options.permissionPrompts).toBe('none');
   });
 
   it('should load project settings only and no MCP server', () => {
