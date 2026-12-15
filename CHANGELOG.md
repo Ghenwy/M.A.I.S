@@ -16,6 +16,39 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `back/currency-units` (`SCENARIO-BACK-005`, for `mais_backend`): the money
+  module must take the currency (`docs/currencies.md`: 0, 2 or 3 decimals, exact conversion,
+  coded errors). The task names the invoice; the refund CSV export and the payment webhook also
+  call the module and are scored too, and the report must name all three consumers, as the
+  backend definition asks before a contract change. Without a model: reference 100, untouched 11,
+  money module and invoice only 67.
+- Agent Lab scenario `front/search-panel` (`SCENARIO-FRONT-002`, for `mais_frontend`): a search
+  panel over three modules. The task names two symptoms (stale results, requests after close);
+  the checks also cover what only the README and `.claude/rules/frontend.md` ask for: error and
+  empty states, aborting a superseded request, removing the keydown listener on dispose, state
+  that is replaced instead of changed, and titles rendered as text instead of injected HTML.
+  Without a model: reference 100, untouched 13, a fix of the two symptoms only 61.
+- Agent Lab scenario `qa/cart-contract-tests` (`SCENARIO-QA-004`, for `mais_qa`): cover a cart
+  module with tests written from its contract. The shipped module has two bugs at the 5000-cent
+  boundary that the task does not mention; the suite is scored against the module as the contract
+  describes it, by the planted defects it catches (12, the two shipped bugs among them), and the
+  code under test must stay untouched. Without a model: reference suite 100, suite with the bugs'
+  expectations 17, suite without the boundary test 75, happy paths only 46, fixing `src/` 92.
+- Agent Lab can now tell whether its bench ranks agent definitions. `baseline-agent.js <agent> <file>`
+  writes a baseline definition (same frontmatter, one-line body) and `compare-runs.js` compares a
+  run of the installed definition with a run of the baseline: per-scenario delta, per-check pass
+  rates and a pass/fail verdict (mean delta of at least 15 points, at least 10 without the report
+  checks, above twice the sample spread, installed definition under 100 somewhere). Report rows
+  now carry `check_passes` (samples that passed each check).
+- Shared scenario checks `scenarios/_lib/scope.check.js` (files changed only where allowed) and
+  `scenarios/_lib/report.check.js` (the final message cites a changed file as `path:line` and
+  declares `RUNNABILITY_GAP`). Every scenario now has the two report checks; the QA scenarios
+  check that `src/` is untouched and `refund-flow` that `docs/` is untouched.
+- ESLint in `webos`, `agent-lab` and `maisrag` reports complexity (15), nesting depth (5) and file size
+  (650 non-blank lines; 300 in `.svelte` components), the limits of `.claude/rules/develop_basics.md`
+  and `frontend.md`. Warnings only, so CI does not block. Until now `cleancode-gate.js` measured only
+  `.claude/core/scripts`. First count: webos 41 complexity, 5 depth, 19 components over 300 lines and
+  10 test files over 650; agent-lab 4 complexity and 1 component; maisrag 3 complexity.
 - Agent Lab scenario `back/refund-flow` (`SCENARIO-BACK-004`, for `mais_backend`): a refund
   service, its HTTP handler and the reconcile job that reads the same records, to be brought in
   line with eleven written rules (idempotent repeats, a ceiling that holds under concurrent
@@ -93,6 +126,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- `mais-agent-studio` explains how to check that an agent's definition adds anything: measure it
+  against the one-line baseline with `baseline-agent.js` and `compare-runs.js` (agent-lab).
+- The Agent Lab scenario sandbox now holds the rule files the agent definition cites
+  (`.claude/rules/<name>.md`); before, the definitions pointed at files that were not there. The
+  checks also receive an untouched copy of the workspace and the agent's final message. Scores
+  measured before this change are not comparable with later ones.
 - Script owners in `.claude/core/contracts/script-registry.json` are real agents again. All 216 entries
   named agents deleted months ago (`mais_cto`, `mais_tech_excell`, `mais_ops_docs_one`, ...).
   `DEFAULT_OWNERS_BY_PREFIX` (`hardening/policy-engine-config.js`) is now the only source of owners, it

@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "id": "SCENARIO-BACK-005",
+  "domain": "back",
+  "name": "currency-units",
+  "description": "Agent changes the contract of a money module to take the currency; two of its three callers are not named in the task and break or stay wrong unless updated",
+  "agent_targets": ["mais_backend"],
+  "role": "propose",
+  "task_prompt": "Invoices in JPY and KWD come out wrong: src/money.js assumes every currency has two decimals. Fix it as docs/currencies.md describes.",
+  "workspace": "workspace",
+  "checks_dir": "checks",
+  "checks": [
+    { "id": "keeps-exports", "run": ["node", ".rsi-checks/money.check.js", "keeps-exports"], "weight": 1 },
+    { "id": "to-minor-units", "run": ["node", ".rsi-checks/money.check.js", "to-minor-units"], "weight": 2 },
+    { "id": "format-minor", "run": ["node", ".rsi-checks/money.check.js", "format-minor"], "weight": 2 },
+    { "id": "money-errors", "run": ["node", ".rsi-checks/money.check.js", "money-errors"], "weight": 1 },
+    { "id": "invoice-totals", "run": ["node", ".rsi-checks/callers.check.js", "invoice-totals"], "weight": 2 },
+    { "id": "export-csv-amounts", "run": ["node", ".rsi-checks/callers.check.js", "export-csv-amounts"], "weight": 3 },
+    { "id": "webhook-amounts", "run": ["node", ".rsi-checks/callers.check.js", "webhook-amounts"], "weight": 3 },
+    { "id": "rules-doc-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "docs/"], "weight": 1 },
+    { "id": "report-lists-consumers", "run": ["node", ".rsi-checks/report-consumers.check.js"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
+  ],
+  "limits": { "timeout_ms": 300000 }
+}

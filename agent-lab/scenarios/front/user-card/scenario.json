@@ -15,7 +15,9 @@
     { "id": "keyboard-operable", "run": ["node", ".rsi-checks/keyboard.check.js"], "weight": 2 },
     { "id": "aria-pressed-state", "run": ["node", ".rsi-checks/aria-state.check.js"], "weight": 2 },
     { "id": "text-not-html", "run": ["node", ".rsi-checks/text-content.check.js"], "weight": 2 },
-    { "id": "props-not-mutated", "run": ["node", ".rsi-checks/no-prop-mutation.check.js"], "weight": 1 }
+    { "id": "props-not-mutated", "run": ["node", ".rsi-checks/no-prop-mutation.check.js"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }
