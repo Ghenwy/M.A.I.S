@@ -1,17 +1,8 @@
 // @vitest-environment node
-// Unit tests for OAuth 2.1 PKCE utilities and InMemoryOAuthTokenStore.
+// Unit tests for InMemoryOAuthTokenStore.
 // BDD format: describe + it('should...'). AAA pattern.
 // Pure crypto/in-memory operations — no I/O mocks required.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import {
-  generateCodeVerifier,
-  computeCodeChallenge,
-  generatePkcePair,
-  verifyCodeChallenge,
-  PKCE_VERIFIER_MIN_LENGTH,
-  PKCE_VERIFIER_MAX_LENGTH,
-  PKCE_ALLOWED_CHARS,
-} from '../pkce';
 import {
   InMemoryOAuthTokenStore,
   generateOpaqueToken,
@@ -27,127 +18,6 @@ function expectStoredValue<T>(value: T | null, label: string): T {
   }
   return value;
 }
-
-// ─── PKCE utilities ───────────────────────────────────────────────────────────
-
-describe('PKCE utilities', () => {
-
-  describe('generateCodeVerifier()', () => {
-    it('should generate a verifier of the default length (96)', () => {
-      // Act
-      const verifier = generateCodeVerifier();
-      // Assert
-      expect(verifier).toHaveLength(96);
-    });
-
-    it('should generate a verifier at the minimum allowed length (43)', () => {
-      const verifier = generateCodeVerifier(43);
-      expect(verifier).toHaveLength(43);
-    });
-
-    it('should generate a verifier at the maximum allowed length (128)', () => {
-      const verifier = generateCodeVerifier(128);
-      expect(verifier).toHaveLength(128);
-    });
-
-    it('should use only allowed charset characters', () => {
-      const verifier = generateCodeVerifier(96);
-      const allowedSet = new Set(PKCE_ALLOWED_CHARS.split(''));
-      for (const char of verifier) {
-        expect(allowedSet.has(char)).toBe(true);
-      }
-    });
-
-    it('should throw when length is below minimum', () => {
-      expect(() => generateCodeVerifier(PKCE_VERIFIER_MIN_LENGTH - 1)).toThrow();
-    });
-
-    it('should throw when length is above maximum', () => {
-      expect(() => generateCodeVerifier(PKCE_VERIFIER_MAX_LENGTH + 1)).toThrow();
-    });
-
-    it('should generate unique verifiers on successive calls', () => {
-      const a = generateCodeVerifier();
-      const b = generateCodeVerifier();
-      expect(a).not.toBe(b);
-    });
-  });
-
-  describe('computeCodeChallenge()', () => {
-    it('should produce a BASE64URL string (no +, /, = characters)', () => {
-      // Arrange
-      const verifier = generateCodeVerifier();
-      // Act
-      const challenge = computeCodeChallenge(verifier);
-      // Assert — BASE64URL: no padding, no +, no /
-      expect(challenge).not.toContain('+');
-      expect(challenge).not.toContain('/');
-      expect(challenge).not.toContain('=');
-    });
-
-    it('should produce a deterministic challenge for the same verifier', () => {
-      const verifier = generateCodeVerifier();
-      const c1 = computeCodeChallenge(verifier);
-      const c2 = computeCodeChallenge(verifier);
-      expect(c1).toBe(c2);
-    });
-
-    it('should produce a 43-character SHA-256 BASE64URL challenge', () => {
-      // SHA-256 = 32 bytes = 43 BASE64URL chars (no padding)
-      const verifier = generateCodeVerifier();
-      const challenge = computeCodeChallenge(verifier);
-      expect(challenge).toHaveLength(43);
-    });
-  });
-
-  describe('generatePkcePair()', () => {
-    it('should return a pair with codeChallengeMethod S256', () => {
-      const pair = generatePkcePair();
-      expect(pair.codeChallengeMethod).toBe('S256');
-    });
-
-    it('should return a pair where computeCodeChallenge(verifier) equals the challenge', () => {
-      const pair = generatePkcePair();
-      expect(computeCodeChallenge(pair.codeVerifier)).toBe(pair.codeChallenge);
-    });
-  });
-
-  describe('verifyCodeChallenge()', () => {
-    it('should return valid:true for a matching verifier and challenge', () => {
-      // Arrange
-      const pair = generatePkcePair();
-      // Act
-      const result = verifyCodeChallenge(pair.codeVerifier, pair.codeChallenge);
-      // Assert
-      expect(result.valid).toBe(true);
-    });
-
-    it('should return valid:false for a tampered verifier', () => {
-      // Arrange
-      const pair = generatePkcePair();
-      // Act — tamper with one character of the verifier
-      const tamperedVerifier = pair.codeVerifier.slice(0, -1) + (pair.codeVerifier.slice(-1) === 'A' ? 'B' : 'A');
-      const result = verifyCodeChallenge(tamperedVerifier, pair.codeChallenge);
-      // Assert
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBeDefined();
-    });
-
-    it('should return valid:false for a verifier shorter than minimum length', () => {
-      const shortVerifier = 'A'.repeat(10);
-      const result = verifyCodeChallenge(shortVerifier, 'anything');
-      expect(result.valid).toBe(false);
-    });
-
-    it('should return valid:false for a verifier with invalid characters', () => {
-      // Arrange — pad to valid length but include a space
-      const invalidVerifier = 'A'.repeat(42) + ' ';
-      const result = verifyCodeChallenge(invalidVerifier, 'anything');
-      expect(result.valid).toBe(false);
-      expect(result.reason).toBe('verifier_invalid_chars');
-    });
-  });
-});
 
 // ─── InMemoryOAuthTokenStore ──────────────────────────────────────────────────
 

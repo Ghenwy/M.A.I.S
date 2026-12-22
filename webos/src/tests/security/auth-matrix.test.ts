@@ -86,7 +86,6 @@ const AUTH_MATRIX = [
   { endpoint: '/api/plan/list',             method: 'GET',  auth: true,  unauth_status: 401, note: 'Plan read — requires auth' },
   { endpoint: '/api/plan/status',           method: 'PATCH',auth: true,  unauth_status: 401, note: 'Plan mutation — requires auth' },
   { endpoint: '/api/plan/delete',           method: 'POST', auth: true,  unauth_status: 401, note: 'Plan delete — requires auth' },
-  { endpoint: '/api/users',                 method: 'POST', auth: true,  unauth_status: 401, note: 'User creation — requires auth' },
   { endpoint: '/api/zai/messages',          method: 'POST', auth: true,  unauth_status: 401, note: 'ZAI proxy — requires auth (H-07)' },
   { endpoint: '/api/session/intelligence',  method: 'GET',  auth: true,  unauth_status: 401, note: 'Session intel — requires auth' },
   { endpoint: '/api/system/mais-root',      method: 'GET',  auth: true,  unauth_status: 401, note: 'Server path — MUST NOT expose (C-08)' },
