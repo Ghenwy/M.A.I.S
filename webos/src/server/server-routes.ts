@@ -6,6 +6,7 @@
  * within a route family: each module answers its own /api prefix.
  */
 import { registerCleanCodeRoutes } from './cleancode-routes.ts';
+import { registerGithubRoutes } from './github-routes.ts';
 import { registerHealthRoutes } from './health-routes.ts';
 import type { RouteApp } from './route-app.ts';
 import { registerTokenRoutes } from '../api/token-routes.ts';
@@ -14,4 +15,5 @@ export function registerServerRoutes(app: RouteApp): void {
   registerHealthRoutes(app);
   registerCleanCodeRoutes(app);
   registerTokenRoutes(app);
+  registerGithubRoutes(app);
 }

@@ -1,5 +1,6 @@
 /**
- * Vite plugin — exposes GitHub API as local endpoints on the dev server.
+ * GitHub API as local endpoints of the WebOS server (the Vite github plugin
+ * until phase 3 of the own-backend spec).
  *
  * Endpoints (all prefixed /api/github/):
  *   GET  /api/github/ci              -> last 10 workflow runs
@@ -20,7 +21,7 @@
  * Cache: in-memory Map with 5-minute TTL on all GET endpoints.
  */
 
-import type { Plugin } from 'vite';
+import type { RouteApp } from './route-app.ts';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
@@ -32,8 +33,8 @@ import { isTrustedLocalRequest } from './capabilities/_shared/trust.ts';
 // Use createRequire so TypeScript ESM can load CJS github modules.
 const require = createRequire(import.meta.url);
 
-// Resolve the github scripts directory relative to this plugin file.
-// Plugin path: webos/src/server/vite-github-plugin.ts
+// Resolve the github scripts directory relative to this file.
+// File path:   webos/src/server/github-routes.ts
 // Target:      .claude/core/scripts/github/
 const PLUGIN_FILE = fileURLToPath(import.meta.url);
 const GITHUB_DIR = path.resolve(PLUGIN_FILE, '..', '..', '..', '..', '.claude', 'core', 'scripts', 'github');
@@ -259,120 +260,115 @@ const GET_HANDLERS: Record<string, (o: string, r: string) => Promise<unknown>> =
 };
 
 // ============================================================
-// PLUGIN EXPORT
+// ROUTE REGISTRATION
 // ============================================================
 
-export function viteGithubPlugin(): Plugin {
-  return {
-    name: 'mais-webos-github-api',
-    configureServer(server) {
-      server.middlewares.use(async (req, res, next) => {
-        const url = new URL(req.url || '/', `http://${req.headers.host}`);
+export function registerGithubRoutes(app: RouteApp): void {
+  app.use(async (req, res, next) => {
+    const url = new URL(req.url || '/', `http://${req.headers.host}`);
 
-        if (!url.pathname.startsWith('/api/github/')) {
-          return next();
+    if (!url.pathname.startsWith('/api/github/')) {
+      return next();
+    }
+
+    // CORS headers for CSRF support
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    if (!isTrustedLocalRequest(req)) {
+      return sendJSON(res, {
+        ok: false,
+        error: 'Privileged GitHub routes require a trusted local request',
+      }, 401);
+    }
+
+    // Load CJS modules on first github request
+    try {
+      loadModules();
+    } catch (loadErr) {
+      return sendJSON(res, {
+        ok: false,
+        error: 'Failed to load GitHub modules: ' + String(loadErr)
+      }, 500);
+    }
+
+    // Token guard — SEC-TOKEN-001: never expose the token value itself
+    if (!checkToken()) {
+      return sendJSON(res, {
+        ok: false,
+        error: 'Configure GitHub token in settings.local.json secrets.github_token',
+        configured: false
+      }, 503);
+    }
+
+    const { owner, repo } = detectOwnerRepo();
+
+    try {
+      // ===== POST: Create issue =====
+      if (req.method === 'POST' && url.pathname === '/api/github/issues') {
+        // AP-SEC-006: CSRF validation
+        if (!validateCsrfToken(req)) {
+          return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
+        }
+        // AP-SEC-010: Zod validation
+        const body = await parseBody(req);
+        const validated = createIssueSchema.safeParse(body);
+        if (!validated.success) {
+          return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.issues }, 400);
         }
 
-        // CORS headers for CSRF support
-        res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+        const { title, body: bodyText, labels: labelInput } = validated.data;
+        const labelArr = Array.isArray(labelInput)
+          ? labelInput
+          : (typeof labelInput === 'string' ? labelInput.split(',').map(l => l.trim()) : []);
 
-        if (req.method === 'OPTIONS') {
-          res.writeHead(204);
-          res.end();
-          return;
+        const created = await issues.createIssue(owner, repo, title, bodyText || '', {
+          labels: labelArr.length ? labelArr : undefined
+        });
+        return sendJSON(res, { ok: true, data: created }, 201);
+      }
+
+      // ===== POST: Rerun workflow run =====
+      const rerunMatch = url.pathname.match(/^\/api\/github\/ci\/([^/]+)\/rerun$/);
+      if (req.method === 'POST' && rerunMatch) {
+        if (!validateCsrfToken(req)) {
+          return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
         }
+        const runId = rerunMatch[1];
+        const success = await workflows.rerunWorkflow(owner, repo, runId);
+        return sendJSON(res, { ok: success }, success ? 202 : 500);
+      }
 
-        if (!isTrustedLocalRequest(req)) {
-          return sendJSON(res, {
-            ok: false,
-            error: 'Privileged GitHub routes require a trusted local request',
-          }, 401);
-        }
-
-        // Load CJS modules on first github request
-        try {
-          loadModules();
-        } catch (loadErr) {
-          return sendJSON(res, {
-            ok: false,
-            error: 'Failed to load GitHub modules: ' + String(loadErr)
-          }, 500);
-        }
-
-        // Token guard — SEC-TOKEN-001: never expose the token value itself
-        if (!checkToken()) {
-          return sendJSON(res, {
-            ok: false,
-            error: 'Configure GitHub token in settings.local.json secrets.github_token',
-            configured: false
-          }, 503);
-        }
-
-        const { owner, repo } = detectOwnerRepo();
-
-        try {
-          // ===== POST: Create issue =====
-          if (req.method === 'POST' && url.pathname === '/api/github/issues') {
-            // AP-SEC-006: CSRF validation
-            if (!validateCsrfToken(req)) {
-              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
-            }
-            // AP-SEC-010: Zod validation
-            const body = await parseBody(req);
-            const validated = createIssueSchema.safeParse(body);
-            if (!validated.success) {
-              return sendJSON(res, { ok: false, error: 'Validation failed', details: validated.error.issues }, 400);
-            }
-
-            const { title, body: bodyText, labels: labelInput } = validated.data;
-            const labelArr = Array.isArray(labelInput)
-              ? labelInput
-              : (typeof labelInput === 'string' ? labelInput.split(',').map(l => l.trim()) : []);
-
-            const created = await issues.createIssue(owner, repo, title, bodyText || '', {
-              labels: labelArr.length ? labelArr : undefined
-            });
-            return sendJSON(res, { ok: true, data: created }, 201);
+      // ===== GET: registered route handlers =====
+      if (req.method === 'GET') {
+        const handler = GET_HANDLERS[url.pathname];
+        if (handler) {
+          const cacheKey = `${url.pathname}:${owner}/${repo}`;
+          const cached = getCached(cacheKey);
+          if (cached !== null) {
+            return sendJSON(res, { ok: true, data: cached, cached: true });
           }
 
-          // ===== POST: Rerun workflow run =====
-          const rerunMatch = url.pathname.match(/^\/api\/github\/ci\/([^/]+)\/rerun$/);
-          if (req.method === 'POST' && rerunMatch) {
-            if (!validateCsrfToken(req)) {
-              return sendJSON(res, { ok: false, error: 'Invalid CSRF token' }, 403);
-            }
-            const runId = rerunMatch[1];
-            const success = await workflows.rerunWorkflow(owner, repo, runId);
-            return sendJSON(res, { ok: success }, success ? 202 : 500);
-          }
-
-          // ===== GET: registered route handlers =====
-          if (req.method === 'GET') {
-            const handler = GET_HANDLERS[url.pathname];
-            if (handler) {
-              const cacheKey = `${url.pathname}:${owner}/${repo}`;
-              const cached = getCached(cacheKey);
-              if (cached !== null) {
-                return sendJSON(res, { ok: true, data: cached, cached: true });
-              }
-
-              const data = await handler(owner, repo);
-              setCache(cacheKey, data);
-              return sendJSON(res, { ok: true, data });
-            }
-          }
-
-          // ===== Unmatched /api/github/* =====
-          sendJSON(res, { ok: false, error: 'Not found' }, 404);
-
-        } catch (err) {
-          // AP-BACK-004: never swallow errors — log and return 500
-          // H-06 fix: sanitize error details — never expose stack traces to clients.
-          console.error('[github-plugin]', err);
-          sendJSON(res, { ok: false, error: 'Internal server error' }, 500);
+          const data = await handler(owner, repo);
+          setCache(cacheKey, data);
+          return sendJSON(res, { ok: true, data });
         }
-      });
-    },
-  };
+      }
+
+      // ===== Unmatched /api/github/* =====
+      sendJSON(res, { ok: false, error: 'Not found' }, 404);
+
+    } catch (err) {
+      // AP-BACK-004: never swallow errors — log and return 500
+      // H-06 fix: sanitize error details — never expose stack traces to clients.
+      console.error('[github-plugin]', err);
+      sendJSON(res, { ok: false, error: 'Internal server error' }, 500);
+    }
+  });
 }
