@@ -1,6 +1,6 @@
 import * as childProcess from 'node:child_process';
 import type { ServerResponse, IncomingMessage } from 'node:http';
-import { normalizeShellArgs } from '../shell-exec/policy';
+import { normalizeShellArgs } from '../shell-exec/policy.ts';
 
 /**
  * Stream shell command output as SSE events.

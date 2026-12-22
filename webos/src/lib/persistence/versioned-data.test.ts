@@ -5,7 +5,7 @@ import {
   normalizeMaisSections,
   normalizeBenchmarkData,
   parseVersionedJsonText
-} from './versioned-data';
+} from './versioned-data.ts';
 
 describe('versioned-data', () => {
   it('parses legacy agent memory entries', () => {

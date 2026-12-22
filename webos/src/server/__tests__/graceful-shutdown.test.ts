@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { setupGracefulShutdown, isShuttingDown } from '../graceful-shutdown';
+import { setupGracefulShutdown, isShuttingDown } from '../graceful-shutdown.ts';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { WebSocketServer } from 'ws';

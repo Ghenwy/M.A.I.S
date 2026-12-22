@@ -32,7 +32,7 @@ let nextSnapshotId = 1;
 
 // Mock shared.ts before importing the plugin
 vi.mock('../token-capabilities/shared', async () => {
-  const actual = await vi.importActual<typeof import('../token-capabilities/shared')>('../token-capabilities/shared');
+  const actual = await vi.importActual<typeof import('../token-capabilities/shared.ts')>('../token-capabilities/shared');
 
   return {
     ...actual,
@@ -60,7 +60,7 @@ vi.mock('../token-capabilities/shared', async () => {
   };
 });
 
-import { viteTokenRoutesPlugin } from '../token-routes';
+import { viteTokenRoutesPlugin } from '../token-routes.ts';
 
 interface TestContext {
   server: http.Server | null;

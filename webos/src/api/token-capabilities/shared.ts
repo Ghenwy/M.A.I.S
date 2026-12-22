@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getAllowedCorsOrigin } from '../../server/capabilities/_shared/trust';
+import { getAllowedCorsOrigin } from '../../server/capabilities/_shared/trust.ts';
 
 const require = createRequire(import.meta.url);
 

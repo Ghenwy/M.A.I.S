@@ -1,8 +1,8 @@
 import * as path from 'node:path';
-import type { RouteHandler } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
-import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http';
-import { markPlanAccess } from './policy';
+import type { RouteHandler } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
+import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http.ts';
+import { markPlanAccess } from './policy.ts';
 import {
   archiveStalePlans,
   deletePlan,
@@ -12,7 +12,7 @@ import {
   getPlanValidators,
   getPlanWorkloadPayload,
   writeStatusOverride,
-} from './service';
+} from './service.ts';
 
 const { planArchiveStaleSchema, planDeleteSchema, planStatusPatchSchema } = getPlanValidators();
 

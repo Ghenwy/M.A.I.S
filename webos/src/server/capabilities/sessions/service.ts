@@ -1,13 +1,13 @@
 import * as path from 'node:path';
 import * as os from 'node:os';
 import * as fsp from 'node:fs/promises';
-import { ok, type Result } from '../_shared/result';
+import { ok, type Result } from '../_shared/result.ts';
 import {
   parseVersionedJsonText,
   normalizeAgentMemoryEntries,
   normalizeFrameworkMemoryEntries,
   normalizeMaisSections
-} from '../../../lib/persistence/versioned-data';
+} from '../../../lib/persistence/versioned-data.ts';
 
 async function countMemoryEntries(filePath: string, keyPath: string): Promise<number> {
   try {

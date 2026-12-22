@@ -7,7 +7,7 @@
  * @version 1.0.0
  */
 import type { IncomingMessage, ServerResponse } from 'http';
-import { getCorrelationId } from './correlation';
+import { getCorrelationId } from './correlation.ts';
 
 /**
  * Log entry structure following MAIS+ standards.

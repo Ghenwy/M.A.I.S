@@ -120,18 +120,18 @@ describe('wsMessageSchema discriminated union', () => {
 
 describe('vitePtyPlugin', () => {
   it('should export vitePtyPlugin function', async () => {
-    const mod = await import('../vite-pty-plugin');
+    const mod = await import('../vite-pty-plugin.ts');
     expect(typeof mod.vitePtyPlugin).toBe('function');
   });
 
   it('should return plugin with correct name property', async () => {
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     expect(plugin.name).toBe('mais-webos-pty');
   });
 
   it('should have configureServer hook', async () => {
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     expect(typeof plugin.configureServer).toBe('function');
   });

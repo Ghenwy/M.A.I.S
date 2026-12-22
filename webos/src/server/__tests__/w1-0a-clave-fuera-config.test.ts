@@ -45,7 +45,7 @@ type ConfigLeida = { webServer: { env: Record<string, string> }; reporter?: unkn
 
 async function loadConfig(): Promise<ConfigLeida> {
   vi.resetModules();
-  const modulo = await import('../../../playwright.config');
+  const modulo = await import('../../../playwright.config.ts');
   return modulo.default as unknown as ConfigLeida;
 }
 

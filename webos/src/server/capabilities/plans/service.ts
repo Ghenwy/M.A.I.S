@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
 import { execFile as execFileCb } from 'node:child_process';
-import { planArchiveStaleSchema, planDeleteSchema, planStatusPatchSchema, type NormalizedPlan } from './schema';
+import { planArchiveStaleSchema, planDeleteSchema, planStatusPatchSchema, type NormalizedPlan } from './schema.ts';
 
 async function readPlanJson(filePath: string): Promise<Record<string, unknown> | null> {
   try {

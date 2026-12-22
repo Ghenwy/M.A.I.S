@@ -1,9 +1,9 @@
-import type { RequestContext } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
-import { parseBody } from '../_shared/http';
-import { ensurePathAllowed } from '../filesystem-read/policy';
+import type { RequestContext } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
+import { parseBody } from '../_shared/http.ts';
+import { ensurePathAllowed } from '../filesystem-read/policy.ts';
 import type { ZodObject, ZodRawShape } from 'zod';
-import { deleteSchema, mkdirSchema, writeSchema } from './schema';
+import { deleteSchema, mkdirSchema, writeSchema } from './schema.ts';
 
 export async function requireValidatedBody(
   ctx: RequestContext,

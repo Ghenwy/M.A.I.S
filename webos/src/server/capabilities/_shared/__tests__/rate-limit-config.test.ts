@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_API_REQUESTS_PER_MINUTE, resolveApiRequestsPerMinute } from '../rate-limit-config';
+import { DEFAULT_API_REQUESTS_PER_MINUTE, resolveApiRequestsPerMinute } from '../rate-limit-config.ts';
 
 describe('resolveApiRequestsPerMinute', () => {
   it('should use the default when the variable is not set', () => {

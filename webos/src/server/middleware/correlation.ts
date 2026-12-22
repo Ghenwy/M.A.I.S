@@ -7,7 +7,7 @@
  * @version 1.0.0
  */
 import type { IncomingMessage, ServerResponse } from 'http';
-import type { RequestWithCorrelation } from './types';
+import type { RequestWithCorrelation } from './types.ts';
 
 /**
  * Add correlation ID to request/response chain.

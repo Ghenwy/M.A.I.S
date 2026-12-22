@@ -44,12 +44,12 @@ describe('viteHealthPlugin', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('should export viteHealthPlugin function', async () => {
-    const mod = await import('../vite-health-plugin');
+    const mod = await import('../vite-health-plugin.ts');
     expect(typeof mod.viteHealthPlugin).toBe('function');
   });
 
   it('should return plugin with correct name', async () => {
-    const { viteHealthPlugin } = await import('../vite-health-plugin');
+    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
     const plugin = viteHealthPlugin();
     expect(plugin.name).toBe('vite-plugin-health');
   });
@@ -61,7 +61,7 @@ describe('/api/health endpoint', () => {
   afterEach(() => vi.restoreAllMocks());
 
   async function callHealth(method = 'GET') {
-    const { viteHealthPlugin } = await import('../vite-health-plugin');
+    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
     const plugin = viteHealthPlugin();
 
     const handlers: Map<string, MiddlewareFn> = new Map();
@@ -115,7 +115,7 @@ describe('/api/ready endpoint', () => {
 
   async function callReady(method = 'GET') {
     vi.resetModules();
-    const { viteHealthPlugin } = await import('../vite-health-plugin');
+    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
     const plugin = viteHealthPlugin();
 
     const handlers: Map<string, MiddlewareFn> = new Map();

@@ -14,8 +14,8 @@ import type { Plugin } from 'vite';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { spawn } from 'node:child_process';
-import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
-import { loggingMiddleware } from './middleware/logging';
+import { correlationMiddleware, getCorrelationId } from './middleware/correlation.ts';
+import { loggingMiddleware } from './middleware/logging.ts';
 
 // Project root detection
 let MAIS_ROOT: string | null = null;

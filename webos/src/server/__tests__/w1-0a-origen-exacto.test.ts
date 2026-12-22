@@ -89,8 +89,8 @@ beforeAll(async () => {
     else layers.push({ route: '', fn: routeOrFn });
   };
 
-  const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes');
+  const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
+  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
   (viteFilesystemPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
   (viteTokenRoutesPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
   use('/api', (req, res) => {
@@ -265,14 +265,14 @@ describe('W.1.0a · lista de orígenes y token local (trust.ts)', () => {
   }
 
   it('deriva los orígenes del puerto real del socket', async () => {
-    const { getTrustedOrigins } = await import('../capabilities/_shared/trust');
+    const { getTrustedOrigins } = await import('../capabilities/_shared/trust.ts');
     expect([...getTrustedOrigins(fakeReq({}, 5591))].sort()).toEqual(
       ['http://127.0.0.1:5591', 'http://[::1]:5591', 'http://localhost:5591'].sort()
     );
   });
 
   it('WEBOS_ALLOWED_ORIGINS solo admite orígenes exactos y válidos', async () => {
-    const trust = await import('../capabilities/_shared/trust');
+    const trust = await import('../capabilities/_shared/trust.ts');
     process.env.WEBOS_ALLOWED_ORIGINS = 'https://webos.example:8443, *, null, http://x.example/ruta, ftp://x.example, http://ok.example';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
@@ -289,7 +289,7 @@ describe('W.1.0a · lista de orígenes y token local (trust.ts)', () => {
   });
 
   it('un WEBOS_API_KEY débil no sirve como token local', async () => {
-    const trust = await import('../capabilities/_shared/trust');
+    const trust = await import('../capabilities/_shared/trust.ts');
     const strong = process.env[TOKEN_ENV];
     try {
       for (const weak of ['corto', 'a'.repeat(40), `YOUR_KEY_${'x'.repeat(30)}`, `${'k'.repeat(20)} ${'k'.repeat(20)}`]) {
@@ -302,7 +302,7 @@ describe('W.1.0a · lista de orígenes y token local (trust.ts)', () => {
   });
 
   it('una petición que no llega por loopback nunca es de confianza', async () => {
-    const { evaluateLocalTrust } = await import('../capabilities/_shared/trust');
+    const { evaluateLocalTrust } = await import('../capabilities/_shared/trust.ts');
     const req = {
       method: 'GET',
       headers: { host: '127.0.0.1:5591', origin: 'http://127.0.0.1:5591' },

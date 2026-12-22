@@ -3,8 +3,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { handleFsRead } from '../router';
-import type { RequestContext } from '../../_shared/context';
+import { handleFsRead } from '../router.ts';
+import type { RequestContext } from '../../_shared/context.ts';
 
 interface CapturedResponse {
   status: number;

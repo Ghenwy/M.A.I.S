@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { resolveTokenProjectModule } from '../token-capabilities/shared';
+import { resolveTokenProjectModule } from '../token-capabilities/shared.ts';
 
 function makeReq(method: string, url: string, headers: Record<string, string> = {}): IncomingMessage {
   return { method, url, headers, socket: { remoteAddress: '127.0.0.1', localPort: 5173 } } as unknown as IncomingMessage;
@@ -46,7 +46,7 @@ describe('viteTokenRoutesPlugin', () => {
   });
 
   it('preserves audit-status stub mode and non-wildcard CORS policy', async () => {
-    const { viteTokenRoutesPlugin } = await import('../token-routes');
+    const { viteTokenRoutesPlugin } = await import('../token-routes.ts');
     const plugin = viteTokenRoutesPlugin();
     let handler: MiddlewareFn | null = null;
     if (!plugin.configureServer) throw new Error('configureServer missing');
@@ -66,7 +66,7 @@ describe('viteTokenRoutesPlugin', () => {
   });
 
   it('returns method not allowed for POST on usage-trends', async () => {
-    const { viteTokenRoutesPlugin } = await import('../token-routes');
+    const { viteTokenRoutesPlugin } = await import('../token-routes.ts');
     const plugin = viteTokenRoutesPlugin();
     let handler: MiddlewareFn | null = null;
     if (!plugin.configureServer) throw new Error('configureServer missing');

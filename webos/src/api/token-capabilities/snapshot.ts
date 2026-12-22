@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { parseBody, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared.ts';
 
 const snapshotSchema = z.object({
   categories: z.array(

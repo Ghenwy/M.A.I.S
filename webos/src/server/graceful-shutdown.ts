@@ -14,7 +14,7 @@
  */
 
 import type { WebSocketServer } from 'ws';
-import type { ManagedHttpServer } from './server-registry';
+import type { ManagedHttpServer } from './server-registry.ts';
 
 /**
  * Shutdown configuration.

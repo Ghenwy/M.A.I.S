@@ -8,8 +8,8 @@ import {
   generateOpaqueToken,
   generateAuthCode,
   TOKEN_TTLS,
-} from '../token-store';
-import type { AuthorizationCode, AccessTokenRecord, RefreshTokenRecord } from '../token-store';
+} from '../token-store.ts';
+import type { AuthorizationCode, AccessTokenRecord, RefreshTokenRecord } from '../token-store.ts';
 
 function expectStoredValue<T>(value: T | null, label: string): T {
   expect(value).not.toBeNull();

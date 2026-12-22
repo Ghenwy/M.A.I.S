@@ -52,7 +52,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm exec vite dev --host 127.0.0.1 --strictPort --port 5173',
+    // The WebOS server listens on 127.0.0.1:5173 by default and exits if the port is taken.
+    command: 'node server/main.ts',
     url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env.CI,
     // WEBOS_API_KEY NO va aquí: los reporters json y blob serializan webServer.env.

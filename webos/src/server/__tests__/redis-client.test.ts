@@ -35,7 +35,7 @@ describe('RedisClientImpl', () => {
   it('should pass host and port inside socket and the database as database', async () => {
     const fake = buildFakeRawClient();
     createClient.mockReturnValue(fake);
-    const { RedisClientImpl } = await import('../redis-client');
+    const { RedisClientImpl } = await import('../redis-client.ts');
     const client = new RedisClientImpl({ host: 'cache.internal', port: 6390, db: 2 });
 
     await client.connect();
@@ -53,7 +53,7 @@ describe('RedisClientImpl', () => {
 
   it('should send the password only when one is configured', async () => {
     createClient.mockReturnValue(buildFakeRawClient());
-    const { RedisClientImpl } = await import('../redis-client');
+    const { RedisClientImpl } = await import('../redis-client.ts');
 
     await new RedisClientImpl({ password: undefined }).connect();
     await new RedisClientImpl({ password: 'example-password' }).connect();
@@ -65,7 +65,7 @@ describe('RedisClientImpl', () => {
   it('should close the connection on disconnect', async () => {
     const fake = buildFakeRawClient();
     createClient.mockReturnValue(fake);
-    const { RedisClientImpl } = await import('../redis-client');
+    const { RedisClientImpl } = await import('../redis-client.ts');
     const client = new RedisClientImpl();
     await client.connect();
 
@@ -79,7 +79,7 @@ describe('RedisClientImpl', () => {
     const fake = buildFakeRawClient();
     fake.connect.mockRejectedValue(new Error('ECONNREFUSED'));
     createClient.mockReturnValue(fake);
-    const { RedisClientImpl } = await import('../redis-client');
+    const { RedisClientImpl } = await import('../redis-client.ts');
     const client = new RedisClientImpl();
 
     await expect(client.connect()).rejects.toThrow('Failed to connect to Redis: ECONNREFUSED');

@@ -1,10 +1,10 @@
-import type { RouteHandler } from '../_shared/context';
+import type { RouteHandler } from '../_shared/context.ts';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { capabilityError } from '../_shared/errors';
-import { sendCapabilityError, sendJSON } from '../_shared/http';
-import { markSystemAccess } from './policy';
-import { getMaisRoot, getSystemInfo, getSystemMetrics } from './service';
+import { capabilityError } from '../_shared/errors.ts';
+import { sendCapabilityError, sendJSON } from '../_shared/http.ts';
+import { markSystemAccess } from './policy.ts';
+import { getMaisRoot, getSystemInfo, getSystemMetrics } from './service.ts';
 
 export const handleSystemMetrics: RouteHandler = async (ctx) => {
   markSystemAccess(ctx);

@@ -87,7 +87,7 @@ type MiddlewareHandler = (req: IncomingMessage, res: ServerResponse, next: () =>
 
 async function getPluginHandlers(): Promise<Map<string, MiddlewareHandler>> {
   vi.resetModules();
-  const { viteAuditPlugin } = await import('../vite-audit-plugin');
+  const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
   const plugin = viteAuditPlugin();
 
   const handlers = new Map<string, MiddlewareHandler>();
@@ -144,12 +144,12 @@ describe('viteAuditPlugin', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('should export viteAuditPlugin function', async () => {
-    const mod = await import('../vite-audit-plugin');
+    const mod = await import('../vite-audit-plugin.ts');
     expect(typeof mod.viteAuditPlugin).toBe('function');
   });
 
   it('should return plugin with correct name', async () => {
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
     expect(plugin.name).toBe('vite-plugin-audit');
   });
@@ -161,14 +161,14 @@ describe('activeRuns Map declaration (P0-2)', () => {
   it('should import the module without ReferenceError for activeRuns', async () => {
     // If activeRuns is undeclared, importing the module or invoking handlers
     // that reference it will throw ReferenceError.
-    const mod = await import('../vite-audit-plugin');
+    const mod = await import('../vite-audit-plugin.ts');
     expect(mod.viteAuditPlugin).toBeDefined();
   });
 
   it('should export AuditRunState interface type (compile-time verification)', async () => {
     // This test verifies the module compiles and exports correctly.
     // The AuditRunState interface existence is verified at compile-time by tsc --noEmit.
-    const mod = await import('../vite-audit-plugin');
+    const mod = await import('../vite-audit-plugin.ts');
     expect(typeof mod.viteAuditPlugin).toBe('function');
   });
 });
@@ -270,7 +270,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
       WebSocket: vi.fn(),
     }));
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     // Track httpServer upgrade handler
@@ -383,7 +383,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -488,7 +488,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -549,7 +549,7 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
       return { WebSocketServer: MockWSS, WebSocket: vi.fn() };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -694,7 +694,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -771,7 +771,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -850,7 +850,7 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -970,7 +970,7 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();
@@ -1047,7 +1047,7 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin');
+    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
     const plugin = viteAuditPlugin();
 
     const handlers = new Map<string, MiddlewareHandler>();

@@ -5,7 +5,7 @@ const tokenRequire = vi.fn();
 const resolveTokenProjectModule = vi.fn((...segments: string[]) => segments.join('/'));
 
 vi.mock('../token-capabilities/shared', async () => {
-  const actual = await vi.importActual<typeof import('../token-capabilities/shared')>('../token-capabilities/shared');
+  const actual = await vi.importActual<typeof import('../token-capabilities/shared.ts')>('../token-capabilities/shared');
 
   return {
     ...actual,
@@ -49,7 +49,7 @@ describe('token capability mappers', () => {
       ]),
     });
 
-    const { handleUsageTrends } = await import('../token-capabilities/usage-trends');
+    const { handleUsageTrends } = await import('../token-capabilities/usage-trends.ts');
     const { res, read } = createRes();
 
     await handleUsageTrends(
@@ -98,7 +98,7 @@ describe('token capability mappers', () => {
       return `/repo/${segments.join('/')}`;
     });
 
-    const { handleFileAges } = await import('../token-capabilities/file-ages');
+    const { handleFileAges } = await import('../token-capabilities/file-ages.ts');
     const { res, read } = createRes();
 
     await handleFileAges(

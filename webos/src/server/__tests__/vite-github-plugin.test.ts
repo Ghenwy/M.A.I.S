@@ -58,18 +58,18 @@ function expectHandler(handler: MiddlewareFn | null): MiddlewareFn {
 
 describe('viteGithubPlugin', () => {
   it('should export viteGithubPlugin function', async () => {
-    const mod = await import('../vite-github-plugin');
+    const mod = await import('../vite-github-plugin.ts');
     expect(typeof mod.viteGithubPlugin).toBe('function');
   });
 
   it('should return plugin with correct name', async () => {
-    const { viteGithubPlugin } = await import('../vite-github-plugin');
+    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
     const plugin = viteGithubPlugin();
     expect(plugin.name).toBe('mais-webos-github-api');
   });
 
   it('should have configureServer hook', async () => {
-    const { viteGithubPlugin } = await import('../vite-github-plugin');
+    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
     const plugin = viteGithubPlugin();
     expect(typeof plugin.configureServer).toBe('function');
   });
@@ -192,7 +192,7 @@ describe('Missing GITHUB_TOKEN guard', () => {
     // Arrange — OPTIONS (CORS preflight) is handled before the token guard;
     // result is environment-independent (no token check occurs for OPTIONS).
     vi.resetModules();
-    const { viteGithubPlugin } = await import('../vite-github-plugin');
+    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
     const plugin = viteGithubPlugin();
 
     let middlewareFn: MiddlewareFn | null = null;
@@ -223,7 +223,7 @@ describe('Missing GITHUB_TOKEN guard', () => {
 
   it('should pass through non-github routes', async () => {
     vi.resetModules();
-    const { viteGithubPlugin } = await import('../vite-github-plugin');
+    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
     const plugin = viteGithubPlugin();
 
     let middlewareFn: MiddlewareFn | null = null;

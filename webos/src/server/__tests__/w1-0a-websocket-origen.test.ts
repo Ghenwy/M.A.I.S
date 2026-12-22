@@ -110,8 +110,8 @@ beforeAll(async () => {
     middlewares: { use: (...args: UseArgs) => { mounted.push(args); } },
   };
 
-  const { vitePtyPlugin } = await import('../vite-pty-plugin');
-  const { viteAuditPlugin } = await import('../vite-audit-plugin');
+  const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
+  const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
   (vitePtyPlugin().configureServer as (s: unknown) => void)(fakeServer);
   (viteAuditPlugin().configureServer as (s: unknown) => void)(fakeServer);
 

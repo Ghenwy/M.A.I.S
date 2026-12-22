@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { getErrorMessage, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { getErrorMessage, resolveTokenProjectModule, sendJSON, tokenRequire } from './shared.ts';
 
 const fileAgesSchema = z.object({
   directory: z.string().optional().default('.claude/'),
