@@ -4,9 +4,9 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { RouteHandler } from '../_shared/context';
-import { sendJSON } from '../_shared/http';
-import { createLogger } from '../_shared/logger';
+import type { RouteHandler } from '../_shared/context.ts';
+import { sendJSON } from '../_shared/http.ts';
+import { createLogger } from '../_shared/logger.ts';
 
 const logger = createLogger('zai-proxy');
 

@@ -1,6 +1,6 @@
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { ok, type Result } from '../_shared/result';
+import { ok, type Result } from '../_shared/result.ts';
 
 export interface SystemMetrics {
   cpu: number;

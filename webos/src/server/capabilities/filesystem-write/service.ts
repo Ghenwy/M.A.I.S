@@ -1,9 +1,9 @@
 import * as fsp from 'node:fs/promises';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { capabilityError } from '../_shared/errors';
-import { err, ok, type Result } from '../_shared/result';
-import { ALLOWED_ROOTS } from '../filesystem-read/policy';
+import { capabilityError } from '../_shared/errors.ts';
+import { err, ok, type Result } from '../_shared/result.ts';
+import { ALLOWED_ROOTS } from '../filesystem-read/policy.ts';
 
 /**
  * Returns true when the resolved path must never be deleted:

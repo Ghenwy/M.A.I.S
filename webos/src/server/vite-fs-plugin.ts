@@ -11,20 +11,20 @@ import type { IncomingMessage } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import helmet from 'helmet';
-import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown';
-import { closeRedisClient } from './redis-client';
-import { registerHttpServer, getServerRefs } from './server-registry';
-import { createRequestContext, type RouteHandler } from './capabilities/_shared/context';
-import { evaluateLocalTrust, hasForbiddenOrigin } from './capabilities/_shared/trust';
-import { classifyApiPath, NON_CANONICAL_API_STATUS } from './capabilities/_shared/api-path';
+import { setupGracefulShutdown, type ShutdownConfig } from './graceful-shutdown.ts';
+import { closeRedisClient } from './redis-client.ts';
+import { registerHttpServer, getServerRefs } from './server-registry.ts';
+import { createRequestContext, type RouteHandler } from './capabilities/_shared/context.ts';
+import { evaluateLocalTrust, hasForbiddenOrigin } from './capabilities/_shared/trust.ts';
+import { classifyApiPath, NON_CANONICAL_API_STATUS } from './capabilities/_shared/api-path.ts';
 import {
   createCsrfProtection,
   createRateLimiter,
   handleOptions,
   sendJSON,
   setupCors,
-} from './capabilities/_shared/http';
-import { resolveApiRequestsPerMinute } from './capabilities/_shared/rate-limit-config';
+} from './capabilities/_shared/http.ts';
+import { resolveApiRequestsPerMinute } from './capabilities/_shared/rate-limit-config.ts';
 import {
   handleFsBatchRead,
   handleFsExists,
@@ -33,24 +33,24 @@ import {
   handleFsRead,
   handleFsReadTail,
   handleFsStat,
-} from './capabilities/filesystem-read/router';
-import { createFilesystemWriteHandlers } from './capabilities/filesystem-write/router';
-import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router';
-import { handleSessionIntelligence } from './capabilities/sessions/router';
-import { createShellExecHandler } from './capabilities/shell-exec/router';
-import { createShellStreamHandler } from './capabilities/shell-stream/router';
+} from './capabilities/filesystem-read/router.ts';
+import { createFilesystemWriteHandlers } from './capabilities/filesystem-write/router.ts';
+import { handleExecutorStatus, handlePlanAnalytics, handlePlanArchiveStale, handlePlanDelete, handlePlanList, handlePlanStatusPatch, handlePlanWorkload } from './capabilities/plans/router.ts';
+import { handleSessionIntelligence } from './capabilities/sessions/router.ts';
+import { createShellExecHandler } from './capabilities/shell-exec/router.ts';
+import { createShellStreamHandler } from './capabilities/shell-stream/router.ts';
 import {
   createTelegramDaemonStartHandler,
   handleMaisRoot,
   handleSystemInfo,
   handleSystemMetrics,
-} from './capabilities/system-info/router';
-import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router';
-import { handleAnthropicMessages, handleAnthropicHealth } from './capabilities/anthropic-proxy/router.js';
+} from './capabilities/system-info/router.ts';
+import { handleZaiHealth, handleZaiMessages, handleZaiPatchCliSettings } from './capabilities/zai-proxy/router.ts';
+import { handleAnthropicMessages, handleAnthropicHealth } from './capabilities/anthropic-proxy/router.ts';
 // C-01: JWT auth middleware — active when JWT_SECRET env var is set.
 // In dev without JWT_SECRET, privileged routes fall back to trusted-local enforcement.
 // In production JWT_SECRET MUST be set; absence is fatal.
-import { createJwtAuthMiddleware } from './middleware/jwt-auth';
+import { createJwtAuthMiddleware } from './middleware/jwt-auth.ts';
 
 /**
  * Routes that do NOT require authentication.

@@ -74,10 +74,10 @@ describe('isPathAllowed', () => {
 // ─── Plugin export ────────────────────────────────────────────────────────────
 
 describe('Filesystem plugin', () => {
-  let viteFilesystemPlugin: typeof import('../vite-fs-plugin')['viteFilesystemPlugin'];
+  let viteFilesystemPlugin: typeof import('../vite-fs-plugin.ts')['viteFilesystemPlugin'];
 
   beforeAll(async () => {
-    const mod = await import('../vite-fs-plugin');
+    const mod = await import('../vite-fs-plugin.ts');
     viteFilesystemPlugin = mod.viteFilesystemPlugin;
   });
 
@@ -182,7 +182,7 @@ describe('Plugin middleware integration', () => {
   });
 
   it('should pass through non-API routes to next middleware', async () => {
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();
 
     let handler: Function | null = null;
@@ -200,7 +200,7 @@ describe('Plugin middleware integration', () => {
 
   it('should return 403 for /api/fs/list with /proc path', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();
 
     let handler: Function | null = null;
@@ -227,7 +227,7 @@ describe('Plugin middleware integration', () => {
 
   it('should return ok:true for GET /api/system/info', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();
 
     let handler: Function | null = null;
@@ -254,7 +254,7 @@ describe('Plugin middleware integration', () => {
 
   it('should return ok:true for GET /api/system/metrics', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();
 
     let handler: Function | null = null;
@@ -282,7 +282,7 @@ describe('Plugin middleware integration', () => {
 
   it('should return 403 for POST /api/fs/write without CSRF token', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();
 
     let handler: Function | null = null;

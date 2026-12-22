@@ -133,8 +133,8 @@ async function handleDetailedHealth(_req: IncomingMessage, res: ServerResponse):
 async function checkRedis(): Promise<HealthCheck> {
   try {
     // Dynamic import to avoid hard dependency
-    const redisModule = await import('./redis-client.js');
-    const getRedisClient = redisModule.getRedisClient as typeof import('./redis-client.js').getRedisClient;
+    const redisModule = await import('./redis-client.ts');
+    const getRedisClient = redisModule.getRedisClient as typeof import('./redis-client.ts').getRedisClient;
 
     const client = await getRedisClient();
     const start = Date.now();
@@ -192,8 +192,8 @@ async function checkOAuthStore(): Promise<HealthCheck> {
     const start = Date.now();
 
     // Dynamic import to check store availability
-    const oauthModule = await import('./capabilities/oauth/token-store.js');
-    const InMemoryOAuthTokenStore = oauthModule.InMemoryOAuthTokenStore as typeof import('./capabilities/oauth/token-store.js').InMemoryOAuthTokenStore;
+    const oauthModule = await import('./capabilities/oauth/token-store.ts');
+    const InMemoryOAuthTokenStore = oauthModule.InMemoryOAuthTokenStore as typeof import('./capabilities/oauth/token-store.ts').InMemoryOAuthTokenStore;
 
     // Verify store class is available (singleton pattern)
     if (typeof InMemoryOAuthTokenStore === 'function') {

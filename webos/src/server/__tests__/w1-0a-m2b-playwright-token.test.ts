@@ -36,7 +36,7 @@ type ConfigLeida = {
 
 async function loadConfig(): Promise<ConfigLeida> {
   vi.resetModules();
-  const modulo = await import('../../../playwright.config');
+  const modulo = await import('../../../playwright.config.ts');
   return modulo.default as unknown as ConfigLeida;
 }
 
@@ -96,7 +96,7 @@ describe('M2-b: fixture request con X-API-Key', () => {
 
   it('el helper existe y exporta test, expect y apiRequestFixture', async () => {
     expect(fs.existsSync(HELPER)).toBe(true);
-    const mod = await import('../../../e2e/helpers/api-request');
+    const mod = await import('../../../e2e/helpers/api-request.ts');
     expect(typeof mod.test).toBe('function');
     expect(typeof mod.expect).toBe('function');
     expect(typeof mod.apiRequestFixture).toBe('function');
@@ -104,7 +104,7 @@ describe('M2-b: fixture request con X-API-Key', () => {
 
   it('la fixture crea un cliente que manda X-API-Key = WEBOS_API_KEY', async () => {
     process.env.WEBOS_API_KEY = fakeKey;
-    const { apiRequestFixture } = await import('../../../e2e/helpers/api-request');
+    const { apiRequestFixture } = await import('../../../e2e/helpers/api-request.ts');
     seen.length = 0;
     let status = 0;
     await apiRequestFixture({ baseURL: `http://127.0.0.1:${port}` }, async (ctx) => {
@@ -118,7 +118,7 @@ describe('M2-b: fixture request con X-API-Key', () => {
   });
 
   it('la fixture falla en cerrado si WEBOS_API_KEY falta o es corta (sin imprimir el valor ni hacer peticiones)', async () => {
-    const { apiRequestFixture } = await import('../../../e2e/helpers/api-request');
+    const { apiRequestFixture } = await import('../../../e2e/helpers/api-request.ts');
     const use = vi.fn(async () => {});
     delete process.env.WEBOS_API_KEY;
     await expect(apiRequestFixture({ baseURL: 'http://127.0.0.1:1' }, use)).rejects.toThrow(/WEBOS_API_KEY/);

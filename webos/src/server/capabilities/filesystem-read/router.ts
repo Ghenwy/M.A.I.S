@@ -1,9 +1,9 @@
-import type { RouteHandler } from '../_shared/context';
-import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http';
-import { exists, listDirectory, readRawFile, readTextFile, statFile, batchReadTextFiles, readTailLines } from './service';
-import { ensurePathAllowed } from './policy';
-import { isOptionalRead, validateFsReadInput } from './schema';
-import { capabilityError } from '../_shared/errors';
+import type { RouteHandler } from '../_shared/context.ts';
+import { parseBody, sendCapabilityError, sendJSON } from '../_shared/http.ts';
+import { exists, listDirectory, readRawFile, readTextFile, statFile, batchReadTextFiles, readTailLines } from './service.ts';
+import { ensurePathAllowed } from './policy.ts';
+import { isOptionalRead, validateFsReadInput } from './schema.ts';
+import { capabilityError } from '../_shared/errors.ts';
 
 export const handleFsList: RouteHandler = async (ctx) => {
   // C-05 fix: validate input before any filesystem operation

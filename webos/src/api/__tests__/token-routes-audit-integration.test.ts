@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import * as http from 'node:http';
 
-import { viteTokenRoutesPlugin } from '../token-routes';
+import { viteTokenRoutesPlugin } from '../token-routes.ts';
 
 type MiddlewareHandler = (
   req: http.IncomingMessage,

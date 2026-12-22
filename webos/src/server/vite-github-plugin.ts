@@ -26,8 +26,8 @@ import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { z } from 'zod';
-import { createCsrfProtection } from './capabilities/_shared/http';
-import { isTrustedLocalRequest } from './capabilities/_shared/trust';
+import { createCsrfProtection } from './capabilities/_shared/http.ts';
+import { isTrustedLocalRequest } from './capabilities/_shared/trust.ts';
 
 // Use createRequire so TypeScript ESM can load CJS github modules.
 const require = createRequire(import.meta.url);

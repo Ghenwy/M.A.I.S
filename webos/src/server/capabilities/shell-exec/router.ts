@@ -1,8 +1,8 @@
-import type { RouteHandler } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
-import { sendCapabilityError, sendJSON } from '../_shared/http';
-import { validateShellRequest } from './policy';
-import { executeShell } from './service';
+import type { RouteHandler } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
+import { sendCapabilityError, sendJSON } from '../_shared/http.ts';
+import { validateShellRequest } from './policy.ts';
+import { executeShell } from './service.ts';
 
 export function createShellExecHandler(validateCsrf: (req: Parameters<RouteHandler>[0]['req']) => boolean) {
   const handleShellExec: RouteHandler = async (ctx) => {

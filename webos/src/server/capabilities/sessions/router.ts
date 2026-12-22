@@ -1,7 +1,7 @@
-import type { RouteHandler } from '../_shared/context';
-import { sendJSON } from '../_shared/http';
-import { markSessionRead } from './policy';
-import { getSessionIntelligence } from './service';
+import type { RouteHandler } from '../_shared/context.ts';
+import { sendJSON } from '../_shared/http.ts';
+import { markSessionRead } from './policy.ts';
+import { getSessionIntelligence } from './service.ts';
 
 export const handleSessionIntelligence: RouteHandler = async (ctx) => {
   markSessionRead(ctx);

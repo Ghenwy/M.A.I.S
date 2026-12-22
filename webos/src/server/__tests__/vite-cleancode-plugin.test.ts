@@ -51,18 +51,18 @@ describe('viteCleanCodePlugin', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('should export viteCleanCodePlugin function', async () => {
-    const mod = await import('../vite-cleancode-plugin');
+    const mod = await import('../vite-cleancode-plugin.ts');
     expect(typeof mod.viteCleanCodePlugin).toBe('function');
   });
 
   it('should return plugin with correct name', async () => {
-    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
+    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin.ts');
     const plugin = viteCleanCodePlugin();
     expect(plugin.name).toBe('vite-plugin-cleancode');
   });
 
   it('should have configureServer hook', async () => {
-    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
+    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin.ts');
     const plugin = viteCleanCodePlugin();
     expect(typeof plugin.configureServer).toBe('function');
   });
@@ -107,7 +107,7 @@ describe('/api/cleancode/profiles endpoint', () => {
     // existsSync is replaced with vi.fn() at top-level; override per-test here
     vi.mocked(existsSync).mockReturnValue(false);
 
-    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
+    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin.ts');
     const plugin = viteCleanCodePlugin();
 
     const handlers: Map<string, MiddlewareFn> = new Map();
@@ -130,7 +130,7 @@ describe('/api/cleancode/profiles endpoint', () => {
     vi.resetModules();
     vi.mocked(existsSync).mockReturnValue(false);
 
-    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin');
+    const { viteCleanCodePlugin } = await import('../vite-cleancode-plugin.ts');
     const plugin = viteCleanCodePlugin();
 
     const handlers: Map<string, MiddlewareFn> = new Map();

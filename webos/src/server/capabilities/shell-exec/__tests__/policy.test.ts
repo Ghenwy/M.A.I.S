@@ -6,7 +6,7 @@
  * general shell capability keeps a narrow command surface.
  */
 import { describe, it, expect } from 'vitest';
-import { ALLOWED_SHELL_COMMANDS, normalizeShellArgs } from '../policy';
+import { ALLOWED_SHELL_COMMANDS, normalizeShellArgs } from '../policy.ts';
 
 describe('ShellExecPolicy', () => {
   describe('ALLOWED_SHELL_COMMANDS', () => {

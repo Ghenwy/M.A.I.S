@@ -1,8 +1,8 @@
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
 import * as path from 'node:path';
-import { capabilityError } from '../_shared/errors';
-import { err, ok, type Result } from '../_shared/result';
+import { capabilityError } from '../_shared/errors.ts';
+import { err, ok, type Result } from '../_shared/result.ts';
 
 export interface FilesystemEntry {
   name: string;

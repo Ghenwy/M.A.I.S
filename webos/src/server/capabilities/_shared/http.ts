@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as crypto from 'node:crypto';
-import type { RequestContext } from './context';
-import type { CapabilityError } from './errors';
-import { getAllowedCorsOrigin } from './trust';
+import type { RequestContext } from './context.ts';
+import type { CapabilityError } from './errors.ts';
+import { getAllowedCorsOrigin } from './trust.ts';
 
 // C-06 fix: enforce 1 MB body size limit to prevent DoS via unbounded accumulation.
 const MAX_BODY_SIZE = 1024 * 1024; // 1 MB

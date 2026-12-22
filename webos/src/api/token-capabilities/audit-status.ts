@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { sendJSON } from './shared';
+import { sendJSON } from './shared.ts';
 
 const SCHEDULE_CONFIG_PATH = path.resolve(
   process.cwd(),

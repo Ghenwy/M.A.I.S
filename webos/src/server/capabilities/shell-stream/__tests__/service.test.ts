@@ -21,7 +21,7 @@ vi.mock('node-pty', () => ({
 // ─── Import under test (after mocks) ────────────────────────────────────────
 
 import * as childProcess from 'node:child_process';
-import { streamShell } from '../service';
+import { streamShell } from '../service.ts';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

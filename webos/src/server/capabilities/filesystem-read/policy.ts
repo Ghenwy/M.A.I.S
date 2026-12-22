@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { capabilityError } from '../_shared/errors';
+import { capabilityError } from '../_shared/errors.ts';
 
 // Security boundary: restrict reads/writes to user-owned data and temp space only.
 // /etc, /usr, /opt, /root excluded — filesystem-write capability inherits this policy,

@@ -27,8 +27,8 @@ import * as childProcess from 'node:child_process';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
-import { registerWsServer } from './server-registry';
-import { authorizeWebSocketUpgrade, LOCAL_TOKEN_ENV, rejectUpgrade } from './capabilities/_shared/trust';
+import { registerWsServer } from './server-registry.ts';
+import { authorizeWebSocketUpgrade, LOCAL_TOKEN_ENV, rejectUpgrade } from './capabilities/_shared/trust.ts';
 
 // AP-SEC-010: Zod validation schemas for WebSocket messages
 const inputMessageSchema = z.object({

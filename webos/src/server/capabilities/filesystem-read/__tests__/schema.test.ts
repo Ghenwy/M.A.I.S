@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { getPathFromUrl } from '../schema';
+import { getPathFromUrl } from '../schema.ts';
 
 type FsReadContext = Parameters<typeof getPathFromUrl>[0];
 
