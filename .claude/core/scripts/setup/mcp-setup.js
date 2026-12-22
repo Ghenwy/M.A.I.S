@@ -128,16 +128,6 @@ function getMCPCommand(mcpName, platform) {
         args: ['-y', '@playwright/mcp@latest']
       }
     },
-    desktopCommander: {
-      windows: {
-        command: 'cmd',
-        args: ['/c', 'npx', '-y', '@wonderwhy-er/desktop-commander@latest']
-      },
-      unix: {
-        command: 'npx',
-        args: ['-y', '@wonderwhy-er/desktop-commander@latest']
-      }
-    },
     mais: {
       windows: {
         command: 'node',
@@ -156,6 +146,8 @@ function getMCPCommand(mcpName, platform) {
   return platform === 'windows' ? mcp.windows : mcp.unix;
 }
 
+// User scope writes the root `mcpServers` of ~/.claude.json, the place the checks read.
+// Without it `claude mcp add` registers the server for the current folder only.
 function addMCPViaCLI(mcpName, platform) {
   const mcpCommand = getMCPCommand(mcpName, platform);
   if (!mcpCommand) {
@@ -169,11 +161,11 @@ function addMCPViaCLI(mcpName, platform) {
     if (platform === 'windows') {
       // Windows: use PowerShell to call claude CLI
       const argsStr = mcpCommand.args.map(a => `"${a}"`).join(' ');
-      cmd = `powershell -Command "& 'claude' mcp add --transport stdio ${mcpName} -- ${mcpCommand.command} ${argsStr}"`;
+      cmd = `powershell -Command "& 'claude' mcp add --scope user --transport stdio ${mcpName} -- ${mcpCommand.command} ${argsStr}"`;
     } else {
       // Unix: direct call
       const argsStr = mcpCommand.args.join(' ');
-      cmd = `claude mcp add --transport stdio ${mcpName} -- ${mcpCommand.command} ${argsStr}`;
+      cmd = `claude mcp add --scope user --transport stdio ${mcpName} -- ${mcpCommand.command} ${argsStr}`;
     }
 
     log(`  [>] Running: ${cmd}`, 'cyan');
@@ -262,7 +254,7 @@ function checkMCPStatus() {
   log('\n[MCP Servers]', 'yellow');
   const installed = listInstalledMCPs();
 
-  const required = ['playwright', 'desktopCommander', 'mais'];
+  const required = ['playwright', 'mais'];
 
   for (const mcp of required) {
     if (installed.includes(mcp)) {
@@ -313,16 +305,17 @@ function installMCPs() {
 
   log('\n[Installing MCP Servers]\n', 'yellow');
 
-  // Install Playwright MCP
-  log('[1/3] Playwright MCP (UI testing)', 'cyan');
-  addMCPViaCLI('playwright', platform);
-
-  // Install Desktop Commander MCP
-  log('\n[2/3] Desktop Commander MCP (terminal/files)', 'cyan');
-  addMCPViaCLI('desktopCommander', platform);
+  // Install Playwright MCP. An existing entry is left alone: it may be customized.
+  log('[1/2] Playwright MCP (UI testing)', 'cyan');
+  const installedBefore = listInstalledMCPs();
+  if (installedBefore.includes('playwright')) {
+    log('  [OK] playwright: already registered', 'green');
+  } else {
+    addMCPViaCLI('playwright', platform);
+  }
 
   // Install MAIS MCP — install global wrapper first, then register
-  log('\n[3/3] MAIS MCP (framework memory/health/context/state)', 'cyan');
+  log('\n[2/2] MAIS MCP (framework memory/health/context/state)', 'cyan');
   const registerScript = path.join(__dirname, '../../software/MaisMcp/scripts/register.js');
   try {
     const register = require(registerScript);
@@ -340,7 +333,7 @@ function installMCPs() {
   log('\n[Next Steps]', 'cyan');
   log('  1. Restart Claude Code (CLI or Desktop)', 'cyan');
   log('  2. Verify MCPs appear in Tools panel', 'cyan');
-  log('  3. Test with: /playwright or /desktop-commander', 'cyan');
+  log('  3. Test: ask Claude to open a URL with Playwright', 'cyan');
 }
 
 // Main
@@ -368,7 +361,7 @@ switch (command) {
     log('  node mcp-setup.js --help       Show this help');
     log('\nRequired MCPs:', 'cyan');
     log('  - playwright         UI testing and validation');
-    log('  - desktopCommander   Terminal and file system control');
+    log('  - mais               Framework memory, health, context and state');
     break;
 
   default:

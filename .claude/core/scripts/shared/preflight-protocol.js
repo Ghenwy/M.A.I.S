@@ -136,7 +136,7 @@ async function executePreflight(commandType, options = {}) {
 
   // MCP verification
   if (opts.mcp) {
-    const mcpStatus = verifyMCP(['desktopCommander', 'playwright']);
+    const mcpStatus = verifyMCP(['playwright', 'mais']);
     if (!mcpStatus.ok) {
       warnings.push(`MCP tools not available: ${mcpStatus.missing.join(', ')}`);
     }

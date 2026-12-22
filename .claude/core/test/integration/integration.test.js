@@ -245,7 +245,7 @@ try {
     pass('mcp-setup.js exists');
 
     const content = fs.readFileSync(mcpSetupPath, 'utf8');
-    if (content.includes('desktopCommander') && content.includes('playwright')) {
+    if (content.includes("'mais'") && content.includes('playwright')) {
       pass('MCP setup handles required servers');
     } else {
       warn('MCP setup may not handle all required servers');

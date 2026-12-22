@@ -143,7 +143,7 @@ aliases: { js: javascript, ts: typescript, node: nodejs, py: python, golang: go,
 | Script | Purpose |
 |--------|---------|
 | `setup/mais-start.js` | Framework initialization after clone |
-| `setup/mcp-setup.js` | MCP configuration (desktopCommander, playwright) |
+| `setup/mcp-setup.js` | MCP configuration (playwright, mais) |
 | `hardening/framework-health.js` | Consolidated health report + P0/P1 gate |
 | `hardening/release-gate.js` | Final production PASS/BLOCK decision |
 | `hardening/drift-detector.js` | Spec/runtime/template drift matrix |

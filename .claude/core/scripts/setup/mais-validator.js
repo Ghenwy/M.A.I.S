@@ -100,7 +100,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
     const os = require('os');
     const mcpSetupPath = path.join(CLAUDE_DIR, 'core', 'scripts', 'setup', 'mcp-setup.js');
 
-    const REQUIRED_MCPS = ['desktopCommander', 'playwright', 'mais'];
+    const REQUIRED_MCPS = ['playwright', 'mais'];
     const getMissing = () => {
       const cfgPath = path.join(os.homedir(), '.claude.json');
       if (!fs.existsSync(cfgPath)) return [...REQUIRED_MCPS];
@@ -112,7 +112,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
 
     let missing = getMissing();
     if (missing.length === 0) {
-      this.results.checks.passed.push('MCP servers: desktopCommander + playwright + mais OK');
+      this.results.checks.passed.push('MCP servers: playwright + mais OK');
       return;
     }
 
@@ -134,8 +134,8 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
         this.clearProgress(timer);
         missing = getMissing();
         if (missing.length === 0) {
-          this.log('ok', 'MCP servers installed: desktopCommander + playwright + mais');
-          this.results.checks.passed.push('MCP servers: desktopCommander + playwright + mais (auto-installed)');
+          this.log('ok', 'MCP servers installed: playwright + mais');
+          this.results.checks.passed.push('MCP servers: playwright + mais (auto-installed)');
           return;
         }
       } catch { this.clearProgress(timer); }
@@ -245,8 +245,8 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT, FRAMEWORK_DEPS_DIR, REQUI
       const cfgPath = path.join(os.homedir(), '.claude.json');
       const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {};
       const servers = cfg.mcpServers || {};
-      const present = ['desktopCommander', 'playwright', 'mais'].filter(s => servers[s]).length;
-      scores.mcp = Math.round((present / 3) * 100);
+      const present = ['playwright', 'mais'].filter(s => servers[s]).length;
+      scores.mcp = Math.round((present / 2) * 100);
     } catch { scores.mcp = 0; }
 
     // cascade: uses _cascadeIntegrityScore stored by checkCascadeIntegrity()

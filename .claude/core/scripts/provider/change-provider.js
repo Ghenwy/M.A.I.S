@@ -20,17 +20,21 @@ const ARG_DEFS = [
 const SETTINGS_TEMPLATE = path.join(getProjectRoot(), '.claude/settings.template.json');
 const SETTINGS_LOCAL = path.join(getProjectRoot(), '.claude/settings.local.json');
 
+const MODEL_ENV_KEYS = [
+  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
+  'ANTHROPIC_DEFAULT_SONNET_MODEL',
+  'ANTHROPIC_DEFAULT_OPUS_MODEL',
+  'ANTHROPIC_MODEL'
+];
+
+// The claude preset sets no model ids: `model: sonnet` is an alias that Claude
+// Code resolves to the current version, and a pinned id would freeze it.
 const PROVIDER_PRESETS = {
   claude: {
     provider: 'claude',
     model: 'sonnet',
     availableModels: ['haiku', 'sonnet', 'opus'],
-    env: {
-      ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4-5',
-      ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-sonnet-4-6',
-      ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-4-6',
-      ANTHROPIC_MODEL: 'claude-sonnet-4-6'
-    }
+    env: {}
   },
   glm: {
     provider: 'glm',
@@ -64,8 +68,12 @@ function applyPreset(settings, provider) {
   const preset = PROVIDER_PRESETS[provider];
   const next = JSON.parse(JSON.stringify(settings));
 
+  const inheritedEnv = { ...(next.env || {}) };
+  for (const key of MODEL_ENV_KEYS) {
+    delete inheritedEnv[key];
+  }
   next.env = {
-    ...(next.env || {}),
+    ...inheritedEnv,
     ...preset.env
   };
   next.model = preset.model;
@@ -78,7 +86,7 @@ function applyPreset(settings, provider) {
   if (provider === 'glm') {
     const glm = next.secrets && next.secrets.glm_provider ? next.secrets.glm_provider : null;
     if (!glm || !glm.token || !glm.base_url) {
-      throw new Error('GLM provider secret is missing token/base_url in settings.local.json');
+      throw new Error('GLM provider is not configured: add secrets.glm_provider { token, base_url } to settings.local.json');
     }
     next.env.ANTHROPIC_BASE_URL = glm.base_url;
     next.env.ANTHROPIC_AUTH_TOKEN = glm.token;

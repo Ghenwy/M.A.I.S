@@ -485,6 +485,19 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- A fresh install starts Claude Code with about 26,000 fewer tokens in context (91,600 to 65,500,
+  measured with `/context` on macOS). `settings.template.json` set `ENABLE_TOOL_SEARCH=auto:4`, which
+  loads every built-in tool up front; without it Claude Code defers them. Existing installs: delete
+  that line from `env` in `.claude/settings.local.json`.
+- `settings.template.json` no longer pins model ids that age (`claude-sonnet-4-6` and others): the
+  `sonnet` alias resolves to the current version. `change-provider.js claude` and the MaiStack switch
+  back from Z.AI do the same, and the template no longer carries a `glm_provider` block. To use
+  `change-provider.js glm`, add `secrets.glm_provider` with `token` and `base_url` by hand.
+- `mais-start.js` always ended `DEGRADED` on a new machine: `mcp-setup.js` registered Playwright for the
+  current folder only while the check looks at the user configuration. It now registers it at user
+  scope, and leaves an existing entry alone.
+- `/mais_token_audit` can run its two scripts without a permission prompt, and counts the CLAUDE.md
+  files and rules loaded at start, which it used to leave out.
 - `complexity-analyzer.js` always returns the four phases a plan needs (SKELETON, CORE,
   INTEGRATION, QA), with weights that add up to 100. It returned three (weights 80) for most specs,
   and `compatibility-bridge` rejects a plan with fewer than four.
@@ -787,12 +800,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Removed
 
+- Desktop Commander is no longer installed or required: Claude Code has its own terminal and file
+  tools and nothing in the framework used it. `claude mcp remove desktopCommander` drops it.
 - WebOS: backend code that nothing mounted (about 2,200 lines of TypeScript, plus their tests and READMEs):
   the OAuth 2.1 router and PKCE helpers (`capabilities/oauth`, except `token-store`, which the health check uses),
   `middleware/oauth-resource-guard.ts`, `middleware/rate-limiter.ts` and `timeout-middleware.ts`. The demo endpoint
   `POST /api/users` (in-memory store, no client called it) is gone too. First step of moving the WebOS backend out
   of the Vite plugins.
-
 - `.claude/Framework/docs/MEMORY-MAINTENANCE-AUTOPILOT.md`: it described a "100% automatic" memory
   maintenance built on four scripts that do not exist (`memory-maintenance-hook.js`,
   `auto-memory-save.js`, ...), with limits (50 entries, 75%) the writer never used.
