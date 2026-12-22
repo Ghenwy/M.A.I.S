@@ -1,9 +1,9 @@
 // @vitest-environment node
 /**
- * Tests for vite-fs-plugin
+ * Tests for the fs routes (fs-routes.ts)
  * Covers: isPathAllowed, CSRF, rate limiting, route handlers, and shell allowlist.
  */
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolve } from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
@@ -71,28 +71,15 @@ describe('isPathAllowed', () => {
   });
 });
 
-// ─── Plugin export ────────────────────────────────────────────────────────────
+// ─── Route registration ───────────────────────────────────────────────────────
 
-describe('Filesystem plugin', () => {
-  let viteFilesystemPlugin: typeof import('../vite-fs-plugin.ts')['viteFilesystemPlugin'];
-
-  beforeAll(async () => {
-    const mod = await import('../vite-fs-plugin.ts');
-    viteFilesystemPlugin = mod.viteFilesystemPlugin;
-  });
-
-  it('should export viteFilesystemPlugin function', () => {
-    expect(typeof viteFilesystemPlugin).toBe('function');
-  });
-
-  it('should return plugin with correct name', () => {
-    const plugin = viteFilesystemPlugin();
-    expect(plugin.name).toBe('mais-webos-fs-api');
-  });
-
-  it('should have configureServer hook', () => {
-    const plugin = viteFilesystemPlugin();
-    expect(typeof plugin.configureServer).toBe('function');
+describe('registerFsRoutes', () => {
+  it('should mount a single middleware for all its routes', async () => {
+    const { registerFsRoutes } = await import('../fs-routes.ts');
+    const use = vi.fn();
+    registerFsRoutes({ use } as never, { maisRoot: process.cwd() });
+    expect(use).toHaveBeenCalledTimes(1);
+    expect(typeof use.mock.calls[0][0]).toBe('function');
   });
 });
 
@@ -175,31 +162,17 @@ describe('Rate limiting', () => {
 
 // ─── Middleware integration ───────────────────────────────────────────────────
 
-describe('Plugin middleware integration', () => {
+describe('Route middleware integration', () => {
   afterEach(() => {
     vi.resetModules();
     vi.restoreAllMocks();
   });
 
-  it('should refuse to start under plain vite dev, where no guard runs in front', async () => {
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
-    const use = vi.fn();
-
-    const start = () => (plugin.configureServer as Function)({ httpServer: {}, middlewares: { use } });
-
-    expect(start).toThrow(/pnpm dev/);
-    expect(use).not.toHaveBeenCalled();
-  });
-
   it('should pass through non-API routes to next middleware', async () => {
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
+    const { registerFsRoutes } = await import('../fs-routes.ts');
 
     let handler: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
-    });
+    registerFsRoutes({ use: vi.fn((fn: Function) => { handler = fn; }) } as never, { maisRoot: process.cwd() });
 
     const next = vi.fn();
     const req = makeReq('GET', '/index.html');
@@ -211,13 +184,10 @@ describe('Plugin middleware integration', () => {
 
   it('should return 403 for /api/fs/list with /proc path', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
+    const { registerFsRoutes } = await import('../fs-routes.ts');
 
     let handler: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
-    });
+    registerFsRoutes({ use: vi.fn((fn: Function) => { handler = fn; }) } as never, { maisRoot: process.cwd() });
 
     const chunks: string[] = [];
     let capturedStatus = 200;
@@ -238,13 +208,10 @@ describe('Plugin middleware integration', () => {
 
   it('should return ok:true for GET /api/system/info', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
+    const { registerFsRoutes } = await import('../fs-routes.ts');
 
     let handler: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
-    });
+    registerFsRoutes({ use: vi.fn((fn: Function) => { handler = fn; }) } as never, { maisRoot: process.cwd() });
 
     const chunks: string[] = [];
     let capturedStatus = 200;
@@ -265,13 +232,10 @@ describe('Plugin middleware integration', () => {
 
   it('should return ok:true for GET /api/system/metrics', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
+    const { registerFsRoutes } = await import('../fs-routes.ts');
 
     let handler: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
-    });
+    registerFsRoutes({ use: vi.fn((fn: Function) => { handler = fn; }) } as never, { maisRoot: process.cwd() });
 
     const chunks: string[] = [];
     let capturedStatus = 200;
@@ -293,13 +257,10 @@ describe('Plugin middleware integration', () => {
 
   it('should return 403 for POST /api/fs/write without CSRF token', async () => {
     vi.resetModules();
-    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-    const plugin = viteFilesystemPlugin();
+    const { registerFsRoutes } = await import('../fs-routes.ts');
 
     let handler: Function | null = null;
-    (plugin.configureServer as Function)({
-      middlewares: { use: vi.fn((fn: Function) => { handler = fn; }) },
-    });
+    registerFsRoutes({ use: vi.fn((fn: Function) => { handler = fn; }) } as never, { maisRoot: process.cwd() });
 
     const chunks: string[] = [];
     let capturedStatus = 200;

@@ -6,7 +6,7 @@
  *
  * ARCHITECTURE NOTE (C-01):
  * JWT auth middleware exists (jwt-auth.ts) but is NOT yet wired to the
- * main router (vite-fs-plugin.ts). These tests validate the middleware
+ * main router (src/server/api-guard.ts). These tests validate the middleware
  * in isolation and document the INTENDED authorization posture.
  * C-01 remediation will wire the middleware to enforced route groups.
  *

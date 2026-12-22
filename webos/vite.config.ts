@@ -1,18 +1,18 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
-import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
+import { webosHtmlPlugin } from './src/server/webos-html-plugin';
 
 export default defineConfig({
   plugins: [
     svelte(),
-    viteFilesystemPlugin(),
+    webosHtmlPlugin(),
   ],
   server: {
-    // Since Vite 7 the built-in CORS middleware runs before the plugin middlewares. Left on, it
-    // would grant Access-Control-Allow-Origin to any localhost origin and answer preflights
-    // before the API guard (vite-fs-plugin) sees them. The guard is the only CORS authority.
-    // Vite's Host check stays at its default: it rejects foreign hosts in front of the guard.
+    // Left on, Vite's built-in CORS would grant Access-Control-Allow-Origin to any localhost
+    // origin. The API guard of the WebOS server (src/server/api-guard.ts) is the only CORS
+    // authority. Vite's Host check keeps its default here; server/main.ts turns it off because
+    // the server runs its own first (src/server/host-check.ts).
     cors: false,
   },
   optimizeDeps: {

@@ -38,7 +38,7 @@ export class ClaudeCLIAdapter implements ProviderAdapter {
   readonly name = 'Claude CLI (OAuth)';
 
   // Claude CLI must run from the project root so it can find .claude/ (agents, commands, skills).
-  // window.WEBOS_ROOT is injected by vite-fs-plugin at dev-server start.
+  // window.WEBOS_ROOT is injected by the webos-html Vite plugin (src/server/webos-html-plugin.ts).
   private readonly cwd: string = getMaisRoot();
 
   private abortControllers: Map<string, AbortController> = new Map();

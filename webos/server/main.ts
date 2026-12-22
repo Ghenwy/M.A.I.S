@@ -2,13 +2,11 @@
  * WebOS server: this process owns the HTTP port and runs Vite inside it in
  * middlewareMode, so Vite no longer opens a port of its own.
  *
- * Own-backend spec (debt step 8.1, DT-F3). Phase 1 moved here what
- * middlewareMode leaves without a server: the two WebSockets (terminal and
- * audit progress), the HMR socket and the graceful shutdown. Those hook in
- * through the plugins' `api` (see getAttachApi) so they share state with the
- * routes. Phase 2 puts the Host check and the /api guard in front of Vite
- * (src/server/request-listener.ts). Phase 3 moves the routes out of the plugins
- * into the server's own connect app (src/server/server-routes.ts), with Vite last.
+ * Own-backend spec (debt step 8.1, DT-F3). A request goes through the Host
+ * check and the /api guard (src/server/request-listener.ts), then the server's
+ * own /api routes (src/server/server-routes.ts), and last Vite, which only
+ * serves the UI. The server also owns the two WebSockets (terminal and audit
+ * progress), the HMR socket and the graceful shutdown.
  *
  * Run: `node server/main.ts` from webos/ (Node 24 strips the types).
  */
@@ -27,23 +25,6 @@ import { registerServerRoutes } from '../src/server/server-routes.ts';
 import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
-const FS_PLUGIN = 'mais-webos-fs-api';
-
-/** What the fs plugin exposes so the shutdown closes the Redis client its routes use. */
-interface CloseResourcesApi {
-  closeResources(): Promise<void>;
-}
-
-function getCloseResourcesApi(vite: ViteDevServer): CloseResourcesApi {
-  const plugin = vite.config.plugins.find((candidate) => candidate.name === FS_PLUGIN);
-  const api: unknown = plugin?.api;
-  const closeResources = (api as { closeResources?: unknown } | undefined)?.closeResources;
-  if (typeof closeResources !== 'function') {
-    throw new Error(`Vite plugin "${FS_PLUGIN}" is missing or has no closeResources api`);
-  }
-  return api as CloseResourcesApi;
-}
-
 function resolveWebosRoot(): string {
   const serverDir = path.dirname(fileURLToPath(import.meta.url));
   return path.dirname(serverDir);
@@ -91,9 +72,10 @@ async function main(): Promise<void> {
 
   const httpServer = http.createServer();
   const vite = await createVite(webosRoot, httpServer, listenConfig);
-  const guard = createApiGuard({ maisRoot: path.dirname(webosRoot) });
+  const maisRoot = path.dirname(webosRoot);
+  const guard = createApiGuard({ maisRoot });
   const app = connect();
-  registerServerRoutes(app);
+  registerServerRoutes(app, { maisRoot });
   app.use(vite.middlewares);
   const requestListener = createRequestListener({
     allowedHosts: [listenConfig.host],
@@ -104,13 +86,11 @@ async function main(): Promise<void> {
 
   const ptyWsServer = await attachPtyWebSocket(httpServer);
   attachAuditWebSocket(httpServer);
-  const fsApi = getCloseResourcesApi(vite);
 
   setupGracefulShutdown({
     httpServer,
     wsServer: ptyWsServer,
-    // Two Redis clients while the fs routes still run in Vite's copy of the modules.
-    cleanupCallbacks: [() => fsApi.closeResources(), closeRedisClient, () => vite.close()],
+    cleanupCallbacks: [closeRedisClient, () => vite.close()],
     timeout: SHUTDOWN_TIMEOUT_MS,
   });
 
