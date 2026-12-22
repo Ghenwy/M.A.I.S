@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "node server/main.ts",
     "build": "vite build",
-    "preview": "vite preview",
+    "start": "node server/main.ts --dist",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "check:server": "tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint src/ server/",
