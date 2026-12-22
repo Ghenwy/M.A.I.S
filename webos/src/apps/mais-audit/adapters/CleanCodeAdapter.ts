@@ -19,7 +19,7 @@ import { fetchWithCsrf } from '../../../services/CsrfService';
  * CleanCodeAdapter
  *
  * Wraps existing /api/cleancode/* endpoints for the mais-audit app.
- * Follows the actual API response format from vite-cleancode-plugin.ts
+ * Follows the actual API response format from cleancode-routes.ts (src/server)
  */
 export class CleanCodeAdapter implements CleanCodePort {
   private baseUrl: string;
