@@ -8,7 +8,7 @@ Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS.
 
 ```bash
 pnpm run dev          # WebOS server (node server/main.ts) with Vite inside -- 127.0.0.1:5173
-pnpm run build        # Production bundle
+pnpm run build && pnpm start  # Build, then the same server serves dist/ without Vite
 pnpm run check        # Svelte type-check + TypeScript validation
 pnpm run test:run     # Vitest single run
 pnpm run test:coverage # Coverage: lines 80%, functions 75%, branches 50%

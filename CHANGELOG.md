@@ -149,6 +149,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `cleancode-routes.ts`, `audit-routes.ts`, `pty-socket.ts`; `src/api/token-routes.ts` keeps its
   name). Vite now only serves the UI; its last WebOS plugin, `webos-html-plugin.ts`, injects
   `WEBOS_ROOT` and keeps refusing plain `vite dev`. New dependency: `connect` 3.7.0.
+- WebOS `pnpm start` serves the build in `dist/` without Vite (`node server/main.ts --dist`), behind
+  the same Host check, `/api` guard, routes and WebSockets as `pnpm dev`. Paths that are not files get
+  `index.html` (GET and HEAD; other methods 404), and it fails at startup if there is no build.
+  `WEBOS_ROOT` is now injected when the page is served, so `vite build` no longer writes the build
+  machine's path into `dist/index.html`. `pnpm preview` (`vite preview`, which had no `/api`) is gone.
 
 - Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
   and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
@@ -997,6 +1002,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Security
 
+- `domutils` overridden to 4.1.2 under `css-select` (`.claude/core` > `svgo` 4.1.0 > `css-select` 6,
+  which still asks for `^3.2.2`): closes GHSA-42h4-gpjh-8xhf (high) and four moderate advisories, all
+  fixed only in 4.1.0. svgo passes its own tree adapter to css-select, and its output is unchanged.
 - Agent Lab server (HF-SEC-2b-01b): listens only on `127.0.0.1`, requires the exact `Host` on
   every route, and accepts privileged requests only with the exact `Origin` or a local token.
   `X-Forwarded-For` is not trusted, and `AGENT_LAB_ALLOWED_ORIGINS` only accepts loopback origins
