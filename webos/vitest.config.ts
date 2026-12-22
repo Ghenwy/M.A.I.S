@@ -10,8 +10,8 @@ const serverCoverage = {
   provider: 'istanbul' as const,
   reporter: ['text-summary', 'json-summary'],
   reportsDirectory: './coverage-server',
-  include: ['src/server/**/*.ts'],
-  exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/server/**/__tests__/**'],
+  include: ['src/server/**/*.ts', 'server/**/*.ts'],
+  exclude: ['src/**/*.test.ts', 'src/**/*.d.ts', 'src/server/**/__tests__/**', 'server/**/__tests__/**'],
   reportOnFailure: true,
   all: true,
 };
@@ -32,7 +32,7 @@ export default defineConfig({
     conditions: ['browser'],
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'server/**/*.test.ts'],
     exclude: ['e2e/**', 'src/__tests__/e2e/**', 'node_modules/**', 'dist/**'],
     environment: 'jsdom',
     globals: true,

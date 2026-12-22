@@ -23,7 +23,7 @@ Las rutas públicas (`/api/csrf-token`, `/api/system/health`,
 
 - **Qué es:** el token local que autoriza a clientes que no son navegador
   (curl, scripts, la fixture `request` de Playwright) a usar la API sin JWT.
-  Se lee del entorno del proceso de `vite dev`; si no está definido o no es
+  Se lee del entorno del proceso del servidor de WebOS (`pnpm dev`); si no está definido o no es
   válido, el acceso sin `Origin` queda cerrado (401).
 - **Requisitos:** al menos **32 caracteres**, sin espacios, sin marcadores de
   plantilla (`YOUR_`, `CHANGE`, `EXAMPLE`) y no un único carácter repetido.
@@ -36,7 +36,7 @@ Las rutas públicas (`/api/csrf-token`, `/api/system/health`,
   export WEBOS_API_KEY="$(node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))")"
   ```
 
-  Expórtala **en la misma shell** en la que arrancas `vite dev` y en la del
+  Expórtala **en la misma shell** en la que arrancas `pnpm dev` y en la del
   cliente. No la escribas en ficheros versionados, en `.env` del repositorio,
   en logs ni en capturas. No la pases en la URL. Los procesos hijo de la
   terminal (PTY) no la heredan, pero **otros procesos hijo del servidor sí**:
@@ -51,7 +51,7 @@ Las rutas públicas (`/api/csrf-token`, `/api/system/health`,
   ```sh
   cd webos
   export WEBOS_API_KEY="$(openssl rand -hex 32)"
-  MAIS_DISABLE_PTY=1 pnpm exec vite dev --host 127.0.0.1 --strictPort
+  MAIS_DISABLE_PTY=1 pnpm dev   # escucha en 127.0.0.1:5173; WEBOS_HOST y WEBOS_PORT lo cambian
   ```
 
 ## Clientes que necesitan ahora `X-API-Key` (AM-54)

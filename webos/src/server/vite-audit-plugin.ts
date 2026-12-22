@@ -177,13 +177,11 @@ function generateRunId(): string {
 }
 
 /**
- * Setup WebSocket server for real-time progress
+ * Attach the /api/audit/progress WebSocket to an HTTP server.
+ * The Vite plugin calls it with Vite's own server; webos/server/main.ts with its own.
  */
-function setupWebSocket(server: ViteDevServer): void {
+export function attachAuditWebSocket(httpServer: NonNullable<ViteDevServer['httpServer']>): void {
   if (wss) return; // Already setup
-
-  const httpServer = server.httpServer;
-  if (!httpServer) return;
 
   wss = new WebSocketServer({ noServer: true });
   const wsServer = wss;
@@ -259,10 +257,12 @@ export function viteAuditPlugin(): Plugin {
       // Setup WebSocket on first request
       let wsSetupDone = false;
       server.middlewares.use('/api/audit', (req, res, next) => {
-        if (!wsSetupDone) {
-          setupWebSocket(server);
-          wsSetupDone = true;
+        // Under the WebOS server (middlewareMode) there is no httpServer here:
+        // webos/server/main.ts attaches the WebSocket itself.
+        if (!wsSetupDone && server.httpServer) {
+          attachAuditWebSocket(server.httpServer);
         }
+        wsSetupDone = true;
         next();
       });
 

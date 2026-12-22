@@ -220,20 +220,25 @@ export function viteFilesystemPlugin(): Plugin {
       // C-01: Initialize JWT middleware here (server context only, not during build).
       jwtMiddleware = createOptionalJwtMiddleware();
 
-      // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown
-      registerHttpServer(server.httpServer);
+      // WEBOS-FIND-016: Register HTTP server and setup graceful shutdown.
+      // Under the WebOS server (middlewareMode) Vite has no httpServer:
+      // webos/server/main.ts owns the server and its shutdown.
+      const httpServer = server.httpServer;
+      if (httpServer) {
+        registerHttpServer(httpServer);
 
-      // Setup graceful shutdown handlers (SIGTERM/SIGINT)
-      // Delay to allow WebSocket plugin to register its server
-      setTimeout(() => {
-        const wsRefs = getServerRefs();
-        setupGracefulShutdown({
-          httpServer: server.httpServer,
-          wsServer: wsRefs.wsServer,
-          cleanupCallbacks: [closeRedisClient],
-          timeout: 10000,
-        });
-      }, 100);
+        // Setup graceful shutdown handlers (SIGTERM/SIGINT)
+        // Delay to allow WebSocket plugin to register its server
+        setTimeout(() => {
+          const wsRefs = getServerRefs();
+          setupGracefulShutdown({
+            httpServer,
+            wsServer: wsRefs.wsServer,
+            cleanupCallbacks: [closeRedisClient],
+            timeout: 10000,
+          });
+        }, 100);
+      }
 
       // Security headers must be applied before rate limiting (WEBOS-FIND-003)
       server.middlewares.use(securityMiddleware);

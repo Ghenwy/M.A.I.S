@@ -22,7 +22,7 @@
  *     deja el WebSocket listo para usar el fallback de bash al conectar.
  *     Sin este flag, si node-pty no carga, configureServer lanza y Vite no arranca.
  */
-import type { Plugin } from 'vite';
+import type { Plugin, ViteDevServer } from 'vite';
 import * as childProcess from 'node:child_process';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
@@ -166,106 +166,118 @@ async function assertNodePtyAvailable(): Promise<void> {
   }
 }
 
+/**
+ * Attach the /api/terminal/ws WebSocket to an HTTP server, honouring the
+ * MAIS_DISABLE_PTY and MAIS_ALLOW_PTY_FALLBACK flags. The Vite plugin calls it
+ * with Vite's own server; webos/server/main.ts with its own.
+ */
+export async function attachPtyWebSocket(httpServer: NonNullable<ViteDevServer['httpServer']>): Promise<void> {
+  if (process.env.MAIS_DISABLE_PTY === '1') {
+    console.warn('[PTY] plugin desactivado (MAIS_DISABLE_PTY=1)');
+    return;
+  }
+
+  if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
+    try {
+      await assertNodePtyAvailable();
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      console.warn(
+        `[PTY] node-pty no carga; se continúa con el fallback de bash (MAIS_ALLOW_PTY_FALLBACK=1). ${reason}`,
+      );
+    }
+  } else {
+    await assertNodePtyAvailable();
+  }
+
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
+
+  // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)
+  registerWsServer(wss);
+
+  httpServer.on('upgrade', (req, socket, head) => {
+    const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+    if (pathname !== '/api/terminal/ws') return;
+
+    // W.1.0a (crítico): Origin EXACTO del propio servidor (esquema + host +
+    // puerto) o, sin Origin, el token local. Sin Origin y sin credencial,
+    // o con un Origin ajeno (incluido localhost en otro puerto): 403 y no
+    // se crea ninguna shell. Los tickets de un solo uso siguen en W.1.2.
+    if (!authorizeWebSocketUpgrade(req).ok) {
+      rejectUpgrade(socket);
+      return;
+    }
+
+    wss.handleUpgrade(req, socket, head, (ws) => {
+      wss.emit('connection', ws, req);
+    });
+  });
+
+  wss.on('connection', async (ws: WebSocket) => {
+    let terminalProcess: TerminalBridge | null = null;
+
+    try {
+      terminalProcess = await createTerminalBridge(os.homedir());
+
+      terminalProcess.onData((data: string) => {
+        if (ws.readyState === ws.OPEN) {
+          ws.send(data);
+        }
+      });
+
+      terminalProcess.onExit(() => {
+        if (ws.readyState === ws.OPEN) {
+          ws.close();
+        }
+      });
+
+      ws.on('message', (raw: Buffer | string) => {
+        if (!terminalProcess) return;
+        const rawStr = raw.toString();
+
+        // AP-SEC-010: Validate WebSocket messages with Zod
+        try {
+          const msg = JSON.parse(rawStr);
+          const validated = wsMessageSchema.safeParse(msg);
+
+          if (validated.success) {
+            if (validated.data.type === 'input') {
+              terminalProcess.write(validated.data.data);
+            } else if (validated.data.type === 'resize') {
+              terminalProcess.resize(validated.data.cols, validated.data.rows);
+            }
+          } else {
+            // Invalid schema: send error but don't close connection
+            ws.send(`\r\n[PTY] Invalid message format: ${validated.error.issues.map((e: { message: string }) => e.message).join(', ')}\r\n`);
+          }
+        } catch {
+          // C-07 fix: Non-JSON messages are silently ignored.
+          // Legacy raw-string protocol removed — writing unvalidated input to PTY is a security bypass.
+        }
+      });
+
+      ws.on('close', () => {
+        terminalProcess?.kill();
+        terminalProcess = null;
+      });
+    } catch (err) {
+      console.error('[PTY] Failed to spawn:', err);
+      if (ws.readyState === ws.OPEN) {
+        ws.send(`\r\nError: PTY spawn failed -- ${err}\r\n`);
+        ws.close();
+      }
+    }
+  });
+}
+
 export function vitePtyPlugin(): Plugin {
   return {
     name: 'mais-webos-pty',
     async configureServer(server) {
-      if (process.env.MAIS_DISABLE_PTY === '1') {
-        console.warn('[PTY] plugin desactivado (MAIS_DISABLE_PTY=1)');
-        return;
-      }
-
-      if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
-        try {
-          await assertNodePtyAvailable();
-        } catch (error) {
-          const reason = error instanceof Error ? error.message : String(error);
-          console.warn(
-            `[PTY] node-pty no carga; se continúa con el fallback de bash (MAIS_ALLOW_PTY_FALLBACK=1). ${reason}`,
-          );
-        }
-      } else {
-        await assertNodePtyAvailable();
-      }
-
-      const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
-
-      // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)
-      registerWsServer(wss);
-
-      server.httpServer?.on('upgrade', (req, socket, head) => {
-        const pathname = new URL(req.url || '/', 'http://localhost').pathname;
-        if (pathname !== '/api/terminal/ws') return;
-
-        // W.1.0a (crítico): Origin EXACTO del propio servidor (esquema + host +
-        // puerto) o, sin Origin, el token local. Sin Origin y sin credencial,
-        // o con un Origin ajeno (incluido localhost en otro puerto): 403 y no
-        // se crea ninguna shell. Los tickets de un solo uso siguen en W.1.2.
-        if (!authorizeWebSocketUpgrade(req).ok) {
-          rejectUpgrade(socket);
-          return;
-        }
-
-        wss.handleUpgrade(req, socket, head, (ws) => {
-          wss.emit('connection', ws, req);
-        });
-      });
-
-      wss.on('connection', async (ws: WebSocket) => {
-        let terminalProcess: TerminalBridge | null = null;
-
-        try {
-          terminalProcess = await createTerminalBridge(os.homedir());
-
-          terminalProcess.onData((data: string) => {
-            if (ws.readyState === ws.OPEN) {
-              ws.send(data);
-            }
-          });
-
-          terminalProcess.onExit(() => {
-            if (ws.readyState === ws.OPEN) {
-              ws.close();
-            }
-          });
-
-          ws.on('message', (raw: Buffer | string) => {
-            if (!terminalProcess) return;
-            const rawStr = raw.toString();
-
-            // AP-SEC-010: Validate WebSocket messages with Zod
-            try {
-              const msg = JSON.parse(rawStr);
-              const validated = wsMessageSchema.safeParse(msg);
-
-              if (validated.success) {
-                if (validated.data.type === 'input') {
-                  terminalProcess.write(validated.data.data);
-                } else if (validated.data.type === 'resize') {
-                  terminalProcess.resize(validated.data.cols, validated.data.rows);
-                }
-              } else {
-                // Invalid schema: send error but don't close connection
-                ws.send(`\r\n[PTY] Invalid message format: ${validated.error.issues.map((e: { message: string }) => e.message).join(', ')}\r\n`);
-              }
-            } catch {
-              // C-07 fix: Non-JSON messages are silently ignored.
-              // Legacy raw-string protocol removed — writing unvalidated input to PTY is a security bypass.
-            }
-          });
-
-          ws.on('close', () => {
-            terminalProcess?.kill();
-            terminalProcess = null;
-          });
-        } catch (err) {
-          console.error('[PTY] Failed to spawn:', err);
-          if (ws.readyState === ws.OPEN) {
-            ws.send(`\r\nError: PTY spawn failed -- ${err}\r\n`);
-            ws.close();
-          }
-        }
-      });
+      // Under the WebOS server (middlewareMode) there is no httpServer here:
+      // webos/server/main.ts attaches the WebSocket itself.
+      if (!server.httpServer) return;
+      await attachPtyWebSocket(server.httpServer);
     },
   };
 }
