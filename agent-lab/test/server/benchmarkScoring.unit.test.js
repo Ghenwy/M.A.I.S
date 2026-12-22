@@ -12,6 +12,7 @@ import {
   findDocScore,
   harnessUnavailable,
   isHarnessFailure,
+  REPORT_EXCERPT_CHARS,
   resolveReportMode,
   toHarnessResult,
   totalCost,
@@ -260,6 +261,30 @@ describe('buildSampledRow', () => {
     expect(row.scenario_id).toBe('SCENARIO-BACK-002');
     expect(row.role).toBe('holdout');
     expect(row.scoring).toBe('checks');
+  });
+
+  it('should count, per check of the scenario, the samples that passed it', () => {
+    const withChecks = { ...scenario, checks: [{ id: 'hit-90', weight: 2 }, { id: 'hit-60', weight: 1 }, { id: 'never' }] };
+    const samples = [sample(90, 0.01), sample(60, 0.02), sample(90, 0.03)];
+
+    const row = buildSampledRow({ agentName: 'mais_backend', tier: 'specialist', scenario: withChecks, samples, docScore: null });
+
+    expect(row.check_passes).toEqual([
+      { id: 'hit-90', weight: 2, passed: 2 },
+      { id: 'hit-60', weight: 1, passed: 1 },
+      { id: 'never', weight: 1, passed: 0 },
+    ]);
+  });
+
+  it('should keep the start of each final message, in sample order', () => {
+    const longReport = { ...sample(80, 0.01), taskResult: { ...sample(80, 0.01).taskResult, output: 'x'.repeat(REPORT_EXCERPT_CHARS + 50) } };
+    const samples = [sample(90, 0.01), longReport];
+
+    const row = buildSampledRow({ agentName: 'mais_backend', tier: 'specialist', scenario, samples, docScore: null });
+
+    expect(row.agent_reports).toHaveLength(2);
+    expect(row.agent_reports[0]).toBe('done');
+    expect(row.agent_reports[1]).toHaveLength(REPORT_EXCERPT_CHARS);
   });
 
   it('should mark the whole row not run when one sample could not run', () => {

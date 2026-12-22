@@ -1,283 +1,137 @@
 #!/usr/bin/env node
+'use strict';
 /**
  * MAIS+ Framework - Hooks Integration Tests
  *
- * Tests para validar la integración de self-correction en hooks:
- * - PreCompact hooks (pattern-extractor, memory-sync)
- * - SessionEnd hooks (scheduled-metrics, alert)
- * - settings.local.json configuration
- *
- * @created 2026-02-17
- * @author Montse MAIS+ Agent
+ * Checks the committed settings template (every hook script exists, no retired
+ * hook is installed) and that /mais_start removes retired hooks from an existing
+ * settings.local.json without touching the user's own hooks.
+ * Runs the same in CI and locally: it never reads the real settings.local.json.
  */
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
-const { execSync } = require('child_process');
-
-const colors = {
-  reset: '\x1b[0m',
-  green: '\x1b[32m',
-  red: '\x1b[31m',
-  yellow: '\x1b[33m',
-  cyan: '\x1b[36m'
-};
-
-let passed = 0, failed = 0, warnings = 0, skipped = 0;
-
-
-
-
 
 const PROJECT_ROOT = path.resolve(__dirname, '../../../../');
-const SETTINGS_PATH = path.join(PROJECT_ROOT, '.claude/settings.local.json');
-const SCRIPTS_DIR = path.join(PROJECT_ROOT, '.claude/core/scripts');
+const TEMPLATE_PATH = path.join(PROJECT_ROOT, '.claude/settings.template.json');
+const CHECKER_PATH = path.join(PROJECT_ROOT, '.claude/core/scripts/setup/mais-cascade-checker.js');
+const HOOK_SCRIPT_PATTERN = /(?:^|\s)(\.claude\/[^\s"']+\.(?:c|m)?js)/;
 
-// Detect CI environment
-const isCI = process.env.CI === 'true' ||
-             process.env.GITHUB_ACTIONS === 'true' ||
-             process.env.GITLAB_CI === 'true';
-
-if (isCI) {
-
-}
-
-
-
-
-
-
-// In CI, settings.local.json is in .gitignore (contains credentials)
-// Always skip hooks configuration tests in CI
-let skipHooksTests = isCI;
-
-// Test 1: settings.local.json exists and is valid JSON
-
-let settingsExists = fs.existsSync(SETTINGS_PATH);
-
-if (skipHooksTests) {
-  skip('Settings tests skipped in CI (settings.local.json in .gitignore)');
-} else if (settingsExists) {
-  pass('settings.local.json exists');
-
-  try {
-    const settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-    pass('settings.local.json is valid JSON');
-
-    // Check hooks structure
-    if (settings.hooks) {
-      pass('hooks object defined');
-    } else {
-      fail('hooks object missing');
-    }
-  } catch (e) {
-    fail('settings.local.json is not valid JSON');
-  }
-} else {
-  fail('settings.local.json not found');
-}
-
-// Load settings for further tests
-let settings;
-try {
-  settings = JSON.parse(fs.readFileSync(SETTINGS_PATH, 'utf8'));
-} catch (e) {
-  settings = { hooks: {} };
-}
-
-// Test 2: PreCompact hooks configuration
-
-if (skipHooksTests) {
-  skip('PreCompact hooks tests skipped (no settings file in CI)');
-} else if (settings.hooks && settings.hooks.PreCompact) {
-  const preCompactHooks = settings.hooks.PreCompact;
-
-  if (Array.isArray(preCompactHooks) && preCompactHooks.length > 0) {
-    pass('PreCompact hooks array defined');
-
-    // Find pattern-extractor command
-    const allCommands = preCompactHooks.flatMap(h => h.hooks || []);
-    const patternExtractorHook = allCommands.find(h =>
-      h.command && h.command.includes('pattern-extractor')
-    );
-
-    if (patternExtractorHook) {
-      pass('pattern-extractor.js in PreCompact hooks');
-
-      if (patternExtractorHook.command.includes('--from-session')) {
-        pass('--from-session flag present');
-      } else {
-        fail('--from-session flag missing in pattern-extractor hook');
-      }
-    } else {
-      fail('pattern-extractor.js not in PreCompact hooks');
-    }
-
-    // Check RESEARCH-06 comment
-    const hasResearchComment = allCommands.some(h =>
-      h.comment && h.comment.includes('RESEARCH-06')
-    );
-    if (hasResearchComment) {
-      pass('RESEARCH-06 comments present');
-    } else {
-      warn('Missing RESEARCH-06 comments');
-    }
-  } else {
-    fail('PreCompact hooks array empty or invalid');
-  }
-} else {
-  fail('PreCompact hooks not defined');
-}
-
-// Test 3: SessionEnd hooks configuration
-
-if (skipHooksTests) {
-  skip('SessionEnd hooks tests skipped (no settings file in CI)');
-} else if (settings.hooks && settings.hooks.SessionEnd) {
-  const sessionEndHooks = settings.hooks.SessionEnd;
-
-  if (Array.isArray(sessionEndHooks) && sessionEndHooks.length > 0) {
-    pass('SessionEnd hooks array defined');
-
-    const allCommands = sessionEndHooks.flatMap(h => h.hooks || []);
-
-    // Check that existing hooks are preserved
-    const hasIncrementalUpdater = allCommands.some(h =>
-      h.command && h.command.includes('incremental-updater')
-    );
-    if (hasIncrementalUpdater) {
-      pass('Existing incremental-updater hook preserved');
-    } else {
-      warn('incremental-updater hook may be missing');
-    }
-
-    const hasTfidf = allCommands.some(h =>
-      h.command && h.command.includes('tfidf-search')
-    );
-    if (hasTfidf) {
-      pass('Existing tfidf-search hook preserved');
-    } else {
-      warn('tfidf-search hook may be missing');
-    }
-  } else {
-    fail('SessionEnd hooks array empty or invalid');
-  }
-} else {
-  fail('SessionEnd hooks not defined');
-}
-
-// Test 7: Hook commands are executable
-
-const hookScripts = [
-  { name: 'pattern-extractor.js', path: path.join(SCRIPTS_DIR, 'learning/pattern-extractor.js') },
-  { name: 'memory-sync.js', path: path.join(SCRIPTS_DIR, 'learning/memory-sync.js') }
+// Hooks retired from the template. An install made before must lose them on /mais_start.
+const RETIRED_COMMANDS = [
+  'node .claude/core/scripts/learning/pattern-extractor.js --from-session',
+  'node .claude/core/scripts/memory/incremental-updater.js compact'
 ];
+const OLD_SUBAGENT_PROMPT = 'MAIS+ Subagent Init:\n1. Read: .claude/rules/rules.md\n2. Read: .claude/CLAUDE.md\n3. Read: .claude/Memory/agentMemory.json\n7. Proceed.';
+const OLD_TASK_PROMPT = 'Task done. Save learnings to memory if significant. `.claude/Memory`';
 
-for (const script of hookScripts) {
-  if (fs.existsSync(script.path)) {
-    try {
-      // Test with --help or minimal flag to check it runs
-      execSync(`node "${script.path}" --verbose 2>&1`, {
-        encoding: 'utf8',
-        timeout: 5000,
-        cwd: path.dirname(script.path)
-      });
-      pass(`${script.name} is executable`);
-    } catch (e) {
-      // Non-zero exit is OK if script runs
-      if (e.stdout !== undefined) {
-        pass(`${script.name} is executable (runs with exit code ${e.status || 0})`);
-      } else {
-        fail(`${script.name} failed to execute: ${e.message}`);
+let passed = 0;
+let failed = 0;
+
+function assert(condition, message) {
+  if (condition) {
+    passed += 1;
+    process.stdout.write(`[PASS] ${message}\n`);
+  } else {
+    failed += 1;
+    process.stdout.write(`[FAIL] ${message}\n`);
+  }
+}
+
+function listCommands(hooks) {
+  const commands = [];
+  for (const blocks of Object.values(hooks || {})) {
+    for (const block of (blocks || [])) {
+      for (const entry of (block.hooks || [])) {
+        if (entry.type === 'command') commands.push(entry.command);
       }
     }
-  } else {
-    fail(`${script.name} not found at expected path`);
+  }
+  return commands;
+}
+
+function listPrompts(hooks) {
+  const prompts = [];
+  for (const blocks of Object.values(hooks || {})) {
+    for (const block of (blocks || [])) {
+      for (const entry of (block.hooks || [])) {
+        if (entry.type === 'prompt') prompts.push(entry.prompt);
+      }
+    }
+  }
+  return prompts;
+}
+
+// ---------------------------------------------------------------------------
+// The template: every hook script exists, no retired hook
+// ---------------------------------------------------------------------------
+
+const template = JSON.parse(fs.readFileSync(TEMPLATE_PATH, 'utf8'));
+const templateCommands = listCommands(template.hooks);
+assert(templateCommands.length > 0, 'the settings template declares command hooks');
+
+const missingScripts = templateCommands
+  .map((command) => command.match(HOOK_SCRIPT_PATTERN))
+  .filter(Boolean)
+  .map((match) => match[1])
+  .filter((scriptPath) => !fs.existsSync(path.join(PROJECT_ROOT, scriptPath)));
+assert(missingScripts.length === 0, `every hook script in the template exists (missing: ${missingScripts.join(', ') || 'none'})`);
+
+const retiredInTemplate = templateCommands.filter((command) => RETIRED_COMMANDS.includes(command));
+assert(retiredInTemplate.length === 0, 'the template installs no retired hook');
+assert(template.hooks.PreCompact === undefined, 'the template has no PreCompact hook');
+assert(templateCommands.some((command) => command.includes('notification-hook.js subagent-stop')), 'SubagentStop still records finished subagents');
+
+// ---------------------------------------------------------------------------
+// /mais_start removes retired hooks from an existing install
+// ---------------------------------------------------------------------------
+
+const { applyTo, pruneRetiredHooks } = require(CHECKER_PATH);
+
+{
+  const userHook = { type: 'command', command: 'node scripts/my-own-hook.js' };
+  const oldHooks = {
+    SubagentStart: [{ matcher: '', hooks: [{ type: 'prompt', prompt: OLD_SUBAGENT_PROMPT }] }],
+    TaskCompleted: [{ matcher: '', hooks: [{ type: 'prompt', prompt: OLD_TASK_PROMPT }, userHook] }],
+    PreCompact: [{ matcher: '', hooks: [{ type: 'command', command: RETIRED_COMMANDS[0] }] }],
+    SessionEnd: [{ matcher: '', hooks: [{ type: 'command', command: RETIRED_COMMANDS[1] }, { type: 'command', command: 'node .claude/core/scripts/context/tfidf-search.js --index' }] }]
+  };
+  const result = pruneRetiredHooks(oldHooks, PROJECT_ROOT);
+  assert(result.removed.length === 4, 'pruning removes the two old prompts and the two retired scripts');
+  assert(result.hooks.PreCompact === undefined && result.hooks.SubagentStart === undefined, 'an event left empty is dropped');
+  assert(listCommands(result.hooks).includes(userHook.command), 'a hook the user wrote is kept');
+  assert(listCommands(result.hooks).includes('node .claude/core/scripts/context/tfidf-search.js --index'), 'a framework hook whose script exists is kept');
+}
+
+{
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-hooks-'));
+  try {
+    const claudeDir = path.join(root, '.claude');
+    fs.mkdirSync(claudeDir, { recursive: true });
+    fs.copyFileSync(TEMPLATE_PATH, path.join(claudeDir, 'settings.template.json'));
+    const local = JSON.parse(JSON.stringify(template));
+    local.hooks.PreCompact = [{ matcher: '', hooks: [{ type: 'command', command: RETIRED_COMMANDS[0] }] }];
+    local.hooks.SubagentStart = [{ matcher: '', hooks: [{ type: 'prompt', prompt: OLD_SUBAGENT_PROMPT }] }];
+    fs.writeFileSync(path.join(claudeDir, 'settings.local.json'), JSON.stringify(local, null, 2));
+
+    const instance = { warnings: [], errors: [], results: { checks: { passed: [] } }, log() {} };
+    applyTo(instance, { CLAUDE_DIR: claudeDir, PROJECT_ROOT: root });
+    instance.reconcileHooks();
+
+    const reconciled = JSON.parse(fs.readFileSync(path.join(claudeDir, 'settings.local.json'), 'utf8'));
+    const commands = listCommands(reconciled.hooks);
+    const prompts = listPrompts(reconciled.hooks);
+    // The temporary root holds no scripts, so every framework hook is pruned and then
+    // re-added from the template. Retired hooks are not in the template: they stay out.
+    assert(!commands.includes(RETIRED_COMMANDS[0]), 'reconcileHooks removes the retired PreCompact hook from settings.local.json');
+    assert(prompts.length === 0, 'reconcileHooks removes the old SubagentStart prompt');
+    assert(instance.errors.length === 0, 'reconcileHooks reports no error');
+    assert(commands.includes('node .claude/core/scripts/notifications/notification-hook.js subagent-stop'), 'reconcileHooks keeps the template hooks');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
   }
 }
 
-// Test 8: Post-execution hook (mais_executor integration)
-
-const executorPath = path.join(PROJECT_ROOT, '.claude/skills/mais_executor/SKILL.md');
-if (fs.existsSync(executorPath)) {
-  const executorContent = fs.readFileSync(executorPath, 'utf8');
-
-  if (executorContent.includes('.claude/hooks/post-execution.js')) {
-    pass('Post-execution hook referenced in mais_executor');
-  } else {
-    fail('Post-execution hook not referenced in mais_executor');
-  }
-
-  // The session file the skill asks for must carry what the hook reads
-  const sessionFields = ['session_id', 'errors_encountered', 'corrections_applied'];
-  const missingFields = sessionFields.filter((field) => !executorContent.includes(field));
-  if (missingFields.length === 0) {
-    pass('Executor names the session fields the hook reads');
-  } else {
-    fail(`Executor omits session fields: ${missingFields.join(', ')}`);
-  }
-} else {
-  fail('mais_executor skill not found');
-}
-
-// Test 10: Post-execution hook script
-
-const postExecPath = path.join(PROJECT_ROOT, '.claude/hooks/post-execution.js');
-if (fs.existsSync(postExecPath)) {
-  pass('post-execution.js exists');
-
-  const content = fs.readFileSync(postExecPath, 'utf8');
-
-  // Check for main function
-  if (content.includes('async function postExecution') || content.includes('function postExecution')) {
-    pass('postExecution function defined');
-  } else {
-    fail('postExecution function missing');
-  }
-
-  // Check for required exports
-  if (content.includes('module.exports')) {
-    pass('Module exports present');
-  } else {
-    fail('Module exports missing');
-  }
-
-  // Check for CLI support
-  if (content.includes('require.main === module')) {
-    pass('CLI support present');
-  } else {
-    warn('CLI support missing');
-  }
-
-  // Check for --test flag
-  if (content.includes('--test')) {
-    pass('--test flag for testing');
-  } else {
-    warn('--test flag may be missing');
-  }
-} else {
-  fail('post-execution.js not found');
-}
-
-// Summary
-
-
-
-
-
-
-
-
-// In CI, if only skips occurred (no settings file), that's OK
-// In local, all tests should pass
-if (failed === 0) {
-  if (skipped > 0 && isCI) {
-
-  } else {
-
-  }
-  process.exit(0);
-} else {
-
-  process.exit(1);
-}
+process.stdout.write(`\nSummary: passed=${passed} failed=${failed}\n`);
+process.exit(failed === 0 ? 0 : 1);

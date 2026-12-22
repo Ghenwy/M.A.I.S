@@ -15,7 +15,9 @@
     { "id": "pagination-limit", "run": ["node", ".rsi-checks/pagination.check.js"], "weight": 2 },
     { "id": "query-timeout", "run": ["node", ".rsi-checks/timeout.check.js"], "weight": 1 },
     { "id": "error-reaches-caller", "run": ["node", ".rsi-checks/error-propagates.check.js"], "weight": 2 },
-    { "id": "rejects-bad-user-id", "run": ["node", ".rsi-checks/rejects-bad-id.check.js"], "weight": 1 }
+    { "id": "rejects-bad-user-id", "run": ["node", ".rsi-checks/rejects-bad-id.check.js"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }

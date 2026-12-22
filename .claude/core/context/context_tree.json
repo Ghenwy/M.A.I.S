@@ -8,7 +8,7 @@
     "file": ".claude/CLAUDE.md",
     "start_line": 1,
     "end_line": 191,
-    "summary": "Primary entry point. 10 agents, 33 skills, 3 commands. Framework overview, MCP, memory, test framework (74 suites), shared utilities (43). Navigate here first for any MAIS+ question.",
+    "summary": "Primary entry point. 10 agents, 32 skills, 3 commands. Framework overview, MCP, memory, test framework (runner.js), shared utilities. Navigate here first for any MAIS+ question.",
     "children": [
       {
         "node_id": "RULES",
@@ -90,7 +90,7 @@
         "file": ".claude/core/CLAUDE.md",
         "start_line": 1,
         "end_line": 100,
-        "summary": "CleanCode rules (26 profiles), scripts, scope matrix, test framework (74 suites), playbooks, shared utilities (43).",
+        "summary": "CleanCode rules (26 profiles), scripts, scope matrix, test framework (runner.js), playbooks, shared utilities.",
         "children": [
           {
             "node_id": "CORE-PLAYBOOK-GH",
@@ -160,11 +160,11 @@
       },
       {
         "node_id": "SKILLS",
-        "title": "Skills (33)",
+        "title": "Skills (32)",
         "file": ".claude/skills/CLAUDE.md",
         "start_line": 1,
         "end_line": 48,
-        "summary": "33 skills grouped by use. Navigate here for /skill-name invocation.",
+        "summary": "32 skills grouped by use. Navigate here for /skill-name invocation.",
         "children": [
           {
             "node_id": "SKILLS-INDEX",
@@ -172,7 +172,7 @@
             "file": ".claude/core/index/skills.json",
             "start_line": 1,
             "end_line": null,
-            "summary": "JSON index with 33 skills: name, description, argument hint, model-invocable flag, invocation.",
+            "summary": "JSON index with 32 skills: name, description, argument hint, model-invocable flag, invocation.",
             "children": []
           }
         ]

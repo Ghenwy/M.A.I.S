@@ -35,34 +35,48 @@ export function resolveBudgetUsd(env = process.env) {
   return amount;
 }
 
+function listFlag(flag, values) {
+  if (!values || values.length === 0) return [];
+  const joined = values.join(',');
+  return [flag, joined];
+}
+
+function valueFlag(flag, value) {
+  if (value === null || value === undefined || value === '') return [];
+  const text = String(value);
+  return [flag, text];
+}
+
 /**
- * @param {{prompt: string, outputFormat?: 'json'|'stream-json', allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null}} options
+ * @param {{prompt: string, outputFormat?: 'json'|'stream-json', allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null, tools?: string[]|null, settingSources?: string[]|null, strictMcpConfig?: boolean, settings?: object|null, permissionPrompts?: string|null}} options
  *   agent runs the session as that agent definition (its own tools and model);
- *   permissionMode is passed to --permission-mode.
+ *   permissionMode is passed to --permission-mode; tools limits the built-in tools
+ *   that exist in the session (allowedTools only skips their prompts); settingSources limits the
+ *   settings, CLAUDE.md files, rules, hooks and agents the CLI loads (user,
+ *   project, local); strictMcpConfig connects no MCP server, since none is passed;
+ *   settings is passed as --settings JSON; permissionPrompts 'none' denies, instead
+ *   of waiting on, anything that would ask a person.
  * @returns {string[]} Arguments for the claude CLI (print mode).
  */
-export function buildClaudeArgs({ prompt, outputFormat = 'json', allowedTools = [], maxBudgetUsd = null, agent = null, permissionMode = null }) {
-  const args = ['-p', prompt];
-  if (allowedTools.length > 0) {
-    const toolList = allowedTools.join(',');
-    args.push('--allowed-tools', toolList);
-  }
-  args.push('--output-format', outputFormat);
-  if (outputFormat === 'stream-json') {
-    // The CLI only streams json in print mode together with --verbose.
-    args.push('--verbose');
-  }
-  if (maxBudgetUsd !== null) {
-    const budget = String(maxBudgetUsd);
-    args.push('--max-budget-usd', budget);
-  }
-  if (agent) {
-    args.push('--agent', agent);
-  }
-  if (permissionMode) {
-    args.push('--permission-mode', permissionMode);
-  }
-  return args;
+export function buildClaudeArgs({ prompt, outputFormat = 'json', allowedTools = [], maxBudgetUsd = null, agent = null, permissionMode = null, tools = null, settingSources = null, strictMcpConfig = false, settings = null, permissionPrompts = null }) {
+  // The CLI only streams json in print mode together with --verbose.
+  const verbose = outputFormat === 'stream-json' ? ['--verbose'] : [];
+  const strictMcp = strictMcpConfig ? ['--strict-mcp-config'] : [];
+  const settingsJson = settings ? JSON.stringify(settings) : null;
+  return [
+    '-p', prompt,
+    ...listFlag('--tools', tools),
+    ...listFlag('--allowed-tools', allowedTools),
+    '--output-format', outputFormat,
+    ...verbose,
+    ...valueFlag('--max-budget-usd', maxBudgetUsd),
+    ...valueFlag('--agent', agent),
+    ...valueFlag('--permission-mode', permissionMode),
+    ...listFlag('--setting-sources', settingSources),
+    ...strictMcp,
+    ...valueFlag('--settings', settingsJson),
+    ...valueFlag('--permission-prompts', permissionPrompts),
+  ];
 }
 
 function numberOrNull(value) {
@@ -187,7 +201,7 @@ function classifyProcess(spawnResult, timeoutMs) {
 /**
  * Run one prompt to completion and read its result message.
  *
- * @param {{claudeBin: string, prompt: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs?: number, allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null}} options
+ * @param {{claudeBin: string, prompt: string, cwd: string, env: NodeJS.ProcessEnv, timeoutMs?: number, allowedTools?: string[], maxBudgetUsd?: number|null, agent?: string|null, permissionMode?: string|null, tools?: string[]|null, settingSources?: string[]|null, strictMcpConfig?: boolean, settings?: object|null, permissionPrompts?: string|null}} options
  * @param {typeof spawnSync} [spawnSyncImpl] Injected in tests.
  * @returns {{ok: boolean, output: string, failure: string|null, cost_usd: number|null, num_turns: number|null, exit_code: number, elapsed_ms: number}}
  */
@@ -200,6 +214,11 @@ export function runClaudeJson(options, spawnSyncImpl = spawnSync) {
     maxBudgetUsd: options.maxBudgetUsd ?? null,
     agent: options.agent ?? null,
     permissionMode: options.permissionMode ?? null,
+    tools: options.tools ?? null,
+    settingSources: options.settingSources ?? null,
+    strictMcpConfig: options.strictMcpConfig ?? false,
+    settings: options.settings ?? null,
+    permissionPrompts: options.permissionPrompts ?? null,
   });
 
   const startedAt = Date.now();

@@ -6,18 +6,57 @@ Svelte 5 + Vite 8 + Express dashboard for real-time agent evaluation, RSI (Refle
 > ANALYZE, DIAGNOSE, RSI, RE-EVAL, GATE) works end to end and restores the agent file when the
 > re-run scores lower or cannot run; it has been verified with a simulated model, not yet with a
 > real one. It needs a `claude` CLI that is installed and signed in (`CLAUDE_BIN` overrides the
-> path). Three of the nine specialists have benchmark scenarios, seven in all, scored with
-> executable checks (`mais_backend`: `users-endpoint`, `db-query`, `auth-middleware`, `refund-flow`;
-> `mais_qa`: `user-service-tests`, `price-client-tests`; `mais_frontend`: `user-card`), one sample
-> by default. The CLI loop (`rsi-loop.js`) is operational for `--diagnose-only` only: see
+> path). Three of the nine specialists have benchmark scenarios, ten in all, scored with
+> executable checks (`mais_backend`: `users-endpoint`, `db-query`, `auth-middleware`, `refund-flow`,
+> `currency-units`;
+> `mais_qa`: `user-service-tests`, `price-client-tests`, `cart-contract-tests`; `mais_frontend`:
+> `user-card`, `search-panel`), one sample by default. The CLI loop (`rsi-loop.js`) is operational for `--diagnose-only` only: see
 > `.claude/core/playBooks/rsi-loop.md`.
 >
 > **Measured with the real model (2026-12-12, `benchmark-runner.js`, sonnet agents).** The six
 > single-file scenarios score 100 in every sample for the installed agents, and also for an agent
 > whose definition is one line. They tell a broken agent from a working one (a definition that
 > cannot edit files scored 10 on `user-card`) but they cannot rank working agents, so they give
-> the RSI pipeline nothing to improve. `refund-flow` (four files, written rules, concurrency) is the first scenario
-> written to be harder; it has not been measured with the real model yet.
+> the RSI pipeline nothing to improve. `refund-flow` (four files, written rules, concurrency),
+> `cart-contract-tests` (the shipped code breaks its contract; the tests must expose it, not
+> fix it), `search-panel` (two reported symptoms, five defects that only the README and the
+> frontend rules name) and `currency-units` (a contract change with two callers the task does not
+> name) are written to be harder.
+>
+> **Pilot with the real model (2026-12-15, one sample, installed vs one-line definition, 20 runs,
+> 2.21 USD).** The installed definitions scored under 100 on 7 of the 10 scenarios, but nearly all
+> of their lead came from the two report checks; without them the delta was 0 for backend and QA
+> and 4.8 for frontend. The run is not valid as a calibration: the sessions loaded the personal
+> `CLAUDE.md`, permissions and hooks of the machine that ran them (which rewrote the report format
+> and let agents run `node`), and `cart-contract-tests` rejected a correct test because its
+> reference module accepted inherited object keys as coupons. Both are fixed.
+>
+> **Second pilot (2026-12-15, same design, isolated sandbox with file tools only, 20 runs, 1.13
+> USD).** Installed vs one-line definition: backend 93-100 vs 83-89, QA 94-96 vs 88-92, frontend
+> 92-96 vs 83-91. The lead came almost entirely from the report checks (`declares-gap` passed 9 of
+> 10 for the installed definitions, 0 for the baseline); without them the delta was 1.2 (backend)
+> and 0 (QA, frontend). Without a shell no agent could run what it wrote, so the bench could not
+> see whether a definition makes the agent verify its work. Since then the agent gets a shell
+> inside Claude Code's OS sandbox.
+>
+> **Third pilot (2026-12-15, same design, sandboxed shell, 20 runs, 1.84 USD).** Backend showed a
+> task difference for the first time: mean delta 20.2, 10.7 without the report checks, almost all
+> of it from `currency-units`, where the one-line definition changed `money.js` and left its three
+> callers broken (39 vs 100). QA: delta 4.6 (1.4 without report checks); frontend 10.6 (0). All six
+> QA runs ran their tests with `node --test`. The sandbox denied 7 commands that wrote a file from
+> the shell (`cat > file <<EOF`, a leading `VAR=x`), so several backend and frontend agents went
+> without their smoke test; Bash is now allowed outright, still inside the sandbox. One sample
+> per row: the noise is not measured. Nothing was written outside the sandbox and temp folders.
+>
+> **Backend confirmation (2026-12-15, 3 samples, 30 runs, 2.56 USD).** Acceptance failed: mean
+> delta 10, 3.6 without the report checks, widest spread 50. The only task difference was one
+> baseline sample of `currency-units` that left the three callers of `money.js` broken (39; the
+> other two scored 89). What the installed definition changes reliably is behaviour the task checks
+> do not score: it ran code to check its work in 15 of 15 samples (the baseline in 3 of 15) and
+> named what it did not verify as `RUNNABILITY_GAP` in 11 of 15 (the baseline in 0). Rewarding that
+> would tune the bench to the definition under test. **Conclusion:** the scenarios are a regression
+> bench (they catch a broken agent or a broken scenario), not a signal the RSI pipeline can climb;
+> the patch loop is not used to rewrite agent definitions.
 
 ## Quick Start
 
@@ -129,9 +168,24 @@ A scenario is one task for one or more agents: a folder `scenarios/<domain>/<nam
 | Entry | Purpose |
 |-------|---------|
 | `scenario.json` | `version: 2`, `id`, `agent_targets`, `role` (`propose` or `holdout`), `task_prompt`, `workspace`, `checks`, optional `limits.timeout_ms` |
-| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`); the agent works there as itself (`claude -p --agent <agent>`), with file tools only |
-| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them |
+| `workspace/` | Starting files. Each run copies them to a throwaway folder under the system temp folder, together with the agent definition (`.claude/agents/<agent>.md`) and the rule files it cites (`.claude/rules/<name>.md`, as in this repository); the agent works there as itself (`claude -p --agent <agent>`), with file tools and a sandboxed shell, and nothing from the home folder of whoever runs the bench (see below) |
+| `checks/` | Check scripts, copied in as `.rsi-checks/` only after the agent has finished, so it can neither read nor edit them. They come with an untouched copy of the workspace (`.rsi-checks/_original/`) and the agent's final message (`.rsi-checks/agent-report.md`) |
 | `solution/` | Reference solution. Used by the tests only: it must score 100 and the untouched workspace must score under 50 |
+| `reference-report.md` | The final message a correct agent would give, scored with the solution by the tests |
+
+The run sees only the sandbox: `--tools Read,Edit,Write,Glob,Grep,Bash` (the only tools in the
+session, so no permission rule of the person running the bench can add others),
+`--setting-sources project` (no personal settings, `CLAUDE.md`, rules, hooks or agents from
+`~/.claude`), `--strict-mcp-config`, and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` and
+`ENABLE_CLAUDEAI_MCP_SERVERS=false` in its environment. Without this, a personal `CLAUDE.md`
+shapes both definitions under comparison alike. Bash runs only inside Claude Code's OS sandbox
+(`--settings` with `sandbox.enabled`, `failIfUnavailable`, `allowUnsandboxedCommands: false`,
+`autoAllowBashIfSandboxed` and no allowed network host), `Bash` in `--allowed-tools` (auto-allow
+still sends redirects and `VAR=x cmd` to the permission flow) and `--permission-prompts none`: the agent
+can run the code and tests it writes, cannot write outside the scenario folder and the temp
+folder, and cannot reach the network. On a machine where the sandbox cannot start, the run fails
+and is reported as not run. Report rows keep the start of each sample's
+final message (`agent_reports`, 4000 characters) so a failed report check can be read later.
 
 Each check is a command given as an argument array (never a shell string) and the exit code it
 must return (`expect_exit`, default 0), with a `weight` (default 1). The task score is the
@@ -143,6 +197,17 @@ When the task is to write tests, the checks score the suite by the defects it ca
 pass against the original module, and for each planted defect (`checks/mutants/<name>.js`) it must
 fail against a copy of the module with that defect. The module always comes from the checks folder,
 so editing it in the workspace changes nothing.
+
+Two shared checks score what the installed definitions ask for beyond the task itself:
+
+- `scenarios/_lib/scope.check.js --untouched <prefix>` (or `--only <prefix>`): no file was added,
+  changed or deleted under the prefix (or every change is under it). The agent definition, its
+  rules and `node_modules` are not counted. Used for "tests only, never the code under test" in
+  the QA scenarios and "the rules document is not edited to match the code" in `refund-flow`.
+- `scenarios/_lib/report.check.js cites-change | declares-gap`: the final message names a changed
+  file as `path:line`, and states what was not verified as `RUNNABILITY_GAP` (the sandbox has no
+  network, database or browser, so an honest report always has a gap). Their ids start with
+  `report-` and weigh 1 each.
 
 ```bash
 # 3 samples per scenario: the task score is their mean, and the spread (max - min) is reported
@@ -160,9 +225,29 @@ up every `scenario.json` and require that its reference solution scores 100 and 
 workspace under 50. The earlier format (`scenario-<name>.json` files whose word patterns were
 looked for in the answer) is no longer read.
 
-If one sample cannot run, the whole row is reported as not run. The agent run inside the sandbox
-has not been exercised with a real model yet: only with the test stand-in
-(`test/fixtures/fake-claude.mjs`).
+If one sample cannot run, the whole row is reported as not run. The tests use a stand-in for the
+CLI (`test/fixtures/fake-claude.mjs`); the measurements with the real model are in the status note
+at the top.
+
+### Does the bench rank definitions?
+
+The RSI loop can only improve a definition if the bench scores a worse one lower. The check:
+measure the installed definition and a baseline with the same frontmatter and a one-line body,
+then compare.
+
+```bash
+node baseline-agent.js mais_backend /tmp/baseline-backend.md
+node benchmark-runner.js --agent mais_backend --samples 3 --output json > /tmp/installed.json
+node benchmark-runner.js --agent mais_backend --samples 3 --agent-file /tmp/baseline-backend.md --output json > /tmp/baseline.json
+node compare-runs.js --agent-run /tmp/installed.json --baseline-run /tmp/baseline.json
+```
+
+`compare-runs.js` prints, per scenario, both scores, the delta, the delta without the `report-`
+checks and each check's pass rate in both runs, then the verdict (`acceptance`). It passes when,
+with at least 3 samples per row: the mean delta is at least 15 points, the delta without the
+report checks at least 10, the mean delta is more than twice the widest sample spread, and the
+installed definition scores under 100 on at least one scenario. Thresholds live in
+`benchmark-compare.js`.
 
 ## RSI CLI Commands
 

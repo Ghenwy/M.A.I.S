@@ -181,6 +181,41 @@ describe('scoreEntries', function () {
   });
 });
 
+describe('scoreEntries sections', function () {
+  const entries = [
+    {
+      path: '.claude/core/scripts/changelog/generate.js',
+      summary: 'Builds the git activity report for the framework',
+      importance: 'high',
+      lines: { start: 1, end: 492 },
+      sections: [
+        { name: 'parseCommits', lines: { start: 40, end: 120 }, summary: 'Reads git log output into commit records' },
+        { name: 'main', lines: { start: 400, end: 492 }, summary: 'CLI entry point and flag parsing' }
+      ]
+    }
+  ];
+
+  it('should find an entry whose only match is a section', function () {
+    const result = scoreEntries(entries, ['flag'], 'changelog');
+    assert.equal(result.length, 1);
+    assert.equal(result[0]._score, 1);
+  });
+
+  it('should point the finding at the best matching section', function () {
+    const result = scoreEntries(entries, ['git', 'commit', 'records'], 'changelog');
+    const finding = mapFinding(result[0]);
+    assert.equal(finding.section, 'parseCommits');
+    assert.deepEqual(finding.lines, { start: 40, end: 120 });
+  });
+
+  it('should keep the entry lines and no section when no section matches', function () {
+    const result = scoreEntries(entries, ['activity'], 'changelog');
+    const finding = mapFinding(result[0]);
+    assert.equal(finding.section, undefined);
+    assert.deepEqual(finding.lines, { start: 1, end: 492 });
+  });
+});
+
 // ─── mapFinding ───────────────────────────────────────────────────────────────
 
 describe('mapFinding', function () {

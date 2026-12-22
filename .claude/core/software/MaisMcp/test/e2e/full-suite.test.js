@@ -9,6 +9,8 @@
 const { describe, it, before, after, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const { spawn } = require('child_process');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const SERVER_PATH = path.join(__dirname, '..', '..', 'src', 'server', 'server.js');
@@ -28,9 +30,11 @@ const SIGTERM_TIMEOUT_MS = 5000;
  *
  * @returns {import('child_process').ChildProcess}
  */
-function spawnServer() {
+function spawnServer(extraEnv) {
+  const env = Object.assign({}, process.env, extraEnv || {});
   return spawn('node', [SERVER_PATH], {
-    stdio: ['pipe', 'pipe', 'ignore']
+    stdio: ['pipe', 'pipe', 'ignore'],
+    env
   });
 }
 
@@ -268,25 +272,31 @@ describe('mais_memory_write', function () {
     child = null;
   });
 
-  it('should write a framework entry and return an entry_id', async function () {
-    // Arrange
-    child = spawnServer();
+  it('should write a framework lesson and return its K- entry_id', async function () {
+    // Arrange: a temporary framework root, so the test never writes the real memory
+    const frameworkRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-mcp-e2e-'));
+    child = spawnServer({ FRAMEWORK_ROOT: frameworkRoot });
     await initializeServer(child);
 
-    // Act
-    const callMsg = buildToolCall(2, 'mais_memory_write', {
-      tier: 'framework',
-      content: 'Sprint 5 DoD E2E verification entry -- rate limiting and shutdown tested.'
-    });
-    const response = await sendMessage(child, callMsg);
+    try {
+      // Act
+      const callMsg = buildToolCall(2, 'mais_memory_write', {
+        tier: 'framework',
+        trigger: 'shutting down the MCP server',
+        content: 'Drain in-flight requests before exiting on SIGTERM.'
+      });
+      const response = await sendMessage(child, callMsg);
 
-    // Assert
-    assertEnvelope(response, 2);
-    const payload = assertToolSuccess(response);
-    assert.ok(
-      typeof payload.entry_id === 'string' || typeof payload.id === 'string',
-      'payload must have entry_id or id. Got: ' + JSON.stringify(payload)
-    );
+      // Assert
+      assertEnvelope(response, 2);
+      const payload = assertToolSuccess(response);
+      assert.equal(payload.status, 'written', 'payload: ' + JSON.stringify(payload));
+      assert.match(payload.entry_id, /^K-\d{6}$/);
+      const stored = fs.readFileSync(path.join(frameworkRoot, '.claude', 'Memory', 'frameworkMemory.json'), 'utf8');
+      assert.ok(stored.includes('Drain in-flight requests before exiting on SIGTERM.'), 'the rule is stored');
+    } finally {
+      fs.rmSync(frameworkRoot, { recursive: true, force: true });
+    }
   });
 
   it('should return an error when tier is an invalid value', async function () {

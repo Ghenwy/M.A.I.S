@@ -45,4 +45,4 @@ MANDATORY FORMAT for skill invocation result:
 ```
 
 ---
-*MAIS+ Framework | Slash Command Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Slash Command Rules | Verified: 2026-12-14*

@@ -188,6 +188,28 @@ if (fs.existsSync(ANALYZER_PATH)) {
 }
 
 // -------------------------------------------------------
+// TEST: on this repo the CLAUDE.md score never counts more valid files than expected
+// -------------------------------------------------------
+{
+  const fakeChecker = {
+    warnings: [],
+    errors: [],
+    results: { checks: { passed: [], failed: [] } },
+    log() { return undefined; }
+  };
+  const claudeDir = path.join(PROJECT_ROOT, '.claude');
+  require(CHECKER_PATH).applyTo(fakeChecker, { CLAUDE_DIR: claudeDir, PROJECT_ROOT });
+  fakeChecker.checkCascadeCLAUDEFiles();
+  const mdScore = fakeChecker._cascadeClaudeMdScore;
+  const withinTotal = mdScore.valid <= mdScore.total && mdScore.found <= mdScore.total;
+  if (withinTotal) {
+    pass(`CLAUDE.md score stays within its total (${mdScore.valid}/${mdScore.total})`);
+  } else {
+    fail(`CLAUDE.md score over its total: ${JSON.stringify(mdScore)} (health could exceed 100)`);
+  }
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 process.exit(0);

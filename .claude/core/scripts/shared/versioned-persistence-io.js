@@ -392,7 +392,6 @@ function scanForDirectIssue89Writes(projectRoot) {
     'agentMemory\\.json',
     'frameworkMemory\\.json',
     'maisMemory\\.json',
-    'executor_memory\\.json',
     'history\\.jsonl',
     'rsi-history\\.json',
     'eval-[a-z-]+\\.json',

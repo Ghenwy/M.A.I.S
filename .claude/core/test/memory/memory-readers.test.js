@@ -18,7 +18,6 @@ const { execFileSync } = require('child_process');
 const SCRIPTS_DIR = path.resolve(__dirname, '../../scripts');
 const SEARCH_CLI = path.join(SCRIPTS_DIR, 'context/tfidf-search.js');
 const CHECK_CLI = path.join(SCRIPTS_DIR, 'preflight/memory-check.js');
-const UPDATER_CLI = path.join(SCRIPTS_DIR, 'memory/incremental-updater.js');
 const memoryUtils = require(path.join(SCRIPTS_DIR, 'operativa/memory-utils'));
 const memoryWriters = require(path.join(SCRIPTS_DIR, 'operativa/memory-writers'));
 const normalizers = require(path.join(SCRIPTS_DIR, 'shared/memory-normalizers'));
@@ -116,7 +115,7 @@ function longDetails(label) {
       'positive',
       'Decision: always run the narwhalsync step first because later steps read its output in this project.',
       'starting a sync',
-      'Run it first',
+      'Run the sync step first',
       {},
       'technical'
     );
@@ -133,7 +132,7 @@ function longDetails(label) {
   const root = makeRoot();
   try {
     seedOtherTiers(root);
-    memoryWriters.writeMaisMemory(root, 'negative', longDetails('skipping the pangolinstep check'), 'old index', 'rebuild it', {}, 'technical');
+    memoryWriters.writeMaisMemory(root, 'negative', longDetails('skipping the pangolinstep check'), 'old index', 'rebuild the stale index', {}, 'technical');
     const indexPath = path.join(root, '.claude', 'Framework', 'cache', 'tfidf-index.json');
     fs.mkdirSync(path.dirname(indexPath), { recursive: true });
     const oldIndex = {
@@ -171,16 +170,14 @@ function longDetails(label) {
     const report = JSON.parse(check.stdout);
     assert(report.files['maisMemory.json'].entries === 1, 'memory-check counts maisMemory patterns');
 
-    const delta = { id: 'P-DELTA-001', category: 'positive', pattern: 'Delta pattern', timestamp: '2026-02-01T00:00:00Z' };
-    runCli(root, UPDATER_CLI, ['append', 'mais', JSON.stringify(delta)]);
-    runCli(root, UPDATER_CLI, ['compact', '--force']);
+    const added = memoryWriters.writeMaisMemory(root, 'positive', '', 'writing to an old file', 'migrate the flat arrays into sections', {}, 'technical');
     const rawFile = JSON.parse(fs.readFileSync(path.join(root, MAIS_PATH), 'utf8'));
     const storedBehaviors = rawFile.data ? rawFile.data.behaviors : rawFile.behaviors;
     assert(storedBehaviors.positive === undefined && storedBehaviors.negative === undefined,
-      'incremental updater leaves no flat positive/negative arrays');
+      'the writer leaves no flat positive/negative arrays');
     const patterns = maisPatterns(root);
-    assert(patterns.positive.some((entry) => entry.id === 'P-DELTA-001'), 'incremental updater merges the delta into a section');
-    assert(patterns.negative.some((entry) => entry.id === 'N-LEGACY-777'), 'incremental updater keeps the legacy pattern when it migrates the file');
+    assert(patterns.positive.some((entry) => entry.id === added.pattern_id), 'the writer stores the new pattern in a section');
+    assert(patterns.negative.some((entry) => entry.id === 'N-LEGACY-777'), 'the writer keeps the legacy pattern when it migrates the file');
   } catch (error) {
     assert(false, `legacy reader tests threw: ${error.message}`);
   } finally {
@@ -193,7 +190,7 @@ function longDetails(label) {
   try {
     memoryWriters.writeAgentMemory(root, 'reader-test', 'testing', 'status=ok', '', 'Decision: reader test entry kept long enough to pass the gate because short notes are rejected in this project.');
     memoryWriters.writeFrameworkMemory(root, longDetails('framework entry'), 'reader test', 'count through the normalizers', {});
-    memoryWriters.writeMaisMemory(root, 'positive', longDetails('mais entry'), 'reader test', 'count patterns', {}, 'technical');
+    memoryWriters.writeMaisMemory(root, 'positive', longDetails('mais entry'), 'reader test', 'count the stored patterns', {}, 'technical');
 
     const check = runCli(root, CHECK_CLI, ['--json']);
     const report = JSON.parse(check.stdout);
@@ -215,12 +212,12 @@ function longDetails(label) {
   const root = makeRoot();
   try {
     const limit = memoryUtils.CONFIG.maisMaxPatterns;
-    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('identity pattern'), 'identity', 'keep forever', {}, 'identity');
-    const earlyPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('early technical pattern'), 'early', 'archived first', {}, 'technical');
+    const identity = memoryWriters.writeMaisMemory(root, 'positive', longDetails('identity pattern'), 'identity', 'keep this identity forever', {}, 'identity');
+    const earlyPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('early technical pattern'), 'early', 'this one is archived first', {}, 'technical');
     const total = limit + 1;
     let compactions = 0;
     for (let index = 1; index <= total; index += 1) {
-      const result = memoryWriters.writeMaisMemory(root, 'negative', longDetails(`technical pattern number ${index}`), `trigger-${index}`, `rule-${index}`, {}, 'technical');
+      const result = memoryWriters.writeMaisMemory(root, 'negative', longDetails(`technical pattern number ${index}`), `trigger-${index}`, `technical rule number ${index}`, {}, 'technical');
       if (result.compaction && result.compaction.compacted) compactions += 1;
     }
     assert(compactions === 1, 'maisMemory compacts once when it passes the limit');
@@ -236,15 +233,15 @@ function longDetails(label) {
     const archived = archive.archive.entries;
     assert(archived.length + liveCount === total + 2, 'no pattern is lost between maisMemory and its archive');
     const oldest = archived.find((entry) => entry.trigger === 'trigger-1');
-    assert(Boolean(oldest) && oldest.section === 'technical' && oldest.pattern_type === 'negative' && oldest.decision_rule === 'rule-1',
+    assert(Boolean(oldest) && oldest.section === 'technical' && oldest.pattern_type === 'negative' && oldest.decision_rule === 'technical rule number 1',
       'archived patterns keep their full content and origin');
 
-    const next = memoryWriters.writeMaisMemory(root, 'negative', longDetails('pattern written after compaction'), 'after', 'after', {}, 'technical');
+    const next = memoryWriters.writeMaisMemory(root, 'negative', longDetails('pattern written after compaction'), 'after', 'written after compaction', {}, 'technical');
     const archivedIds = archived.map((entry) => entry.id);
     assert(!archivedIds.includes(next.pattern_id), 'ids issued after compaction do not reuse archived ids');
 
     assert(archivedIds.includes(earlyPositive.pattern_id), 'the only non-protected positive pattern is archived');
-    const nextPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('positive written after its peers were archived'), 'after-positive', 'after', {}, 'technical');
+    const nextPositive = memoryWriters.writeMaisMemory(root, 'positive', longDetails('positive written after its peers were archived'), 'after-positive', 'positive written after compaction', {}, 'technical');
     assert(nextPositive.success === true && !archivedIds.includes(nextPositive.pattern_id),
       'a new id does not reuse an archived id when no live pattern of that type outranks it');
   } catch (error) {
@@ -291,6 +288,83 @@ function longDetails(label) {
       'analyzer treats accented words as whole words');
   } catch (error) {
     assert(false, `session analyzer tests threw: ${error.message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Session analyzer reads real Claude Code sessions
+// ---------------------------------------------------------------------------
+
+{
+  const root = makeRoot();
+  try {
+    const sessionCore = require(path.join(SCRIPTS_DIR, 'operativa/session-core'));
+    const sessionIo = require(path.join(SCRIPTS_DIR, 'operativa/session-io'));
+
+    assert(sessionIo.getProjectSlug('/home/user/m.a.i.s') === '-home-user-m-a-i-s',
+      'project slug is the whole path with every non-alphanumeric character as "-"');
+
+    const projectsDir = path.join(root, 'projects');
+    fs.mkdirSync(path.join(projectsDir, 'C--Work-app'), { recursive: true });
+    fs.mkdirSync(path.join(projectsDir, '-home-user'), { recursive: true });
+    assert(sessionIo.findProjectDir(projectsDir, 'c--Work-app') === path.join(projectsDir, 'C--Work-app'),
+      'project directory matches a drive letter in another case');
+    assert(sessionIo.findProjectDir(projectsDir, '-home-user-other') === null,
+      'a project with a longer path does not fall back to a parent directory');
+
+    const toolTurn = (isError, content) => JSON.stringify({
+      type: 'user',
+      message: { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'toolu_1', is_error: isError, content }] }
+    });
+    const failed = sessionCore.analyzeLine(toolTurn(true, [{ type: 'text', text: 'Error: the build still failing after the retry' }]), 1);
+    assert(failed.some((finding) => finding.type === 'negative'), 'a failed tool call (content as text blocks) is read');
+    const ordinary = sessionCore.analyzeLine(toolTurn(false, 'We decided PostgreSQL. perfecto, muy bien'), 1);
+    assert(ordinary.length === 0, 'ordinary tool output is not read as something the user said');
+
+    const sessionFile = path.join(root, 'abc123.jsonl');
+    const userLine = JSON.stringify({ type: 'user', message: { role: 'user', content: 'perfecto, muy bien' } });
+    fs.writeFileSync(sessionFile, `${userLine}\n`, 'utf8');
+    const outputDir = path.join(root, 'out');
+    fs.mkdirSync(outputDir);
+    const analyzer = path.join(SCRIPTS_DIR, 'operativa/session-analyzer.js');
+    const stdout = execFileSync('node', [analyzer, sessionFile, outputDir], {
+      encoding: 'utf8',
+      env: { ...process.env, FRAMEWORK_ROOT: root }
+    });
+    const payload = JSON.parse(stdout.trim());
+    const expectedPath = path.join(outputDir, 'session-analysis-abc123.json');
+    assert(payload.status === 'ok' && payload.output_path === expectedPath,
+      'analyzer CLI prints one JSON line and writes inside a directory output path');
+    assert(fs.existsSync(expectedPath), 'analysis file exists in the output directory');
+  } catch (error) {
+    assert(false, `session analyzer session tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Archived lessons stay searchable
+// ---------------------------------------------------------------------------
+
+{
+  const root = makeRoot();
+  try {
+    seedOtherTiers(root);
+    const first = memoryWriters.writeFrameworkMemory(root, '', 'quokkaledger migrations', 'run the quokkaledger migration twice', {});
+    for (let index = 1; index <= memoryUtils.CONFIG.maxEntries; index += 1) {
+      memoryWriters.writeFrameworkMemory(root, '', `filler trigger ${index}`, `filler rule number ${index} for compaction`, {});
+    }
+    const live = memoryUtils.loadMemory(root, '.claude/Memory/frameworkMemory.json').knowledge_base.entries;
+    assert(!live.some((entry) => entry.id === first.entry_id), 'the first lesson was moved to the archive');
+
+    const found = runCli(root, SEARCH_CLI, ['quokkaledger', '--type=framework']);
+    assert(found.stdout.includes(first.entry_id), 'search finds a lesson that compaction archived');
+    assert(found.stdout.includes('archived'), 'search marks an archived lesson as archived');
+  } catch (error) {
+    assert(false, `archive search tests threw: ${error.message}`);
+  } finally {
+    removeRoot(root);
   }
 }
 

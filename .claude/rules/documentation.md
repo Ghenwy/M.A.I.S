@@ -43,4 +43,4 @@ description: Documentation rules for language selection, ASCII 7-bit operational
 - No unverified statements. Declare ASSUMPTION[] with impact if unverifiable.
 
 ---
-*MAIS+ Framework | Documentation Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Documentation Rules | Verified: 2026-12-14*

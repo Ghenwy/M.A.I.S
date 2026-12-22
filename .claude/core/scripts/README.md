@@ -10,15 +10,15 @@ Operational JavaScript tools for framework operations. Zero external dependencie
 |----------|---------|-------------|
 | Setup | 2 | Framework init, MCP config |
 | Hardening | 5 | Health, drift, hooks, usage audit, release gate |
-| Operativa | 6 | Memory, session analysis, auto-learn |
+| Operativa | 9 | Memory writer and compaction, session analysis, status line |
 | Changelog | 4 | Git activity report, release notes, commit quality gate |
 | Preflight | 6 | Validation, certificates |
 | Executor | 2 | TUI monitoring |
 | Dashboard | 5 | Web/TUI dashboard, metrics, SSE |
-| Planning | 2 | PRD learning, complexity |
+| Planning | 1 | Complexity analysis |
 | Scope | 1 | Time/QA calculations |
 | Validation | 1 | Gate runner |
-| Learning | 3 | Evidence collection, pattern extraction, memory sync |
+| Learning | 1 | Evidence collection for scope baselines |
 | Metrics | 2 | Self-correction metrics, scheduled reports |
 | Toon | 2 | Token optimization |
 | Build | 1 | Agent indexing |
@@ -147,36 +147,15 @@ node memory-bank-writer.js "mais_back_one" "api/migration" "status:ok,severity:i
 ```bash
 node session-analyzer.js                           # Auto-detect current session
 node session-analyzer.js <session.jsonl>           # Specific session
-node session-analyzer.js <session.jsonl> <output>  # Custom output path
+node session-analyzer.js <session.jsonl> <output>  # Output file or directory
 ```
 
-**Output**: JSON with categorized findings (knowledge, positive, negative) with confidence scores.
+**Output**: one JSON line on stdout (`status`, `output_path`, `stats`); the analysis file holds the
+categorized findings (knowledge, positive, negative) with confidence scores. Auto-detect looks in
+`~/.claude/projects/<slug>/`, where `<slug>` is the project path with every non-alphanumeric
+character as `-`. Tool output is read only when the tool call failed.
 
 **Categories**: architecture, solution, pattern, configuration, approval, error, correction
-
----
-
-### auto-memory-save.js
-**Purpose**: Automatic memory bank writer for SubagentStop hook integration.
-
-**Usage**:
-```bash
-node auto-memory-save.js   # Reads current session, writes to agentMemory
-```
-
-**Output**: Writes to `.claude/Memory/agentMemory.json`. Used by hooks.
-
----
-
-### mais-learn-auto.js
-**Purpose**: Automatic session learning extractor for PreCompact hook. Analyzes current session, filters high-confidence findings (>= 0.8), writes to memory.
-
-**Usage**:
-```bash
-node mais-learn-auto.js   # Auto-detects session, extracts learnings, writes to memory
-```
-
-**Output**: Writes to `frameworkMemory.json` (K-XXXXXX) and `maisMemory.json` (P/N-XXXXXX). Hook: PreCompact.
 
 ---
 
@@ -448,20 +427,6 @@ MAIS_DASHBOARD_PORT=4444 node dashboard-server.js
 
 ## Planning (planning/)
 
-### learning-prd-engine.js
-**Purpose**: Integrates with Memory system to learn from past PRD specs.
-
-**Usage**:
-```bash
-node learning-prd-engine.js --query --stack "react,nodejs" --scope "MVP"
-node learning-prd-engine.js --record --spec "./path/to/spec.json"
-node learning-prd-engine.js --stats
-```
-
-**Output**: JSON with query results or stats.
-
----
-
 ### complexity-analyzer.js
 **Purpose**: Deep analysis of PRD specs for plan generation.
 
@@ -572,93 +537,6 @@ Options:
 node evidence-collector.js           # Show summary
 node evidence-collector.js --report  # Full markdown report
 ```
-
----
-
-## Learning (learning/)
-
-### evidence-collector.js
-**Purpose**: Collects project data from agentMemory and calculates variance adjustments for scope baselines.
-
-**Usage**:
-```bash
-node evidence-collector.js [OPTIONS]
-
-Options:
-  --report     Generate markdown learning report
-  --help, -h   Show help
-```
-
-**Behavior**:
-- If fewer than 10 real projects exist, bootstrap data from `core/scopeMatrix/bootstrap-learning-data.json` is used
-- Generates `learning-data.json` with recommended base hour adjustments
-
-**Output**:
-- Console summary with scope adjustments
-- `.claude/core/scopeMatrix/learning-data.json` with full data
-
-**Example**:
-```bash
-node evidence-collector.js           # Show summary
-node evidence-collector.js --report  # Full markdown report
-```
-
----
-
-### pattern-extractor.js (RESEARCH-06)
-**Purpose**: Extracts error patterns from self-correction sessions for learning.
-
-**Usage**:
-```bash
-node pattern-extractor.js --session <session_file>  # Extract from specific session
-node pattern-extractor.js --all                     # Extract from all session files
-node pattern-extractor.js --from-memory             # Extract from session_history
-node pattern-extractor.js --from-session            # Extract from current Claude session (hooks)
-node pattern-extractor.js --dry-run                 # Preview without writing
-node pattern-extractor.js --verbose                 # Detailed output
-```
-
-**Flags**:
-| Flag | Description |
-|------|-------------|
-| `--session <file>` | Extract from specific session JSON |
-| `--all` | Process all sessions in sessions/ directory |
-| `--from-memory` | Use session_history from executor_memory |
-| `--from-session` | Auto-detect from CLAUDE_SESSION_FILE (for hooks) |
-| `--dry-run` | Preview without writing |
-| `--verbose` | Detailed output |
-
-**Output**: Updates `executor_memory.json` with extracted patterns.
-
-**Hook Integration**: Called in PreCompact hook with `--from-session` flag.
-
----
-
-### memory-sync.js (RESEARCH-06)
-**Purpose**: Syncs executor_memory patterns to maisMemory behavioral patterns.
-
-**Usage**:
-```bash
-node memory-sync.js                 # Sync if 10+ sessions since last sync
-node memory-sync.js --force         # Force sync regardless of session count
-node memory-sync.js --dry-run       # Preview without writing
-node memory-sync.js --auto          # Silent mode for hooks
-node memory-sync.js --verbose       # Detailed output
-```
-
-**Flags**:
-| Flag | Description |
-|------|-------------|
-| `--force` | Sync regardless of threshold |
-| `--dry-run` | Preview without writing |
-| `--auto` | Silent mode (for hooks) |
-| `--verbose` | Detailed output |
-
-**Sync Threshold**: 10 sessions between syncs.
-
-**Output**: Updates `maisMemory.json` with positive/negative patterns.
-
-**Hook Integration**: Called in PreCompact hook with `--auto` flag.
 
 ---
 

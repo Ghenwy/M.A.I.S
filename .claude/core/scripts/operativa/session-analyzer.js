@@ -60,15 +60,21 @@ Usage: node session-analyzer.js [session_jsonl_path] [output_path]
 Arguments:
   session_jsonl_path  Optional: Path to session JSONL file
                       If not provided, auto-detects current session
-  output_path         Optional output path (default: .claude/Framework/temp/agents/)
+  output_path         Optional output file or directory (default: .claude/Framework/temp/agents/)
 
 Auto-Detection:
   1. Uses CLAUDE_SESSION_FILE env var if set
-  2. Searches in ~/.claude/projects/<project-slug>/
+  2. Searches in ~/.claude/projects/<slug>/, where <slug> is the full working
+     directory with every non-alphanumeric character replaced by '-'
+     (/home/user/app -> -home-user-app)
   3. Finds most recent .jsonl file (excludes subagent files)
 
+Output:
+  One JSON line on stdout: {"status":"ok","output_path":"...","stats":{...}}
+  Tool output is read only when the tool call failed (is_error).
+
 Environment:
-  CLAUDE_SESSION_FILE  Path to current session JSONL (auto-set by Claude Code)
+  CLAUDE_SESSION_FILE  Path to a session JSONL (Claude Code does not set it)
   FRAMEWORK_ROOT       Override framework root detection
 
 Examples:
@@ -101,13 +107,14 @@ async function main() {
         if (!jsonlPath) {
             logger.error('ERROR: Could not auto-detect session file.');
             logger.error('       Please provide a path or set CLAUDE_SESSION_FILE');
-            printUsage();
             process.exit(1);
         }
     }
 
     try {
-        await analyzeSession(jsonlPath, outputPath);
+        const result = await analyzeSession(jsonlPath, outputPath);
+        const payload = { status: 'ok', output_path: result.outputPath, stats: result.stats };
+        process.stdout.write(`${JSON.stringify(payload)}\n`);
         process.exit(0);
     } catch (error) {
         logger.error(`ERROR: ${error.message}`);

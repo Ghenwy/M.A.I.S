@@ -64,3 +64,20 @@ node benchmark-runner.js --agent <agente> --samples 3 --output json
 - Solo hay escenarios para algunos agentes (`ls agent-lab/scenarios/`). Sin escenario para el agente, el resultado es `NOT MEASURED`; no lo sustituyas por una nota estimada.
 - Para comparar una version nueva del prompt sin instalarla: `--agent <agente> --agent-file <ruta al .md candidato>`.
 - Da la media y la dispersion de las muestras tal como las imprime el comando.
+
+### Le aporta algo la definicion?
+
+Para saber si el prompt del agente mejora el resultado (y si el banco lo detecta), mide tambien una definicion base con el mismo frontmatter y el cuerpo "Do the task you are given.", y compara las dos ejecuciones:
+
+```bash
+cd agent-lab
+node baseline-agent.js <agente> /tmp/base-<agente>.md
+node benchmark-runner.js --agent <agente> --samples 3 --output json > /tmp/instalado.json
+node benchmark-runner.js --agent <agente> --samples 3 --agent-file /tmp/base-<agente>.md --output json > /tmp/base.json
+node compare-runs.js --agent-run /tmp/instalado.json --baseline-run /tmp/base.json
+```
+
+- Son dos tandas de modelo real: el doble de cuota. Avisa del numero de ejecuciones antes.
+- `compare-runs.js` da por escenario las dos notas, la diferencia y la tasa de paso de cada check, y un veredicto (`acceptance`). Los umbrales estan en `agent-lab/benchmark-compare.js`; detalle en `agent-lab/README.md`.
+- Si el veredicto no pasa, el banco no distingue esa definicion de una vacia: no saques conclusiones de su nota.
+- El sandbox copia las `.claude/rules/*.md` que cite el agente; si cita una que no existe, el runner falla al prepararlo.

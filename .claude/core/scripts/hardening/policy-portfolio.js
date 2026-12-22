@@ -29,11 +29,15 @@ function uniq(values) {
   return [...new Set(values.filter(Boolean))];
 }
 
-function normalizeOwnersByPrefix(registry) {
-  return {
-    ...(registry.owners_by_prefix || {}),
-    ...DEFAULT_OWNERS_BY_PREFIX
-  };
+// The config is the only source of prefixes: prefixes carried over from the
+// previous registry kept owners of agents that no longer exist.
+function normalizeOwnersByPrefix() {
+  return { ...DEFAULT_OWNERS_BY_PREFIX };
+}
+
+function agentExists(agentName) {
+  const agentFile = resolveRepoPath(path.join('.claude', 'agents', `${agentName}.md`));
+  return fs.existsSync(agentFile);
 }
 
 function getOwnerFromPrefixes(filePath, ownersByPrefix) {
@@ -218,11 +222,17 @@ function inferAgeDays(scriptPath) {
   }
 }
 
-function resolvePortfolioOwner(script, registry, existingEntry) {
-  return existingEntry?.owner ||
-    script.owner ||
-    getOwnerFromPrefixes(script.path, registry.owners_by_prefix) ||
-    'unknown_owner';
+// The configured prefix wins over the owner carried in the registry, so a change
+// in DEFAULT_OWNERS_BY_PREFIX reaches existing entries. An owner that is not an
+// agent in .claude/agents/ is reported as unknown_owner instead of kept.
+function resolvePortfolioOwner(script, registry, existingEntry, isKnownAgent = agentExists) {
+  const candidates = [
+    getOwnerFromPrefixes(script.path, registry.owners_by_prefix),
+    existingEntry?.owner,
+    script.owner
+  ];
+  const owner = candidates.find((candidate) => candidate && isKnownAgent(candidate));
+  return owner || 'unknown_owner';
 }
 
 // Tests are recomputed from the tree on every run, never carried over, so a
@@ -260,7 +270,7 @@ function normalizeRegistry() {
   const byPath = new Map(scripts.map((entry) => [entry.path, entry]));
   return {
     raw: registry,
-    owners_by_prefix: normalizeOwnersByPrefix(registry),
+    owners_by_prefix: normalizeOwnersByPrefix(),
     byPath
   };
 }
@@ -357,6 +367,7 @@ module.exports = {
   normalizeRegistry,
   normalizeDeprecations,
   buildPortfolioReferences,
+  resolvePortfolioOwner,
   buildPortfolioPayload,
   deriveDeprecationsLedger
 };

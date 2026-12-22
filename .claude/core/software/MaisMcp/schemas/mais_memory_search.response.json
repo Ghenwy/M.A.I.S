@@ -11,6 +11,7 @@
         "properties": {
           "id": { "type": "string" },
           "type": { "type": "string" },
+          "archived": { "type": "boolean" },
           "score": { "type": "number" },
           "content": { "type": "string" }
         }

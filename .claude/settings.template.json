@@ -140,17 +140,6 @@
         ]
       }
     ],
-    "PreCompact": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/learning/pattern-extractor.js --from-session"
-          }
-        ]
-      }
-    ],
     "Stop": [],
     "SubagentStop": [
       {
@@ -170,10 +159,6 @@
           {
             "type": "command",
             "command": "node .claude/core/scripts/notifications/notification-hook.js session-end"
-          },
-          {
-            "type": "command",
-            "command": "node .claude/core/scripts/memory/incremental-updater.js compact"
           },
           {
             "type": "command",
@@ -298,15 +283,11 @@
       "preflight_escalation": "MR6 - Escalation on preflight skip/fail",
       "toon_sync": "Token optimization - Auto-converts JSON to TOON for LLM context",
       "cascade_v2": "Context retrieval with scenario detection - v2.0",
-      "context_compression": "RESEARCH-04 C1 - Sliding window memory compression",
-      "incremental_memory": "RESEARCH-04 C2 - JSONL delta-based memory updates with auto-compact",
       "tfidf_search": "RESEARCH-04 C3 - Zero-dependency TF-IDF search for memory entries",
       "self_correction_engine": "RESEARCH-06 GAP-007 - SC0-SC9 protocol for automatic error detection and fixing",
       "error_classifier": "RESEARCH-06 GAP-006 - Centralized error taxonomy with 11 types and 4 severity levels",
       "convergence_criteria": "RESEARCH-06 GAP-009 - 8 stop conditions with automatic rollback/escalation",
-      "learning_loop": "RESEARCH-06 GAP-008 - Pattern extraction and promotion to auto-recoverable",
       "correction_metrics": "RESEARCH-06 GAP-010 - 6 metrics with targets and alert thresholds",
-      "precompact_hooks": "RESEARCH-06 - Automatic pattern extraction before context compaction",
       "sessionend_metrics": "RESEARCH-06 - Dashboard and alert generation at session end",
       "prompt_enhancer_v2": "RESEARCH-03 v1.1 - Two-filter intent detection for automatic prompt enhancement",
       "shared_utilities": "v10.3.2 - 29 shared utilities in core/scripts/shared/ eliminating ~1376 lines of duplication"

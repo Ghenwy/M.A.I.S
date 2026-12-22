@@ -4,7 +4,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 
 ## Quick Start
 
-1. **Read**: `.claude/rules/rules.md` + this file + `.claude/Memory/` files
+1. **Read**: `.claude/rules/rules.md` + this file. Memory arrives as a digest at start; search the rest with `mais_memory_search`
 2. **After clone**: Run `/mais_start`
 3. **TOON**: Prefer `.toon` over `.json` when fresh (30-60% token savings)
 4. **Shared Utils**: Use `.claude/core/scripts/shared/` for common operations
@@ -20,7 +20,7 @@ Enterprise autonomous software development framework by MAIS+. IA-first, determi
 | **Core** | `.claude/core/CLAUDE.md` | CleanCode, scripts |
 | **Framework** | `.claude/Framework/CLAUDE.md` | Outputs, inventario |
 | **Memory** | `.claude/Memory/CLAUDE.md` | Three-tier |
-| **Skills** | `.claude/skills/CLAUDE.md` | 33 skills |
+| **Skills** | `.claude/skills/CLAUDE.md` | 32 skills |
 | **Templates** | `.claude/templates/CLAUDE.md` | Schemas, prompts, shared |
 | **Rules** | `.claude/rules/rules.md` | Base rules (CRITICAL) |
 
@@ -97,9 +97,9 @@ The development pipeline is made of skills, invoked the same way: `/mais_prd_gen
 
 ---
 
-## Skills (33)
+## Skills (32)
 
-**Full list of skills by use** (33): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
+**Full list of skills by use** (32): [.claude/skills/CLAUDE.md](.claude/skills/CLAUDE.md) | **JSON Index**: [.claude/core/index/skills.json](.claude/core/index/skills.json)
 
 **Regenerate index**: `node .claude/core/scripts/build/skills-indexer.js`
 
@@ -158,7 +158,7 @@ The development pipeline is made of skills, invoked the same way: `/mais_prd_gen
 7. **No Token Exposure** - SEC-TOKEN-001: NEVER show tokens/PAT/keys in terminal or chat. Always [REDACTED]
 8. **Subagent Dispatch** - Non-trivial tasks (+3 steps) MUST use Agent tool with specialist subagent
 9. **Decision Process** - Complex tasks (+4 steps, architectural) MUST use structured reasoning before acting; publish concise decision notes, not raw internal reasoning
-10. **Error Memory** - Save errors/corrections to `frameworkMemory.json` immediately, do not wait
+10. **Error Memory** - Save errors and user corrections with `/mais-learn` in the same session, do not wait
 11. **Implementation Discipline** - Spec-first + deterministic architecture/method selection mandatory for non-trivial implementations
 12. **Vertical Code (One Action Per Line)** - NEVER pack multiple logical steps or nested executions into a single line. Assign outputs to explicitly named intermediate variables.
 13. **RAG-First** - When RAG registered: `mais_rag_query` BEFORE Glob/Grep for any project-specific knowledge query. See `mcp-rules.md` RAG-FIRST Protocol.
@@ -179,7 +179,7 @@ Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev ser
 
 ## Shared Utilities (v10.3.2+)
 
-30 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
+29 utilities in `.claude/core/scripts/shared/` | Full index + descriptions: `.claude/core/CLAUDE.md`
 
 **Benefits**: ~1,376 lines eliminated | atomic writes | -40-44% friction. See [CHANGELOG.md](../CHANGELOG.md).
 

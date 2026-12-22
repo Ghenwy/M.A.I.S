@@ -13,6 +13,9 @@ export const HARNESS_ERROR_PREFIX = 'HARNESS_UNAVAILABLE';
 export const UNKNOWN_TIER = 'unknown';
 const TASK_WEIGHT = 0.6;
 const DOC_WEIGHT = 0.4;
+// Enough of each final message to see why a report check failed, small enough
+// to keep a report of 10 scenarios x 3 samples readable.
+export const REPORT_EXCERPT_CHARS = 4000;
 
 /**
  * Turn a claude-runner outcome into the harness contract.
@@ -168,10 +171,25 @@ function weakestSample(samples) {
 }
 
 /**
+ * How many samples passed each check, so two runs can be compared check by check.
+ *
+ * @param {Array<{id: string, weight?: number}>} checks
+ * @param {Array<{evalResult: {patterns_hit: string[]}}>} samples
+ * @returns {Array<{id: string, weight: number, passed: number}>}
+ */
+export function countCheckPasses(checks, samples) {
+  return checks.map((check) => {
+    const passingSamples = samples.filter((sample) => sample.evalResult.patterns_hit.includes(check.id));
+    return { id: check.id, weight: check.weight ?? 1, passed: passingSamples.length };
+  });
+}
+
+/**
  * Build one report row from the samples of one agent on one scenario.
  *
  * The task score is the mean of the samples and the evidence shown is the one
- * of the weakest sample. If any sample could not run, the whole row is not run:
+ * of the weakest sample. agent_reports keeps the start of each sample's final
+ * message, in sample order, so a failed report check can be read afterwards. If any sample could not run, the whole row is not run:
  * a mean over fewer samples than asked for would not be comparable.
  *
  * @param {{agentName: string, tier: string, scenario: {id: string, role?: string, version?: number}, samples: Array<{taskResult: object, evalResult: object|null}>, docScore: number|null}} input
@@ -193,11 +211,13 @@ export function buildSampledRow({ agentName, tier, scenario, samples, docScore }
   }
 
   const sampleScores = samples.map((sample) => sample.evalResult.task_score);
+  const checkPasses = countCheckPasses(scenario.checks ?? [], samples);
   const summary = summarizeSamples(sampleScores);
   const weakest = weakestSample(samples);
   const meanEval = { ...weakest.evalResult, task_score: summary.mean };
   const row = buildBenchmarkRow({ agentName, tier, taskResult: weakest.taskResult, evalResult: meanEval, docScore });
-  return { ...row, ...scenarioFields, sample_scores: sampleScores, task_score_spread: summary.spread };
+  const agentReports = samples.map((sample) => sample.taskResult.output.slice(0, REPORT_EXCERPT_CHARS));
+  return { ...row, ...scenarioFields, sample_scores: sampleScores, task_score_spread: summary.spread, check_passes: checkPasses, agent_reports: agentReports };
 }
 
 /**

@@ -249,16 +249,6 @@ const TEST_SUITES = {
     path: 'selfcorrection/selfcorrection.test.js',
     critical: true
   },
-  automation: {
-    name: 'Automation Tests',
-    path: 'selfcorrection/automation.test.js',
-    critical: true
-  },
-  learning: {
-    name: 'Learning Scripts',
-    path: 'selfcorrection/learning-scripts.test.js',
-    critical: true
-  },
   hooks: {
     name: 'Hooks Integration',
     path: 'selfcorrection/hooks-integration.test.js',
@@ -272,6 +262,16 @@ const TEST_SUITES = {
   a11yTools: {
     name: 'A11y Tools Skill Script',
     path: 'skills/a11y-tools.test.js',
+    critical: true
+  },
+  reportGenerator: {
+    name: 'Runner Report Parsing',
+    path: 'report-generator.test.js',
+    critical: true
+  },
+  cleancodeRuntime: {
+    name: 'CleanCode Runtime Analyzers',
+    path: 'skills/cleancode-runtime.test.js',
     critical: true
   },
   agentV2Structure: {
@@ -726,7 +726,8 @@ function runAllTests(options = {}) {
 
 
   // Coverage threshold check
-  const coveragePassed = coverageThreshold <= 0 || testPercentage >= coverageThreshold;
+  // Without any counted test there is no percentage to hold against the threshold.
+  const coveragePassed = coverageThreshold <= 0 || totalTests === 0 || testPercentage >= coverageThreshold;
 
   if (results.failed === 0 && results.skipped === 0 && coveragePassed) {
     log(colors.green, '[SUCCESS]', `All ${results.passed} test suites passed!`);

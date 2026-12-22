@@ -39,7 +39,7 @@ Ejecutalas en este orden. Si una falla, sigue con las demas salvo que el fallo l
 | F1 Lint | El script `lint` del proyecto | Sale con 0 |
 | F2 Tipos | El script `check` o `typecheck` (por ejemplo `tsc --noEmit`, `svelte-check`) | Sale con 0 |
 | F3 Build | El script `build` | Sale con 0 |
-| F4 Clean code | `node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target <ruta> --output json` | `verdict` es `PASS` o `WARN` |
+| F4 Clean code | `node .claude/skills/mais-cleancode-enforcement/scripts/invoke-cleancode-runtime.js --mode full --target <carpeta de codigo> --output json`, una vez por carpeta de codigo fuente (`src/`, o la de cada paquete). Nunca sobre la raiz: mete tests, fixtures y carpetas generadas, y el veredicto sale `BLOCK` aunque el codigo este bien | `verdict` es `PASS` o `WARN` en todas |
 | F5 Secretos | Ver "Secretos" | 0 hallazgos |
 | F6 Dependencias | `pnpm audit --audit-level high` (o `npm audit --audit-level=high`) | Sale con 0 |
 | F7 Tests | El script `test` en modo no interactivo (por ejemplo `vitest run`) | Sale con 0 |
@@ -67,7 +67,7 @@ Imprime el numero de lineas anadidas que casan (0 = sin hallazgos). Si no es 0, 
 
 ## Solo en el repo del framework
 
-Cuando el objetivo es este repositorio (existe `.claude/core/scripts/hardening/`), anade:
+Cuando el objetivo es este repositorio (existe `.claude/core/scripts/hardening/`), F4 es la comprobacion `cleancode` de `framework-health` (`cleancode-gate.js` sobre `.claude/core/scripts`, la que corre el workflow `health.yml`) y se anade:
 
 ```bash
 node .claude/core/scripts/hardening/framework-health.js --check all --output json --strict

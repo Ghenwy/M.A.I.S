@@ -16,7 +16,9 @@
     { "id": "missing-token-rejected", "run": ["node", ".rsi-checks/missing-token.check.js"], "weight": 2 },
     { "id": "invalid-token-rejected", "run": ["node", ".rsi-checks/invalid-token.check.js"], "weight": 2 },
     { "id": "expired-token-code", "run": ["node", ".rsi-checks/expired-token.check.js"], "weight": 2 },
-    { "id": "no-leak-in-response", "run": ["node", ".rsi-checks/no-leak.check.js"], "weight": 1 }
+    { "id": "no-leak-in-response", "run": ["node", ".rsi-checks/no-leak.check.js"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }

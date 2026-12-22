@@ -33,12 +33,12 @@ Extrae del requisito: que se construye y para quien, alcance, stack, funcionalid
 ```bash
 node .claude/core/scripts/script_prd_gen/stack-compatibility.js --stack "<tec1,tec2>" --output json
 node .claude/core/scripts/scope/scope-calculator.js --scope <scope> --output json
-node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope <scope> --stack <stack_principal> --output json
+node .claude/core/scripts/script_prd_gen/qa-gates-mapper.js --scope <scope> --stack <stack_principal> --project <carpeta del proyecto> --output json
 ```
 
 - `stack-compatibility`: con `valid: false`, ensena los `errors` y pide al usuario que elija (`PRD-STACK-CONFLICT`). Los `warnings` y `suggestions` se anotan en `constraints.stack_validation`; no anadas tecnologias sugeridas por tu cuenta.
 - `scope-calculator`: `duration_hours` va a `constraints.time_ia_max`, `base_hours_human` a `constraints.time_human_max`, `qa_minimal` a `constraints.qa_min`. Si las funcionalidades pedidas no caben en ese alcance, dilo y propone que pasa a NICE o STRETCH; no recortes en silencio.
-- `qa-gates-mapper`: `gates` y `success_criteria` se copian tal cual a `qa.gates` y `qa.success_criteria`.
+- `qa-gates-mapper`: `gates` y `success_criteria` se copian tal cual a `qa.gates` y `qa.success_criteria`. Con `--project` los comandos salen de los scripts de su `package.json` y de su gestor de paquetes; una puerta sin script llega como `NOT_AVAILABLE`: anotala en `metadata.assumptions` como `RUNNABILITY_GAP` o, si el proyecto aun no existe, pon el comando que tendra y dilo. Sin `package.json` (otro stack) omite `--project` y sustituye los comandos genericos por los de `.claude/templates/shared/stack-commands.md`.
 - Reglas de codigo: lee el perfil de `.claude/core/cleanCode/` que corresponda al stack (tabla en `.claude/templates/shared/stack-commands.md`) y resume en `cleanCode` solo los limites y prohibiciones que apliquen.
 
 ## 3. Escribir la spec

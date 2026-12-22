@@ -40,4 +40,4 @@ description: Backend rules for external calls, persistence, module boundaries, a
 - Document all required env vars in README or settings.template.json.
 
 ---
-*MAIS+ Framework | Backend Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Backend Rules | Verified: 2026-12-14*

@@ -16,6 +16,41 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- Agent Lab scenario `back/currency-units` (`SCENARIO-BACK-005`, for `mais_backend`): the money
+  module must take the currency (`docs/currencies.md`: 0, 2 or 3 decimals, exact conversion,
+  coded errors). The task names the invoice; the refund CSV export and the payment webhook also
+  call the module and are scored too, and the report must name all three consumers, as the
+  backend definition asks before a contract change. Without a model: reference 100, untouched 11,
+  money module and invoice only 67.
+- Agent Lab scenario `front/search-panel` (`SCENARIO-FRONT-002`, for `mais_frontend`): a search
+  panel over three modules. The task names two symptoms (stale results, requests after close);
+  the checks also cover what only the README and `.claude/rules/frontend.md` ask for: error and
+  empty states, aborting a superseded request, removing the keydown listener on dispose, state
+  that is replaced instead of changed, and titles rendered as text instead of injected HTML.
+  Without a model: reference 100, untouched 13, a fix of the two symptoms only 61.
+- Agent Lab scenario `qa/cart-contract-tests` (`SCENARIO-QA-004`, for `mais_qa`): cover a cart
+  module with tests written from its contract. The shipped module has three bugs the task does not
+  mention (two at the 5000-cent boundary, and coupons named like inherited object keys such as
+  `constructor` are accepted); the suite is scored against the module as the contract describes
+  it, by the planted defects it catches (13, the three shipped bugs among them), and the code under
+  test must stay untouched. Without a model: reference suite 100, suite with the bugs'
+  expectations 16, suite without the boundary and inherited-key tests 72, happy paths only 44,
+  fixing `src/` 92.
+- Agent Lab can now tell whether its bench ranks agent definitions. `baseline-agent.js <agent> <file>`
+  writes a baseline definition (same frontmatter, one-line body) and `compare-runs.js` compares a
+  run of the installed definition with a run of the baseline: per-scenario delta, per-check pass
+  rates and a pass/fail verdict (mean delta of at least 15 points, at least 10 without the report
+  checks, above twice the sample spread, installed definition under 100 somewhere). Report rows
+  now carry `check_passes` (samples that passed each check).
+- Shared scenario checks `scenarios/_lib/scope.check.js` (files changed only where allowed) and
+  `scenarios/_lib/report.check.js` (the final message cites a changed file as `path:line` and
+  declares `RUNNABILITY_GAP`). Every scenario now has the two report checks; the QA scenarios
+  check that `src/` is untouched and `refund-flow` that `docs/` is untouched.
+- ESLint in `webos`, `agent-lab` and `maisrag` reports complexity (15), nesting depth (5) and file size
+  (650 non-blank lines; 300 in `.svelte` components), the limits of `.claude/rules/develop_basics.md`
+  and `frontend.md`. Warnings only, so CI does not block. Until now `cleancode-gate.js` measured only
+  `.claude/core/scripts`. First count: webos 41 complexity, 5 depth, 19 components over 300 lines and
+  10 test files over 650; agent-lab 4 complexity and 1 component; maisrag 3 complexity.
 - Agent Lab scenario `back/refund-flow` (`SCENARIO-BACK-004`, for `mais_backend`): a refund
   service, its HTTP handler and the reconcile job that reads the same records, to be brought in
   line with eleven written rules (idempotent repeats, a ceiling that holds under concurrent
@@ -93,6 +128,45 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
+  and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
+  `autoAllowBashIfSandboxed` and no allowed network host, with `--permission-prompts none`. The
+  agent can run the code and tests it writes but cannot write outside the scenario and temp
+  folders or reach the network. A second pilot with file tools only showed the installed and
+  one-line definitions tied on every task check: without a shell, whether a definition makes the
+  agent verify its work could not show. `Bash` is also in `--allowed-tools`: in a third pilot
+  auto-allow still sent file redirects and `VAR=x cmd` to the permission flow, and with no prompt
+  they were denied.
+- Agent Lab README records the backend confirmation (3 samples, 30 runs): the installed backend
+  definition did not beat a one-line definition on the task checks (3.6 points), so the scenarios
+  stay a regression bench and the RSI patch loop is not used on agent definitions.
+- User corrections are saved in memory with `/mais-learn` as negative lessons (`N-`), the same
+  session they happen. `CLAUDE.md` sent them to `tasks/lessons.md` and `behaviour.md` to a hand
+  edit of `frameworkMemory.json` in a format the writer does not use; the rules now agree and
+  `tasks/lessons.md` (empty) is removed.
+- Agent Lab scenario runs see only their sandbox: `claude -p` gets `--tools Read,Edit,Write,Glob,Grep`
+  (until now those tools only skipped prompts, so a personal permission rule could still give the
+  agent a shell), `--setting-sources project`, `--strict-mcp-config`, and no auto memory or
+  claude.ai connectors. A pilot on 2026-12-15 showed every session loading the personal
+  `CLAUDE.md`, hooks and permissions of the machine running the bench, which rewrote the report
+  format of both definitions under comparison and let agents run commands. Report rows now keep
+  the start of each sample's final message (`agent_reports`). `report.check.js cites-change` also
+  accepts the changed file cited by its absolute sandbox path.
+- `mais-agent-studio` explains how to check that an agent's definition adds anything: measure it
+  against the one-line baseline with `baseline-agent.js` and `compare-runs.js` (agent-lab).
+- The Agent Lab scenario sandbox now holds the rule files the agent definition cites
+  (`.claude/rules/<name>.md`); before, the definitions pointed at files that were not there. The
+  checks also receive an untouched copy of the workspace and the agent's final message. Scores
+  measured before this change are not comparable with later ones.
+- Script owners in `.claude/core/contracts/script-registry.json` are real agents again. All 216 entries
+  named agents deleted months ago (`mais_cto`, `mais_tech_excell`, `mais_ops_docs_one`, ...).
+  `DEFAULT_OWNERS_BY_PREFIX` (`hardening/policy-engine-config.js`) is now the only source of owners, it
+  wins over the owner carried in the registry, and an owner with no file in `.claude/agents/` is
+  reported as `unknown_owner` instead of kept. A test fails if the map names a missing agent.
+- The sixteen `.claude/rules/*.md` files were re-checked (every path, script and command they cite
+  exists and runs) and their footers say `Verified: 2026-12-14`. `rules.md` and `security.md` name
+  pnpm (`pnpm install`, `pnpm-lock.yaml`, `pnpm audit`) instead of npm. The root `CLAUDE.md` that
+  `mais-installer.js` writes takes the framework version from `.claude/CLAUDE.md` instead of a copy.
 - `skills-indexer.js` (v2) writes what each `SKILL.md` frontmatter declares and nothing else:
   `name`, full `description`, `argumentHint`, `modelInvocable` and `invocation`, sorted by name,
   without a timestamp, so regenerating with no change is a no-op. Gone are the keyword-guessed
@@ -411,6 +485,93 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `complexity-analyzer.js` always returns the four phases a plan needs (SKELETON, CORE,
+  INTEGRATION, QA), with weights that add up to 100. It returned three (weights 80) for most specs,
+  and `compatibility-bridge` rejects a plan with fewer than four.
+- `qa-gates-mapper.js --project <dir>` builds each gate command from the project's `package.json`
+  scripts and package manager, and marks a gate with no script as `NOT_AVAILABLE`. The PRD used
+  generic `npm` commands that did not exist in the project.
+- `/mais-prod-ready` runs clean code on the source folders, not on the repository root (tests,
+  fixtures and generated folders made it `BLOCK`). In this repository that phase is the
+  `framework-health` clean code check.
+- `mais_rag_analyst` describes what the `mais-rag` skill asks of it (evaluator score 73 -> 100): it
+  no longer promises a heartbeat file nor lists error codes nobody reads. `mais_tech_quality` and
+  `mais_styles` name the repository's clean code and contrast scripts.
+- `rsi-loop.js --diagnose-only` keeps its JSON shape when no agent is eligible, so
+  `framework-health` no longer reports the `rsi` gate as `BROKEN_GATE` once every agent scores S+.
+- `/mais_start` creates a missing `.claude/settings.local.json` as a copy of `settings.template.json`.
+  It used an in-code template that pointed Claude Code at `glm-*` models and at a placeholder
+  `ANTHROPIC_BASE_URL` (`__BASE_URL_FROM_ENV__`), so a fresh clone could not reach the API. An
+  existing `settings.local.json` is not touched. The install now reconciles hooks before it measures
+  drift, so its summary no longer lists hooks it has just added.
+- The `/mais_start` health score no longer passes 100. The CLAUDE.md check counted the root and
+  `webos/` files as valid but left them out of its total, so a clean install scored 102/100.
+- The `mais` MCP server starts from a M.A.I.S clone anywhere on disk. The global wrapper
+  (`~/.mais/mcp/server.js`) only looked at `MAIS_PROJECT_ROOT` and `~/projects/`, so a clone in
+  another folder failed with `MAIS_NOT_FOUND`, and with several clones it served the wrong one. It now
+  looks first in the folder Claude Code starts in and its parents. Run `register.js` (or
+  `mcp-setup.js --install`) again to rewrite the wrapper.
+- `fix-metrics.js` gives 100 to a severity with no findings. It gave 0, so a fixer run on a report
+  with no critical or high findings always failed those gates.
+- `/mais-cleancode-enforcement` reports `innerHTML =` in plain JavaScript files too
+  (`JS-DOMXSS-001`); it only checked TypeScript. `.claude/core/cleanCode/index.yaml` parses again
+  (a closing brace at column 0), so the three YAML warnings on every run are gone.
+- `/mais-security-tools patterns` lists `exec` and `execSync` calls whose shell command is built
+  from variables, a rule of `security.md` it did not search for.
+- `mais_rag_query` and `query.cjs` also match the sections of each indexed file; a finding that
+  matches a section points at that section's lines and names it in `section`.
+- The test runner counts the tests of `node:test` suites and no longer prints `[PARTIAL]` when
+  every suite passed but none printed `[PASS]` lines.
+- `session-analyzer.js` finds the current session again: it looked for `~/.claude/projects/<folder
+  name>`, but Claude Code names the folder after the whole path (`/home/user/app` ->
+  `-home-user-app`), so auto-detect only worked by a loose prefix match that could pick another
+  project. It now also reads the output of failed tool calls (it skipped every tool result; ordinary
+  tool output stays out so file dumps are not read as user words), accepts a directory as the output path, and prints one JSON line with `output_path`
+  and `stats` on stdout.
+- `/mais-learn` and `.claude/Memory/README.md` describe the memory as it works: lessons are trigger
+  plus rule, the writer reports `written|duplicate|rejected|error`, archives keep whole entries. They
+  still promised a TaskCompleted trigger, `CMPCT-K` batches, a 100-entry FIFO and a `learning`
+  block. Instructions that told the model to read `.claude/Memory/` files now point to the start
+  digest and memory search.
+- The `scripts` test suite wrote a real entry into `.claude/Memory/agentMemory.json` on every run;
+  it now writes to a temporary `FRAMEWORK_ROOT`.
+- Three-tier memory no longer loses lessons. `frameworkMemory` compaction replaced the oldest 60% of
+  entries with a text summary that kept only five rules; it now moves them whole to
+  `frameworkMemoryLD.json`. Memory search (`tfidf-search.js` and `mais_memory_search`) reads the
+  `*LD.json` archives too and marks those results `archived`.
+- The memory writer treats an entry as a lesson: a `trigger` (when it applies) and a `decision_rule`
+  (what to do). Two lessons are the same only when both match, ignoring case, spaces and trailing
+  punctuation, live or archived; before, any entry with the same `details` was dropped as a
+  duplicate, so a second rule about the same context was lost with exit 0. The quality gate checks
+  trigger and rule (it read `details` with substring matches and rejected good entries, and
+  `maisMemory` had no gate at all, so `x`/`y`/`z` was stored). A duplicate now reports the id that
+  holds the lesson.
+- `agentMemory` archive batches get increasing ids; every batch was `CMPCT-MB-000001`.
+- `mais_memory_write` (MaisMcp) stores `content` as the rule and takes a new `trigger` (and
+  `context`); it wrote every framework and mais entry with an empty rule. `id_prefix: "N"` stores a
+  negative pattern (it was always positive), a rejected entry returns a validation error instead
+  of success with id `unknown`, mais writes return their `P-`/`N-` id, and the result carries
+  `status: written|duplicate`. Its tests write to a temporary `FRAMEWORK_ROOT`, not the project
+  memory.
+- The memory digest injected at session start shows each lesson as `trigger -> rule`.
+- `SubagentStop` logs finished subagents through the shared memory writer: `MB-` ids in sequence
+  instead of `MB-<base36>`, the agent type as the agent name, and compaction to the archive instead
+  of cutting the file at 100 entries. A repeated stop for the same agent is skipped.
+- `/mais_start` removed nothing when reconciling hooks, so installs kept retired hooks forever,
+  including the old prompt hooks that told every subagent to read the raw memory files. It now
+  drops prompt hooks from older templates and framework hooks whose script no longer exists; hooks
+  the user wrote are kept.
+- `violation-logger.js` writes rule violations as negative lessons through the shared writer
+  (it wrote `maisMemory.json` directly, past the pattern cap), stores each one once, and
+  `--dry-run` no longer writes (the flag was never read).
+- `cleancode-gate.js`, `rules-drift-detector.js` and `frontmatter-validator.js` no longer cut their
+  JSON at 65,536 bytes when stdout is a pipe. They called `process.exit()` right after writing, which
+  dropped whatever the pipe had not taken yet; the full `--all` report was 2 KB away from that limit.
+- WebOS dashboard, Changelog card: it now shows the latest entries of `CHANGELOG.md` (category, text and
+  release). Its parser looked for commit lines (`* <hash> feat(scope): ...`), a format the file has not used
+  since it became Keep a Changelog, so the card always showed the same five hard-coded commits from March. The
+  parser lives in `mais-dashboard/domain/changelog/ChangelogParser.ts` with its tests; with no entries the card
+  says so instead of inventing them.
 - The GitHub CLI (`.claude/core/scripts/github/github-actions.js`) prints its results again. A cleanup in March
   blanked 99 output lines, so `runs`, `issues`, `prs`, `health`, `vitality`, `triage`, `pr-review` and the rest ran and
   showed nothing, and their `--json` modes were gone. Errors now reach the terminal with their message, and `token`
@@ -632,6 +793,26 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `POST /api/users` (in-memory store, no client called it) is gone too. First step of moving the WebOS backend out
   of the Vite plugins.
 
+- `.claude/Framework/docs/MEMORY-MAINTENANCE-AUTOPILOT.md`: it described a "100% automatic" memory
+  maintenance built on four scripts that do not exist (`memory-maintenance-hook.js`,
+  `auto-memory-save.js`, ...), with limits (50 entries, 75%) the writer never used.
+
+- Four memory writers whose output nothing read: `incremental-updater.js` (its `append` was never
+  called, so the `SessionEnd` compact merged nothing) and `mws.js --compact`; the `executor_memory`
+  loop (`pattern-extractor.js` on `PreCompact`, which exited 1 on a fresh install, `memory-sync.js`,
+  `.claude/hooks/post-execution.js` and the `executor-memory.v1` schema; nothing read
+  `failure_patterns` or `maisMemory.learning`); `learning-prd-engine.js`, which kept its own
+  `Knowledge` list; and the `TaskCompleted`/`SubagentStop` auto-capture (`mais-learn-auto.js`,
+  `session-metrics.js`), which stored closing messages as "Auto-captured" rules. Lessons are saved
+  on purpose with `/mais-learn`. `/mais_start` removes the retired hooks from an existing
+  `settings.local.json`. Suites `automation` and `learning` go with them (69 suites).
+- Four scripts nothing called: `assets/export-tokens.js`, `shared/state-bridge.js` and the last two
+  `forensic/` scripts (`observability-blueprint.js`, `reliability-forensics.js`), which only a playbook
+  named. `quality-pipeline-complete.md` no longer lists them as tools.
+- Skill `mais-critical-memory`, one more memory store next to the three framework memories, the
+  agents' `memory: project` and Claude Code's own memory. Nothing read it at session start, its
+  versioned index held a single sample node whose file was git-ignored, and its rules belong in
+  `CLAUDE.md`, `.claude/rules/` or `/mais-learn`. The repository now has 32 skills.
 - Agents `mais_rag_explorer`, `mais_rag_validator`, `mais_rag_verifier` and `mais_rag_updater`.
   Since the `mais-rag` skill was repaired nothing dispatched them: checking that files and line
   ranges exist, looking entries up and detecting stale ones are scripts (`build.js`, `query.cjs`,

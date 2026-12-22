@@ -26,9 +26,11 @@ class MemoryWriteService {
    * @param {string} content - Entry content
    * @param {object} options - Write options
    * @param {string} [options.id_prefix] - ID prefix override
-   * @param {string} [options.description] - Metadata description
+   * @param {string} [options.description] - Metadata description (trigger fallback)
+   * @param {string} [options.trigger] - When the lesson applies (framework, mais)
+   * @param {string} [options.context] - Optional context stored as details
    * @param {string} [options.trace_id] - Correlation ID for logging
-   * @returns {Promise<{ success: boolean, entry_id: string, tier: string, took_ms: number }>}
+   * @returns {Promise<{ success: boolean, status: string, entry_id: string, tier: string, took_ms: number }>}
    */
   async write(tier, content, options) {
     const safeOptions = options || {};
@@ -61,11 +63,14 @@ class MemoryWriteService {
 
     const portResult = await this._writePort.write(tier, content, {
       id_prefix: safeOptions.id_prefix,
-      description: safeOptions.description
+      description: safeOptions.description,
+      trigger: safeOptions.trigger,
+      context: safeOptions.context
     });
 
     return {
       success: portResult.success,
+      status: portResult.status,
       entry_id: portResult.entry_id,
       tier,
       took_ms: portResult.took_ms

@@ -227,72 +227,6 @@ if (fs.existsSync(metricsPath)) {
   fail('metrics_schema.json not found');
 }
 
-// Test 5: Learning Scripts (GAP-011)
-
-const scripts = [
-  { name: 'pattern-extractor.js', path: 'learning/pattern-extractor.js' },
-  { name: 'memory-sync.js', path: 'learning/memory-sync.js' }
-];
-
-for (const script of scripts) {
-  const scriptPath = path.join(SCRIPTS_DIR, script.path);
-  if (fs.existsSync(scriptPath)) {
-    pass(`${script.name} exists`);
-
-    // Check for proper shebang
-    const content = fs.readFileSync(scriptPath, 'utf8');
-    if (content.startsWith('#!/usr/bin/env node')) {
-      pass(`  - ${script.name} has proper shebang`);
-    } else {
-      warn(`  - ${script.name} missing shebang`);
-    }
-
-    // Check for basic structure
-    if (content.includes('PROJECT_ROOT') && content.includes('fs.')) {
-      pass(`  - ${script.name} has valid structure`);
-    } else {
-      warn(`  - ${script.name} may have structural issues`);
-    }
-  } else {
-    fail(`${script.name} not found`);
-  }
-}
-
-// Test 6: Executor Memory v2. The file is local, git-ignored runtime state:
-// it only exists after the executor has run, so its absence is not a failure.
-
-const memoryPath = path.join(PROJECT_ROOT, '.claude/Framework/commands/mais_executor/executor_memory_v2.json');
-if (fs.existsSync(memoryPath)) {
-  pass('executor_memory_v2.json exists');
-
-  try {
-    const memory = JSON.parse(fs.readFileSync(memoryPath, 'utf8'));
-
-    // Check for learning stats
-    if (memory.learning_stats) {
-      pass('Learning stats structure present');
-    } else {
-      warn('Learning stats missing');
-    }
-
-    // Check for pattern schema documentation
-    if (memory._pattern_schema) {
-      pass('Pattern schema documented');
-    } else {
-      warn('Pattern schema not documented');
-    }
-
-    // Check for convergence stats
-    if (memory.convergence_stats) {
-      pass('Convergence stats structure present');
-    } else {
-      warn('Convergence stats missing');
-    }
-  } catch (e) {
-    fail('executor_memory_v2.json is not valid JSON');
-  }
-}
-
 // Test 7: Integration with existing commands
 
 const commandsToCheck = [
@@ -331,15 +265,6 @@ if (fs.existsSync(TEMPLATES_DIR)) {
   }
 } else {
   fail('shared templates directory not found');
-}
-
-// Test 9: Metrics output directory
-
-const metricsDir = path.join(PROJECT_ROOT, '.claude/Framework/metrics/self_correction');
-if (fs.existsSync(metricsDir)) {
-  pass('metrics output directory exists');
-} else {
-  warn('metrics output directory not found (will be created on first run)');
 }
 
 // Summary

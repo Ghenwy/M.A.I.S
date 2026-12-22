@@ -1,6 +1,6 @@
 {
   "version": "2.0.0",
-  "totalSkills": 33,
+  "totalSkills": 32,
   "skills": [
     {
       "name": "changelog",
@@ -136,7 +136,7 @@
     },
     {
       "name": "mais-context",
-      "description": "Mantenimiento de los ficheros de memoria MAIS+ (.claude/Memory/*.json): estado, compactado de deltas, reindexado y busqueda TF-IDF con mws.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
+      "description": "Estado, busqueda y reindexado de la memoria MAIS+ (.claude/Memory/*.json, archivos *LD incluidos) con mws.js y tfidf-search.js. No actua sobre la ventana de contexto de la conversacion; para eso usa /compact.",
       "argumentHint": null,
       "modelInvocable": true,
       "invocation": {
@@ -154,17 +154,6 @@
         "cli": "/mais-council",
         "tool": "Skill",
         "args": "skill: \"mais-council\""
-      }
-    },
-    {
-      "name": "mais-critical-memory",
-      "description": "MANDATORY critical memory vault for MAIS+ projects. Stores and retrieves permanent corrections, methodologies, golden rules, and dangerous anti-patterns via node/subnode hierarchy that Claude cannot manage without this skill. SAVE: invoke when a mistake must never repeat, a methodology changes future work, or user marks something permanent. RECALL: invoke at session start and before non-trivial work. ALWAYS use -- NEVER skip -- for ANY request to save or recall critical lessons. Trigger ES: memoria critica, correccion critica, regla permanente, leccion aprendida, regla de oro, nunca hacer esto, guarda este patron, esto rompe todo. Trigger EN: critical correction, permanent rule, lesson learned, golden rule, never do this again, save this pattern, critical memory. Do NOT trigger for: ephemeral notes, content already in CLAUDE.md, rules/*.md, or MEMORY.md.",
-      "argumentHint": null,
-      "modelInvocable": true,
-      "invocation": {
-        "cli": "/mais-critical-memory",
-        "tool": "Skill",
-        "args": "skill: \"mais-critical-memory\""
       }
     },
     {

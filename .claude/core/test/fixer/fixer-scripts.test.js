@@ -627,6 +627,25 @@ function testFixMetrics() {
     }
   });
 
+  test('[rainy] --calculate with no critical or high findings passes their gates', () => {
+    const sevCounts = '{"critical":0,"high":0,"medium":4,"low":0}';
+    const fixApplied = '{"critical":0,"high":0,"medium":3,"low":0}';
+    const esc1 = sevCounts.replace(/"/g, '\\"');
+    const esc2 = fixApplied.replace(/"/g, '\\"');
+    const calcOutput = runScript('fix-metrics.js', `--calculate --severity-counts "${esc1}" --fixes-applied "${esc2}"`);
+    const calc = parseJsonOutput(calcOutput);
+    if (calc.rates.critical !== 100 || calc.rates.high !== 100) {
+      throw new Error(`Expected critical and high 100 with 0 findings, got ${calc.rates.critical}/${calc.rates.high}`);
+    }
+    const ratesJson = JSON.stringify(calc.rates);
+    const escRates = ratesJson.replace(/"/g, '\\"');
+    const gateOutput = runScript('fix-metrics.js', `--check-gates --rates "${escRates}"`);
+    const gates = parseJsonOutput(gateOutput);
+    if (gates.passed !== true) {
+      throw new Error('Expected gates to pass when 3 of 4 medium findings are fixed and nothing else exists');
+    }
+  });
+
   test('[rainy] --calculate with files-modified parameter includes it in output', () => {
     const sevCounts = '{"critical":0,"high":0,"medium":0,"low":0}';
     const esc = sevCounts.replace(/"/g, '\\"');

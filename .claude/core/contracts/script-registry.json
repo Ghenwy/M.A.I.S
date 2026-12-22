@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-14T07:43:18.608Z",
-  "checksum": "027b2075a6fbd98a697b22f2b8058ce7d25fcd1bd30defc77cda36fe4212a745",
+  "generated_at": "2026-12-15T09:28:00.906Z",
+  "checksum": "2164fb83b2fbe6b8c17792d73f78ba9c3a7226d6384665661bdc6cb17902b4d5",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-14T07:43:18.602Z",
+    "updated_at": "2026-12-15T09:28:00.899Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -33,54 +33,44 @@
       "archived"
     ],
     "owners_by_prefix": {
-      ".claude/core/scripts/a11y/": "mais_front_one",
-      ".claude/core/scripts/build/": "mais_ops_docs_one",
-      ".claude/core/scripts/changelog/": "mais_ops_docs_one",
-      ".claude/core/scripts/context/": "mais_cto",
-      ".claude/core/scripts/executor/": "mais_cto",
-      ".claude/core/scripts/github/": "mais_ops_docs_one",
-      ".claude/core/scripts/hardening/": "mais_tech_excell",
+      ".claude/core/scripts/assets/": "mais_styles",
+      ".claude/core/scripts/build/": "mais_ops_docs",
+      ".claude/core/scripts/changelog/": "mais_ops_docs",
+      ".claude/core/scripts/context/": "mais_backend",
+      ".claude/core/scripts/executor/": "mais_backend",
+      ".claude/core/scripts/github/": "mais_ops_docs",
+      ".claude/core/scripts/gitlab/": "mais_ops_docs",
+      ".claude/core/scripts/hardening/": "mais_tech_quality",
       ".claude/core/scripts/learning/": "mais_researcher",
-      ".claude/core/scripts/legion/": "mais_cto",
-      ".claude/core/scripts/memory/": "mais_cto",
-      ".claude/core/scripts/metrics/": "mais_qa_one",
-      ".claude/core/scripts/operativa/": "mais_ops_docs_one",
-      ".claude/core/scripts/plan-mode/": "mais_cto",
-      ".claude/core/scripts/planning/": "mais_tech_excell",
-      ".claude/core/scripts/preflight/": "mais_ops_docs_one",
-      ".claude/core/scripts/prompt-enhancer/": "mais_cto",
-      ".claude/core/scripts/quality/": "mais_qa_one",
-      ".claude/core/scripts/research/": "mais_researcher",
-      ".claude/core/scripts/scope/": "mais_cto",
-      ".claude/core/scripts/script_analyst/": "mais_qa_one",
-      ".claude/core/scripts/script_council/": "mais_tech_excell",
-      ".claude/core/scripts/script_dev_team/": "mais_cto",
-      ".claude/core/scripts/script_executor/": "mais_cto",
-      ".claude/core/scripts/script_fixer/": "mais_tech_excell",
-      ".claude/core/scripts/script_plan_creator/": "mais_tech_excell",
-      ".claude/core/scripts/script_plan_creator_atdd/": "mais_tech_excell",
-      ".claude/core/scripts/script_prd_gen/": "mais_ops_docs_one",
-      ".claude/core/scripts/setup/": "mais_ops_docs_one",
-      ".claude/core/scripts/shared/": "mais_cto",
-      ".claude/core/scripts/snippets/": "mais_qa_one",
-      ".claude/core/scripts/toon/": "mais_cto",
-      ".claude/core/scripts/validation/": "mais_qa_one",
-      ".claude/core/scripts/assets/": "mais_front_one",
-      ".claude/core/scripts/forensic/": "mais_tech_excell",
-      ".claude/core/scripts/maintenance/": "mais_ops_docs_one",
-      ".claude/core/scripts/monitoring/": "mais_ops_docs_one",
-      ".claude/core/scripts/notifications/": "mais_ops_docs_one",
-      ".claude/core/scripts/rules/": "mais_qa_one",
-      ".claude/core/scripts/token-audit/": "mais_qa_one",
-      ".claude/core/scripts/provider/": "mais_tech_excell",
-      ".claude/core/scripts/skills/": "mais_tech_excell",
-      ".claude/core/scripts/gitlab/": "mais_ops_docs_one",
-      ".claude/core/scripts/remote-sync.js": "mais_ops_docs_one"
+      ".claude/core/scripts/memory/": "mais_backend",
+      ".claude/core/scripts/notifications/": "mais_ops_docs",
+      ".claude/core/scripts/operativa/": "mais_ops_docs",
+      ".claude/core/scripts/output-filter/": "mais_security",
+      ".claude/core/scripts/planning/": "mais_tech_quality",
+      ".claude/core/scripts/preflight/": "mais_ops_docs",
+      ".claude/core/scripts/prompt-enhancer/": "mais_backend",
+      ".claude/core/scripts/provider/": "mais_backend",
+      ".claude/core/scripts/remote-sync.js": "mais_ops_docs",
+      ".claude/core/scripts/rules/": "mais_qa",
+      ".claude/core/scripts/scope/": "mais_backend",
+      ".claude/core/scripts/script_analyst/": "mais_qa",
+      ".claude/core/scripts/script_council/": "mais_tech_quality",
+      ".claude/core/scripts/script_executor/": "mais_backend",
+      ".claude/core/scripts/script_fixer/": "mais_tech_quality",
+      ".claude/core/scripts/script_plan_creator/": "mais_tech_quality",
+      ".claude/core/scripts/script_plan_creator_atdd/": "mais_tech_quality",
+      ".claude/core/scripts/script_prd_gen/": "mais_ops_docs",
+      ".claude/core/scripts/setup/": "mais_ops_docs",
+      ".claude/core/scripts/shared/": "mais_backend",
+      ".claude/core/scripts/skills/": "mais_tech_quality",
+      ".claude/core/scripts/token-audit/": "mais_qa",
+      ".claude/core/scripts/toon/": "mais_backend",
+      ".claude/core/scripts/validation/": "mais_qa"
     },
     "scripts": [
       {
         "path": ".claude/core/scripts/assets/build-icons.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -94,11 +84,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/assets/build-tokens.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -116,11 +106,11 @@
           ".claude/skills/mais-design-system-intelligence/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 267
+        "age_days": 268
       },
       {
         "path": ".claude/core/scripts/assets/build.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -142,11 +132,11 @@
           ".claude/skills/mais-rag/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/assets/compile-tokens.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -160,36 +150,17 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
-      },
-      {
-        "path": ".claude/core/scripts/assets/export-tokens.js",
-        "owner": "mais_front_one",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/assets/generators/css-generator.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
         "tests": [],
@@ -201,14 +172,13 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/css-generator.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/assets/generators/style-guide-generator.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -228,18 +198,17 @@
           ".claude/core/scripts/assets/compile-tokens.js",
           ".claude/core/scripts/assets/generators/style-guide-generator.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/assets/generators/tailwind-generator.js",
-        "owner": "mais_front_one",
+        "owner": "mais_styles",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
         "tests": [],
@@ -251,14 +220,13 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/assets/generators/tailwind-generator.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/build/agent-indexer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -280,11 +248,11 @@
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/build/context-tree-generator.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -298,11 +266,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/build/skills-indexer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -329,11 +297,11 @@
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/changelog/commit-quality-gate.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -356,11 +324,11 @@
           ".claude/skills/mais-git-sync/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/changelog/common.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -383,11 +351,11 @@
           ".claude/core/scripts/changelog/commit-quality-gate.js",
           ".claude/core/scripts/changelog/generate.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/changelog/generate.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -418,11 +386,11 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 4
+        "age_days": 5
       },
       {
         "path": ".claude/core/scripts/context/tfidf-search.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -431,11 +399,13 @@
           ".claude/rules/mcp-rules.md",
           ".claude/rules/rules.md",
           ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
+          ".claude/skills/mais-context/SKILL.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "tests": [
           ".claude/core/test/context/context.test.js",
-          ".claude/core/test/memory/memory-readers.test.js"
+          ".claude/core/test/memory/memory-readers.test.js",
+          ".claude/core/test/selfcorrection/hooks-integration.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -443,17 +413,19 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/rules/mcp-rules.md",
           ".claude/rules/rules.md",
           ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
+          ".claude/skills/mais-context/SKILL.md",
+          ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -473,11 +445,11 @@
         "imported_by": [
           ".claude/core/scripts/executor/dashboard/dashboard-server.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -497,11 +469,11 @@
         "imported_by": [
           ".claude/core/scripts/executor/dashboard/dashboard-server.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -523,7 +495,7 @@
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-server.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -539,11 +511,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-state.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -563,11 +535,11 @@
         "imported_by": [
           ".claude/core/scripts/executor/dashboard/dashboard-server.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/executor/tui-dashboard.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -594,7 +566,7 @@
       },
       {
         "path": ".claude/core/scripts/executor/tui-renderer.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -612,47 +584,11 @@
         "imported_by": [
           ".claude/core/scripts/executor/tui-dashboard.js"
         ],
-        "age_days": 279
-      },
-      {
-        "path": ".claude/core/scripts/forensic/observability-blueprint.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 3
-      },
-      {
-        "path": ".claude/core/scripts/forensic/reliability-forensics.js",
-        "owner": "mais_tech_excell",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 3
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/board-sync.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -672,11 +608,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/branch-awareness.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -696,11 +632,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/ci-intelligence.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -720,11 +656,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-actions.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -753,11 +689,11 @@
           ".claude/skills/mais-github-actions/references/operational-guide.md"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/github/github-agents.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -782,7 +718,7 @@
       },
       {
         "path": ".claude/core/scripts/github/github-branches.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -802,11 +738,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-client.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -856,11 +792,11 @@
           ".claude/core/scripts/github/release-utils.js",
           ".claude/core/scripts/github/velocity-calculator.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-issues.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -884,11 +820,11 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/pr-reviewer.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-milestones.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -908,11 +844,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-phase2-handlers.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -936,7 +872,7 @@
       },
       {
         "path": ".claude/core/scripts/github/github-prs.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -956,11 +892,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/github-workflows.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -984,11 +920,11 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/velocity-calculator.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/health-score.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1009,11 +945,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/issue-graph.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1033,11 +969,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/issue-triager.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1059,11 +995,11 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/label-manager.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1081,11 +1017,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/memory-recovery.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1107,11 +1043,11 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/playbook-verifier.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1129,11 +1065,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/pr-reviewer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1156,11 +1092,11 @@
           ".claude/core/scripts/github/github-actions.js",
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/github/release-utils.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1178,11 +1114,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/safety-guard.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1210,11 +1146,11 @@
           ".claude/core/scripts/github/pr-reviewer.js",
           ".claude/core/scripts/github/webhook-server.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/test-reporter.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1234,11 +1170,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/velocity-calculator.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1259,11 +1195,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/webhook-router.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1283,11 +1219,11 @@
         "imported_by": [
           ".claude/core/scripts/github/webhook-server.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/webhook-server.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1308,11 +1244,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-agents.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/github/workflow-generator.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -1332,11 +1268,11 @@
         "imported_by": [
           ".claude/core/scripts/github/github-actions.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/gitlab/gitlab-actions.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1362,11 +1298,11 @@
           ".claude/skills/mais-gitlab-actions/references/usage-examples.md"
         ],
         "imported_by": [],
-        "age_days": 4
+        "age_days": 5
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-autopilot.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1391,11 +1327,11 @@
           ".claude/skills/mais-agent-studio/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-config.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1418,11 +1354,11 @@
           ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib-scoring.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1440,11 +1376,11 @@
         "imported_by": [
           ".claude/core/scripts/hardening/agent-eval-lib.js"
         ],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/hardening/agent-eval-lib.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1465,11 +1401,11 @@
         "imported_by": [
           ".claude/core/scripts/hardening/agent-eval-autopilot.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/drift-detector.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1492,7 +1428,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/framework-health.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -1527,11 +1463,11 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 4
+        "age_days": 5
       },
       {
         "path": ".claude/core/scripts/hardening/gate-runner.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1554,11 +1490,11 @@
           ".claude/skills/mais-prod-ready/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-health-checks.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1576,11 +1512,11 @@
         "imported_by": [
           ".claude/core/scripts/hardening/framework-health.js"
         ],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-health-core.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1604,7 +1540,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/hardening-utils.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1650,7 +1586,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/hook-health.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1667,11 +1603,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/hardening/policy-certifications.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1693,7 +1629,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/policy-claims-sync.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -1717,7 +1653,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/policy-engine-config.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1728,7 +1664,9 @@
           ".claude/core/scripts/hardening/policy-evaluators.js",
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/hardening/gate-contracts.test.js"
+        ],
         "implementation_status": "stub",
         "replacement": null,
         "deprecated_at": null,
@@ -1741,11 +1679,11 @@
           ".claude/core/scripts/hardening/policy-evaluators.js",
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 4
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/policy-engine.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -1774,11 +1712,11 @@
           ".claude/core/scripts/hardening/policy-portfolio-sync.js",
           ".claude/core/scripts/hardening/release-gate.js"
         ],
-        "age_days": 275
+        "age_days": 276
       },
       {
         "path": ".claude/core/scripts/hardening/policy-evaluators.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1800,7 +1738,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/policy-portfolio-sync.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -1820,11 +1758,11 @@
           ".github/workflows/test.yml"
         ],
         "imported_by": [],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/hardening/policy-portfolio.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -1844,11 +1782,11 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-engine.js"
         ],
-        "age_days": 3
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/hardening/release-gate.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -1882,7 +1820,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-diagnostician.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1902,7 +1840,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-domain.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1923,7 +1861,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-eval-pipeline.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1943,7 +1881,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-loop.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1964,7 +1902,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-memory-pruner.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -1984,7 +1922,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/rsi-patcher.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -2004,7 +1942,7 @@
       },
       {
         "path": ".claude/core/scripts/hardening/script-usage-audit.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -2026,11 +1964,11 @@
         "imported_by": [
           ".claude/core/scripts/hardening/policy-portfolio.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/hardening/token-audit.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -2073,113 +2011,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
-      },
-      {
-        "path": ".claude/core/scripts/learning/mais-learn-auto.js",
-        "owner": "mais_researcher",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/notifications/notification-hook.js"
-        ],
-        "tests": [
-          ".claude/core/test/memory/memory-flow.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/notifications/notification-hook.js"
-        ],
-        "age_days": 3
-      },
-      {
-        "path": ".claude/core/scripts/learning/memory-sync.js",
-        "owner": "mais_researcher",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/selfcorrection/automation.test.js",
-          ".claude/core/test/selfcorrection/hooks-integration.test.js",
-          ".claude/core/test/selfcorrection/learning-scripts.test.js",
-          ".claude/core/test/selfcorrection/selfcorrection.test.js"
-        ],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 276
-      },
-      {
-        "path": ".claude/core/scripts/learning/pattern-extractor.js",
-        "owner": "mais_researcher",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "operational",
-        "public_contract": true,
-        "consumers": [
-          ".claude/settings.template.json"
-        ],
-        "tests": [
-          ".claude/core/test/memory/memory-hooks.test.js",
-          ".claude/core/test/selfcorrection/automation.test.js",
-          ".claude/core/test/selfcorrection/hooks-integration.test.js",
-          ".claude/core/test/selfcorrection/learning-scripts.test.js",
-          ".claude/core/test/selfcorrection/selfcorrection.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [
-          ".claude/settings.template.json"
-        ],
-        "imported_by": [],
-        "age_days": 1
-      },
-      {
-        "path": ".claude/core/scripts/memory/incremental-updater.js",
-        "owner": "mais_cto",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "operational",
-        "public_contract": true,
-        "consumers": [
-          ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
-        ],
-        "tests": [
-          ".claude/core/test/context/context.test.js",
-          ".claude/core/test/memory/memory-readers.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [
-          ".claude/settings.template.json",
-          ".claude/skills/mais-context/SKILL.md"
-        ],
-        "imported_by": [],
-        "age_days": 2
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-bridge-hook.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -2197,11 +2033,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-commands.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2221,11 +2057,11 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-daemon.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -2243,11 +2079,11 @@
           ".claude/skills/mais-telegram/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-hitl.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2265,11 +2101,11 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-ipc.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2300,11 +2136,11 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/notifications/sdk-bridge.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-security.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2333,11 +2169,11 @@
           ".claude/core/scripts/notifications/gateway-http.js",
           ".claude/core/scripts/notifications/sdk-bridge.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/bot-templates.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2357,11 +2193,11 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-hitl.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/constants.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2383,11 +2219,11 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/notifications/sdk-bridge.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/gateway-http.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2405,11 +2241,11 @@
         "imported_by": [
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/notification-config.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2441,11 +2277,11 @@
           ".claude/core/scripts/notifications/sdk-bridge.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/notifications/notification-hook.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -2454,7 +2290,8 @@
           ".claude/settings.template.json"
         ],
         "tests": [
-          ".claude/core/test/memory/memory-hooks.test.js"
+          ".claude/core/test/memory/memory-hooks.test.js",
+          ".claude/core/test/selfcorrection/hooks-integration.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2462,14 +2299,15 @@
         "remove_after": null,
         "compatibility_test": null,
         "direct_references": [
+          ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/notifications/sdk-bridge.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2491,11 +2329,11 @@
           ".claude/core/scripts/notifications/bot-commands.js",
           ".claude/core/scripts/notifications/bot-daemon.js"
         ],
-        "age_days": 16
+        "age_days": 17
       },
       {
         "path": ".claude/core/scripts/notifications/telegram-adapter.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2518,11 +2356,11 @@
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/token-audit/scheduler/notification-bridge.js"
         ],
-        "age_days": 4
+        "age_days": 5
       },
       {
         "path": ".claude/core/scripts/notifications/templates.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2542,11 +2380,11 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-hook.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/operativa/memory-bank-writer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -2571,11 +2409,11 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/memory-compaction.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2595,21 +2433,19 @@
           ".claude/core/scripts/operativa/memory-bank-writer.js",
           ".claude/core/scripts/operativa/memory-writers.js"
         ],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/memory-utils.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/operativa/memory-bank-writer.js",
           ".claude/core/scripts/operativa/memory-compaction.js",
-          ".claude/core/scripts/operativa/memory-writers.js",
-          ".claude/core/scripts/operativa/session-metrics.js"
+          ".claude/core/scripts/operativa/memory-writers.js"
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
@@ -2623,24 +2459,23 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
-          ".claude/core/scripts/learning/mais-learn-auto.js",
           ".claude/core/scripts/operativa/memory-bank-writer.js",
           ".claude/core/scripts/operativa/memory-compaction.js",
-          ".claude/core/scripts/operativa/memory-writers.js",
-          ".claude/core/scripts/operativa/session-metrics.js"
+          ".claude/core/scripts/operativa/memory-writers.js"
         ],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/memory-writers.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
-          ".claude/core/scripts/learning/mais-learn-auto.js",
-          ".claude/core/scripts/operativa/memory-bank-writer.js"
+          ".claude/core/scripts/notifications/notification-hook.js",
+          ".claude/core/scripts/operativa/memory-bank-writer.js",
+          ".claude/core/scripts/rules/violation-logger.js"
         ],
         "tests": [
           ".claude/core/test/memory/memory-flow.test.js",
@@ -2654,14 +2489,15 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [
-          ".claude/core/scripts/learning/mais-learn-auto.js",
-          ".claude/core/scripts/operativa/memory-bank-writer.js"
+          ".claude/core/scripts/notifications/notification-hook.js",
+          ".claude/core/scripts/operativa/memory-bank-writer.js",
+          ".claude/core/scripts/rules/violation-logger.js"
         ],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/operativa/session-analyzer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -2669,7 +2505,9 @@
         "consumers": [
           ".claude/skills/mais-learn/SKILL.md"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
@@ -2679,11 +2517,11 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/operativa/session-core.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2705,11 +2543,11 @@
           ".claude/core/scripts/operativa/session-analyzer.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/operativa/session-heuristics.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2731,11 +2569,11 @@
           ".claude/core/scripts/operativa/session-core.js",
           ".claude/core/scripts/operativa/session-io.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/operativa/session-io.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -2743,7 +2581,9 @@
         "consumers": [
           ".claude/core/scripts/operativa/session-analyzer.js"
         ],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-readers.test.js"
+        ],
         "implementation_status": "implemented",
         "replacement": null,
         "deprecated_at": null,
@@ -2753,33 +2593,11 @@
         "imported_by": [
           ".claude/core/scripts/operativa/session-analyzer.js"
         ],
-        "age_days": 3
-      },
-      {
-        "path": ".claude/core/scripts/operativa/session-metrics.js",
-        "owner": "mais_ops_docs_one",
-        "status": "INTERNAL",
-        "lifecycle": "active",
-        "surface": "internal",
-        "public_contract": false,
-        "consumers": [
-          ".claude/core/scripts/notifications/notification-hook.js"
-        ],
-        "tests": [],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [
-          ".claude/core/scripts/notifications/notification-hook.js"
-        ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/operativa/status-line.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -2797,11 +2615,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/output-filter/analytics.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_security",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "internal",
@@ -2827,11 +2645,11 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 267
+        "age_days": 268
       },
       {
         "path": ".claude/core/scripts/output-filter/filter-engine.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_security",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "internal",
@@ -2851,11 +2669,11 @@
         "imported_by": [
           ".claude/core/scripts/output-filter/run.js"
         ],
-        "age_days": 267
+        "age_days": 268
       },
       {
         "path": ".claude/core/scripts/output-filter/hook.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_security",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -2866,7 +2684,8 @@
         "tests": [
           ".claude/core/test/cascade/cascade.test.js",
           ".claude/core/test/memory/memory-hooks.test.js",
-          ".claude/core/test/scripts/output-filter.test.js"
+          ".claude/core/test/scripts/output-filter.test.js",
+          ".claude/core/test/selfcorrection/hooks-integration.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -2877,11 +2696,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 14
+        "age_days": 15
       },
       {
         "path": ".claude/core/scripts/output-filter/run.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_security",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "internal",
@@ -2907,11 +2726,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 267
+        "age_days": 268
       },
       {
         "path": ".claude/core/scripts/planning/complexity-analyzer.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -2934,28 +2753,8 @@
         "age_days": 276
       },
       {
-        "path": ".claude/core/scripts/planning/learning-prd-engine.js",
-        "owner": "mais_tech_excell",
-        "status": "ACTIVE",
-        "lifecycle": "active",
-        "surface": "public",
-        "public_contract": true,
-        "consumers": [],
-        "tests": [
-          ".claude/core/test/critical/critical-scripts.test.js"
-        ],
-        "implementation_status": "implemented",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 276
-      },
-      {
         "path": ".claude/core/scripts/preflight/memory-check.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -2976,11 +2775,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/preflight/mws.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -3003,11 +2802,11 @@
           ".claude/skills/mais-context/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-cert.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -3027,11 +2826,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/preflight/preflight-escalate.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -3051,11 +2850,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/preflight/ucp.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -3076,11 +2875,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/cli.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3097,11 +2896,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/component-templates.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3121,11 +2920,11 @@
           ".claude/core/scripts/prompt-enhancer/index.js",
           ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/enhancement-matrix.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3145,11 +2944,11 @@
           ".claude/core/scripts/prompt-enhancer/index.js",
           ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/environment-detector.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3167,11 +2966,11 @@
         "imported_by": [
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/index.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3200,11 +2999,11 @@
           ".claude/core/scripts/prompt-enhancer/cli.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/intent-filter.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3224,11 +3023,11 @@
           ".claude/core/scripts/prompt-enhancer/index.js",
           ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3246,11 +3045,11 @@
         "imported_by": [
           ".claude/core/scripts/prompt-enhancer/index.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/mode-detector.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3270,11 +3069,11 @@
           ".claude/core/scripts/prompt-enhancer/index.js",
           ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/prompt-enhancer-hook.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -3292,11 +3091,11 @@
           ".claude/settings.template.json"
         ],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/prompt-enhancer/task-classifier.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -3316,11 +3115,11 @@
           ".claude/core/scripts/prompt-enhancer/index.js",
           ".claude/core/scripts/prompt-enhancer/mais-prompt-enhancer.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/provider/change-provider.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3338,7 +3137,7 @@
       },
       {
         "path": ".claude/core/scripts/remote-sync.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3358,11 +3157,11 @@
           ".claude/skills/remote-sync/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 4
+        "age_days": 5
       },
       {
         "path": ".claude/core/scripts/rules/cleancode-gate.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3378,11 +3177,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 264
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/rules-drift-detector.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3398,11 +3197,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/validators/frontmatter-validator.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3418,17 +3217,19 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/rules/violation-logger.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
         "public_contract": false,
         "consumers": [],
-        "tests": [],
+        "tests": [
+          ".claude/core/test/memory/memory-flow.test.js"
+        ],
         "implementation_status": "archived",
         "replacement": null,
         "deprecated_at": null,
@@ -3436,11 +3237,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/scope/scope-calculator.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3470,7 +3271,7 @@
       },
       {
         "path": ".claude/core/scripts/script_analyst/analysis-id-generator.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3495,7 +3296,7 @@
       },
       {
         "path": ".claude/core/scripts/script_analyst/findings-aggregator.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3516,11 +3317,11 @@
           ".claude/skills/mais_analyst_debug/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/script_analyst/health-scorer.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3545,7 +3346,7 @@
       },
       {
         "path": ".claude/core/scripts/script_analyst/target-resolver.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3570,7 +3371,7 @@
       },
       {
         "path": ".claude/core/scripts/script_council/dod-verify.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3592,7 +3393,7 @@
       },
       {
         "path": ".claude/core/scripts/script_executor/plan-marker.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3615,11 +3416,11 @@
           ".claude/skills/mais_executor/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/script_executor/plan-resolver.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -3646,7 +3447,7 @@
       },
       {
         "path": ".claude/core/scripts/script_executor/progress-init.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3672,7 +3473,7 @@
       },
       {
         "path": ".claude/core/scripts/script_executor/snapshot-creator.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3697,7 +3498,7 @@
       },
       {
         "path": ".claude/core/scripts/script_fixer/analysis-resolver.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3724,7 +3525,7 @@
       },
       {
         "path": ".claude/core/scripts/script_fixer/findings-filter.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3745,11 +3546,11 @@
           ".claude/skills/mais_fixer/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/script_fixer/fix-id-generator.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3773,7 +3574,7 @@
       },
       {
         "path": ".claude/core/scripts/script_fixer/fix-metrics.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3798,7 +3599,7 @@
       },
       {
         "path": ".claude/core/scripts/script_plan_creator_atdd/atdd-cycle-tracker.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3820,11 +3621,11 @@
           ".claude/skills/mais_plan_creator/atdd.md"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/script_plan_creator/agent-mapper.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3844,11 +3645,11 @@
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/script_plan_creator/dag-validator.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3873,7 +3674,7 @@
       },
       {
         "path": ".claude/core/scripts/script_plan_creator/prd-detector.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3900,7 +3701,7 @@
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/id-generator.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3927,7 +3728,7 @@
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/qa-gates-mapper.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3947,11 +3748,11 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/script_prd_gen/stack-compatibility.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -3976,7 +3777,7 @@
       },
       {
         "path": ".claude/core/scripts/setup/mais-cascade-checker.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -3985,6 +3786,7 @@
           ".claude/core/scripts/setup/mais-start.js"
         ],
         "tests": [
+          ".claude/core/test/selfcorrection/hooks-integration.test.js",
           ".claude/core/test/setup/mais-cascade-checker.test.js",
           ".claude/core/test/setup/mais-start.test.js"
         ],
@@ -3993,15 +3795,17 @@
         "deprecated_at": null,
         "remove_after": null,
         "compatibility_test": null,
-        "direct_references": [],
+        "direct_references": [
+          ".claude/core/test/selfcorrection/hooks-integration.test.js"
+        ],
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 265
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-installer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -4021,11 +3825,11 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 1
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/setup/mais-maisrag-checker.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -4045,11 +3849,11 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/setup/mais-project-analyzer.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -4070,7 +3874,7 @@
       },
       {
         "path": ".claude/core/scripts/setup/mais-start.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4096,11 +3900,11 @@
           ".claude/core/test/integration/integration.test.js"
         ],
         "imported_by": [],
-        "age_days": 0
+        "age_days": 1
       },
       {
         "path": ".claude/core/scripts/setup/mais-validator.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "operational",
@@ -4121,11 +3925,11 @@
         "imported_by": [
           ".claude/core/scripts/setup/mais-start.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/setup/mcp-setup.js",
-        "owner": "mais_ops_docs_one",
+        "owner": "mais_ops_docs",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -4151,11 +3955,11 @@
           "CLAUDE.md"
         ],
         "imported_by": [],
-        "age_days": 261
+        "age_days": 262
       },
       {
         "path": ".claude/core/scripts/shared/arg-parser.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4197,11 +4001,11 @@
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 283
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/batch-runner.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4215,11 +4019,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/compatibility-bridge.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4243,11 +4047,11 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/constraint-validator.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4267,18 +4071,17 @@
           ".claude/skills/mais_prd_gen/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/file-utils.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
           ".claude/core/scripts/executor/tui-dashboard.js",
@@ -4287,10 +4090,7 @@
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/gate-runner.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/learning/pattern-extractor.js",
-          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
-          ".claude/core/scripts/planning/learning-prd-engine.js",
           ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -4321,7 +4121,6 @@
           ".claude/core/scripts/shared/resolver-base.js",
           ".claude/core/scripts/shared/settings-loader.js",
           ".claude/core/scripts/shared/spec-validator.js",
-          ".claude/core/scripts/shared/state-bridge.js",
           ".claude/core/scripts/shared/state-sync.js",
           ".claude/core/scripts/shared/toon-helper.js",
           ".claude/core/scripts/token-audit/archival/restore-manager.js",
@@ -4344,7 +4143,6 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/assets/compile-tokens.js",
-          ".claude/core/scripts/assets/export-tokens.js",
           ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
           ".claude/core/scripts/executor/tui-dashboard.js",
@@ -4352,10 +4150,7 @@
           ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/hardening/hardening-utils.js",
-          ".claude/core/scripts/learning/pattern-extractor.js",
-          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/operativa/memory-utils.js",
-          ".claude/core/scripts/planning/learning-prd-engine.js",
           ".claude/core/scripts/preflight/memory-check.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -4386,7 +4181,6 @@
           ".claude/core/scripts/shared/resolver-base.js",
           ".claude/core/scripts/shared/settings-loader.js",
           ".claude/core/scripts/shared/spec-validator.js",
-          ".claude/core/scripts/shared/state-bridge.js",
           ".claude/core/scripts/shared/state-sync.js",
           ".claude/core/scripts/shared/toon-helper.js",
           ".claude/core/scripts/token-audit/archival/restore-manager.js",
@@ -4402,15 +4196,13 @@
       },
       {
         "path": ".claude/core/scripts/shared/framework-version.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/assets/generators/style-guide-generator.js",
-          ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
@@ -4428,19 +4220,17 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/assets/generators/style-guide-generator.js",
-          ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/preflight/preflight-cert.js",
           ".claude/core/scripts/preflight/preflight-escalate.js",
           ".claude/core/scripts/preflight/ucp.js",
           ".claude/core/scripts/shared/framework-version.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/frontmatter-parser.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4467,11 +4257,11 @@
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
           ".claude/core/scripts/rules/validators/frontmatter-validator.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/gate-emitter.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4500,7 +4290,7 @@
       },
       {
         "path": ".claude/core/scripts/shared/memory-normalizers.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4508,9 +4298,6 @@
         "consumers": [
           ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
-          ".claude/core/scripts/learning/mais-learn-auto.js",
-          ".claude/core/scripts/learning/memory-sync.js",
-          ".claude/core/scripts/memory/incremental-updater.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
@@ -4533,21 +4320,16 @@
         "imported_by": [
           ".claude/core/scripts/context/tfidf-search.js",
           ".claude/core/scripts/executor/dashboard/dashboard-rules.js",
-          ".claude/core/scripts/learning/mais-learn-auto.js",
-          ".claude/core/scripts/learning/memory-sync.js",
-          ".claude/core/scripts/memory/incremental-updater.js",
-          ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/operativa/memory-writers.js",
           ".claude/core/scripts/preflight/memory-check.js",
-          ".claude/core/scripts/rules/violation-logger.js",
           ".claude/core/scripts/shared/versioned-persistence-migrations.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/minimum-subphases.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4571,11 +4353,11 @@
           ".claude/core/scripts/shared/compatibility-bridge.js",
           ".claude/core/scripts/shared/spec-validator.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/output-chunker.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4593,11 +4375,11 @@
         "imported_by": [
           ".claude/core/scripts/shared/output-chunker.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/phase-checkpoint.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4617,11 +4399,11 @@
         "imported_by": [
           ".claude/core/scripts/shared/pipeline-context-sync.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/pipeline-context-sync.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4639,11 +4421,11 @@
         "imported_by": [
           ".claude/core/scripts/shared/phase-checkpoint.js"
         ],
-        "age_days": 282
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/preflight-protocol.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4659,11 +4441,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/progress-indicator.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4677,19 +4459,17 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/project-root.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
         "public_contract": false,
         "consumers": [
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
-          ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
@@ -4716,7 +4496,6 @@
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/project-root.js",
           ".claude/core/scripts/shared/settings-loader.js",
-          ".claude/core/scripts/shared/state-bridge.js",
           ".claude/core/scripts/shared/state-sync.js",
           ".claude/core/scripts/token-audit/age/file-age-analyzer.js",
           ".claude/core/scripts/token-audit/archival/restore-manager.js",
@@ -4745,8 +4524,6 @@
         "direct_references": [],
         "imported_by": [
           ".claude/core/scripts/executor/dashboard/dashboard-metrics.js",
-          ".claude/core/scripts/forensic/observability-blueprint.js",
-          ".claude/core/scripts/forensic/reliability-forensics.js",
           ".claude/core/scripts/github/github-client.js",
           ".claude/core/scripts/gitlab/gitlab-actions.js",
           ".claude/core/scripts/hardening/agent-eval-autopilot.js",
@@ -4772,7 +4549,6 @@
           ".claude/core/scripts/shared/pipeline-context-sync.js",
           ".claude/core/scripts/shared/project-root.js",
           ".claude/core/scripts/shared/settings-loader.js",
-          ".claude/core/scripts/shared/state-bridge.js",
           ".claude/core/scripts/shared/state-sync.js",
           ".claude/core/scripts/token-audit/age/file-age-analyzer.js",
           ".claude/core/scripts/token-audit/archival/restore-manager.js",
@@ -4787,11 +4563,11 @@
           ".claude/core/scripts/token-audit/trends/trends-store.js",
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/resolver-base.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4809,11 +4585,11 @@
         "imported_by": [
           ".claude/core/scripts/script_executor/plan-resolver.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/sequence-manager.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4834,11 +4610,11 @@
           ".claude/core/scripts/script_fixer/fix-id-generator.js",
           ".claude/core/scripts/script_prd_gen/id-generator.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/settings-loader.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4856,11 +4632,11 @@
         "imported_by": [
           ".claude/core/scripts/notifications/notification-config.js"
         ],
-        "age_days": 284
+        "age_days": 285
       },
       {
         "path": ".claude/core/scripts/shared/spec-validator.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4880,29 +4656,11 @@
           ".claude/skills/mais_plan_creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 2
-      },
-      {
-        "path": ".claude/core/scripts/shared/state-bridge.js",
-        "owner": "mais_cto",
-        "status": "ORPHAN",
-        "lifecycle": "archived",
-        "surface": "archived",
-        "public_contract": false,
-        "consumers": [],
-        "tests": [],
-        "implementation_status": "archived",
-        "replacement": null,
-        "deprecated_at": null,
-        "remove_after": null,
-        "compatibility_test": null,
-        "direct_references": [],
-        "imported_by": [],
-        "age_days": 279
+        "age_days": 3
       },
       {
         "path": ".claude/core/scripts/shared/state-sync.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -4918,11 +4676,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/shared/toon-helper.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -4942,11 +4700,11 @@
         "imported_by": [
           ".claude/core/scripts/toon/toon-sync.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-config.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -4968,11 +4726,11 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-core.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5000,7 +4758,7 @@
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-io.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5018,11 +4776,11 @@
         "imported_by": [
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-migrations.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5042,11 +4800,11 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence-validators.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5066,11 +4824,11 @@
           ".claude/core/scripts/shared/versioned-persistence-io.js",
           ".claude/core/scripts/shared/versioned-persistence.js"
         ],
-        "age_days": 276
+        "age_days": 0
       },
       {
         "path": ".claude/core/scripts/shared/versioned-persistence.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5086,7 +4844,6 @@
           ".claude/core/scripts/hardening/rsi-loop.js",
           ".claude/core/scripts/hardening/rsi-memory-pruner.js",
           ".claude/core/scripts/hardening/rsi-patcher.js",
-          ".claude/core/scripts/learning/memory-sync.js",
           ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/script_executor/progress-init.js",
@@ -5097,8 +4854,7 @@
         ],
         "tests": [
           ".claude/core/test/critical/critical-scripts.test.js",
-          ".claude/core/test/memory/memory.test.js",
-          ".claude/core/test/selfcorrection/learning-scripts.test.js"
+          ".claude/core/test/memory/memory.test.js"
         ],
         "implementation_status": "implemented",
         "replacement": null,
@@ -5117,8 +4873,6 @@
           ".claude/core/scripts/hardening/rsi-loop.js",
           ".claude/core/scripts/hardening/rsi-memory-pruner.js",
           ".claude/core/scripts/hardening/rsi-patcher.js",
-          ".claude/core/scripts/learning/memory-sync.js",
-          ".claude/core/scripts/notifications/notification-hook.js",
           ".claude/core/scripts/operativa/memory-utils.js",
           ".claude/core/scripts/script_executor/progress-init.js",
           ".claude/core/scripts/script_executor/snapshot-creator.js",
@@ -5130,7 +4884,7 @@
       },
       {
         "path": ".claude/core/scripts/shared/yaml-loader.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5144,11 +4898,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/skills/trigger-eval.js",
-        "owner": "mais_tech_excell",
+        "owner": "mais_tech_quality",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5166,11 +4920,11 @@
           ".claude/skills/mais-skill-creator/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 264
+        "age_days": 265
       },
       {
         "path": ".claude/core/scripts/token-audit/age/file-age-analyzer.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5190,11 +4944,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/age/file-age-analyzer.js"
         ],
-        "age_days": 277
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/age/risk-indicators.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5210,11 +4964,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/archival/age-categorizer.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5234,11 +4988,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/archival/session-archiver.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/archival/restore-manager.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5258,11 +5012,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/archival/retention-policy.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5282,11 +5036,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/archival/session-archiver.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/archival/session-archiver.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5306,11 +5060,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/confidence-scorer.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5332,11 +5086,11 @@
           ".claude/core/scripts/token-audit/claudeignore/confidence-scorer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5358,11 +5112,11 @@
           ".claude/core/scripts/token-audit/claudeignore/ignore-generator.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5384,11 +5138,11 @@
           ".claude/core/scripts/token-audit/claudeignore/pattern-analyzer.js",
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/chunk-distributor.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5408,11 +5162,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/scanner/parallel-scanner.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/parallel-scanner.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5428,11 +5182,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/scanner/scanner-worker.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5446,11 +5200,11 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/scheduler/audit-scheduler.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5470,11 +5224,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/scheduler/notification-bridge.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5496,11 +5250,11 @@
           ".claude/core/scripts/token-audit/scheduler/audit-scheduler.js",
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit-integration.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5520,11 +5274,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit-integration.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit-score.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5542,11 +5296,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/token-audit.js"
         ],
-        "age_days": 3
+        "age_days": 4
       },
       {
         "path": ".claude/core/scripts/token-audit/token-audit.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "operational",
@@ -5566,11 +5320,11 @@
           ".claude/core/test/hardening/token-audit.test.js"
         ],
         "imported_by": [],
-        "age_days": 1
+        "age_days": 2
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-aggregator.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5592,11 +5346,11 @@
           ".claude/core/scripts/token-audit/trends/trends-aggregator.js",
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 279
+        "age_days": 278
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-api.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5614,11 +5368,11 @@
         "imported_by": [
           ".claude/core/scripts/token-audit/trends/trends-api.js"
         ],
-        "age_days": 16
+        "age_days": 17
       },
       {
         "path": ".claude/core/scripts/token-audit/trends/trends-store.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "INTERNAL",
         "lifecycle": "active",
         "surface": "internal",
@@ -5643,11 +5397,11 @@
           ".claude/core/scripts/token-audit/trends/trends-api.js",
           ".claude/core/scripts/token-audit/trends/trends-store.js"
         ],
-        "age_days": 16
+        "age_days": 17
       },
       {
         "path": ".claude/core/scripts/toon/toon-manager.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ACTIVE",
         "lifecycle": "active",
         "surface": "public",
@@ -5674,7 +5428,7 @@
       },
       {
         "path": ".claude/core/scripts/toon/toon-sync.js",
-        "owner": "mais_cto",
+        "owner": "mais_backend",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5694,7 +5448,7 @@
       },
       {
         "path": ".claude/core/scripts/validation/gate-runner.js",
-        "owner": "mais_qa_one",
+        "owner": "mais_qa",
         "status": "ORPHAN",
         "lifecycle": "archived",
         "surface": "archived",
@@ -5713,7 +5467,7 @@
         "compatibility_test": null,
         "direct_references": [],
         "imported_by": [],
-        "age_days": 3
+        "age_days": 4
       }
     ]
   }

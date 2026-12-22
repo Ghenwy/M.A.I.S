@@ -43,6 +43,8 @@ Los scripts devuelven JSON por stdout. Si falta `zod` o `js-yaml`: `pnpm install
    ```
 
    `lines`, `sections` y `see_also` son opcionales. Las rutas son relativas a la raiz del repo.
+   Un fichero que el agente no pudo leer llega en `skipped: [{ path, reason }]` (build.js ignora ese
+   campo): si hay alguno, el resultado es PARTIAL y se dice cuales.
 3. Juntar las respuestas en `{ "domains": [ ... ] }` y guardarlo en
    `.claude/Framework/temp/rag-analysis-<nombre>.json`.
 4. Escribir el indice:
@@ -87,6 +89,6 @@ Los scripts devuelven JSON por stdout. Si falta `zod` o `js-yaml`: `pnpm install
 
 ## Limites
 
-- La busqueda es por palabras del resumen, no semantica: un resumen pobre no se encuentra.
+- La busqueda es por palabras (resumen, nombre del fichero y secciones), no semantica: un resumen pobre no se encuentra. Si casa una seccion, el hallazgo trae `section` y sus lineas.
 - El indice no se actualiza solo. Tras cambios grandes en una carpeta, `health`.
 - `.claude/Framework/` no se versiona: cada copia del repo genera su propio indice.

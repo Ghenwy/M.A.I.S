@@ -927,6 +927,16 @@ function parseTestOutput(output) {
 
   if (!output) return result;
 
+  // node:test summary ("ℹ pass 16" with the spec reporter, "# pass 16" with TAP)
+  const nodePassMatch = output.match(/^(?:ℹ|#) pass (\d+)$/m);
+  const nodeFailMatch = output.match(/^(?:ℹ|#) fail (\d+)$/m);
+  if (nodePassMatch && nodeFailMatch) {
+    result.passedTests = parseInt(nodePassMatch[1], 10);
+    result.failedTests = parseInt(nodeFailMatch[1], 10);
+    result.testCount = result.passedTests + result.failedTests;
+    return result;
+  }
+
   // Look for patterns like "Passed: 54" or "[PASS]" counts
   const passMatch = output.match(/Passed:\s*(\d+)/i);
   const failMatch = output.match(/Failed:\s*(\d+)/i);

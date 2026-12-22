@@ -31,11 +31,11 @@ description: Actualization rules for context sync (framework-context-sync.md pla
 - After significant sessions or framework changes: run /mais-learn.
 - Findings persist to frameworkMemory.json (K-XXXXXX) and maisMemory.json (P/N-XXXXXX).
 - Read existing patterns at session start before beginning new work.
-- For errors/corrections: save immediately to frameworkMemory.json (see behaviour.md Error Memory Protocol).
+- For errors/corrections: save in the same session with /mais-learn (see behaviour.md Error Memory Protocol).
 
 ## Index Regeneration
 - After agent/skill/command changes: node .claude/core/scripts/build/agent-indexer.js
 - Verify .claude/core/index/agents.json and skills.json reflect current state.
 
 ---
-*MAIS+ Framework | Actualization Rules | Verified: 2026-03-05*
+*MAIS+ Framework | Actualization Rules | Verified: 2026-12-14*

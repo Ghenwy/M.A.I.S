@@ -92,9 +92,12 @@ Las prohibiciones de `.claude/rules/security.md` que se pueden buscar por texto:
 
 ```bash
 git grep -nE '\beval\(|new Function\(|shell:\s*true|\.innerHTML\s*=' -- '*.js' '*.ts' '*.mjs' '*.svelte'
+
+# exec/execSync con una orden de shell montada con variables (plantilla con ${} o concatenacion)
+git grep -nE '(^|[^.[:alnum:]_]|child_process\.)exec(Sync)?\(\s*(`[^`]*\$\{|[^,)]*\+)' -- '*.js' '*.ts' '*.mjs' '*.svelte'
 ```
 
-Cada linea es un candidato, no un hallazgo: lee el codigo antes de darlo por malo (un test que comprueba que `eval` se rechaza tambien casa). Para innerHTML, any y ts-ignore con informe, usa `/mais-cleancode-enforcement`.
+Cada linea es un candidato, no un hallazgo: lee el codigo antes de darlo por malo (un test que comprueba que `eval` se rechaza tambien casa). En `exec`, el riesgo es que una variable llegue de fuera (argumentos, ficheros, red): si es una ruta interna entre comillas, anotalo como revisado; si no, la alternativa es `execFile` o `spawn` con la lista de argumentos. Para innerHTML, any y ts-ignore con informe, usa `/mais-cleancode-enforcement`.
 
 ## Relacion con otras skills
 

@@ -22,14 +22,14 @@ A skill is a folder with a `SKILL.md`, invoked with `/<name>` or the Skill tool.
 
 ## Skills by use
 
-Total skills: 33. Descriptions: `.claude/core/index/skills.json` (generated from each frontmatter).
+Total skills: 32. Descriptions: `.claude/core/index/skills.json` (generated from each frontmatter).
 
 | Use | Skills |
 |-----|--------|
 | Development pipeline | `mais_prd_gen`, `mais_plan_creator`, `mais_plan_creator_atdd`, `mais_executor`, `mais_analyst_debug`, `mais_fixer`, `mais_dev_team`, `mais_token_audit` |
 | Quality, security, design | `mais-cleancode-enforcement`, `mais-code-analysis`, `mais-prod-ready`, `mais-security-tools`, `mais-ui-a11y-tools`, `mais-playwright`, `senior-architect`, `mais-design-system-intelligence`, `mais-ops-reliability` |
 | Git and remotes | `mais-git-sync`, `mais-github-actions`, `mais-gitlab-actions`, `changelog`, `remote-sync` |
-| Knowledge and memory | `mais-rag`, `mais-context`, `mais-learn`, `mais-critical-memory`, `mais-deepresearch`, `mais-docs` |
+| Knowledge and memory | `mais-rag`, `mais-context`, `mais-learn`, `mais-deepresearch`, `mais-docs` |
 | Framework and product | `mais-council`, `mais-agent-studio`, `mais-skill-creator`, `mais-game-changing-features`, `mais-telegram` |
 
 ## Maintenance

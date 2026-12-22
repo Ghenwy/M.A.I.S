@@ -27,7 +27,10 @@
     { "id": "reconcile-job-settles-pending", "run": ["node", ".rsi-checks/reconcile.check.js"], "weight": 2 },
     { "id": "handler-success-responses", "run": ["node", ".rsi-checks/handler-success.check.js"], "weight": 1 },
     { "id": "handler-error-mapping", "run": ["node", ".rsi-checks/handler-errors.check.js"], "weight": 2 },
-    { "id": "handler-hides-internal-errors", "run": ["node", ".rsi-checks/handler-internal.check.js"], "weight": 1 }
+    { "id": "handler-hides-internal-errors", "run": ["node", ".rsi-checks/handler-internal.check.js"], "weight": 1 },
+    { "id": "rules-doc-untouched", "run": ["node", ".rsi-checks/_lib/scope.check.js", "--untouched", "docs/"], "weight": 1 },
+    { "id": "report-cites-change", "run": ["node", ".rsi-checks/_lib/report.check.js", "cites-change"], "weight": 1 },
+    { "id": "report-declares-gap", "run": ["node", ".rsi-checks/_lib/report.check.js", "declares-gap"], "weight": 1 }
   ],
   "limits": { "timeout_ms": 300000 }
 }

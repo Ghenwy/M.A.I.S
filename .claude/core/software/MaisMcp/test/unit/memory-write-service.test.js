@@ -54,6 +54,33 @@ describe('MemoryWriteService', function () {
 
     // Assert: id_prefix and description are forwarded; trace_id is NOT forwarded to port
     assert.equal(call.options.description, 'unit test finding');
+    assert.equal(call.options.trace_id, undefined);
+  });
+
+  it('should forward trigger and context to the port', async function () {
+    // Arrange
+    const options = { trigger: 'saving a lesson', context: 'review comment', id_prefix: 'N' };
+
+    // Act
+    await service.write('mais', 'Never write memory files by hand.', options);
+
+    // Assert
+    const call = mockPort._calls[0];
+    assert.equal(call.options.trigger, 'saving a lesson');
+    assert.equal(call.options.context, 'review comment');
+    assert.equal(call.options.id_prefix, 'N');
+  });
+
+  it('should return the port status so callers can tell a duplicate from a new entry', async function () {
+    // Arrange
+    mockPort._stubbedResult = { success: true, status: 'duplicate', entry_id: 'K-000007', took_ms: 2 };
+
+    // Act
+    const result = await service.write('framework', 'Write memory through the writer CLI.', { trigger: 'saving' });
+
+    // Assert
+    assert.equal(result.status, 'duplicate');
+    assert.equal(result.entry_id, 'K-000007');
   });
 
   it('should return entry_id from port response mapped into service result', async function () {

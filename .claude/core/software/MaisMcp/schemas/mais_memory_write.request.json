@@ -10,11 +10,23 @@
     "content": {
       "type": "string",
       "minLength": 10,
-      "maxLength": 500
+      "maxLength": 500,
+      "description": "agent: the log note. framework and mais: the rule, what to do (15+ characters)."
+    },
+    "trigger": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "framework and mais: when the rule applies (3+ characters). Required there; description is used if it is missing."
+    },
+    "context": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Optional context for the lesson, stored as details (cut to 200 characters)."
     },
     "id_prefix": {
       "type": "string",
-      "enum": ["K", "P", "N", "MB"]
+      "enum": ["K", "P", "N", "MB"],
+      "description": "mais tier: N stores a mistake to avoid, P (default) something that worked."
     },
     "description": {
       "type": "string",

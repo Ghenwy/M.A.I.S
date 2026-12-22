@@ -28,8 +28,15 @@ const PROJECT_ROOT = process.cwd();
 const MEMORY_DIR = path.join(PROJECT_ROOT, '.claude', 'Memory');
 const CACHE_DIR = path.join(PROJECT_ROOT, '.claude', 'Framework', 'cache');
 const INDEX_PATH = path.join(CACHE_DIR, 'tfidf-index.json');
-const MEMORY_FILE_NAMES = ['agentMemory.json', 'frameworkMemory.json', 'maisMemory.json'];
-const INDEX_VERSION = '2.0';
+// Live files and the archives of knowledge and patterns (whole entries moved there by compaction)
+const MEMORY_FILE_NAMES = [
+  'agentMemory.json',
+  'frameworkMemory.json',
+  'maisMemory.json',
+  'frameworkMemoryLD.json',
+  'maisMemoryLD.json'
+];
+const INDEX_VERSION = '2.1';
 
 // Configuration
 const CONFIG = {
@@ -146,6 +153,8 @@ function extractFrameworkFields(entry) {
   if (entry.details) fields.push(entry.details);
   if (entry.trigger) fields.push(entry.trigger);
   if (entry.decision_rule) fields.push(entry.decision_rule);
+  // Batches written by older versions of the compaction (CMPCT-K-*)
+  if (entry.summary) fields.push(entry.summary);
   return fields;
 }
 
@@ -197,45 +206,63 @@ function extractSearchableText(entry, type) {
 
 /**
  * @owner mais_tech_excell
- * Load memory entries
+ * Entries of one memory file as { entry, archived } pairs.
+ */
+function readTypeEntries(type) {
+  const sources = {
+    agent: [{ file: 'agentMemory.json', archived: false, list: listAgentMemoryEntries }],
+    framework: [
+      { file: 'frameworkMemory.json', archived: false, list: listFrameworkMemoryEntries },
+      { file: 'frameworkMemoryLD.json', archived: true, list: listFrameworkMemoryEntries }
+    ],
+    mais: [
+      { file: 'maisMemory.json', archived: false, list: listLivePatterns },
+      { file: 'maisMemoryLD.json', archived: true, list: listArchivedPatterns }
+    ]
+  };
+  const pairs = [];
+  for (const source of sources[type]) {
+    const filePath = path.join(MEMORY_DIR, source.file);
+    if (!fs.existsSync(filePath)) continue;
+    const data = readJson(filePath);
+    const entries = source.list(data);
+    for (const entry of entries) {
+      pairs.push({ entry, archived: source.archived });
+    }
+  }
+  return pairs;
+}
+
+function listLivePatterns(data) {
+  const patterns = listMaisPatterns(data);
+  return [...patterns.positive, ...patterns.negative];
+}
+
+function listArchivedPatterns(data) {
+  const archive = data && data.archive;
+  return Array.isArray(archive && archive.entries) ? archive.entries : [];
+}
+
+/**
+ * @owner mais_tech_excell
+ * Load memory entries, archived knowledge and patterns included
  */
 function loadMemoryEntries(type = null) {
   const entries = [];
   const types = type ? [type] : ['agent', 'framework', 'mais'];
 
-  const fileMap = {
-    agent: 'agentMemory.json',
-    framework: 'frameworkMemory.json',
-    mais: 'maisMemory.json'
-  };
-
   for (const t of types) {
-    const filePath = path.join(MEMORY_DIR, fileMap[t]);
-
-    if (!fs.existsSync(filePath)) continue;
-
     try {
-      const data = readJson(filePath);
-
-      // Normalizers accept every on-disk shape (legacy flat and sectioned)
-      let typeEntries = [];
-      if (t === 'agent') {
-        typeEntries = listAgentMemoryEntries(data);
-      } else if (t === 'framework') {
-        typeEntries = listFrameworkMemoryEntries(data);
-      } else if (t === 'mais') {
-        const patterns = listMaisPatterns(data);
-        typeEntries = [...patterns.positive, ...patterns.negative];
-      }
-
-      for (const entry of typeEntries) {
-        const text = extractSearchableText(entry, t);
+      const pairs = readTypeEntries(t);
+      for (const pair of pairs) {
+        const text = extractSearchableText(pair.entry, t);
         entries.push({
-          id: entry.id,
+          id: pair.entry.id,
           type: t,
+          archived: pair.archived,
           text,
           terms: tokenize(text),
-          entry
+          entry: pair.entry
         });
       }
     } catch (error) {
@@ -264,6 +291,7 @@ function buildIndex() {
     documents.push({
       id: entry.id,
       type: entry.type,
+      archived: entry.archived,
       text: entry.text,
       tfidf
     });
@@ -427,6 +455,7 @@ function search(query, index, options = {}) {
       return {
         id,
         type,
+        archived: Boolean(doc && doc.archived),
         score: Math.round(score * 1000) / 1000,
         text: doc ? doc.text.substring(0, 200) + (doc.text.length > 200 ? '...' : '') : ''
       };
@@ -482,7 +511,8 @@ function formatResults(results, query) {
 
   for (let i = 0; i < results.length; i++) {
     const r = results[i];
-    lines.push(`[${i + 1}] ${r.id} (${r.type}) - score: ${r.score}`);
+    const where = r.archived ? `${r.type}, archived` : r.type;
+    lines.push(`[${i + 1}] ${r.id} (${where}) - score: ${r.score}`);
     lines.push(`    ${r.text}`);
     lines.push('');
   }

@@ -63,13 +63,11 @@ const CONFIG = {
     // Sections that are never archived (who the framework is, how to talk to the user)
     maisProtectedSections: ['identity', 'language'],
     compactRatio: 0.6,         // REDUCED from 0.75 to 0.6 (compact 60%)
-    maxAgeDays: 14,            // REDUCED from 30 to 14 days
     defaultLastN: 50,
-    // Analysis Settings - STRICTER
-    minAnalysisConfidence: 0.85,  // INCREASED from 0.7 to 0.85
-    // Quality Gates
-    minDetailsLength: 50,     // NEW: Minimum details length
-    maxDetailsLength: 200,   // NEW: Maximum details length (truncate)
+    // Quality gate: the trigger says when, the rule says what to do
+    minTriggerLength: 3,
+    minRuleLength: 15,
+    maxDetailsLength: 200,
     version: '2.3.0'
 };
 
@@ -258,14 +256,6 @@ function sortOldestFirst(entries) {
     });
 }
 
-/**
- * @owner mais_ops_docs_one
- * Generate compact ID
- */
-function generateCompactId(count) {
-    return `CMPCT-MB-${String(count).padStart(6, '0')}`;
-}
-
 // ============================================================================
 // Template Operations
 // ============================================================================
@@ -344,56 +334,67 @@ function saveMemory(root, memoryPath, data) {
 // ============================================================================
 
 // ============================================================================
-// Quality Validation - NEW in v2.3.0
+// Lesson quality and identity
 // ============================================================================
 
 /**
  * @owner mais_ops_docs_one
- * Validate entry quality before writing
- * Returns { valid: boolean, reason: string, truncated?: string, structured?: object }
- *
- * v2.4.0 - STRUCTURED KNOWLEDGE EXTRACTION
- * Requirement: Every entry must have WHY/HOW/CONTEXT or be rejected
+ * Collapse a field for comparison: lower case, single spaces, no trailing punctuation.
  */
-function validateEntryQuality(details, options = {}) {
-    // Check minimum length
-    const lengthValidation = checkMinimumLength(details);
-    if (!lengthValidation.valid) {
-        return lengthValidation;
-    }
-
-    // Check reject patterns
-    const rejectValidation = checkRejectPatterns(details);
-    if (!rejectValidation.valid) {
-        return rejectValidation;
-    }
-
-    // Check narrative indicators
-    const narrativeValidation = checkNarrativeIndicators(details);
-    if (!narrativeValidation.valid) {
-        return narrativeValidation;
-    }
-
-    // Check structure requirements
-    const structureValidation = checkStructureRequirements(details);
-    if (!structureValidation.valid) {
-        return structureValidation;
-    }
-
-    // Final validation with truncation
-    return finalizeValidation(details, structureValidation.foundStructure);
+function normalizeLessonText(value) {
+    const text = String(value || '').toLowerCase();
+    const singleSpaced = text.replace(/\s+/g, ' ').trim();
+    return singleSpaced.replace(/[.;:,!]+$/, '');
 }
 
 /**
  * @owner mais_ops_docs_one
- * Check minimum length requirement
+ * Identity of a lesson: its trigger plus its rule. Two entries with the same
+ * context but different rules are different lessons.
  */
-function checkMinimumLength(details) {
-    const minLen = CONFIG.minDetailsLength || 50;
-    if (!details || details.length < minLen) {
-        return { valid: false, reason: `Details too short (${details?.length || 0} < ${minLen})` };
+function lessonKey(trigger, decisionRule) {
+    const normalizedTrigger = normalizeLessonText(trigger);
+    const normalizedRule = normalizeLessonText(decisionRule);
+    return sha256(`${normalizedTrigger}\n${normalizedRule}`);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Lesson key of a stored entry. Violation entries written before the single
+ * format keep the rule in `avoid` and the trigger in `pattern`.
+ */
+function entryLessonKey(entry) {
+    const trigger = entry?.trigger || entry?.pattern || '';
+    const decisionRule = entry?.decision_rule || entry?.avoid || '';
+    return lessonKey(trigger, decisionRule);
+}
+
+/**
+ * @owner mais_ops_docs_one
+ * Gate for knowledge and behaviour entries. The lesson is the rule, so the rule
+ * and the trigger are required; `details` is optional context and is cut to
+ * maxDetailsLength. Returns { valid, reason?, details }.
+ */
+function validateLesson(trigger, decisionRule, details) {
+    const triggerText = String(trigger || '').trim();
+    const ruleText = String(decisionRule || '').trim();
+    if (triggerText.length < CONFIG.minTriggerLength) {
+        return { valid: false, reason: `Trigger too short (${triggerText.length} < ${CONFIG.minTriggerLength}): say when the rule applies` };
     }
-    return { valid: true };
+    if (ruleText.length < CONFIG.minRuleLength) {
+        return { valid: false, reason: `Decision rule too short (${ruleText.length} < ${CONFIG.minRuleLength}): say what to do` };
+    }
+    if (normalizeLessonText(ruleText) === normalizeLessonText(triggerText)) {
+        return { valid: false, reason: 'Decision rule repeats the trigger' };
+    }
+    const ruleCheck = checkRejectPatterns(ruleText);
+    if (!ruleCheck.valid) return ruleCheck;
+    const detailsText = String(details || '').trim();
+    const maxLength = CONFIG.maxDetailsLength;
+    const fittedDetails = detailsText.length > maxLength
+        ? `${detailsText.substring(0, maxLength - 3)}...`
+        : detailsText;
+    return { valid: true, details: fittedDetails };
 }
 
 /**
@@ -433,139 +434,6 @@ function checkRejectPatterns(details) {
     return { valid: true };
 }
 
-/**
- * @owner mais_ops_docs_one
- * Check for action-to-text ratio (should be declarative, not narrative)
- */
-function checkNarrativeIndicators(details) {
-    const narrativeIndicators = [
-        /will check/i,
-        /going to/i,
-        /need to look/i,
-        /let me see/i,
-        /first, I/i,
-        /then I/i,
-        /voy a revisar/i,
-        /tengo que/i,
-        /hay que ver/i,
-    ];
-
-    let narrativeCount = 0;
-    for (const indicator of narrativeIndicators) {
-        if (indicator.test(details)) narrativeCount++;
-    }
-
-    if (narrativeCount >= 2) {
-        return { valid: false, reason: 'Too narrative (action-oriented, not knowledge)' };
-    }
-    return { valid: true };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Check structured knowledge requirements
- */
-function checkStructureRequirements(details) {
-    const structureIndicators = {
-        decision: [
-            /(?:decisión|decision|decidido|elegido|seleccionado|adoptado)/i,
-            /(?:usaremos|utilizaremos|implementaremos|aplicaremos)/i,
-            /(?:la solución es|el enfoque es|el patrón es)/i,
-            /(?:architecture|pattern|approach)[:\s]+(?:is|will be)/i,
-        ],
-        reasoning: [
-            /(?:porque|because|ya que|dado que|puesto que|debido a)/i,
-            /(?:para|to|con el fin de|con objeto de)/i,
-            /(?:la razón|the reason|el motivo|motivo)/i,
-            /(?:más eficiente|more efficient|mejor|better|más rápido)/i,
-            /(?:evitar|avoid|prevenir|prevent|reducir)/i,
-        ],
-        context: [
-            /(?:cuando|when|siempre que|siempre que|en caso de)/i,
-            /(?:en este|in this|para este|for this|en el contexto)/i,
-            /(?:proyecto|project|codebase|framework|módulo|module)/i,
-            /(?:escenario|scenario|caso|case|situación)/i,
-        ],
-        constraint: [
-            /(?:restricción|constraint|limitación|limitation)/i,
-            /(?:requiere|requires|necesita|needs|debe|must)/i,
-            /(?:no puede|cannot|no se debe|should not)/i,
-            /(?:máximo|máx| mínimo|min|límite|limit)/i,
-        ]
-    };
-
-    let structureScore = 0;
-    const foundStructure = {};
-
-    for (const [type, patterns] of Object.entries(structureIndicators)) {
-        for (const pattern of patterns) {
-            if (pattern.test(details)) {
-                structureScore++;
-                foundStructure[type] = true;
-                break;
-            }
-        }
-    }
-
-    // Must have at least 2 structure types OR explicit reasoning
-    const hasReasoning = foundStructure.reasoning || false;
-    const hasMultipleTypes = Object.keys(foundStructure).length >= 2;
-
-    if (!hasReasoning && !hasMultipleTypes) {
-        return {
-            valid: false,
-            reason: 'Missing WHY/HOW structure: entry lacks reasoning, context, or decision justification',
-            structure_hint: 'Add: porque/because, para/to, cuando/when, or explicit reasoning'
-        };
-    }
-
-    return { valid: true, foundStructure, structureScore };
-}
-
-/**
- * @owner mais_ops_docs_one
- * Final validation with truncation if needed
- */
-function finalizeValidation(details, foundStructure) {
-    const maxLen = CONFIG.maxDetailsLength || 200;
-    const result = { valid: true, reason: '' };
-
-    // Truncate if too long
-    if (details.length > maxLen) {
-        result.truncated = details.substring(0, maxLen - 3) + '...';
-    }
-
-    // Include structure metadata
-    result.structured = foundStructure;
-
-    return result;
-}
-
-/**
- * @owner mais_ops_docs_one
- * Deduplicate entries by content hash
- */
-function deduplicateEntries(entries, newEntry) {
-    const newHash = sha256(newEntry.details || newEntry.notes || '');
-    const newPatternShort = (newEntry.pattern || newEntry.details || '').substring(0, 80);
-
-    for (const existing of entries) {
-        // Exact hash match
-        const existingHash = existing.entry_hash || existing.content_hash;
-        if (existingHash && existingHash === newHash.substring(0, 16)) {
-            return { isDuplicate: true, reason: 'Exact content hash match' };
-        }
-
-        // Pattern similarity check
-        const existingPattern = (existing.pattern || existing.details || '').substring(0, 80);
-        if (existingPattern === newPatternShort) {
-            return { isDuplicate: true, reason: 'Pattern similarity match' };
-        }
-    }
-
-    return { isDuplicate: false };
-}
-
 module.exports = {
     CONFIG,
     generateTimestamp,
@@ -582,16 +450,12 @@ module.exports = {
     generateEntryId,
     nextEntryId,
     sortOldestFirst,
-    generateCompactId,
     loadTemplate,
     loadMemory,
     saveMemory,
-    validateEntryQuality,
-    deduplicateEntries,
-    // New helper functions for CCN reduction
-    checkMinimumLength,
-    checkRejectPatterns,
-    checkNarrativeIndicators,
-    checkStructureRequirements,
-    finalizeValidation
+    normalizeLessonText,
+    lessonKey,
+    entryLessonKey,
+    validateLesson,
+    checkRejectPatterns
 };

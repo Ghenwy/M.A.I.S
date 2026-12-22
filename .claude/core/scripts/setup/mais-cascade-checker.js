@@ -21,6 +21,57 @@ const CASCADE_CLAUDE_FILES = [
   { key: 'templates', relPath: '.claude/templates/CLAUDE.md', limit: 150 }
 ];
 
+// Prompt hooks that older templates installed. They told every subagent to read the raw
+// memory files, which the SessionStart/SubagentStart digest now replaces.
+const RETIRED_PROMPT_PREFIXES = [
+  'MAIS+ Subagent Init:',
+  'Task done. Save learnings to memory'
+];
+
+// A framework-owned hook script: node .claude/core/... or node .claude/hooks/...
+const FRAMEWORK_SCRIPT_PATTERN = /(?:^|\s|["'])(\.claude\/(?:core|hooks)\/[^\s"']+\.(?:c|m)?js)/;
+
+/**
+ * True when a local hook belongs to something the framework retired: a framework
+ * script that no longer exists, or one of the old prompt hooks. Hooks the user wrote
+ * (any other path or prompt) are never touched.
+ */
+function isRetiredHook(hookEntry, projectRoot) {
+  if (hookEntry.type === 'prompt') {
+    const prompt = String(hookEntry.prompt || '');
+    return RETIRED_PROMPT_PREFIXES.some(prefix => prompt.startsWith(prefix));
+  }
+  if (hookEntry.type !== 'command') return false;
+  const match = String(hookEntry.command || '').match(FRAMEWORK_SCRIPT_PATTERN);
+  if (!match) return false;
+  const scriptPath = path.join(projectRoot, match[1]);
+  return !fs.existsSync(scriptPath);
+}
+
+/**
+ * Remove retired hooks from a hooks object. Blocks and events left empty are dropped.
+ * Returns the new hooks object and the list of removed hooks (event + command or prompt).
+ */
+function pruneRetiredHooks(hooks, projectRoot) {
+  const pruned = {};
+  const removed = [];
+  for (const [eventType, blocks] of Object.entries(hooks || {})) {
+    const keptBlocks = [];
+    for (const block of (blocks || [])) {
+      const entries = block.hooks || [];
+      const kept = entries.filter(entry => !isRetiredHook(entry, projectRoot));
+      const dropped = entries.filter(entry => isRetiredHook(entry, projectRoot));
+      for (const entry of dropped) {
+        const label = entry.command || String(entry.prompt || '').split('\n')[0];
+        removed.push({ event: eventType, hook: label });
+      }
+      if (kept.length > 0) keptBlocks.push({ ...block, hooks: kept });
+    }
+    if (keptBlocks.length > 0) pruned[eventType] = keptBlocks;
+  }
+  return { hooks: pruned, removed };
+}
+
 function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
   instance.checkCascadeCLAUDEFiles = function checkCascadeCLAUDEFiles() {
@@ -48,7 +99,9 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
 
     // Root CLAUDE.md if distinct from SOT
     const rootMd = path.join(PROJECT_ROOT, 'CLAUDE.md');
+    let expected = CASCADE_CLAUDE_FILES.length;
     if (rootMd !== path.join(PROJECT_ROOT, '.claude/CLAUDE.md') && fs.existsSync(rootMd)) {
+      expected++;
       found++;
       const lines = fs.readFileSync(rootMd, 'utf8').split('\n').length;
       if (lines > 200) this.warnings.push(`Root CLAUDE.md over limit: ${lines} lines (limit 200)`);
@@ -58,6 +111,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
     // webos/CLAUDE.md if webos/ present
     const webosDir = path.join(PROJECT_ROOT, 'webos');
     if (fs.existsSync(webosDir)) {
+      expected++;
       const webosMd = path.join(webosDir, 'CLAUDE.md');
       if (!fs.existsSync(webosMd)) {
         this.warnings.push('webos/CLAUDE.md missing');
@@ -68,7 +122,7 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
         else { valid++; this.results.checks.passed.push(`webos/CLAUDE.md OK (${lines})`); }
       }
     }
-    this._cascadeClaudeMdScore = { found, valid, total: CASCADE_CLAUDE_FILES.length };
+    this._cascadeClaudeMdScore = { found, valid, total: expected };
   };
 
   instance.checkCascadeIntegrity = function checkCascadeIntegrity() {
@@ -159,6 +213,10 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
       }
 
       for (const lh of localEntries) {
+        if (isRetiredHook(lh, PROJECT_ROOT)) {
+          this.warnings.push(`Hooks: retired hook in "${eventType}" (mais-start removes it): ${lh.command}`);
+          continue;
+        }
         const m = lh.command.match(/(?:node\s+|^)([^\s]+\.js)/);
         if (m && !fs.existsSync(path.join(PROJECT_ROOT, m[1]))) {
           this.errors.push(`Hooks: script not found for "${eventType}": ${m[1]}`);
@@ -198,8 +256,12 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
     }
 
     const templateHooks = templateSettings.hooks || {};
-    const localHooks = localSettings.hooks || {};
-    let changed = false;
+    const pruneResult = pruneRetiredHooks(localSettings.hooks, PROJECT_ROOT);
+    const localHooks = pruneResult.hooks;
+    let changed = pruneResult.removed.length > 0;
+    for (const item of pruneResult.removed) {
+      this.log('ok', `Hooks reconcile: removed retired hook from "${item.event}": ${item.hook}`);
+    }
 
     try {
       fs.writeFileSync(localPath + '.hooks-backup.json', JSON.stringify(localSettings, null, 2));
@@ -296,4 +358,4 @@ function applyTo(instance, { CLAUDE_DIR, PROJECT_ROOT }) {
   };
 }
 
-module.exports = { applyTo };
+module.exports = { applyTo, pruneRetiredHooks, isRetiredHook };

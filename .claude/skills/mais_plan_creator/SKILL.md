@@ -56,7 +56,7 @@ Cada subfase lleva:
 - `dod`: lista de textos con comprobaciones ejecutables (comando y resultado esperado), tomadas de `qa.gates` y de los criterios de aceptacion del PRD. "Funciona" no es un criterio.
 - `evidence`: que debe adjuntar quien la ejecute. `estimated_time_minutes`.
 
-Minimos que exige el ejecutor: 4 fases y 5 subfases. Tamano orientativo de subfase: lo que un agente termina y verifica en una sesion (30 a 90 minutos); parte las mayores.
+Minimos que exige `compatibility-bridge` (y por tanto el ejecutor): 4 fases y 5 subfases. `complexity-analyzer` siempre devuelve las 4. Tamano orientativo de subfase: lo que un agente termina y verifica en una sesion (30 a 90 minutos); parte las mayores.
 
 ## 4. Dependencias
 

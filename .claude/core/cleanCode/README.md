@@ -185,7 +185,7 @@ scss: styles
 | TS-ENUM-001 | Non-const enums | medium | "enum " pattern |
 | TS-EXHAUST-001 | Non-exhaustive switch | high | missing default in discriminated union |
 | TS-PROM-001 | Floating promises | high | unawaited promises |
-| TS-DOMXSS-001 | Unsafe DOM sinks | critical | innerHTML= |
+| TS-DOMXSS-001 | Unsafe DOM sinks | critical | innerHTML= (JS-DOMXSS-001 in .js files) |
 
 ---
 
