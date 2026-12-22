@@ -19,6 +19,12 @@ const SETTINGS_LOCAL_PATH = path.resolve(process.cwd(), '..', '.claude', 'settin
 
 // Env var keys that are swapped when patching to Z.AI GLM.
 const BACKUP_KEY = '_zai_backup';
+const MODEL_VARS = [
+  'ANTHROPIC_DEFAULT_HAIKU_MODEL',
+  'ANTHROPIC_DEFAULT_SONNET_MODEL',
+  'ANTHROPIC_DEFAULT_OPUS_MODEL',
+  'ANTHROPIC_MODEL',
+] as const;
 const ZAI_MODEL_VARS = ['ANTHROPIC_BASE_URL', 'ANTHROPIC_AUTH_TOKEN'] as const;
 
 // Z.AI API base URL — override via ZAI_API_BASE env var.
@@ -242,12 +248,17 @@ export const handleZaiPatchCliSettings: RouteHandler = async (ctx) => {
     env['ANTHROPIC_BASE_URL'] = 'https://api.z.ai/api/anthropic';
     env['ANTHROPIC_AUTH_TOKEN'] = body.apiKey;
   } else {
-    // Restore from backup (or fall back to well-known Anthropic defaults).
-    const backup = settings[BACKUP_KEY] as Record<string, string> | undefined;
-    env['ANTHROPIC_DEFAULT_HAIKU_MODEL'] = backup?.['ANTHROPIC_DEFAULT_HAIKU_MODEL'] ?? 'claude-haiku-4-5';
-    env['ANTHROPIC_DEFAULT_SONNET_MODEL'] = backup?.['ANTHROPIC_DEFAULT_SONNET_MODEL'] ?? 'claude-sonnet-4-6';
-    env['ANTHROPIC_DEFAULT_OPUS_MODEL'] = backup?.['ANTHROPIC_DEFAULT_OPUS_MODEL'] ?? 'claude-opus-4-6';
-    env['ANTHROPIC_MODEL'] = backup?.['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-6';
+    // Restore what was there before. A variable that was not set is removed, so
+    // Claude Code goes back to its own default instead of an outdated model id.
+    const backup = settings[BACKUP_KEY] as Record<string, string | undefined> | undefined;
+    for (const key of MODEL_VARS) {
+      const previous = backup?.[key];
+      if (previous === undefined) {
+        delete env[key];
+      } else {
+        env[key] = previous;
+      }
+    }
     for (const key of ZAI_MODEL_VARS) {
       delete env[key];
     }

@@ -3,8 +3,8 @@
 /**
  * context-weight.js
  *
- * Measures what the framework itself costs in context: the skill and command
- * descriptions that are always listed, the size of each skill, command and agent
+ * Measures what the framework itself costs in context: the CLAUDE.md files and
+ * rules loaded at start, the skill and command descriptions that are always listed, the size of each skill, command and agent
  * when it is loaded, and the agents that preload skills.
  *
  * Read-only. Prints one JSON document on stdout.
@@ -105,6 +105,43 @@ function listMarkdown(root, folder) {
   return items;
 }
 
+function listRuleFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const entries = fs.readdirSync(dir, { withFileTypes: true, recursive: true });
+  const markdown = entries.filter(entry => entry.isFile() && entry.name.endsWith('.md'));
+  return markdown.map(entry => path.join(entry.parentPath, entry.name)).sort();
+}
+
+/**
+ * Files Claude Code loads whole when a session starts: both project CLAUDE.md
+ * files and every rule. A rule with `paths` in its frontmatter waits until a
+ * matching file is read, so it is reported apart.
+ */
+function measureMemoryFiles(root, top) {
+  const claudeFiles = [path.join(root, 'CLAUDE.md'), path.join(root, '.claude', 'CLAUDE.md')];
+  const ruleFiles = listRuleFiles(path.join(root, '.claude', 'rules'));
+  const present = [...claudeFiles, ...ruleFiles].filter(filePath => fs.existsSync(filePath));
+  const files = present.map(filePath => {
+    const content = fs.readFileSync(filePath, 'utf8');
+    const frontmatter = readFrontmatter(content);
+    const relative = path.relative(root, filePath);
+    return {
+      name: relative.split(path.sep).join('/'),
+      tokens: estimateTokens(content),
+      on_demand: Object.prototype.hasOwnProperty.call(frontmatter, 'paths')
+    };
+  });
+  const atStart = files.filter(file => !file.on_demand);
+  const onDemand = files.filter(file => file.on_demand);
+  return {
+    count: atStart.length,
+    tokens: sum(atStart, 'tokens'),
+    heaviest: heaviest(atStart, 'tokens', top),
+    on_demand_count: onDemand.length,
+    on_demand_tokens: sum(onDemand, 'tokens')
+  };
+}
+
 function sum(items, field) {
   return items.reduce((total, item) => total + item[field], 0);
 }
@@ -145,7 +182,8 @@ function measure(root, top) {
     estimate: 'tokens = characters / 4',
     always_in_context: {
       listed_description_chars: listedChars,
-      listed_description_tokens: Math.round(listedChars / CHARS_PER_TOKEN)
+      listed_description_tokens: Math.round(listedChars / CHARS_PER_TOKEN),
+      memory_files: measureMemoryFiles(root, top)
     },
     skills: skillSummary,
     commands: commandSummary,

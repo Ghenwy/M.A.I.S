@@ -377,6 +377,7 @@ if (repairValidMatch) {
 // TEST 25: --check is read-only (inspectInstallState writes nothing)
 // -------------------------------------------------------
 const os = require('os');
+const { spawnSync } = require('child_process');
 const INSTALLER_PATH = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-installer.js');
 
 function buildFakeInitializer(tmpRoot) {
@@ -601,6 +602,58 @@ try {
   }
 } finally {
   fs.rmSync(settingsRoot, { recursive: true, force: true });
+}
+
+// -------------------------------------------------------
+// TEST: the committed template pins no model id and no third-party provider
+// -------------------------------------------------------
+const templatePath = path.join(PROJECT_ROOT, '.claude', 'settings.template.json');
+const committedTemplate = JSON.parse(fs.readFileSync(templatePath, 'utf8'));
+const templateEnvKeys = Object.keys(committedTemplate.env);
+const forbiddenEnvKeys = templateEnvKeys.filter(key => key.startsWith('ANTHROPIC_') || key === 'ENABLE_TOOL_SEARCH');
+const mentionsGlm = /glm|z\.ai/i.test(JSON.stringify(committedTemplate));
+if (forbiddenEnvKeys.length === 0 && !mentionsGlm) {
+  pass('settings.template.json pins no model, provider or tool search mode');
+} else {
+  fail(`settings.template.json: env=${forbiddenEnvKeys.join(',')} glm=${mentionsGlm}`);
+}
+
+// -------------------------------------------------------
+// TEST: mcp-setup registers playwright for the user, once, and nothing else
+// -------------------------------------------------------
+if (process.platform !== 'win32') {
+  const mcpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-mcp-setup-'));
+  try {
+    const binDir = path.join(mcpHome, 'bin');
+    const callLog = path.join(mcpHome, 'calls.log');
+    const fakeClaude = path.join(binDir, 'claude');
+    const configPath = path.join(mcpHome, '.claude.json');
+    fs.mkdirSync(binDir);
+    fs.writeFileSync(callLog, '');
+    fs.writeFileSync(fakeClaude, `#!/bin/sh\necho "$@" >> "${callLog}"\n`, { mode: 0o755 });
+    const setupPath = path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mcp-setup.js');
+    const env = { ...process.env, HOME: mcpHome, PATH: `${binDir}${path.delimiter}${process.env.PATH}` };
+    const runSetup = () => spawnSync(process.execPath, [setupPath, '--install'], { env, encoding: 'utf8', timeout: 60000 });
+    const readAdds = () => fs.readFileSync(callLog, 'utf8').split('\n').filter(line => line.startsWith('mcp add'));
+
+    runSetup();
+    const firstAdds = readAdds();
+    const expectedAdd = 'mcp add --scope user --transport stdio playwright -- npx -y @playwright/mcp@latest';
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    config.mcpServers.playwright = { command: 'custom' };
+    fs.writeFileSync(configPath, JSON.stringify(config));
+    runSetup();
+    const afterSecond = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    const addedOnce = firstAdds.length === 1 && firstAdds[0] === expectedAdd && readAdds().length === 1;
+    const keptCustom = afterSecond.mcpServers.playwright.command === 'custom';
+    if (addedOnce && keptCustom && config.mcpServers.mais) {
+      pass('mcp-setup adds playwright at user scope and keeps an existing entry');
+    } else {
+      fail(`mcp-setup registration wrong: ${JSON.stringify(readAdds())} custom=${keptCustom}`);
+    }
+  } finally {
+    fs.rmSync(mcpHome, { recursive: true, force: true });
+  }
 }
 
 // -------------------------------------------------------

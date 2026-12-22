@@ -61,11 +61,24 @@ function buildProject() {
   writeFile(root, '.claude/agents/loader.md', agentPreload);
   writeFile(root, '.claude/agents/README.md', 'index');
   writeFile(root, '.claude/agents/plain_ext.md', '# Sidecar for plain.md, no frontmatter\n' + 'd'.repeat(4000));
+  writeFile(root, 'CLAUDE.md', 'e'.repeat(400));
+  writeFile(root, '.claude/CLAUDE.md', 'f'.repeat(200));
+  writeFile(root, '.claude/rules/base.md', 'g'.repeat(80));
+  writeFile(root, '.claude/rules/web/scoped.md', '---\npaths:\n  - "src/**"\n---\n' + 'h'.repeat(971));
   return root;
 }
 
 const projectRoot = buildProject();
 const result = contextWeight.measure(projectRoot, 5);
+
+runTest('should count CLAUDE.md and unscoped rules as loaded at start, and scoped rules apart', () => {
+  const memory = result.always_in_context.memory_files;
+  assertEqual(memory.count, 3, 'files at start');
+  assertEqual(memory.tokens, 170, 'tokens at start');
+  assertEqual(memory.heaviest[0], { name: 'CLAUDE.md', tokens: 100 }, 'heaviest');
+  assertEqual(memory.on_demand_count, 1, 'scoped rules');
+  assertEqual(memory.on_demand_tokens, 250, 'scoped tokens');
+});
 
 runTest('should count only folders that contain a SKILL.md', () => {
   assertEqual(result.skills.count, 2, 'skills.count');

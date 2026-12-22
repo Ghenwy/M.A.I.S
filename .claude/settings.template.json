@@ -1,9 +1,5 @@
 {
   "env": {
-    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "claude-haiku-4-5",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-4-6",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-4-6",
-    "ANTHROPIC_MODEL": "claude-sonnet-4-6",
     "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
     "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "84",
@@ -11,7 +7,6 @@
     "RIPGREP_CONFIG_PATH": "dummy",
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "24000",
     "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "8000",
-    "ENABLE_TOOL_SEARCH": "auto:4",
     "BASH_DEFAULT_TIMEOUT_MS": "60000",
     "BASH_MAX_TIMEOUT_MS": "600000",
     "BASH_MAX_OUTPUT_LENGTH": "12000",
@@ -226,11 +221,6 @@
       "subscriptionType": "__SUBSCRIPTION_TYPE__",
       "rateLimitTier": "__RATE_LIMIT_TIER__",
       "description": "Claude AI OAuth credentials from global .claude/.credentials.json"
-    },
-    "glm_provider": {
-      "token": "__GLM_TOKEN__",
-      "base_url": "https://api.z.ai/api/anthropic",
-      "description": "ZhipuAI GLM provider — routed via z.ai Anthropic-compatible API"
     }
   },
   "notifications": {

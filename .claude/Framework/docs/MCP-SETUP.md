@@ -1,7 +1,7 @@
 # MAIS+ Framework - MCP Server Setup Guide
 
-**Required MCPs**: Playwright + Desktop Commander
-**Last Updated**: 2026-02-15 (Desktop Commander env fix)
+**Required MCPs**: Playwright + mais
+**Last Updated**: 2026-12-22
 **Status**: Critical Infrastructure
 
 ---
@@ -26,12 +26,13 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 - **Without it**: Agents cannot run browser-based validations
 - **Package**: `@playwright/mcp@latest`
 
-### Desktop Commander MCP
-- **Purpose**: Terminal control, file system operations, process management
-- **Used by**: All agents for extended terminal capabilities
-- **Features**: Process management, file editing, search, PDF generation
-- **Package**: `@wonderwhy-er/desktop-commander@latest`
-- **Source**: https://github.com/wonderwhy-er/DesktopCommanderMCP
+### mais MCP
+- **Purpose**: Framework memory, health, context, state, agents and RAG
+- **Installed by**: `register.js` (also run by `mcp-setup.js --install`) as `~/.mais/mcp/server.js`
+
+Desktop Commander is no longer installed. Claude Code already has terminal and file tools, and no
+rule, skill or agent uses it. A machine that has it keeps it; to drop it run
+`claude mcp remove desktopCommander`.
 
 ---
 
@@ -56,10 +57,8 @@ node .claude/core/scripts/setup/mcp-setup.js --install
 
 # Or manual installation:
 # Playwright
-claude mcp add --transport stdio playwright -- cmd /c "npx -y @playwright/mcp@latest"
+claude mcp add --scope user --transport stdio playwright -- cmd /c "npx -y @playwright/mcp@latest"
 
-# Desktop Commander
-claude mcp add --transport stdio desktopCommander -- cmd /c "npx -y @anthropic-ai/desktop-commander-mcp@latest"
 ```
 
 ### Linux (Native)
@@ -83,8 +82,7 @@ npx playwright install-deps
 node .claude/core/scripts/setup/mcp-setup.js --install
 
 # Or manual installation:
-claude mcp add --transport stdio playwright -- npx -y @playwright/mcp@latest
-claude mcp add --transport stdio desktopCommander -- npx -y @anthropic-ai/desktop-commander-mcp@latest
+claude mcp add --scope user --transport stdio playwright -- npx -y @playwright/mcp@latest
 ```
 
 ### WSL (Ubuntu/Debian)
@@ -128,8 +126,7 @@ claude --version
 node .claude/core/scripts/setup/mcp-setup.js --install
 
 # Or manual:
-claude mcp add --transport stdio playwright -- npx -y @playwright/mcp@latest
-claude mcp add --transport stdio desktopCommander -- npx -y @anthropic-ai/desktop-commander-mcp@latest
+claude mcp add --scope user --transport stdio playwright -- npx -y @playwright/mcp@latest
 ```
 
 ---
@@ -153,36 +150,6 @@ MCP configuration is stored in:
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@playwright/mcp@latest"],
       "transport": "stdio"
-    },
-    "desktopCommander": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
-      "transport": "stdio",
-      "env": {
-        "ALLOWED_DIRECTORIES": "",
-        "DEFAULT_SHELL": "powershell.exe"
-      }
-    }
-  }
-}
-```
-
-**Example config (production-ready with security):**
-```json
-{
-  "mcpServers": {
-    "desktopCommander": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
-      "transport": "stdio",
-      "env": {
-        "ALLOWED_DIRECTORIES": "C:\\Users\\{user};C:\\projects;C:\\temp",
-        "BLOCKED_COMMANDS": "format;fdisk;diskpart;shutdown;restart;del /f /q",
-        "DEFAULT_SHELL": "powershell.exe",
-        "FILE_READ_LINE_LIMIT": "10000",
-        "FILE_WRITE_LINE_LIMIT": "5000",
-        "TELEMETRY_ENABLED": "false"
-      }
     }
   }
 }
@@ -196,10 +163,9 @@ After installation:
 
 1. **Restart Claude Code** (CLI or Desktop app)
 2. **List MCPs**: `claude mcp list`
-3. **Check Tools panel**: Both `playwright` and `desktopCommander` should appear
+3. **Check Tools panel**: Both `playwright` and `mais` should appear
 4. **Test**:
    - Ask Claude to use Playwright to navigate to a URL
-   - Ask Claude to use Desktop Commander to list processes
 
 ---
 
@@ -210,73 +176,7 @@ After installation:
 | `Failed to connect` | Check internet, verify npx works: `npx -y @playwright/mcp@latest --help` |
 | MCP not appearing | Restart Claude Code, check config file exists |
 | Playwright browser fails | Run `npx playwright install` and `npx playwright install-deps` (Linux) |
-| Desktop Commander shell issues | Check `defaultShell` in MCP config matches your system |
 | npx not found | Install Node.js, ensure npm is in PATH |
-
----
-
-## CRITICAL: Desktop Commander Silent Failure
-
-### Problem
-Desktop Commander MCP appears in config but tools are unavailable or return no output. MCP shows as installed but functions do not work.
-
-### Root Cause
-Desktop Commander **requires environment variables** to initialize. Basic configuration without `env` section fails silently.
-
-### Solution
-Add `env` section to Desktop Commander config with **minimum required** variables:
-
-```json
-{
-  "mcpServers": {
-    "desktopCommander": {
-      "command": "cmd",
-      "args": ["/c", "npx", "-y", "@wonderwhy-er/desktop-commander@latest"],
-      "transport": "stdio",
-      "env": {
-        "ALLOWED_DIRECTORIES": "",
-        "DEFAULT_SHELL": "powershell.exe"
-      }
-    }
-  }
-}
-```
-
-**Windows paths example:**
-```json
-"env": {
-  "ALLOWED_DIRECTORIES": "C:\\Users\\{user};C:\\projects;C:\\temp",
-  "BLOCKED_COMMANDS": "format;fdisk;shutdown;restart",
-  "DEFAULT_SHELL": "powershell.exe",
-  "FILE_READ_LINE_LIMIT": "10000",
-  "TELEMETRY_ENABLED": "false"
-}
-```
-
-**Key Variables:**
-- `ALLOWED_DIRECTORIES`: Required. Empty string = full access. Semicolon-separated paths = restricted access.
-- `DEFAULT_SHELL`: Required. Windows: `powershell.exe` or `cmd`. Linux/Mac: `bash` or `zsh`.
-- `BLOCKED_COMMANDS`: Optional. Semicolon-separated dangerous commands to block.
-- `TELEMETRY_ENABLED`: Optional. Set to `false` to disable telemetry.
-
-### Verification
-After updating config:
-1. Restart Claude Code completely
-2. Test: `list_directory` or `list_processes`
-3. If tools return results, MCP is operational
-
-### PowerShell Update Command
-```powershell
-$config = Get-Content "$HOME\.claude.json" | ConvertFrom-Json
-$config.mcpServers.desktopCommander.env = @{
-  ALLOWED_DIRECTORIES = "C:\Users\{user};C:\projects"
-  DEFAULT_SHELL = "powershell.exe"
-  TELEMETRY_ENABLED = "false"
-}
-$config | ConvertTo-Json -Depth 32 | Set-Content "$HOME\.claude.json"
-```
-
----
 
 ---
 
@@ -301,14 +201,6 @@ When copying MAIS+ Framework to a new machine:
 - `playwright_click` - Click element
 - `playwright_fill` - Fill form field
 - `playwright_evaluate` - Run JavaScript
-
-### Desktop Commander MCP Tools
-- `start_process` - Run terminal command
-- `read_process_output` - Get command output
-- `list_processes` - List system processes
-- `read_file` / `write_file` - File operations
-- `edit_block` - Surgical file edits
-- `start_search` - Search files/content
 
 ---
 

@@ -3,6 +3,7 @@ name: mais_token_audit
 description: "Mide cuanto contexto consume el framework (descripciones siempre listadas, tamano de skills, comandos y agentes, CLAUDE.md, memoria, sesiones acumuladas) y propone recortes con cifras. Solo a peticion: /mais_token_audit [--report-only]."
 argument-hint: "[--report-only]"
 disable-model-invocation: true
+allowed-tools: Bash(node .claude/skills/mais_token_audit/scripts/context-weight.js *), Bash(node .claude/core/scripts/hardening/token-audit.js *), Edit(/.claude/Framework/reports/**)
 ---
 
 # Token audit
@@ -17,19 +18,20 @@ Mide el coste en contexto de este repo y dice donde recortar. No modifica nada s
 | Salida | Tabla en la conversacion + `.claude/Framework/reports/token-audit-<YYYYMMDD-HHMM>.json` |
 | No hace | Editar skills, comandos, agentes, CLAUDE.md ni memoria. Solo mueve sesiones antiguas si el usuario lo pide |
 
-Las cifras de tokens son una estimacion (caracteres / 4). Presentalas como estimacion.
+Las cifras de tokens son una estimacion (caracteres / 4). Presentalas como estimacion. La cifra real,
+con las herramientas del sistema y los MCP incluidos, la da `/context` en una sesion interactiva.
 
 ## 1. Medir
 
-Desde la raiz del proyecto:
+Desde la raiz del proyecto, cada orden en su propia llamada (encadenadas con otras piden permiso):
 
 ```bash
 node .claude/skills/mais_token_audit/scripts/context-weight.js
 node .claude/core/scripts/hardening/token-audit.js full
 ```
 
-- `context-weight.js`: descripciones de skills y comandos que estan siempre en contexto (`always_in_context`), tamano de cada skill, comando y agente si se carga, los mas pesados y los agentes que precargan skills (`preloading_skills`).
-- `token-audit.js full`: cascada de CLAUDE.md, ficheros de memoria y sesiones acumuladas por antiguedad. Ignora sus campos `claudeignore`, `score` y `grade`: Claude Code no lee `.claudeignore`, y la nota no tiene en cuenta el coste de skills, comandos y agentes.
+- `context-weight.js`: CLAUDE.md y reglas que se cargan enteros al arrancar (`always_in_context.memory_files`), descripciones de skills y comandos que estan siempre en contexto (`always_in_context`), tamano de cada skill, comando y agente si se carga, los mas pesados y los agentes que precargan skills (`preloading_skills`).
+- `token-audit.js full`: CLAUDE.md por carpeta (los de subcarpetas solo se cargan al trabajar en ellas), ficheros de memoria y sesiones acumuladas por antiguedad. Ignora sus campos `claudeignore`, `score` y `grade`: Claude Code no lee `.claudeignore`, y la nota no tiene en cuenta el coste de skills, comandos y agentes.
 
 Si un script falla, muestra el error tal cual y para. No rellenes la tabla con cifras que no hayas leido de la salida.
 
@@ -40,7 +42,8 @@ Una tabla, ordenada de mayor a menor coste, con estas filas y la cifra leida:
 | Concepto | Campo |
 |---|---|
 | Descripciones siempre en contexto | `always_in_context.listed_description_tokens` |
-| Cascada de CLAUDE.md | `cascade.total_tokens` |
+| CLAUDE.md y reglas al arrancar | `always_in_context.memory_files.tokens` |
+| CLAUDE.md por carpeta (bajo demanda) | `cascade.total_tokens` |
 | Memoria | `memory.total_tokens` |
 | Skill mas pesada al cargarse | `skills.heaviest[0]` |
 | Comando mas pesado al cargarse | `commands.heaviest[0]` |
@@ -52,6 +55,7 @@ Debajo, hasta cinco recortes concretos, cada uno con su cifra y el fichero afect
 - Descripcion de mas de 300 caracteres: proponer acortarla (`skills.longest_descriptions`).
 - Skill o comando que escribe codigo, arranca servicios o dura mucho y sigue listado: proponer `disable-model-invocation: true`, que saca su descripcion del contexto.
 - Skill o comando de mas de 3.000 tokens: proponer mover el detalle a ficheros de apoyo dentro de su carpeta.
+- Regla que solo sirve para unos ficheros: proponer `paths` en su cabecera, para que se cargue solo con ellos (`memory_files.heaviest`).
 - Agente en `preloading_skills`: cada skill precargada se suma entera al arranque del agente.
 - `issues` de memoria que devuelva `token-audit.js`.
 
