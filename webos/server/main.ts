@@ -7,18 +7,22 @@
  * audit progress), the HMR socket and the graceful shutdown. Those hook in
  * through the plugins' `api` (see getAttachApi) so they share state with the
  * routes. Phase 2 puts the Host check and the /api guard in front of Vite
- * (src/server/request-listener.ts); the routes still live in the plugins.
+ * (src/server/request-listener.ts). Phase 3 moves the routes out of the plugins
+ * into the server's own connect app (src/server/server-routes.ts), with Vite last.
  *
  * Run: `node server/main.ts` from webos/ (Node 24 strips the types).
  */
 import * as http from 'node:http';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import connect from 'connect';
 import { createServer as createViteServer, type ViteDevServer } from 'vite';
 import type { WebSocketServer } from 'ws';
 import { createApiGuard } from '../src/server/api-guard.ts';
 import { setupGracefulShutdown } from '../src/server/graceful-shutdown.ts';
+import { closeRedisClient } from '../src/server/redis-client.ts';
 import { createRequestListener } from '../src/server/request-listener.ts';
+import { registerServerRoutes } from '../src/server/server-routes.ts';
 import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -121,10 +125,13 @@ async function main(): Promise<void> {
   const httpServer = http.createServer();
   const vite = await createVite(webosRoot, httpServer, listenConfig);
   const guard = createApiGuard({ maisRoot: path.dirname(webosRoot) });
+  const app = connect();
+  registerServerRoutes(app);
+  app.use(vite.middlewares);
   const requestListener = createRequestListener({
     allowedHosts: [listenConfig.host],
     guard,
-    app: vite.middlewares,
+    app,
   });
   httpServer.on('request', requestListener);
 
@@ -138,7 +145,8 @@ async function main(): Promise<void> {
   setupGracefulShutdown({
     httpServer,
     wsServer: ptyWsServer,
-    cleanupCallbacks: [() => fsApi.closeResources(), () => vite.close()],
+    // Two Redis clients while the fs routes still run in Vite's copy of the modules.
+    cleanupCallbacks: [() => fsApi.closeResources(), closeRedisClient, () => vite.close()],
     timeout: SHUTDOWN_TIMEOUT_MS,
   });
 

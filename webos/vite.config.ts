@@ -5,14 +5,12 @@ import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
 import { vitePtyPlugin } from './src/server/vite-pty-plugin';
 import { viteGithubPlugin } from './src/server/vite-github-plugin';
 import { viteCleanCodePlugin } from './src/server/vite-cleancode-plugin';
-import { viteHealthPlugin } from './src/server/vite-health-plugin';
 import { viteTokenRoutesPlugin } from './src/api/token-routes';
 import { viteAuditPlugin } from './src/server/vite-audit-plugin';
 
 export default defineConfig({
   plugins: [
     svelte(),
-    viteHealthPlugin(),
     viteFilesystemPlugin(),
     vitePtyPlugin(),
     viteGithubPlugin(),

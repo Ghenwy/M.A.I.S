@@ -1,5 +1,6 @@
 /**
- * Vite plugin - Health and Readiness endpoints
+ * Health and readiness routes of the WebOS server (they were the Vite health
+ * plugin until phase 3 of the own-backend spec).
  *
  * MAIS+ Backend Pattern: AP-BACK-005 compliant health checks.
  * Endpoints:
@@ -9,7 +10,7 @@
  *
  * @version 2.0.0
  */
-import type { Plugin } from 'vite';
+import type { RouteApp } from './route-app.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -279,46 +280,40 @@ function determineOverallStatus(checks: DetailedHealthResponse['checks']): Overa
 }
 
 /**
- * Health plugin factory.
+ * Registers the health routes. The server mounts them first; the guard lets
+ * them through without rate limit, Origin or auth (src/server/api-guard.ts).
  */
-export function viteHealthPlugin(): Plugin {
-  return {
-    name: 'vite-plugin-health',
-    configureServer(server) {
-      // GET /api/health - liveness probe
-      server.middlewares.use('/api/health', (req, res) => {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ error: 'Method not allowed' }));
-          return;
-        }
-        handleHealth(req, res);
-      });
-
-      // GET /api/ready - readiness probe
-      server.middlewares.use('/api/ready', (req, res) => {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ error: 'Method not allowed' }));
-          return;
-        }
-        handleReady(req, res);
-      });
-
-      // GET /api/health/detailed - detailed dependency matrix
-      server.middlewares.use('/api/health/detailed', (req, res) => {
-        if (req.method !== 'GET') {
-          res.statusCode = 405;
-          res.setHeader('Content-Type', 'application/json');
-          res.end(JSON.stringify({ error: 'Method not allowed' }));
-          return;
-        }
-        handleDetailedHealth(req, res);
-      });
+export function registerHealthRoutes(app: RouteApp): void {
+  // GET /api/health - liveness probe
+  app.use('/api/health', (req, res) => {
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
     }
-  };
-}
+    handleHealth(req, res);
+  });
 
-export default viteHealthPlugin;
+  // GET /api/ready - readiness probe
+  app.use('/api/ready', (req, res) => {
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
+    }
+    handleReady(req, res);
+  });
+
+  // GET /api/health/detailed - detailed dependency matrix
+  app.use('/api/health/detailed', (req, res) => {
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json');
+      res.end(JSON.stringify({ error: 'Method not allowed' }));
+      return;
+    }
+    handleDetailedHealth(req, res);
+  });
+}

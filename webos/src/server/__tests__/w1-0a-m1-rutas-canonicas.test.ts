@@ -5,9 +5,10 @@
  *
  * Caja negra sobre la cadena REAL del servidor de WebOS (fase 2 del backend
  * propio): `createRequestListener` con el filtro de Host y la guardia reales
- * (host-check.ts, api-guard.ts) delante de Vite en `middlewareMode` (sin hmr
- * ni ws, `allowedHosts: true` y `cors: false` como en server/main.ts), con los
- * plugins reales de health, fs y token, servido por http en 127.0.0.1:0. Detrás de la guardia
+ * (host-check.ts, api-guard.ts), las rutas reales de health en el connect del
+ * servidor y detrás Vite en `middlewareMode` (sin hmr ni ws, `allowedHosts:
+ * true` y `cors: false` como en server/main.ts) con los plugins reales de fs y
+ * token, servido por http en 127.0.0.1:0. Detrás de la guardia
  * hay centinelas montados con `server.middlewares.use('/api/audit', …)` y
  * `'/api/cleancode'`, igual que los plugins reales de audit y cleancode, así
  * que el enrutado (connect: URL cruda y sin distinguir mayúsculas) es el real.
@@ -114,12 +115,12 @@ beforeAll(async () => {
   viteRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w1-0a-m1-'));
   const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
   const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
-  const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
+  const { registerHealthRoutes } = await import('../health-routes.ts');
+  const { default: connect } = await import('connect');
   const { createApiGuard } = await import('../api-guard.ts');
   const { createRequestListener } = await import('../request-listener.ts');
   // Mismo orden que vite.config.ts (sin svelte, PTY ni github).
   vite = await mkVite([
-    viteHealthPlugin(),
     viteFilesystemPlugin(),
     viteTokenRoutesPlugin(),
     {
@@ -143,9 +144,12 @@ beforeAll(async () => {
       },
     },
   ]);
-  // Misma cadena que server/main.ts: filtro de Host → guardia → Vite.
+  // Misma cadena que server/main.ts: filtro de Host → guardia → rutas del servidor → Vite.
   const guard = createApiGuard({ maisRoot: path.dirname(viteRoot) });
-  server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app: vite!.middlewares }));
+  const app = connect();
+  registerHealthRoutes(app);
+  app.use(vite!.middlewares);
+  server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   port = (server.address() as AddressInfo).port;
   // Plugin de token aislado (sin guardia), para el OPTIONS 204.

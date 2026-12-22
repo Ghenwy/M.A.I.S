@@ -44,7 +44,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   '/api/system/metrics',
 ]);
 
-/** Mount points of vite-health-plugin; it answers them and everything under them. */
+/** Mount points of the health routes (health-routes.ts); they answer everything under them. */
 const HEALTH_MOUNTS: readonly string[] = ['/api/health', '/api/ready'];
 
 function isHealthRoute(pathname: string): boolean {

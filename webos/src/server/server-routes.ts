@@ -1,0 +1,13 @@
+/**
+ * The /api route modules the WebOS server serves itself, in front of Vite.
+ *
+ * Phase 3 of the own-backend spec moves the Vite plugins here one by one; the
+ * ones not moved yet still run inside Vite, behind these. Order only matters
+ * within a route family: each module answers its own /api prefix.
+ */
+import { registerHealthRoutes } from './health-routes.ts';
+import type { RouteApp } from './route-app.ts';
+
+export function registerServerRoutes(app: RouteApp): void {
+  registerHealthRoutes(app);
+}
