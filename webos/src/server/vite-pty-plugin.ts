@@ -168,13 +168,17 @@ async function assertNodePtyAvailable(): Promise<void> {
 
 /**
  * Attach the /api/terminal/ws WebSocket to an HTTP server, honouring the
- * MAIS_DISABLE_PTY and MAIS_ALLOW_PTY_FALLBACK flags. The Vite plugin calls it
- * with Vite's own server; webos/server/main.ts with its own.
+ * MAIS_DISABLE_PTY and MAIS_ALLOW_PTY_FALLBACK flags. Returns the WebSocket
+ * server, or null when the terminal is disabled. Under plain `vite dev` the
+ * plugin calls it with Vite's server; webos/server/main.ts calls it through the
+ * plugin's `api`, so the WebSocket shares module state with the plugin.
  */
-export async function attachPtyWebSocket(httpServer: NonNullable<ViteDevServer['httpServer']>): Promise<void> {
+export async function attachPtyWebSocket(
+  httpServer: NonNullable<ViteDevServer['httpServer']>,
+): Promise<WebSocketServer | null> {
   if (process.env.MAIS_DISABLE_PTY === '1') {
     console.warn('[PTY] plugin desactivado (MAIS_DISABLE_PTY=1)');
-    return;
+    return null;
   }
 
   if (process.env.MAIS_ALLOW_PTY_FALLBACK === '1') {
@@ -268,11 +272,14 @@ export async function attachPtyWebSocket(httpServer: NonNullable<ViteDevServer['
       }
     }
   });
+
+  return wss;
 }
 
 export function vitePtyPlugin(): Plugin {
   return {
     name: 'mais-webos-pty',
+    api: { attachHttpServer: attachPtyWebSocket },
     async configureServer(server) {
       // Under the WebOS server (middlewareMode) there is no httpServer here:
       // webos/server/main.ts attaches the WebSocket itself.

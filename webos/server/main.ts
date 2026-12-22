@@ -6,7 +6,8 @@
  * the guard still live in the Vite plugins and run in the same order as under
  * `vite dev`. What moves here already is what middlewareMode leaves without a
  * server: the two WebSockets (terminal and audit progress), the HMR socket and
- * the graceful shutdown.
+ * the graceful shutdown. Those hook in through the plugins' `api` (see
+ * getAttachApi) so they share state with the routes.
  *
  * Run: `node server/main.ts` from webos/ (Node 24 strips the types).
  */
@@ -14,14 +15,61 @@ import * as http from 'node:http';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer, type ViteDevServer } from 'vite';
-import { attachPtyWebSocket } from '../src/server/vite-pty-plugin.ts';
-import { attachAuditWebSocket } from '../src/server/vite-audit-plugin.ts';
-import { getServerRefs, registerHttpServer } from '../src/server/server-registry.ts';
+import type { WebSocketServer } from 'ws';
 import { setupGracefulShutdown } from '../src/server/graceful-shutdown.ts';
-import { closeRedisClient } from '../src/server/redis-client.ts';
 import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
+const PTY_PLUGIN = 'mais-webos-pty';
+const AUDIT_PLUGIN = 'vite-plugin-audit';
+const FS_PLUGIN = 'mais-webos-fs-api';
+
+/** What the pty and audit plugins expose in their `api` to receive this server. */
+interface HttpServerAttachApi {
+  attachHttpServer(httpServer: http.Server): unknown;
+}
+
+function isHttpServerAttachApi(value: unknown): value is HttpServerAttachApi {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const candidate = value as { attachHttpServer?: unknown };
+  return typeof candidate.attachHttpServer === 'function';
+}
+
+/**
+ * Vite loads vite.config.ts as its own bundle, with its own copies of the plugin
+ * modules. Importing those modules here would give a second copy with separate
+ * state (the audit runs, the pty WebSocket registry), so the WebSockets are
+ * attached through the very plugin instances Vite runs.
+ */
+function getAttachApi(vite: ViteDevServer, pluginName: string): HttpServerAttachApi {
+  const plugin = vite.config.plugins.find((candidate) => candidate.name === pluginName);
+  const api: unknown = plugin?.api;
+  if (!isHttpServerAttachApi(api)) {
+    throw new Error(`Vite plugin "${pluginName}" is missing or has no attachHttpServer api`);
+  }
+  return api;
+}
+
+/** What the fs plugin exposes so the shutdown closes the Redis client its routes use. */
+interface CloseResourcesApi {
+  closeResources(): Promise<void>;
+}
+
+function getCloseResourcesApi(vite: ViteDevServer): CloseResourcesApi {
+  const plugin = vite.config.plugins.find((candidate) => candidate.name === FS_PLUGIN);
+  const api: unknown = plugin?.api;
+  const closeResources = (api as { closeResources?: unknown } | undefined)?.closeResources;
+  if (typeof closeResources !== 'function') {
+    throw new Error(`Vite plugin "${FS_PLUGIN}" is missing or has no closeResources api`);
+  }
+  return api as CloseResourcesApi;
+}
+
+function isWebSocketServer(value: unknown): value is WebSocketServer {
+  return typeof value === 'object' && value !== null && 'handleUpgrade' in value;
+}
 
 function resolveWebosRoot(): string {
   const serverDir = path.dirname(fileURLToPath(import.meta.url));
@@ -69,15 +117,17 @@ async function main(): Promise<void> {
   const vite = await createVite(webosRoot, httpServer, listenConfig);
   httpServer.on('request', vite.middlewares);
 
-  await attachPtyWebSocket(httpServer);
-  attachAuditWebSocket(httpServer);
+  const ptyApi = getAttachApi(vite, PTY_PLUGIN);
+  const auditApi = getAttachApi(vite, AUDIT_PLUGIN);
+  const ptyResult = await ptyApi.attachHttpServer(httpServer);
+  auditApi.attachHttpServer(httpServer);
+  const ptyWsServer = isWebSocketServer(ptyResult) ? ptyResult : null;
+  const fsApi = getCloseResourcesApi(vite);
 
-  registerHttpServer(httpServer);
-  const serverRefs = getServerRefs();
   setupGracefulShutdown({
     httpServer,
-    wsServer: serverRefs.wsServer,
-    cleanupCallbacks: [closeRedisClient, () => vite.close()],
+    wsServer: ptyWsServer,
+    cleanupCallbacks: [() => fsApi.closeResources(), () => vite.close()],
     timeout: SHUTDOWN_TIMEOUT_MS,
   });
 

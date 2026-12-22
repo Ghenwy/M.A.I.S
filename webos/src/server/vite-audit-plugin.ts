@@ -178,7 +178,9 @@ function generateRunId(): string {
 
 /**
  * Attach the /api/audit/progress WebSocket to an HTTP server.
- * The Vite plugin calls it with Vite's own server; webos/server/main.ts with its own.
+ * Under plain `vite dev` the plugin calls it with Vite's server;
+ * webos/server/main.ts calls it through the plugin's `api`, so the WebSocket
+ * reads the same activeRuns map as the HTTP handlers.
  */
 export function attachAuditWebSocket(httpServer: NonNullable<ViteDevServer['httpServer']>): void {
   if (wss) return; // Already setup
@@ -253,6 +255,7 @@ export function attachAuditWebSocket(httpServer: NonNullable<ViteDevServer['http
 export function viteAuditPlugin(): Plugin {
   return {
     name: 'vite-plugin-audit',
+    api: { attachHttpServer: attachAuditWebSocket },
     configureServer(server) {
       // Setup WebSocket on first request
       let wsSetupDone = false;

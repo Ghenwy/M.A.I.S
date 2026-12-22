@@ -210,6 +210,9 @@ export function viteFilesystemPlugin(): Plugin {
 
   return {
     name: 'mais-webos-fs-api',
+    // webos/server/main.ts closes the Redis client of this bundle's copy of
+    // redis-client.ts (the one the routes use) on shutdown.
+    api: { closeResources: closeRedisClient },
     transformIndexHtml(html) {
       return html.replace(
         '<head>',
