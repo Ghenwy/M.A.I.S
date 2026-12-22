@@ -70,7 +70,7 @@ describe('handleSnapshot — cuerpo 500 genérico si el almacén falla', () => {
     process.chdir(webosDir);
     delete require.cache[fx.storePath];
     try {
-      const { handleSnapshot } = await import('../token-capabilities/snapshot');
+      const { handleSnapshot } = await import('../token-capabilities/snapshot.ts');
       const { res, read } = createRes();
       await handleSnapshot(
         createPostReq({ categories: [{ category: 'cascade', tokens: 1000, files_count: 1 }] }),

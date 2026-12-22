@@ -18,10 +18,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { z } from 'zod';
 import { WebSocketServer, WebSocket } from 'ws';
-import { correlationMiddleware, getCorrelationId } from './middleware/correlation';
-import { loggingMiddleware } from './middleware/logging';
-import { createLogger } from './capabilities/_shared/logger';
-import { authorizeWebSocketUpgrade, rejectUpgrade } from './capabilities/_shared/trust';
+import { correlationMiddleware, getCorrelationId } from './middleware/correlation.ts';
+import { loggingMiddleware } from './middleware/logging.ts';
+import { createLogger } from './capabilities/_shared/logger.ts';
+import { authorizeWebSocketUpgrade, rejectUpgrade } from './capabilities/_shared/trust.ts';
 
 // H-03/H-04 fix: 1 MB body size limit (DoS prevention).
 const MAX_BODY_SIZE = 1024 * 1024;
@@ -177,13 +177,13 @@ function generateRunId(): string {
 }
 
 /**
- * Setup WebSocket server for real-time progress
+ * Attach the /api/audit/progress WebSocket to an HTTP server.
+ * Under plain `vite dev` the plugin calls it with Vite's server;
+ * webos/server/main.ts calls it through the plugin's `api`, so the WebSocket
+ * reads the same activeRuns map as the HTTP handlers.
  */
-function setupWebSocket(server: ViteDevServer): void {
+export function attachAuditWebSocket(httpServer: NonNullable<ViteDevServer['httpServer']>): void {
   if (wss) return; // Already setup
-
-  const httpServer = server.httpServer;
-  if (!httpServer) return;
 
   wss = new WebSocketServer({ noServer: true });
   const wsServer = wss;
@@ -255,14 +255,17 @@ function setupWebSocket(server: ViteDevServer): void {
 export function viteAuditPlugin(): Plugin {
   return {
     name: 'vite-plugin-audit',
+    api: { attachHttpServer: attachAuditWebSocket },
     configureServer(server) {
       // Setup WebSocket on first request
       let wsSetupDone = false;
       server.middlewares.use('/api/audit', (req, res, next) => {
-        if (!wsSetupDone) {
-          setupWebSocket(server);
-          wsSetupDone = true;
+        // Under the WebOS server (middlewareMode) there is no httpServer here:
+        // webos/server/main.ts attaches the WebSocket itself.
+        if (!wsSetupDone && server.httpServer) {
+          attachAuditWebSocket(server.httpServer);
         }
+        wsSetupDone = true;
         next();
       });
 

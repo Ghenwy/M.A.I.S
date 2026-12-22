@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import os from 'node:os';
 import path from 'node:path';
-import { executeShell } from '../service';
+import { executeShell } from '../service.ts';
 
 describe('executeShell', () => {
   const existingCwd = os.tmpdir();

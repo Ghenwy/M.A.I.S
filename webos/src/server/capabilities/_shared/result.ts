@@ -1,4 +1,4 @@
-import type { CapabilityError } from './errors';
+import type { CapabilityError } from './errors.ts';
 
 export type Result<T, E = CapabilityError> =
   | { ok: true; value: T }

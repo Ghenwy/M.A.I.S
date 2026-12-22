@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
-import { handleAuditStatus } from './token-capabilities/audit-status';
-import { handleFileAges } from './token-capabilities/file-ages';
-import { handleRunNow } from './token-capabilities/schedule-run-now';
-import { handleSnapshot } from './token-capabilities/snapshot';
-import { setupTokenCors, sendJSON } from './token-capabilities/shared';
-import { classifyApiPath, NON_CANONICAL_API_STATUS, rawPathOf } from '../server/capabilities/_shared/api-path';
-import { handleUsageTrends } from './token-capabilities/usage-trends';
+import { handleAuditStatus } from './token-capabilities/audit-status.ts';
+import { handleFileAges } from './token-capabilities/file-ages.ts';
+import { handleRunNow } from './token-capabilities/schedule-run-now.ts';
+import { handleSnapshot } from './token-capabilities/snapshot.ts';
+import { setupTokenCors, sendJSON } from './token-capabilities/shared.ts';
+import { classifyApiPath, NON_CANONICAL_API_STATUS, rawPathOf } from '../server/capabilities/_shared/api-path.ts';
+import { handleUsageTrends } from './token-capabilities/usage-trends.ts';
 
 // H-09 fix: use typed IncomingMessage/ServerResponse instead of any.
 type TokenHandler = (req: IncomingMessage, res: ServerResponse) => Promise<void>;

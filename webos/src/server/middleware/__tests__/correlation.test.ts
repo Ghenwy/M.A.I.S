@@ -3,7 +3,7 @@
 // BDD format: describe + it('should...'). AAA pattern. No I/O.
 import { describe, it, expect, vi } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'http';
-import { correlationMiddleware, getCorrelationId } from '../correlation';
+import { correlationMiddleware, getCorrelationId } from '../correlation.ts';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

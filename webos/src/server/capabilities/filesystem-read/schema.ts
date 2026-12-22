@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import type { RequestContext } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
+import type { RequestContext } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
 
 // C-05 fix: Zod schema validation for filesystem-read input.
 const fsReadSchema = z.object({

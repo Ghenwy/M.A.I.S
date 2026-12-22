@@ -1,9 +1,9 @@
-import type { RouteHandler } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
-import { sendCapabilityError } from '../_shared/http';
-import { validateShellRequest } from '../shell-exec/policy';
-import { streamShell } from './service';
-import { acquire, release } from './concurrency-limiter';
+import type { RouteHandler } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
+import { sendCapabilityError } from '../_shared/http.ts';
+import { validateShellRequest } from '../shell-exec/policy.ts';
+import { streamShell } from './service.ts';
+import { acquire, release } from './concurrency-limiter.ts';
 
 export function createShellStreamHandler(
   validateCsrf: (req: Parameters<RouteHandler>[0]['req']) => boolean

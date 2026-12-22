@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
-import { resolveTokenProjectModule, sendJSON, tokenRequire } from './shared';
+import { resolveTokenProjectModule, sendJSON, tokenRequire } from './shared.ts';
 
 const usageTrendsSchema = z.object({
   period: z.enum(['7d', '30d', '90d']).optional().default('7d'),

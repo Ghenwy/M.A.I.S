@@ -35,7 +35,7 @@ export async function initJwtRevocation(): Promise<void> {
   }
 
   try {
-    const { getRedisClient } = await import('../redis-client.js');
+    const { getRedisClient } = await import('../redis-client.ts');
     redisClient = await getRedisClient();
   } catch (err) {
     console.error('[JWT-AUTH] Failed to initialize Redis for revocation:', err);
@@ -48,7 +48,7 @@ export async function initJwtRevocation(): Promise<void> {
  */
 export async function closeJwtRevocation(): Promise<void> {
   if (redisClient) {
-    const { closeRedisClient } = await import('../redis-client.js');
+    const { closeRedisClient } = await import('../redis-client.ts');
     await closeRedisClient();
     redisClient = null;
   }
@@ -601,7 +601,7 @@ export async function revokeToken(jti: string, reason?: string): Promise<boolean
   }
 
   try {
-    const { getRedisClient } = await import('../redis-client.js');
+    const { getRedisClient } = await import('../redis-client.ts');
     const client = await getRedisClient() as { setex(key: string, seconds: number, value: string): Promise<void> };
 
     // Store revocation with expiry matching token's original TTL
@@ -632,7 +632,7 @@ export async function revokeUserTokens(userId: string): Promise<number> {
   }
 
   try {
-    const { getRedisClient } = await import('../redis-client.js');
+    const { getRedisClient } = await import('../redis-client.ts');
     const client = await getRedisClient() as {
       setex(key: string, seconds: number, value: string): Promise<void>;
     };

@@ -67,7 +67,7 @@ describe('getSessionIntelligence', () => {
       throw new Error(`unexpected path: ${filePath}`);
     });
 
-    const { getSessionIntelligence } = await import('./service');
+    const { getSessionIntelligence } = await import('./service.ts');
     const result = await getSessionIntelligence();
 
     expect(result.ok).toBe(true);
@@ -95,7 +95,7 @@ describe('getSessionIntelligence', () => {
     readdirMock.mockResolvedValue([]);
     readFileMock.mockRejectedValue(new Error('missing file'));
 
-    const { getSessionIntelligence } = await import('./service');
+    const { getSessionIntelligence } = await import('./service.ts');
     const projectRoot = path.join(path.sep, 'srv', 'work', 'My.Project_1');
     await getSessionIntelligence(projectRoot);
 
@@ -106,7 +106,7 @@ describe('getSessionIntelligence', () => {
   });
 
   it('should build the Claude project slug from Windows and POSIX paths', async () => {
-    const { toClaudeProjectSlug } = await import('./service');
+    const { toClaudeProjectSlug } = await import('./service.ts');
 
     expect(toClaudeProjectSlug('/home/dev/projects/M.A.I.S')).toBe('-home-dev-projects-M-A-I-S');
     expect(toClaudeProjectSlug('C:\\Users\\dev\\M.A.I.S')).toBe('C--Users-dev-M-A-I-S');
@@ -116,7 +116,7 @@ describe('getSessionIntelligence', () => {
     readdirMock.mockRejectedValue(new Error('missing session dir'));
     readFileMock.mockRejectedValue(new Error('missing file'));
 
-    const { getSessionIntelligence } = await import('./service');
+    const { getSessionIntelligence } = await import('./service.ts');
     const result = await getSessionIntelligence();
 
     expect(result.ok).toBe(true);

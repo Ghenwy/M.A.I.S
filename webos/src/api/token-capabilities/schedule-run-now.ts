@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getErrorMessage, sendJSON } from './shared';
+import { getErrorMessage, sendJSON } from './shared.ts';
 
 export async function handleRunNow(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   try {

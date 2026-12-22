@@ -134,7 +134,7 @@ export class InMemoryOAuthTokenStore implements OAuthTokenStore {
   private readonly userRefreshTokenIndex = new Map<string, Set<string>>();
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
 
-  constructor(private readonly cleanupIntervalMs: number = 5 * 60 * 1000) {
+  constructor(cleanupIntervalMs: number = 5 * 60 * 1000) {
     // Periodic cleanup of expired entries (every 5 minutes by default)
     this.cleanupTimer = setInterval(() => this.cleanup(), cleanupIntervalMs);
     // Allow process to exit even if timer is active

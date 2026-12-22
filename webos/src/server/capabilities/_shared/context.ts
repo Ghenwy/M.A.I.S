@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { isTrustedLocalRequest } from './trust';
+import { isTrustedLocalRequest } from './trust.ts';
 
 export interface CapabilityContext {
   request_id: string;

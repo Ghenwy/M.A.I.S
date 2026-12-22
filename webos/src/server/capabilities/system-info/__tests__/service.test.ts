@@ -36,7 +36,7 @@ describe('system-info service tests', () => {
 
   describe('getSystemMetrics', () => {
     it('should calculate cpuPercent correctly from loadavg', async () => {
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -50,7 +50,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return cpuCores equal to os.cpus().length', async () => {
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -62,7 +62,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return loadAvg with length 3', async () => {
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -77,7 +77,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return memory metrics with correct types', async () => {
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -99,7 +99,7 @@ describe('system-info service tests', () => {
           '/dev/root     107374182400 53687091200 53687091200  50% /',
       );
 
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -114,7 +114,7 @@ describe('system-info service tests', () => {
     it('should return disk metrics as 0 when df command fails', async () => {
       mockDfResult('', new Error('df command not available'));
 
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -127,7 +127,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return cpuModel from os.cpus()[0].model', async () => {
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
 
@@ -141,7 +141,7 @@ describe('system-info service tests', () => {
 
     it('should return uptime from os.uptime()', async () => {
       const uptimeBefore = os.uptime();
-      const { getSystemMetrics } = await import('../service');
+      const { getSystemMetrics } = await import('../service.ts');
 
       const result = await getSystemMetrics();
       const uptimeAfter = os.uptime();
@@ -158,7 +158,7 @@ describe('system-info service tests', () => {
 
   describe('getSystemInfo', () => {
     it('should return hostname from os.hostname()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -171,7 +171,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return platform from os.platform()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -184,7 +184,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return arch from os.arch()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -197,7 +197,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return release from os.release()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -210,7 +210,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return username from os.userInfo()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -223,7 +223,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return homeDir from os.homedir()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -236,7 +236,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return tmpDir from os.tmpdir()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -249,7 +249,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return cpuCores from os.cpus()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -262,7 +262,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return totalMemory from os.totalmem()', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 
@@ -275,7 +275,7 @@ describe('system-info service tests', () => {
     });
 
     it('should return all required fields with correct types', async () => {
-      const { getSystemInfo } = await import('../service');
+      const { getSystemInfo } = await import('../service.ts');
 
       const result = getSystemInfo();
 

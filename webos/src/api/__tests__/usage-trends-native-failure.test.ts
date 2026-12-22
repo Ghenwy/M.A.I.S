@@ -96,7 +96,7 @@ describe('handleUsageTrends — fallo visible si el addon nativo no carga', () =
     const fx = makePinnedRepo({ omitNode: true });
     cleanups.push(() => fs.rmSync(fx.work, { recursive: true, force: true }));
     await withChdirToFixture(fx, async () => {
-      const { handleUsageTrends } = await import('../token-capabilities/usage-trends');
+      const { handleUsageTrends } = await import('../token-capabilities/usage-trends.ts');
       const { res, read } = createRes();
       await handleUsageTrends(createReq(), res);
       const { statusCode, body } = read();
@@ -120,7 +120,7 @@ describe('handleUsageTrends — fallo visible si el addon nativo no carga', () =
     });
     cleanups.push(() => fs.rmSync(fx.work, { recursive: true, force: true }));
     await withChdirToFixture(fx, async () => {
-      const { handleUsageTrends } = await import('../token-capabilities/usage-trends');
+      const { handleUsageTrends } = await import('../token-capabilities/usage-trends.ts');
       const { res, read } = createRes();
       await handleUsageTrends(createReq(), res);
       const { statusCode, body } = read();

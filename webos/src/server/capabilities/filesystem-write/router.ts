@@ -1,9 +1,9 @@
-import type { RouteHandler } from '../_shared/context';
-import { capabilityError } from '../_shared/errors';
-import { sendCapabilityError, sendJSON } from '../_shared/http';
-import { appendSchema, copySchema, deleteSchema, mkdirSchema, renameSchema, writeSchema } from './schema';
-import { requireValidatedBody, requireValidatedDualPathBody } from './policy';
-import { appendFile, copyItem, mkdir, remove, renameItem, writeFile } from './service';
+import type { RouteHandler } from '../_shared/context.ts';
+import { capabilityError } from '../_shared/errors.ts';
+import { sendCapabilityError, sendJSON } from '../_shared/http.ts';
+import { appendSchema, copySchema, deleteSchema, mkdirSchema, renameSchema, writeSchema } from './schema.ts';
+import { requireValidatedBody, requireValidatedDualPathBody } from './policy.ts';
+import { appendFile, copyItem, mkdir, remove, renameItem, writeFile } from './service.ts';
 
 function ensureCsrf(
   ctx: Parameters<RouteHandler>[0],

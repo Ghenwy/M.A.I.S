@@ -47,7 +47,7 @@ describe('vitePtyPlugin flags (node-pty no carga)', () => {
   it('MAIS_DISABLE_PTY=1 desactiva el plugin y no lanza', async () => {
     process.env.MAIS_DISABLE_PTY = '1';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     const server = fakeServer();
     await expect(hook(plugin, server)).resolves.toBeUndefined();
@@ -59,7 +59,7 @@ describe('vitePtyPlugin flags (node-pty no carga)', () => {
     process.env.MAIS_DISABLE_PTY = '1';
     process.env.MAIS_ALLOW_PTY_FALLBACK = '1';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     const server = fakeServer();
     await expect(hook(plugin, server)).resolves.toBeUndefined();
@@ -68,7 +68,7 @@ describe('vitePtyPlugin flags (node-pty no carga)', () => {
   });
 
   it('sin flags, configureServer lanza y no registra el upgrade', async () => {
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     const server = fakeServer();
     await expect(hook(plugin, server)).rejects.toThrow(/comprobación de arranque fallida/);
@@ -78,7 +78,7 @@ describe('vitePtyPlugin flags (node-pty no carga)', () => {
   it('MAIS_ALLOW_PTY_FALLBACK=1 no lanza, avisa y deja el WebSocket listo', async () => {
     process.env.MAIS_ALLOW_PTY_FALLBACK = '1';
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { vitePtyPlugin } = await import('../vite-pty-plugin');
+    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
     const plugin = vitePtyPlugin();
     const server = fakeServer();
     await expect(hook(plugin, server)).resolves.toBeUndefined();

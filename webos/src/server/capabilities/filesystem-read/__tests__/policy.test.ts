@@ -11,7 +11,7 @@
  * C-03: resolveCanonical uses fs.realpathSync before ALLOWED_ROOTS check.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isPathAllowed, ensurePathAllowed, ALLOWED_ROOTS } from '../policy';
+import { isPathAllowed, ensurePathAllowed, ALLOWED_ROOTS } from '../policy.ts';
 
 // Mock path.resolve for the non-existent-path fallback branch only.
 // fs.realpathSync is NOT mocked: it must exercise real symlink resolution.

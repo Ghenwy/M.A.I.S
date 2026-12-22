@@ -2,9 +2,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as fs from 'node:fs';
 import * as fsp from 'node:fs/promises';
-import { exists, listDirectory, readRawFile, readTextFile, statFile, type FilesystemEntry } from '../service';
-import type { CapabilityError } from '../../_shared/errors';
-import type { Result } from '../../_shared/result';
+import { exists, listDirectory, readRawFile, readTextFile, statFile, type FilesystemEntry } from '../service.ts';
+import type { CapabilityError } from '../../_shared/errors.ts';
+import type { Result } from '../../_shared/result.ts';
 
 // Mock fs modules
 vi.mock('node:fs');

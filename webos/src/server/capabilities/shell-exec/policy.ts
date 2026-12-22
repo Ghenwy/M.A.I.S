@@ -1,9 +1,9 @@
 import * as os from 'node:os';
-import type { RequestContext } from '../_shared/context';
-import { capabilityError, type CapabilityError } from '../_shared/errors';
-import { parseBody } from '../_shared/http';
-import { ensurePathAllowed } from '../filesystem-read/policy';
-import { shellExecSchema } from './schema';
+import type { RequestContext } from '../_shared/context.ts';
+import { capabilityError, type CapabilityError } from '../_shared/errors.ts';
+import { parseBody } from '../_shared/http.ts';
+import { ensurePathAllowed } from '../filesystem-read/policy.ts';
+import { shellExecSchema } from './schema.ts';
 
 export const ALLOWED_SHELL_COMMANDS = [
   'ls', 'cat', 'grep', 'find', 'git', 'node', 'npm', 'npx', 'pwd', 'echo', 'head', 'tail', 'wc', 'claude',

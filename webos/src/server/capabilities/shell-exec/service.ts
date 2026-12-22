@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
-import { capabilityError } from '../_shared/errors';
-import { err, ok, type Result } from '../_shared/result';
-import { normalizeShellArgs } from './policy';
+import { capabilityError } from '../_shared/errors.ts';
+import { err, ok, type Result } from '../_shared/result.ts';
+import { normalizeShellArgs } from './policy.ts';
 
 export async function executeShell(
   cmd: string,

@@ -14,7 +14,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as crypto from 'node:crypto';
-import { createJwtAuthMiddleware, JwtPayload, isAuthenticatedRequest } from '../jwt-auth';
+import { createJwtAuthMiddleware, JwtPayload, isAuthenticatedRequest } from '../jwt-auth.ts';
 
 type JwtMiddleware = ReturnType<typeof createJwtAuthMiddleware>;
 type JwtMiddlewareRequest = Parameters<JwtMiddleware>[0];

@@ -115,9 +115,9 @@ beforeAll(async () => {
   delete process.env.JWT_SECRET;
   delete process.env.WEBOS_ALLOWED_ORIGINS;
   viteRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w1-0a-m1-'));
-  const { viteFilesystemPlugin } = await import('../vite-fs-plugin');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes');
-  const { viteHealthPlugin } = await import('../vite-health-plugin');
+  const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
+  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
+  const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
   // Mismo orden que vite.config.ts (sin svelte, PTY ni github).
   vite = await mkVite([
     viteHealthPlugin(),

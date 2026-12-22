@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { getPlanValidators } from '../service';
+import { getPlanValidators } from '../service.ts';
 
 describe('Plans Service - Exported Functions', () => {
   describe('getPlanValidators', () => {

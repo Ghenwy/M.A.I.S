@@ -24,7 +24,7 @@ import * as path from 'node:path';
 import * as zlib from 'node:zlib';
 import { randomBytes } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
-import type { ApiClient } from '../../../e2e/helpers/api-request';
+import type { ApiClient } from '../../../e2e/helpers/api-request.ts';
 
 const WEBOS = path.resolve(__dirname, '../../..');
 const HELPER = path.join(WEBOS, 'e2e', 'helpers', 'api-request.ts');
@@ -238,7 +238,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   afterAll(async () => { srv?.closeAllConnections?.(); await new Promise((r) => srv?.close(r)); });
 
   it('rechaza un host que no es loopback sin hacer la petición y sin mostrar el token', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     const err = await c.get('http://fonts.googleapis.com/css').catch((e: Error) => e);
     expect(err).toBeInstanceOf(Error);
@@ -246,7 +246,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   });
 
   it('guarda las cookies (CSRF de doble envío) y expone set-cookie como headers() de Playwright', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     hits.length = 0;
     const r = await c.get('/csrf');
@@ -259,7 +259,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   });
 
   it('no sigue redirecciones (el token no sale del loopback)', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     const r = await c.get('/redir');
     expect(r.status()).toBe(302);
@@ -274,7 +274,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   }
 
   it('H2: 0.0.0.0, [::ffff:7f00:1] y localhost. no llegan al servidor; el mensaje es el de la guardia, sin el token', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     for (const host of ['0.0.0.0', '[::ffff:7f00:1]', 'localhost.']) {
       hits.length = 0;
@@ -286,7 +286,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   });
 
   it('H2: localhost.evil, nip.io, localhost%2eevil.com y 127.0.0.1@evil.com dan el mensaje exacto de la guardia', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     const urls = [
       'http://localhost.evil/',
@@ -308,7 +308,7 @@ describe('cliente de la API del helper: solo loopback, cookies y sin redireccion
   });
 
   it('H2: http://localhost y http://[::1] están permitidos (no son la guardia)', async () => {
-    const { createApiClient } = await import('../../../e2e/helpers/api-request');
+    const { createApiClient } = await import('../../../e2e/helpers/api-request.ts');
     const c = createApiClient(`http://127.0.0.1:${sport}`, key);
     hits.length = 0;
     const r = await c.get(`http://localhost:${sport}/via-localhost`);
