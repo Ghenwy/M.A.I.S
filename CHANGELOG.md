@@ -128,6 +128,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The frontend, backend and QA rules load only when Claude reads or edits a file they apply to
+  (`paths` in their frontmatter), instead of in every session. `mais_frontend`, `mais_backend` and
+  `mais_qa` read their rule when it is not loaded, so it still applies in projects laid out differently.
 - Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
   and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
   `autoAllowBashIfSandboxed` and no allowed network host, with `--permission-prompts none`. The

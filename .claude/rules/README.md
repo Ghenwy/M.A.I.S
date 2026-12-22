@@ -25,9 +25,9 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 |-- behaviour.md          # AI-first mode, evidence, memory, DevFamily trio
 |-- develop_basics.md     # CleanCode gates, architecture, error handling, paths
 |-- security.md           # Code prohibitions, secrets, HTTP, TypeScript strict
-|-- frontend.md           # DOM security, components, state, a11y, performance
-|-- backend.md            # External calls, DB, service boundaries, logging
-|-- QA_testing.md         # Scope matrix QA gates, pyramid, coverage, mocks
+|-- frontend.md           # DOM security, components, state, a11y, performance [on demand]
+|-- backend.md            # External calls, DB, service boundaries, logging [on demand]
+|-- QA_testing.md         # Scope matrix QA gates, pyramid, coverage, mocks [on demand]
 |-- commands_skills.md    # Contracts, invocation rules, output routing, evidence
 |-- documentation.md      # Language, comments, ADRs, changelog, API contracts
 |-- playbooks.md          # Canonical location, structure, maintenance
@@ -35,6 +35,9 @@ Foundational constraints for ALL MAIS+ components (Agents, Commands, Skills, Scr
 |-- mcp-rules.md          # MCP triggering matrix (mais + playwright), memory boundary
 |-- README.md             # This structural guide
 ```
+
+`[on demand]`: its `paths` frontmatter keeps it out of context until Claude reads or edits a matching
+file. Every other rule loads whole in every session.
 
 ---
 

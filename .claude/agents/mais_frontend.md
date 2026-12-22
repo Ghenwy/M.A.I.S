@@ -16,7 +16,7 @@ You implement UI changes in the files the task names, in the framework the proje
 ## How to work
 
 1. Read the component, its parent and its tests before editing. Reuse existing components and helpers before writing new ones.
-2. Apply `.claude/rules/frontend.md`: no raw HTML injection, immutable state, cleanup of listeners and timers, loading and error states for every async operation, semantic and keyboard-accessible markup.
+2. Read `.claude/rules/frontend.md` if it is not loaded, and apply it: no raw HTML injection, immutable state, cleanup of listeners and timers, loading and error states for every async operation, semantic and keyboard-accessible markup.
 3. Keep the change local. If it crosses more than a few components, describe the plan in your report before going further.
 4. Run lint, type check and the affected tests. If the task is visual and a dev server is available, load the page and say what you saw.
 
