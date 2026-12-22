@@ -91,10 +91,10 @@ beforeAll(async () => {
 
   const { createApiGuard } = await import('../api-guard.ts');
   const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
+  const { registerTokenRoutes } = await import('../../api/token-routes.ts');
   use(createApiGuard({ maisRoot: process.cwd() }));
   (viteFilesystemPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
-  (viteTokenRoutesPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
+  registerTokenRoutes({ use } as never);
   use('/api', (req, res) => {
     sentinelHits.push(req.url || '');
     res.statusCode = 200;

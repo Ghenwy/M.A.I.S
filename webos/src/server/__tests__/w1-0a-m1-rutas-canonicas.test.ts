@@ -73,7 +73,6 @@ const hits: string[] = [];
 
 let isoServer: http.Server;
 let isoPort = 0;
-let isoVite: typeof vite;
 const nextHits: string[] = [];
 
 function rawTo(p: number, head: string | Buffer): Promise<{ status: number; text: string }> {
@@ -114,7 +113,7 @@ beforeAll(async () => {
   delete process.env.WEBOS_ALLOWED_ORIGINS;
   viteRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w1-0a-m1-'));
   const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
+  const { registerTokenRoutes } = await import('../../api/token-routes.ts');
   const { registerHealthRoutes } = await import('../health-routes.ts');
   const { default: connect } = await import('connect');
   const { createApiGuard } = await import('../api-guard.ts');
@@ -122,7 +121,6 @@ beforeAll(async () => {
   // Mismo orden que vite.config.ts (sin svelte, PTY ni github).
   vite = await mkVite([
     viteFilesystemPlugin(),
-    viteTokenRoutesPlugin(),
     {
       name: 'centinela-audit-cleancode',
       configureServer(s: { middlewares: { use: (...a: unknown[]) => void } }) {
@@ -148,13 +146,15 @@ beforeAll(async () => {
   const guard = createApiGuard({ maisRoot: path.dirname(viteRoot) });
   const app = connect();
   registerHealthRoutes(app);
+  registerTokenRoutes(app);
   app.use(vite!.middlewares);
   server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   port = (server.address() as AddressInfo).port;
-  // Plugin de token aislado (sin guardia), para el OPTIONS 204.
-  isoVite = await mkVite([viteTokenRoutesPlugin()]);
-  isoServer = http.createServer(isoVite!.middlewares);
+  // Rutas de token aisladas (sin guardia), para el OPTIONS 204.
+  const isoApp = connect();
+  registerTokenRoutes(isoApp);
+  isoServer = http.createServer(isoApp);
   await new Promise<void>((r) => isoServer.listen(0, '127.0.0.1', r));
   isoPort = (isoServer.address() as AddressInfo).port;
 }, 60_000);
@@ -165,7 +165,6 @@ afterAll(async () => {
     await new Promise((r) => srv?.close(r));
   }
   await vite?.close();
-  await isoVite?.close();
   fs.rmSync(viteRoot, { recursive: true, force: true });
   for (const [k, v] of [[TOKEN_ENV, saved.key], ['JWT_SECRET', saved.jwt], ['WEBOS_ALLOWED_ORIGINS', saved.origins]] as const) {
     if (v === undefined) delete process.env[k]; else process.env[k] = v;

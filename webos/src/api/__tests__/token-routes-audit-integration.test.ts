@@ -7,7 +7,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import * as http from 'node:http';
 
-import { viteTokenRoutesPlugin } from '../token-routes.ts';
+import { registerTokenRoutes } from '../token-routes.ts';
 
 type MiddlewareHandler = (
   req: http.IncomingMessage,
@@ -48,18 +48,9 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
   }
 
   beforeAll(async () => {
-    // F1: DISCOVERY - Create real HTTP server with plugin middleware
-    const plugin = viteTokenRoutesPlugin();
+    // F1: DISCOVERY - Create real HTTP server with the token routes
     const middlewares: MiddlewareHandler[] = [];
-    const mockServerConfig = {
-      middlewares: {
-        use: (fn: MiddlewareHandler) => middlewares.push(fn),
-      },
-    };
-
-    // Apply plugin configuration
-    const configureServer = plugin.configureServer as unknown as (server: typeof mockServerConfig) => void;
-    configureServer(mockServerConfig);
+    registerTokenRoutes({ use: (fn: MiddlewareHandler) => middlewares.push(fn) } as never);
 
     // Create HTTP server and bind middleware
     ctx.server = http.createServer((req, res) => {

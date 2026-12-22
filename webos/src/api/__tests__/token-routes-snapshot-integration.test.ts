@@ -60,7 +60,7 @@ vi.mock('../token-capabilities/shared', async () => {
   };
 });
 
-import { viteTokenRoutesPlugin } from '../token-routes.ts';
+import { registerTokenRoutes } from '../token-routes.ts';
 
 interface TestContext {
   server: http.Server | null;
@@ -83,18 +83,9 @@ describe('Token Routes - Snapshot Endpoint Integration (AP-QA-INT)', () => {
   }
 
   beforeAll(async () => {
-    // F1: DISCOVERY - Create real HTTP server with plugin middleware
-    const plugin = viteTokenRoutesPlugin();
+    // F1: DISCOVERY - Create real HTTP server with the token routes
     const middlewares: MiddlewareHandler[] = [];
-    const mockServerConfig = {
-      middlewares: {
-        use: (fn: MiddlewareHandler) => middlewares.push(fn),
-      },
-    };
-
-    // Apply plugin configuration
-    const configureServer = plugin.configureServer as unknown as (server: typeof mockServerConfig) => void;
-    configureServer(mockServerConfig);
+    registerTokenRoutes({ use: (fn: MiddlewareHandler) => middlewares.push(fn) } as never);
 
     // Create HTTP server and bind middleware
     ctx.server = http.createServer((req, res) => {
