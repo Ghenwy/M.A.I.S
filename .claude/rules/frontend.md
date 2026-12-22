@@ -1,5 +1,9 @@
 ---
 description: Frontend rules for DOM security, small view/component boundaries, local state, async UI, accessibility, and framework-agnostic performance constraints
+paths:
+  - "**/*.{svelte,vue,jsx,tsx,html,css,scss}"
+  - "webos/src/{apps,components,lib,shell,wm}/**/*.ts"
+  - "agent-lab/src/**"
 ---
 # Frontend Rules -- MAIS+
 

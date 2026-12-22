@@ -1,5 +1,10 @@
 ---
 description: QA testing rules for scope matrix gates (PoC/MVP/Production), minimum coverage gates, excellence targets, test pyramid distribution, mocks, flaky test zero tolerance, and a11y requirements
+paths:
+  - "**/*.{test,spec}.*"
+  - "**/{__tests__,test,tests,e2e}/**"
+  - "**/{vitest,playwright}.config.*"
+  - "agent-lab/scenarios/**"
 ---
 # QA Testing Rules -- MAIS+
 

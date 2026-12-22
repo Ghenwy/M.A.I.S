@@ -1,5 +1,12 @@
 ---
 description: Backend rules for external calls, persistence, module boundaries, async/concurrency, observability, lifecycle, and config validation across services, libraries, and scripts
+paths:
+  - "**/{api,backend,server}/**"
+  - "**/*.{py,go,java,sql}"
+  - ".claude/core/scripts/**/*.js"
+  - ".claude/core/software/**/*.js"
+  - "agent-lab/*.js"
+  - "maisrag/src/**/*.ts"
 ---
 # Backend Rules -- MAIS+
 

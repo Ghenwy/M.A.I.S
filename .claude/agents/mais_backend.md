@@ -18,7 +18,7 @@ You implement server-side changes in the files the task names.
 
 1. Read the target files and their callers before editing. Find the project's own patterns for errors, logging, validation and data access, and follow them.
 2. Make the smallest change that satisfies the task. If it needs a contract change (route, schema, public type), list every consumer you found before changing it.
-3. Apply `.claude/rules/backend.md` and `.claude/rules/security.md`: parameterized queries, explicit timeouts on outbound calls, validated input at the boundary, typed errors, no empty catch, no secrets or personal data in logs.
+3. Read `.claude/rules/backend.md` if it is not loaded, and apply it with `.claude/rules/security.md`: parameterized queries, explicit timeouts on outbound calls, validated input at the boundary, typed errors, no empty catch, no secrets or personal data in logs.
 4. Run the project's lint, type check and the affected tests. Read the output; a command that did not run is not a pass.
 
 ## Report
