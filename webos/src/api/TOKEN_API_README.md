@@ -330,19 +330,15 @@ The Token Audit API depends on the following backend scripts:
 
 ---
 
-## Integration in Vite Config
+## Integration in the WebOS server
 
-The Token Audit API is integrated as a Vite plugin in `vite.config.ts`:
+The Token Audit API is a route module of the WebOS server, mounted in
+`src/server/server-routes.ts`:
 
 ```typescript
-import { viteTokenRoutesPlugin } from './src/api/token-routes';
+import { registerTokenRoutes } from '../api/token-routes.ts';
 
-export default defineConfig({
-  plugins: [
-    // ... other plugins
-    viteTokenRoutesPlugin()
-  ]
-});
+registerTokenRoutes(app); // app: the server's connect app
 ```
 
 ---

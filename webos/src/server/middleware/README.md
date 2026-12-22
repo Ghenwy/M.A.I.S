@@ -74,23 +74,17 @@ app.get('/api/protected', (req, res) => {
 });
 ```
 
-#### Vite Middleware
+#### WebOS server
+
+The /api guard (`src/server/api-guard.ts`) already runs `createJwtAuthMiddleware()`
+when `JWT_SECRET` is set. A route module mounting it on its own would look like:
 
 ```typescript
-import { viteFilesystemPlugin } from './vite-fs-plugin';
 import { createJwtAuthMiddleware } from './middleware/jwt-auth';
 
-export default {
-  plugins: [
-    viteFilesystemPlugin(),
-    {
-      name: 'jwt-auth-plugin',
-      configureServer(server) {
-        server.middlewares.use(createJwtAuthMiddleware());
-      }
-    }
-  ]
-};
+export function registerMyRoutes(app: RouteApp): void {
+  app.use('/api/my', createJwtAuthMiddleware());
+}
 ```
 
 ### API Responses

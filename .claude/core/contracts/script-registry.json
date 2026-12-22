@@ -2,11 +2,11 @@
   "schema": "runtime-portfolio.v1",
   "version": "v1",
   "producer": "policy-portfolio-sync",
-  "generated_at": "2026-12-22T08:08:37.588Z",
-  "checksum": "072f02aab78e6c36830a9d714757691aeb76a36b3518b414b264c5094ecbef79",
+  "generated_at": "2026-12-22T09:26:01.194Z",
+  "checksum": "c7b56462a3245a2c5ba4f53dc51c9723f2da8c1c61a728230f1201a7f66db896",
   "data": {
     "version": "2.0.0",
-    "updated_at": "2026-12-22T08:08:37.580Z",
+    "updated_at": "2026-12-22T09:26:01.186Z",
     "status_enum": [
       "ACTIVE",
       "LEGACY",
@@ -421,7 +421,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 6
+        "age_days": 7
       },
       {
         "path": ".claude/core/scripts/executor/dashboard/dashboard-events.js",
@@ -2409,7 +2409,7 @@
           ".claude/skills/mais-learn/SKILL.md"
         ],
         "imported_by": [],
-        "age_days": 6
+        "age_days": 7
       },
       {
         "path": ".claude/core/scripts/operativa/memory-compaction.js",
@@ -2433,7 +2433,7 @@
           ".claude/core/scripts/operativa/memory-bank-writer.js",
           ".claude/core/scripts/operativa/memory-writers.js"
         ],
-        "age_days": 6
+        "age_days": 7
       },
       {
         "path": ".claude/core/scripts/operativa/memory-utils.js",
@@ -2493,7 +2493,7 @@
           ".claude/core/scripts/operativa/memory-bank-writer.js",
           ".claude/core/scripts/rules/violation-logger.js"
         ],
-        "age_days": 6
+        "age_days": 7
       },
       {
         "path": ".claude/core/scripts/operativa/session-analyzer.js",
@@ -2716,7 +2716,7 @@
           "agent-lab/test/server/hf-sec-2b-01b-host.test.js",
           "agent-lab/test/server/pipelineRouter.test.js",
           "agent-lab/test/services/RsiClient.test.ts",
-          "webos/src/server/__tests__/vite-audit-plugin.test.ts",
+          "webos/src/server/__tests__/audit-routes.test.ts",
           "webos/src/server/__tests__/w1-0a-m1-rutas-canonicas.test.ts"
         ],
         "implementation_status": "implemented",

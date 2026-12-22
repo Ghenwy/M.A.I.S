@@ -19,7 +19,7 @@ npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 
 ## Architecture
 
-**Stack**: Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes). Express 5 backend embedded in Vite plugins -- not a separate process.
+**Stack**: Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes). Own Node server (`server/main.ts`) with Vite inside it in middleware mode: Host check, `/api` guard and routes run before Vite.
 
 **Boot**: `src/main.ts` -> `Boot.ts` -> VFS.probe() -> WM.init() -> Shell.init() -> Services.init() -> 11 apps
 
@@ -31,7 +31,7 @@ npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
 | shell | `src/shell/` | Boot (orchestrator), Dock (app manifest), TopPanel, Wallpaper |
 | apps | `src/apps/` | 11 built-in applications |
 | services | `src/services/` | 11 singleton services (Settings, Theme, Metrics, Sanitizer...) |
-| server | `src/server/` | 6 Vite plugins + 12 capability handler modules |
+| server | `src/server/` | Guard, route modules, 2 WebSockets + 12 capability handler modules |
 
 ---
 
@@ -57,18 +57,19 @@ bus.emit('theme:change', { mode })                               // 2. IPC
 SettingsService.set('theme', mode)                               // 3. Persist
 ```
 
----
+## Backend (WebOS server)
 
-## Backend (Vite Plugins)
+Request path: `host-check.ts` -> `api-guard.ts` -> route modules (`server-routes.ts`, a connect app) -> Vite. The only WebOS Vite plugin left is `webos-html-plugin.ts` (WEBOS_ROOT in index.html; refuses plain `vite dev`).
 
-| Plugin | Routes |
+| Module (`src/server/`) | Routes |
 |--------|--------|
-| `viteHealthPlugin` | `GET /api/system/health`, `GET /api/system/metrics` |
-| `viteFilesystemPlugin` | `GET /api/fs/read`, `POST /api/fs/write` (CSRF protected) |
-| `vitePtyPlugin` | `WS /api/terminal/ws` (node-pty bridge) |
-| `viteGithubPlugin` | `GET /api/github/runs|issues|prs` |
-| `viteCleanCodePlugin` | `GET /api/cleancode/health|profiles` |
-| `viteTokenRoutesPlugin` | `GET /api/token/snapshot|usage-trends|file-ages` |
+| `health-routes.ts` | `GET /api/health`, `/api/ready` (public) |
+| `fs-routes.ts` | `/api/fs/*`, `/api/shell/*`, `/api/system/*`, `/api/plan/*` (CSRF on writes) |
+| `github-routes.ts` | `GET /api/github/*`, `POST /api/github/issues` |
+| `cleancode-routes.ts` | `GET /api/cleancode/health|violations|profiles|trend` |
+| `../api/token-routes.ts` | `/api/token/snapshot|usage-trends|file-ages|...` |
+| `audit-routes.ts` | `/api/audit/*` + `WS /api/audit/progress` |
+| `pty-socket.ts` | `WS /api/terminal/ws` (node-pty bridge) |
 
 Capabilities in `src/server/capabilities/<domain>/` (12 modules, no cross-domain coupling).
 
