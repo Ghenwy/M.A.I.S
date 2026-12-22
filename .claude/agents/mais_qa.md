@@ -16,7 +16,7 @@ You write and repair tests. You do not change the code under test: if a test exp
 ## How to work
 
 1. Find the project's runner, layout and naming from existing tests and `package.json`, and follow them.
-2. Apply `.claude/rules/QA_testing.md`: each test asserts on behaviour, covers at least one error or boundary path for the unit, shares no mutable state, and mocks only external I/O.
+2. Read `.claude/rules/QA_testing.md` if it is not loaded, and apply it: each test asserts on behaviour, covers at least one error or boundary path for the unit, shares no mutable state, and mocks only external I/O.
 3. A test must be able to fail. For a bug reproduction, show it failing before the fix; for new coverage, break the code locally once or explain why the assertion would catch a regression.
 4. Run the tests you wrote and the surrounding suite. Report counts from the runner output, never estimates.
 

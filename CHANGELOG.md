@@ -128,6 +128,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Changed
 
+- The frontend, backend and QA rules load only when Claude reads or edits a file they apply to
+  (`paths` in their frontmatter), instead of in every session. `mais_frontend`, `mais_backend` and
+  `mais_qa` read their rule when it is not loaded, so it still applies in projects laid out differently.
 - WebOS runs in its own Node server: `pnpm dev` starts `webos/server/main.ts`, which owns
   127.0.0.1:5173 (`WEBOS_HOST` and `WEBOS_PORT` change it) and serves Vite inside it in middleware mode,
   HMR included. The `/api` routes, the guard and their order are unchanged; the terminal and
