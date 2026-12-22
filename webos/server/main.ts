@@ -2,12 +2,12 @@
  * WebOS server: this process owns the HTTP port and runs Vite inside it in
  * middlewareMode, so Vite no longer opens a port of its own.
  *
- * Phase 1 of the own-backend spec (debt step 8.1, DT-F3): the /api routes and
- * the guard still live in the Vite plugins and run in the same order as under
- * `vite dev`. What moves here already is what middlewareMode leaves without a
- * server: the two WebSockets (terminal and audit progress), the HMR socket and
- * the graceful shutdown. Those hook in through the plugins' `api` (see
- * getAttachApi) so they share state with the routes.
+ * Own-backend spec (debt step 8.1, DT-F3). Phase 1 moved here what
+ * middlewareMode leaves without a server: the two WebSockets (terminal and
+ * audit progress), the HMR socket and the graceful shutdown. Those hook in
+ * through the plugins' `api` (see getAttachApi) so they share state with the
+ * routes. Phase 2 puts the Host check and the /api guard in front of Vite
+ * (src/server/request-listener.ts); the routes still live in the plugins.
  *
  * Run: `node server/main.ts` from webos/ (Node 24 strips the types).
  */
@@ -16,7 +16,9 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer as createViteServer, type ViteDevServer } from 'vite';
 import type { WebSocketServer } from 'ws';
+import { createApiGuard } from '../src/server/api-guard.ts';
 import { setupGracefulShutdown } from '../src/server/graceful-shutdown.ts';
+import { createRequestListener } from '../src/server/request-listener.ts';
 import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
@@ -90,6 +92,9 @@ async function createVite(
       // Vite does not listen in middlewareMode; host and port only feed the HMR client.
       host: listenConfig.host,
       port: listenConfig.port,
+      // The Host check runs in front of Vite (src/server/host-check.ts), with the
+      // same rules: Vite's own copy would answer before the guard.
+      allowedHosts: true,
       middlewareMode: { server: httpServer },
       // HMR shares the port: its upgrade listener only takes Vite's own sockets.
       ws: { server: httpServer },
@@ -115,7 +120,13 @@ async function main(): Promise<void> {
 
   const httpServer = http.createServer();
   const vite = await createVite(webosRoot, httpServer, listenConfig);
-  httpServer.on('request', vite.middlewares);
+  const guard = createApiGuard({ maisRoot: path.dirname(webosRoot) });
+  const requestListener = createRequestListener({
+    allowedHosts: [listenConfig.host],
+    guard,
+    app: vite.middlewares,
+  });
+  httpServer.on('request', requestListener);
 
   const ptyApi = getAttachApi(vite, PTY_PLUGIN);
   const auditApi = getAttachApi(vite, AUDIT_PLUGIN);

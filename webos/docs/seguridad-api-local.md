@@ -70,7 +70,8 @@ Sin `Origin` y sin token reciben **401**. Estado de cada cliente:
 
 El connect de Vite enruta los middlewares montados en `/api/…` sobre la URL
 **cruda** y **sin distinguir mayúsculas**. Para que ninguna variante se salte
-la guardia, `vite-fs-plugin` decide si una petición es de `/api` sobre la URL
+la guardia (`src/server/api-guard.ts`, que el servidor de WebOS ejecuta delante
+de Vite, después de su filtro de `Host`) decide si una petición es de `/api` sobre la URL
 cruda en minúsculas (además de la normalizada y la decodificada), y responde
 **400 `non_canonical_path`** a toda ruta candidata a `/api` que no esté en
 forma canónica (`src/server/capabilities/_shared/api-path.ts`):

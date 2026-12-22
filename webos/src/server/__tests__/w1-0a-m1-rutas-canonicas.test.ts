@@ -3,9 +3,11 @@
  * W.1.0a — M1 (revisión de Seguridad de d63c76f): la guardia de /api no se
  * puede saltar con mayúsculas, segmentos `..`, `//`, `\` ni codificaciones.
  *
- * Caja negra sobre el enrutador REAL de Vite: `createServer` de Vite en
- * `middlewareMode` (sin hmr ni ws), con la guardia real de vite-fs-plugin y el
- * plugin real de token, servido por http en 127.0.0.1:0. Detrás de la guardia
+ * Caja negra sobre la cadena REAL del servidor de WebOS (fase 2 del backend
+ * propio): `createRequestListener` con el filtro de Host y la guardia reales
+ * (host-check.ts, api-guard.ts) delante de Vite en `middlewareMode` (sin hmr
+ * ni ws, `allowedHosts: true` y `cors: false` como en server/main.ts), con los
+ * plugins reales de health, fs y token, servido por http en 127.0.0.1:0. Detrás de la guardia
  * hay centinelas montados con `server.middlewares.use('/api/audit', …)` y
  * `'/api/cleancode'`, igual que los plugins reales de audit y cleancode, así
  * que el enrutado (connect: URL cruda y sin distinguir mayúsculas) es el real.
@@ -23,16 +25,16 @@
  * (qa-w1-0a-m1-extra, de la evidencia de QA sobre b885f7a): rutas
  * límite, forma absoluta, %2F, %00, /api/./, OPTIONS, rate limiter y sin PTY.
  *
- * Vite 8 (desde la 7): el filtro de Host y el CORS de Vite van ANTES que los
- * middlewares de los plugins. Por eso hay dos servidores con la guardia real:
- *   - `port`: la guardia como única barrera (`allowedHosts: true`). Todo lo
- *     anterior se sigue comprobando aquí tal cual, también con Host ajeno.
- *   - `frontPort`: la configuración real (filtro de Host de Vite activo). Un
- *     Host ajeno recibe el 403 de Vite y no llega a la guardia; con Host propio
- *     la guardia responde igual que en `port`.
- * En los dos el CORS de Vite está apagado (`cors: false`, como en
- * vite.config.ts): si no, Vite daría ACAO a cualquier origen localhost y
- * contestaría los preflight antes que la guardia.
+ * Un solo servidor, el de la configuración real. Hasta la fase 1 había dos,
+ * porque desde Vite 7 el filtro de Host de Vite iba delante de la guardia;
+ * ahora el filtro de Host es del servidor y va antes que nada:
+ *   - con Host ajeno, todas las rutas de los casos reciben el 403 del filtro
+ *     y no llegan ni a la guardia (bloque «Host ajeno»);
+ *   - el resto de casos van con Host propio, así que la guardia es la barrera
+ *     que se mide, como antes en el servidor con la guardia sola. El campo
+ *     `host: 'evil'` de un caso solo dice que también se manda con Host ajeno.
+ * El CORS de Vite sigue apagado (`cors: false`, vite.config.ts): si no, Vite
+ * daría ACAO a cualquier origen localhost y contestaría los preflight.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as http from 'node:http';
@@ -68,11 +70,6 @@ let vite: { close: () => Promise<void>; middlewares: http.RequestListener } | un
 let viteRoot = '';
 const hits: string[] = [];
 
-let frontServer: http.Server;
-let frontPort = 0;
-let frontVite: typeof vite;
-const frontHits: string[] = [];
-
 let isoServer: http.Server;
 let isoPort = 0;
 let isoVite: typeof vite;
@@ -98,13 +95,13 @@ function raw(lines: string[]): Promise<{ status: number; text: string }> {
 const hasAcao = (text: string) => /access-control-allow-origin/i.test(text.split('\r\n\r\n')[0]);
 const acaoValue = (text: string) => (text.split('\r\n\r\n')[0].match(/access-control-allow-origin: ([^\r]+)/i) || [])[1];
 
-async function mkVite(plugins: unknown[], guardAlone = true) {
+async function mkVite(plugins: unknown[]) {
   const { createServer } = await import('vite');
   return (await createServer({
     configFile: false,
     root: viteRoot,
     logLevel: 'silent',
-    server: { middlewareMode: true, hmr: false, ws: false, cors: false, ...(guardAlone ? { allowedHosts: true } : {}) } as never,
+    server: { middlewareMode: true, hmr: false, ws: false, cors: false, allowedHosts: true } as never,
     optimizeDeps: { noDiscovery: true, include: [] },
     plugins: plugins as never,
   })) as unknown as typeof vite;
@@ -118,6 +115,8 @@ beforeAll(async () => {
   const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
   const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
   const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
+  const { createApiGuard } = await import('../api-guard.ts');
+  const { createRequestListener } = await import('../request-listener.ts');
   // Mismo orden que vite.config.ts (sin svelte, PTY ni github).
   vite = await mkVite([
     viteHealthPlugin(),
@@ -144,30 +143,11 @@ beforeAll(async () => {
       },
     },
   ]);
-  server = http.createServer(vite!.middlewares);
+  // Misma cadena que server/main.ts: filtro de Host → guardia → Vite.
+  const guard = createApiGuard({ maisRoot: path.dirname(viteRoot) });
+  server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app: vite!.middlewares }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   port = (server.address() as AddressInfo).port;
-  // Configuración real: filtro de Host de Vite delante de la guardia.
-  const front = await mkVite([
-    viteHealthPlugin(),
-    viteFilesystemPlugin(),
-    viteTokenRoutesPlugin(),
-    {
-      name: 'centinela-front',
-      configureServer(s: { middlewares: { use: (...a: unknown[]) => void } }) {
-        s.middlewares.use((req: http.IncomingMessage, res: http.ServerResponse) => {
-          frontHits.push(`${req.method} ${(req as { originalUrl?: string }).originalUrl ?? req.url}`);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end('{"ok":true,"sentinel":"front"}');
-        });
-      },
-    },
-  ], false);
-  if (!front) throw new Error('el servidor de Vite con la configuración real no arrancó');
-  frontVite = front;
-  frontServer = http.createServer(front.middlewares);
-  await new Promise<void>((r) => frontServer.listen(0, '127.0.0.1', r));
-  frontPort = (frontServer.address() as AddressInfo).port;
   // Plugin de token aislado (sin guardia), para el OPTIONS 204.
   isoVite = await mkVite([viteTokenRoutesPlugin()]);
   isoServer = http.createServer(isoVite!.middlewares);
@@ -176,12 +156,11 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  for (const srv of [server, frontServer, isoServer]) {
+  for (const srv of [server, isoServer]) {
     srv?.closeAllConnections?.();
     await new Promise((r) => srv?.close(r));
   }
   await vite?.close();
-  await frontVite?.close();
   await isoVite?.close();
   fs.rmSync(viteRoot, { recursive: true, force: true });
   for (const [k, v] of [[TOKEN_ENV, saved.key], ['JWT_SECRET', saved.jwt], ['WEBOS_ALLOWED_ORIGINS', saved.origins]] as const) {
@@ -193,7 +172,6 @@ beforeEach(() => {
   hits.length = 0;
   tokenHits.length = 0;
   nextHits.length = 0;
-  frontHits.length = 0;
 });
 
 const own = () => `127.0.0.1:${port}`;
@@ -258,8 +236,8 @@ const BYPASS_CASES: Case[] = [
 
 describe('W.1.0a M1: rutas no canónicas no llegan a ningún manejador', () => {
   it.each(BYPASS_CASES)('$name → nunca 200 y ningún manejador se ejecuta', async (c) => {
-    const host = c.host === 'evil' ? 'evil.example' : own();
-    const lines = [`${c.method} ${c.target} HTTP/1.1`, `Host: ${host}`];
+    // Host propio siempre: el Host ajeno lo para antes el filtro (bloque «Host ajeno»).
+    const lines = [`${c.method} ${c.target} HTTP/1.1`, `Host: ${own()}`];
     if (c.origin === 'evil') lines.push('Origin: http://evil.example');
     if (c.origin === 'other-port') lines.push('Origin: http://localhost:9999');
     if (c.origin === 'own') lines.push(`Origin: http://${own()}`);
@@ -283,7 +261,7 @@ describe('W.1.0a M1: rutas no canónicas no llegan a ningún manejador', () => {
   });
 
   it('las rutas /api candidatas no canónicas responden 400 non_canonical_path', async () => {
-    const r = await raw([`POST /API/audit/scheduler/run-now HTTP/1.1`, 'Host: evil.example', 'Origin: http://evil.example', 'Content-Length: 0', 'Connection: close']);
+    const r = await raw([`POST /API/audit/scheduler/run-now HTTP/1.1`, `Host: ${own()}`, 'Origin: http://evil.example', 'Content-Length: 0', 'Connection: close']);
     expect(r.status).toBe(400);
     expect(r.text).toContain('non_canonical_path');
     expect(hasAcao(r.text)).toBe(false);
@@ -306,7 +284,7 @@ type QaCase = {
   method?: string;
   host?: 'evil' | 'own';
   origin?: 'evil' | 'own' | 'other';
-  expect: 'guard400' | 'guard-deny' | 'vite400' | 'sentinel' | 'not-handler';
+  expect: 'guard400' | 'guard-deny' | 'sentinel' | 'not-handler';
 };
 const EVIL = { host: 'evil' as const, origin: 'evil' as const };
 const QA_CASES: QaCase[] = [
@@ -338,8 +316,9 @@ const QA_CASES: QaCase[] = [
   { target: '/api/audit/.', method: 'POST', ...EVIL, expect: 'guard400' },
   { target: '/api/audit/run/', method: 'POST', ...EVIL, expect: 'guard-deny' },
   { target: '/api/audit/run?p=/../../x', method: 'POST', ...EVIL, expect: 'guard-deny' },
-  // Vite 8 rechaza él mismo (400, sin cuerpo) una línea de petición con `#`: no llega a la guardia.
-  { target: '/api/audit/run#x', method: 'POST', ...EVIL, expect: 'vite400' },
+  // Con Vite delante (hasta la fase 1), Vite contestaba 400 a una línea con `#`. Ahora la guardia
+  // la ve: corta la ruta en `#`, queda /api/audit/run canónica y el Origin ajeno la niega.
+  { target: '/api/audit/run#x', method: 'POST', ...EVIL, expect: 'guard-deny' },
   { target: '/%EF%BD%81%EF%BD%90%EF%BD%89/audit/run', method: 'POST', ...EVIL, expect: 'not-handler' },
   { target: '/AP%C4%B0/audit/run', method: 'POST', ...EVIL, expect: 'not-handler' },
   { target: '/%2561pi/audit/run', method: 'POST', ...EVIL, expect: 'not-handler' },
@@ -354,8 +333,9 @@ const QA_CASES: QaCase[] = [
   { target: '/api/cleancode/violations', origin: 'other', expect: 'guard-deny' },
 ];
 
-function qaReq(method: string, target: string, c: Pick<QaCase, 'host' | 'origin'>) {
-  const lines = [`${method} ${target} HTTP/1.1`, `Host: ${c.host === 'evil' ? 'evil.example' : own()}`];
+// Host propio siempre: el Host ajeno lo para antes el filtro (bloque «Host ajeno»).
+function qaReq(method: string, target: string, c: Pick<QaCase, 'origin'>) {
+  const lines = [`${method} ${target} HTTP/1.1`, `Host: ${own()}`];
   if (c.origin === 'evil') lines.push('Origin: http://evil.example');
   if (c.origin === 'own') lines.push(`Origin: http://${own()}`);
   if (c.origin === 'other') lines.push('Origin: http://localhost:9999');
@@ -391,21 +371,14 @@ describe('QA-W10a-03: rutas límite de QA (41 casos)', () => {
       expect([401, 403]).toContain(r.status);
       expect(nextHits).toEqual([]);
     }
-    if (c.expect === 'vite400') {
-      expect(r.status).toBe(400);
-      expect(r.text).not.toContain('non_canonical_path');
-      expect(nextHits).toEqual([]);
-    }
     if (c.expect === 'not-handler') {
       expect(r.status).not.toBe(200);
     }
   });
 });
 
-// ─── Vite 8: filtro de Host de Vite delante, guardia detrás (configuración real) ───
+// ─── Filtro de Host del servidor delante de la guardia y de Vite ───
 
-const frontOwn = () => `127.0.0.1:${frontPort}`;
-const frontRaw = (lines: string[]) => rawTo(frontPort, lines.join('\r\n') + '\r\n\r\n');
 const EVIL_HOST_TARGETS = [
   ...BYPASS_CASES.filter((c) => c.host === 'evil').map((c) => ({ method: c.method, target: c.target })),
   ...QA_CASES.filter((c) => c.host === 'evil').map((c) => ({ method: c.method ?? 'GET', target: c.target })),
@@ -414,62 +387,74 @@ const EVIL_HOST_TARGETS = [
   { method: 'GET', target: '/' },
 ];
 
-describe('Vite delante de la guardia (configuración real de vite.config.ts)', () => {
-  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts', () => {
-    const config = fs.readFileSync(path.resolve(__dirname, '..', '..', '..', 'vite.config.ts'), 'utf8');
+const sentHits = () => [...hits, ...nextHits, ...tokenHits];
+
+describe('Host ajeno: el filtro del servidor responde antes que la guardia y que Vite', () => {
+  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts; server/main.ts lo abre solo con el filtro propio delante', () => {
+    const webosDir = path.resolve(__dirname, '..', '..', '..');
+    const config = fs.readFileSync(path.join(webosDir, 'vite.config.ts'), 'utf8');
+    const main = fs.readFileSync(path.join(webosDir, 'server', 'main.ts'), 'utf8');
     expect(config).toMatch(/server:\s*\{[^}]*cors:\s*false/);
     expect(config).not.toMatch(/allowedHosts/);
+    expect(main).toMatch(/allowedHosts:\s*true/);
+    expect(main).toMatch(/createRequestListener\(/);
+    expect(main).toMatch(/httpServer\.on\('request', requestListener\)/);
   });
 
-  it.each(EVIL_HOST_TARGETS)('Host ajeno, $method $target → 403 de Vite, sin ACAO y sin llegar a nada', async (c) => {
+  it.each(EVIL_HOST_TARGETS)('Host ajeno, $method $target → 403 del filtro, sin ACAO y sin llegar a nada', async (c) => {
     const lines = [`${c.method} ${c.target} HTTP/1.1`, 'Host: evil.example', 'Origin: http://evil.example'];
     if (c.method === 'POST') lines.push('Content-Length: 0');
     lines.push('Connection: close');
-    const r = await frontRaw(lines);
-    // Una línea de petición con `#` la corta Vite antes incluso de mirar el Host (400).
-    expect(r.status).toBe(c.target.includes('#') ? 400 : 403);
+    const r = await raw(lines);
+    expect(r.status).toBe(403);
+    // HEAD no lleva cuerpo.
+    if (c.method !== 'HEAD') expect(r.text).toContain('Blocked request');
     expect(hasAcao(r.text)).toBe(false);
     expect(r.text).not.toContain('"sentinel"');
-    expect(frontHits).toEqual([]);
-    expect(tokenHits).toEqual([]);
+    expect(sentHits()).toEqual([]);
   });
 
   it('Host ajeno con el token local válido → 403 igualmente', async () => {
-    const r = await frontRaw(['GET /api/cleancode/violations HTTP/1.1', 'Host: evil.example', `X-API-Key: ${token}`, 'Connection: close']);
+    const r = await raw(['GET /api/cleancode/violations HTTP/1.1', 'Host: evil.example', `X-API-Key: ${token}`, 'Connection: close']);
     expect(r.status).toBe(403);
-    expect(frontHits).toEqual([]);
+    expect(r.text).toContain('Blocked request');
+    expect(sentHits()).toEqual([]);
   });
 
-  it('Host propio y ruta no canónica → sigue respondiendo la guardia (400 non_canonical_path)', async () => {
-    const r = await frontRaw(['POST /API/audit/scheduler/run-now HTTP/1.1', `Host: ${frontOwn()}`, `Origin: http://${frontOwn()}`, 'Content-Length: 0', 'Connection: close']);
-    expect(r.status).toBe(400);
-    expect(r.text).toContain('non_canonical_path');
-    expect(hasAcao(r.text)).toBe(false);
-    expect(frontHits).toEqual([]);
+  it('Host ajeno en health → 403 (el filtro va también antes de health)', async () => {
+    const r = await raw(['GET /api/health HTTP/1.1', 'Host: evil.example', 'Connection: close']);
+    expect(r.status).toBe(403);
+    expect(r.text).not.toContain('"status":"ok"');
   });
 
-  it('Host propio, ruta canónica sin Origin ni credencial → 401 de la guardia', async () => {
-    const r = await frontRaw(['POST /api/audit/scheduler/run-now HTTP/1.1', `Host: ${frontOwn()}`, 'Content-Length: 0', 'Connection: close']);
-    expect(r.status).toBe(401);
-    expect(hasAcao(r.text)).toBe(false);
-    expect(frontHits).toEqual([]);
+  it('Host localhost y Host de IP literal pasan el filtro (mismas reglas que Vite)', async () => {
+    const a = await raw([`GET /api/audit/scheduler/status HTTP/1.1`, `Host: localhost:${port}`, 'Connection: close']);
+    const b = await raw([`GET /api/audit/scheduler/status HTTP/1.1`, 'Host: 10.0.0.7', 'Connection: close']);
+    // Pasan el filtro y los para la guardia (sin Origin ni credencial).
+    for (const r of [a, b]) {
+      expect([401, 403]).toContain(r.status);
+      expect(r.text).not.toContain('Blocked request');
+    }
+    expect(sentHits()).toEqual([]);
   });
 
-  it('Host propio y Origin exacto → pasa la guardia (control: el servidor real enruta)', async () => {
-    const r = await frontRaw(['GET /api/audit/scheduler/status HTTP/1.1', `Host: ${frontOwn()}`, `Origin: http://${frontOwn()}`, 'Connection: close']);
+  it('Host propio: health sigue antes de la guardia (200 con Origin ajeno y sin credencial)', async () => {
+    const r = await raw(['GET /api/health HTTP/1.1', `Host: ${own()}`, 'Origin: http://evil.example', 'Connection: close']);
     expect(r.status).toBe(200);
-    expect(frontHits).toEqual(['GET /api/audit/scheduler/status']);
+    expect(r.text).toContain('"status":"ok"');
+    expect(hasAcao(r.text)).toBe(false);
+    expect(sentHits()).toEqual([]);
   });
 
   it('Origin de otro puerto de localhost → lo niega la guardia y Vite no añade ACAO', async () => {
-    const r = await frontRaw(['GET /api/cleancode/violations HTTP/1.1', `Host: ${frontOwn()}`, 'Origin: http://localhost:9999', 'Connection: close']);
+    const r = await raw(['GET /api/cleancode/violations HTTP/1.1', `Host: ${own()}`, 'Origin: http://localhost:9999', 'Connection: close']);
     expect([401, 403]).toContain(r.status);
     expect(hasAcao(r.text)).toBe(false);
-    expect(frontHits).toEqual([]);
+    expect(sentHits()).toEqual([]);
   });
 
   it('preflight con Origin de otro puerto de localhost → 403 de la guardia, no el 204 con ACAO de Vite', async () => {
-    const r = await frontRaw(['OPTIONS /api/token/snapshot HTTP/1.1', `Host: ${frontOwn()}`, 'Origin: http://localhost:9999', 'Access-Control-Request-Method: POST', 'Connection: close']);
+    const r = await raw(['OPTIONS /api/token/snapshot HTTP/1.1', `Host: ${own()}`, 'Origin: http://localhost:9999', 'Access-Control-Request-Method: POST', 'Connection: close']);
     expect(r.status).toBe(403);
     expect(hasAcao(r.text)).toBe(false);
     expect(tokenHits).toEqual([]);
