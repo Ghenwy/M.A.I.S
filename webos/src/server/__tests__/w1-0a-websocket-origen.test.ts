@@ -103,7 +103,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
   port = (httpServer.address() as AddressInfo).port;
 
-  // El servidor de WebOS engancha los dos WebSocket al arrancar (server/main.ts).
+  // El servidor de WebOS engancha los dos WebSocket al arrancar (server/start.ts).
   const { attachPtyWebSocket } = await import('../pty-socket.ts');
   const { attachAuditWebSocket } = await import('../audit-routes.ts');
   await attachPtyWebSocket(httpServer);

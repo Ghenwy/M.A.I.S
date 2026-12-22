@@ -109,7 +109,7 @@ beforeAll(async () => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end('{"ok":true,"sentinel":"' + family + '"}');
   };
-  // Misma cadena que server/main.ts: filtro de Host → guardia → rutas del
+  // Misma cadena que server/start.ts: filtro de Host → guardia → rutas del
   // servidor (mismo orden que server-routes.ts, sin github) → Vite.
   const guard = createApiGuard({ maisRoot });
   const app = connect();
@@ -370,10 +370,10 @@ const EVIL_HOST_TARGETS = [
 const sentHits = () => [...hits, ...nextHits, ...tokenHits];
 
 describe('Host ajeno: el filtro del servidor responde antes que la guardia y que Vite', () => {
-  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts; server/main.ts lo abre solo con el filtro propio delante', () => {
+  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts; server/start.ts lo abre solo con el filtro propio delante', () => {
     const webosDir = path.resolve(__dirname, '..', '..', '..');
     const config = fs.readFileSync(path.join(webosDir, 'vite.config.ts'), 'utf8');
-    const main = fs.readFileSync(path.join(webosDir, 'server', 'main.ts'), 'utf8');
+    const main = fs.readFileSync(path.join(webosDir, 'server', 'start.ts'), 'utf8');
     expect(config).toMatch(/server:\s*\{[^}]*cors:\s*false/);
     expect(config).not.toMatch(/allowedHosts/);
     expect(main).toMatch(/allowedHosts:\s*true/);

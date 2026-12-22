@@ -250,7 +250,7 @@ export function attachAuditWebSocket(httpServer: HttpServer): void {
 
 /**
  * Registers the /api/audit routes. The progress WebSocket is attached apart,
- * with attachAuditWebSocket (webos/server/main.ts).
+ * with attachAuditWebSocket (webos/server/start.ts).
  */
 export function registerAuditRoutes(app: RouteApp): void {
   // Apply middleware

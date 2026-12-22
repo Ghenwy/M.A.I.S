@@ -11,7 +11,7 @@ export default defineConfig({
   server: {
     // Left on, Vite's built-in CORS would grant Access-Control-Allow-Origin to any localhost
     // origin. The API guard of the WebOS server (src/server/api-guard.ts) is the only CORS
-    // authority. Vite's Host check keeps its default here; server/main.ts turns it off because
+    // authority. Vite's Host check keeps its default here; server/start.ts turns it off because
     // the server runs its own first (src/server/host-check.ts).
     cors: false,
   },
