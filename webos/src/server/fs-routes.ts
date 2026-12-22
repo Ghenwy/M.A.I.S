@@ -1,19 +1,14 @@
 /**
- * Vite plugin — exposes privileged local capabilities as API endpoints.
+ * Privileged local capabilities (filesystem, shell, system, plans, sessions,
+ * model proxies) as /api routes of the WebOS server. They were the Vite fs
+ * plugin until phase 3 of the own-backend spec.
  *
- * Composition root only:
- * - injects WEBOS_ROOT in index.html
- * - dispatches the /api routes below to their capability routers (CSRF on writes)
- *
- * The guard (security headers, canonical path, rate limit, Origin, CORS, auth)
- * is not here: the WebOS server (webos/server/main.ts) runs it in front of
- * Vite (src/server/api-guard.ts). So this plugin refuses to start under plain
- * `vite dev`, where nothing would guard these routes.
+ * Composition root only: dispatches the routes below to their capability
+ * routers (CSRF on writes). The guard (security headers, canonical path, rate
+ * limit, Origin, CORS, auth) runs before, in src/server/api-guard.ts.
  */
-import type { Plugin } from 'vite';
 import type { IncomingMessage } from 'node:http';
-import * as path from 'node:path';
-import { closeRedisClient } from './redis-client.ts';
+import type { RouteApp } from './route-app.ts';
 import { createRequestContext, type RouteHandler } from './capabilities/_shared/context.ts';
 import { classifyApiPath } from './capabilities/_shared/api-path.ts';
 import { createCsrfProtection, sendJSON } from './capabilities/_shared/http.ts';
@@ -98,52 +93,35 @@ const routes: Map<string, RouteHandler> = new Map([
   ['/api/anthropic/health', handleAnthropicHealth],
 ]);
 
-export function viteFilesystemPlugin(): Plugin {
-  const maisRoot = path.resolve('..');
+export interface FsRoutesOptions {
+  /** MAIS root the capabilities work in (the parent of webos/). */
+  maisRoot: string;
+}
 
-  return {
-    name: 'mais-webos-fs-api',
-    // webos/server/main.ts closes the Redis client of this bundle's copy of
-    // redis-client.ts (the one the routes use) on shutdown.
-    api: { closeResources: closeRedisClient },
-    transformIndexHtml(html) {
-      return html.replace(
-        '<head>',
-        `<head>\n  <script>window.WEBOS_ROOT=${JSON.stringify(maisRoot)};</script>`
-      );
-    },
-    configureServer(server) {
-      // Under `vite dev` Vite owns the HTTP server and nothing runs the guard
-      // in front of these routes. The WebOS server runs Vite in middlewareMode.
-      if (server.httpServer) {
-        throw new Error(
-          'mais-webos-fs-api: the /api routes need the guard of the WebOS server. ' +
-          'Start WebOS with `pnpm dev` (node server/main.ts), not `vite dev`.'
-        );
-      }
+/** Registers the routes above on one middleware; anything else goes to next(). */
+export function registerFsRoutes(app: RouteApp, options: FsRoutesOptions): void {
+  const { maisRoot } = options;
 
-      server.middlewares.use(async (req, res, next) => {
-        // The guard already answered every non-canonical /api path and checked
-        // Origin and auth; here only canonical paths with a route are served.
-        const apiPath = classifyApiPath(req.url);
-        if (apiPath.kind !== 'canonical') {
-          return next();
-        }
-        const handler = routes.get(apiPath.pathname);
-        if (!handler) {
-          return next();
-        }
+  app.use(async (req, res, next) => {
+    // The guard already answered every non-canonical /api path and checked
+    // Origin and auth; here only canonical paths with a route are served.
+    const apiPath = classifyApiPath(req.url);
+    if (apiPath.kind !== 'canonical') {
+      return next();
+    }
+    const handler = routes.get(apiPath.pathname);
+    if (!handler) {
+      return next();
+    }
 
-        const url = new URL(req.url || '/', `http://${req.headers.host}`);
-        const ctx = createRequestContext(req, res, url, maisRoot);
-        try {
-          await handler(ctx);
-        } catch (error) {
-          // F-007: log full error server-side; return generic message to client
-          console.error('[FS-API]', error);
-          sendJSON(res, { error: 'Internal server error' }, 500);
-        }
-      });
-    },
-  };
+    const url = new URL(req.url || '/', `http://${req.headers.host}`);
+    const ctx = createRequestContext(req, res, url, maisRoot);
+    try {
+      await handler(ctx);
+    } catch (error) {
+      // F-007: log full error server-side; return generic message to client
+      console.error('[FS-API]', error);
+      sendJSON(res, { error: 'Internal server error' }, 500);
+    }
+  });
 }

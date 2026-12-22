@@ -2,7 +2,7 @@
  * Guard of the WebOS /api, run by the WebOS server in front of Vite.
  *
  * Phase 2 of the own-backend spec (debt step 8.1, DT-F3): this is the chain
- * that used to open the vite-fs-plugin middleware, moved here as it was
+ * that used to open the Vite fs plugin middleware, moved here as it was
  * (decision D2): security headers, canonical path, rate limit, exact Origin,
  * CORS and preflight, and auth (JWT, or trusted local without it). A request
  * that passes goes on to Vite, where the plugins hold the routes.
@@ -44,7 +44,7 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   '/api/system/metrics',
 ]);
 
-/** Mount points of vite-health-plugin; it answers them and everything under them. */
+/** Mount points of the health routes (health-routes.ts); they answer everything under them. */
 const HEALTH_MOUNTS: readonly string[] = ['/api/health', '/api/ready'];
 
 function isHealthRoute(pathname: string): boolean {

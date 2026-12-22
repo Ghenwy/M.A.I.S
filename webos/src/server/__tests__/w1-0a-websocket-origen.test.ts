@@ -103,23 +103,11 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
   port = (httpServer.address() as AddressInfo).port;
 
-  type UseArgs = [string | ((...args: unknown[]) => void), ((...args: unknown[]) => void)?];
-  const mounted: UseArgs[] = [];
-  const fakeServer = {
-    httpServer,
-    middlewares: { use: (...args: UseArgs) => { mounted.push(args); } },
-  };
-
-  const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
-  const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-  (vitePtyPlugin().configureServer as (s: unknown) => void)(fakeServer);
-  (viteAuditPlugin().configureServer as (s: unknown) => void)(fakeServer);
-
-  // El WS de audit se registra con la primera petición HTTP a /api/audit
-  // (vite-audit-plugin.ts, AM-56): se dispara aquí antes de los handshakes.
-  const lazy = mounted.find(([route]) => route === '/api/audit');
-  expect(lazy).toBeDefined();
-  (lazy?.[1] as (req: unknown, res: unknown, next: () => void) => void)({}, {}, () => {});
+  // El servidor de WebOS engancha los dos WebSocket al arrancar (server/start.ts).
+  const { attachPtyWebSocket } = await import('../pty-socket.ts');
+  const { attachAuditWebSocket } = await import('../audit-routes.ts');
+  await attachPtyWebSocket(httpServer);
+  attachAuditWebSocket(httpServer);
 });
 
 afterEach(async () => {

@@ -3,10 +3,10 @@
  * W.1.0a — N1 y N2 sobre la API HTTP (AM-54; R4.1, R4.2, R4.6).
  *
  * Monta la guardia real (src/server/api-guard.ts, que el servidor de WebOS pone
- * delante de Vite y de todos sus plugins), el plugin real de fs y el real de token en un servidor
+ * delante de todas las rutas), las rutas reales de fs y de token en un servidor
  * HTTP en 127.0.0.1:0 con un despachador mínimo estilo connect. Detrás va un
  * centinela que registra si alguna petición pasó la guardia (en el servidor real
- * ahí estarían los plugins de github, cleancode y audit). No se arranca Vite.
+ * ahí estarían las rutas de github, cleancode y audit). No se arranca Vite.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as http from 'node:http';
@@ -90,11 +90,11 @@ beforeAll(async () => {
   };
 
   const { createApiGuard } = await import('../api-guard.ts');
-  const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
+  const { registerFsRoutes } = await import('../fs-routes.ts');
+  const { registerTokenRoutes } = await import('../../api/token-routes.ts');
   use(createApiGuard({ maisRoot: process.cwd() }));
-  (viteFilesystemPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
-  (viteTokenRoutesPlugin().configureServer as (s: unknown) => void)({ middlewares: { use } });
+  registerFsRoutes({ use } as never, { maisRoot: process.cwd() });
+  registerTokenRoutes({ use } as never);
   use('/api', (req, res) => {
     sentinelHits.push(req.url || '');
     res.statusCode = 200;

@@ -1,7 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Plugin } from 'vite';
 import { resolveTokenProjectModule } from '../token-capabilities/shared.ts';
 
 function makeReq(method: string, url: string, headers: Record<string, string> = {}): IncomingMessage {
@@ -9,7 +8,6 @@ function makeReq(method: string, url: string, headers: Record<string, string> = 
 }
 
 type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
-type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
 type MockResponse = ServerResponse & {
   writeHead: (code: number) => void;
   setHeader: ReturnType<typeof vi.fn>;
@@ -38,7 +36,7 @@ function createRes() {
   };
 }
 
-describe('viteTokenRoutesPlugin', () => {
+describe('registerTokenRoutes', () => {
   it('resolves token scripts against project root instead of webos cwd', () => {
     const resolved = resolveTokenProjectModule('.claude', 'core', 'scripts', 'token-audit', 'trends', 'trends-store');
     expect(resolved).toContain('/.claude/core/scripts/token-audit/trends/trends-store');
@@ -46,13 +44,9 @@ describe('viteTokenRoutesPlugin', () => {
   });
 
   it('preserves audit-status stub mode and non-wildcard CORS policy', async () => {
-    const { viteTokenRoutesPlugin } = await import('../token-routes.ts');
-    const plugin = viteTokenRoutesPlugin();
+    const { registerTokenRoutes } = await import('../token-routes.ts');
     let handler: MiddlewareFn | null = null;
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer({
-      middlewares: { use: vi.fn((fn: MiddlewareFn) => { handler = fn; }) },
-    } as unknown as ConfigureServerArg);
+    registerTokenRoutes({ use: vi.fn((fn: MiddlewareFn) => { handler = fn; }) } as never);
 
     const { res, read } = createRes();
     const req = makeReq('GET', '/api/token/audit-status', { host: 'localhost:5173', origin: 'http://localhost:5173' });
@@ -66,13 +60,9 @@ describe('viteTokenRoutesPlugin', () => {
   });
 
   it('returns method not allowed for POST on usage-trends', async () => {
-    const { viteTokenRoutesPlugin } = await import('../token-routes.ts');
-    const plugin = viteTokenRoutesPlugin();
+    const { registerTokenRoutes } = await import('../token-routes.ts');
     let handler: MiddlewareFn | null = null;
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer({
-      middlewares: { use: vi.fn((fn: MiddlewareFn) => { handler = fn; }) },
-    } as unknown as ConfigureServerArg);
+    registerTokenRoutes({ use: vi.fn((fn: MiddlewareFn) => { handler = fn; }) } as never);
 
     const { res, read } = createRes();
     const req = makeReq('POST', '/api/token/usage-trends', { host: 'localhost:5173' });

@@ -1,14 +1,12 @@
 // @vitest-environment node
 /**
- * Tests for vite-health-plugin
- * Covers: plugin name, /api/health, /api/ready, method validation, pass-through.
+ * Tests for the health routes (health-routes.ts)
+ * Covers: registration, /api/health, /api/ready, method validation, pass-through.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Plugin } from 'vite';
 
 type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
-type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
 type MockRequest = IncomingMessage & {
   method: string;
   url: string;
@@ -40,18 +38,14 @@ function captureRes() {
 
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 
-describe('viteHealthPlugin', () => {
+describe('registerHealthRoutes', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('should export viteHealthPlugin function', async () => {
-    const mod = await import('../vite-health-plugin.ts');
-    expect(typeof mod.viteHealthPlugin).toBe('function');
-  });
-
-  it('should return plugin with correct name', async () => {
-    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
-    const plugin = viteHealthPlugin();
-    expect(plugin.name).toBe('vite-plugin-health');
+  it('should mount /api/health, /api/ready and /api/health/detailed, in that order', async () => {
+    const { registerHealthRoutes } = await import('../health-routes.ts');
+    const use = vi.fn();
+    registerHealthRoutes({ use } as never);
+    expect(use.mock.calls.map((call) => call[0])).toEqual(['/api/health', '/api/ready', '/api/health/detailed']);
   });
 });
 
@@ -61,17 +55,11 @@ describe('/api/health endpoint', () => {
   afterEach(() => vi.restoreAllMocks());
 
   async function callHealth(method = 'GET') {
-    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
-    const plugin = viteHealthPlugin();
+    const { registerHealthRoutes } = await import('../health-routes.ts');
 
     const handlers: Map<string, MiddlewareFn> = new Map();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
-      },
-    };
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer(fakeServer as unknown as ConfigureServerArg);
+    const use = vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); });
+    registerHealthRoutes({ use } as never);
 
     const { res, chunks, headers } = captureRes();
     const handler = expectHandler(handlers.get('/api/health'), '/api/health');
@@ -115,17 +103,11 @@ describe('/api/ready endpoint', () => {
 
   async function callReady(method = 'GET') {
     vi.resetModules();
-    const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
-    const plugin = viteHealthPlugin();
+    const { registerHealthRoutes } = await import('../health-routes.ts');
 
     const handlers: Map<string, MiddlewareFn> = new Map();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); }),
-      },
-    };
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer(fakeServer as unknown as ConfigureServerArg);
+    const use = vi.fn((path: string, fn: MiddlewareFn) => { handlers.set(path, fn); });
+    registerHealthRoutes({ use } as never);
 
     const { res, chunks } = captureRes();
     const handler = expectHandler(handlers.get('/api/ready'), '/api/ready');

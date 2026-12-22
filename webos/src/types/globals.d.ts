@@ -6,6 +6,6 @@
  */
 
 interface Window {
-  /** Absolute path to the MAIS project root, injected by vite-fs-plugin.ts transformIndexHtml. */
+  /** Absolute path to the MAIS project root, injected by webos-html-plugin.ts transformIndexHtml. */
   WEBOS_ROOT?: string;
 }

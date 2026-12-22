@@ -106,7 +106,7 @@ Auto-detected repo from `.git/config`. Defaults to `Ghenwy/M.A.I.S`.
 
 ## WebOS Endpoints
 
-Vite plugin (`webos/src/server/vite-github-plugin.ts`) exposes all data as local REST:
+The WebOS server (`webos/src/server/github-routes.ts`) exposes all data as local REST:
 
 ```
 GET /api/github/ci              -> last 10 workflow runs

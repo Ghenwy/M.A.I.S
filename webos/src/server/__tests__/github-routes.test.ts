@@ -1,11 +1,10 @@
 // @vitest-environment node
 /**
- * Tests for vite-github-plugin
- * Covers: plugin name, Zod schema, cache TTL, token guard, route handling.
+ * Tests for the github routes (github-routes.ts)
+ * Covers: registration, Zod schema, cache TTL, token guard, route handling.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Plugin } from 'vite';
 import { z } from 'zod';
 
 // Top-level vi.mock calls — Vitest hoists these automatically.
@@ -41,7 +40,6 @@ const createIssueSchema = z.object({
 });
 
 type MiddlewareFn = (req: IncomingMessage, res: ServerResponse, next: () => void) => void | Promise<void>;
-type ConfigureServerArg = Parameters<NonNullable<Plugin['configureServer']>>[0];
 type MockRequest = IncomingMessage & { method: string; url: string; headers: Record<string, string> };
 type MockResponse = ServerResponse & {
   setHeader: ReturnType<typeof vi.fn>;
@@ -54,24 +52,25 @@ function expectHandler(handler: MiddlewareFn | null): MiddlewareFn {
   return handler as MiddlewareFn;
 }
 
-// ─── Plugin export ────────────────────────────────────────────────────────────
+// ─── Route registration ───────────────────────────────────────────────────────
 
-describe('viteGithubPlugin', () => {
-  it('should export viteGithubPlugin function', async () => {
-    const mod = await import('../vite-github-plugin.ts');
-    expect(typeof mod.viteGithubPlugin).toBe('function');
+describe('registerGithubRoutes', () => {
+  it('should mount one middleware that answers the /api/github/ family', async () => {
+    const { registerGithubRoutes } = await import('../github-routes.ts');
+    const use = vi.fn();
+    registerGithubRoutes({ use } as never);
+    expect(use).toHaveBeenCalledTimes(1);
+    expect(typeof use.mock.calls[0][0]).toBe('function');
   });
 
-  it('should return plugin with correct name', async () => {
-    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
-    const plugin = viteGithubPlugin();
-    expect(plugin.name).toBe('mais-webos-github-api');
-  });
-
-  it('should have configureServer hook', async () => {
-    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
-    const plugin = viteGithubPlugin();
-    expect(typeof plugin.configureServer).toBe('function');
+  it('should pass other paths on to next()', async () => {
+    const { registerGithubRoutes } = await import('../github-routes.ts');
+    const use = vi.fn();
+    registerGithubRoutes({ use } as never);
+    const middleware = use.mock.calls[0][0] as (req: unknown, res: unknown, next: () => void) => Promise<void>;
+    const next = vi.fn();
+    await middleware({ url: '/api/fs/list', headers: { host: '127.0.0.1:5173' } }, {}, next);
+    expect(next).toHaveBeenCalledOnce();
   });
 });
 
@@ -192,14 +191,10 @@ describe('Missing GITHUB_TOKEN guard', () => {
     // Arrange — OPTIONS (CORS preflight) is handled before the token guard;
     // result is environment-independent (no token check occurs for OPTIONS).
     vi.resetModules();
-    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
-    const plugin = viteGithubPlugin();
+    const { registerGithubRoutes } = await import('../github-routes.ts');
 
     let middlewareFn: MiddlewareFn | null = null;
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer({
-      middlewares: { use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) },
-    } as unknown as ConfigureServerArg);
+    registerGithubRoutes({ use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) } as never);
 
     let capturedStatus = 200;
     let endCalled = false;
@@ -223,14 +218,10 @@ describe('Missing GITHUB_TOKEN guard', () => {
 
   it('should pass through non-github routes', async () => {
     vi.resetModules();
-    const { viteGithubPlugin } = await import('../vite-github-plugin.ts');
-    const plugin = viteGithubPlugin();
+    const { registerGithubRoutes } = await import('../github-routes.ts');
 
     let middlewareFn: MiddlewareFn | null = null;
-    if (!plugin.configureServer) throw new Error('configureServer missing');
-    plugin.configureServer({
-      middlewares: { use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) },
-    } as unknown as ConfigureServerArg);
+    registerGithubRoutes({ use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) } as never);
 
     const next = vi.fn();
     const req = { method: 'GET', url: '/api/fs/list', headers: { host: 'localhost' } } as unknown as MockRequest;

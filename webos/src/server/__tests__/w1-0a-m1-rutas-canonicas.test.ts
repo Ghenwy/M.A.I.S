@@ -3,23 +3,22 @@
  * W.1.0a — M1 (revisión de Seguridad de d63c76f): la guardia de /api no se
  * puede saltar con mayúsculas, segmentos `..`, `//`, `\` ni codificaciones.
  *
- * Caja negra sobre la cadena REAL del servidor de WebOS (fase 2 del backend
- * propio): `createRequestListener` con el filtro de Host y la guardia reales
- * (host-check.ts, api-guard.ts) delante de Vite en `middlewareMode` (sin hmr
- * ni ws, `allowedHosts: true` y `cors: false` como en server/main.ts), con los
- * plugins reales de health, fs y token, servido por http en 127.0.0.1:0. Detrás de la guardia
- * hay centinelas montados con `server.middlewares.use('/api/audit', …)` y
- * `'/api/cleancode'`, igual que los plugins reales de audit y cleancode, así
- * que el enrutado (connect: URL cruda y sin distinguir mayúsculas) es el real.
- * Los manejadores de token están simulados. No se carga el plugin PTY ni se
- * abre ninguna shell. Las peticiones van por socket crudo para que la URL
- * llegue tal cual (sin que el cliente la normalice).
+ * Caja negra sobre la cadena REAL del servidor de WebOS (fases 2 y 3 del
+ * backend propio): `createRequestListener` con el filtro de Host y la guardia
+ * reales (host-check.ts, api-guard.ts) delante del connect del servidor, con
+ * las rutas reales de health, fs y token, servido por http en 127.0.0.1:0. En
+ * el connect, en lugar de las rutas de audit y cleancode, hay centinelas
+ * montados en sus mismos prefijos (`/api/audit`, `/api/cleancode`), así que el
+ * enrutado (connect: URL cruda y sin distinguir mayúsculas) es el real. Los
+ * manejadores de token están simulados. No se carga el WebSocket del terminal
+ * ni se abre ninguna shell. Las peticiones van por socket crudo para que la
+ * URL llegue tal cual (sin que el cliente la normalice).
  *
  * Plantilla: la PoC de Seguridad de W.1.0a (zz-sec-review).
  *
- * QA-W10a-03 (QA de b885f7a): mismo orden de plugins que vite.config.ts
- * (health → guardia → token → audit/cleancode) y, al final, un centinela
- * CATCH-ALL que registra cualquier next() que salga de la guardia. Las rutas
+ * QA-W10a-03 (QA de b885f7a): mismo orden que el servidor real (guardia →
+ * health → fs → cleancode → token → audit) y, al final, donde estaría Vite, un
+ * centinela CATCH-ALL que registra cualquier next() que salga de las rutas. Las rutas
  * candidatas a /api no canónicas deben dar exactamente 400 non_canonical_path,
  * sin next() y sin ACAO en ningún caso. Al final, los 47 casos de QA
  * (qa-w1-0a-m1-extra, de la evidencia de QA sobre b885f7a): rutas
@@ -34,7 +33,7 @@
  *     que se mide, como antes en el servidor con la guardia sola. El campo
  *     `host: 'evil'` de un caso solo dice que también se manda con Host ajeno.
  * El CORS de Vite sigue apagado (`cors: false`, vite.config.ts): si no, Vite
- * daría ACAO a cualquier origen localhost y contestaría los preflight.
+ * daría ACAO a cualquier origen localhost. Lo comprueba el bloque «Host ajeno».
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as http from 'node:http';
@@ -66,13 +65,11 @@ const token = randomBytes(32).toString('hex');
 
 let server: http.Server;
 let port = 0;
-let vite: { close: () => Promise<void>; middlewares: http.RequestListener } | undefined;
-let viteRoot = '';
+let maisRoot = '';
 const hits: string[] = [];
 
 let isoServer: http.Server;
 let isoPort = 0;
-let isoVite: typeof vite;
 const nextHits: string[] = [];
 
 function rawTo(p: number, head: string | Buffer): Promise<{ status: number; text: string }> {
@@ -95,62 +92,47 @@ function raw(lines: string[]): Promise<{ status: number; text: string }> {
 const hasAcao = (text: string) => /access-control-allow-origin/i.test(text.split('\r\n\r\n')[0]);
 const acaoValue = (text: string) => (text.split('\r\n\r\n')[0].match(/access-control-allow-origin: ([^\r]+)/i) || [])[1];
 
-async function mkVite(plugins: unknown[]) {
-  const { createServer } = await import('vite');
-  return (await createServer({
-    configFile: false,
-    root: viteRoot,
-    logLevel: 'silent',
-    server: { middlewareMode: true, hmr: false, ws: false, cors: false, allowedHosts: true } as never,
-    optimizeDeps: { noDiscovery: true, include: [] },
-    plugins: plugins as never,
-  })) as unknown as typeof vite;
-}
-
 beforeAll(async () => {
   process.env[TOKEN_ENV] = token;
   delete process.env.JWT_SECRET;
   delete process.env.WEBOS_ALLOWED_ORIGINS;
-  viteRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w1-0a-m1-'));
-  const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
-  const { viteTokenRoutesPlugin } = await import('../../api/token-routes.ts');
-  const { viteHealthPlugin } = await import('../vite-health-plugin.ts');
+  maisRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'w1-0a-m1-'));
+  const { registerFsRoutes } = await import('../fs-routes.ts');
+  const { registerTokenRoutes } = await import('../../api/token-routes.ts');
+  const { registerHealthRoutes } = await import('../health-routes.ts');
+  const { default: connect } = await import('connect');
   const { createApiGuard } = await import('../api-guard.ts');
   const { createRequestListener } = await import('../request-listener.ts');
-  // Mismo orden que vite.config.ts (sin svelte, PTY ni github).
-  vite = await mkVite([
-    viteHealthPlugin(),
-    viteFilesystemPlugin(),
-    viteTokenRoutesPlugin(),
-    {
-      name: 'centinela-audit-cleancode',
-      configureServer(s: { middlewares: { use: (...a: unknown[]) => void } }) {
-        const sentinel = (family: string) => (req: http.IncomingMessage, res: http.ServerResponse) => {
-          hits.push(`${family} ${req.method} ${(req as { originalUrl?: string }).originalUrl ?? req.url}`);
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end('{"ok":true,"sentinel":"' + family + '"}');
-        };
-        // Mismos prefijos que vite-audit-plugin.ts y vite-cleancode-plugin.ts.
-        s.middlewares.use('/api/audit/scheduler/run-now', sentinel('audit-run-now'));
-        s.middlewares.use('/api/audit', sentinel('audit'));
-        s.middlewares.use('/api/cleancode', sentinel('cleancode'));
-        // QA-W10a-03: catch-all final. Si la guardia llama a next(), se ve aquí (299).
-        s.middlewares.use((req: http.IncomingMessage, res: http.ServerResponse) => {
-          nextHits.push(`${req.method} ${(req as { originalUrl?: string }).originalUrl ?? req.url}`);
-          res.writeHead(299, { 'Content-Type': 'application/json' });
-          res.end('{"sentinel":"catch-all"}');
-        });
-      },
-    },
-  ]);
-  // Misma cadena que server/main.ts: filtro de Host → guardia → Vite.
-  const guard = createApiGuard({ maisRoot: path.dirname(viteRoot) });
-  server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app: vite!.middlewares }));
+
+  const sentinel = (family: string) => (req: http.IncomingMessage, res: http.ServerResponse) => {
+    hits.push(`${family} ${req.method} ${(req as { originalUrl?: string }).originalUrl ?? req.url}`);
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end('{"ok":true,"sentinel":"' + family + '"}');
+  };
+  // Misma cadena que server/start.ts: filtro de Host → guardia → rutas del
+  // servidor (mismo orden que server-routes.ts, sin github) → Vite.
+  const guard = createApiGuard({ maisRoot });
+  const app = connect();
+  registerHealthRoutes(app);
+  registerFsRoutes(app, { maisRoot });
+  // Mismos prefijos que audit-routes.ts y cleancode-routes.ts.
+  app.use('/api/cleancode', sentinel('cleancode'));
+  registerTokenRoutes(app);
+  app.use('/api/audit/scheduler/run-now', sentinel('audit-run-now'));
+  app.use('/api/audit', sentinel('audit'));
+  // QA-W10a-03: catch-all final, donde estaría Vite. Si la guardia llama a next(), se ve aquí (299).
+  app.use((req: http.IncomingMessage, res: http.ServerResponse) => {
+    nextHits.push(`${req.method} ${(req as { originalUrl?: string }).originalUrl ?? req.url}`);
+    res.writeHead(299, { 'Content-Type': 'application/json' });
+    res.end('{"sentinel":"catch-all"}');
+  });
+  server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   port = (server.address() as AddressInfo).port;
-  // Plugin de token aislado (sin guardia), para el OPTIONS 204.
-  isoVite = await mkVite([viteTokenRoutesPlugin()]);
-  isoServer = http.createServer(isoVite!.middlewares);
+  // Rutas de token aisladas (sin guardia), para el OPTIONS 204.
+  const isoApp = connect();
+  registerTokenRoutes(isoApp);
+  isoServer = http.createServer(isoApp);
   await new Promise<void>((r) => isoServer.listen(0, '127.0.0.1', r));
   isoPort = (isoServer.address() as AddressInfo).port;
 }, 60_000);
@@ -160,9 +142,7 @@ afterAll(async () => {
     srv?.closeAllConnections?.();
     await new Promise((r) => srv?.close(r));
   }
-  await vite?.close();
-  await isoVite?.close();
-  fs.rmSync(viteRoot, { recursive: true, force: true });
+  fs.rmSync(maisRoot, { recursive: true, force: true });
   for (const [k, v] of [[TOKEN_ENV, saved.key], ['JWT_SECRET', saved.jwt], ['WEBOS_ALLOWED_ORIGINS', saved.origins]] as const) {
     if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
@@ -390,10 +370,10 @@ const EVIL_HOST_TARGETS = [
 const sentHits = () => [...hits, ...nextHits, ...tokenHits];
 
 describe('Host ajeno: el filtro del servidor responde antes que la guardia y que Vite', () => {
-  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts; server/main.ts lo abre solo con el filtro propio delante', () => {
+  it('vite.config.ts apaga el CORS de Vite y no abre allowedHosts; server/start.ts lo abre solo con el filtro propio delante', () => {
     const webosDir = path.resolve(__dirname, '..', '..', '..');
     const config = fs.readFileSync(path.join(webosDir, 'vite.config.ts'), 'utf8');
-    const main = fs.readFileSync(path.join(webosDir, 'server', 'main.ts'), 'utf8');
+    const main = fs.readFileSync(path.join(webosDir, 'server', 'start.ts'), 'utf8');
     expect(config).toMatch(/server:\s*\{[^}]*cors:\s*false/);
     expect(config).not.toMatch(/allowedHosts/);
     expect(main).toMatch(/allowedHosts:\s*true/);

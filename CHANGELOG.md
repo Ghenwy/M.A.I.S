@@ -143,6 +143,12 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   canonical-path check, so `/API/HEALTH` gets 400 and `/api/health.json` needs auth, where the
   health plugin used to answer them. `vite dev` no longer starts WebOS: the filesystem plugin
   refuses to run without the guard in front and asks for `pnpm dev`.
+- The WebOS `/api` routes left the Vite plugins: the server mounts them on its own connect app
+  (connect 3.7, the router Vite uses, so path matching is unchanged), in front of Vite. Each plugin
+  became a route module (`health-routes.ts`, `fs-routes.ts`, `github-routes.ts`,
+  `cleancode-routes.ts`, `audit-routes.ts`, `pty-socket.ts`; `src/api/token-routes.ts` keeps its
+  name). Vite now only serves the UI; its last WebOS plugin, `webos-html-plugin.ts`, injects
+  `WEBOS_ROOT` and keeps refusing plain `vite dev`. New dependency: `connect` 3.7.0.
 
 - Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
   and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
