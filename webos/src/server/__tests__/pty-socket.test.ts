@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Tests for vite-pty-plugin
+ * Tests for the terminal WebSocket (pty-socket.ts)
  * Covers: Zod schema validation, plugin name, origin validation, invalid messages.
  */
 import { describe, it, expect } from 'vitest';
@@ -116,24 +116,12 @@ describe('wsMessageSchema discriminated union', () => {
   });
 });
 
-// ─── Plugin export ────────────────────────────────────────────────────────────
+// ─── Module export ────────────────────────────────────────────────────────────
 
-describe('vitePtyPlugin', () => {
-  it('should export vitePtyPlugin function', async () => {
-    const mod = await import('../vite-pty-plugin.ts');
-    expect(typeof mod.vitePtyPlugin).toBe('function');
-  });
-
-  it('should return plugin with correct name property', async () => {
-    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
-    const plugin = vitePtyPlugin();
-    expect(plugin.name).toBe('mais-webos-pty');
-  });
-
-  it('should have configureServer hook', async () => {
-    const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
-    const plugin = vitePtyPlugin();
-    expect(typeof plugin.configureServer).toBe('function');
+describe('pty-socket', () => {
+  it('should export attachPtyWebSocket', async () => {
+    const mod = await import('../pty-socket.ts');
+    expect(typeof mod.attachPtyWebSocket).toBe('function');
   });
 });
 

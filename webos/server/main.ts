@@ -17,46 +17,17 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import connect from 'connect';
 import { createServer as createViteServer, type ViteDevServer } from 'vite';
-import type { WebSocketServer } from 'ws';
 import { createApiGuard } from '../src/server/api-guard.ts';
 import { setupGracefulShutdown } from '../src/server/graceful-shutdown.ts';
 import { attachAuditWebSocket } from '../src/server/audit-routes.ts';
+import { attachPtyWebSocket } from '../src/server/pty-socket.ts';
 import { closeRedisClient } from '../src/server/redis-client.ts';
 import { createRequestListener } from '../src/server/request-listener.ts';
 import { registerServerRoutes } from '../src/server/server-routes.ts';
 import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
-const PTY_PLUGIN = 'mais-webos-pty';
 const FS_PLUGIN = 'mais-webos-fs-api';
-
-/** What the pty and audit plugins expose in their `api` to receive this server. */
-interface HttpServerAttachApi {
-  attachHttpServer(httpServer: http.Server): unknown;
-}
-
-function isHttpServerAttachApi(value: unknown): value is HttpServerAttachApi {
-  if (typeof value !== 'object' || value === null) {
-    return false;
-  }
-  const candidate = value as { attachHttpServer?: unknown };
-  return typeof candidate.attachHttpServer === 'function';
-}
-
-/**
- * Vite loads vite.config.ts as its own bundle, with its own copies of the plugin
- * modules. Importing those modules here would give a second copy with separate
- * state (the audit runs, the pty WebSocket registry), so the WebSockets are
- * attached through the very plugin instances Vite runs.
- */
-function getAttachApi(vite: ViteDevServer, pluginName: string): HttpServerAttachApi {
-  const plugin = vite.config.plugins.find((candidate) => candidate.name === pluginName);
-  const api: unknown = plugin?.api;
-  if (!isHttpServerAttachApi(api)) {
-    throw new Error(`Vite plugin "${pluginName}" is missing or has no attachHttpServer api`);
-  }
-  return api;
-}
 
 /** What the fs plugin exposes so the shutdown closes the Redis client its routes use. */
 interface CloseResourcesApi {
@@ -71,10 +42,6 @@ function getCloseResourcesApi(vite: ViteDevServer): CloseResourcesApi {
     throw new Error(`Vite plugin "${FS_PLUGIN}" is missing or has no closeResources api`);
   }
   return api as CloseResourcesApi;
-}
-
-function isWebSocketServer(value: unknown): value is WebSocketServer {
-  return typeof value === 'object' && value !== null && 'handleUpgrade' in value;
 }
 
 function resolveWebosRoot(): string {
@@ -135,10 +102,8 @@ async function main(): Promise<void> {
   });
   httpServer.on('request', requestListener);
 
-  const ptyApi = getAttachApi(vite, PTY_PLUGIN);
-  const ptyResult = await ptyApi.attachHttpServer(httpServer);
+  const ptyWsServer = await attachPtyWebSocket(httpServer);
   attachAuditWebSocket(httpServer);
-  const ptyWsServer = isWebSocketServer(ptyResult) ? ptyResult : null;
   const fsApi = getCloseResourcesApi(vite);
 
   setupGracefulShutdown({

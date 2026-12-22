@@ -103,17 +103,10 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
   port = (httpServer.address() as AddressInfo).port;
 
-  type UseArgs = [string | ((...args: unknown[]) => void), ((...args: unknown[]) => void)?];
-  const mounted: UseArgs[] = [];
-  const fakeServer = {
-    httpServer,
-    middlewares: { use: (...args: UseArgs) => { mounted.push(args); } },
-  };
-
-  const { vitePtyPlugin } = await import('../vite-pty-plugin.ts');
+  // El servidor de WebOS engancha los dos WebSocket al arrancar (server/main.ts).
+  const { attachPtyWebSocket } = await import('../pty-socket.ts');
   const { attachAuditWebSocket } = await import('../audit-routes.ts');
-  (vitePtyPlugin().configureServer as (s: unknown) => void)(fakeServer);
-  // El servidor de WebOS engancha el WS de audit al arrancar (server/main.ts).
+  await attachPtyWebSocket(httpServer);
   attachAuditWebSocket(httpServer);
 });
 
