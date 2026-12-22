@@ -181,6 +181,17 @@ describe('Plugin middleware integration', () => {
     vi.restoreAllMocks();
   });
 
+  it('should refuse to start under plain vite dev, where no guard runs in front', async () => {
+    const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
+    const plugin = viteFilesystemPlugin();
+    const use = vi.fn();
+
+    const start = () => (plugin.configureServer as Function)({ httpServer: {}, middlewares: { use } });
+
+    expect(start).toThrow(/pnpm dev/);
+    expect(use).not.toHaveBeenCalled();
+  });
+
   it('should pass through non-API routes to next middleware', async () => {
     const { viteFilesystemPlugin } = await import('../vite-fs-plugin.ts');
     const plugin = viteFilesystemPlugin();

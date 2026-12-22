@@ -133,6 +133,13 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   HMR included. The `/api` routes, the guard and their order are unchanged; the terminal and
   audit-progress WebSockets and the graceful shutdown now hang from this server. The server code
   imports its modules with explicit `.ts` extensions, so Node 24 runs it without a build step.
+- The WebOS server now runs the Host check and the `/api` guard itself, in front of Vite
+  (`src/server/host-check.ts`, `src/server/api-guard.ts`); Vite starts with `allowedHosts: true`.
+  The rules are the same as before: a foreign `Host` gets 403 on every path, health stays public,
+  and the guard answers as it did. One visible difference: health now sits behind the guard's
+  canonical-path check, so `/API/HEALTH` gets 400 and `/api/health.json` needs auth, where the
+  health plugin used to answer them. `vite dev` no longer starts WebOS: the filesystem plugin
+  refuses to run without the guard in front and asks for `pnpm dev`.
 
 - Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
   and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
