@@ -1002,6 +1002,9 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Security
 
+- `domutils` overridden to 4.1.2 under `css-select` (`.claude/core` > `svgo` 4.1.0 > `css-select` 6,
+  which still asks for `^3.2.2`): closes GHSA-42h4-gpjh-8xhf (high) and four moderate advisories, all
+  fixed only in 4.1.0. svgo passes its own tree adapter to css-select, and its output is unchanged.
 - Agent Lab server (HF-SEC-2b-01b): listens only on `127.0.0.1`, requires the exact `Host` on
   every route, and accepts privileged requests only with the exact `Origin` or a local token.
   `X-Forwarded-For` is not trusted, and `AGENT_LAB_ALLOWED_ORIGINS` only accepts loopback origins
