@@ -8,8 +8,7 @@
  */
 
 /**
- * RedisClient interface: contract for atomic Redis operations used by rate limiter.
- * Defined here to avoid circular dependency with rate-limiter.ts.
+ * RedisClient interface: contract for atomic Redis operations.
  */
 export interface RedisClient {
   incr(key: string): Promise<{ current: number; isNew: boolean; ttl: number }>;

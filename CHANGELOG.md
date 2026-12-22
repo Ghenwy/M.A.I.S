@@ -802,6 +802,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 - Desktop Commander is no longer installed or required: Claude Code has its own terminal and file
   tools and nothing in the framework used it. `claude mcp remove desktopCommander` drops it.
+- WebOS: backend code that nothing mounted (about 2,200 lines of TypeScript, plus their tests and READMEs):
+  the OAuth 2.1 router and PKCE helpers (`capabilities/oauth`, except `token-store`, which the health check uses),
+  `middleware/oauth-resource-guard.ts`, `middleware/rate-limiter.ts` and `timeout-middleware.ts`. The demo endpoint
+  `POST /api/users` (in-memory store, no client called it) is gone too. First step of moving the WebOS backend out
+  of the Vite plugins.
 - `.claude/Framework/docs/MEMORY-MAINTENANCE-AUTOPILOT.md`: it described a "100% automatic" memory
   maintenance built on four scripts that do not exist (`memory-maintenance-hook.js`,
   `auto-memory-save.js`, ...), with limits (50 entries, 75%) the writer never used.
