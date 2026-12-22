@@ -5,6 +5,7 @@
  * ones not moved yet still run inside Vite, behind these. Order only matters
  * within a route family: each module answers its own /api prefix.
  */
+import { registerAuditRoutes } from './audit-routes.ts';
 import { registerCleanCodeRoutes } from './cleancode-routes.ts';
 import { registerGithubRoutes } from './github-routes.ts';
 import { registerHealthRoutes } from './health-routes.ts';
@@ -16,4 +17,5 @@ export function registerServerRoutes(app: RouteApp): void {
   registerCleanCodeRoutes(app);
   registerTokenRoutes(app);
   registerGithubRoutes(app);
+  registerAuditRoutes(app);
 }

@@ -1,6 +1,6 @@
 // @vitest-environment node
 /**
- * Tests for vite-audit-plugin
+ * Tests for the audit routes (audit-routes.ts)
  *
  * P0-2: Verifies activeRuns Map is declared and functional.
  * ATDD RED phase: these tests must FAIL before implementation.
@@ -87,21 +87,15 @@ type MiddlewareHandler = (req: IncomingMessage, res: ServerResponse, next: () =>
 
 async function getPluginHandlers(): Promise<Map<string, MiddlewareHandler>> {
   vi.resetModules();
-  const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-  const plugin = viteAuditPlugin();
+  const { registerAuditRoutes } = await import('../audit-routes.ts');
 
   const handlers = new Map<string, MiddlewareHandler>();
-  const fakeServer = {
-    middlewares: {
-      use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-        if (typeof pathOrFn === 'string' && fn) {
-          handlers.set(pathOrFn, fn);
-        }
-      }),
-    },
-    httpServer: null,
-  };
-  (plugin.configureServer as (server: unknown) => void)(fakeServer);
+  const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+  registerAuditRoutes({ use } as never);
   return handlers;
 }
 
@@ -140,18 +134,17 @@ function validAuditBody(): string {
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
-describe('viteAuditPlugin', () => {
+describe('registerAuditRoutes', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('should export viteAuditPlugin function', async () => {
-    const mod = await import('../vite-audit-plugin.ts');
-    expect(typeof mod.viteAuditPlugin).toBe('function');
-  });
-
-  it('should return plugin with correct name', async () => {
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
-    expect(plugin.name).toBe('vite-plugin-audit');
+  it('should mount correlation and logging on /api/audit before the endpoints', async () => {
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
+    const use = vi.fn();
+    registerAuditRoutes({ use } as never);
+    const mounts = use.mock.calls.map((call) => call[0]);
+    expect(mounts.slice(0, 2)).toEqual(['/api/audit', '/api/audit']);
+    expect(mounts).toContain('/api/audit/run');
+    expect(mounts).toContain('/api/audit/scheduler/run-now');
   });
 });
 
@@ -161,15 +154,9 @@ describe('activeRuns Map declaration (P0-2)', () => {
   it('should import the module without ReferenceError for activeRuns', async () => {
     // If activeRuns is undeclared, importing the module or invoking handlers
     // that reference it will throw ReferenceError.
-    const mod = await import('../vite-audit-plugin.ts');
-    expect(mod.viteAuditPlugin).toBeDefined();
-  });
-
-  it('should export AuditRunState interface type (compile-time verification)', async () => {
-    // This test verifies the module compiles and exports correctly.
-    // The AuditRunState interface existence is verified at compile-time by tsc --noEmit.
-    const mod = await import('../vite-audit-plugin.ts');
-    expect(typeof mod.viteAuditPlugin).toBe('function');
+    const mod = await import('../audit-routes.ts');
+    expect(typeof mod.registerAuditRoutes).toBe('function');
+    expect(typeof mod.attachAuditWebSocket).toBe('function');
   });
 });
 
@@ -270,8 +257,7 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
       WebSocket: vi.fn(),
     }));
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes, attachAuditWebSocket } = await import('../audit-routes.ts');
 
     // Track httpServer upgrade handler
     const upgradeHandlers: Array<(request: unknown, socket: unknown, head: unknown) => void> = [];
@@ -284,30 +270,18 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
     });
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: fakeHttpServer,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
-
-    // Trigger middleware to setup WS
-    const auditMiddleware = getRequiredHandler(handlers, '/api/audit');
-    if (auditMiddleware) {
-      const dummyRes = captureRes().res;
-      const nextFn = vi.fn();
-      auditMiddleware(makeReq('GET', '/api/audit'), dummyRes, nextFn);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
     }
+  });
+    registerAuditRoutes({ use } as never);
+    attachAuditWebSocket(fakeHttpServer as never);
 
-    // Now simulate an upgrade request + WS connection + subscribe message
-    // The upgrade handler on httpServer should have been registered by setupWebSocket
-    // Find the upgrade handler
+    // Simulate an upgrade request + WS connection + subscribe message.
+    // attachAuditWebSocket registered the upgrade handler on the HTTP server.
     const upgradeListeners = fakeHttpServer.listeners('upgrade');
+    expect(upgradeListeners).toHaveLength(1);
 
     if (upgradeListeners.length > 0) {
       // Simulate upgrade request for /api/audit/progress
@@ -383,21 +357,15 @@ describe('WS subscribe handler uses activeRuns without crash (P0-2 core)', () =>
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: POST to create a run
     const postHandler = getRequiredHandler(handlers, '/api/audit/run');
@@ -488,21 +456,15 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: POST run-now to create a run
     const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
@@ -549,21 +511,15 @@ describe('POST /api/audit/scheduler/run-now (P1-5)', () => {
       return { WebSocketServer: MockWSS, WebSocket: vi.fn() };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
 
@@ -694,21 +650,15 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: Trigger run-now to create an audit run
     const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
@@ -771,21 +721,15 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: Trigger run-now
     const runNowHandler = getRequiredHandler(handlers, '/api/audit/scheduler/run-now');
@@ -850,21 +794,15 @@ describe('GET /api/audit/scheduler/status timestamps (P2-1)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: PATCH config to set interval to weekly
     const configHandler = getRequiredHandler(handlers, '/api/audit/scheduler/config');
@@ -970,21 +908,15 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // Step 1: POST /api/audit/run to create a run
     const postHandler = getRequiredHandler(handlers, '/api/audit/run');
@@ -1047,21 +979,15 @@ describe('GET /api/audit/report/:runId returns run data (P2-7)', () => {
       };
     });
 
-    const { viteAuditPlugin } = await import('../vite-audit-plugin.ts');
-    const plugin = viteAuditPlugin();
+    const { registerAuditRoutes } = await import('../audit-routes.ts');
 
     const handlers = new Map<string, MiddlewareHandler>();
-    const fakeServer = {
-      middlewares: {
-        use: vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
-          if (typeof pathOrFn === 'string' && fn) {
-            handlers.set(pathOrFn, fn);
-          }
-        }),
-      },
-      httpServer: null,
-    };
-    (plugin.configureServer as (server: unknown) => void)(fakeServer);
+    const use = vi.fn((pathOrFn: string | MiddlewareHandler, fn?: MiddlewareHandler) => {
+    if (typeof pathOrFn === 'string' && fn) {
+      handlers.set(pathOrFn, fn);
+    }
+  });
+    registerAuditRoutes({ use } as never);
 
     // GET /api/audit/report/:unknownId -- should return 404
     const reportHandler = getRequiredHandler(handlers, '/api/audit/report/');

@@ -3,14 +3,12 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { resolve } from 'path';
 import { viteFilesystemPlugin } from './src/server/vite-fs-plugin';
 import { vitePtyPlugin } from './src/server/vite-pty-plugin';
-import { viteAuditPlugin } from './src/server/vite-audit-plugin';
 
 export default defineConfig({
   plugins: [
     svelte(),
     viteFilesystemPlugin(),
     vitePtyPlugin(),
-    viteAuditPlugin()
   ],
   server: {
     // Since Vite 7 the built-in CORS middleware runs before the plugin middlewares. Left on, it

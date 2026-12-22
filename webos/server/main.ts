@@ -20,6 +20,7 @@ import { createServer as createViteServer, type ViteDevServer } from 'vite';
 import type { WebSocketServer } from 'ws';
 import { createApiGuard } from '../src/server/api-guard.ts';
 import { setupGracefulShutdown } from '../src/server/graceful-shutdown.ts';
+import { attachAuditWebSocket } from '../src/server/audit-routes.ts';
 import { closeRedisClient } from '../src/server/redis-client.ts';
 import { createRequestListener } from '../src/server/request-listener.ts';
 import { registerServerRoutes } from '../src/server/server-routes.ts';
@@ -27,7 +28,6 @@ import { resolveListenConfig, type ListenConfig } from './listen-config.ts';
 
 const SHUTDOWN_TIMEOUT_MS = 10_000;
 const PTY_PLUGIN = 'mais-webos-pty';
-const AUDIT_PLUGIN = 'vite-plugin-audit';
 const FS_PLUGIN = 'mais-webos-fs-api';
 
 /** What the pty and audit plugins expose in their `api` to receive this server. */
@@ -136,9 +136,8 @@ async function main(): Promise<void> {
   httpServer.on('request', requestListener);
 
   const ptyApi = getAttachApi(vite, PTY_PLUGIN);
-  const auditApi = getAttachApi(vite, AUDIT_PLUGIN);
   const ptyResult = await ptyApi.attachHttpServer(httpServer);
-  auditApi.attachHttpServer(httpServer);
+  attachAuditWebSocket(httpServer);
   const ptyWsServer = isWebSocketServer(ptyResult) ? ptyResult : null;
   const fsApi = getCloseResourcesApi(vite);
 
