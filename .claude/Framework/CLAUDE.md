@@ -90,7 +90,7 @@ Runtime outputs and generated artifacts. NOT for source files.
 
 | File | Scope |
 |------|-------|
-| `webos/CLAUDE.md` | WebOS root: boot, architecture, backend plugins, services |
+| `webos/CLAUDE.md` | WebOS root: boot, architecture, backend server, services |
 | `webos/src/apps/mais-dashboard/CLAUDE.md` | 8-tab dashboard: lazy loading, tokens, test strategy |
 | `webos/src/apps/maistack/CLAUDE.md` | MaiStack AI IDE: providers, sessions, CSRF, IPC |
 

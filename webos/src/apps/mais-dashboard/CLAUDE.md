@@ -57,7 +57,7 @@ Layout is tab-based (8 tabs: overview / memory / agents / plans / intelligence /
 
 ### API surface used
 
-All `fetch()` calls hit the WebOS Vite dev server (same origin):
+All `fetch()` calls hit the WebOS server (same origin):
 
 ```
 GET /api/fs/read?path=<encoded>&optional=1 — read a file by absolute path; a missing one answers 200 + ok:false, not 404 (use optionalFileReadUrl())

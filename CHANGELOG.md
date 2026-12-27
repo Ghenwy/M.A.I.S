@@ -154,7 +154,6 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `index.html` (GET and HEAD; other methods 404), and it fails at startup if there is no build.
   `WEBOS_ROOT` is now injected when the page is served, so `vite build` no longer writes the build
   machine's path into `dist/index.html`. `pnpm preview` (`vite preview`, which had no `/api`) is gone.
-
 - Agent Lab scenario runs get a shell again, inside Claude Code's OS sandbox: `--tools` adds `Bash`,
   and `--settings` turns the sandbox on with `failIfUnavailable`, `allowUnsandboxedCommands: false`,
   `autoAllowBashIfSandboxed` and no allowed network host, with `--permission-prompts none`. The
@@ -834,6 +833,11 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `middleware/oauth-resource-guard.ts`, `middleware/rate-limiter.ts` and `timeout-middleware.ts`. The demo endpoint
   `POST /api/users` (in-memory store, no client called it) is gone too. First step of moving the WebOS backend out
   of the Vite plugins.
+- WebOS, last step of that move: `/api/health/detailed`, which never answered (`/api/health` is mounted first and
+  took its requests), and the OAuth `token-store` only it used; `src/middleware/auth-middleware.ts`, its example and
+  its tests, which nothing mounted; `server-registry.ts`, whose references nobody read; and the `node-pty` and `ws`
+  entries of `vite.config.ts`, since Vite no longer loads server code. The `jsonwebtoken` dependency and the
+  `supertest` dev dependency of `webos` go with them. The JWT check of the `/api` guard has its own code and stays.
 - `.claude/Framework/docs/MEMORY-MAINTENANCE-AUTOPILOT.md`: it described a "100% automatic" memory
   maintenance built on four scripts that do not exist (`memory-maintenance-hook.js`,
   `auto-memory-save.js`, ...), with limits (50 entries, 75%) the writer never used.

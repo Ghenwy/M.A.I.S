@@ -15,12 +15,6 @@ export default defineConfig({
     // the server runs its own first (src/server/host-check.ts).
     cors: false,
   },
-  optimizeDeps: {
-    exclude: ['node-pty'],
-  },
-  ssr: {
-    noExternal: ['node-pty', 'ws'],
-  },
   resolve: {
     alias: {
       '@wm': resolve(__dirname, 'src/wm'),

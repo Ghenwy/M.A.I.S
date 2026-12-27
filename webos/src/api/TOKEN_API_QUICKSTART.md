@@ -9,7 +9,7 @@ Get up and running with the Token Audit API in 5 minutes.
 A complete REST API for WebOS Token Audit functionality with 5 endpoints, TypeScript client library, and comprehensive documentation.
 
 **Total Lines of Code**: 1,633 LOC
-- 410 LOC - API Routes (server-side Vite plugin)
+- 410 LOC - API Routes (server-side route module)
 - 283 LOC - Client Library (browser-side)
 - 243 LOC - Usage Examples
 - 412 LOC - API Documentation
@@ -84,7 +84,7 @@ curl http://localhost:5173/api/token/usage-trends?period=7d
 
 ```
 webos/src/api/
-├── token-routes.ts              # Vite plugin (410 LOC)
+├── token-routes.ts              # Route module (410 LOC)
 ├── token-client.ts              # Browser client (283 LOC)
 ├── token-usage-example.ts       # Usage examples (243 LOC)
 ├── TOKEN_API_README.md          # Full documentation (412 LOC)
@@ -207,7 +207,7 @@ All tests passed!
 
 ## Integration Checklist
 
-- [x] Vite plugin created
+- [x] Route module created
 - [x] Added to vite.config.ts
 - [x] Client library available
 - [x] All 5 endpoints implemented

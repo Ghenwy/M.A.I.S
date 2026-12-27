@@ -59,8 +59,6 @@ export default defineConfig({
         'src/apps/**/fileAssociations.ts',
         // App-specific non-logic files
         'src/apps/system-monitor/SystemMetrics.ts',
-        // Example/template files — not production logic, not unit-testable
-        'src/middleware/auth-middleware.example.ts',
         // E2E spec — runs under Playwright, not vitest jsdom
         'src/apps/maistack/e2e/maistack.spec.ts',
         // Test utility — not production code

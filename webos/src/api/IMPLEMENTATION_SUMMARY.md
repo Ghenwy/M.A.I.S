@@ -13,7 +13,7 @@
 **Location**: `/home/eco-user/projects/M.A.I.S/webos/src/api/token-routes.ts`
 
 **Features**:
-- Vite plugin that exposes 5 REST API endpoints
+- Route module of the WebOS server that exposes 5 REST API endpoints
 - Zod validation schemas for all inputs
 - TypeScript strict mode compliance
 - CORS headers for development
@@ -179,7 +179,7 @@ The API integrates with existing Token Audit scripts:
 
 ```
 webos/src/api/
-├── token-routes.ts           # Vite plugin (server-side)
+├── token-routes.ts           # Route module (server-side)
 ├── token-client.ts           # API client (browser-side)
 ├── token-usage-example.ts    # Usage examples
 ├── TOKEN_API_README.md       # API documentation
@@ -226,7 +226,7 @@ webos/src/api/
 
 ## Testing Checklist
 
-- [ ] Verify Vite dev server starts without errors
+- [ ] Verify the WebOS server (`pnpm dev`) starts without errors
 - [ ] Test GET /api/token/usage-trends (7d, 30d, 90d)
 - [ ] Test GET /api/token/audit-status
 - [ ] Test POST /api/token/snapshot (valid + invalid data)
@@ -264,7 +264,7 @@ webos/src/api/
 ## Maintenance Notes
 
 - **Version**: 1.0.0
-- **Dependencies**: `zod`, Vite plugin APIs
+- **Dependencies**: `zod`, connect
 - **Backend Scripts**: Must exist in `.claude/core/scripts/token-audit/`
 - **Database**: SQLite at `.claude/Framework/data/token-trends.db`
 - **Breaking Changes**: None expected in v1.x

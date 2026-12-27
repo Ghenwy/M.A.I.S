@@ -1,6 +1,6 @@
 ---
 name: mais_webOS
-description: "Arranca el entorno de desarrollo de WebOS (Vite, puerto 5173) y comprueba que responde. /mais_webOS [--test] [--build]."
+description: "Arranca el entorno de desarrollo de WebOS (servidor propio con Vite dentro, puerto 5173) y comprueba que responde. /mais_webOS [--test] [--build]."
 argument-hint: "[--test] [--build]"
 ---
 
@@ -31,7 +31,7 @@ Si alguno falla, muestra la salida y para: no arranques el servidor.
 curl -sf -o /dev/null http://localhost:5173 && echo RUNNING
 ```
 
-4. Si no, arranca Vite en segundo plano (`run_in_background`), nunca en primer plano: no termina.
+4. Si no, arranca el servidor de WebOS en segundo plano (`run_in_background`), nunca en primer plano: no termina.
 
 ```bash
 pnpm --filter ./webos run dev

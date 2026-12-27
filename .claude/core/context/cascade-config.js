@@ -144,7 +144,7 @@ const CASCADE_CONFIG = {
       node_id: 'WEBOS-ROOT',
       path: 'webos/CLAUDE.md',
       priority: 'MEDIUM',
-      description: 'WebOS root: boot sequence, services, backend Vite plugins, Svelte 5 rules',
+      description: 'WebOS root: boot sequence, services, backend server, Svelte 5 rules',
       hint: 'Read when working on WebOS shell, services, backend, or app registration',
       read_when: ['webos']
     },

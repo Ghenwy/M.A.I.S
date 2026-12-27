@@ -171,7 +171,7 @@ Vite 8 + TypeScript 6 (strict) + Svelte 5 (runes) desktop-in-browser OS. Dev ser
 
 | CLAUDE.md | Scope |
 |-----------|-------|
-| `webos/CLAUDE.md` | Root architecture, boot sequence, services, backend plugins |
+| `webos/CLAUDE.md` | Root architecture, boot sequence, services, backend server |
 | `webos/src/apps/mais-dashboard/CLAUDE.md` | 8-tab MAIS dashboard, lazy loading, design tokens |
 | `webos/src/apps/maistack/CLAUDE.md` | AI IDE chat (Claude OAuth, SessionManager, providers) |
 

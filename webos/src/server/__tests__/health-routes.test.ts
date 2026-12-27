@@ -41,11 +41,11 @@ function captureRes() {
 describe('registerHealthRoutes', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('should mount /api/health, /api/ready and /api/health/detailed, in that order', async () => {
+  it('should mount /api/health and /api/ready, in that order', async () => {
     const { registerHealthRoutes } = await import('../health-routes.ts');
     const use = vi.fn();
     registerHealthRoutes({ use } as never);
-    expect(use.mock.calls.map((call) => call[0])).toEqual(['/api/health', '/api/ready', '/api/health/detailed']);
+    expect(use.mock.calls.map((call) => call[0])).toEqual(['/api/health', '/api/ready']);
   });
 });
 
