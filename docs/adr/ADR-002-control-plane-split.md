@@ -2,11 +2,11 @@
 
 ## Status
 
-Accepted - 2026-03-23
+Accepted - 2026-03-23. Implemented - 2026-12-27: the WebOS server (`webos/server/`) owns the port, the Host check, the `/api` guard, the routes and the WebSockets; Vite only serves the UI under `pnpm dev`, and `pnpm start` runs without it.
 
 ## Context
 
-`webos` currently hosts filesystem, shell, GitHub, system, and planning capabilities inside Vite plugin composition roots. This is convenient locally but couples privileged backend behavior to frontend tooling.
+At the time of the decision, `webos` hosted filesystem, shell, GitHub, system, and planning capabilities inside Vite plugin composition roots. This was convenient locally but coupled privileged backend behavior to frontend tooling.
 
 ## Decision
 

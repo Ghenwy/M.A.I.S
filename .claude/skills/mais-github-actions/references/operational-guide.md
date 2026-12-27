@@ -87,8 +87,8 @@ Start/Target: DATE
 
 ## WebOS GitHub Endpoints
 
-Vite dev server exposes GitHub data via `vite-github-plugin.ts`.
-Path: `webos/src/server/vite-github-plugin.ts` | Cache: 5-min TTL in-memory.
+The WebOS server exposes GitHub data via `github-routes.ts`.
+Path: `webos/src/server/github-routes.ts` | Cache: 5-min TTL in-memory.
 
 ```
 GET  /api/github/ci              -> last 10 workflow runs

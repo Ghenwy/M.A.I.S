@@ -59,7 +59,7 @@ SettingsService.set('theme', mode)                               // 3. Persist
 
 ## Backend (WebOS server)
 
-Request path: `host-check.ts` -> `api-guard.ts` -> route modules (`server-routes.ts`, a connect app) -> Vite. The only WebOS Vite plugin left is `webos-html-plugin.ts` (WEBOS_ROOT in index.html; refuses plain `vite dev`).
+Request path: `host-check.ts` -> `api-guard.ts` -> route modules (`server-routes.ts`, a connect app) -> UI: Vite, or `dist-app.ts` (`dist/`) under `pnpm start`. The only WebOS Vite plugin left is `webos-html-plugin.ts` (WEBOS_ROOT in index.html; refuses plain `vite dev`).
 
 | Module (`src/server/`) | Routes |
 |--------|--------|
@@ -71,7 +71,7 @@ Request path: `host-check.ts` -> `api-guard.ts` -> route modules (`server-routes
 | `audit-routes.ts` | `/api/audit/*` + `WS /api/audit/progress` |
 | `pty-socket.ts` | `WS /api/terminal/ws` (node-pty bridge) |
 
-Capabilities in `src/server/capabilities/<domain>/` (12 modules, no cross-domain coupling).
+Capabilities in `src/server/capabilities/<domain>/` (no cross-domain coupling).
 
 **Local API access (W.1.0a):** without `JWT_SECRET`, privileged `/api/*` routes need an exact `Origin`, or (no `Origin`) the header `X-API-Key: $WEBOS_API_KEY` (>= 32 chars, e.g. `openssl rand -hex 32`). curl and scripts must send it. Non-canonical `/api` paths (`/API/...`, `..`, `//`, `%2e`, `%2f`) get 400. Details and client list: `docs/seguridad-api-local.md`.
 

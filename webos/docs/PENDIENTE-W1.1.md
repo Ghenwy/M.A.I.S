@@ -34,10 +34,8 @@ Seguridad que lo detallan son internos y están fuera del repo.
 
 ## Notas diferidas durante W.1.0a
 
-- El comentario de cabecera de `webos/src/server/vite-pty-plugin.ts` está
-  desactualizado.
-- El test del orden de los plugins (`w1-0a-m1-rutas-canonicas.test.ts`) copia
-  el orden en vez de importar `vite.config.ts`.
+- El test del orden de las rutas (`w1-0a-m1-rutas-canonicas.test.ts`) copia
+  el orden en vez de importar `server-routes.ts`.
 - Residual bajo: un `PS4` que expanda `WEBOS_API_KEY` saca el valor con
   `bash -x`.
 - El escáner no detecta un token que esté solo en base64 (ver H4).

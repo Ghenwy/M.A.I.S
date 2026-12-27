@@ -14,7 +14,7 @@
  */
 
 import type { WebSocketServer } from 'ws';
-import type { ManagedHttpServer } from './server-registry.ts';
+import type { Server } from 'node:http';
 
 /**
  * Shutdown configuration.
@@ -23,7 +23,7 @@ export interface ShutdownConfig {
   /** Milliseconds to wait for graceful shutdown before force exit */
   timeout: number;
   /** HTTP server instance */
-  httpServer: ManagedHttpServer | null;
+  httpServer: Server | null;
   /** WebSocket server instance (pty) */
   wsServer: WebSocketServer | null;
   /** Custom cleanup callbacks */
@@ -65,7 +65,7 @@ function logShutdown(event: string, details?: Record<string, unknown>): void {
 /**
  * Stop accepting new connections on HTTP server.
  */
-function closeHttpServer(server: ManagedHttpServer): Promise<void> {
+function closeHttpServer(server: Server): Promise<void> {
   return new Promise((resolve) => {
     logShutdown('HTTP server closing', { address: server.address() });
 

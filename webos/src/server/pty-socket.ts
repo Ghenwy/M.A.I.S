@@ -28,7 +28,6 @@ import * as childProcess from 'node:child_process';
 import * as os from 'node:os';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { z } from 'zod';
-import { registerWsServer } from './server-registry.ts';
 import { authorizeWebSocketUpgrade, LOCAL_TOKEN_ENV, rejectUpgrade } from './capabilities/_shared/trust.ts';
 
 // AP-SEC-010: Zod validation schemas for WebSocket messages
@@ -192,9 +191,6 @@ export async function attachPtyWebSocket(httpServer: HttpServer): Promise<WebSoc
   }
 
   const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
-
-  // Register WebSocket server for graceful shutdown (WEBOS-FIND-016)
-  registerWsServer(wss);
 
   httpServer.on('upgrade', (req, socket, head) => {
     const pathname = new URL(req.url || '/', 'http://localhost').pathname;

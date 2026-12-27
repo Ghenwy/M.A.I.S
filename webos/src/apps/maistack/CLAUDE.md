@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Run from `webos/` (the workspace root):
 
 ```bash
-pnpm run dev          # Vite dev server (port 5173) — also starts Express API server
+pnpm run dev          # WebOS server (port 5173): API and Vite in one process
 pnpm run build        # Production build
 pnpm run check        # svelte-check TypeScript validation
 pnpm run test         # Vitest watch mode
