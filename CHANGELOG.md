@@ -153,6 +153,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
   `cleancode-routes.ts`, `audit-routes.ts`, `pty-socket.ts`; `src/api/token-routes.ts` keeps its
   name). Vite now only serves the UI; its last WebOS plugin, `webos-html-plugin.ts`, injects
   `WEBOS_ROOT` and keeps refusing plain `vite dev`. New dependency: `connect` 3.7.0.
+- WebOS has a single `/api` guard (`src/server/api-guard.ts`). The GitHub and token routes no longer carry their own
+  copy of the path, `Origin`, preflight and local-trust checks. Access does not change: with `JWT_SECRET`,
+  `/api/github/*` still needs a trusted local request on top of the JWT, now as a rule of the guard. GitHub POST
+  bodies are now capped at 1 MB, like the rest.
 - WebOS `pnpm start` serves the build in `dist/` without Vite (`node server/main.ts --dist`), behind
   the same Host check, `/api` guard, routes and WebSockets as `pnpm dev`. Paths that are not files get
   `index.html` (GET and HEAD; other methods 404), and it fails at startup if there is no build.

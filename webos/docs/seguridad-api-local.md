@@ -66,6 +66,18 @@ Sin `Origin` y sin token reciben **401**. Estado de cada cliente:
 | CI, job `e2e-tests` (`.github/workflows/test.yml`) | **Adaptado:** arranca con `MAIS_DISABLE_PTY=1`. El paso de Playwright genera el token con `openssl rand -hex 32`, lo enmascara (`::add-mask::`) y lo exporta solo en ese paso (la configuración reutiliza un `WEBOS_API_KEY` válido). El stdout y el stderr de Playwright van a ficheros en `$RUNNER_TEMP`. Después, aunque fallen los tests, `scripts/scan-token-artifacts.sh` busca el token en todo `test-results/`, `playwright-report/` y `blob-report/` (informe HTML, adjuntos, vídeos, junit, `error-context`, HAR) abriendo los zip (también `trace.zip` y los anidados), y en esos dos ficheros de salida, que solo se muestran en el log si el escaneo pasa. Si lo encuentra, o si un zip no se puede abrir, el paso falla y no se sube ningún artefacto. |
 | La UI de webos en el navegador | Sin cambios: manda `Origin` exacto o `Sec-Fetch-Site: same-origin`. |
 
+## Una sola guardia
+
+Todo lo que decide si una petición entra en `/api` está en
+`src/server/api-guard.ts`: ruta canónica, límite de peticiones, `Origin`,
+preflight y autenticación. Los módulos de rutas no lo repiten, así que no se
+pueden montar sin ella delante (`src/server/request-listener.ts`). Cada módulo
+conserva lo suyo: por ejemplo, el token CSRF en los POST de `/api/github`.
+
+Con `JWT_SECRET`, un JWT válido basta en todas las rutas menos en
+`/api/github/*`: usan el token de GitHub de la máquina y además piden confianza
+local (`LOCAL_ONLY_PREFIX`).
+
 ## Rutas no canónicas (M1): 400
 
 El connect de Vite enruta los middlewares montados en `/api/…` sobre la URL

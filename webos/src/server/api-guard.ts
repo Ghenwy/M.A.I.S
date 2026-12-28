@@ -4,8 +4,9 @@
  * Phase 2 of the own-backend spec (debt step 8.1, DT-F3): this is the chain
  * that used to open the Vite fs plugin middleware, moved here as it was
  * (decision D2): security headers, canonical path, rate limit, exact Origin,
- * CORS and preflight, and auth (JWT, or trusted local without it). A request
- * that passes goes on to Vite, where the plugins hold the routes.
+ * CORS and preflight, and auth (JWT, or trusted local without it). It is the
+ * only guard: the route modules behind it (server-routes.ts) check none of this
+ * again, so they must never be mounted without it.
  *
  * The health routes keep answering before the guard, as when the health plugin
  * ran first: they skip rate limit, Origin and auth, but not the canonical-path
@@ -43,6 +44,14 @@ const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   '/api/system/health',
   '/api/system/metrics',
 ]);
+
+/**
+ * Routes that act with the GitHub token of the machine: a valid JWT is not
+ * enough, the request must also be a trusted local one.
+ */
+const LOCAL_ONLY_PREFIX = '/api/github/';
+
+type JwtMiddleware = ReturnType<typeof createJwtAuthMiddleware>;
 
 /** Mount points of the health routes (health-routes.ts); they answer everything under them. */
 const HEALTH_MOUNTS: readonly string[] = ['/api/health', '/api/ready'];
@@ -129,6 +138,47 @@ function parseRequestUrl(req: IncomingMessage): URL | null {
   }
 }
 
+/** Answers 401/403 and returns false when the request has no local trust. */
+function requireLocalTrust(req: IncomingMessage, res: ServerResponse): boolean {
+  // W.1.0a (N1): Origin exacto, o sin Origin el token local
+  // (X-API-Key = WEBOS_API_KEY), o GET/HEAD del mismo origen
+  // (Sec-Fetch-Site: same-origin). Sin Origin no hay confianza local.
+  const trust = evaluateLocalTrust(req, { allowSameOriginRead: true });
+  if (trust.ok) {
+    return true;
+  }
+  const error = trust.status === 401
+    ? {
+        code: 'AUTH_REQUIRED',
+        message: 'Privileged WebOS routes require JWT auth, the local API key or a same-origin request',
+      }
+    : { code: trust.code, message: 'Request not allowed' };
+  sendJSON(res, { ok: false, error }, trust.status);
+  return false;
+}
+
+/** Auth step: the JWT when JWT_SECRET is set, local trust otherwise; LOCAL_ONLY_PREFIX needs both. */
+async function authorize(
+  req: IncomingMessage,
+  res: ServerResponse,
+  pathname: string,
+  jwtMiddleware: JwtMiddleware | null,
+): Promise<boolean> {
+  if (PUBLIC_ROUTES.has(pathname)) {
+    return true;
+  }
+  if (!jwtMiddleware) {
+    return requireLocalTrust(req, res);
+  }
+  let jwtPassed = false;
+  await jwtMiddleware(req, res, () => { jwtPassed = true; });
+  if (!jwtPassed) {
+    return false;
+  }
+  const isLocalOnly = pathname.startsWith(LOCAL_ONLY_PREFIX);
+  return isLocalOnly ? requireLocalTrust(req, res) : true;
+}
+
 /** Builds the guard. Reads JWT_SECRET and the rate limit env vars once, here. */
 export function createApiGuard(options: ApiGuardOptions): GuardMiddleware {
   const jwtMiddleware = createOptionalJwtMiddleware();
@@ -189,29 +239,9 @@ export function createApiGuard(options: ApiGuardOptions): GuardMiddleware {
       return;
     }
 
-    if (!PUBLIC_ROUTES.has(url.pathname)) {
-      if (jwtMiddleware) {
-        let authPassed = false;
-        await jwtMiddleware(req, res, () => { authPassed = true; });
-        if (!authPassed) return;
-      } else {
-        // W.1.0a (N1): Origin exacto, o sin Origin el token local
-        // (X-API-Key = WEBOS_API_KEY), o GET/HEAD del mismo origen
-        // (Sec-Fetch-Site: same-origin). Sin Origin no hay confianza local.
-        const trust = evaluateLocalTrust(req, { allowSameOriginRead: true });
-        if (!trust.ok) {
-          sendJSON(res, {
-            ok: false,
-            error: trust.status === 401
-              ? {
-                  code: 'AUTH_REQUIRED',
-                  message: 'Privileged WebOS routes require JWT auth, the local API key or a same-origin request',
-                }
-              : { code: trust.code, message: 'Request not allowed' },
-          }, trust.status);
-          return;
-        }
-      }
+    const authorized = await authorize(req, res, url.pathname, jwtMiddleware);
+    if (!authorized) {
+      return;
     }
 
     next();

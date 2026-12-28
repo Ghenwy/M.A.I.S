@@ -187,35 +187,6 @@ describe('In-memory cache TTL', () => {
 describe('Missing GITHUB_TOKEN guard', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('should respond to OPTIONS preflight with 204 and CORS headers', async () => {
-    // Arrange — OPTIONS (CORS preflight) is handled before the token guard;
-    // result is environment-independent (no token check occurs for OPTIONS).
-    vi.resetModules();
-    const { registerGithubRoutes } = await import('../github-routes.ts');
-
-    let middlewareFn: MiddlewareFn | null = null;
-    registerGithubRoutes({ use: vi.fn((fn: MiddlewareFn) => { middlewareFn = fn; }) } as never);
-
-    let capturedStatus = 200;
-    let endCalled = false;
-    const req = { method: 'OPTIONS', url: '/api/github/issues', headers: { host: 'localhost' } } as unknown as MockRequest;
-    const res = {
-      get statusCode() { return capturedStatus; },
-      set statusCode(v: number) { capturedStatus = v; },
-      setHeader: vi.fn(),
-      writeHead(code: number) { capturedStatus = code; },
-      end() { endCalled = true; },
-    } as unknown as MockResponse;
-
-    // Act
-    await expectHandler(middlewareFn)(req, res, vi.fn());
-
-    // Assert — OPTIONS must always return 204 and call end()
-    expect(capturedStatus).toBe(204);
-    expect(endCalled).toBe(true);
-    expect(res.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
-  });
-
   it('should pass through non-github routes', async () => {
     vi.resetModules();
     const { registerGithubRoutes } = await import('../github-routes.ts');

@@ -1,7 +1,6 @@
 import * as path from 'node:path';
 import { createRequire } from 'node:module';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { getAllowedCorsOrigin } from '../../server/capabilities/_shared/trust.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -56,16 +55,4 @@ export function parseBody(req: IncomingMessage): Promise<Record<string, unknown>
     });
     req.on('error', reject);
   });
-}
-
-export function setupTokenCors(req: IncomingMessage, res: ServerResponse): void {
-  // W.1.0a (N2, R4.6): ACAO solo para un Origin exacto de confianza; nunca fijo.
-  const origin = getAllowedCorsOrigin(req);
-  if (!origin) {
-    return;
-  }
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Vary', 'Origin');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 }

@@ -54,11 +54,6 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
 
     // Create HTTP server and bind middleware
     ctx.server = http.createServer((req, res) => {
-      // Apply CORS headers first
-      res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
       // Chain middleware handlers
       let index = 0;
       const next = () => {
@@ -195,15 +190,6 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
       expect(response.body.error).toMatch(/method not allowed/i);
     });
 
-    // TEST 4: CORS headers present
-    it('GET /api/token/audit-status includes CORS headers', async () => {
-      const response = await makeRequest('GET', '/api/token/audit-status');
-
-      expect(response.statusCode).toBe(200);
-      expect(response.headers['access-control-allow-origin']).toBeDefined();
-      expect(response.headers['access-control-allow-methods']).toMatch(/GET/);
-    });
-
     // TEST 5: Content-Type is JSON
     it('GET /api/token/audit-status response is JSON', async () => {
       const response = await makeRequest('GET', '/api/token/audit-status');
@@ -260,77 +246,12 @@ describe('Token Routes - Audit Status & Run-Now Endpoints Integration (AP-QA-INT
       expect(response.body.ok).toBe(false);
     });
 
-    // TEST 10: CORS headers present
-    it('POST /api/token/schedule/run-now includes CORS headers', async () => {
-      const response = await makeRequest('POST', '/api/token/schedule/run-now', {});
-
-      expect(response.statusCode).toBe(200);
-      expect(response.headers['access-control-allow-origin']).toBeDefined();
-      expect(response.headers['access-control-allow-methods']).toMatch(/POST/);
-    });
-
     // TEST 11: Content-Type is JSON
     it('POST /api/token/schedule/run-now response is JSON', async () => {
       const response = await makeRequest('POST', '/api/token/schedule/run-now', {});
 
       expect(response.statusCode).toBe(200);
       expect(response.headers['content-type']).toMatch(/application\/json/);
-    });
-  });
-
-  describe('OPTIONS request handling (AP-QA-INT)', () => {
-    // TEST 12: OPTIONS request returns 204
-    it('OPTIONS /api/token/audit-status should return 204 No Content', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const req = http.request(
-          `${ctx.baseUrl}/api/token/audit-status`,
-          {
-            method: 'OPTIONS',
-            headers: {
-              host: `localhost:${ctx.port}`,
-            },
-          },
-          (res) => {
-            expect(res.statusCode).toBe(204);
-            expect(res.headers['access-control-allow-methods']).toBeDefined();
-            let data = '';
-            res.on('data', (chunk) => {
-              data += chunk;
-            });
-            res.on('end', () => {
-              expect(data).toBe('');
-              resolve();
-            });
-          }
-        );
-        req.on('error', reject);
-        req.end();
-      });
-    });
-
-    // TEST 13: OPTIONS request includes CORS headers
-    it('OPTIONS request includes CORS allow headers', async () => {
-      return new Promise<void>((resolve, reject) => {
-        const req = http.request(
-          `${ctx.baseUrl}/api/token/snapshot`,
-          {
-            method: 'OPTIONS',
-            headers: {
-              host: `localhost:${ctx.port}`,
-              origin: 'http://localhost:5173',
-            },
-          },
-          (res) => {
-            expect(res.statusCode).toBe(204);
-            expect(res.headers['access-control-allow-origin']).toBeDefined();
-            expect(res.headers['access-control-allow-methods']).toMatch(/GET|POST/);
-            expect(res.headers['access-control-allow-headers']).toMatch(/Content-Type/);
-            resolve();
-          }
-        );
-        req.on('error', reject);
-        req.end();
-      });
     });
   });
 
