@@ -31,7 +31,7 @@ node .claude/core/scripts/setup/mais-start.js [--check | --fix | --repair <compo
 ## Dependencies
 
 - Requires Node >= 18 and npm; otherwise exit 3 before doing anything.
-- Default and `--repair npm`: if `pnpm` is available, `pnpm install` at the repository root for the whole workspace. If it is not, the script tries `npm install -g pnpm`; if that also fails it warns and installs per directory with npm (`.claude/core/`, then `webos/` when present).
+- Default and `--repair npm`: `pnpm install` at the repository root for the whole workspace, with the installed `pnpm` when it runs with the major version pinned in `packageManager`, or else with `npx pnpm@<pinned>`. It never installs or replaces a global pnpm. If neither works it warns and installs per directory with npm (`.claude/core/`, then `webos/` when present).
 - `--wizard` and `--repair webos` always install per directory with npm.
 - `.claude/core/package.json` must exist. If it is missing the copy is incomplete (`START-NPM-003`).
 - On Linux, `webos/` needs `make`, `gcc` and `g++` (node-pty).

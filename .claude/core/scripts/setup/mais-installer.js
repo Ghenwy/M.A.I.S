@@ -18,6 +18,25 @@ const { getFrameworkVersion } = require(path.join(__dirname, '../shared/framewor
 
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
 
+// The first call may download the pinned pnpm: 185 s measured on a loaded Windows PC.
+const PNPM_VERSION_TIMEOUT_MS = 300000;
+const PINNED_PNPM_PATTERN = /^pnpm@(\d+\.\d+\.\d+)/;
+
+/** Version in the root package.json `packageManager` field, or null when pnpm is not pinned. */
+function readPinnedPnpm(projectRoot) {
+  const manifest = readJson(path.join(projectRoot, 'package.json'));
+  const declared = String(manifest?.packageManager || '');
+  const match = PINNED_PNPM_PATTERN.exec(declared);
+  return match ? match[1] : null;
+}
+
+function matchesMajor(version, pinned) {
+  if (!pinned) return true;
+  const [actualMajor] = version.split('.');
+  const [pinnedMajor] = pinned.split('.');
+  return actualMajor === pinnedMajor;
+}
+
 /**
  * Apply installer methods onto a MaisInitializer instance.
  */
@@ -357,22 +376,35 @@ function applyTo(instance, {
     }
   };
 
+  /**
+   * Find a pnpm that can read this project's lockfile, without touching the user's global tools.
+   * A global pnpm is used when it runs here with the pinned major version; otherwise the pinned
+   * version runs through npx, which only fills npm's cache.
+   * @returns {{name: string, version: string|null, command: string}}
+   */
   instance.detectPackageManager = function detectPackageManager() {
-    try {
-      const versionOutput = execSync('pnpm --version', { stdio: 'pipe', timeout: 5000 });
-      const version = versionOutput.toString().trim();
-      return { name: 'pnpm', version: version };
-    } catch {
-      this.log('info', 'pnpm not found -- installing globally via npm...');
-      try {
-        execSync('npm install -g pnpm', { stdio: 'pipe', timeout: 60000 });
-        const versionOutput = execSync('pnpm --version', { stdio: 'pipe', timeout: 5000 });
-        const version = versionOutput.toString().trim();
-        return { name: 'pnpm', version: version };
-      } catch {
-        this.warnings.push('pnpm unavailable -- using npm per-directory installs');
-        return { name: 'npm', version: null };
+    const pinned = readPinnedPnpm(PROJECT_ROOT);
+    const candidates = ['pnpm', `npx --yes pnpm@${pinned || 'latest'}`];
+    for (const command of candidates) {
+      const version = this.readPnpmVersion(command);
+      if (version && matchesMajor(version, pinned)) {
+        return { name: 'pnpm', version, command };
       }
+      this.log('info', `${command}: ${version ? `v${version}, the project pins ${pinned}` : 'not usable here'}`);
+    }
+    this.warnings.push('pnpm unavailable -- using npm per-directory installs');
+    return { name: 'npm', version: null, command: 'npm' };
+  };
+
+  instance.readPnpmVersion = function readPnpmVersion(command) {
+    try {
+      const output = execSync(`${command} --version`, {
+        encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT, timeout: PNPM_VERSION_TIMEOUT_MS
+      });
+      return output.trim();
+    } catch {
+      // Expected when pnpm is missing or its launcher is broken: the caller tries the next candidate.
+      return null;
     }
   };
 
@@ -610,7 +642,7 @@ function applyTo(instance, {
       this.ensurePnpmWorkspace();
       const timer = this.showProgress('pnpm install (all workspaces)');
       try {
-        execSync('pnpm install --frozen-lockfile=false', {
+        execSync(`${pm.command} install --frozen-lockfile=false`, {
           encoding: 'utf8', stdio: 'pipe', cwd: PROJECT_ROOT, timeout: 180000
         });
         this.clearProgress(timer);

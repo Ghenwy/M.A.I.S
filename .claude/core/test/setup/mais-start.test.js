@@ -672,6 +672,58 @@ if (fallbackStart >= 0 && !fallbackOverrides) {
 }
 
 // -------------------------------------------------------
+// TEST: a missing, broken or older pnpm never triggers a global install
+// -------------------------------------------------------
+if (process.platform === 'win32') {
+  // The fakes below are POSIX shell scripts.
+  pass('pnpm detection test skipped on Windows');
+} else {
+  const { applyTo } = require(path.join(PROJECT_ROOT, '.claude', 'core', 'scripts', 'setup', 'mais-installer.js'));
+  const pnpmRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mais-pnpm-'));
+  const originalPath = process.env.PATH;
+  try {
+    const callLog = path.join(pnpmRoot, 'calls.log');
+    const writeFake = (name, body) => {
+      const script = `#!/bin/sh\necho "${name} $*" >> "${callLog}"\n${body}\n`;
+      fs.writeFileSync(path.join(pnpmRoot, name), script, { mode: 0o755 });
+    };
+    fs.writeFileSync(path.join(pnpmRoot, 'package.json'), JSON.stringify({ packageManager: 'pnpm@12.23.0' }));
+    writeFake('npm', 'exit 0');
+    process.env.PATH = `${pnpmRoot}${path.delimiter}${originalPath}`;
+
+    const detect = (pnpmBody, npxBody) => {
+      writeFake('pnpm', pnpmBody);
+      writeFake('npx', npxBody);
+      const installer = { warnings: [], log() {} };
+      applyTo(installer, { PROJECT_ROOT: pnpmRoot, CLAUDE_DIR: pnpmRoot });
+      return installer.detectPackageManager().command;
+    };
+    const commands = {
+      matching: detect('echo 12.5.0', 'exit 1'),
+      broken: detect('exit 1', 'echo 12.23.0'),
+      older: detect('echo 10.33.2', 'echo 12.23.0'),
+      none: detect('exit 1', 'exit 1')
+    };
+    const expected = {
+      matching: 'pnpm',
+      broken: 'npx --yes pnpm@12.23.0',
+      older: 'npx --yes pnpm@12.23.0',
+      none: 'npm'
+    };
+    const calls = fs.readFileSync(callLog, 'utf8');
+    const sameCommands = JSON.stringify(commands) === JSON.stringify(expected);
+    if (sameCommands && !calls.includes('npm install')) {
+      pass('pnpm detection falls back to the pinned version through npx, never to a global install');
+    } else {
+      fail(`pnpm detection wrong: ${JSON.stringify(commands)} calls=${JSON.stringify(calls)}`);
+    }
+  } finally {
+    process.env.PATH = originalPath;
+    fs.rmSync(pnpmRoot, { recursive: true, force: true });
+  }
+}
+
+// -------------------------------------------------------
 // SUMMARY
 // -------------------------------------------------------
 

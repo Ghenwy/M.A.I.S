@@ -519,6 +519,8 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Fixed
 
+- `/mais_start` no longer runs `npm install -g pnpm` when the installed pnpm fails or is older than the
+  pinned one: it uses `npx pnpm@<pinned>`, which leaves the global pnpm alone.
 - A fresh install starts Claude Code with about 26,000 fewer tokens in context (91,600 to 65,500,
   measured with `/context` on macOS). `settings.template.json` set `ENABLE_TOOL_SEARCH=auto:4`, which
   loads every built-in tool up front; without it Claude Code defers them. Existing installs: delete
