@@ -12,7 +12,7 @@ pnpm run build && pnpm start  # Build, then the same server serves dist/ without
 pnpm run check        # Svelte type-check + TypeScript validation
 pnpm run test:run     # Vitest single run
 pnpm run test:coverage # Coverage: lines 80%, functions 75%, branches 50%
-npx playwright test  # E2E tests (Chromium only, requires dev server :5173)
+npx playwright test  # E2E on `pnpm dev` (Chromium). Build served by `pnpm start`: pnpm run test:e2e:dist
 ```
 
 ---

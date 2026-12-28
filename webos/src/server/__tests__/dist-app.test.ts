@@ -79,6 +79,13 @@ describe('createDistApp', () => {
     },
   );
 
+  it('should answer a missing built asset with 404, not with index.html', async () => {
+    const reply = await request('GET', '/assets/gone.js');
+
+    expect(reply.status).toBe(404);
+    expect(reply.body).not.toContain('<title>');
+  });
+
   it('should answer HEAD with index.html headers and no body', async () => {
     const reply = await request('HEAD', '/apps/terminal');
 

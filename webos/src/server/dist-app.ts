@@ -3,13 +3,17 @@
  *
  * Files come from dist/ through serve-static (bundled with express). Any other
  * GET or HEAD gets index.html, like Vite's SPA fallback in `pnpm dev`, with
- * WEBOS_ROOT injected at serve time. Other methods get 404.
+ * WEBOS_ROOT injected at serve time. Other methods get 404, and so does a missing
+ * file under /assets/: index.html there would hide a broken or stale build.
  */
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import * as path from 'node:path';
 import express from 'express';
 import { injectWebosRoot } from './webos-html-plugin.ts';
+
+/** Where `vite build` writes the hashed files (build.assetsDir). */
+const ASSETS_PREFIX = '/assets/';
 
 export type DistMiddleware = (
   req: http.IncomingMessage,
@@ -75,7 +79,8 @@ export function createDistApp(options: DistAppOptions): DistMiddleware {
         return;
       }
       const isReadMethod = req.method === 'GET' || req.method === 'HEAD';
-      if (!isReadMethod) {
+      const isBuiltAsset = pathname.startsWith(ASSETS_PREFIX);
+      if (!isReadMethod || isBuiltAsset) {
         sendNotFound(res);
         return;
       }
