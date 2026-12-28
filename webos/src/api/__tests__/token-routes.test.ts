@@ -43,7 +43,7 @@ describe('registerTokenRoutes', () => {
     expect(resolved).not.toContain('/webos/.claude/');
   });
 
-  it('preserves audit-status stub mode and non-wildcard CORS policy', async () => {
+  it('preserves audit-status stub mode', async () => {
     const { registerTokenRoutes } = await import('../token-routes.ts');
     let handler: MiddlewareFn | null = null;
     registerTokenRoutes({ use: vi.fn((fn: MiddlewareFn) => { handler = fn; }) } as never);
@@ -56,7 +56,6 @@ describe('registerTokenRoutes', () => {
     expect(result.statusCode).toBe(200);
     expect(result.body?.ok).toBe(true);
     expect(result.body?.data.mode).toBe('stub_compat');
-    expect(res.setHeader).toHaveBeenCalledWith('Access-Control-Allow-Origin', 'http://localhost:5173');
   });
 
   it('returns method not allowed for POST on usage-trends', async () => {

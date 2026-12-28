@@ -89,11 +89,6 @@ describe('Token Routes - Snapshot Endpoint Integration (AP-QA-INT)', () => {
 
     // Create HTTP server and bind middleware
     ctx.server = http.createServer((req, res) => {
-      // Apply CORS headers first
-      res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
       // Chain middleware handlers
       let index = 0;
       const next = () => {
@@ -332,22 +327,6 @@ describe('Token Routes - Snapshot Endpoint Integration (AP-QA-INT)', () => {
     expect(mockSnapshots[0].data.category).toBe('code_review');
     expect(mockSnapshots[1].data.category).toBe('documentation');
     expect(mockSnapshots[2].data.category).toBe('testing');
-  });
-
-  // TEST 6: CORS headers present in response
-  it('POST /api/token/snapshot respects CORS headers', async () => {
-    const payload = {
-      categories: [{ category: 'test', tokens: 100, files_count: 1 }],
-    };
-
-    const response = await makeRequest('POST', '/api/token/snapshot', payload, {
-      origin: 'http://127.0.0.1:5173',
-    });
-
-    expect(response.statusCode).toBe(201);
-    // CORS header should be set
-    expect(response.headers['access-control-allow-origin']).toBeDefined();
-    expect(response.headers['access-control-allow-methods']).toMatch(/POST/);
   });
 
   // TEST 7: Malformed JSON request returns 500

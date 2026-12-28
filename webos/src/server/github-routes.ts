@@ -16,6 +16,7 @@
  *   POST /api/github/issues          -> create issue
  *   POST /api/github/ci/:id/rerun    -> rerun workflow
  *
+ * Origin, preflight and local trust are decided by the guard (api-guard.ts).
  * SEC-TOKEN-001: token value NEVER logged or returned in responses.
  * AP-BACK-002: all network calls delegate to github-client (15s timeout).
  * Cache: in-memory Map with 5-minute TTL on all GET endpoints.
@@ -27,8 +28,7 @@ import { fileURLToPath } from 'node:url';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
 import { z } from 'zod';
-import { createCsrfProtection } from './capabilities/_shared/http.ts';
-import { isTrustedLocalRequest } from './capabilities/_shared/trust.ts';
+import { createCsrfProtection, parseBody, sendJSON } from './capabilities/_shared/http.ts';
 
 // Use createRequire so TypeScript ESM can load CJS github modules.
 const require = createRequire(import.meta.url);
@@ -112,23 +112,6 @@ function setCache(key: string, data: unknown): void {
 // ============================================================
 // HELPERS
 // ============================================================
-
-function sendJSON(res: import('http').ServerResponse, data: unknown, status = 200): void {
-  res.writeHead(status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(data));
-}
-
-function parseBody(req: import('http').IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let body = '';
-    req.on('data', (chunk: Buffer) => { body += chunk.toString(); });
-    req.on('end', () => {
-      try { resolve(JSON.parse(body || '{}')); }
-      catch { reject(new Error('Invalid JSON')); }
-    });
-    req.on('error', reject);
-  });
-}
 
 const csrf = createCsrfProtection();
 
@@ -269,23 +252,6 @@ export function registerGithubRoutes(app: RouteApp): void {
 
     if (!url.pathname.startsWith('/api/github/')) {
       return next();
-    }
-
-    // CORS headers for CSRF support
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-csrf-token');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
-    if (!isTrustedLocalRequest(req)) {
-      return sendJSON(res, {
-        ok: false,
-        error: 'Privileged GitHub routes require a trusted local request',
-      }, 401);
     }
 
     // Load CJS modules on first github request

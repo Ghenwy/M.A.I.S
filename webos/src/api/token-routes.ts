@@ -4,8 +4,8 @@ import { handleAuditStatus } from './token-capabilities/audit-status.ts';
 import { handleFileAges } from './token-capabilities/file-ages.ts';
 import { handleRunNow } from './token-capabilities/schedule-run-now.ts';
 import { handleSnapshot } from './token-capabilities/snapshot.ts';
-import { setupTokenCors, sendJSON } from './token-capabilities/shared.ts';
-import { classifyApiPath, NON_CANONICAL_API_STATUS, rawPathOf } from '../server/capabilities/_shared/api-path.ts';
+import { sendJSON } from './token-capabilities/shared.ts';
+import { rawPathOf } from '../server/capabilities/_shared/api-path.ts';
 import { handleUsageTrends } from './token-capabilities/usage-trends.ts';
 
 // H-09 fix: use typed IncomingMessage/ServerResponse instead of any.
@@ -19,34 +19,18 @@ const routes = new Map<string, { method: 'GET' | 'POST'; handler: TokenHandler }
   ['/api/token/schedule/run-now', { method: 'POST', handler: handleRunNow }],
 ]);
 
-/** Registers the /api/token routes on the WebOS server (the Vite token plugin until phase 3). */
+/**
+ * Registers the /api/token routes on the WebOS server. Canonical path, Origin,
+ * preflight and auth are decided before, by the guard (src/server/api-guard.ts).
+ */
 export function registerTokenRoutes(app: RouteApp): void {
   app.use((req, res, next) => {
-    // W.1.0a (M1): mismo criterio que la guardia (src/server/api-guard.ts). Se
-    // decide sobre la URL cruda sin distinguir mayúsculas y una ruta
-    // /api/token no canónica (/API/token, /../, %2f…) da 400.
-    const apiPath = classifyApiPath(req.url);
-    if (apiPath.kind === 'non-canonical') {
-      const lower = rawPathOf(req.url).toLowerCase();
-      if (lower.startsWith('/api/token/') || lower.startsWith('/api/token%')) {
-        sendJSON(res, { ok: false, error: 'Non-canonical API path' }, NON_CANONICAL_API_STATUS);
-        return;
-      }
-      return next();
-    }
-    if (apiPath.kind !== 'canonical' || !apiPath.pathname.startsWith('/api/token/')) {
+    const pathname = rawPathOf(req.url);
+    if (!pathname.startsWith('/api/token/')) {
       return next();
     }
 
-    setupTokenCors(req, res);
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
-    // Ruta canónica ya validada: no depende de la cabecera Host.
-    const route = routes.get(apiPath.pathname);
+    const route = routes.get(pathname);
     if (!route) {
       sendJSON(res, { ok: false, error: 'Not found' }, 404);
       return;

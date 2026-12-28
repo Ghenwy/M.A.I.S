@@ -68,8 +68,6 @@ let port = 0;
 let maisRoot = '';
 const hits: string[] = [];
 
-let isoServer: http.Server;
-let isoPort = 0;
 const nextHits: string[] = [];
 
 function rawTo(p: number, head: string | Buffer): Promise<{ status: number; text: string }> {
@@ -129,19 +127,11 @@ beforeAll(async () => {
   server = http.createServer(createRequestListener({ allowedHosts: ['127.0.0.1'], guard, app }));
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   port = (server.address() as AddressInfo).port;
-  // Rutas de token aisladas (sin guardia), para el OPTIONS 204.
-  const isoApp = connect();
-  registerTokenRoutes(isoApp);
-  isoServer = http.createServer(isoApp);
-  await new Promise<void>((r) => isoServer.listen(0, '127.0.0.1', r));
-  isoPort = (isoServer.address() as AddressInfo).port;
 }, 60_000);
 
 afterAll(async () => {
-  for (const srv of [server, isoServer]) {
-    srv?.closeAllConnections?.();
-    await new Promise((r) => srv?.close(r));
-  }
+  server?.closeAllConnections?.();
+  await new Promise((r) => server?.close(r));
   fs.rmSync(maisRoot, { recursive: true, force: true });
   for (const [k, v] of [[TOKEN_ENV, saved.key], ['JWT_SECRET', saved.jwt], ['WEBOS_ALLOWED_ORIGINS', saved.origins]] as const) {
     if (v === undefined) delete process.env[k]; else process.env[k] = v;
@@ -441,7 +431,7 @@ describe('Host ajeno: el filtro del servidor responde antes que la guardia y que
   });
 });
 
-describe('QA-W10a-03: casos sueltos de QA (6 casos)', () => {
+describe('QA-W10a-03: casos sueltos de QA (5 casos)', () => {
   it('QA: UTF-8 crudo (fullwidth) en la línea de petición no llega a ningún manejador', async () => {
     const r = await rawTo(port, Buffer.concat([
       Buffer.from('POST /'),
@@ -472,15 +462,6 @@ describe('QA-W10a-03: casos sueltos de QA (6 casos)', () => {
     expect(c.status).toBe(403);
     expect(hasAcao(c.text)).toBe(false);
     expect(tokenHits).toEqual([]);
-  });
-
-  it('QA: OPTIONS con el plugin de token aislado: 204 sin ACAO, con y sin Origin', async () => {
-    const a = await rawTo(isoPort, `OPTIONS /api/token/snapshot HTTP/1.1\r\nHost: 127.0.0.1:${isoPort}\r\nConnection: close\r\n\r\n`);
-    const b = await rawTo(isoPort, `OPTIONS /api/token/snapshot HTTP/1.1\r\nHost: 127.0.0.1:${isoPort}\r\nOrigin: http://localhost:5173\r\nConnection: close\r\n\r\n`);
-    expect(a.status).toBe(204);
-    expect(hasAcao(a.text)).toBe(false);
-    expect(b.status).toBe(204);
-    expect(hasAcao(b.text)).toBe(false);
   });
 
   it('QA: node-pty (pty.node) no está cargado en el proceso', () => {

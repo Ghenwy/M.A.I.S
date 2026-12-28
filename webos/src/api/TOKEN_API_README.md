@@ -10,7 +10,7 @@ The Token Audit API provides endpoints for monitoring token usage trends, analyz
 
 **Base URL**: `/api/token/`
 
-**CORS**: Enabled for all origins (development only)
+**CORS**: only for the exact origin of the WebOS server (see `docs/seguridad-api-local.md`)
 
 **Content-Type**: `application/json`
 
@@ -341,6 +341,9 @@ import { registerTokenRoutes } from '../api/token-routes.ts';
 registerTokenRoutes(app); // app: the server's connect app
 ```
 
+The routes do no origin or auth check of their own: the API guard
+(`src/server/api-guard.ts`) runs in front of them.
+
 ---
 
 ## Testing
@@ -365,7 +368,7 @@ describe('Token Audit API', () => {
 
 ## Security Considerations
 
-1. **CORS**: Currently enabled for all origins (development only)
+1. **CORS**: only for the exact origin of the WebOS server, decided by the API guard
 2. **Input Validation**: All inputs validated using Zod schemas
 3. **SQL Injection**: Uses parameterized queries (no SQL concatenation)
 4. **Path Traversal**: File paths validated against allowed roots
