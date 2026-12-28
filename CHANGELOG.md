@@ -16,6 +16,10 @@ Everything merged into `master` after the `v10.3.2` tag (2026-03-11).
 
 ### Added
 
+- WebOS `pnpm run test:e2e:dist`: builds and runs four browser smoke tests against `pnpm start` (boot, an app that
+  loads its own chunk, a same-origin API read, and the Host check and `/api` guard in front of the build). CI runs it
+  in the E2E job; the full suite still runs against `pnpm dev`. Under `pnpm start`, a missing file in `/assets/` now
+  gets 404 instead of `index.html`, so a broken build shows.
 - Agent Lab scenario `back/currency-units` (`SCENARIO-BACK-005`, for `mais_backend`): the money
   module must take the currency (`docs/currencies.md`: 0, 2 or 3 decimals, exact conversion,
   coded errors). The task names the invoice; the refund CSV export and the payment webhook also

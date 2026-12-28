@@ -212,6 +212,14 @@ jobs:
           retention-days: 30
           if-no-files-found: ignore
 
+      - name: Run smoke tests against the build (pnpm start)
+        # Compila y prueba dist/ servido sin Vite (webos/playwright.dist.config.ts). No usa
+        # WEBOS_API_KEY ni genera trazas o informes, asi que no hay nada que escanear ni subir.
+        # Corre aunque falle la bateria anterior.
+        if: ${{ !cancelled() }}
+        run: pnpm run test:e2e:dist
+        working-directory: webos
+
   webos-quality:
     name: WebOS Quality Gates
     runs-on: ubuntu-latest
