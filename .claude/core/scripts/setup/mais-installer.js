@@ -18,8 +18,8 @@ const { getFrameworkVersion } = require(path.join(__dirname, '../shared/framewor
 
 const EXEC_STDIO_PIPE = { stdio: 'pipe' };
 
-// The first call may download the pinned pnpm, so it needs more than a few seconds.
-const PNPM_VERSION_TIMEOUT_MS = 120000;
+// The first call may download the pinned pnpm: 185 s measured on a loaded Windows PC.
+const PNPM_VERSION_TIMEOUT_MS = 300000;
 const PINNED_PNPM_PATTERN = /^pnpm@(\d+\.\d+\.\d+)/;
 
 /** Version in the root package.json `packageManager` field, or null when pnpm is not pinned. */
